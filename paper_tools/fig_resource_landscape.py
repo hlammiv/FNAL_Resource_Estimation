@@ -8,7 +8,7 @@ quotes a range; an arrow means it quotes an upper bound. Nested shaded regions
 are the DOE 2026 RFI "fits" envelopes, so an instance inside a box is one the
 corresponding machine can actually run.
 
-Both axes are logarithmic: the 2028 instances run from 18 to 250 LQ and
+Both axes are logarithmic: the 2028 instances run from 19 to 250 LQ and
 would be unreadable on a linear register axis.
 
 Data lives in resources.py. Run that module directly to dump the table.
@@ -29,7 +29,7 @@ XMAIN = (3e3, 1e12)   # from 3e3 so the Ch. 3 2028 insertion (5.4e3, R13) and th
                       # row priced below 1e12 is on the axes (E28: Ch. 9's 2033 target is 8.2e9, in this panel; 2.0e11 at E26; it was 1.8e13 at r21 E25, in the right-hand panel)
 XCODE = (8e11, 1e16)   # left pad so a rung near 1e12 is not clipped at the break (the Ch. 4 rung was 1.03e12 at R11; 2.6e11 after R3, now in the main panel). A main-panel range that runs past
                        # 1e12 continues into this panel (none does after E25 or E26; Ch. 9 2033 was 1.6e10-1.3e12 at r20); the 8e11-1e12 overlap only repeats such a capsule's end
-YLIM = (13, 3400)      # floor below the smallest register, 18 LQ (Ch. 4 2028, ruling R7)
+YLIM = (13, 3400)      # floor below the smallest register, 19 LQ (Ch. 4 2028, ruling R7; 18 before CIRC1118-3)
 
 # --- One placement rule per geometry, applied identically in the main panel,
 # --- the co-design panel and the inset, so the three cannot drift apart.

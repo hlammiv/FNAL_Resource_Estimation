@@ -5,8 +5,8 @@
    "era": "2028",
    "label": "Four-nucleon charge correlator, 3^3, complete",
    "lq": [
-    36,
-    36
+    37,
+    37
    ],
    "t": [
     38948.317136396356,
@@ -22,8 +22,8 @@
    "era": "2033",
    "label": "Mobile triton charge response, 6^3, complete",
    "lq": [
-    908,
-    908
+    909,
+    909
    ],
    "t": [
     206935602.44923684,
@@ -211,8 +211,8 @@
    "era": "2028",
    "label": "log det W, free staggered V=4^4 (Hadamard test)",
    "lq": [
-    18,
-    18
+    19,
+    19
    ],
    "t": [
     18878.380709360492,
@@ -224,7 +224,7 @@
    "observable": "Tr log W",
    "eps_l": 2.8294641728398012e-06,
    "shots": 314075.14743187855,
-   "lq_qme_route": 34,
+   "lq_qme_route": 35,
    "degree": 84
   },
   {
@@ -232,8 +232,8 @@
    "era": "2033",
    "label": "Tr M^-1, SU(3) staggered V=8^3x16, kappa~1e2 (success-probability readout)",
    "lq": [
-    83,
-    83
+    84,
+    84
    ],
    "t": [
     212992000.0,
@@ -259,8 +259,8 @@
    "era": "2033",
    "label": "Banks-Casher mode number, V=8^3x16, a=0.15 fm (demonstration)",
    "lq": [
-    83,
-    83
+    84,
+    84
    ],
    "t": [
     183173120.0,
@@ -281,8 +281,8 @@
    "era": "codesign",
    "label": "Tr M^-1, V=24^3x48, kappa~1e3, d_inv~5e3 (before reduction)",
    "lq": [
-    90,
-    90
+    91,
+    91
    ],
    "t": [
     256659922982.282,
@@ -299,15 +299,15 @@
    "era": "2028",
    "label": "2+1D SU(2)->2T, 4^2, pure gauge, first result: t = 0 and one step (inside the 1e5-T envelope)",
    "lq": [
-    177,
-    178
+    185,
+    186
    ],
    "t": [
-    79945.45019531979,
-    79945.45019531979
+    17993.555581173463,
+    17993.555581173463
    ],
    "codesign": false,
-   "src": "app03:2028 box (r25 apply, 2026-10-02): '178 = 32 links x 5 + 1-2 Hadamard + 16 workspace' (R10); per-shot T 'first result 9.5e4 (one step, inside 1e5); full benchmark 5.9e5 (six steps)', each timeslice at its own depth (R4). Exact 9.473e4 / 5.939e5; tol 0.05 covers the rounding and 177-178.",
+   "src": "app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result 1.8e4 (one step); full benchmark 1.1e5 (six steps)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2). Exact 1.799e4 / 1.117e5; tol 0.05 covers the rounding and 185-186.",
    "group": "2T",
    "lattice": "4^2",
    "shots": 2000.0,
@@ -316,23 +316,23 @@
   {
    "ch": 5,
    "era": "2028",
-   "label": "2+1D SU(2)->2T, 4^2, pure gauge, full benchmark to t_max=0.15 fm/c (5.9x the 1e5-T envelope)",
+   "label": "2+1D SU(2)->2T, 4^2, pure gauge, full benchmark to t_max=0.15 fm/c (1.1x the 1e5-T envelope)",
    "lq": [
-    177,
-    178
+    185,
+    186
    ],
    "t": [
-    505214.1986490443,
-    505214.1986490443
+    111671.27166807579,
+    111671.27166807579
    ],
    "codesign": false,
-   "src": "app03:2028 box (r25 apply, 2026-10-02): '178 = 32 links x 5 + 1-2 Hadamard + 16 workspace' (R10); per-shot T 'first result 9.5e4 (one step, inside 1e5); full benchmark 5.9e5 (six steps)', each timeslice at its own depth (R4). Exact 9.473e4 / 5.939e5; tol 0.05 covers the rounding and 177-178.",
+   "src": "app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result 1.8e4 (one step); full benchmark 1.1e5 (six steps)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2). Exact 1.799e4 / 1.117e5; tol 0.05 covers the rounding and 185-186.",
    "group": "2T",
    "lattice": "4^2",
    "shots": 7000.0,
    "conditional": true,
    "tier": "full benchmark",
-   "condition": ">=5.9x per-step cut; the named levers give 3-10x (app03 2028 box, gap bullet)"
+   "condition": ">=1.1x per-step cut; the named levers give 3-10x (app03 2028 box, gap bullet)"
   },
   {
    "ch": 5,

@@ -26,7 +26,7 @@
   "ends": {
    "merged": {
     "logical_qubits": [
-     18,
+     19,
      "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').lq"
     ],
     "O_c_toffoli": [
@@ -38,37 +38,37 @@
      "intermediates be_queries x oa_rotations_per_query"
     ],
     "projector_toffoli": [
-     680,
+     672,
      "intermediates projector_phases x projector_toffolis_each"
     ],
     "projector_rotations": [
-     170,
+     168,
      "intermediates projector_phases x projector_rotations_each"
     ],
     "n_toffoli": [
-     1688,
+     1680,
      "sum of the two Toffoli items"
     ],
     "n_rot": [
-     338,
+     336,
      "intermediates rotations_per_shot"
     ],
     "t_per_rotation": [
-     21.19058003086117,
+     21.185656873096697,
      "intermediates t_per_rotation"
     ],
     "t_total": [
-     18978.416050431075,
+     18878.380709360492,
      "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').hard_ops"
     ],
     "t_depth": [
-     7417.416050431075,
+     7370.38070936049,
      "intermediates t_depth_per_shot"
     ]
    },
    "literal": {
     "logical_qubits": [
-     18,
+     19,
      "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').lq"
     ],
     "O_c_toffoli": [
@@ -80,41 +80,41 @@
      "intermediates be_queries x oa_rotations_per_query"
     ],
     "projector_toffoli": [
-     680,
+     672,
      "intermediates projector_phases x projector_toffolis_each"
     ],
     "projector_rotations": [
-     170,
+     168,
      "intermediates projector_phases x projector_rotations_each"
     ],
     "n_toffoli": [
-     4040,
+     4032,
      "sum of the two Toffoli items"
     ],
     "n_rot": [
-     338,
+     336,
      "intermediates rotations_per_shot"
     ],
     "t_per_rotation": [
-     21.19058003086117,
+     21.185656873096697,
      "intermediates t_per_rotation"
     ],
     "t_total": [
-     35442.41605043107,
+     35342.380709360485,
      "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').hard_ops"
     ],
     "t_depth": [
-     7417.416050431075,
+     7370.38070936049,
      "intermediates t_depth_per_shot"
     ]
    }
   },
   "eps_syn": 0.00017843630188106908,
   "d": 84,
-  "projector_phases": 85,
+  "projector_phases": 84,
   "published_lq": [
-   18,
-   18
+   19,
+   19
   ],
   "published_hard_ops": [
    19000.0,
@@ -134,22 +134,22 @@
    {
     "name": "O_A_entry_rotations",
     "count": 168,
-    "t_each": 21.19058003086117,
-    "t_total": 3560.0174451846765,
+    "t_each": 21.185656873096697,
+    "t_total": 3559.190354680245,
     "status": "COMPILED"
    },
    {
     "name": "projector_phase_toffolis",
-    "count": 680,
+    "count": 672,
     "t_each": 7,
-    "t_total": 4760,
+    "t_total": 4704,
     "status": "SCALING"
    },
    {
     "name": "projector_phase_rotations",
-    "count": 170,
-    "t_each": 21.19058003086117,
-    "t_total": 3602.398605246399,
+    "count": 168,
+    "t_each": 21.185656873096697,
+    "t_total": 3559.190354680245,
     "status": "SCALING"
    }
   ]
@@ -285,8 +285,8 @@
     {
      "item": "logical_qubits",
      "circuit": 18,
-     "model": 18,
-     "ratio": 1.0,
+     "model": 19,
+     "ratio": 0.9473684210526315,
      "model_source": "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').lq"
     },
     {
@@ -306,50 +306,50 @@
     {
      "item": "projector_toffoli",
      "circuit": 672,
-     "model": 680,
-     "ratio": 0.9882352941176471,
+     "model": 672,
+     "ratio": 1.0,
      "model_source": "intermediates projector_phases x projector_toffolis_each"
     },
     {
      "item": "projector_rotations",
      "circuit": 168,
-     "model": 170,
-     "ratio": 0.9882352941176471,
+     "model": 168,
+     "ratio": 1.0,
      "model_source": "intermediates projector_phases x projector_rotations_each"
     },
     {
      "item": "n_toffoli",
      "circuit": 4032,
-     "model": 4040,
-     "ratio": 0.998019801980198,
+     "model": 4032,
+     "ratio": 1.0,
      "model_source": "sum of the two Toffoli items"
     },
     {
      "item": "n_rot",
      "circuit": 336,
-     "model": 338,
-     "ratio": 0.9940828402366864,
+     "model": 336,
+     "ratio": 1.0,
      "model_source": "intermediates rotations_per_shot"
     },
     {
      "item": "t_per_rotation",
      "circuit": 21.185656873096697,
-     "model": 21.19058003086117,
-     "ratio": 0.9997676723451032,
+     "model": 21.185656873096697,
+     "ratio": 1.0,
      "model_source": "intermediates t_per_rotation"
     },
     {
      "item": "t_total",
      "circuit": 35342.38070936049,
-     "model": 35442.41605043107,
-     "ratio": 0.9971775247791167,
+     "model": 35342.380709360485,
+     "ratio": 1.0000000000000002,
      "model_source": "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').hard_ops"
     },
     {
      "item": "t_depth",
      "circuit": 7455.380709360451,
-     "model": 7417.416050431075,
-     "ratio": 1.0051183132604742,
+     "model": 7370.38070936049,
+     "ratio": 1.011532647138839,
      "model_source": "intermediates t_depth_per_shot"
     }
    ]
@@ -484,8 +484,8 @@
     {
      "item": "logical_qubits",
      "circuit": 18,
-     "model": 18,
-     "ratio": 1.0,
+     "model": 19,
+     "ratio": 0.9473684210526315,
      "model_source": "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').lq"
     },
     {
@@ -505,50 +505,50 @@
     {
      "item": "projector_toffoli",
      "circuit": 672,
-     "model": 680,
-     "ratio": 0.9882352941176471,
+     "model": 672,
+     "ratio": 1.0,
      "model_source": "intermediates projector_phases x projector_toffolis_each"
     },
     {
      "item": "projector_rotations",
      "circuit": 168,
-     "model": 170,
-     "ratio": 0.9882352941176471,
+     "model": 168,
+     "ratio": 1.0,
      "model_source": "intermediates projector_phases x projector_rotations_each"
     },
     {
      "item": "n_toffoli",
      "circuit": 1680,
-     "model": 1688,
-     "ratio": 0.995260663507109,
+     "model": 1680,
+     "ratio": 1.0,
      "model_source": "sum of the two Toffoli items"
     },
     {
      "item": "n_rot",
      "circuit": 336,
-     "model": 338,
-     "ratio": 0.9940828402366864,
+     "model": 336,
+     "ratio": 1.0,
      "model_source": "intermediates rotations_per_shot"
     },
     {
      "item": "t_per_rotation",
      "circuit": 21.185656873096697,
-     "model": 21.19058003086117,
-     "ratio": 0.9997676723451032,
+     "model": 21.185656873096697,
+     "ratio": 1.0,
      "model_source": "intermediates t_per_rotation"
     },
     {
      "item": "t_total",
      "circuit": 18878.380709360492,
-     "model": 18978.416050431075,
-     "ratio": 0.9947289942003189,
+     "model": 18878.380709360492,
+     "ratio": 1.0,
      "model_source": "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').hard_ops"
     },
     {
      "item": "t_depth",
      "circuit": 7455.380709360451,
-     "model": 7417.416050431075,
-     "ratio": 1.0051183132604742,
+     "model": 7370.38070936049,
+     "ratio": 1.011532647138839,
      "model_source": "intermediates t_depth_per_shot"
     }
    ]

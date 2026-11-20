@@ -8,7 +8,7 @@
   "depth": "non_clifford_layers: each T, Toffoli or arbitrary rz is one layer. t_depth_report: T layers with each arbitrary rz counted as c_T sequential T and each Toffoli replaced by Qiskit's 7-T circuit. The chapter model defines no T-depth (depth_status = serial_t_count_bound)."
  },
  "model": {
-  "lq": 36,
+  "lq": 37,
   "hard_ops": 38948.317136396356,
   "breakdown": [
    {
@@ -62,7 +62,7 @@
     "toffoli": 1.0,
     "fixed_T": 1.0,
     "t_total": 1.0,
-    "qubits": 1.0
+    "qubits": 0.972972972972973
    }
   },
   "4": {
@@ -88,7 +88,7 @@
     "toffoli": 1.0,
     "fixed_T": 1.0,
     "t_total": 1.0,
-    "qubits": 1.0
+    "qubits": 0.972972972972973
    }
   },
   "6": {
@@ -114,7 +114,7 @@
     "toffoli": 1.0,
     "fixed_T": 1.0,
     "t_total": 1.0,
-    "qubits": 1.0
+    "qubits": 0.972972972972973
    }
   }
  },

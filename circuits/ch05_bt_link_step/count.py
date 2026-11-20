@@ -10,6 +10,7 @@ a synthesized rotation c_T layers, scheduled as soon as its qubits are free (bui
 """
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 import sys
@@ -21,7 +22,7 @@ sys.path.insert(0, REPO)
 
 import build as B  # noqa: E402
 from estimates import ch05_qgp_transport as M  # noqa: E402
-from estimates.common import EPS_SYN, eps_rot_for, t_per_rotation, toffoli_t  # noqa: E402
+from estimates.common import EPS_SYN, Stated, eps_rot_for, t_per_rotation, toffoli_t  # noqa: E402
 from estimates.groups import GROUPS, PRIMCOST  # noqa: E402
 
 MAGNETIC_BLOCKS = ("U_inv", "U_mul", "U_Tr")
@@ -69,8 +70,11 @@ def circuit_row(qc, n_links: int, steps: int) -> dict:
 
 
 def model_values() -> dict:
-    """The chapter model's line items, each from a named function or record of the model code."""
-    a = M.Assumptions()
+    """The chapter model's line items, each from a named function or record of the model code. Since card
+    CIRC1118-2 the model's 2028 headline is this circuit's count, so the comparison column is the model's count
+    from the papers' gate tables (counting_2028 = "tables"), the record the model keeps."""
+    a = dataclasses.replace(M.Assumptions(), counting_2028=Stated("tables", "circuits/ch05_bt_link_step/count.py",
+                                                                  "the papers' gate tables, for comparison"))
     gk = a.group_2028.value
     L, d = int(a.L_2028.lo), int(a.dim_2028.lo)
     prim = GROUPS[gk].primitives
@@ -78,8 +82,9 @@ def model_values() -> dict:
     r = M.model(a, "2028")
     it = r.intermediates
     out = dict(
-        source="estimates/ch05_qgp_transport.py (Assumptions, evolution_2028, step_depth_2028, model(a,'2028')"
-               ".intermediates) and estimates/groups.py (GROUPS['2T'].primitives, PRIMCOST['KS'])",
+        source="estimates/ch05_qgp_transport.py at counting_2028 = 'tables' (Assumptions, evolution_2028, "
+               "step_depth_2028, model(a,'2028').intermediates) and estimates/groups.py (GROUPS['2T'].primitives, "
+               "PRIMCOST['KS'])",
         L=L, dim=d, n_links=M.n_links(L, d), n_plaquettes=M.n_plaquettes(L, d),
         dt_first_fm=a.dt_first_2028_fm.lo, dt_full_fm=a.dt_over_at_2028.lo * a.a_t_fm.lo, a_s_fm=a.a_s_fm.lo,
         lq=list(r.lq), gauge_qubits=it["gauge_qubits_2028"], workspace=it["workspace_2028"],

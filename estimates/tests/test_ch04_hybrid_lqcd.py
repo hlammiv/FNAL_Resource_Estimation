@@ -195,19 +195,19 @@ def test_2028_subnormalization_and_lambda_min_seen_by_the_qet():
     assert near(I28["log_s_over_lambda_min"], math.log(27), 1e-12)   # 3.30
 
 
-def test_2028_register_18_and_34():
+def test_2028_register_19_and_35():
     # app12:119: '18: 8 site + 4 column index + 1 block-encoding flag + 1 QET signal + 3 multi-control
     # workspace + 1 Hadamard-test ancilla'; app12:120: QME upgrade path 34; app12:92: overhead 6, '18 LQ'
     parts = [I28[k] for k in ("site_qubits", "column_qubits", "be_flag_qubits", "qet_signal_qubits",
-                              "mcx_workspace_qubits", "hadamard_qubits")]
-    assert parts == [8, 4, 1, 1, 3, 1]
-    assert sum(parts) == 18 == I28["lq_hadamard_route"]
-    assert R28.lq == (18, 18)
-    assert I28["overhead_V_independent"] == 6
+                              "mcx_workspace_qubits", "hadamard_qubits", "rus_qubits")]
+    assert parts == [8, 4, 1, 1, 3, 1, 1]     # CIRC1118-3: + 1 repeat-until-success ancilla (rotations one at a time)
+    assert sum(parts) == 19 == I28["lq_hadamard_route"]
+    assert R28.lq == (19, 19)
+    assert I28["overhead_V_independent"] == 7
     # QME (the paper's trace step, Sec. III): a copy of the site register, m = 8 QPE, one sign qubit a,
     # in place of the Hadamard-test ancilla
     assert I28["qme_purification_qubits"] == 8 and I28["n_qpe"] == 8 and I28["qme_sign_qubits"] == 1
-    assert I28["lq_qme_route"] == 18 - 1 + 8 + 8 + 1 == 34
+    assert I28["lq_qme_route"] == 19 - 1 + 8 + 8 + 1 == 35
     # the workspace is what the 5-control projector ladder needs
     assert I28["projector_controls"] == 5
     assert I28["projector_workspace_needed"] == 3 == I28["mcx_workspace_qubits"]
@@ -478,7 +478,7 @@ def test_2028_model_moves_under_perturbation():
     # Verifier trap: nothing is pinned. L = 8 adds 4 site qubits and turns each controlled shift into a
     # controlled incrementer; the merge of +2mu with -2mu is no longer available, so lo = hi for O_c.
     r = m.model(replace(A, L_2028=c.Assumed(8, "x")), "2028")
-    assert r.lq == (22, 22) and r.intermediates["lq_qme_route"] == 42
+    assert r.lq == (23, 23) and r.intermediates["lq_qme_route"] == 43   # + 1 RUS ancilla (CIRC1118-3)
     per_shift = c.mcx_toffoli_count(4) + c.mcx_toffoli_count(5)
     assert r.intermediates["oc_toffolis_per_query"] == (8 * per_shift, 8 * per_shift)
     assert r.hard_ops[1] > R28.hard_ops[1]
@@ -558,24 +558,24 @@ def test_2033_register_addends():
     assert I33["neighbor_qubits_box"] == 4
     assert I33["neighbor_qubits_M_dag_M"] == 6                     # the M^dag M index the box printed before R3
     assert I33["color_qubits"] == 4                                # ceil(log2 9)
-    assert I33["overhead_V_independent"] == 62                     # '62 qubits ... (12 QPE + 50 ancilla)'
-    assert I33["lq_box_sum"] == 83 == I33["lq_eq"]
-    assert R33.lq == (83, 83)
-    assert I33["lq_incoherent_route"] == 71
-    assert I33["lq_with_W_column_index"] == 85
+    assert I33["overhead_V_independent"] == 63                     # 12 QPE + 50 ancilla + 1 RUS (CIRC1118-3; was 62)
+    assert I33["lq_box_sum"] == 84 == I33["lq_eq"]
+    assert R33.lq == (84, 84)
+    assert I33["lq_incoherent_route"] == 72
+    assert I33["lq_with_W_column_index"] == 86
     # style pass 2026-10-08: the 83-LQ breakdown sentence went (prose anchor retired; the addends are pinned above)
-    assert "needs $\\sim 71$" in TEX
+    assert "needs $\\sim 72$" in TEX
 
 
 def test_register_scales_as_log_V():
     # app12 overview: '83 LQ at 8^3x16 ... 86 LQ at 16^4 and 98 LQ at 128^4: 12 qubits per 4096x'
     # app12:92: 'at V=4^4 the site index needs 8 qubits, and at V=128^4 it needs 28'
-    assert I33["lq_16x4"] == 86
-    assert I33["lq_128x4"] == 98
+    assert I33["lq_16x4"] == 87
+    assert I33["lq_128x4"] == 99
     assert I33["qubits_per_4096x_volume"] == 12
     assert I28["site_qubits"] == 8
     assert I33["site_qubits_128x4"] == 28
-    assert "costs 83 LQ on the coarse" in TEX and "costs 86 LQ at $V{=}16^4$ and 98 LQ" in TEX
+    assert "costs 84 LQ on the coarse" in TEX and "costs 87 LQ at $V{=}16^4$ and 99 LQ" in TEX
 
 
 # --- 1000-LQ box (rulings R1, R3, R7, R10; H. Lamm 2026-10-02) ------------------------------
@@ -813,7 +813,7 @@ def test_codesign_24x48_instance():
     # unit-prefactor count, 2.57e11, against the 1e11 budget)'; 'LCU compression alone covers' it.
     assert 24 ** 3 * 48 == 663552 and math.ceil(math.log2(663552)) == 20
     assert [ICD[k] for k in ("site_qubits", "column_qubits", "color_qubits", "n_qpe", "n_anc")] == [20, 4, 4, 12, 50]
-    assert RCD.lq == (90, 90) and ICD["lq_with_W_column_index"] == 92
+    assert RCD.lq == (91, 91) and ICD["lq_with_W_column_index"] == 93
     assert near(ICD["scaling_units_DVlogV"], 4 * 663552 * math.log2(663552), 1e-12)
     assert near(RCD.hard_ops[0], 5000 * 4 * 663552 * math.log2(663552), 1e-12)     # 2.5666e11
     assert near(RCD.hard_ops[0], 2.6e11, 0.014) and round(RCD.hard_ops[0] / 1e9) == 257
@@ -840,7 +840,7 @@ def test_codesign_24x48_instance():
 def test_codesign_production_48x96_after_reduction():
     # '48^3x96 (5.0e12 T) needs ~50x, beyond the <~20x the levers below reach'; deliverables: 'approximately
     # 50-fold reduction'
-    assert ICD["site_qubits_production"] == 24 and ICD["lq_production"] == 94
+    assert ICD["site_qubits_production"] == 24 and ICD["lq_production"] == 95
     assert near(ICD["t_per_shot_production"], 5000 * 4 * 48 ** 3 * 96 * math.log2(48 ** 3 * 96), 1e-12)
     assert near(ICD["t_per_shot_production"], 5.0e12, 0.01)
     assert not ICD["production_fits_after_reduction"]
@@ -898,12 +898,12 @@ def test_r9_exports_2028_and_2033():
 # --- bookkeeping ---------------------------------------------------------------------
 
 def test_published_is_the_box_as_printed():
-    assert m.PUBLISHED["2028"].lq == (18, 18) and m.PUBLISHED["2028"].hard_ops == (1.9e4, 3.5e4)   # SYN-BUDGET
+    assert m.PUBLISHED["2028"].lq == (19, 19) and m.PUBLISHED["2028"].hard_ops == (1.9e4, 3.5e4)   # SYN-BUDGET
     assert c.close(R28.lq, m.PUBLISHED["2028"].lq, m.PUBLISHED["2028"].rel_tol)
     assert c.close(R28.hard_ops, m.PUBLISHED["2028"].hard_ops, m.PUBLISHED["2028"].rel_tol)
-    assert m.PUBLISHED["2033"].lq == (83, 83) and m.PUBLISHED["2033"].hard_ops == (2.1e8, 2.1e8)   # R3
+    assert m.PUBLISHED["2033"].lq == (84, 84) and m.PUBLISHED["2033"].hard_ops == (2.1e8, 2.1e8)   # R3
     assert c.close(R33.hard_ops, m.PUBLISHED["2033"].hard_ops, m.PUBLISHED["2033"].rel_tol)
-    assert m.PUBLISHED["codesign"].lq == (90, 90) and m.PUBLISHED["codesign"].hard_ops == (2.6e11, 2.6e11)
+    assert m.PUBLISHED["codesign"].lq == (91, 91) and m.PUBLISHED["codesign"].hard_ops == (2.6e11, 2.6e11)
     assert c.close(RCD.hard_ops, m.PUBLISHED["codesign"].hard_ops, m.PUBLISHED["codesign"].rel_tol)
 
 
@@ -914,7 +914,7 @@ def test_instance_rows_carry_model_numbers():
         lbl, lq, t, extra = rows[0]
         assert lq == r.lq and t == r.hard_ops and "eps_l" in extra
     lbl, _, _, extra = m.INSTANCE_ROWS(A, "2028", R28)[0]
-    assert "V=4^4" in lbl and extra["volume"] == "4^4" and extra["lq_qme_route"] == 34
+    assert "V=4^4" in lbl and extra["volume"] == "4^4" and extra["lq_qme_route"] == 35
     assert extra["degree"] == 84 and near(extra["shots"], 3.1408e5, 1e-4)
     assert "success-probability" in m.INSTANCE_ROWS(A, "2033", R33)[0][0]
     assert "d_inv~5e3" in m.INSTANCE_ROWS(A, "codesign", RCD)[0][0]
@@ -924,7 +924,7 @@ def test_no_bare_literals_in_codesign_bookkeeping():
     r = m.model(replace(A, n_cfg_production=c.Stated(2e3, "x")), "codesign")
     assert near(r.intermediates["subroutine_calls_1e4_rung"], 2 * ICD["subroutine_calls_1e4_rung"], 1e-12)
     r = m.model(replace(A, n_anc_2033=c.Stated(60, "x")), "2033")
-    assert r.lq == (93, 93) and r.intermediates["lq_box_sum"] == 93
+    assert r.lq == (94, 94) and r.intermediates["lq_box_sum"] == 94   # + 1 RUS (CIRC1118-3)
     r = m.model(replace(A, n_cfg_campaign_2033=c.Stated(1, "x")), "2033")
     assert near(r.intermediates["wall_campaign_s"][1], R33.wall_time_s[1] / 3, 1e-12)
 

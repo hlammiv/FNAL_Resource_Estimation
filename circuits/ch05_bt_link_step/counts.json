@@ -7,7 +7,7 @@
   "t_depth": "Toffoli 1 layer, T 1 layer, rotation c_T layers, ASAP on the circuit's qubits"
  },
  "model": {
-  "source": "estimates/ch05_qgp_transport.py (Assumptions, evolution_2028, step_depth_2028, model(a,'2028').intermediates) and estimates/groups.py (GROUPS['2T'].primitives, PRIMCOST['KS'])",
+  "source": "estimates/ch05_qgp_transport.py at counting_2028 = 'tables' (Assumptions, evolution_2028, step_depth_2028, model(a,'2028').intermediates) and estimates/groups.py (GROUPS['2T'].primitives, PRIMCOST['KS'])",
   "L": 4,
   "dim": 2,
   "n_links": 32,
@@ -16,8 +16,8 @@
   "dt_full_fm": 0.025,
   "a_s_fm": 0.2,
   "lq": [
-   177,
-   178
+   185,
+   186
   ],
   "gauge_qubits": 160,
   "workspace": 16,
@@ -308,7 +308,7 @@
    "t_total_at_model_c_t": 0.2334008888426785,
    "t_depth_vs_model_low": 0.5972882774835495,
    "t_depth_vs_model_high": 0.11424661674738654,
-   "logical_qubits_vs_model_lq_hi": 0.9887640449438202
+   "logical_qubits_vs_model_lq_hi": 0.946236559139785
   },
   "full": {
    "t_total": 0.22103747671123974,
@@ -321,7 +321,7 @@
    "t_total_at_model_c_t": 0.22894442257842934,
    "t_depth_vs_model_low": 0.5930600733709731,
    "t_depth_vs_model_high": 0.11348973260169191,
-   "logical_qubits_vs_model_lq_hi": 0.9887640449438202
+   "logical_qubits_vs_model_lq_hi": 0.946236559139785
   }
  },
  "primitive_ratios_circuit_over_model": {

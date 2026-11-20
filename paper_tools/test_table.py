@@ -65,7 +65,7 @@ HEADLINE = {
     (3, "2028"): H(keep_zeros=True),                 # box '~120-170', '1.7e4-1.0e5 T' (insertion + complete load + load-angle rotations, D = 1e2-600; M3 ruling 2026-10-04 folded the angles in, conditional on D; G2 1.6e4-9.9e4; was the 5.4e3 insertion)
     # card RF3-ch1-tbl, 2026-11-12 (H. Lamm): the cell prints the range '2--4e4', an accepted exception to one-digit rounding of the upper end
     (4, "2028"): H(cell_range=True),                 # box '18', '1.9-3.5e4' (1.898e4-3.544e4)
-    (5, "2028"): H(lq="lq_2028_hi"),                 # box '178', first result '9.5e4' / full benchmark '5.9e5' (r25: 16 workspace LQ, R10; each timeslice at its own depth, R4; was 162, '5.9e5')
+    (5, "2028"): H(lq="lq_2028_hi"),                 # box '186' (CIRC1118-3: + 8 synthesis ancillas, was '178'), first result '1.8e4' / full benchmark '1.1e5', cell '10^5', near (CIRC1118-2: the explicit circuit, 17,994 / 111,671; the tables count was '8.0e4' / '5.1e5', cell '5e5') (r25: 16 workspace LQ, R10; each timeslice at its own depth, R4; was 162, '5.9e5')
     (6, "2028"): H(lq="lq_2028"),                    # box '230' (64 + 144 + 22; r25 R10, was 216 = 64 + 144 + 8), '1.3e5' (E20, 1 ramp + 2 evo: 132,174.9)
     (7, "2028"): H(cell_digits=1),                   # CIRC1118-6: '9.9e4' (98,703 with the first frame shear) prints two digits so it does not round to 1e5; box '220-240' (222-242), was '9.5e4' (94,753; option (c): one step at K = 8, smaller ruling (b) 2026-10-05; was '160-180', '9.4e4')
     (8, "2028"): H(t_rel=r"\gtrsim"),                # box '174', '>~9.1e5' (9.095e5 at 20 steps, unreduced: RV1118-8d 2026-11-18, was '>~2.8e5' with the assumed 3.3x; preparation unpriced, referee B3 2026-10-05)

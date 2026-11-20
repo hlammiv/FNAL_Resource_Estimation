@@ -29,7 +29,8 @@ def test_2033_matches_construction_and_loader_checks():
     for row in x['rows']:
         assert m.counts('2033',row['steps'])[:2]==(row['rotations'],x['total_toffoli_allowance'])
         assert m.circuit(m.Assumptions(),'2033',row['steps'],'study')[0]==pytest.approx(row['leading_T'])
-    assert m.model(m.Assumptions(),'2033').lq==(x['total_qubits'],)*2
+    r=m.model(m.Assumptions(),'2033')
+    assert r.intermediates['register_study']==x['total_qubits'] and r.lq==(x['total_qubits']+1,)*2   # + RUS ancilla (CIRC1118-3)
     assert x['validation']['loader_amplitude_error']<1e-12
 
 def test_fermionic_reference_and_observable_checks():
@@ -96,3 +97,15 @@ def test_ruling_2026_10_12_report_synthesis_convention_and_serial_walls():
     assert round(i33['wall_per_shot_s']/60,1)==3.4
     assert round(i33['wall_first_result_s'][0]/86400,1)==9.4
     assert round(r33.wall_time_s[0]/86400)==249 and round(r33.wall_time_s[0]/3.15576e7,2)==0.68
+
+def test_2028_register_holds_the_rus_ancilla():
+    """CIRC1118-3 (rev 2): the explicit 2028 circuit has no idle workspace at some rotations, so with repeat-until-
+    success synthesis its register is 36 + 1 = 37, the model's."""
+    f=Path(__file__).resolve().parents[2]/'circuits'/'ch02_four_nucleon'/'counts.json'
+    if not f.is_file():
+        pytest.skip('circuits/ not beside the package (paper-tree layout)')
+    x=json.loads(f.read_text())
+    w=x['benchmark']['rus_workspace']
+    assert w['min_idle_workspace_at_a_rotation']==0 and w['qubits_if_rus_needs_its_own_ancilla']==37
+    r=m.model(m.Assumptions(),'2028')
+    assert r.lq==(37,37) and r.intermediates['register_study']==x['benchmark']['qubits']['total']==36

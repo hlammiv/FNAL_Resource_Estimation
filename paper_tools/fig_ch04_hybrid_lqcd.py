@@ -254,10 +254,10 @@ def main(outdir):
     arrow(ax, (xm - 0.005, ymid), (qx0 - 0.01, ymid), color=ACCENT, lw=0.9,
           mut=7)
 
-    T(ax, (qc, 1.86), "83 logical qubits", size=S_BIG, color=LOGO,
+    T(ax, (qc, 1.86), "84 logical qubits", size=S_BIG, color=LOGO,
       weight="bold")
     T(ax, (qc, 1.645), "13 site + 4 column + 4 color", size=S_SUB)
-    T(ax, (qc, 1.485), "+ 12 QPE + 50 ancilla", size=S_SUB)
+    T(ax, (qc, 1.485), "+ 12 QPE + 50 ancilla + 1 synthesis", size=S_SUB)   # CIRC1118-3: the addends sum to 84
 
     # circuit: BE on all three wires, QSVT on the bottom two, read on top
     wx0, wx1 = qx0 + 0.32, qx1 - 0.08

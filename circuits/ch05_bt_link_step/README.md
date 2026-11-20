@@ -2,6 +2,8 @@
 
 This directory holds a gate-level circuit for the 2028 benchmark of Chapter 5 (transport in the quark-gluon plasma): 2+1D pure-gauge SU(2) digitized on the binary tetrahedral group 2T (24 elements, 5 qubits per link), Kogut-Susskind Hamiltonian, 4x4 periodic lattice (32 links, 16 plaquettes). It builds the group primitives, one electric term per link and one magnetic term per plaquette, and from them one Trotter step. The counts are read off the circuit object by code and set next to the line items of the chapter model, `estimates/ch05_qgp_transport.py`.
 
+Status 2026-11-20. Card CIRC1118-2: the chapter model now counts its 2028 benchmark from this circuit (`CIRCUIT_2028` in the model, checked against `counts.json` by `estimates/tests/test_ch05_qgp_transport.py`). The count from the papers' gate tables is the model's record (`counting_2028 = "tables"`), and `count.py` and `counts.json` compare against that record. Card CIRC1118-1 had already halved the U_mul multiplicity in the tables, so the record is 7.99e4 and 5.05e5 T and the ratio is 0.225 at one step and 0.221 at six. Card CIRC1118-3 added 8 synthesis ancillas to the model register (185-186). The model columns of section 6 and the text below are as written on 2026-11-18, before these three cards. `counts.json` has the current values.
+
 Headline: the circuit needs 1.80e4 T for the one-step first result and 1.12e5 T for the six-step full benchmark, against 9.47e4 and 5.94e5 in the model. The ratio is 0.19 in both. The reasons are listed in section 6. The circuits here are derived from the group law. They are not transcriptions of the published 2T circuits that the model quotes.
 
 ## 1. Files
@@ -116,7 +118,7 @@ First result, one step on 32 links:
 
 | item | circuit | model | circuit / model |
 |---|---|---|---|
-| logical qubits | 176 (160 + 16 workspace) | 177-178 (160 + 16 + 1-2 Hadamard-test ancillas) | 0.99 |
+| logical qubits | 176 (160 + 16 workspace) | 185-186 (160 + 16 + 1-2 Hadamard-test + 8 RUS ancillas, CIRC1118-3) | 0.95 |
 | N_Toffoli | 1,408 | 5,504 | 0.26 |
 | N_rot | 416 | 2,864 | 0.15 |
 | N_T_fixed | 640 | 0 | |

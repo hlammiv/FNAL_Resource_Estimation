@@ -47,6 +47,18 @@ def r28(a):
     return m.model(a, "2028")
 
 
+# Card CIRC1118-2 (rev 2): the 2028 headline is the explicit circuit's count (r28). The count from the papers' gate
+# tables is the record; the tests that pin it take these two fixtures.
+@pytest.fixture(scope="module")
+def at(a):
+    return dataclasses.replace(a, counting_2028=c.Stated("tables", "test", "the papers' gate tables (record)"))
+
+
+@pytest.fixture(scope="module")
+def r28t(at):
+    return m.model(at, "2028")
+
+
 @pytest.fixture(scope="module")
 def r33(a):
     return m.model(a, "2033")
@@ -63,9 +75,9 @@ def near(x, y, rel):
 
 # --- per-link-step pricing comes from groups.py (rule 3 of the apply pass) ------
 
-def test_per_link_step_costs_are_the_groups_py_numbers(a, r28, r33):
+def test_per_link_step_costs_are_the_groups_py_numbers(a, r28t, r33):
     """Nothing is retyped: the box's gauge terms ARE groups.py's. s648: Sigma(216x3) at H_I (U_Ph twice)."""
-    i28, i33 = r28.intermediates, r33.intermediates
+    i28, i33 = r28t.intermediates, r33.intermediates
     assert a.eps_syn.lo == c.EPS_SYN == 1e-2 and a.hamiltonian.value == "KS" and a.hamiltonian_2033.value == "I"
     e28, e33 = i28["eps_rot_2028"], i33["eps_rot_2033"]
     assert i28["magnetic_t_per_link_step_2028"] == magnetic_per_link("2T", "KS", 2, e28)
@@ -84,11 +96,11 @@ def test_per_link_step_costs_are_the_groups_py_numbers(a, r28, r33):
     assert PRIMCOST["I"]["U_F"](3) == 4 and m.phi_mult("S216x3", "I") == 2 and m.phi_mult("S72x3", "KS") == 1
 
 
-def test_papers_convention_and_report_fit_sentence(r28, r33):
+def test_papers_convention_and_report_fit_sentence(r28t, r33):
     """E20 (r18): every rotation at the full fit; app03:78 '21.1 T per rotation' (2028) and '28.5 T' (2033).
     The papers' slope-only price is a legacy record (11.91 / 19.34 T); the full fit adds <~10% to the magnetic
     terms and 1.45-1.65x to the electric terms over it (model check only, no longer printed)."""
-    i28, i33 = r28.intermediates, r33.intermediates
+    i28, i33 = r28t.intermediates, r33.intermediates
     near(i28["t_per_rotation_papers"], 11.91, 0.001)
     near(i33["t_per_rotation_papers"], 18.73, 0.001)   # 2^3 (staggered ruling 2026-11-13): was 19.74
     near(i33["t_per_rotation_full_fit"], 27.93, 0.001)       # s648 + the Sigma(216x3) hop (28.65 with the placeholder)   # 2^3 (staggered ruling 2026-11-13): was 28.94
@@ -102,12 +114,12 @@ def test_papers_convention_and_report_fit_sentence(r28, r33):
 
 # --- ruling R-TOL (H. Lamm 2026-09-29): each circuit sets its own tolerance ----------
 
-def test_rtol_rotation_counts_and_tolerances(a, r28, r33, rcd):
+def test_rtol_rotation_counts_and_tolerances(a, r28t, r33, rcd):
     """eps_rot = sqrt(1e-2 / N_rot) with N_rot this circuit's synthesized rotations per shot:
     2028 89.5/link-step (U_Tr 11/2 + 2 U_FFT x 42) x 32 x 6 = 17,184; 2033 (S648) 6695.33/link-step
     (H_I: 3 U_Tr x 15 + 4 U_FFT x 426 + 2 U_Ph x 10 = 1769 gauge = 22.5 d + 1701.5, + 4925 hop + 4/3 mass)
     x 81 x 400 = 2.16929e8; BE N/10."""
-    i28, i33 = r28.intermediates, r33.intermediates
+    i28, i33 = r28t.intermediates, r33.intermediates
     assert i28["n_rot_per_link_step_2028"] == 89.5 and i28["n_rot_per_shot_2028"] == 17184
     near(i33["n_rot_per_link_step_2033"], 1769 + 4925 + 4 / 3, 1e-12)
     near(i33["n_rot_per_shot_2033"], N_ROT_33, 1e-12)
@@ -125,6 +137,8 @@ def test_rtol_rotation_counts_and_tolerances(a, r28, r33, rcd):
 def test_rtol_rotation_count_is_complete_by_perturbation(a, era, key):
     """Every eps-dependent T in the evolution is counted in N_rot: re-price the same primitives at
     two tolerances; the shot changes by exactly N_rot x 1.15 x log2(eps1/eps2)."""
+    if era == "2028":       # the tables count (record since card CIRC1118-2); the circuit's is checked in test_2028_circuit_*
+        a = dataclasses.replace(a, counting_2028=c.Stated("tables", "test"))
     r = m.model(a, era)
     n = r.intermediates[key]
     if era == "2028":
@@ -143,7 +157,7 @@ def test_rtol_rotation_count_is_complete_by_perturbation(a, era, key):
 # --- 2028 box (app03:107-129) ----------------------------------------------
 
 def test_2028_register(r28):
-    """R10 (r25): 16 workspace qubits on top of 160 link + 1-2 Hadamard; box '178'."""
+    """R10 (r25): 16 workspace qubits on top of 160 link + 1-2 Hadamard, + 8 RUS (CIRC1118-3); box '186'."""
     i = r28.intermediates
     assert i["n_links_2028"] == 32                  # "32 links"
     assert i["n_plaq_2028"] == 16
@@ -151,12 +165,16 @@ def test_2028_register(r28):
     assert i["gauge_qubits_2028"] == 160            # 32 x 5
     assert i["lq_2028_without_workspace"] == (161, 162)   # "+ 1--2 Hadamard ancilla" (the r23 box '162')
     assert i["workspace_2028"] == 16
-    assert (i["lq_2028_lo"], i["lq_2028_hi"]) == (177, 178)   # box "178"
-    assert r28.lq == (177, 178)
+    # CIRC1118-3 (rev 2): + 8 repeat-until-success ancillas, one per rotation in flight in the as-compiled schedule
+    # (8 U_FFT at once, each serial); the packed schedule would hold 40
+    assert i["rus_ancilla_2028"] == 8 and i["rus_in_flight_2028_low_schedule"] == 40
+    assert (i["lq_2028_lo"], i["lq_2028_hi"]) == (185, 186)   # box "186" (was 177-178, "178")
+    assert r28.lq == (185, 186)
 
 
-def test_2028_t_count_is_the_printed_product(r28):
-    i = r28.intermediates
+def test_2028_t_count_is_the_printed_product(r28t):
+    """The count from the papers' gate tables: the record since card CIRC1118-2 (the box prints the circuit's)."""
+    i = r28t.intermediates
     near(i["magnetic_t_per_link_step_2028"], 662.1, 0.001)   # "1.1e3 magnetic" (E20; 1073.5 slope-only)   # CIRC1118-1: was 1124.1
     near(i["electric_t_per_link_step_2028"], 1969.2, 0.001)   # "2.0e3 electric": 2 x (98 + 42 x (1.15 log + 9.2))
     near(i["electric_over_magnetic_2028"], 2.97, 0.01)   # CIRC1118-1: was 1.75
@@ -167,16 +185,16 @@ def test_2028_t_count_is_the_printed_product(r28):
     near(i["t_per_shot_2028"], 5.052e5, 0.001)                # box "5.9e5" (E20; was 4.358e5 slope-only)   # CIRC1118-1: was 5.939e5
     near(i["t_per_shot_2028"], 5.05e5, 0.01)   # CIRC1118-1: was 5.9e5
     # r25: hard_ops = (first-result deepest shot, full-benchmark deepest shot) = (9.473e4, 5.939e5)
-    assert r28.hard_ops == (i["t_first_result_shot_2028"], i["t_per_shot_2028"])
-    near(r28.hard_ops[0], 7.9945e4, 1e-4)                    # box "9.5e4" (one step at its own eps)   # CIRC1118-1: was 9.4729e4
-    near(r28.breakdown_total(), i["t_per_shot_2028"], 1e-9)
-    assert {p.name for p in r28.breakdown} == {"U_inv_2T", "U_mul_2T", "U_Tr_2T", "U_FFT_2T"}
-    assert all(p.status is c.CircuitStatus.COMPILED for p in r28.breakdown)
+    assert r28t.hard_ops == (i["t_first_result_shot_2028"], i["t_per_shot_2028"])
+    near(r28t.hard_ops[0], 7.9945e4, 1e-4)                    # box "9.5e4" (one step at its own eps)   # CIRC1118-1: was 9.4729e4
+    near(r28t.breakdown_total(), i["t_per_shot_2028"], 1e-9)
+    assert {p.name for p in r28t.breakdown} == {"U_inv_2T", "U_mul_2T", "U_Tr_2T", "U_FFT_2T"}
+    assert all(p.status is c.CircuitStatus.COMPILED for p in r28t.breakdown)
 
 
-def test_2028_over_the_rfi_envelope(r28):
-    """app03:78,120: '5.9x the 1e5-T first-generation envelope'; app03:74: '1e5 T buys a single step'."""
-    i = r28.intermediates
+def test_2028_over_the_rfi_envelope(r28t):
+    """The tables count (record since card CIRC1118-2): 5.1x the 1e5-T reference count, 1e5 T one step."""
+    i = r28t.intermediates
     near(i["t_per_shot_2028_over_rfi"], 5.05, 0.01)   # CIRC1118-1: was 5.9
     assert 1.0 < i["steps_within_rfi_2028"] < 2.0
     assert i["t_max_within_rfi_fm"] == pytest.approx(0.025)     # one step of a_t/4 (step rule, 2026-10-04)
@@ -205,12 +223,13 @@ def test_2028_temperature_and_momentum(r28):
     near(i["k_over_T_2028"], 2.1, 0.02)             # "~ 2.1 T"
 
 
-def test_2028_shots_and_wall_time(r28):
+def test_2028_shots_and_wall_time(r28t):
     """r25 (R1, R4): timeslices t = 0..6 a_t (seven), 1e3 each, every shot at its own depth and tolerance;
-    first result t = 0 and one step. One machine, 1 us per T + 0.1 ms per shot."""
-    i = r28.intermediates
+    first result t = 0 and one step. One machine, 1 us per T + 0.1 ms per shot. The tables count (record since card
+    CIRC1118-2; the box prints the circuit's walls, test_2028_circuit_walls)."""
+    i = r28t.intermediates
     assert i["timeslices_2028"] == 7 and i["shots_2028"] == 7e3          # box "7e3 (1e3/timeslice x 7)"
-    assert r28.shots == (7e3, 7e3)
+    assert r28t.shots == (7e3, 7e3)
     assert i["shots_first_result_2028"] == 2e3                            # box "2e3"
     assert i["gate_time_from_factories_s"] == pytest.approx(1e-6)         # 10 us / 10 factories
     near(i["shot_time_2028_s"], 0.5053, 0.002)       # requirements "~0.6 s at the 2028 benchmark" (deepest shot)   # CIRC1118-1: was 0.594
@@ -223,24 +242,24 @@ def test_2028_shots_and_wall_time(r28):
     assert i["t_first_result_shot_2028_over_rfi"] < 1.0                    # "fits the 1e5-T envelope as it stands"
     near(i["wall_first_result_2028_s"], 82.129, 1e-4)   # CIRC1118-1: F* = 9.6 < 10, so a depth charge; was 1e3 * (t[1] * 1e-6 + 1e-4) + 1e3 * 1e-4
     near(i["wall_first_result_2028_min"], 1.37, 0.005)                    # "1.6 min"   # CIRC1118-1: was 1.58
-    near(r28.wall_time_s[0], 1812.70, 1e-4)   # CIRC1118-1: F* = 9.6 < 10, a small depth charge; was sum(1e3 * (x * 1e-6 + 1e-4) for x in t)
+    near(r28t.wall_time_s[0], 1812.70, 1e-4)   # CIRC1118-1: F* = 9.6 < 10, a small depth charge; was sum(1e3 * (x * 1e-6 + 1e-4) for x in t)
     near(i["wall_time_2028_min"], 30.21, 0.001)                           # box "34 min"   # CIRC1118-1: was 34.32
     near(i["wall_time_2028_min_r23"], 84.2, 0.001)                        # the r23 box (1e4 x 6 steps), record   # CIRC1118-1: was 99.0
     assert i["shot_overhead_s"] == 1e-4
 
 
-def test_2028_workspace_restores_factory_feed(a, r28):
+def test_2028_workspace_restores_factory_feed(at, r28t):
     """R10: with 16 workspace qubits 8 U_FFT run at once and F* = N_T / D_T >= 10 at the high schedule; with the
     2 workspace qubits needed to run any primitive F* ~ 1.7 (factory.json: 1.5). At 64 workspace the schedule is
     factory.json's 628 / 3882 per step."""
-    i = r28.intermediates
+    i = r28t.intermediates
     assert 9.5 <= i["f_star_2028_per_step"][0] < 10 and i["f_star_2028_per_step"][1] > 50   # CIRC1118-1: was 10 <= F* < 11
     assert i["f_star_2028_at_2_workspace"] < 2
-    b = dataclasses.replace(a, workspace_2028=c.Assumed(64, "test"))
+    b = dataclasses.replace(at, workspace_2028=c.Assumed(64, "test"))
     lo, hi = m.step_depth_2028(b, 21.1098)
     near(lo, 570, 0.002)   # CIRC1118-1: was 628
     near(hi, 3354, 0.001)   # CIRC1118-1: was 3882
-    b = dataclasses.replace(a, workspace_2028=c.Assumed(8, "test"))
+    b = dataclasses.replace(at, workspace_2028=c.Assumed(8, "test"))
     assert m.model(b, "2028").intermediates["f_star"][0] < 10           # 8 is too few
     # the R9 exports: full benchmark, shot-averaged
     e = c.depth_exports(i["t_per_shot"], i["t_depth_per_shot"], 7e3, 1e-6, 1e-4)
@@ -248,9 +267,141 @@ def test_2028_workspace_restores_factory_feed(a, r28):
         assert i[k] == e[k]
     assert i["baseline_ok"] == (False, True)   # CIRC1118-1: the low schedule now has F* = 9.6 < 10; was (True, True)
     assert i["wall_first_result_s"] == i["wall_first_result_2028_s"]
-    assert i["wall_campaign_s"] == r28.wall_time_s[0]
+    assert i["wall_campaign_s"] == r28t.wall_time_s[0]
     near(i["wall_serial_s"][0], 1748.51, 1e-4)   # CIRC1118-1: serial T time; the campaign is 3.7% longer (F* < 10)
     assert i["wall_campaign_s"] > i["wall_serial_s"][0]   # was near(wall_serial_s[0], wall_campaign_s)
+
+
+# --- 2028 box: the explicit circuit's count (card CIRC1118-2, rev 2) ------------------------------------
+
+def test_2028_circuit_counts(a, r28, r28t):
+    """The box prints the explicit link-step circuit's count: 44 Toffoli + 20 T + 13 rotations per link-step, each
+    timeslice at its own R-TOL tolerance. The tables count is carried beside it as the record."""
+    i = r28.intermediates
+    assert a.counting_2028.value == "circuit" and i["counting_2028"] == "circuit"
+    assert (i["n_toffoli_per_link_step_2028"], i["n_t_fixed_per_link_step_2028"], i["n_rot_per_link_step_2028"]) == (44, 20, 13)
+    assert m.circuit_rotations_per_link_step_2028() == 13 == 8 / 2 + 2 * 2 + 5
+    assert i["n_rot_per_shot_2028"] == 13 * 32 * 6 == 2496
+    near(i["eps_rot_2028"], c.eps_rot_for(2496), 1e-15)                  # 2.002e-3
+    near(i["synthesis_error_per_shot_2028"], 1e-2, 1e-12)
+    near(i["t_per_rotation_report"], 19.509, 1e-4)                       # box "19.5 T per rotation"
+    t_rot = i["t_per_rotation_report"]
+    near(i["magnetic_t_per_link_step_2028"], 7 * (3 * 8 + 3 * 4) + 4 * t_rot, 1e-12)        # 330.0 -> "3.3e2"
+    near(i["electric_t_per_link_step_2028"], 7 * (2 * 2 + 4) + 20 + 9 * t_rot, 1e-12)       # 251.6 -> "2.5e2"
+    near(i["t_per_link_step_2028"], 581.62, 1e-4)                        # box "5.8e2"
+    assert c.tex_hard_ops(i["magnetic_t_per_link_step_2028"]) == r"$3.3{\times}10^{2}$"
+    assert c.tex_hard_ops(i["electric_t_per_link_step_2028"]) == r"$2.5{\times}10^{2}$"
+    assert c.tex_hard_ops(i["t_per_link_step_2028"]) == r"$5.8{\times}10^{2}$"
+    near(i["t_per_shot_2028"], 111671.27, 1e-6)                          # box "1.1e5"
+    near(i["t_first_result_shot_2028"], 17993.56, 1e-6)                  # box "1.8e4"
+    assert r28.hard_ops == (i["t_first_result_shot_2028"], i["t_per_shot_2028"])
+    for j in range(1, 7):                                                # each slice is its own R-TOL circuit
+        near(i["eps_per_slice_2028"][j], c.eps_rot_for(416 * j), 1e-12)
+        near(i["t_per_slice_2028"][j], j * 32 * (7 * 44 + 20 + 13 * c.t_per_rotation(c.eps_rot_for(416 * j))), 1e-12)
+    near(r28.breakdown_total(), i["t_per_shot_2028"], 1e-12)
+    assert {p.name for p in r28.breakdown} == {f"{k}_circuit" for k in ("U_mul", "U_inv", "U_Tr", "U_F", "U_phase")}
+    assert all(p.status is c.CircuitStatus.COMPILED and "CIRC1118-2" in p.note for p in r28.breakdown)
+    # the 1e5-T reference count
+    near(i["t_per_shot_2028_over_rfi"], 1.117, 1e-3)                     # "1.1 times": near, not a fit
+    near(i["per_step_cut_needed_2028"], 1.117, 1e-3)                     # "at least 1.1x"
+    assert i["levers_close_2028_lo"] is True and i["levers_close_2028_hi"] is True
+    assert 5.0 < i["steps_within_rfi_2028"] < 6.0 and i["t_per_slice_2028"][5] < 1e5 < i["t_per_slice_2028"][6]   # five of the six steps
+    assert i["t_first_result_shot_2028_over_rfi"] < 0.2
+    near(i["quench_first_result_over_rfi_2028"][0], 5.945, 1e-3)         # "5.9-15 times the 2028 target"
+    near(i["quench_first_result_over_rfi_2028"][1], 15.01, 1e-3)
+    # the record: the count from the papers' gate tables, and the ratio
+    ti = r28t.intermediates
+    assert ti["counting_2028"] == "tables" and not any(k.startswith("tables_") for k in ti)
+    for k in m.TABLES_RECORD_2028:
+        assert i[f"tables_{k}"] == ti[k], k
+    assert i["tables_hard_ops_2028"] == r28t.hard_ops
+    near(i["circuit_over_tables_2028"][0], 0.2251, 1e-3)
+    near(i["circuit_over_tables_2028"][1], 0.2210, 1e-3)
+    near(i["tables_over_circuit_2028"], 4.524, 1e-3)                     # "4.5 times below"
+    # the register does not depend on the count (CIRC1118-3)
+    assert r28.lq == r28t.lq == (185, 186)
+    # the other instance inputs follow the same switch
+    assert m.evolution_2028(a, 6)["t"] == r28.hard_ops[1] and m.evolution_2028(a, 6, "tables")["t"] == r28t.hard_ops[1]
+    with pytest.raises(ValueError):
+        m.evolution_2028(a, 6, "papers")
+    with pytest.raises(ValueError):
+        dataclasses.replace(a, counting_2028=c.Stated("papers", "test"))
+    with pytest.raises(ValueError):                                      # the circuit is built for H_KS only
+        dataclasses.replace(a, hamiltonian=c.Stated("I", "test"))
+    with pytest.raises(ValueError):                                      # and for d = 2
+        dataclasses.replace(a, dim_2028=c.Stated(3, "test"))
+    # the 2033 target keeps the tables
+    assert m.model(dataclasses.replace(a, counting_2028=c.Stated("tables", "test")), "2033").hard_ops == m.model(a, "2033").hard_ops
+
+
+def test_2028_circuit_walls(a, r28, r28t):
+    """Card CIRC1118-2: 'the wall times are scaled from the model at the new T count'. Each slice's T-depth is the
+    tables schedule's times the slice's T ratio, so F* is the tables schedule's and the wall follows the T count."""
+    i, ti = r28.intermediates, r28t.intermediates
+    tr = c.REACTION_TIME_S
+    wall = 0.0
+    for j in range(7):
+        t, tt = i["t_per_slice_2028"][j], ti["t_per_slice_2028"][j]
+        dep_hi = j * m.step_depth_2028(a, c.t_per_rotation(ti["eps_per_slice_2028"][j]))[1] * t / tt if j else 0.0
+        wall += 1e3 * (max(t * 1e-6, dep_hi * tr) + 1e-4)
+        if j == 1:
+            near(i["wall_first_result_2028_s"], wall, 1e-12)
+    near(r28.wall_time_s[0], wall, 1e-12)
+    near(i["wall_first_result_2028_s"], 18.640, 1e-4)
+    near(i["wall_first_result_2028_min"], 0.3107, 1e-3)                  # box "0.3 min"
+    near(r28.wall_time_s[0], 402.82, 1e-4)
+    near(i["wall_time_2028_min"], 6.714, 1e-3)                           # box "6.7 min"
+    assert round(i["wall_first_result_2028_min"], 1) == 0.3 and round(i["wall_time_2028_min"], 1) == 6.7
+    near(i["shot_time_2028_s"], 0.11177, 1e-3)                           # box "longest shot ~0.1 s"
+    assert r28.shots == (7e3, 7e3) and i["shots_first_result_2028"] == 2e3
+    for k in (0, 1):                                                     # F* held: 9.65 (high schedule), 50.4 (low)
+        near(i["f_star"][k], ti["f_star"][k], 1e-4)
+    assert i["f_star_2028_per_step"] == ti["f_star_2028_per_step"]
+    assert i["baseline_ok"] == ti["baseline_ok"] == (False, True)
+    near(i["t_depth_per_shot"][1] / ti["t_depth_per_shot"][1], 0.2219, 2e-3)
+    assert i["wall_first_result_s"] == i["wall_first_result_2028_s"] and i["wall_campaign_s"] == r28.wall_time_s[0]
+    e = c.depth_exports(i["t_per_shot"], i["t_depth_per_shot"], 7e3, 1e-6, 1e-4)
+    for k in c.DEPTH_EXPORTS[:5]:
+        assert i[k] == e[k]
+    # the walls scale with the T count to within the per-shot overhead
+    near(r28.wall_time_s[0] / r28t.wall_time_s[0], 0.2222, 2e-3)
+    # record: the circuit's own as-soon-as-possible T-depth has F* = 19 but needs more than 8 rotations in flight
+    assert i["circuit_asap_t_depth_2028"] == (m.CIRCUIT_ASAP_T_DEPTH_2028[1], m.CIRCUIT_ASAP_T_DEPTH_2028[6])
+    assert 18.5 < i["circuit_asap_f_star_2028"][1] < i["circuit_asap_f_star_2028"][0] < 19.5
+
+
+def test_2028_circuit_counts_are_counts_json(a, r28, r28t):
+    """The model's circuit table is circuits/ch05_bt_link_step/counts.json, block by block, and the totals the model
+    derives from it are the walked totals. counts.json's own 'model' columns are the tables count."""
+    import json
+    f = Path(__file__).resolve().parents[2] / "circuits" / "ch05_bt_link_step" / "counts.json"
+    if not f.is_file():
+        pytest.skip("circuits/ not beside the package (paper-tree layout)")
+    x = json.loads(f.read_text())
+    i = r28.intermediates
+    for tier, n, t in (("first", 1, r28.hard_ops[0]), ("full", 6, r28.hard_ops[1])):
+        cc = x["circuit"][tier]
+        assert cc["steps"] == n and cc["n_links"] == 32 and cc["logical_qubits"] == 176
+        assert set(cc["blocks"]) == set(m.CIRCUIT_2028)
+        for name, (pc, calls, term) in m.CIRCUIT_2028.items():
+            b = cc["blocks"][name]
+            assert (b["per_call"]["n_toffoli"], b["per_call"]["n_rot"], b["per_call"]["n_t_fixed"]) == (pc.toffoli, pc.n_rot, pc.t_gates), name
+            assert b["calls_per_link_step"] == calls and b["calls"] == calls * 32 * n
+        near(cc["t_total"], t, 1e-12)
+        near(cc["eps_rot"], i["eps_per_slice_2028"][n], 1e-12)
+        assert cc["n_rot"] == 416 * n and cc["n_toffoli"] == 1408 * n and cc["n_t_fixed"] == 640 * n
+        near(cc["t_depth"], m.CIRCUIT_ASAP_T_DEPTH_2028[n], 1e-9)
+        # counts.json's model columns are the tables count the model keeps as its record
+        near(x["model"][tier]["t_total"], r28t.hard_ops[0 if n == 1 else 1], 1e-12)
+        near(x["ratios_circuit_over_model"][tier]["t_total"], i["circuit_over_tables_2028"][0 if n == 1 else 1], 1e-12)
+    full = x["circuit"]["full"]
+    near(full["t_magnetic_per_link_step"], i["magnetic_t_per_link_step_2028"], 1e-12)
+    near(full["t_electric_per_link_step"], i["electric_t_per_link_step_2028"], 1e-12)
+    near(full["t_per_link_step"], i["t_per_link_step_2028"], 1e-12)
+    near(full["c_t"], i["t_per_rotation_report"], 1e-12)
+    assert tuple(x["model"]["lq"]) == r28.lq
+    # the circuit has no Hadamard-test or synthesis ancilla: 176 = 160 link + 16 workspace
+    assert 176 == i["gauge_qubits_2028"] + i["workspace_2028"] == r28.lq[1] - 2 - i["rus_ancilla_2028"]
 
 
 # --- 2033 box (app03:131-171) ----------------------------------------------
@@ -719,9 +870,10 @@ def test_s648_assumptions_are_noted(a, r33, rcd):
 def test_instance_rows(a, r28, r33, rcd):
     rows28 = m.INSTANCE_ROWS(a, "2028", r28)
     assert len(rows28) == 2
-    assert rows28[0][2][0] == pytest.approx(7.995e4, rel=1e-3) and not rows28[0][3].get("conditional")   # CIRC1118-1: was 9.473e4
-    assert rows28[1][3]["conditional"] is True and rows28[1][3]["condition"].startswith(">=5.9x")
-    assert all(x[1] == (177, 178) for x in rows28)
+    assert rows28[0][2][0] == pytest.approx(1.7994e4, rel=1e-3) and not rows28[0][3].get("conditional")   # CIRC1118-2: the circuit; tables 7.995e4 (CIRC1118-1; 9.473e4 before)
+    assert rows28[1][2] == (r28.hard_ops[1], r28.hard_ops[1]) and "(1.1x the 1e5-T envelope)" in rows28[1][0]
+    assert rows28[1][3]["conditional"] is True and rows28[1][3]["condition"].startswith(">=1.1x")   # CIRC1118-2: was >=5.9x
+    assert all(x[1] == (185, 186) for x in rows28)
     rows33 = m.INSTANCE_ROWS(a, "2033", r33)
     assert len(rows33) == 1 and rows33[0][2] == r33.intermediates["t_deepest"] == r33.hard_ops
     assert not rows33[0][3].get("conditional") and "ETH" in rows33[0][3]["condition"]
@@ -751,11 +903,13 @@ def test_bad_inputs_rejected(a):
 @pytest.mark.skipif(not TEX.exists(), reason="chapter .tex not beside the scripts tree")
 @pytest.mark.parametrize("phrase", [
     # r16 sweep: box derivation rows moved to the prose; pins follow them there
-    r"Logical qubits & $178$ \\",
-    r"Per-shot T & first result: $8.0\times 10^{4}$ (one step of $0.045$ fm/$c$)",   # style pass 2026-10-08: box row reworded, numbers unchanged
-    r"full benchmark: $5.1\times 10^{5}$ ($6$ Trotter steps of $a_t/4$ to $t_{\max} = 0.15$ fm/$c$)",   # style pass 2026-10-08: box row reworded, numbers unchanged
+    r"Logical qubits & $186$ \\",
+    r"Cross-checks & Turro--Ciavarella--Yao~\cite{arxiv_2402_04221,arxiv_2502_17551}, and the explicit 176-qubit circuit~\cite{FNAL_Resource_Estimation_repo} \\",   # CIRC1118-2
+    r"T per link-step & $5.8\times 10^{2}$ (magnetic $3.3\times 10^{2}$, electric $2.5\times 10^{2}$; $19.5$ T per rotation at the six-step tolerance) \\",   # CIRC1118-2: the explicit circuit; tables 2.6e3 (6.6e2, 2.0e3; 21.1)
+    r"Per-shot T & first result: $1.8\times 10^{4}$ (one step of $0.045$ fm/$c$)",   # CIRC1118-2: was 8.0e4;   # style pass 2026-10-08: box row reworded, numbers unchanged
+    r"full benchmark: $1.1\times 10^{5}$ ($6$ Trotter steps of $a_t/4$ to $t_{\max} = 0.15$ fm/$c$)",   # CIRC1118-2: was 5.1e5;   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"Shots & first result $2\times 10^{3}$ ($8.5\times 10^{4}$ for $30\%$); full benchmark $7\times 10^{3}$ ($7$ measurements) \\",   # MD1117-19 2026-11-17: was '($7$ measurement times)';   # re-pinned 2026-11-12 (batch 6): the 30% count added (shots_first_result_2028_at_30pct = 8.458e4);   # style pass 2026-10-08: box row reworded, numbers unchanged
-    r"first result $1.4$ min; full benchmark $30$ min per $k$; longest shot $\sim 0.5$ s \\",   # MD1117-20b 2026-11-17: was 'per $k$ on one machine;';   # style pass 2026-10-08: box row reworded, numbers unchanged
+    r"first result $0.3$ min; full benchmark $6.7$ min per $k$; longest shot $\sim 0.1$ s \\",   # CIRC1118-2: was 1.4 min, 30 min, 0.5 s;   # MD1117-20b 2026-11-17: was 'per $k$ on one machine;';   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"Logical qubits & $\sim 490$ ($436$--$536$), within the 2033 target \\",   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
     r"Per-shot T & $2.3\times 10^{9}$--$8.4\times 10^{9}$, mostly the quench (Fig.~\ref{fig:budget_split}); second spacing $1.1\times 10^{10}$ \\",   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # re-pinned 2026-11-12 (card RF3-ch5-s216: Sigma(216x3) hop row; was 6.7e9-2.4e10, 3.2e10);   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
     r"The hydrodynamic decay time (bar) has no basis at this $k$",   # MD1117-16 2026-11-17: was 'The hydrodynamic $\tau$ has no basis';   # re-pinned 2026-11-09 (referee cards, Q5-6): sentence became the measurement figure; the caption keeps the claim
@@ -946,8 +1100,8 @@ def test_r25_verifier_2028_first_result_at_30pct():
     i = m.model(m.Assumptions(), "2028").intermediates
     assert i["shots_first_result_2028_at_30pct"] == pytest.approx(2 * (1 - 0.16**2) / (0.16**2 * 0.3**2 * 0.1**2))
     assert i["shots_first_result_2028_at_30pct"] == pytest.approx(8.458e4, rel=1e-3)      # "~8.5e4"
-    assert i["wall_first_result_2028_at_30pct_h"] == pytest.approx(0.9648, rel=1e-3)        # "~1.1 h"   # CIRC1118-1: was 1.115
-    assert i["wall_first_result_2028_at_30pct_all_one_step_h"] == pytest.approx(1.927, rel=1e-3)   # CIRC1118-1: was 2.228
+    assert i["wall_first_result_2028_at_30pct_h"] == pytest.approx(0.2190, rel=1e-3)        # CIRC1118-2: the circuit; tables 0.9648 (CIRC1118-1; 1.115 before)
+    assert i["wall_first_result_2028_at_30pct_all_one_step_h"] == pytest.approx(0.4356, rel=1e-3)   # CIRC1118-2: tables 1.927
     assert i["shots_first_result_2028"] == 2e3                                             # box unchanged
 
 
@@ -1118,7 +1272,8 @@ def test_g7_2028_step_rule(r28):
     assert round(i["trotter_2028_sd_err_full"], 3) == 0.083 and round(i["trotter_2028_free_err_full"], 3) == 0.044
     assert round(i["trotter_2028_sd_err_first"], 3) == 0.081 and i["trotter_2028_free_err_first"] < 0.1
     assert round(i["trotter_2028_dt_first_max_fm"], 3) == 0.048
-    near(i["t_per_shot_2028"], 5.052e5, 1e-3) and near(i["t_first_result_shot_2028"], 9.473e4, 1e-3)   # CIRC1118-1: was 5.939e5
+    near(i["t_per_shot_2028"], 1.1167e5, 1e-3)   # CIRC1118-2: the circuit; tables 5.052e5 (CIRC1118-1; 5.939e5 before)
+    near(i["t_first_result_shot_2028"], 1.7994e4, 1e-3)
     tex = TEX.read_text()
     # re-pinned 2026-11-09 (referee cards, Q5-6): both sentences became rows of Table tab:ch05_trotter
     assert r"2028 benchmark, six steps of $a_t/4$ & $6$ & $0.08$ & $0.04$ & -- \\" in tex
@@ -1218,7 +1373,7 @@ def test_t3_second_spacing_at_its_own_step(a, r33):
 # Thermal state by quench (author ruling 2026-10-05): E-rho-OQ and the Gibbs sampler retired as priced routes
 # --------------------------------------------------------------------------- #
 
-def test_quench_assumptions_and_2028_record(a, r28):
+def test_quench_assumptions_and_2028_record(a, r28t):
     """quench_c = (2, 2 pi) and a one-a_s ramp are Assumed with the ETH sources; the 2028 box stays non-thermal and
     the prose prices the quench there as a record: 8 + 22-68 = 30-76 prep steps in front of the one-step first
     result, 3.2e6-8.1e6 T, 32-81x the 1e5-T target (ruling (C))."""
@@ -1231,7 +1386,7 @@ def test_quench_assumptions_and_2028_record(a, r28):
     q = m.quench_steps(a, 0.01, 160.0, 2.0)                               # the retired 160 MeV record
     assert (q["ramp"], q["th"], q["prep"]) == (20, 247, 267)
     assert m.quench_steps(a, 0.01, 300.0, 2.0)["prep"] == 152 and m.quench_steps(a, 0.01, 225.0, 2 * math.pi)["prep"] == 572
-    i = r28.intermediates
+    i = r28t.intermediates
     near(i["quench_inv_T_steps_2028"], 10.68, 1e-3)
     assert i["quench_ramp_steps_2028"] == 8 and i["quench_th_steps_2028"] == (22, 68)
     assert i["quench_prep_steps_2028"] == (30, 76)
@@ -1239,7 +1394,7 @@ def test_quench_assumptions_and_2028_record(a, r28):
     near(i["quench_first_result_shot_2028"][1], 6.9505e6, 1e-3)   # CIRC1118-1: was 8.0888e6
     near(i["quench_first_result_over_rfi_2028"][0], 27.3, 0.003)         # "32-81x the 1e5-T target"   # CIRC1118-1: was 31.9
     near(i["quench_first_result_over_rfi_2028"][1], 69.5, 0.003)   # CIRC1118-1: was 80.9
-    assert r28.hard_ops == (pytest.approx(7.9945e4, rel=1e-3), pytest.approx(5.0521e5, rel=1e-3))   # CIRC1118-1: was 9.473e4, 5.939e5
+    assert r28t.hard_ops == (pytest.approx(7.9945e4, rel=1e-3), pytest.approx(5.0521e5, rel=1e-3))   # CIRC1118-1: was 9.473e4, 5.939e5
     assert i["shots_first_result_2028"] == 2e3 and i["shots_2028"] == 7e3
 
 

@@ -25,7 +25,14 @@ from dataclasses import dataclass
 import math
 from . import ch02_legacy as legacy
 from .common import (Result, Published, Primitive, CircuitStatus, DEPTH_EXPORTS, Tagged, Assumed,
-                     t_per_rotation, eps_per_rotation)
+                     t_per_rotation, eps_per_rotation, RUS_ANCILLA)
+
+# Card CIRC1118-3 rev 2 (2026-11-18): the register holds one clean repeat-until-success ancilla per rotation in
+# flight. No T-depth schedule exists, so rotations run one at a time: one ancilla. The 2028 circuit has no idle
+# workspace at 104 of its rotations (circuits/ch02_four_nucleon counts.json rus_workspace: 37 qubits), and the 2033
+# register table (TRITON.md) itemizes no synthesis qubit. Was 36 and 908.
+REGISTER_STUDY = {'2028': 36, '2033': 908}     # the study files' registers, before the synthesis ancilla
+RUS_IN_FLIGHT = 1
 
 @dataclass(frozen=True)
 class Assumptions(legacy.Assumptions):
@@ -71,7 +78,7 @@ def model(a,era):
         return legacy.model(a,era)
     if era not in ('2028','2033'):raise ValueError(era)
     steps=(2,4,6) if era=='2028' else (25,50,100)
-    lq=36 if era=='2028' else 908
+    lq=REGISTER_STUDY[era]+RUS_IN_FLIGHT*RUS_ANCILLA     # 37, 909 (CIRC1118-3)
     costs=[circuit(a,era,n)[0] for n in steps]
     cost,rate=circuit(a,era,steps[-1]);nr,nt,nfixed=counts(era,steps[-1])
     study_cost=circuit(a,era,steps[-1],'study')[0]
@@ -95,6 +102,7 @@ def model(a,era):
                  steps=steps,costs_by_time=costs,costs_by_time_study=[circuit(a,era,n,'study')[0] for n in steps],
                  shots_per_estimate=repetitions,campaign_shots=campaign,campaign_T=volume,
                  campaign_T_scope='deepest-shot upper estimate' if era=='2028' else 'sum of time-specific costs',
+                 register_study=REGISTER_STUDY[era],rus_ancilla=RUS_IN_FLIGHT*RUS_ANCILLA,
                  complete_circuit=True,exact_synthesis=False)
     if era=='2033':
         nfirst=2*math.ceil(2*math.log(4/.05)/.05**2)
@@ -112,8 +120,8 @@ def model(a,era):
                   notes=('Complete correlator; classically checkable finite-volume model. Walls are serial T-count bounds; no depth schedule.',))
 
 PUBLISHED={
-    '2028':Published((36,36),(3.89e4,3.89e4),'app01:2028 complete four-nucleon correlator box (report synthesis convention, ruling 2026-10-12; study convention 8.03e4)',rel_tol=.005),
-    '2033':Published((908,908),(2.07e8,2.07e8),'app01:2033 complete mobile-triton correlator box (report synthesis convention, ruling 2026-10-12; study convention 7.23e8)',rel_tol=.005),
+    '2028':Published((37,37),(3.89e4,3.89e4),'app01:2028 complete four-nucleon correlator box (report synthesis convention, ruling 2026-10-12; study convention 8.03e4)',rel_tol=.005),
+    '2033':Published((909,909),(2.07e8,2.07e8),'app01:2033 complete mobile-triton correlator box (report synthesis convention, ruling 2026-10-12; study convention 7.23e8)',rel_tol=.005),
     'codesign':Published((800,1000),(9.5e12,2.8e13),'app01:longer-term carbon EVOLUTION scaling comparison (Ch. 3 string count, RV1118-2b)',rel_tol=.1),
 }
 

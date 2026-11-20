@@ -181,6 +181,14 @@ from dataclasses import dataclass
 
 from estimates.common import (RFI_SRC, RFI_LQ_2028, RFI_T_2028, RFI_LQ_2033, RFI_T_2033, RFI_EPS_L,
                               SECONDS_PER_YEAR as _SECONDS_PER_YEAR)   # shared anchors (2026-10-09)
+from estimates.common import RUS_ANCILLA
+
+# Card CIRC1118-3 rev 2 (2026-11-18): every register holds one clean repeat-until-success ancilla per rotation in
+# flight. In all three rungs the synthesized rotations run one at a time (2028: on the flag and signal qubits, the
+# projector phase while the AND holds all 3 workspace qubits, circuits/ch04_logdet_staggered; 2033 and the 1e4-LQ
+# rung: the multiplexed O_A load puts every rotation on the critical path), so one ancilla. Was 18, 83, 90.
+RUS_IN_FLIGHT = 1
+RUS_QUBITS = RUS_IN_FLIGHT * RUS_ANCILLA
 from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive,
                               CircuitStatus, Result, Published, ERAS, SYNTHESIS_SRC,
                               T_PER_TOFFOLI, mcx_toffoli_count, EPS_SYN, EPS_SYN_SRC, eps_rot_for,
@@ -504,7 +512,7 @@ def color_qubits(Nc: int) -> int:
 
 
 def register(V: int, D: int, Nc: int, n_qpe: int, n_anc: int) -> int:
-    return site_qubits(V) + neighbor_qubits(D) + color_qubits(Nc) + n_qpe + n_anc
+    return site_qubits(V) + neighbor_qubits(D) + color_qubits(Nc) + n_qpe + n_anc + RUS_QUBITS
 
 
 def scaling_units(D: int, V: int, base: float) -> float:
@@ -520,7 +528,7 @@ def column_qubits_M(D: int) -> int:
 
 def register_M(V: int, D: int, Nc: int, n_qpe: int, n_anc: int) -> int:
     """Eq. Nq with the column index of M (the Tr M^-1 rungs, R3)."""
-    return site_qubits(V) + column_qubits_M(D) + color_qubits(Nc) + n_qpe + n_anc
+    return site_qubits(V) + column_qubits_M(D) + color_qubits(Nc) + n_qpe + n_anc + RUS_QUBITS
 
 
 def scaling_units_M(D: int, V: int, base: float, power: int = 1) -> float:
@@ -698,9 +706,9 @@ def _model_2028(a: Assumptions) -> Result:
     flag, sig = int(a.be_flag_qubits_2028.lo), int(a.qet_signal_qubits_2028.lo)
     work, had = int(a.mcx_workspace_2028.lo), int(a.hadamard_qubits_2028.lo)
     n_qpe, sign = int(a.n_qpe_2028.lo), int(a.qme_sign_qubits_2028.lo)
-    overhead = flag + sig + work + had                                     # 6
-    lq = site + col + overhead                                             # 18
-    lq_qme = lq - had + site + n_qpe + sign                                # 34
+    overhead = flag + sig + work + had + RUS_QUBITS                        # 7 (6 before CIRC1118-3)
+    lq = site + col + overhead                                             # 19 (18)
+    lq_qme = lq - had + site + n_qpe + sign                                # 35 (34)
 
     # --- T per block-encoding query and per shot -----------------------------
     # --- accuracy target (needed first: it sets the synthesis budget) ---------
@@ -833,7 +841,7 @@ def _model_2028(a: Assumptions) -> Result:
         "site_qubits": site, "column_qubits": col, "column_qubits_formula": neighbor_qubits_free(D),
         "column_qubits_gauged": neighbor_qubits(D),
         "be_flag_qubits": flag, "qet_signal_qubits": sig, "mcx_workspace_qubits": work,
-        "hadamard_qubits": had, "overhead_V_independent": overhead,
+        "hadamard_qubits": had, "rus_qubits": RUS_QUBITS, "overhead_V_independent": overhead,
         "projector_controls": col + flag, "projector_workspace_needed": col + flag - 2,
         "lq_hadamard_route": lq, "n_qpe": n_qpe, "qme_sign_qubits": sign, "qme_purification_qubits": site,
         "lq_qme_route": lq_qme,
@@ -953,12 +961,12 @@ def _model_2033(a: Assumptions) -> Result:
 
     # --- register (Eq. Nq with the column index of M, R3) ------------------------------------------------
     site, col_M, col = site_qubits(V), column_qubits_M(D), color_qubits(Nc)
-    lq = site + col_M + col + n_qpe + n_anc                     # 13+4+4+12+50 = 83
-    lq_box_sum = site + int(a.neighbor_box_2033.lo) + col + n_qpe + n_anc   # 83 (box addends)
-    lq_incoherent = lq - n_qpe                                  # 71
-    lq_16x4 = register_M(int(a.V_16x4.lo), D, Nc, n_qpe, n_anc)   # 86
-    lq_128x4 = register_M(int(a.V_128x4.lo), D, Nc, n_qpe, n_anc) # 98
-    lq_W_column = register(V, D, Nc, n_qpe, n_anc)              # 85: the M^dag M column index, before R3
+    lq = site + col_M + col + n_qpe + n_anc + RUS_QUBITS        # 13+4+4+12+50+1 = 84 (83 before CIRC1118-3)
+    lq_box_sum = site + int(a.neighbor_box_2033.lo) + col + n_qpe + n_anc + RUS_QUBITS   # 84 (box addends)
+    lq_incoherent = lq - n_qpe                                  # 72 (71)
+    lq_16x4 = register_M(int(a.V_16x4.lo), D, Nc, n_qpe, n_anc)   # 87 (86)
+    lq_128x4 = register_M(int(a.V_128x4.lo), D, Nc, n_qpe, n_anc) # 99 (98)
+    lq_W_column = register(V, D, Nc, n_qpe, n_anc)              # 86 (85): the M^dag M column index, before R3
     VF = int(a.n_s.lo) * Nc * Nf * V                            # 7.4e4 flavor-stacked (not printed)
     VF_single = int(a.n_s.lo) * Nc * V                          # 2.5e4 per flavor
 
@@ -1042,7 +1050,8 @@ def _model_2033(a: Assumptions) -> Result:
         "site_qubits": site, "neighbor_qubits": col_M, "color_qubits": col,
         "neighbor_qubits_box": int(a.neighbor_box_2033.lo),
         "neighbor_qubits_M_dag_M": neighbor_qubits(D),                                  # 6, before R3
-        "n_qpe": n_qpe, "n_anc": n_anc, "overhead_V_independent": n_qpe + n_anc,   # 62
+        "n_qpe": n_qpe, "n_anc": n_anc, "rus_qubits": RUS_QUBITS,
+        "overhead_V_independent": n_qpe + n_anc + RUS_QUBITS,   # 63 (62 before CIRC1118-3)
         "lq_eq": lq, "lq_box_sum": lq_box_sum, "lq_incoherent_route": lq_incoherent,
         "lq_with_W_column_index": lq_W_column,
         "lq_16x4": lq_16x4, "lq_128x4": lq_128x4, "site_qubits_128x4": site_qubits(int(a.V_128x4.lo)),
@@ -1137,8 +1146,8 @@ def _model_codesign(a: Assumptions) -> Result:
     p_D = int(a.be_D_power_M.lo)
     tg, t0 = a.t_gate_s.lo, a.shot_overhead_s.lo
 
-    lq = register_M(V, D, Nc, n_qpe, n_anc)                     # 20+4+4+12+50 = 90
-    lq_prod = register_M(Vp, D, Nc, n_qpe, n_anc)               # 94
+    lq = register_M(V, D, Nc, n_qpe, n_anc)                     # 20+4+4+12+50+1 = 91 (90 before CIRC1118-3)
+    lq_prod = register_M(Vp, D, Nc, n_qpe, n_anc)               # 95 (94)
     d_inv = a.d_inv_codesign.lo                                 # 5e3 (LP law, R11)
     d_inv_law = d_inv_lp(a.kappa_codesign.lo, a.d_inv_eps_rel.lo)   # 5000.0
     d_inv_ln = d_inv_formula(a.kappa_codesign.lo, a.eps_2033.lo, math.e)   # 1.15e4
@@ -1209,7 +1218,7 @@ def _model_codesign(a: Assumptions) -> Result:
     inter = {
         "site_qubits": site_qubits(V), "column_qubits": column_qubits_M(D), "color_qubits": color_qubits(Nc),
         "n_qpe": n_qpe, "n_anc": n_anc,
-        "lq_eq": lq, "lq_with_W_column_index": register(V, D, Nc, n_qpe, n_anc),     # 92 before R3
+        "lq_eq": lq, "lq_with_W_column_index": register(V, D, Nc, n_qpe, n_anc),     # 93 (92) before R3
         "site_qubits_production": site_qubits(Vp), "lq_production": lq_prod,
         "kappa": a.kappa_codesign.lo, "d_inv": d_inv, "d_inv_lp_law": d_inv_law,
         "d_inv_formula_ln": d_inv_ln,
@@ -1311,7 +1320,7 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(18, 18), hard_ops=(1.9e4, 3.5e4),
+    "2028": Published(lq=(19, 19), hard_ops=(1.9e4, 3.5e4),
                       src="app12:2028 box lines 119-122: 'Logical qubits 18: 8 site + 4 column index + 1 "
                           "block-encoding flag + 1 QET signal + 3 multi-control workspace + 1 Hadamard-test "
                           "ancilla' (QME upgrade path 34); 'Per-shot 1.9--3.5e4 T-gates, derived here' (ruling "
@@ -1320,12 +1329,12 @@ PUBLISHED = {
                           "not synthesized; 2.0--4.1e4 at the fixed 1e-4 under 'SHIFT + 1%', d = 84; 2.7--5.4e4 "
                           "at d = 112 under R7; '~30 LQ, ~3e4 T' at V=2^4 before it). Model 1.898e4-3.544e4: 0.1%, 1.3%",
                       rel_tol=0.02),
-    "2033": Published(lq=(83, 83), hard_ops=(2.1e8, 2.1e8),
+    "2033": Published(lq=(84, 84), hard_ops=(2.1e8, 2.1e8),
                       src="app12 1000-LQ box: 'Logical qubits 83 (13 site + 4 column index + 4 color + 12 QPE + 50 "
                           "ancilla)'; 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has "
                           "9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
                       rel_tol=0.02),
-    "codesign": Published(lq=(90, 90), hard_ops=(2.6e11, 2.6e11),
+    "codesign": Published(lq=(91, 91), hard_ops=(2.6e11, 2.6e11),
                           src="app12 1e4-LQ paragraph: 'V ~ 24^3x48 ... d_inv ~= 5e3 costs 2.6e11 T by Eq. Ngate_hybrid "
                               "on a 90-LQ algorithmic register (20 site + 4 column index + 4 color + 12 QPE + ~50 "
                               "ancilla)' (R3 reprice at D V log2 V, 2026-10-02; was 92 LQ, ~1e12 T). Model 2.567e11: 1.3%",
