@@ -26,18 +26,20 @@ def main():
     wall = i["wall_per_shot_s"]
     year = m.SECONDS_PER_YEAR
     window = i["campaign_horizon_yr"]
-    rows = [(" 313 MeV, reweighted", i["shots_total"]),
-            (" 313 MeV, every point", i["shots_total_direct"]),
-            (" 400 MeV, every point", i["grid_shots_sc_by_m_q"][400.0]),
-            (" 500 MeV, every point", i["grid_shots_sc_by_m_q"][500.0])]
+    # RV1118-10c: the shot depends on T (filter degree from the mass-term bound), so each row is the model's own
+    # sum over T rows of shots x wall per shot, at the low and high per-shot ends
+    rows = [(" 313 MeV, reweighted", i["shots_total"], i["wall_campaign_yr"]),
+            (" 313 MeV, every point", i["shots_total_direct"], i["wall_campaign_direct_yr"]),
+            (" 400 MeV, every point", i["grid_shots_sc_by_m_q"][400.0], i["wall_direct_by_m_q_yr"][400.0]),
+            (" 500 MeV, every point", i["grid_shots_sc_by_m_q"][500.0], i["wall_direct_by_m_q_yr"][500.0])]
 
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(6.5, 2.35), width_ratios=[1.6, 1])
 
     labels = []
     n = len(rows) + 1
-    for k, (name, shots) in enumerate(rows):
+    for k, (name, shots, yrs) in enumerate(rows):
         y = n - 1 - (k + 1 if k else 0)
-        lo, hi = (shots * w / year for w in wall)
+        lo, hi = yrs
         ax.barh(y, hi - lo, left=lo, height=0.5, color=ff.BLUE)
         ax.text(hi * 1.1, y, f"{sig2(lo)}–{sig2(hi)} yr", va="center", ha="left", fontsize=7, color=ff.INK)
         labels.append((y, f"$m_q=${name}\n{sci(shots)} shots"))
@@ -47,7 +49,7 @@ def main():
     labels.append((y, "depth limit"))   # C10R-5 (markup board 2026-11-09): row label, not a text beside the bar
     ax.axvline(window, color=ff.INK, ls="--", lw=0.8)
     ax.text(window * 1.07, n - 0.42, "five-year window", fontsize=7, color=ff.INK, va="center")
-    ax.set(xscale="log", xlim=(0.15, 5000), ylim=(-0.5, n - 0.15), xlabel="serial campaign on one machine (yr)")
+    ax.set(xscale="log", xlim=(0.15, 1.2e4), ylim=(-0.5, n - 0.15), xlabel="serial campaign on one machine (yr)")
     ax.set_yticks([y for y, _ in labels], [t for _, t in labels], fontsize=7)
     ax.tick_params(axis="y", length=0)
 

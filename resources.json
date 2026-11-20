@@ -533,12 +533,12 @@
    "shots_hi": 6000,
    "wall_time_s_hi": 91570322.44372709,
    "shots_first": [
-    17,
-    34
+    708,
+    1415
    ],
    "wall_first_result_s": [
-    259449.24692389343,
-    518898.49384778686
+    10805298.048359796,
+    21595334.376312304
    ],
    "t_evolution_raw": 14492400724.226261,
    "t_evolution_net": 14492400724.226261,
@@ -745,13 +745,13 @@
     1014
    ],
    "t": [
-    2727403958.6754518,
-    5543606622.228161
+    3006856661.9403234,
+    8584250483.431269
    ],
    "codesign": false,
-   "src": "app07:2033 box ('~500-1000' rounds 514-1014; '2.8e9-5.6e9': the QSVT/TPQ thermal state, author ruling 2026-10-05, Ch. 9's construction: 17 filter calls of degree 30, 2-4 c_step per query, 2.7726e9-5.6340e9; conditional on the reference state; was '8.4e13-4.4e14', the priced Chen-Kastoryano-Gilyen sampler, open item 1(a) 2026-10-04; before F2 '>~5.5e9'); rel_tol 0.10",
+   "src": "app07:2033 box ('~500-1000' rounds 514-1014; '3.0e9-8.6e9' since RV1118-10c (2026-11-18, on the CIRC1118-1 recost): the degree per grid T from the mass-term bound, 33 (200 MeV, 2 c_step) to 46 (100 MeV, 4 c_step); was '2.7e9-5.5e9' at the assumed beta||H|| = 1e2: the QSVT/TPQ thermal state, author ruling 2026-10-05, Ch. 9's construction: 17 filter calls of degree 30, 2-4 c_step per query, 2.7726e9-5.6340e9; conditional on the reference state; was '8.4e13-4.4e14', the priced Chen-Kastoryano-Gilyen sampler, open item 1(a) 2026-10-04; before F2 '>~5.5e9'); rel_tol 0.10",
    "conditional": true,
-   "note": "QSVT/TPQ thermal state (author ruling 2026-10-05): 17 filter calls of degree 30, 2-4 Trotter steps per query; conditional on a reference state of filtered amplitude ~0.1 (referee C1). The Gibbs sampler (8.4e13-4.4e14) is a record, not plotted"
+   "note": "QSVT/TPQ thermal state (author ruling 2026-10-05): 17 filter calls of degree 33-46 (mass-term bound over T = 100-200 MeV, RV1118-10c), 2-4 Trotter steps per query; conditional on a reference state of filtered amplitude ~0.1 (referee C1). The Gibbs sampler (8.4e13-4.4e14) is a record, not plotted"
   },
   {
    "ch": 10,

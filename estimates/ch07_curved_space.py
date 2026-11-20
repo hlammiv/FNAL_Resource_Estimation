@@ -368,6 +368,10 @@ class Assumptions:
         (1, 2), "1 = strict worst shell at n = 1; 2 covers n ~ 0.5 (x1.8) or loss of shell averaging in a "
                 "resonant non-Gaussian state (shot audit r25)", src="shot_audit.json ch 7")
     precision_first_2033: Tagged = Stated(0.3, "app04:79,88", "R1 (H. Lamm 2026-10-02): first result at 30% statistical error")
+    first_result_scalar_2033: Tagged = Assumed(
+        1, "RV1118-7c (H. Lamm 2026-11-18): the first result reads the most occupied scalar shell "
+                  "(n_k = scalar_n_max_proxy) at 30%, where the Gaussian truncation misses by up to 66%, not the fermion "
+                  "shells it reproduces to 5-18%; 0 restores the fermion n_k = 1 shot rule (17-34 shots, record)")
     precision_campaign_2033: Tagged = Stated(0.1, "app04:79,88", "10% per shell, the chapter's physics target")
     profiles_first_2033: Tagged = Stated(1, "app04:79,88", "first claim: one a(t) profile at one realistic coupling")
     profiles_campaign_2033: Tagged = Stated(
@@ -798,10 +802,13 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
     n_set = a.n_settings_2033.lo
     nb = a.occupation_band_2033.lo
     m_sh = a.worst_shell_modes_2033.lo
-    def shots_per_profile(eps):
-        base = n_set * ((nb + 0.5) / nb) ** 2 / (m_sh * eps ** 2)
+    def shots_per_profile(eps, n=nb):
+        base = n_set * ((n + 0.5) / n) ** 2 / (m_sh * eps ** 2)
         return base, (math.ceil(base * a.shot_margin_2033.lo - 1e-9), math.ceil(base * a.shot_margin_2033.hi - 1e-9))
-    base_first, spp_first = shots_per_profile(a.precision_first_2033.lo)     # 16.67 -> (17, 34)
+    base_first_fermion, spp_first_fermion = shots_per_profile(a.precision_first_2033.lo)   # record: 16.67 -> (17, 34)
+    # RV1118-7c: the first result reads the most occupied scalar shell at 30% (n = 0.057, m' = 3, x1-2 margin)
+    n_first = a.scalar_n_max_proxy.lo if a.first_result_scalar_2033.lo else nb
+    base_first, spp_first = shots_per_profile(a.precision_first_2033.lo, n_first)      # 707 -> (707, 1414)
     base_camp, spp_camp = shots_per_profile(a.precision_campaign_2033.lo)    # 150 -> (150, 300)
     shots_first = (a.profiles_first_2033.lo * spp_first[0], a.profiles_first_2033.hi * spp_first[1])
     shots_camp = (a.profiles_campaign_2033.lo * spp_camp[0], a.profiles_campaign_2033.hi * spp_camp[1])
@@ -835,7 +842,9 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
     t_total = t_core + t_sweep + t_qft_readout + t_ferm_readout     # 1.490e10 (box "1.5e10")
     t_shot_s = t_total * gt + t0                            # 1.490e4 s (4.1 h)
     t_reference_s = t_vacuum_reference * gt + t0            # 363 s: the prep-only run paired with each shot
-    wall_first = (shots_first[0] * (t_shot_s + t_reference_s), shots_first[1] * (t_shot_s + t_reference_s))   # 3.0-6.0 d
+    wall_first = (shots_first[0] * (t_shot_s + t_reference_s), shots_first[1] * (t_shot_s + t_reference_s))   # 125-250 d
+    # the fermion shells in the first result's shots (binomial n(1 - n), m' = 12), at n_k = 0.5 and 0.1
+    eps_ferm_first = {n: math.sqrt((1 - n) / (n * a.fermion_shell_modes_2033.lo * shots_first[0])) for n in (0.1, 0.5)}
     wall_camp = (shots_camp[0] * (t_shot_s + t_reference_s), shots_camp[1] * (t_shot_s + t_reference_s))       # 0.73-2.9 yr
     e_folds = (2.0 / 3.0) * math.log(1.0 + 1.5 * T_phys)   # 1.85
     n_steps_ds = T_phys / a.dt_Hinf_2028.lo                 # 20
@@ -966,6 +975,14 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
         "vacuum_reference_fraction": t_vacuum_reference / t_total,  # 0.024
         "de_sitter_variant_steps": n_steps_ds,                      # 20
         "de_sitter_variant_t": t_ds_variant,                        # 1.19e7 ("~1.2e7")
+        # RV1118-7d: what the variant is. The 2033 register and step circuit (5^3, phi^4 at K = 16 + one Wilson
+        # fermion, 7.2e5 T per step at the shot's eps), in a de Sitter a(t) over the 2033 T_phys = 10/H_inf at the 2028
+        # step 0.5/H_inf: 20 steps, evolution only (no switch-on, boost, sweep or readout), at its own R-TOL eps.
+        # A cost comparison, not a target: that step is 13-28% off continuum de Sitter (map_vs_desitter_2028_one_step).
+        "de_sitter_variant_register": f"{reg['V']} sites, K = {int(a.K_2033.lo)}, N_f = {int(a.N_f_2033.lo)}",
+        "de_sitter_variant_dt_Hinf": a.dt_Hinf_2028.lo,              # 0.5
+        "de_sitter_variant_t_per_step": t_ds_variant / n_steps_ds,  # 6.0e5 (looser eps than the 2e4-step shot)
+        "de_sitter_variant_over_2033_shot": t_ds_variant / t_total,  # 8e-4
         "de_sitter_variant_over_envelope": t_ds_variant / ceiling,
         "hwp32_t_over_plain": hwp["t"] / (32 * sc["t_per_rot"]),
         "hwp32_ancilla": hwp["ancilla"],                            # 31 (E26, r22; was 37)
@@ -976,7 +993,12 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
         "shot_margin": (a.shot_margin_2033.lo, a.shot_margin_2033.hi),
         "precision_first": a.precision_first_2033.lo,               # 0.3
         "precision_campaign": a.precision_campaign_2033.lo,         # 0.1
-        "shots_per_profile_first_strict": base_first,               # 16.67
+        "first_result_shell": "scalar" if a.first_result_scalar_2033.lo else "fermion",   # RV1118-7c
+        "first_result_n_k": n_first,                                # 0.057
+        "shots_per_profile_first_fermion_record": spp_first_fermion,   # (17, 34) before RV1118-7c
+        "fermion_eps_in_first_result": eps_ferm_first,              # {0.1: 3.4%, 0.5: 1.1%}
+        "scalar_fault_bias_first": f_faulted * dn_per_fault / n_first,   # 26%: late-fault bound on that shell
+        "shots_per_profile_first_strict": base_first,               # 707 (was 16.67)
         "shots_per_profile_first": spp_first,                       # (17, 34)
         "shots_per_profile_campaign_strict": base_camp,             # 150
         "shots_per_profile_campaign": spp_camp,                     # (150, 300)
@@ -1048,7 +1070,8 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
         f"+ QFT setting {t_qft_readout:.3g} + fermion out-basis bound {t_ferm_readout:.3g} = {t_total:.4g}, "
         f"{t_total / ceiling:.1f}x the 1e9 reference budget (beyond the 1.5x small-overshoot rule).",
         f"Shots per profile (R6): {n_set:g} x ((n+1/2)/n)^2 / (m' eps^2) at n = {nb:g}, m' = {m_sh:g}: "
-        f"{base_first:.2f} at 30% -> {spp_first}, {base_camp:.0f} at 10% -> {spp_camp} (x1-2 margin).",
+        f"{base_camp:.0f} at 10% -> {spp_camp} (x1-2 margin); first result on the scalar shell (n = {n_first:g}): "
+        f"{base_first:.1f} at 30% -> {spp_first} (fermion rule, record: {spp_first_fermion}).",
         f"First result (R1), one machine: 1 profile, {shots_first[0]}-{shots_first[1]} shots x ({t_shot_s:.4g} + "
         f"{t_reference_s:.3g} reference-run) s = "
         f"{wall_first[0] / 86400:.2f}-{wall_first[1] / 86400:.2f} d.",

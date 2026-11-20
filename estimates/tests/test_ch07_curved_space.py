@@ -355,6 +355,15 @@ def test_2033_de_sitter_variant(r33):
     i = r33.intermediates
     _is(i["de_sitter_variant_steps"], 20)
     assert 1.15e7 <= i["de_sitter_variant_t"] < 1.25e7   # "~1.2e7 T"   app04:103
+    # RV1118-7d: the 2033 lattice and fields (5^3, K = 16, one Wilson fermion) at the 2028 step, evolution only
+    assert i["de_sitter_variant_register"] == "125 sites, K = 16, N_f = 1"
+    assert i["de_sitter_variant_dt_Hinf"] == 0.5
+    assert i["de_sitter_variant_t_per_step"] < i["t_per_step"]     # its own looser eps_rot
+    assert i["de_sitter_variant_over_2033_shot"] < 1e-3
+    if TEX.exists():
+        tex = TEX.read_text()
+        assert r"As a cost comparison only, the 2033 lattice and fields in de Sitter" in tex
+        assert r"$1.2\times 10^{7}$ T of evolution, in $20$ steps of the 2028 $\Delta t$" in tex
 
 
 def test_2033_per_shot_total_is_sum_of_box_lines(r33):
@@ -382,17 +391,23 @@ def test_2033_shots_wall_time_campaign(r33):
     t = i["t_per_shot"][0]
     assert i["n_settings"] == 2 and i["occupation_band"] == 1 and i["worst_shell_modes"] == 3
     _is(i["shots_per_profile_campaign_strict"], 150)       # 2 x 2.25 / (3 x 0.01)
-    _is(i["shots_per_profile_first_strict"], 150 / 9)
-    assert i["shots_per_profile_first"] == (17, 34)        # "17--34 shots"
+    # RV1118-7c (2026-11-18): the first result reads the most occupied scalar shell, n = 0.057, at 30%
+    assert i["first_result_shell"] == "scalar" and i["first_result_n_k"] == 0.057
+    _is(i["shots_per_profile_first_strict"], 2 * (0.557 / 0.057) ** 2 / (3 * 0.09))
+    assert i["shots_per_profile_first"] == (708, 1415)     # "7.1e2--1.4e3"
+    assert i["shots_per_profile_first_fermion_record"] == (17, 34)   # the retired fermion first result
+    assert 0.255 < i["scalar_fault_bias_first"] < 0.265    # "at most 26% on that scalar shell"
+    e = i["fermion_eps_in_first_result"]
+    assert e[0.1] < 0.1 and e[0.5] < 0.1                   # fermion shells at the campaign's 10% or better
     assert i["shots_per_profile_campaign"] == (150, 300)   # "150--300 per profile"
     assert i["profiles_first"] == 1 and i["profiles_campaign"] == (10, 20)
-    assert i["shots_first"] == (17, 34)
+    assert i["shots_first"] == (708, 1415)
     assert i["shots_campaign"] == (1500, 6000)             # "1.5--6.0e3"
     _is(i["t_shot_s"], t * 1e-6 + 1e-4)        # "1.5e4 s", max subroutine time
     assert 1.45e4 <= i["t_shot_s"] < 1.55e4
     assert 4.05 <= i["t_shot_hours"] < 4.15     # "4.1 h"
     lo, hi = i["wall_first_result_d"]
-    assert 2.95 <= lo < 3.05 and 5.95 <= hi < 6.05          # "3.0--6.0 days" (2026-10-09: reference run in the wall)
+    assert 124.5 <= lo < 125.5 and 249.5 <= hi < 250.5      # "125--250 days" (RV1118-7c; was 3.0--6.0 on the fermion shells)
     lo, hi = i["wall_campaign_yr"]
     assert 0.72 <= lo < 0.735 and 2.85 <= hi < 2.95         # "0.73--2.9 yr" (2026-10-09)
     # 2026-10-09: each shot is paired with a prep-only vacuum-reference run (2.4% of a shot) in the wall times
@@ -400,7 +415,7 @@ def test_2033_shots_wall_time_campaign(r33):
     _is(tr, i["t_vacuum_reference_per_shot"] * 1e-6 + 1e-4)
     assert 360 <= tr < 366
     _is(i["wall_campaign_s"][1], 6000 * (t * 1e-6 + 1e-4 + tr))
-    _is(i["wall_first_result_s"][0], 17 * (t * 1e-6 + 1e-4 + tr))
+    _is(i["wall_first_result_s"][0], 708 * (t * 1e-6 + 1e-4 + tr))
     assert i["campaign_fits_horizon"] is True              # "inside the 5-year horizon"
     # Result carries the campaign band as flat (lo, hi) floats (common.Result contract)
     assert r33.shots == (1500, 6000)
@@ -464,7 +479,7 @@ def test_chapter_text_assumes_one_machine():
                    "50-profile", "Hadamard-test", "10 IR modes", "60 momentum bins",
                    "split into", "re-preparation", "shot survival", "rung", " arm "):
         assert banned not in tex, banned
-    for s in (r"$3.0$--$6.0$ days", r"$0.73$--$2.9$~yr", r"$17$--$34$", r"$450$ shots",
+    for s in (r"$125$--$250$ days", r"$0.73$--$2.9$~yr", r"$7.1\times 10^{2}$--$1.4\times 10^{3}$", r"$450$ shots",   # RV1118-7c
               r"$1.5$--$6.0\times 10^{3}$", r"$\epsilon_l\lesssim 7\times 10^{-12}$", r"$222$--$242$",
               r"$1030$--$1050$", r"\approx 270$--$910$", r"$1.5\times 10^{10}$ T gates",
               r"$m_\phi\Delta t=0.05$", r"$1.6$--$5.6\times 10^{7}$"):

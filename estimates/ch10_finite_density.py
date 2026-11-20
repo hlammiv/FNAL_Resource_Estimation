@@ -197,6 +197,8 @@ from estimates.groups import (GROUPS, PRIMCOST, MAGNETIC, magnetic_per_link,
                               fp_printed, FP_KEY, mcx_toffolis)
 from estimates.common import HWP_SRC, RUS_ANCILLA, hwp_ancilla
 
+HBARC_MEV_FM = 197.3269804   # hbar c in MeV fm (CODATA)
+
 TEX = "app07"
 SECONDS_PER_YEAR = _SECONDS_PER_YEAR   # common.SECONDS_PER_YEAR
 SECONDS_PER_MONTH = SECONDS_PER_YEAR / 12.0
@@ -297,6 +299,16 @@ class Assumptions:
                                    "The coupling-independent mass term alone spans V N_c N_stag a m_q = 72 x 0.317 = 22.8/a, so beta||H|| >= 225 at "
                                    "T = 100 MeV (beta = 9.87 a; hop, electric and magnetic terms add more, but g^2 is not fixed): d_beta >= 46 and the "
                                    "shot >= 4.3e9 T (referee ch9-ch10-01, 2026-11-09). The chapter now calls it assumed and the shot a lower bound")
+    beta_h_rule_2033: Tagged = Assumed(
+        "mass_bound", "RV1118-10c (H. Lamm 2026-11-18, 'use the correct bounds'): the 2033 filter degree at each grid "
+                      "temperature from the spectral width of the mass term, V N_c N_stag m_q / T (a cancels), rounded "
+                      "up since d_beta >= sqrt(beta W ln 1/delta_beta): 46, 41, 38, 35, 33 at T = 100-200 MeV. A rigorous "
+                      "lower bound on the width in the N_B = 0 Gauss-law sector: the two staggered-filled Fock states "
+                      "(even sites full and odd empty, and the reverse) with links in the trivial irrep are colour "
+                      "singlets with N_B = 0 and equal hop, electric and magnetic expectations, and differ in mass "
+                      "energy by 72 m_q. The electric and magnetic widths scale as g^2 and 1/g^2 and g^2 is not fixed; "
+                      "the hop has only the triangle upper bound 24 links x 6 N_stag / (2a) = 216/a, 9.5x the mass "
+                      "width. 'assumed' restores beta||H|| = beta_h_2033 at every T (record)")
     c_mix: Tagged = Stated(20, f"{TEX}:105",
                            "t_mix = c beta||H|| with c ~ 20; 'least controlled constant in the 2033 costing'. Referee F2 "
                            "(2026-10-04): read as c sweeps of the jump set (t_mix ~ c at per-jump rate 1)")
@@ -356,6 +368,9 @@ class Assumptions:
                                      "Lighter quarks (the a m_q = 0.1 of the G6 phase check) give kappa_2 ~ 2 and no "
                                      "campaign; heavier ones starve the T = 100 MeV points of baryon events "
                                      "(m_q_mev_sensitivity)")
+    lattice_spacing_fm: Tagged = Stated(0.2, f"{TEX}:2033 box", "'a = 0.2 fm (box 0.4 fm)'; converts a m_q to MeV")
+    am_q_light: Tagged = Assumed(0.1, "the light-quark mass of the G6 phase check, in lattice units: m_q = 0.1 / a = "
+                                      "98.7 MeV at a = 0.2 fm (RV1118-10d)")
     m_q_mev_sensitivity: Tagged = Assumed((400.0, 500.0), "the grid total is also quoted at m_q = 400 and 500 MeV "
                                                           "(m_B = 1.2 and 1.5 GeV; a m_q = 0.41, 0.51 at a = 0.2 fm)")
     sc_site_degeneracy: Tagged = Assumed((1, 10, 10, 1), "DERIVED (Hamiltonian strong coupling, Banks-Susskind-Kogut "
@@ -657,7 +672,7 @@ def gibbs_band(a: Assumptions, d: int, L: int, n_stag: int, beta_h: float, mix_c
 
 
 def qsvt_thermal(a: Assumptions, d: int, L: int, n_stag: int, beta_h: float, n_sys: int,
-                 query_cost: float, n_refl: int | None = None) -> dict:
+                 query_cost: float, n_refl: int | None = None, ceil_degree: bool = False) -> dict:
     """Author ruling 2026-10-05: the QSVT/TPQ thermal state, the construction of Ch. 9 (app06 route (iv)).
 
     Filter: prepares e^{-beta(H - mu_B N_B)/2}|psi> with a QSVT polynomial of degree
@@ -680,7 +695,7 @@ def qsvt_thermal(a: Assumptions, d: int, L: int, n_stag: int, beta_h: float, n_s
     k = math.ceil(math.pi / (4.0 * theta))
     calls = 2 * k + 1 if a.aa_call_rule.value == "2k+1" else k
     d_exact = math.sqrt(beta_h * math.log(1.0 / a.delta_beta.lo))
-    d_b = round(d_exact)
+    d_b = math.ceil(d_exact - 1e-9) if ceil_degree else round(d_exact)   # ceil: the degree of a bound (RV1118-10c)
     queries = calls * d_b
     step_eq = queries * query_cost
     rot_step = _rot_per_step(a, d, L, n_stag)["total"]
@@ -704,11 +719,19 @@ def qsvt_thermal(a: Assumptions, d: int, L: int, n_stag: int, beta_h: float, n_s
 
 
 def qsvt_band(a: Assumptions, d: int, L: int, n_stag: int, beta_h: float, n_sys: int,
-              n_refl: int | None = None) -> dict:
+              n_refl: int | None = None, ceil_degree: bool = False) -> dict:
     """low / high QSVT shot at the two ends of the stated query cost (2, 4 c_step)."""
     lo, hi = a.qsvt_query_cost.value
-    return {"low": qsvt_thermal(a, d, L, n_stag, beta_h, n_sys, lo, n_refl),
-            "high": qsvt_thermal(a, d, L, n_stag, beta_h, n_sys, hi, n_refl)}
+    return {"low": qsvt_thermal(a, d, L, n_stag, beta_h, n_sys, lo, n_refl, ceil_degree),
+            "high": qsvt_thermal(a, d, L, n_stag, beta_h, n_sys, hi, n_refl, ceil_degree)}
+
+
+def beta_h_by_T(a: Assumptions, n_sites: int, n_stag: int) -> dict:
+    """RV1118-10c: beta||H|| per grid temperature. 'mass_bound': the mass-term spectral width V N_c N_stag m_q over T
+    (a lower bound on the width, see beta_h_rule_2033); 'assumed': beta_h_2033 at every T (record)."""
+    if a.beta_h_rule_2033.value == "assumed":
+        return {T: a.beta_h_2033.lo for T in a.grid_T_mev.value}
+    return {T: n_sites * a.nc.value * n_stag * a.m_q_mev.lo / T for T in a.grid_T_mev.value}
 
 
 def _wall_shot_at_baseline(a: Assumptions, t_shot: float, d_hi: float) -> float:
@@ -1231,9 +1254,15 @@ def _model_2033(a: Assumptions) -> Result:
 
     # HEADLINE (author ruling 2026-10-05): the QSVT/TPQ thermal state, Ch. 9's construction. 17 filter calls (8 rounds at
     # amplitude 0.1) of degree 30, 510 queries at 2-4 c_step each, plus reference, signal rotations and reflections.
-    qb = qsvt_band(a, d, L, ns33, beta_h, lq_system, lq[1])        # reflections on the full register (1014)
+    qb_assumed = qsvt_band(a, d, L, ns33, beta_h, lq_system, lq[1])   # record: beta||H|| = 1e2 at every T (2.73-5.54e9)
+    # RV1118-10c (2026-11-18): the degree per grid temperature from the mass-term bound, rounded up
+    bound = a.beta_h_rule_2033.value == "mass_bound"
+    bh_T = beta_h_by_T(a, geo["n_sites"], ns33)                    # 225, 180, 150, 129, 113 at T = 100-200 MeV
+    qb_T = {T: qsvt_band(a, d, L, ns33, bh, lq_system, lq[1], ceil_degree=bound) for T, bh in bh_T.items()}
+    T_hot, T_cold = max(bh_T, key=lambda T: -bh_T[T]), max(bh_T, key=lambda T: bh_T[T])   # 200, 100 MeV
+    qb = {"low": qb_T[T_hot]["low"], "high": qb_T[T_cold]["high"]}  # the band over the grid
     q_lo, q_hi = qb["low"], qb["high"]
-    t_range = (q_lo["t_shot"], q_hi["t_shot"])                     # 2.77e9 - 5.63e9
+    t_range = (q_lo["t_shot"], q_hi["t_shot"])                     # 3.0e9 (T = 200, 2 c_step) - 8.6e9 (T = 100, 4)
     t_shot = t_range[0]                                            # the low end: breakdown and scalar records
 
     # shots (Eq. Nshot_fd, referee F1): sum over the 25 points of V1(T, mu) / delta^2, V1 the delta-method
@@ -1299,18 +1328,63 @@ def _model_2033(a: Assumptions) -> Result:
              "high": (a.t_depth_2033.value[0] * sc[1], a.t_depth_2033.value[1] * sc[1])}
     wall_shot_lo = _wall_shot_at_baseline(a, t_range[0], d_end["low"][1])     # serial: F* >= 17.5 at each end
     wall_shot_hi = _wall_shot_at_baseline(a, t_range[1], d_end["high"][1])
-    wall_shot_rng = (wall_shot_lo, wall_shot_hi)                   # 2.8e3 - 5.6e3 s
-    wall_campaign = (shots * wall_shot_lo, shots * wall_shot_hi)   # 4.1 - 8.3 yr (Skellam record 23 - 46)
-    wall_fr = (fr_n[0] * wall_shot_lo, fr_n[1] * wall_shot_hi)     # 32 - 66 d (Skellam record 0.26 - 2.8 yr)
-    wall_point = (shots_point * wall_shot_lo, shots_point * wall_shot_hi)
-    floor_campaign = (shots * d_end["low"][0] * REACTION_TIME_S, shots * d_end["high"][1] * REACTION_TIME_S)
+    wall_shot_rng = (wall_shot_lo, wall_shot_hi)                   # 3.0e3 - 8.6e3 s over the grid (RV1118-10c)
+    t_assumed = (qb_assumed["low"]["t_shot"], qb_assumed["high"]["t_shot"])   # records keep the assumed-1e2 shot
+    wall_shot_assumed = tuple(t * a.t_gate_s.lo + a.shot_overhead_s.lo for t in t_assumed)   # serial, F* >= 17.5
+    # RV1118-10c: each T row at its own shot. Per T and end: T, T-depth scaled by its T ratio, serial wall.
+    def _wall_T(T, end):
+        t = qb_T[T][end]["t_shot"]
+        return _wall_shot_at_baseline(a, t, a.t_depth_2033.value[1] * t / t_hsim_bound)
+    def _depth_T(T, end, k):
+        return a.t_depth_2033.value[k] * qb_T[T][end]["t_shot"] / t_hsim_bound
+    wall_shot_T = {T: (_wall_T(T, "low"), _wall_T(T, "high")) for T in qb_T}
+    rows_rw = {T: v[0] for T, v in g_sc_rw_rows.items()}
+    use_rw = a.nb_model.value == "strong_coupling" and g_sc_rw < shots_direct
+    if use_rw:
+        rows_used = rows_rw
+    else:
+        rows_used = {T: sum(n for (TT, _), n in g_pr["per_point"].items() if TT == T) for T in qb_T}
+    wall_campaign = tuple(sum(n * wall_shot_T[T][k] for T, n in rows_used.items()) for k in (0, 1))   # 5.2-10.6 yr
+    T_fr = 150.0
+    wall_fr = (fr_n[0] * wall_shot_T[T_fr][0], fr_n[1] * wall_shot_T[T_fr][1])   # the T = 150 MeV row
+    floor_campaign = (sum(n * _depth_T(T, "low", 0) for T, n in rows_used.items()) * REACTION_TIME_S,
+                      sum(n * _depth_T(T, "high", 1) for T, n in rows_used.items()) * REACTION_TIME_S)
+    wall_campaign_direct = tuple(sum(n * wall_shot_T[TT][k] for (TT, _), n in g_sc["per_point"].items())
+                                 for k in (0, 1))
+    wall_point = tuple(w / n_grid for w in wall_campaign_direct)   # average directly sampled point: 0.53 - 1.1 yr
     horizon_s = a.campaign_horizon_yr.lo * SECONDS_PER_YEAR
     # r23: one machine. What the 5-year horizon holds, and the cut the full grid needs to fit it.
     shots_in_horizon = (horizon_s / wall_shot_hi, horizon_s / wall_shot_lo)
     points_in_horizon = tuple(x / shots_point for x in shots_in_horizon)
-    horizon_reduction = (wall_campaign[0] / horizon_s, wall_campaign[1] / horizon_s)   # 0.82 - 1.7x
-    t_shot_to_fit = (horizon_s / shots - a.shot_overhead_s.lo) / a.t_gate_s.lo   # 3.4e9 T/shot at 4.6e4 shots
+    horizon_reduction = (wall_campaign[0] / horizon_s, wall_campaign[1] / horizon_s)   # 1.05 - 2.1x
+    t_shot_to_fit = (horizon_s / shots - a.shot_overhead_s.lo) / a.t_gate_s.lo   # record: one shot size for the grid
     fr_reduction = (wall_fr[0] / horizon_s, wall_fr[1] / horizon_s)              # < 1: the first result fits
+    # RV1118-10d: the light-quark campaign at a m_q = 0.1 (m_q = 98.7 MeV at a = 0.2 fm), reweighted, at the
+    # degree its own mass term gives (record; the chapter quotes the direct total)
+    mq_light = a.am_q_light.lo * HBARC_MEV_FM / a.lattice_spacing_fm.lo
+    g_light = grid_shots_sc(a, mq_light, a.eps_stat.lo, n_min)
+    light_rw_rows = {T: min((row_samples_sc(a, mq_light, T, a.eps_stat.lo, a.eps_chi4_chi2_target.lo, n_min, (e1, e2)),
+                             (e1, e2)) for e1 in range(0, 601, 25) for e2 in range(e1 + 25, 601, 25))[0]
+                     for T in a.grid_T_mev.value}
+    wall_light_direct_at_heavy_shot = tuple(sum(n * wall_shot_T[TT][k] for (TT, _), n in g_light["per_point"].items())
+                                            for k in (0, 1))
+    wall_light_rw_at_heavy_shot = tuple(sum(n * wall_shot_T[T][k] for T, n in light_rw_rows.items()) for k in (0, 1))
+    # RV1118-10c: the campaign exports follow the per-T shots (the cross-paired depth_exports values would price every
+    # shot at the T = 100 MeV degree); f_star and the depth band stay the cross-paired contract values
+    dx = dict(dx)
+    dx["floor_wall_s"] = floor_campaign                            # 0.95 - 6.2 yr
+    dx["wall_serial_s"] = wall_campaign
+    dx["serial_yr"] = tuple(w / SECONDS_PER_YEAR for w in wall_campaign)
+    dx["factories_for_1yr"] = tuple(FACTORY_BASELINE * sum(n * qb_T[T][end]["t_shot"] for T, n in rows_used.items())
+                                    * a.t_gate_s.lo / SECONDS_PER_YEAR for end in ("low", "high"))
+    f1yr = dx["factories_for_1yr"]
+    dx["fits_1yr"] = (f1yr[1] <= dx["f_star"][0], f1yr[0] <= dx["f_star"][1])
+    fits_1yr_matched = (f1yr[1] <= f_matched[0], f1yr[0] <= f_matched[1])
+    wall_direct_by_m_q = {}                                        # every-point grid at m_q_mev_sensitivity, per-T shots
+    for x in a.m_q_mev_sensitivity.value:
+        pp = grid_shots_sc(a, float(x), a.eps_stat.lo, n_min)["per_point"]
+        wall_direct_by_m_q[float(x)] = tuple(sum(n * wall_shot_T[TT][k] for (TT, _), n in pp.items()) / SECONDS_PER_YEAR
+                                             for k in (0, 1))
 
     eps_l_req = (a.faults_per_shot.lo / t_range[1], a.faults_per_shot.lo / t_range[0])   # 1.8e-11, 3.6e-11
     faults_floor = (t_range[0] * a.eps_l_floor.lo, t_range[1] * a.eps_l_floor.lo)        # 28 - 57 at 1e-8
@@ -1349,8 +1423,14 @@ def _model_2033(a: Assumptions) -> Result:
     LV = 4
     geo3 = _geometry(d, LV, a.n_stag_2033.value, a.nc.value, a.group.value)
     v3_lq = (geo3["gauge_lq"] + geo3["fermion_lq"] + anc_lo, geo3["gauge_lq"] + geo3["fermion_lq"] + anc_hi)
-    v3_beta_h = beta_h * geo3["n_sites"] / geo["n_sites"]
-    v3_qb = qsvt_band(a, d, LV, ns33, v3_beta_h, geo3["gauge_lq"] + geo3["fermion_lq"], v3_lq[1])
+    v3_beta_h_assumed = beta_h * geo3["n_sites"] / geo["n_sites"]   # record: 800 (extensive 1e2)
+    v3_bh_T = beta_h_by_T(a, geo3["n_sites"], ns33)                 # RV1118-10c: 1803 (100 MeV) - 901 (200 MeV)
+    if not bound:
+        v3_bh_T = {T: v3_beta_h_assumed for T in v3_bh_T}
+    v3_qb_T = {T: qsvt_band(a, d, LV, ns33, bh, geo3["gauge_lq"] + geo3["fermion_lq"], v3_lq[1], ceil_degree=bound)
+               for T, bh in v3_bh_T.items()}
+    v3_qb = {"low": v3_qb_T[T_hot]["low"], "high": v3_qb_T[T_cold]["high"]}
+    v3_beta_h = (v3_bh_T[T_hot], v3_bh_T[T_cold])
     v3_t = (v3_qb["low"]["t_shot"], v3_qb["high"]["t_shot"])
     # records (pre-ruling): uncontrolled 2e3-step / 10x-cut Hamiltonian simulation and the 10x-cut Gibbs sampler
     v3_steps = (n_steps * geo3["n_sites"] / geo["n_sites"]) / 10.0
@@ -1358,7 +1438,7 @@ def _model_2033(a: Assumptions) -> Result:
     v3_eps = _eps(a, v3_n_rot)
     v3_c_be = _t_per_step(a, d, LV, ns33, v3_eps)
     v3_t_hsim = v3_steps * v3_c_be
-    v3_gb = gibbs_band(a, d, LV, ns33, v3_beta_h, mix_cut=10.0)
+    v3_gb = gibbs_band(a, d, LV, ns33, v3_beta_h_assumed, mix_cut=10.0)   # record at the assumed 800
     v3_g_shot = v3_gb["central"]["t_sample"]
 
     inter = dict(
@@ -1410,7 +1490,7 @@ def _model_2033(a: Assumptions) -> Result:
         gibbs_t_per_sampler_step=gc["t_per_sampler_step"], gibbs_t_sample_band=g_band,
         gibbs_t_per_shot=g_shot, gibbs_xk_sample=gxk, gibbs_t_per_shot_xk=g_xk, gibbs_t_per_shot_range=g_range,
         gibbs_xk_over_central=g_xk / g_shot, gibbs_over_hsim_bound=g_shot / t_hsim_bound,
-        gibbs_over_qsvt=(g_shot / t_range[1], g_xk / t_range[0]),
+        gibbs_over_qsvt=(g_shot / t_assumed[1], g_xk / t_assumed[0]),   # record, at the assumed-1e2 QSVT shot
         gibbs_wall_per_shot_yr=tuple((t * a.t_gate_s.lo + a.shot_overhead_s.lo) / SECONDS_PER_YEAR for t in g_range),
         gibbs_wall_campaign_yr=tuple(shots * (t * a.t_gate_s.lo + a.shot_overhead_s.lo) / SECONDS_PER_YEAR for t in g_range),
         gibbs_eps_l_required=a.faults_per_shot.lo / g_shot,
@@ -1438,7 +1518,7 @@ def _model_2033(a: Assumptions) -> Result:
         rfi_over_eps_l=(a.eps_l_floor.lo / eps_l_req[1], a.eps_l_floor.lo / eps_l_req[0]),
         sigma360_link_qubits_min=math.ceil(math.log2(1080)),
         compression_36_vs_72=GROUPS[a.group_stretch.value].link_qubits / GROUPS[a.group.value].link_qubits,
-        v4cubed_lq=v3_lq, v4cubed_beta_h=v3_beta_h, v4cubed_qsvt=v3_qb, v4cubed_d_beta=v3_qb["low"]["d_beta"],
+        v4cubed_lq=v3_lq, v4cubed_beta_h=v3_beta_h, v4cubed_qsvt=v3_qb, v4cubed_d_beta=v3_qb["high"]["d_beta"],
         v4cubed_c_step=v3_qb["low"]["c_step"], v4cubed_t_per_shot=v3_t,
         v4cubed_steps=v3_steps, v4cubed_n_rot_per_shot=v3_n_rot, v4cubed_eps_rot=v3_eps,
         v4cubed_c_be=v3_c_be, v4cubed_t_hsim_with_10x_cut_superseded=v3_t_hsim,
@@ -1462,15 +1542,31 @@ def _model_2033(a: Assumptions) -> Result:
         grid_shots_sc_reweighted_rows={T: v[0] for T, v in g_sc_rw_rows.items()},
         grid_rw_pairs_sc_mev={T: v[1] for T, v in g_sc_rw_rows.items()},
         reweighting_saving_sc=1.0 - g_sc_rw / g_sc["total"],
-        wall_campaign_direct_yr=tuple(shots_direct * w / SECONDS_PER_YEAR for w in wall_shot_rng),
+        wall_campaign_direct_yr=tuple(w / SECONDS_PER_YEAR for w in wall_campaign_direct),
+        # RV1118-10c: the degree and the shot per grid temperature (mass-term bound)
+        beta_h_rule=a.beta_h_rule_2033.value, beta_h_by_T=bh_T,
+        d_beta_by_T={T: q["low"]["d_beta"] for T, q in qb_T.items()},
+        t_per_shot_by_T={T: (q["low"]["t_shot"], q["high"]["t_shot"]) for T, q in qb_T.items()},
+        wall_per_shot_by_T_s=wall_shot_T, campaign_rows_used=rows_used,
+        d_beta_range=(qb_T[T_hot]["low"]["d_beta"], qb_T[T_cold]["low"]["d_beta"]),
+        qsvt_assumed_record=qb_assumed,
+        t_per_shot_assumed_record=(qb_assumed["low"]["t_shot"], qb_assumed["high"]["t_shot"]),
+        v4cubed_d_beta_range=(v3_qb_T[T_hot]["low"]["d_beta"], v3_qb_T[T_cold]["low"]["d_beta"]),
+        v4cubed_beta_h_assumed_record=v3_beta_h_assumed,
+        # RV1118-10d: light quark a m_q = 0.1 (98.7 MeV), N_B at that mass, shots at the 313-MeV degree
+        m_q_light_mev=mq_light, kappa2_mu0_light=g_light["kappa2_mu0"], shots_light_direct=g_light["total"],
+        shots_light_reweighted=sum(light_rw_rows.values()),
+        wall_light_direct_yr=tuple(w / SECONDS_PER_YEAR for w in wall_light_direct_at_heavy_shot),
+        wall_light_reweighted_yr=tuple(w / SECONDS_PER_YEAR for w in wall_light_rw_at_heavy_shot),
+        wall_direct_by_m_q_yr=wall_direct_by_m_q,
         shots_per_point_skellam_record=(g_sk["min"], g_sk["max"]),
         grid_shots_sc_by_m_q=g_sc_sens, grid_shots_sc_reweighted=g_sc_rw,
         fr_chi_target_abs=a.fr_chi_target_abs.lo, fr_sc_direct=fr_sc_direct, fr_sc_reweighted=fr_sc_rw[0],
         fr_sc_pair_mev=fr_sc_rw[1], fr_samples_skellam_record=tuple(float(math.ceil(x)) for x in fr_exact_sk),
         shots_per_point_by_mu_T=g_pr["per_point"], shots_per_point_min=g_pr["min"], shots_per_point_max=g_pr["max"],
         grid_shots_k2_mid=g_mid["total"], grid_shots_k2_hi=g_hi["total"],
-        grid_wall_k2_mid_yr=tuple(g_mid["total"] * w / SECONDS_PER_YEAR for w in wall_shot_rng),
-        grid_wall_k2_hi_yr=tuple(g_hi["total"] * w / SECONDS_PER_YEAR for w in wall_shot_rng),
+        grid_wall_k2_mid_yr=tuple(g_mid["total"] * w / SECONDS_PER_YEAR for w in wall_shot_assumed),   # records
+        grid_wall_k2_hi_yr=tuple(g_hi["total"] * w / SECONDS_PER_YEAR for w in wall_shot_assumed),
         grid_shots_quark_rel=g_q_rel["total"], grid_shots_quark_abs=g_q_abs["total"],
         grid_shots_reweighted_k2_lo=g_rw_lo, grid_shots_reweighted_k2_mid=g_rw_mid,
         reweighting_saving_k2_lo=1.0 - g_rw_lo / g_sk["total"], reweighting_ratio_k2_mid=g_rw_mid / g_mid["total"],   # Skellam records
@@ -1482,6 +1578,13 @@ def _model_2033(a: Assumptions) -> Result:
         notes=(
             "LQ = 192 gauge (24 links x 8, R1) + 72 fermion (3 x 3 x 8) + 250-750 ancilla (BE workspace and the parity "
             "ancilla of parallel hops) = 514-1014, box '~500-1000'.",
+            "RV1118-10c (2026-11-18, 'use the correct bounds'): d_beta per grid T from the mass-term spectral width "
+            "72 m_q / T, rounded up: 46, 41, 38, 35, 33 at T = 100-200 MeV; shot 3.0e9 (200 MeV, 2 c_step) to 8.6e9 "
+            "(100 MeV, 4 c_step); 1,122-3,128 step equivalents; first result (T = 150 MeV) 40-82 d; campaign 5.2-10.6 yr "
+            "(1.05-2.1x the window), every point 13.3-27.1 yr; depth limit 0.95-6.2 yr; eps_l 1.2e-11 to 3.3e-11, "
+            "300-860x below the RFI rate, 30-86 faults at 1e-8. V=4^3: d_beta 92-129, 7.2e10-2.1e11 T. Rebased "
+            "2026-11-20 on the per-link U_x recost (CIRC1118-1; were 3.1e9-8.7e9, 41-84 d, 5.3-10.8 yr). The notes "
+            "below are the record at the assumed beta||H|| = 1e2.",
             "T/shot (author ruling 2026-10-05): the QSVT/TPQ thermal state, Ch. 9's construction. Filter "
             "e^{-beta(H - mu_B N_B)/2} of degree d_beta = round(sqrt(1e2 ln 1e4)) = 30; amplitude 0.1 on the reference "
             "(Assumed, as Ch. 9) -> k = ceil(pi/(4 arcsin 0.1)) = 8 rounds, 2k + 1 = 17 filter calls, 510 queries; a query "
@@ -1556,8 +1659,11 @@ PUBLISHED = {
                           "gauge 1.0e5 (E20 full fit) + hops 3.0e5 (share='link' + undo, E21) + mass 1.9e2 = 399,957 "
                           "at the R-TOL eps_rot 9.6e-4, r19); rel_tol 0.10",
                       rel_tol=0.10),
-    "2033": Published(lq=(500, 1000), hard_ops=(2.7e9, 5.5e9),   # CIRC1118-1: was (2.8e9, 5.6e9)
-                      src="app07:2033 box ('~500-1000' rounds 514-1014; '2.8e9-5.6e9': the QSVT/TPQ thermal state, author "
+    "2033": Published(lq=(500, 1000), hard_ops=(3.0e9, 8.6e9),   # RV1118-10c on CIRC1118-1: was (2.7e9, 5.5e9)
+                      src="app07:2033 box ('~500-1000' rounds 514-1014; '3.0e9-8.6e9' since RV1118-10c (2026-11-18, on the "
+                          "CIRC1118-1 recost): the "
+                          "degree per grid T from the mass-term bound, 33 (200 MeV, 2 c_step) to 46 (100 MeV, 4 c_step); "
+                          "was '2.7e9-5.5e9' at the assumed beta||H|| = 1e2: the QSVT/TPQ thermal state, author "
                           "ruling 2026-10-05, Ch. 9's construction: 17 filter calls of degree 30, 2-4 c_step per query, "
                           "2.7726e9-5.6340e9; conditional on the reference state; was '8.4e13-4.4e14', the priced "
                           "Chen-Kastoryano-Gilyen sampler, open item 1(a) 2026-10-04; before F2 '>~5.5e9'); rel_tol 0.10",
@@ -1579,7 +1685,8 @@ def INSTANCE_ROWS(a, era, r):
     if era == "2033":
         return [(r"3D SU(3) $\Sigma(36{\times}3)$ $2^3$, QSVT/TPQ", r.lq, r.hard_ops,
                  {"conditional": True,
-                  "note": "QSVT/TPQ thermal state (author ruling 2026-10-05): 17 filter calls of degree 30, 2-4 Trotter "
+                  "note": "QSVT/TPQ thermal state (author ruling 2026-10-05): 17 filter calls of degree 33-46 (mass-term "
+                          "bound over T = 100-200 MeV, RV1118-10c), 2-4 Trotter "
                           "steps per query; conditional on a reference state of filtered amplitude ~0.1 (referee C1). "
                           "The Gibbs sampler (8.4e13-4.4e14) is a record, not plotted"})]
     if era == "codesign":
