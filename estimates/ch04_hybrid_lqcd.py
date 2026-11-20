@@ -91,7 +91,7 @@ WALL TIME AND FACTORIES
     phase rotations are one sequential chain; O_c runs underneath). F* = 2.6-4.8 < 10: 74 ms per shot, 6.5 h
     (was 19-36 ms, 1.7-3.1 h). wall_first_result_s = None; wall_campaign_s = 6.5 h.
   2033 (factory.json '1000-LQ' runs, ratio carried to D V log2 V): D_T = N_T/4 (unary-iteration link load) to N_T
-    (multiplexed rotation on the flag), F* = 1-4. Corrected shot 532-2130 s (serial baseline 213 s).
+    (multiplexed rotation on the flag), F* = 1-4 (RV1118-4d, 2026-11-19: only the unary-iteration load, F* = 4, is counted). Corrected shot 533 s (serial baseline 213 s).
     First result: 1 configuration, 30% on P -> 1.39e4-4.04e4 shots -> wall_first_result_s 86 d - 2.7 yr.
     Campaign: 3 configurations, 20% on P -> 9.37e4-2.73e5 shots -> wall_campaign_s 1.6-18.4 yr (3.7x the horizon
     at the top). Workspace lever (factory.json, unpriced): 3 parallel unary-iteration subtrees on ~100 idle LQ give
@@ -342,9 +342,11 @@ class Assumptions:
     n_cfg_first_2033: Tagged = Stated(1, "ruling R1; shot audit ch04 minimal_first_result", "one configuration")
     rel_campaign_2033: Tagged = Stated(0.20, "ruling R3", "campaign: 20% relative against the classical value")
     n_cfg_campaign_2033: Tagged = Stated(3, "ruling R3 '1-3 configurations'", "three priced, the top of 1-3")
-    parallelism_2033: Tagged = Cited((1, 4), FJ + " 1000-LQ runs",
-                                     "F* = N_T / D_T: 1 for a multiplexed rotation on the flag qubit (every T on the "
-                                     "critical path), 4 for the unary-iteration (QROM) link load. Ratio-preserving: "
+    parallelism_2033: Tagged = Cited((4, 4), FJ + " 1000-LQ runs; RV1118-4d (2026-11-19)",
+                                     "F* = N_T / D_T = 4 for the unary-iteration (QROM) link load, the one counted. "
+                                     "A multiplexed rotation on the flag qubit would be F* = 1 (every T on the "
+                                     "critical path), but its synthesized rotation per link exceeds the T counted, "
+                                     "so that end is dropped (RV1118-4d; was (1, 4)). Ratio-preserving: "
                                      "D_T = N_T / F*, carried to the D V log2 V count")
     subtree_lq: Tagged = Cited(34, FJ + " 1000-LQ campaign", "~2 log2 L LQ per parallel unary-iteration subtree, "
                                                             "F* ~ 4k for k subtrees; unpriced co-design lever")
@@ -995,7 +997,7 @@ def _model_2033(a: Assumptions) -> Result:
     t_depth = (t_shot / par.hi, t_shot / par.lo)                # (5.3e7, 2.13e8)
     dx1 = depth_exports(t_shot, t_depth, shots_first, tg, t0)
     dx2 = depth_exports(t_shot, t_depth, shots_camp, tg, t0)
-    w_shot = (corrected_shot_s(t_shot, t_depth[0], tg, t0), corrected_shot_s(t_shot, t_depth[1], tg, t0))   # (533, 2130) s
+    w_shot = (corrected_shot_s(t_shot, t_depth[0], tg, t0), corrected_shot_s(t_shot, t_depth[1], tg, t0))   # (533, 533) s since RV1118-4d
     w_shot_base = t_shot * tg + t0                              # 213 s at the 10-factory baseline
     wall_first = (shots_first[0] * w_shot[0], shots_first[1] * w_shot[1])      # (7.39e6, 8.60e7) s
     wall_camp = (shots_camp[0] * w_shot[0], shots_camp[1] * w_shot[1])         # (4.99e7, 5.81e8) s
@@ -1020,12 +1022,12 @@ def _model_2033(a: Assumptions) -> Result:
     bc_t = (bc[0]["t_per_shot"], bc[1]["t_per_shot"])           # (1.83e8, 2.73e8)
     bc_shots = (bc[0]["shots"], bc[1]["shots"])                 # (1.10e4, 1.73e4)
     bc_wall = (bc_shots[0] * corrected_shot_s(bc_t[0], bc_t[0] / par.hi, tg, t0),
-               bc_shots[1] * corrected_shot_s(bc_t[1], bc_t[1] / par.lo, tg, t0))   # (5.0e6, 4.7e7) s
+               bc_shots[1] * corrected_shot_s(bc_t[1], bc_t[1] / par.lo, tg, t0))   # (5.0e6, 1.2e7) s since RV1118-4d
     bc_wall_base = tuple(n * (t * tg + t0) for n, t in zip(bc_shots, bc_t))
     # 2026-10-09 ('put some bands'): P uncertain by bc_p_uncertainty in the 1.2 fm box; shots and walls scale as 1/P
     f_p = float(a.bc_p_uncertainty.lo)
     bc_shots_band = (bc_shots[0] / f_p, bc_shots[1] * f_p)         # (5.5e3, 3.5e4)
-    bc_wall_band = (bc_wall[0] / f_p, bc_wall[1] * f_p)            # (29 d, 3.0 yr)
+    bc_wall_band = (bc_wall[0] / f_p, bc_wall[1] * f_p)            # (29 d, 272 d)
 
     n_phase = int(d_inv) + 1
     t_phase = n_phase * t_per_rotation(a.qsp_phase_eps.lo)

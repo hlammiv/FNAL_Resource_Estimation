@@ -208,11 +208,12 @@ def test_registers_bullet():
 
 
 # PR-cross-1 2026-11-13: the bullet compares upper ends (5.6 to 41). Ch. 3 string-count Trotter step (2026-11-13):
-# Ch. 3's 2033 headline is 4.7x, so six 2033 instances exceed 1e9, from 4.7 to 41 (was five, 5.6 to 41)
-@pytest.mark.parametrize("era,target,lo_end,count", [("2028", r"$10^{5}$", 1, "Five"), ("2033", r"$10^{9}$", 1, "Six")])
+# Ch. 3's 2033 headline is 4.7x, so six 2033 instances exceed 1e9, from 4.7 to 41 (was five, 5.6 to 41).
+# RV1118-3d (2026-11-18): Ch. 3 at the USDB gap is 2.0x, still above 1e9, so six, from 2 to 44
+@pytest.mark.parametrize("era,target,lo_end,count", [("2028", r"$10^{5}$", 1, "Five"), ("2033", r"$10^{9}$", 1, "Seven")])
 def test_hard_operations_bullet(era, target, lo_end, count):
     above = [ch for ch in DIGITAL if float(f"{over(ch, era):.2g}") > 1.0]
-    assert len(above) == {"Five": 5, "Six": 6}[count]
+    assert len(above) == {"Five": 5, "Six": 6, "Seven": 7}[count]   # RV1118-8b-mark: Ch. 8's nucleation circuit with the dissipator (13x)
     lo = min(over(ch, era, lo_end) for ch in above)
     hi = max(over(ch, era) for ch in above)
     assert (f"{count} of the nine {era} " in top_line()
@@ -220,21 +221,22 @@ def test_hard_operations_bullet(era, target, lo_end, count):
 
 
 def test_co_design_band_in_bullet():
-    assert [ch for ch in DIGITAL if over(ch, "2033") >= 10] == [6, 7, 9]   # staggered ruling 2026-11-13: Ch. 5 on 2^3 is 2.5-9.4x (was [5, 6, 7, 9])
+    assert [ch for ch in DIGITAL if over(ch, "2033") >= 10] == [6, 7, 8, 9]   # RV1118-8b-mark: Ch. 8 at 13x   # staggered ruling 2026-11-13: Ch. 5 on 2^3 is 2.5-9.4x (was [5, 6, 7, 9])
     assert over(6, "2033", 0) < 10 <= over(6, "2033", 1)      # "Ch. 6 at its upper end"
+    assert over(8, "2033", 0) < 10 <= over(8, "2033", 1)      # RV1118-8b-mark: "Chs. 6 and 8 only at their upper ends"
 
 
 def test_machine_time_bullet():
     within = [ch for ch in DIGITAL if campaign_over_window(ch) <= 1 and (ch, "2033") not in LOWER_BOUND]
-    assert within == [2, 3, 7]          # rn_est v2 2026-11-14: Ch. 9 (2.1-2.8 yr) is a lower bound below the window; F6: Ch. 8 is one
+    assert within == [2, 3, 4, 7]       # RV1118-4d 2026-11-19: Ch. 4 at the unary-iteration load only (1.6-4.6 yr) fits          # rn_est v2 2026-11-14: Ch. 9 (2.1-2.8 yr) is a lower bound below the window; F6: Ch. 8 is one
     assert [ch for ch in DIGITAL if campaign_status(ch) == r"\fitsopen"] == [8, 9]  # PR-q-09: Ch. 10 (1.7x) is near; rn_est v2: Ch. 9 open
     misses = [ch for ch in DIGITAL if campaign_status(ch) in (r"\fitsnear", r"\fitsno")]
-    assert misses == [4, 5, 6, 10]
+    assert misses == [5, 6, 10]
     text = top_line()
-    assert ("Three of the nine campaigns fit the five-year window on one machine. Chs.~\\ref{ch:baryogenesis} and~"
+    assert ("Four of the nine campaigns fit the five-year window on one machine. Chs.~\\ref{ch:baryogenesis} and~"
             "\\ref{ch:chiral} give lower bounds below it") in text   # VP2-ch1-a 2026-11-15 split   # re-pinned rn_est v2 2026-11-14 (PR-q-09: 'Ch. 8's gives a lower bound')
     assert "Ch.~\\ref{ch:chiral}'s bound holds only under the free-lattice readout" in text   # VP2-ch1-a 2026-11-15
-    assert "The other four miss at their upper ends" in text
+    assert "The other three miss at their upper ends" in text
     # 'every range but Ch. 10's': the depth floor at the upper end exceeds the window for every miss except Ch. 10
     assert [ch for ch in misses if x(ch, "2033", "floor_wall_s") <= WINDOW_S] == [10]
     assert ("More factories close only Ch.~\\ref{ch:finite_density}'s gap, since at the upper end of every other range "
@@ -256,4 +258,6 @@ def test_far_end_bullet():
 def test_wall_time_sentence():
     text = top_line()
     assert f"from ${x(9, '2028', 'wall_first_result_s'):.0f}$~s (the first result of Ch." in text
-    assert f"to ${x(4, '2028', 'wall_total_corrected_h'):.1f}$~h (Ch." in text
+    # RV1118-8d (2026-11-18): Ch. 8's unreduced 2028 benchmark (6.8 h) is now the longest, above Ch. 4's 6.4 h
+    assert x(8, "2028", "slope_wall_min") / 60 > x(4, "2028", "wall_total_corrected_h")
+    assert f"to ${x(8, '2028', 'slope_wall_min') / 60:.1f}$~h (Ch.~\\ref{{ch:baryogenesis}})" in text

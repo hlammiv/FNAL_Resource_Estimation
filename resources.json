@@ -77,17 +77,17 @@
     174
    ],
    "t": [
-    1117600592.1586134,
-    4656958178.490752
+    955948110.4187076,
+    1954028272.5800245
    ],
    "codesign": false,
-   "src": "app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', '1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, '<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8)",
+   "src": "app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', '1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, '<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8). RV1118-3d (2026-11-18): 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9)",
    "fits": false,
    "multiple": [
-    1.1176005921586134,
-    4.656958178490752
+    0.9559481104187076,
+    1.9540282725800244
    ],
-   "note": "near miss since the string-count Trotter step (2026-11-13)"
+   "note": "near miss at the USDB gap (RV1118-3d, 2026-11-18; x1.1-4.7 at the generic band)"
   },
   {
    "ch": 3,
@@ -102,7 +102,7 @@
     64245683709.03178
    ],
    "codesign": false,
-   "src": "app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', '1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, '<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8)",
+   "src": "app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', '1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, '<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8). RV1118-3d (2026-11-18): 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9)",
    "fits": false,
    "multiple": [
     15.462124429473848,
@@ -555,15 +555,15 @@
     174
    ],
    "t": [
-    275591.41246107686,
-    275591.41246107686
+    909451.6611215536,
+    909451.6611215536
    ],
    "codesign": false,
-   "src": "app05:2028 box ('174', '2.8e5 (9.1e5 before the assumed 3.3x step reduction)'): c_T 1239.8 x 36 x 20 = 9.095e5 raw / 3.3 = 2.756e5 (c_T 1263.1 at the 20-step budget; ruling 2026-10-11; was 1.623e5 at 12)",
+   "src": "app05:2028 box ('174', '>~9.1e5'): c_T 1263.1 x 36 x 20 = 9.095e5, unreduced (RV1118-8d, 2026-11-18; was 2.8e5 = 9.095e5 / 3.3, the assumed reduction now quoted only in the Algorithm development list)",
    "t_bound": null,
    "conditional": false,
    "reconciled": true,
-   "note": "app05:94 prints 2.8e5 = 9.095e5/3.3 at 20 steps (c_T 1263.1 derived here, R12; slope times 10 and 20 steps, ruling 2026-10-11)"
+   "note": "app05:128 prints 9.1e5 = 1263.1 x 36 x 20, unreduced (RV1118-8d; c_T derived here, R12; slope times 10 and 20 steps, ruling 2026-10-11)"
   },
   {
    "ch": 8,
@@ -578,7 +578,7 @@
     58906.78463287797
    ],
    "codesign": false,
-   "src": "app05:2028 box ('174', '2.8e5 (9.1e5 before the assumed 3.3x step reduction)'): c_T 1239.8 x 36 x 20 = 9.095e5 raw / 3.3 = 2.756e5 (c_T 1263.1 at the 20-step budget; ruling 2026-10-11; was 1.623e5 at 12)",
+   "src": "app05:2028 box ('174', '>~9.1e5'): c_T 1263.1 x 36 x 20 = 9.095e5, unreduced (RV1118-8d, 2026-11-18; was 2.8e5 = 9.095e5 / 3.3, the assumed reduction now quoted only in the Algorithm development list)",
    "t_bound": null,
    "conditional": false,
    "reconciled": false,
@@ -597,7 +597,7 @@
     294649.4585081366
    ],
    "codesign": false,
-   "src": "app05:2028 box ('174', '2.8e5 (9.1e5 before the assumed 3.3x step reduction)'): c_T 1239.8 x 36 x 20 = 9.095e5 raw / 3.3 = 2.756e5 (c_T 1263.1 at the 20-step budget; ruling 2026-10-11; was 1.623e5 at 12)",
+   "src": "app05:2028 box ('174', '>~9.1e5'): c_T 1263.1 x 36 x 20 = 9.095e5, unreduced (RV1118-8d, 2026-11-18; was 2.8e5 = 9.095e5 / 3.3, the assumed reduction now quoted only in the Algorithm development list)",
    "t_bound": null,
    "conditional": false,
    "reconciled": false,
@@ -613,10 +613,10 @@
    ],
    "t": [
     993049073.279399,
-    993049073.279399
+    13304214892.419205
    ],
    "codesign": false,
-   "src": "app05:2033 box ('1000', 'Deepest circuit >~9.9e8 T at depth 33 (MLAE), dressing ramp unpriced'). Exact 33 x 3.0056e7 + 16 x 7.42e4 = 9.930e8 (G2 2026-10-04; B2 free preparation and reflections priced 2026-10-05, was 9.763e8); base circuit 3.0e7",
+   "src": "app05:2033 box ('1000', 'Deepest circuit >~9.9e8 T at depth 33 (MLAE), dressing ramp unpriced'). Exact 33 x 3.0056e7 + 16 x 7.42e4 = 9.930e8 (G2 2026-10-04; B2 free preparation and reflections priced 2026-10-05, was 9.763e8); base circuit 3.0e7. Upper end: the note under the 2033 target, 'a nucleation circuit would reach >~1.3e10 T' with a dissipative step per Trotter step (RV1118-8b; 2.66e7 + 100 x 1.33e8 = 1.33e10; RV1118-8b-mark)",
    "t_bound": null,
    "conditional": true,
    "reconciled": true,

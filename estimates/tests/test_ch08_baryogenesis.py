@@ -115,7 +115,7 @@ def test_2028_raw_t_is_the_derived_product(r28):
     i = r28.intermediates
     assert i["site_steps"] == 36 * 20                           # 20 steps (ruling 2026-10-11; was 12)
     _close(i["t_raw_per_shot"], i["c_t"] * 720, 1e-12)
-    _close(i["t_raw_per_shot"], 9.0945e5, 1e-4)                # '9.1e5 before the assumed 3.3x step reduction'
+    _close(i["t_raw_per_shot"], 9.0945e5, 1e-4)                # box '>~9.1e5', the computed count (RV1118-8d)
     assert sci(i["t_raw_per_shot"]) == ("9.1", 5)
     assert sci(1.26e3 * 720) == ("9.1", 5)                     # c_T at 3 figures reproduces the printed raw
 
@@ -129,18 +129,22 @@ def test_2028_step_count_and_window(a, r28):
     assert i["t_window_within_prose"]
 
 
-def test_2028_banked_factor_is_assumed_and_carried_exactly(a, r28):
+def test_2028_headline_is_unreduced_and_the_assumed_factor_is_a_target(a, r28):
+    # RV1118-8d (H. Lamm 2026-11-18): the 2028 benchmark and Table 1.1 use the computed 9.1e5 only; the assumed 3.3x
+    # c_site reduction (2.8e5) appears only in the Algorithm development list
     i = r28.intermediates
     assert a.ct_reduction_banked.prov is Provenance.ASSUMED   # R17 (c): assumed development target, not derived or cited
     assert i["ct_reduction_banked"] == 3.3
     t = r28.hard_ops[0]
     assert r28.hard_ops == (t, t)
-    _close(t, i["t_raw_per_shot"] / 3.3, 1e-12)                 # 2.756e5
-    assert sci(t) == ("2.8", 5)                                 # box '2.8e5'
+    _close(t, i["t_raw_per_shot"], 1e-12)                       # 9.095e5
+    assert sci(t) == ("9.1", 5) and i["t_box_quoted"] == 9.1e5   # box '>~9.1e5'
+    _close(i["t_if_reduced"], i["t_raw_per_shot"] / 3.3, 1e-12)  # 2.756e5
+    assert sci(i["t_if_reduced"]) == ("2.8", 5) and i["t_if_reduced_quoted"] == 2.8e5   # Algorithm development list
     lo, hi = i["t_banked_range"]                                # model-internal 3-4x sanity span (not printed)
-    assert (sci(lo), sci(hi)) == (("2.3", 5), ("3", 5))
-    assert i["t_box_quoted"] == 2.8e5 and i["t_box_within_banked_range"]
-    assert sci(i["t_over_cap"], 1) == ("2.8", 0)                # overview: 'by at least 2.8, ... (9.1 without it)'
+    assert (sci(lo), sci(hi)) == (("2.3", 5), ("3", 5)) and i["t_reduced_within_banked_range"]
+    assert sci(i["t_over_cap"], 1) == ("9.1", 0)                # overview: 'by factors of 1.3 to 9.1'
+    assert round(i["rotation_share_of_c_t"], 2) == 0.95         # Algorithm development list: 'rotations ... 95% of c_site'
 
 
 def test_2028_box_row_closes(a, r28):
@@ -168,10 +172,10 @@ def test_2028_shots_and_wall_time(r28):
     # R17 g_rate: wall = shots x (T x 1 us + t0), t0 = 0.1 ms; gate-limited, no 1 s^-1 shot rate
     assert i["shot_overhead_s"] == 1e-4
     # r23 single-time record (no longer printed): 5e3 shots at one time, 13.5 min (44.6 raw)
-    _close(i["wall_min"] * 60, 5e3 * (r28.hard_ops[0] * 1e-6 + 1e-4), 1e-12)   # 1378 s at 20 steps
-    assert round(i["wall_min"]) == 23 and round(i["wall_min_raw"]) == 76
+    _close(i["wall_min"] * 60, 5e3 * (r28.hard_ops[0] * 1e-6 + 1e-4), 1e-12)   # 4548 s at 20 steps, unreduced
+    assert round(i["wall_min"]) == 76 and round(i["wall_min_raw"]) == 76
     assert i["shot_overhead_fraction"] < 1e-3
-    assert round(i["gate_time_min"]) == 23 and round(i["gate_time_min_raw"]) == 76
+    assert round(i["gate_time_min"]) == 76 and round(i["gate_time_min_raw"]) == 76
 
 
 def test_2028_slope_two_times(a, r28):
@@ -185,14 +189,15 @@ def test_2028_slope_two_times(a, r28):
     _close(i["slope_shot_factor"], 6.0, 1e-12)
     _close(i["slope_shots_per_time"], 1.8e4, 1e-12)
     _close(r28.shots[0], 3.6e4, 1e-12)
-    early = m.price_instance(a, 36, 10, 16, 0, 2, reduction=3.3)
-    _close(i["slope_t_early"], early["t_raw"] / 3.3, 1e-12)
-    assert sci(i["slope_t_early"]) == ("1.3", 5)                # 1.3e5 T at 10 steps
+    early = m.price_instance(a, 36, 10, 16, 0, 2)
+    _close(i["slope_t_early"], early["t_raw"], 1e-12)
+    assert sci(i["slope_t_early"]) == ("4.4", 5)                # 4.4e5 T at 10 steps (1.3e5 with the assumed 3.3x)
     wall = i["slope_shots_per_time"] * ((r28.hard_ops[0] + i["slope_t_early"]) * 1e-6 + 2e-4)
     _close(i["slope_wall_min"] * 60, wall, 1e-12)
     _close(r28.wall_time_s[0], wall, 1e-12)
-    assert round(i["slope_wall_min"] / 60, 1) == 2.1            # box '~2.1 h per parameter point'
-    assert round(i["slope_wall_min_raw"] / 60, 1) == 6.8        # '6.8 h before the step reduction'
+    assert round(i["slope_wall_min"] / 60, 1) == 6.8            # box '~6.8 h per parameter point' (RV1118-8d)
+    assert i["slope_wall_min_raw"] == i["slope_wall_min"]
+    assert round(i["slope_wall_min_if_reduced"] / 60, 1) == 2.1  # record: the printed wall before RV1118-8d
     # the r25 schedule (t/3 and t) is the r = 1/3 case of the same formula: 3x the single-time count
     _close(m.slope_shots(0.2, 5e-3, 1 / 3), 3 * 5e3, 1e-12)
     _close(m.slope_shots(0.2, 2.5e-3, 1 / 3), 3e4, 1e-12)
@@ -200,15 +205,17 @@ def test_2028_slope_two_times(a, r28):
 
 
 def test_2028_depth_exports(a, r28):
-    # R9: one tier; T-depth from factory.json (banked 5.4e3-7.0e3 at 12 steps) scaled to 20 steps, F* 24-31 >= 10
+    # R9: one tier; T-depth from factory.json (banked 5.4e3-7.0e3 at 12 steps) x 3.3 unreduced (RV1118-8d), scaled to
+    # 20 steps, F* 24-31 >= 10
     i = r28.intermediates
     assert i["t_per_shot"] == r28.hard_ops
-    _close(i["t_depth_per_shot"][0], 5.4e3 * 20 / 12, 1e-12)   # 9.0e3
-    _close(i["t_depth_per_shot"][1], 7.0e3 * 20 / 12, 1e-12)   # 1.17e4, box '9.0e3-1.2e4'
+    _close(i["t_depth_per_shot"][0], 5.4e3 * 3.3 * 20 / 12, 1e-12)   # 2.97e4
+    _close(i["t_depth_per_shot"][1], 7.0e3 * 3.3 * 20 / 12, 1e-12)   # 3.85e4, box '3.0e4-3.9e4'
+    assert (sci(i["t_depth_per_shot"][0]), sci(i["t_depth_per_shot"][1])) == (("3", 4), ("3.9", 4))
     assert i["t_depth_per_shot"] == i["t_depth_scaled"]
     assert (round(i["f_star"][0]), round(i["f_star"][1])) == (24, 31)   # 'F* = 24-31'
     assert i["baseline_ok"] == (True, True)
-    _close(i["floor_wall_s"][0], i["slope_shots_full_equiv"] * 9.0e3 * 1e-5, 1e-12)
+    _close(i["floor_wall_s"][0], i["slope_shots_full_equiv"] * 2.97e4 * 1e-5, 1e-12)
     assert i["wall_first_result_s"] is None
     _close(i["wall_campaign_s"], r28.wall_time_s[0], 1e-12)
     assert i["factories_for_1yr"][0] < 1
@@ -304,12 +311,12 @@ def test_2033_t_is_the_derived_product(r33):
     _close(i["t_A"], t + i["free_prep_t"], 1e-12)
     assert sci(i["t_A"]) == ("3", 7)
     # G2: the headline is the deepest executed circuit, 33 applications of A + 16 reflection pairs, '>~9.9e8'
-    assert r33.hard_ops == (i["deepest_mlae_circuit_t"],) * 2 == (i["headline_t"],) * 2
+    assert r33.hard_ops[0] == i["deepest_mlae_circuit_t"] == i["headline_t"]   # RV1118-8b-mark: hard_ops[1] is the nucleation circuit with the dissipator
     _close(r33.hard_ops[0], 33 * i["t_A"] + 16 * i["mlae_reflection_t_per_iterate"], 1e-12)
     assert sci(r33.hard_ops[0]) == ("9.9", 8) and r33.hard_ops[0] <= 1e9
     _close(r33.breakdown_total(), r33.hard_ops[0], 1e-9)
     assert close(r33.hard_ops, m.PUBLISHED["2033"].hard_ops, m.PUBLISHED["2033"].rel_tol)
-    assert m.PUBLISHED["2033"].hard_ops == (9.9e8, 9.9e8)
+    assert m.PUBLISHED["2033"].hard_ops == (9.9e8, 1.3e10)   # RV1118-8b-mark: upper end the nucleation circuit with the dissipator
     # shots are depth-33 circuits, so shots x headline = (queries / 33) x headline
     _close(r33.shots[0] * 33, i["queries_total"], 1e-9)
     # 'Maximum circuit time ... ~17 min (2033 deepest MLAE circuit)'
@@ -572,7 +579,7 @@ def test_epsilon_l_follows_r3(a, r28, r33):
     e28 = r28.intermediates["epsilon_l_required"]
     _close(e28, 0.1 / r28.hard_ops[0], 1e-12)
     assert r28.epsilon_l == (e28, e28)
-    assert sci(e28, 0) == ("4", -7) and r28.intermediates["epsilon_l_quoted"] == 4e-7   # box '<~4e-7' (3.6e-7)
+    assert sci(e28, 0) == ("1", -7) and r28.intermediates["epsilon_l_quoted"] == 1e-7   # box '<~1e-7' (1.1e-7; RV1118-8d)
     i = r33.intermediates
     _close(i["epsilon_l_required_base_circuit"], 0.1 / i["base_circuit_t"], 1e-12)
     _close(i["deepest_mlae_circuit_t"], 33 * i["t_A"] + 16 * i["mlae_reflection_t_per_iterate"], 1e-12)
@@ -806,8 +813,8 @@ def test_b5_filtered_bath_estimate(a, r33):
 
 
 def test_maximum_circuit_time(r28, r33):
-    # records: 0.28 s per 2028 shot (20 steps); ~17 min for the 2033 deepest MLAE circuit
-    assert round(r28.intermediates["shot_s"], 2) == 0.28
+    # records: 0.91 s per 2028 shot (20 steps, unreduced; 0.28 s with the assumed 3.3x); ~17 min for the 2033 deepest MLAE circuit
+    assert round(r28.intermediates["shot_s"], 2) == 0.91
     assert round(r33.intermediates["deepest_circuit_s"] / 60) == 17
 
 
@@ -854,6 +861,16 @@ def test_slab_saddle_reproduces_the_assumed_decrement(a, r33):
     assert round(r33.intermediates["slab_action_over_t_tc"]) == 11
 
 
+def test_nucleation_circuit_with_dissipator_is_the_upper_end(r33):
+    # RV1118-8b: one dissipative step (a sweep over the 240 scalar jumps, 1.33e8 T) in each of the 100 Trotter steps;
+    # RV1118-8b-mark: it is the upper end of the 2033 band, so the Table 1.1 cell reads '>~1e10' and is marked 'no'
+    i = r33.intermediates
+    _close(i["nucleation_t_with_dissipator"], i["nucleation_t_late_own_budget"] + 100 * i["bath_sweep_t"], 1e-12)
+    assert sci(i["nucleation_t_with_dissipator"]) == ("1.3", 10)       # note under the 2033 target: '>~1.3e10 T'
+    assert r33.hard_ops == (i["deepest_mlae_circuit_t"], i["nucleation_t_with_dissipator"])
+    assert 10 <= r33.hard_ops[1] / 1e9 < 44
+
+
 def test_bath_mixing_band_is_words_only(a, r33):
     # heuristic 3-20 sweeps (tau = xi^z ~ 4 sweeps; warm start 2-3 tau, cold start to 1% 7-21); at any value the
     # Gibbs preparation (1.3e8 T per sweep) dominates the 2.7e7-T nucleation circuit. Nothing printed is priced on it.
@@ -880,9 +897,12 @@ def test_ruling_2026_10_11_text_hooks():
         pytest.skip("chapter .tex not on disk")
     tex = TEX.read_text()
     box28 = tex.split("2028 benchmark: pure-scalar")[1].split("end{benchmarkbox}")[0]
-    assert r"${\gtrsim}\,2.8\times 10^{5}$ ($9.1\times 10^{5}$ before" in box28 and r"($10$ and $20$ steps)" in box28
-    assert r"$1.8\times 10^{4}$ at each of two times" in box28 and r"$\lesssim 4\times 10^{-7}$" in box28
-    assert r"$\sim 2.1$ h per parameter point ($6.8$ h" in box28
+    assert r"Per-shot T & ${\gtrsim}\,9.1\times 10^{5}$ \\" in box28 and r"($10$ and $20$ steps)" in box28   # RV1118-8d
+    assert "3.3" not in box28 and "reduction" not in box28
+    assert r"$1.8\times 10^{4}$ at each of two times" in box28 and r"$\lesssim 1\times 10^{-7}$" in box28
+    assert r"$\sim 6.8$ h per parameter point \\" in box28
+    assert r"$3.0\times 10^{4}$--$3.9\times 10^{4}$ ($F^*=24$--$31$)" in box28
+    assert r"would bring the 2028 benchmark to $2.8\times 10^{5}$ T" in tex and r"$95\%$ of $c_{\rm site}$" in tex
     assert "the 2028 benchmark takes $20$ steps" in tex
     assert r"$5.4\times 10^{4}$ queries over the $N_{\rm bin}=7$ bins" in tex and r"on a $10$-temperature scan; $\Delta n$ to $\pm 3\times 10^{-3}$ in $7$ $k_z$ bins ($k_y{=}0$) at each" in tex   # RN-P2-05 2026-11-14: bins labelled k_z at k_y=0
     assert "$10$ temperatures, all at $\\Delta\\theta_C=0.1$" in tex and "100$-point" not in tex and "$(T,\\Delta\\theta_C)$ scan" not in tex   # card RF3-ch8-M3, 2026-11-12

@@ -710,8 +710,8 @@ def test_s648_assumptions_are_noted(a, r33, rcd):
     near(6 / a.beta_f_S72x3.lo, 1.89, 0.002)
     near(6 / a.beta_f_S216x3.lo, 1.58, 0.002)
     tex = TEX.read_text()
-    assert r"$\beta_f=3.18(3)$~\cite{arxiv_2511_17437} and $\Sigma(216\times 3)$ at $\beta_f=3.80(5)$" in tex
-    assert r"i.e.\ $g^2_f=1.89$ and $1.58$" in tex
+    # RV1118-9d (2026-11-19): the beta_f values are cut from the prose, the g^2_f stay
+    assert r"$\Sigma(72\times 3)$ at $g^2_f=1.89$~\cite{arxiv_2511_17437} and $\Sigma(216\times 3)$ at $1.58$~\cite{arxiv_2611_08161}" in tex
     assert r"one extra single-plaquette term" in tex and r"$H_I$ is a different modification, an $\mathcal O(a^2)$ improvement." in tex
     assert r"\cite{arxiv_1906_11213,arxiv_2203_02330}" in tex and r"\cite{arxiv_2611_08161}" in tex
 
@@ -784,7 +784,7 @@ def test_bad_inputs_rejected(a):
     # E27 (2026-10-02): one machine, serial; the excess over the horizon is an algorithmic reduction, never a machine count
     # referee verifier 2026-10-04 (T3, G8)
     r"so $\Sigma(72\times 3)$ under $H_{\rm KS}$ would sit on a coarse, confined lattice.",
-    r"The Hamiltonian (anisotropic) limit moves freezing to stronger coupling, so",
+    r"The Hamiltonian limit moves freezing to stronger coupling (Ch.~\ref{ch:overview}), so",   # RV1118-9d 2026-11-19: was '(anisotropic) limit ..., so'
     # quench thermal route (author ruling 2026-10-05)
     r"\cite{arxiv_cond-mat_9403051,arxiv_0708_1324,arxiv_1509_06411,arxiv_0902_0927}",
     r"\cite{arxiv_2303_14264,arxiv_2308_16202}",

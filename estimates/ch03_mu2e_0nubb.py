@@ -504,8 +504,8 @@ class Assumptions:
                                             "applications/ch03_mu2e_0nubb/gaps/gap_kb3g_pf_48Ca_J0.0.json")
     gap_0plus_pf_ti48_mev: Tagged = Assumed(4.264629, "COMPUTED: 48Ti, KB3G in full pf (M-dim 634744)",
                                             "applications/ch03_mu2e_0nubb/gaps/gap_kb3g_pf_48Ti_J0.0.json")
-    # 27Al: the 2033 deliverable keeps the generic band (its Hamiltonians are VS-IMSRG sd interactions, not
-    # computed here); USDB (Brown & Richter, PRC 74, 034315; KSHELL usdb.snt, whose header is mislabelled USDA but
+    # 27Al: since RV1118-3d (H. Lamm 2026-11-18, "Take 2.33") the 2033 deliverable and its survey row are priced at
+    # this USDB gap, the same stand-in that sets the reference overlap of the shots (was the generic band); USDB (Brown & Richter, PRC 74, 034315; KSHELL usdb.snt, whose header is mislabelled USDA but
     # whose single-particle energies 2.1117 / -3.9257 / -3.2079 MeV are USDB's; (18/A)^0.3 at A = 27) is the check.
     # Exact Lanczos, M = 1/2 (dim 80115): 1/2+ 0.882, 3/2+ 1.063, 7/2+ 2.328, 5/2+ 2.699 MeV; M = 5/2 (dim 64299).
     gap_al27_usdb_mev: Tagged = Assumed(2.327866, "COMPUTED: first excited state reachable from an M = 5/2 "
@@ -742,7 +742,8 @@ def synthesis_check(a: Assumptions) -> dict:
     The survey ends are 27Al sd low (fewest rotations) and jj55 high (most; Mo/Ru before R15)."""
     gap = _band(a.gap_mev)
     nt = n_trotter(a, gap)
-    n_rot_min = 1 * nt[0] * hamiltonian_strings("sd")                             # 27Al sd, lo
+    # RV1118-3d: 27Al sd at its USDB gap
+    n_rot_min = 1 * n_trotter(a, (a.gap_al27_usdb_mev.value,) * 2)[0] * hamiltonian_strings("sd")   # 27Al sd, lo
     # the largest survey cell is jj55 (most strings per step)
     n_rot_max = 2 * nt[1] * max(hamiltonian_strings(k) for k in ("pf", "jj44", "jj55", "mo_ru"))
     et = a.eps_synth_total.value
@@ -1481,7 +1482,9 @@ def survey(a: Assumptions) -> dict:
     # 108 modes: both species in both shells). Its Trotter step carries the 114909 strings of that 54-mode space.
     n_mo = n_orb_mo_ru(a)
     cells = {
-        "al_sd":   dict(n_proj=1, n_orb=a.n_orb_sd.value,   space="sd",    label=r"$^{27}$Al $sd$"),
+        # RV1118-3d (2026-11-18): 27Al at its computed USDB gap, the stand-in of its overlap; the pairs keep the band
+        "al_sd":   dict(n_proj=1, n_orb=a.n_orb_sd.value,   space="sd",    label=r"$^{27}$Al $sd$",
+                        gap=(a.gap_al27_usdb_mev.value, a.gap_al27_usdb_mev.value)),
         "pf":      dict(n_proj=2, n_orb=a.n_orb_pf.value,   space="pf",    label=r"$^{48}$Ca/Ti ($pf$)"),
         "jj44":    dict(n_proj=2, n_orb=a.n_orb_jj44.value, space="jj44",  label=r"$^{76}$Ge/Se, $^{82}$Se/Kr ($jj44$)"),
         "jj55":    dict(n_proj=2, n_orb=a.n_orb_jj55.value, space="jj55",  label=r"$^{130}$Te/Xe, $^{136}$Xe/Ba ($jj55$)"),
@@ -1495,17 +1498,20 @@ def survey(a: Assumptions) -> dict:
         c["lq"] = (c["qubits"] + a.n_anc.lo, c["qubits"] + a.n_anc.hi)
         # author ruling 2026-11-13: one rotation per Hamiltonian Pauli string per Trotter step (was N_orb^4)
         c["n_str"] = hamiltonian_strings(c["space"])
-        c["n_rot"] = prep_rotations(a, c["n_proj"], c["n_str"], gap)
-        c["eps_rot"] = prep_eps_rot(a, c["n_proj"], c["n_str"], gap)
-        c["c_T"] = prep_c_T(a, c["n_proj"], c["n_str"], gap)
-        c["t"] = prep_t(a, c["n_proj"], c["n_str"], gap)
+        g = c.get("gap", gap)
+        c["n_rot"] = prep_rotations(a, c["n_proj"], c["n_str"], g)
+        c["eps_rot"] = prep_eps_rot(a, c["n_proj"], c["n_str"], g)
+        c["c_T"] = prep_c_T(a, c["n_proj"], c["n_str"], g)
+        c["t"] = prep_t(a, c["n_proj"], c["n_str"], g)
+        # the generic band kept for every cell as the record (27Al moved off it, RV1118-3d)
+        c["t_generic_band"] = prep_t(a, c["n_proj"], c["n_str"], gap)
         c["multiple"] = _div(c["t"], env)
         c["eps_l"] = eps_l(a, c["t"])
         c["t_large_gap"] = prep_t(a, c["n_proj"], c["n_str"], gap_l)
         c["multiple_large_gap"] = _div(c["t_large_gap"], env)
         c["t_small_gap"] = prep_t(a, c["n_proj"], c["n_str"], gap_s)
         c["multiple_small_gap"] = _div(c["t_small_gap"], env)
-        c["t_after_lever"] = prep_t(a, c["n_proj"], c["n_str"], gap, a.prep_lever.value)
+        c["t_after_lever"] = prep_t(a, c["n_proj"], c["n_str"], g, a.prep_lever.value)
         c["multiple_after_lever"] = _div(c["t_after_lever"], env)
     # the measured 0+ gaps of 100Mo and 100Ru (ENSDF), each projection at its own gap, prep only
     mo = cells["mo_ru"]
@@ -2104,7 +2110,7 @@ def _model_2033(a: Assumptions) -> Result:
         Primitive("trotter_rotations_prep_al_sd", al["n_rot"][0], al["ins_counts"][0]["c_T"],
                   CircuitStatus.SCALING, f"{TEX}:82,88,90",
                   "N_proj N_Trotter N_str rotations, one per Hamiltonian Pauli string (12900 in sd), at the low end "
-                  "(Delta=2 MeV, c_proj=pi); RUS c_T at the circuit's R-TOL eps_rot = sqrt(1e-2/N_rot), "
+                  "(USDB gap 2.33 MeV, c_proj=pi; RV1118-3d); RUS c_T at the circuit's R-TOL eps_rot = sqrt(1e-2/N_rot), "
                   f"N_rot = prep + insertion rotations: {al['ins_counts'][0]['eps_rot']:.3e} -> "
                   f"{al['ins_counts'][0]['c_T']:.3f} T (prep alone {al['c_T'][0]:.3f})"),
         Primitive("operator_insertion_sd_rotations", al["ins_counts"][0]["n_rot"], al["ins_counts"][0]["c_T"],
@@ -2117,6 +2123,8 @@ def _model_2033(a: Assumptions) -> Result:
     inter = dict(
         tau_gs_gev_inv=tau, tau_gs_over_ch2_horizon=_div(tau, a.ch2_response_horizon_gev_inv.value),
         n_trotter=nt, n_trotter_quoted=_band(a.n_trotter_quoted),
+        # RV1118-3d: the 27Al cell's own N_Trotter at the USDB gap (c_proj pi .. 2pi), 2697-5395
+        n_trotter_al_sd=n_trotter(a, (a.gap_al27_usdb_mev.value, a.gap_al27_usdb_mev.value)),
         system_qubits=al["qubits"], n_anc=_band(a.n_anc), lq_sum=lq,
         register_pf=s["pf"]["qubits"], register_jj44=s["jj44"]["qubits"], register_jj55=s["jj55"]["qubits"],
         register_mo_ru=s["mo_ru"]["qubits"], survey_lq_max=s["jj44"]["lq"][1],
@@ -2198,9 +2206,12 @@ def _model_2033(a: Assumptions) -> Result:
         campaign_fraction_of_horizon=camp_frac_horizon, sd_element_from_spin_check=sd_spin_check,
         shots_first_result_at_30pct=shots_first_30, wall_first_result_at_30pct_s=wall_first_30,
         simplified_0nubb=simp,
-        # referee M3 (2026-10-05): 27Al state prep at the USDB gap, against the generic band (record; band kept)
+        # referee M3 (2026-10-05): 27Al state prep at the USDB gap; since RV1118-3d (2026-11-18) this IS prep_al_sd,
+        # and the generic 1-2 MeV band is the record (al27_prep_t_generic_band; per shot with the insertion it was 1.12e9-4.66e9)
         al27_prep_t_at_usdb_gap=prep_t(a, s["al_sd"]["n_proj"], s["al_sd"]["n_str"],
                                        (a.gap_al27_usdb_mev.value, a.gap_al27_usdb_mev.value)),
+        al27_prep_t_generic_band=al["t_generic_band"],
+        gap_al27_mev=a.gap_al27_usdb_mev.value,
         # pre-r25 record (six categories at the dipole factor, Hadamard test, 1 ms): wall_time_s_pre_r25
         wall_time_s_pre_r25=wall,
     )
@@ -2211,7 +2222,8 @@ def _model_2033(a: Assumptions) -> Result:
                "and INSTANCE_ROWS with fits=False.",
                "epsilon_l = 0.1/N per shot (R3); every T band carries the exact N_Trotter and rounds once "
                "at print (R4): see printed(a).",
-               "Breakdown is at the low end of the band (Delta=2 MeV, c_proj=pi, symmetry-restricted insertion).",
+               "Breakdown is at the low end of the band (USDB gap 2.33 MeV since RV1118-3d, c_proj=pi, "
+               "symmetry-restricted insertion).",
                "Box prints the register 74-174 LQ (24 system + 50-150 ancilla; r17, was '<= 250').",
                "r25: shots = the SD element by direct readout at eps 0.05 over p = 0.5, 5.5e3-7.1e3 per "
                "Hamiltonian; Result.shots and wall_time_s are the campaign (2-3 scans, 1.1e4-2.1e4 shots, "
@@ -2301,12 +2313,13 @@ PUBLISHED = {
                           "17020.3-100516.3; referee G2 1.6e4-9.9e4 without them; the insertion alone 5.4e3 (R13) "
                           "was the headline before)",
                       rel_tol=0.05),
-    "2033": Published(lq=(74, 174), hard_ops=(1.1e9, 4.7e9),
+    "2033": Published(lq=(74, 174), hard_ops=(9.6e8, 2.0e9),
                       src="app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', "
                           "'1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, "
                           "'<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query "
                           "insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count "
-                          "Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8)",
+                          "Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8). RV1118-3d (2026-11-18): 27Al at the USDB gap "
+                          "2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9)",
                       rel_tol=0.10),
     "codesign": Published(lq=(700, 1100), hard_ops=(2.3e14, 7.5e15),
                           src="app11:2033 box lines 214-215 and summary line 239 ('~700-1100 LQ', "
@@ -2462,7 +2475,9 @@ def printed_r25(a: Assumptions) -> dict:
         "shots_campaign_2033:151,box": f"${g2(i33['shots_campaign'][0] / 1e3)}\\times 10^{{3}}$--"
                                        f"${g2(i33['shots_campaign'][1] / 1e4)}\\times 10^{{4}}$",
         "campaign_2033:151": f"${g2(wc[0] / day)}$ days to ${g2(wc[1] / yr)}$ years",
-        "campaign_box_2033": f"$\\approx {g2(wc[0] / day)}$ days--${g2(wc[1] / yr)}$ years",   # MD1117-20 2026-11-17: was '... years on one machine'
+        # RV1118-3d (2026-11-18): under a year at the USDB gap, so both ends in days (was '$\\approx 130$ days--$2.2$ years')
+        "campaign_box_2033": (f"$\\approx {g2(wc[0] / day)}$--${g2(wc[1] / day)}$ days" if wc[1] < yr else
+                              f"$\\approx {g2(wc[0] / day)}$ days--${g2(wc[1] / yr)}$ years"),   # MD1117-20 2026-11-17: was '... years on one machine'
         "t_shot_min_2033:box": f"$\\sim {g2(i33['t_shot_s'][0] / 60)}$--${g2(i33['t_shot_s'][1] / 60)}$ min per shot",
         "first_30pct_2033:151": f"${round_sig(w30[0] / 3600, 2):.1f}$--${g2(w30[1] / 3600)}$ hours",
         # R7 first light (app11:156-158 and the box)
@@ -2498,7 +2513,7 @@ def INSTANCE_ROWS(a, era, r):
     if era == "2033":
         rows = [(r"$^{27}$Al $sd$ (prep+insertion)", r.lq, r.hard_ops,
                  {"fits": r.hard_ops[1] <= env, "multiple": tuple(x / env for x in r.hard_ops),
-                  "note": "near miss since the string-count Trotter step (2026-11-13)"})]
+                  "note": "near miss at the USDB gap (RV1118-3d, 2026-11-18; x1.1-4.7 at the generic band)"})]
         c = s["pf"]
         rows.append((c["label"], c["lq"], c["t"], {"fits": False, "multiple": c["multiple"],
                                                     "note": "co-design; state prep only"}))

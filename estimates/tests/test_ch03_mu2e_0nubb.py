@@ -157,11 +157,11 @@ def test_c_T_goes_through_common_synthesis(a, r33):
     # "giving eps_rot = 2.5e-6-5.0e-5 and c_T = 26-31 T per rotation across the survey's cells" (R15: the
     # top end is the jj55 pair, the largest cell once Mo/Ru is 54 modes)
     lo, hi = i["c_T_survey_range"]
-    assert 27.5 <= lo <= 27.6 and 31.6 <= hi <= 31.7, (lo, hi)        # re-pinned 2026-11-13 (Pauli-string Trotter step); was 25.6-25.7 / 30.6-30.7
-    _rng(i["eps_rot_survey"], (1.5708e-5, 1.3570e-6), 1e-3)            # re-pinned 2026-11-13 (Pauli-string Trotter step); was 4.956e-5 / 2.464e-6
+    assert 27.4 <= lo <= 27.5 and 31.6 <= hi <= 31.7, (lo, hi)        # RV1118-3d (27Al at the USDB gap): was 27.5-27.6; 2026-11-13 was 25.6-25.7 / 30.6-30.7
+    _rng(i["eps_rot_survey"], (1.6947e-5, 1.3570e-6), 1e-3)            # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 1.5708e-5 (2026-11-13); 4.956e-5 / 2.464e-6
     # "Were the errors instead to add coherently, c_T would rise to 42-52 ... by ~70%"
     clo, chi = i["c_T_coherent_range"]
-    assert 45.8 <= clo <= 46.0 and 54.0 <= chi <= 54.1, (clo, chi)    # re-pinned 2026-11-13 (Pauli-string Trotter step); was 42-42.2 / 52.0-52.1
+    assert 45.6 <= clo <= 45.7 and 54.0 <= chi <= 54.1, (clo, chi)    # RV1118-3d (27Al at the USDB gap): was 45.8-46.0; 2026-11-13 was 42-42.2 / 52.0-52.1
     for x in i["c_T_coherent_over_randomized"]:
         assert 1.6 <= x <= 1.8                                      # "~70%"
 
@@ -170,16 +170,17 @@ def test_rtol_each_band_end_is_its_own_circuit(a, r33, rcd):
     # every band end: N_rot = N_reg N_Trotter N_str (Pauli strings per step; was N_orb^4 until 2026-11-13),
     # eps_rot = sqrt(1e-2/N_rot), c_T = 1.15 log2(1/eps) + 9.2
     nt = r33.intermediates["n_trotter"]
+    nt_al = r33.intermediates["n_trotter_al_sd"]          # RV1118-3d: 27Al at the USDB gap, the pairs on the band
     for key, n_reg, n_str in (("prep_al_sd", 1, 12900), ("prep_pf", 2, 82940), ("prep_jj44", 2, 53854),
                               ("prep_jj55", 2, 216072), ("prep_mo_ru", 2, 114909)):
         for end in (0, 1):
-            n = n_reg * nt[end] * n_str
+            n = n_reg * (nt_al if key == "prep_al_sd" else nt)[end] * n_str
             eps = math.sqrt(1e-2 / n)
             _is(r33.intermediates[key][end], n * (1.15 * math.log2(1 / eps) + 9.2))
     # inventory values (apply_log/rtol_shared.md)
     # re-pinned 2026-11-13 (Pauli-string Trotter step): every c_T rises with the ~3-10x larger rotation count (old values in the comments)
-    _rng(r33.intermediates["eps_rot_al_sd"], (1.5708e-5, 7.854e-6), 1e-3)      # was 4.956e-5 / 2.478e-5
-    _rng(r33.intermediates["c_T_al_sd"], (27.552, 28.702), 1e-4)               # was 25.646 / 26.796
+    _rng(r33.intermediates["eps_rot_al_sd"], (1.6947e-5, 1.1983e-5), 1e-3)     # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 1.5708e-5 / 7.854e-6 (4.956e-5 / 2.478e-5)
+    _rng(r33.intermediates["c_T_al_sd"], (27.426, 28.001), 1e-4)               # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 27.552 / 28.702 (25.646 / 26.796)
     _rng(r33.intermediates["c_T_pf"], (29.671, 30.821), 1e-4)                  # was 27.916 / 29.066
     _rng(r33.intermediates["c_T_jj44"], (29.312, 30.462), 1e-4)                # was 28.232 / 29.382
     _rng(rcd.intermediates["c_T_jj55"], (30.465, 31.615), 1e-4)                # was 29.475 / 30.625
@@ -261,14 +262,17 @@ def test_state_prep_horizon(r33):
 
 
 def test_worked_line_27al(r33):
+    # RV1118-3d (2026-11-18): 27Al at the USDB gap 2.33 MeV, N_Trotter = c_proj 1000 / (2.33 x 0.5) = 2697-5395
     # 27Al: N_reg=1, 12900 Pauli strings per step, N_Trotter = 1000pi-4000pi -> 1.1-4.7e9 T (R-TOL; re-pinned 2026-11-13 (Pauli-string Trotter step),
     # was N_orb^4 = 1296 rotations per step and 1.0-4.4e8)
     i = r33.intermediates
     assert i["worked_line"] == i["prep_al_sd"]                    # exact carry (R4)
-    n = (1000 * math.pi * 12900, 4000 * math.pi * 12900)
+    g = 2.327866
+    n = (2000 * math.pi / g * 12900, 4000 * math.pi / g * 12900)
+    _rng(i["n_trotter_al_sd"], (2000 * math.pi / g, 4000 * math.pi / g), 1e-12)
     _is(i["worked_line"][0], n[0] * c.t_per_rotation(c.eps_rot_for(n[0])))
     _is(i["worked_line"][1], n[1] * c.t_per_rotation(c.eps_rot_for(n[1])))
-    _rng(i["worked_line"], (1.1166e9, 4.6527e9), 1e-3)          # re-pinned 2026-11-13 (Pauli-string Trotter step); was 1.044e8 / 4.364e8
+    _rng(i["worked_line"], (9.5493e8, 1.9499e9), 1e-3)          # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 1.1166e9 / 4.6527e9 (generic band, 2026-11-13); 1.044e8 / 4.364e8
     # the record of what rounding N_Trotter first would give (each end at its own eps)
     _rng(i["worked_line_round_first"], (1.10e9, 4.82e9), 0.01)  # re-pinned 2026-11-13 (Pauli-string Trotter step); was 1.03e8 / 4.52e8
 
@@ -749,8 +753,9 @@ def test_2033_heavier_pairs_lq(rcd, tex):
 
 def test_2033_al_sd_cell(r33):
     i = r33.intermediates
-    _rng(i["prep_al_sd"], (1.1e9, 4.7e9), 0.05)                    # "1.1-4.7e9 for 27Al (sd)"; re-pinned 2026-11-13 (Pauli-string Trotter step), was 1.0-4.4e8
-    _rng(i["fraction_of_envelope_prep"], (1.1, 4.7), 0.05)         # "1.1--4.7" in the table; was 0.10-0.44
+    _rng(i["prep_al_sd"], (9.5e8, 1.9e9), 0.05)                    # table "9.5e8-1.9e9"; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 1.1-4.7e9 on the 1-2 MeV band)
+    _rng(i["al27_prep_t_generic_band"], (1.1166e9, 4.6527e9), 1e-3)   # the 1-2 MeV band, kept as the record
+    _rng(i["fraction_of_envelope_prep"], (0.95, 1.9), 0.05)        # "0.95--1.9" in the table; was 1.1-4.7
     # R15 ruling 4: one controlled query, Gamma = 12900 (selection rules) / 49140 (dense), in the prep circuit
     assert i["gamma_ins_sd"] == (12900, 49140)
     lo, hi = i["insertion_sd_counts"]
@@ -758,14 +763,17 @@ def test_2033_al_sd_cell(r33):
     assert (hi["k"], hi["n_rot"], hi["n_toffoli"]) == (16, 2 * 65535, 49139)
     _is(lo["n_rot_circuit"], ch3.survey(ch3.Assumptions())["al_sd"]["n_rot"][0] + 2 * 16383)
     _is(lo["eps_rot"], math.sqrt(1e-2 / lo["n_rot_circuit"]))
-    _rng(i["insertion_sd"], (9.9e5, 4.1e6), 0.02)                  # "9.9e5-4.1e6 T"; re-pinned 2026-11-13 (Pauli-string Trotter step), was 9.3e5-3.9e6 (tighter eps_rot)
-    _rng(i["t_per_shot"], (1.1e9, 4.7e9), 0.05)                    # box "1.1e9-4.7e9 T"; was 1.1e8-4.4e8
-    _rng(i["t_per_shot"], (1.11760e9, 4.65696e9), 1e-3)            # was 1.0537e8-4.4036e8 (R14 1.092e8-4.771e8)
-    _rng(i["fraction_of_envelope_total"], (1.1, 4.7), 0.05)        # "1.1-4.7x the 2033 target"; was 0.11-0.44
-    assert r33.hard_ops[1] > 1e9                                   # 2026-11-13: the 27Al headline no longer fits
+    _rng(i["insertion_sd"], (9.9e5, 4.0e6), 0.02)                  # "9.9e5-4.0e6 T"; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 9.9e5-4.1e6)
+    _rng(i["t_per_shot"], (9.6e8, 2.0e9), 0.05)                    # box "9.6e8-2.0e9 T"; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 1.1e9-4.7e9)
+    _rng(i["t_per_shot"], (9.55948e8, 1.954028e9), 1e-3)           # was 1.11760e9-4.65696e9 (2026-11-13); 1.0537e8-4.4036e8
+    _rng(i["fraction_of_envelope_total"], (0.96, 2.0), 0.05)       # "0.96-2.0x the 2033 target"; was 1.1-4.7
+    # insertion share of the shot: "preparation + 0.1-0.2% for the insertion query" (was 0.09%)
+    share = tuple(t / p - 1 for t, p in zip(i["t_per_shot"], i["prep_al_sd"]))
+    assert (ch3.round_sig(100 * share[0], 1), ch3.round_sig(100 * share[1], 1)) == (0.1, 0.2)
+    assert 1e9 < r33.hard_ops[1] < 3e9                             # RV1118-3d: near (within 3x), was 4.7x
     assert r33.hard_ops == i["t_per_shot"]
     _is(r33.breakdown_total(), i["t_per_shot"][0])
-    _rng(i["eps_l"], (2.147e-11, 8.948e-11), 1e-3)                   # "2.1-8.9e-11"; re-pinned 2026-11-13 (Pauli-string Trotter step), was 2.3-9.5e-10
+    _rng(i["eps_l"], (5.1176e-11, 1.04608e-10), 1e-3)                # "5.1e-11-1.0e-10"; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 2.1-8.9e-11)
     assert r33.epsilon_l == i["eps_l"]
 
 
@@ -883,8 +891,8 @@ def test_2033_prep_lever(r33):
     # re-pinned 2026-11-13 (Pauli-string Trotter step): the jj44 top after the lever is 3.86x (was 1.01x, "by about 1%"); the chapter now quotes 27Al and pf
     assert 3.8 < i["jj44_worst_after_lever"] < 3.9
     assert i["jj44_worst_after_lever"] < i["multiple_jj44"][1] / 10   # "slightly more than that factor"
-    al = ch3.survey(a_default())["al_sd"]["multiple_after_lever"]       # "0.10-0.43 times the 2033 target"
-    _rng(al, (0.10392, 0.43431), 1e-3)
+    al = ch3.survey(a_default())["al_sd"]["multiple_after_lever"]       # "0.09-0.18 times the 2033 target"
+    _rng(al, (0.088842, 0.18169), 1e-3)                                # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 0.10392-0.43431
     _rng(i["pf_after_lever"], (1.4, 6.0), 0.05)                      # "1.4-6 times"; was 0.16-0.68
     # the 100Mo lever (not printed since the cut pass): 0.99-17 (was 0.28-4.8), generic 2.0-8.4 (was 0.56-2.4)
     _rng(i["mo_ru_after_lever"], (0.99115, 17.187), 1e-3)
@@ -909,7 +917,7 @@ def test_2033_shots_wall_time_campaign(r33):
     assert i["survey_elements_sum"] == 21                   # 6 + 5x3, quoted as "~20"
     assert 42 <= i["subroutine_calls"][0] <= 50 <= i["subroutine_calls"][1] <= 63   # "~50"
     # 1 us per T-gate on 1.118e9-4.657e9 T -> 1118-4657 s: "~19-78 min" (re-pinned 2026-11-13 (Pauli-string Trotter step); was 1.8-7.3 min)
-    assert round(i["t_shot_s"][0] / 60) == 19 and round(i["t_shot_s"][1] / 60) == 78
+    assert round(i["t_shot_s"][0] / 60) == 16 and round(i["t_shot_s"][1] / 60) == 33   # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 19, 78
     _rng(i["t_shot_s"], (r33.hard_ops[0] / 1e6 + 1e-4, r33.hard_ops[1] / 1e6 + 1e-4), 1e-12)   # r25 + 0.1 ms
     # pre-r25 record: six categories at the dipole factor, 2-3 scans (8.5 d-1.8 mo)
     _rng(i["wall_time_s_pre_r25"], (4800 * f * i["t_shot_s"][0], 7200 * f * i["t_shot_s"][1]), 1e-12)
@@ -944,7 +952,7 @@ def test_2033_shots_as_printed(a, r33, tex):
     # style pass 2026-10-08: box rows hold quantity and value only (rule 10); numbers unchanged
     assert ("$4.9\\times 10^{3}$ per $\\hat H_k$; "
             "$9.8\\times 10^{3}$--$1.5\\times 10^{4}$ over all $\\hat H_k$") in tex   # MD1117-8 2026-11-17: was 'per Hamiltonian; ... over the $2$--$3$ VS-IMSRG Hamiltonians'
-    assert "$\\sim 19$--$78$ min per shot" in tex and "T-depth & $9.3\\times 10^{7}$--$3.9\\times 10^{8}$" in tex   # re-pinned 2026-11-13
+    assert "$\\sim 16$--$33$ min per shot" in tex and "T-depth & $8.0\\times 10^{7}$--$1.6\\times 10^{8}$" in tex   # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV
     assert ch3.printed(a)["t_shot_min_2033:box"] in tex
     assert "converged $^{27}$Al at $e_{\\max}{=}8$--$10$ $\\times 2.3\\times 10^{5}$--$7.5\\times 10^{6}$ \\\\" in tex   # re-pinned 2026-11-12 (batch 6): the box row says 'system qubits', was 'LQ'; box row; multiple_flagship is in retired
     # MD1117-7 2026-11-17: was 'Flagship $^{27}$Al & $e_{\max}{=}8$--$10$: $\approx 700$--$1100$ system qubits, $\times ...$ the 2033 target'; the qubits stay in the prose
@@ -962,35 +970,36 @@ def test_2033_tiers_depth_and_walls(a, r33, tex):
     assert a.trotter_concurrency.value == 12
     # T-depth = N_rot c_T / G + insertion tail; G = 1 returns the T-count; G = 10: 1.12e8-4.66e8 (re-pinned 2026-11-13 (Pauli-string Trotter step); old in comments)
     _rng(i["t_depth_gate_by_gate"], r33.hard_ops, 1e-9)
-    assert tuple(ch3.round_sig(x, 3) for x in i["t_depth_g10"]) == (1.12e8, 4.66e8)      # was 1.07e7, 4.46e7
-    assert tuple(ch3.round_sig(x) for x in i["t_depth_per_shot"]) == (9.3e7, 3.9e8)     # was 8.9e6, 3.7e7
+    assert tuple(ch3.round_sig(x, 3) for x in i["t_depth_g10"]) == (9.57e7, 1.96e8)     # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 1.12e8, 4.66e8
+    assert tuple(ch3.round_sig(x) for x in i["t_depth_per_shot"]) == (8.0e7, 1.6e8)     # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 9.3e7, 3.9e8
     assert all(11.9 < f < 12.0 for f in i["f_star_per_end"])         # >= 10: the baseline holds (was 11.7-11.9)
     # walls: shots x (max(N_T t_g, D_T t_r) + 0.1 ms); here the T supply binds
     for key, shots in (("wall_first_result_s", i["shots_first_result"]), ("wall_campaign_s", i["shots_campaign"])):
         _rng(i[key], (shots[0] * i["t_shot_s"][0], shots[1] * i["t_shot_s"][1]), 1e-12)
     # re-pinned 2026-11-13 (Pauli-string Trotter step): walls x~10 (old values in comments)
-    assert (round(i["wall_first_result_s"][0] / day), round(i["wall_first_result_s"][1] / day, -1)) == (63, 260)   # was 6.0, 25
-    assert round(i["wall_campaign_s"][0] / day, -1) == 130 and round(i["wall_campaign_s"][1] / yr, 1) == 2.2     # was 12 d, 2.5 mo
-    assert round(100 * i["wall_fraction_of_horizon"][1]) == 43 and i["wall_fits_horizon_on_one_machine"]       # was 4.1
-    # gate by gate (G = 1): campaign floor 3.5-22 yr (was 120 d - 2.1 yr)
-    assert round(i["floor_wall_gate_by_gate_s"][0] / yr, 1) == 3.5
-    assert round(i["floor_wall_gate_by_gate_s"][1] / yr) == 22
+    # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV: first result 54-110 d (was 63-260), campaign 110-330 d (was 130 d-2.2 yr), 18% of the window (was 43%)
+    assert (round(i["wall_first_result_s"][0] / day), round(i["wall_first_result_s"][1] / day, -1)) == (54, 110)
+    assert round(i["wall_campaign_s"][0] / day, -1) == 110 and round(i["wall_campaign_s"][1] / day, -1) == 330
+    assert round(100 * i["wall_fraction_of_horizon"][1]) == 18 and i["wall_fits_horizon_on_one_machine"]
+    # gate by gate (G = 1): campaign floor 3.0-9.1 yr (was 3.5-22 yr)
+    assert round(i["floor_wall_gate_by_gate_s"][0] / yr, 1) == 3.0
+    assert round(i["floor_wall_gate_by_gate_s"][1] / yr, 1) == 9.1
     # the p sensitivity band (0.1-0.9) is retired now that p is computed; R1's generic 30% on SD: 136 shots, 4.0-17 h
     assert "wall_campaign_p_band_s" not in i and not hasattr(a, "projection_success_band")
     assert tuple(round(x) for x in i["shots_first_result_at_30pct"]) == (136, 136)
-    assert round(i["wall_first_result_at_30pct_s"][0] / 3600) == 42      # re-pinned 2026-11-13; was 4.0 h
-    assert round(i["wall_first_result_at_30pct_s"][1] / 3600) == 176     # was 17 h
+    assert round(i["wall_first_result_at_30pct_s"][0] / 3600) == 36      # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 42 h
+    assert round(i["wall_first_result_at_30pct_s"][1] / 3600) == 74      # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 176 h
     # exports (campaign run), via common.depth_exports
     ex = c.depth_exports(r33.hard_ops, i["t_depth_per_shot"], i["shots_campaign"], a.t_gate_s, a.shot_overhead_s)
     for k in ("t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr"):
         assert i[k] == ex[k], k
-    assert tuple(round(x, 2) for x in i["factories_for_1yr"]) == (3.47, 21.70)    # re-pinned 2026-11-13; was 0.33, 2.05
+    assert tuple(round(x, 2) for x in i["factories_for_1yr"]) == (2.97, 9.11)     # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 3.47, 21.70
     if tex is None:
         pytest.skip("chapter .tex not on disk")
-    for frag in ("one $\\hat H_k$, $5\\%$ on the spin-dependent element: $\\approx 63$--$260$ days \\\\",   # MD1117-8/-20 2026-11-17: was 'one Hamiltonian, ... days on one machine'
-                 "$\\approx 130$ days--$2.2$ years ($2$--$3$ scans)",   # referee M2: SD element only  # MD1117-20 2026-11-17: was '... years on one machine (...)'
-                 "takes at most $43\\%$ of the five-year window on one machine",     # style pass: rule 7 wording
-                 "no number of factories brings the campaign below $3.5$--$22$ years"):   # re-pinned 2026-11-13
+    for frag in ("one $\\hat H_k$, $5\\%$ on the spin-dependent element: $\\approx 54$--$110$ days \\\\",   # RV1118-3d   # MD1117-8/-20 2026-11-17: was 'one Hamiltonian, ... days on one machine'
+                 "$\\approx 110$--$330$ days ($2$--$3$ scans)",   # RV1118-3d   # referee M2: SD element only  # MD1117-20 2026-11-17: was '... years on one machine (...)'
+                 "takes at most $18\\%$ of the five-year window on one machine",   # RV1118-3d     # style pass: rule 7 wording
+                 "no number of factories brings the campaign below $3.0$--$9.1$ years"):   # RV1118-3d   # re-pinned 2026-11-13
         assert frag in tex, frag
     assert "8.5$ days" not in tex and "$2.9\\%$" not in tex
 
@@ -1075,8 +1084,8 @@ def test_single_machine_serial_campaign(a, r28, r33, tex):
     _is(ch3.YEAR_S, 365.25 * 86400)
     _is(i["campaign_horizon_s"], 5 * 365.25 * 86400)
     _rng(i["wall_fraction_of_horizon"], _div(r33.wall_time_s, i["campaign_horizon_s"]), 1e-12)
-    assert tuple(ch3.round_sig(100 * x) for x in i["wall_fraction_of_horizon"]) == (6.9, 43)    # re-pinned 2026-11-13; was 0.65, 4.1
-    assert tuple(ch3.round_sig(100 * x) for x in i["wall_fraction_of_horizon_pre_r25"]) == (4.9, 31)   # record; was 0.47, 2.9
+    assert tuple(ch3.round_sig(100 * x) for x in i["wall_fraction_of_horizon"]) == (5.9, 18)    # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 6.9, 43
+    assert tuple(ch3.round_sig(100 * x) for x in i["wall_fraction_of_horizon_pre_r25"]) == (4.2, 13)   # record; was 4.9, 31
     assert i["wall_fits_horizon_on_one_machine"] is True and r33.wall_time_s[1] < i["campaign_horizon_s"]
     with pytest.raises(ValueError, match="campaign_horizon_yr"):
         ch3.Assumptions(campaign_horizon_yr=c.Stated((5, 10), "x"))
@@ -1183,8 +1192,9 @@ def test_all_cells_share_one_formula(a, r33, rcd):
     # 2026-11-13: N_orb^4 replaced by the Hamiltonian's Pauli strings per step
     for key, n_reg, space in (("prep_al_sd", 1, "sd"), ("prep_pf", 2, "pf"), ("prep_jj44", 2, "jj44"),
                               ("prep_jj55", 2, "jj55"), ("prep_mo_ru", 2, "mo_ru")):
-        _is(r33.intermediates[key][0], f(n_reg * nt[0] * ch3.hamiltonian_strings(space)))
-        _is(r33.intermediates[key][1], f(n_reg * nt[1] * ch3.hamiltonian_strings(space)))
+        nk = r33.intermediates["n_trotter_al_sd"] if key == "prep_al_sd" else nt   # RV1118-3d: 27Al at the USDB gap
+        _is(r33.intermediates[key][0], f(n_reg * nk[0] * ch3.hamiltonian_strings(space)))
+        _is(r33.intermediates[key][1], f(n_reg * nk[1] * ch3.hamiltonian_strings(space)))
     _is(rcd.intermediates["t_emax3"][0], f(nt[0] * 767264))
     _is(rcd.intermediates["t_flagship"][0], f(nt[0] * 1944122242))
 
@@ -1192,16 +1202,19 @@ def test_all_cells_share_one_formula(a, r33, rcd):
 def test_band_ratio_is_four(r33):
     # Delta 1-2 MeV (x2) times c_proj pi-2pi (x2) = 4 in rotations across every prep band; under
     # R-TOL the top end also synthesizes tighter (eps / 2), +1.15 T per rotation
-    for key in ("prep_al_sd", "prep_pf", "prep_jj44", "prep_jj55", "prep_mo_ru"):
+    for key in ("prep_pf", "prep_jj44", "prep_jj55", "prep_mo_ru"):
         lo, hi = r33.intermediates[key]
         assert 4 < hi / lo < 4 * 1.05
+    # RV1118-3d: 27Al sits at one computed gap, so its band is the c_proj factor of 2 alone
+    lo, hi = r33.intermediates["prep_al_sd"]
+    assert 2 < hi / lo < 2 * 1.05
 
 
 def test_published_is_the_box_as_printed():
     assert ch3.PUBLISHED["2028"].lq == (120, 170)
     assert ch3.PUBLISHED["2028"].hard_ops == (1.7e4, 1.0e5)          # M3 ruling: + angle rotations; G2 1.6e4-9.9e4; R13 5.4e3
     assert ch3.PUBLISHED["2033"].lq == (74, 174)
-    assert ch3.PUBLISHED["2033"].hard_ops == (1.1e9, 4.7e9)                # 2026-11-13 string step; was 1.1e8-4.4e8
+    assert ch3.PUBLISHED["2033"].hard_ops == (9.6e8, 2.0e9)                # RV1118-3d (USDB gap); 2026-11-13 1.1e9-4.7e9; was 1.1e8-4.4e8
     assert ch3.PUBLISHED["codesign"].lq == (700, 1100)
     assert ch3.PUBLISHED["codesign"].hard_ops == (2.3e14, 7.5e15)    # 2026-11-13 string step; was 8.5e13-3.3e15 (R-TOL), 6e13-2.3e15
 
@@ -1221,11 +1234,11 @@ def test_printed_strings_are_in_the_tex(a, tex):
     """Every string printed(a) returns must appear verbatim in the chapter (exact carry, one rounding)."""
     p = ch3.printed(a)
     expected = {   # re-pinned 2026-11-13 (Pauli-string Trotter step; the 2026-11-12 values are in git)
-        "worked_line:90": "$1.1$--$4.7\\times 10^{9}$",
-        "prep_al_sd:139": "$1.1$--$4.7\\times 10^{9}$",
+        "worked_line:90": "$9.5\\times 10^{8}$--$1.9\\times 10^{9}$",
+        "prep_al_sd:139": "$9.5\\times 10^{8}$--$1.9\\times 10^{9}$",
         "prep_pf:139": "$1.5$--$6.4\\times 10^{10}$",
         "prep_jj44:139": "$9.9\\times 10^{9}$--$4.1\\times 10^{10}$",
-        "fraction_total_sd:147,210": "1.1--4.7",
+        "fraction_total_sd:147,210": "0.96--2",
         "multiple_pf:147": "15--64",
         "multiple_jj44:147": "9.9--41",
         "near_miss:45,217": "15--64",
@@ -1239,7 +1252,7 @@ def test_printed_strings_are_in_the_tex(a, tex):
         # "mo_ru_large_gap:162": "11--22",   retired 2026-11-15: R2-nuclear-2 drops the 4 MeV gap (value stays pinned on the model)
         # "mo_ru_small_gap:162,219": "90--180",   # retired 2026-11-15 (R2-nuclear-2): no longer printed
         "mo_ru_measured_gaps:41,box": "51--100",          # 2026-11-13: ENSDF 0+ gaps 0.695 / 1.130 MeV
-        "al_after_lever:194": "0.10--0.43",               # 2026-11-13: the lever sentence quotes 27Al
+        "al_after_lever:194": "0.09--0.18",               # 2026-11-13: the lever sentence quotes 27Al
         "codesign_multiple:218": "41--170",
         "codesign_jj44:45,152,218,244": "9.9--41",
         "lever_worst:168": "by about 300\\%",
@@ -1249,16 +1262,16 @@ def test_printed_strings_are_in_the_tex(a, tex):
         "n_rot_flagship:152": "$6.1\\times 10^{12}$--$1.9\\times 10^{14}$",
         "t_flagship:152,239": "$2.3\\times 10^{14}$--$7.5\\times 10^{15}$",
         "multiple_flagship:152,215": "$2.3\\times 10^{5}$--$7.5\\times 10^{6}$",
-        "eps_l_sd:205,240": "$2.1$--$8.9\\times 10^{-11}$",
+        "eps_l_sd:205,240": "$5.1\\times 10^{-11}$--$1.0\\times 10^{-10}$",
         "eps_l_pf_jj44:240": "$1.6\\times 10^{-12}$--$1.0\\times 10^{-11}$",
         "eps_l_jj55:240": "$5.8\\times 10^{-13}$--$2.4\\times 10^{-12}$",
         "eps_l_mo_ru_row:246": "$1.1$--$4.6\\times 10^{-12}$",
         "eps_l_flagship:240": "$1\\times 10^{-17}$--$4\\times 10^{-16}$",
         # R-TOL (2026-09-29): the rule sentence and the worked line, app11:90; flagship, app11:152
-        "eps_rot_sd:90": "$7.9\\times 10^{-6}$--$1.6\\times 10^{-5}$",
-        "c_T_sd:90": "27.6$--$28.7",
-        "eps_rot_survey:90": "$1.4\\times 10^{-6}$--$1.6\\times 10^{-5}$",
-        "c_T_survey:90": "28--32",
+        "eps_rot_sd:90": "$1.2$--$1.7\\times 10^{-5}$",
+        "c_T_sd:90": "27.4$--$28.0",
+        "eps_rot_survey:90": "$1.4\\times 10^{-6}$--$1.7\\times 10^{-5}$",
+        "c_T_survey:90": "27--32",
         "c_T_coherent:90": "46--54",
         "eps_rot_flagship:152": "$7.3\\times 10^{-9}$--$4.0\\times 10^{-8}$",
         "c_T_flagship:152": "37--40",
@@ -1267,10 +1280,10 @@ def test_printed_strings_are_in_the_tex(a, tex):
         "insertion_share_near_miss:217": "0.007$--$0.03\\%",
         "insertion_jj44:143": "$4.1$--$4.3\\times 10^{6}$",
         "insertion_jj44_dense:143": "$6.7$--$7.0\\times 10^{7}$",
-        "insertion_sd:143": "$9.9\\times 10^{5}$--$4.1\\times 10^{6}$",
-        "t_per_shot_sd:209,243": "$1.1\\times 10^{9}$--$4.7\\times 10^{9}$",
+        "insertion_sd:143": "$9.9\\times 10^{5}$--$4.0\\times 10^{6}$",
+        "t_per_shot_sd:209,243": "$9.6\\times 10^{8}$--$2.0\\times 10^{9}$",
         # r23: the single-machine serial campaign as a share of the 5-year horizon
-        "wall_fraction_of_horizon_max:149": "at most $43\\%$",
+        "wall_fraction_of_horizon_max:149": "at most $18\\%$",
     }
     r25 = ch3.printed_r25(a)
     assert set(expected) | set(r25) == set(p), set(expected) ^ set(p)
@@ -1518,7 +1531,7 @@ def test_referee_max_subroutine_time(a, tex):
     rabi = i33["simplified_0nubb"]["f7p3p1_rabi"]
     per_shot = [w / n for w, n in zip(rabi["wall_s"], rabi["shots"])]
     assert round(max(per_shot) / 60) == 124                                         # re-pinned 2026-11-13 (was 54; 16 before KB3G)
-    assert (round(i33["t_shot_s"][0] / 60), round(i33["t_shot_s"][1] / 60)) == (19, 78)   # was 1.8, 7.3
+    assert (round(i33["t_shot_s"][0] / 60), round(i33["t_shot_s"][1] / 60)) == (16, 33)   # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 19, 78
     if tex is None:
         pytest.skip("chapter .tex not on disk")
     assert "Maximum subroutine time & N/A" not in tex
@@ -1581,17 +1594,21 @@ def test_referee_m3_he4_data_size(a, r28, tex):
 
 
 def test_referee_m3_al27_usdb_gap(a, r33, tex):
-    """Referee M3 (2026-10-05): 27Al keeps the generic 1-2 MeV band; the USDB gap (2.33 MeV, the 7/2+, nearest state
-    an M = 5/2 reference reaches; exact Lanczos in sd) is printed as the check that the band is conservative."""
+    """Referee M3 (2026-10-05) and RV1118-3d (H. Lamm 2026-11-18, "Take 2.33"): the 27Al cell and the 2033 target use
+    the USDB gap (2.33 MeV, the 7/2+, nearest state an M = 5/2 reference reaches; exact Lanczos in sd), the stand-in
+    that also sets the reference overlap of the shots. The generic 1-2 MeV band is kept as the record."""
     assert a.gap_al27_usdb_mev.value > a.gap_mev.hi
     lo, hi = r33.intermediates["al27_prep_t_at_usdb_gap"]
     assert (ch3.round_sig(lo), ch3.round_sig(hi)) == (9.5e8, 1.9e9)                  # re-pinned 2026-11-13; was 8.9e7, 1.8e8
-    assert tuple(ch3.round_sig(x) for x in r33.hard_ops) == (1.1e9, 4.7e9)          # was 1.1e8, 4.4e8
+    assert r33.intermediates["al27_prep_t_at_usdb_gap"] == r33.intermediates["prep_al_sd"]   # RV1118-3d
+    assert tuple(ch3.round_sig(x) for x in r33.hard_ops) == (9.6e8, 2.0e9)          # RV1118-3d; was 1.1e9, 4.7e9
     if tex is None:
         pytest.skip("chapter .tex not on disk")
     assert "in full $pf$ the GXPF1A interaction costs $2\\%$ more" in tex   # MD1117-7 2026-11-17: was 'in full $pf$ GXPF1A costs about $2\\%$ more'
-    assert ("the $7/2^+$, is $2.33$ MeV above the ground state. That gap would lower the preparation to "
-            "$0.95$--$1.9\\times 10^{9}$ T") in tex and "\\cite{Brown_Richter_USDB_2006}" in tex
+    assert ("For $^{27}$Al we take the gap from USDB~\\cite{Brown_Richter_USDB_2006}" in tex
+            and "the $7/2^+$, is $2.33$ MeV above the ground state." in tex)          # RV1118-3d
+    assert "That gap would lower the preparation" not in tex and "the band of the table is conservative" not in tex
+    assert "($2.33$ MeV for $^{27}$Al)" in tex
 
 
 def test_survey_table_matches_the_model(a, tex):
@@ -1601,10 +1618,10 @@ def test_survey_table_matches_the_model(a, tex):
         pytest.skip("chapter .tex not on disk")
     assert i["lq_jj55"] == (114, 214) and i["lq_mo_ru"] == (104, 204)
     # re-pinned 2026-11-13 (Pauli-string Trotter step)
-    for lo_hi, printed in ((i["prep_al_sd"], (1.1e9, 4.7e9)), (i["prep_pf"], (1.5e10, 6.4e10)), (i["prep_jj44"], (9.9e9, 4.1e10)),
+    for lo_hi, printed in ((i["prep_al_sd"], (9.5e8, 1.9e9)), (i["prep_pf"], (1.5e10, 6.4e10)), (i["prep_jj44"], (9.9e9, 4.1e10)),
                            (i["prep_mo_ru"], (2.2e10, 9.0e10)), (i["prep_jj55"], (4.1e10, 1.7e11))):
         assert float(f"{lo_hi[0]:.2g}") == printed[0] and float(f"{lo_hi[1]:.2g}") == printed[1]
-    for row in ("$^{27}$Al & $sd$ & 24 & 74--174 & $1.1$--$4.7\\times 10^{9}$ & 1.1--4.7",
+    for row in ("$^{27}$Al & $sd$ & 24 & 74--174 & $9.5\\times 10^{8}$--$1.9\\times 10^{9}$ & 0.95--1.9",   # RV1118-3d
                 "$^{48}$Ca/Ti & $pf$ & 40 & 90--190 & $1.5$--$6.4\\times 10^{10}$ & 15--64",
                 "$^{76}$Ge/Se & $jj44$ & 44 & 94--194 & $9.9\\times 10^{9}$--$4.1\\times 10^{10}$ & 9.9--41",
                 "$jj44$, $jj55$ & 54 & 104--204 & $2.2$--$9.0\\times 10^{10}$ & 22--90",
@@ -1638,8 +1655,10 @@ def test_hamiltonian_strings_per_step():
     # the per-step rotations of every survey cell are its string count, not N_orb^4
     s = ch3.survey(ch3.Assumptions())
     nt = ch3.n_trotter(ch3.Assumptions(), (1.0, 2.0))
+    nt_al = ch3.n_trotter(ch3.Assumptions(), (2.327866, 2.327866))      # RV1118-3d: 27Al at the USDB gap
     for k, cell in s.items():
-        _is(cell["n_rot"][0], cell["n_proj"] * nt[0] * ch3.hamiltonian_strings(cell["space"]))
+        n_k = nt_al if k == "al_sd" else nt
+        _is(cell["n_rot"][0], cell["n_proj"] * n_k[0] * ch3.hamiltonian_strings(cell["space"]))
 
 
 def test_rn_p1_01_li7_second_instance(a, r28, tex):

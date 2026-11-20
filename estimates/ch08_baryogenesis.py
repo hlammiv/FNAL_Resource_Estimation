@@ -94,7 +94,12 @@ Per site per Trotter step, n_q = log2 N_phi qubits on the centered field-amplitu
 INPUTS AND SOURCES
   V_2028 = 36 (6^2), N_phi = 16 -> 4 qubits/site, N_f = 0, N_anc = 30      app05:122-127
   N_Trot(2028) = 12 steps of dt = 0.1/m_phi to t = 1.2/m_phi (box and prose) app05:82, 91, 129
-  banked c_T reduction: ~3.3x printed in the box (R4 convention A); assumed development target, not derived or cited (R17 c)
+  c_T reduction 3.3x: since RV1118-8d (H. Lamm 2026-11-18) NOT applied to the 2028 headline (9.1e5, unreduced); the
+    reduced 2.8e5 is quoted only in the Algorithm development list. Origin (traced 2026-11-18): set 2026-08-07, when the
+    benchmark moved to 6^2, N_phi = 16, as '4.3e5 raw, landing at 1.3e5 with the 3-4x kappa reduction the
+    algorithm-development section already promises' (that section then gave only routes and a factor ~2 for the
+    fermion variant); 3.3 = 4.3e5/1.3e5 was fixed as the exact factor 2026-09-29/30 (R4). No paper or calculation supplies it.
+  banked c_T reduction (record): ~3.3x printed in the box (R4 convention A); assumed development target, not derived or cited (R17 c)
     (R11); applies to every sector (R11 ch08-2e5-with-fermions A); not banked in 2033 (R11 A)
   V_2033 = 120 (15x8), N_f = 2, 2-component spinor, N_anc = 40 (30 bath + 10 workspace)  app05:156-164, 95
   N_Trot(2033) = t_max/dt = (10/m_phi)/(0.1/m_phi) = 100                     app05:82
@@ -291,8 +296,11 @@ class Assumptions:
                                           "'divided by an assumed ~3.3x reduction that is a development target, not derived "
                                           "or cited'; carried exactly, printed results rounded once",
                                           f"{TEX}:91,126,162,163,179")
-    t_2028_box: Tagged = Stated(2.8e5, f"{TEX}:94", "'2.8e5 (9.1e5 before the assumed 3.3x step reduction)': 9.095e5/3.3 "
-                                "= 2.756e5 at 20 steps (ruling 2026-10-11; was 1.6e5 at 12 steps)")
+    t_2028_box: Tagged = Stated(9.1e5, f"{TEX}:128", "2028 benchmark '>~9.1e5', the computed count (RV1118-8d, H. Lamm "
+                                "2026-11-18: 'lead and only use 9.1e5 for the benchmark and table'; was '2.8e5 (9.1e5 before "
+                                "the assumed 3.3x step reduction)')")
+    t_2028_reduced_quoted: Tagged = Stated(2.8e5, f"{TEX}:173", "Algorithm development list: 'a 3.3x smaller c_site ... "
+                                           "2.8e5 T' = 9.095e5/3.3 (RV1118-8d)")
     t_with_fermions_6x6_raw_quoted: Tagged = Stated(8.5e5, f"{TEX}:91", "'8.5e5 T raw': 1973.0 x 36 x 12 = 8.523e5")
     t_with_fermions_6x6_quoted: Tagged = Stated(2.6e5, f"{TEX}:91", "'~2.6e5 T with the same reduction applied to every sector'")
     c_t_with_fermions_6x6_quoted: Tagged = Stated(2.0e3, f"{TEX}:91", "'c_T ~ 2.0e3'")
@@ -347,8 +355,8 @@ class Assumptions:
     accuracy: Tagged = Stated(0.2, f"{TEX}:49,160,201", "20% relative accuracy on Gamma/V")
     fault_budget_per_shot: Tagged = Assumed(0.1, "0.1 expected faults per shot, report-wide",
                                             "main:272 (report-wide)")
-    eps_l_2028_quoted: Tagged = Stated(4e-7, f"{TEX}:96", "'Required epsilon_l <~ 4e-7' (0.1 expected faults per 2.7e5-T shot; "
-                                       "was 6e-7 at 12 steps)")
+    eps_l_2028_quoted: Tagged = Stated(1e-7, f"{TEX}:130", "'Required epsilon_l <~ 1e-7' (0.1 expected faults per 9.1e5-T shot, "
+                                       "RV1118-8d; was 4e-7 at the reduced 2.8e5, 6e-7 at 12 steps)")
     eps_l_2033_deepest_quoted: Tagged = Stated(1e-10, f"{TEX}:167", "'<~ 1e-10 for the deepest MLAE circuit (33 x 3.0e7 T)'")
     eps_l_2033_base_quoted: Tagged = Stated(3e-9, f"{TEX}:167", "'<~ 3e-9 for the base circuit'")
 
@@ -693,12 +701,13 @@ def _model_2028(a: Assumptions) -> Result:
     system = v * qps
     lq = system + int(a.n_anc_2028.lo)
     n_trot = int(a.n_trot_2028.lo)
-    red = float(a.ct_reduction_banked.lo)                   # 3.3, the one factor the box banks
-    p = price_instance(a, v, n_trot, n_phi, 0, 2, reduction=red)
+    red = float(a.ct_reduction_banked.lo)                   # 3.3, assumed; quoted only in the Algorithm development list
+    p = price_instance(a, v, n_trot, n_phi, 0, 2)           # RV1118-8d (H. Lamm 2026-11-18): the computed count, unreduced
     c_t = p["c_t"]                                          # 1263.1 at 20 steps (1239.8 at 12)
     site_steps = p["site_steps"]
     raw = p["t_raw"]                                        # 9.095e5 (5.356e5 at 12 steps)
-    t_point = raw / red                                     # 1.623e5 -> '~1.6e5'
+    t_point = raw                                           # 9.095e5, the headline (RV1118-8d; was raw / 3.3 = 2.756e5)
+    t_reduced = raw / red                                   # 2.756e5: '2.8e5' in the Algorithm development list only
     banked = _banked(raw, a.ct_reduction)                   # (1.34e5, 1.79e5)
     cap = float(a.cap_2028.lo)
     dt = float(a.dt.lo)
@@ -724,15 +733,17 @@ def _model_2028(a: Assumptions) -> Result:
     r_times = n_early / n_trot                                              # 0.5
     delta_ref = 1.0 / (shots * eps ** 2)                                    # 5e-3 at 1.2/m_phi
     delta_late = delta_ref * t_window / float(a.decrement_ref_time_2028.lo)  # 8.33e-3 at 2.0/m_phi
-    p_early = price_instance(a, v, n_early, n_phi, 0, 2, reduction=red)
-    t_early = p_early["t_raw"] / red                                        # 1.34e5
+    p_early = price_instance(a, v, n_early, n_phi, 0, 2)
+    t_early = p_early["t_raw"]                                              # 4.43e5 (1.34e5 with the assumed 3.3x)
     shots_per_time = slope_shots(eps, delta_late, r_times)                  # 1.8e4
     slope_shot_factor = shots_per_time * eps ** 2 * delta_late              # 6 (was 3 at r = 1/3)
-    slope_wall_s = shots_per_time * ((t_point + t_early) * gt + 2 * t0)      # 7.29e3 s = 2.0 h
-    slope_wall_raw_s = shots_per_time * ((raw + p_early["t_raw"]) * gt + 2 * t0)   # 2.4e4 s = 6.7 h
+    slope_wall_s = shots_per_time * ((t_point + t_early) * gt + 2 * t0)      # 2.44e4 s = 6.8 h (headline, RV1118-8d)
+    slope_wall_raw_s = slope_wall_s                                          # record: the headline is now the raw count
+    slope_wall_reduced_s = shots_per_time * ((t_reduced + t_early / red) * gt + 2 * t0)   # 7.4e3 s = 2.1 h with the 3.3x
     shots_equiv = shots_per_time * (1 + t_early / t_point)                  # full-circuit equivalents for depth_exports
     depth_scale = n_trot / float(a.t_depth_2028_ref_steps.lo)               # 20 / 12: depth grows with the steps
-    t_depth = (float(a.t_depth_2028.lo) * depth_scale, float(a.t_depth_2028.hi) * depth_scale)   # 9.0e3-1.17e4
+    # factory.json's depth is banked (/3.3); the unreduced circuit has 3.3x the rotation layers (RV1118-8d)
+    t_depth = (float(a.t_depth_2028.lo) * red * depth_scale, float(a.t_depth_2028.hi) * red * depth_scale)   # 2.97e4-3.85e4
     dx = depth_exports(t_point, t_depth, shots_equiv, a.t_gate_s, a.shot_overhead_s)
     # record: the vacuum bounce action the decrement implies on 6^2 (A = 36 a^2 = 9/m^2): Gamma/A = delta/(A t)
     area_2028 = v * float(a.a_mphi.lo) ** 2
@@ -776,7 +787,7 @@ def _model_2028(a: Assumptions) -> Result:
         Primitive("basin_projector_and_readout", 1, 0.0, CircuitStatus.UNSOURCED, f"{TEX}:127",
                   "metastable-basin projector; direct-sampling readout; not priced"),
     )
-    eps_l = eps_l_required(t_point, float(a.fault_budget_per_shot.lo))   # 6.16e-7
+    eps_l = eps_l_required(t_point, float(a.fault_budget_per_shot.lo))   # 1.1e-7 (3.6e-7 at the reduced count)
     inter = {
         "qubits_per_site": qps, "system_qubits": system, "n_anc": int(a.n_anc_2028.lo), "lq": lq,
         "rot_per_site_step": p["n_rot_site_step"],            # 55
@@ -788,8 +799,11 @@ def _model_2028(a: Assumptions) -> Result:
         "site_steps": site_steps, "t_raw_per_shot": raw,
         "ct_reduction_banked": red, "t_banked_range": banked,
         "t_representative": t_point, "t_box_quoted": box_t,
-        "t_box_within_banked_range": banked[0] <= box_t <= banked[1],
-        "t_over_cap": t_point / cap, "t_over_cap_range": (banked[0] / cap, banked[1] / cap),
+        "t_if_reduced": t_reduced, "t_if_reduced_quoted": float(a.t_2028_reduced_quoted.lo),
+        "t_reduced_within_banked_range": banked[0] <= t_reduced <= banked[1],
+        "t_over_cap": t_point / cap, "t_over_cap_if_reduced": t_reduced / cap,
+        "t_over_cap_range": (banked[0] / cap, banked[1] / cap),
+        "rotation_share_of_c_t": p["rot_scalar"] * p["t_rot"] / c_t,
         "epsilon_l_required": eps_l, "epsilon_l_quoted": float(a.eps_l_2028_quoted.lo),
         "n_trot": n_trot, "t_window_over_mphi": t_window,
         "t_window_within_prose": _within(t_window, a.t_window_2028),
@@ -836,6 +850,7 @@ def _model_2028(a: Assumptions) -> Result:
         "bounce_action_implied_2028": bounce_action, "area_2028_over_mphi2": area_2028,
         "slope_shots_full_equiv": shots_equiv,
         "slope_wall_min": slope_wall_s / 60.0, "slope_wall_min_raw": slope_wall_raw_s / 60.0,
+        "slope_wall_min_if_reduced": slope_wall_reduced_s / 60.0,
         "slope_wall_over_single_time": slope_wall_s / wall_s,
         **{k: dx[k] for k in ("t_per_shot", "t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr")},
         "baseline_ok": dx["baseline_ok"],
@@ -846,8 +861,9 @@ def _model_2028(a: Assumptions) -> Result:
     notes = (
         f"c_T derived here: 55 R_Z + 64 T per site-step for the N_phi=16 scalar; N_rot = 55 x 432 = "
         f"{p['n_rot_shot']}; eps_rot = sqrt(1e-2/N_rot) = {p['eps_rot']:.3e}; {p['t_rot']:.3f} T/rotation; "
-        f"c_T = {c_t:.1f}; raw {raw:.4g}; / banked 3.3 = {t_point:.4g} printed '2.8e5' (20 steps; was 1.6e5 at 12).",
-        "The banked 3.3x is the uncited development target; each primitive's t_each is divided by it.",
+        f"c_T = {c_t:.1f}; headline = raw {raw:.4g}, printed '9.1e5' (RV1118-8d, 2026-11-18; was / 3.3 = {t_reduced:.4g}, '2.8e5').",
+        "The 3.3x is an assumed target, not derived or cited (set 2026-08-07 as 4.3e5/1.3e5, the ratio that put the then "
+        "c_T ~ 1e3 estimate at 1.3x the cap); it is quoted only in the Algorithm development list as 2.8e5.",
         f"0.1 expected faults per shot gives epsilon_l = {eps_l:.2e}; the box prints '<~4e-7'.",
         "State prep (adiabatic ramp) and the basin projector are not priced; carried at 0 T UNSOURCED.",
         "The 2028 run drops the fermion arm for resolution: N_phi=4 cannot resolve the biased well and the fermion "
@@ -856,9 +872,8 @@ def _model_2028(a: Assumptions) -> Result:
     notes = notes + (
         f"Slope: P_FV at {n_early} and {n_trot} steps (both in the 1-2/m_phi window), {shots_per_time:.3g} shots each "
         f"({t_early:.4g} and {t_point:.4g} T; decrement {delta_late:.3g} at the late time, {slope_shot_factor:.1f}x the "
-        f"single-time count); {slope_wall_s / 3600:.1f} h per point ({slope_wall_raw_s / 3600:.1f} h raw). "
-        f"T-depth {t_depth[0]:.3g}-{t_depth[1]:.3g} (factory.json x 20/12), F* {dx['f_star'][0]:.1f}-{dx['f_star'][1]:.1f}; if the 3.3x "
-        "cut T-count but not depth, F* = 7-9 and the depth floor would be ~1.1-1.4x the quoted wall (not taken).",
+        f"single-time count); {slope_wall_s / 3600:.1f} h per point ({slope_wall_reduced_s / 3600:.1f} h with the 3.3x). "
+        f"T-depth {t_depth[0]:.3g}-{t_depth[1]:.3g} (factory.json x 3.3 x 20/12, unreduced), F* {dx['f_star'][0]:.1f}-{dx['f_star'][1]:.1f}.",
     )
     return Result(era="2028", lq=(lq, lq), hard_ops=(t_point, t_point), breakdown=breakdown,
                   intermediates=inter, shots=(2 * shots_per_time, 2 * shots_per_time),
@@ -1364,6 +1379,10 @@ def _model_2033(a: Assumptions) -> Result:
     n_jumps_min = 2 * v                                        # 240
     sweep_t = n_jumps_min * jump_t                             # 1.3e8
     sweeps_in_envelope = (envelope - t_nucl_late) / sweep_t    # 7.3
+    # RV1118-8b (applied 2026-11-18) and RV1118-8b-mark: the bath is stepped with the Trotter steps, so a nucleation
+    # circuit carries one dissipative step (a sweep) per Trotter step, a lower-end count: 2.66e7 + 100 x 1.33e8 = 1.33e10.
+    # It is the upper end of the 2033 hard-op band, so Table 1.1 marks the 2033 cell by it (lower bound, 13x the target).
+    nucl_t_with_dissipator = t_nucl_late + n_trot * sweep_t     # 1.33e10
     # Mixing-time band (words only in the chapter; ruling 2026-10-11): if every nucleation shot paid n sweeps of
     # Gibbs preparation (each shot ends in a projective measurement), the shot, the point, the scan and the first
     # result would be:
@@ -1525,6 +1544,7 @@ def _model_2033(a: Assumptions) -> Result:
         # B5 filtered-bath cost model
         "filtered_jump_t": jump_t, "bath_jumps_min": n_jumps_min, "bath_sweep_t": sweep_t,
         "bath_sweep_over_nucleation_circuit": sweep_t / t_nucl_late, "bath_sweeps_in_envelope": sweeps_in_envelope,
+        "nucleation_t_with_dissipator": nucl_t_with_dissipator,
         "epsilon_l_required_base_circuit": eps_l_base,
         "epsilon_l_required_deepest_mlae_circuit": eps_l_deepest,
         "epsilon_l_quoted_base_circuit": float(a.eps_l_2033_base_quoted.lo),
@@ -1575,7 +1595,8 @@ def _model_2033(a: Assumptions) -> Result:
         f"{a.t_depth_2033_first.lo:.2g}, F* {dx_first['f_star'][1]:.1f}; without, F* {dx_first['f_star'][0]:.1f} and the "
         f"first result is depth-bound at {first_unborrowed_yr:.2f} yr (NEEDS_AUTHOR).",
     )
-    return Result(era="2033", lq=(lq, lq), hard_ops=(deepest_t, deepest_t), breakdown=breakdown,
+    # hard_ops band: (deepest Delta-n circuit, counted; nucleation circuit with the dissipator, a lower-end estimate)
+    return Result(era="2033", lq=(lq, lq), hard_ops=(deepest_t, nucl_t_with_dissipator), breakdown=breakdown,
                   intermediates=inter, shots=(n_circuits, n_circuits),
                   wall_time_s=(dn_arm_s, dn_arm_s), epsilon_l=(eps_l_deepest, eps_l_base), notes=notes)
 
@@ -1593,14 +1614,16 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(174, 174), hard_ops=(2.8e5, 2.8e5),
-                      src=f"{TEX}:2028 box ('174', '2.8e5 (9.1e5 before the assumed 3.3x step reduction)'): c_T 1239.8 "
-                          "x 36 x 20 = 9.095e5 raw / 3.3 = 2.756e5 (c_T 1263.1 at the 20-step budget; ruling 2026-10-11; was 1.623e5 at 12)",
+    "2028": Published(lq=(174, 174), hard_ops=(9.1e5, 9.1e5),
+                      src=f"{TEX}:2028 box ('174', '>~9.1e5'): c_T 1263.1 x 36 x 20 = 9.095e5, unreduced (RV1118-8d, "
+                          "2026-11-18; was 2.8e5 = 9.095e5 / 3.3, the assumed reduction now quoted only in the Algorithm development list)",
                       rel_tol=0.05),
-    "2033": Published(lq=(1000, 1000), hard_ops=(9.9e8, 9.9e8),
+    "2033": Published(lq=(1000, 1000), hard_ops=(9.9e8, 1.3e10),
                       src=f"{TEX}:2033 box ('1000', 'Deepest circuit >~9.9e8 T at depth 33 (MLAE), dressing ramp unpriced'). "
                           "Exact 33 x 3.0056e7 + 16 x 7.42e4 = 9.930e8 (G2 2026-10-04; B2 free preparation and reflections "
-                          "priced 2026-10-05, was 9.763e8); base circuit 3.0e7",
+                          "priced 2026-10-05, was 9.763e8); base circuit 3.0e7. Upper end: the note under the 2033 target, "
+                          "'a nucleation circuit would reach >~1.3e10 T' with a dissipative step per Trotter step "
+                          "(RV1118-8b; 2.66e7 + 100 x 1.33e8 = 1.33e10; RV1118-8b-mark)",
                       rel_tol=0.05),
 }
 
@@ -1613,7 +1636,7 @@ def INSTANCE_ROWS(a, era, r):
         return [
             (r"scalar bubble $6^2$", r.lq, r.hard_ops,
              dict(base, reconciled=True,
-                  note=f"{TEX}:94 prints 2.8e5 = 9.095e5/3.3 at 20 steps (c_T 1263.1 derived here, R12; "
+                  note=f"{TEX}:128 prints 9.1e5 = 1263.1 x 36 x 20, unreduced (RV1118-8d; c_T derived here, R12; "
                        "slope times 10 and 20 steps, ruling 2026-10-11)")),
             (r"family $8^2$, $N_\phi{=}4$", (i["family_8x8_nphi4_lq"],) * 2,
              (i["family_8x8_nphi4_t_banked"],) * 2, dict(base, note="r16 record (no longer printed): 158 LQ, 5.9e4 T (1.944e5/3.3) at 12 steps")),

@@ -689,22 +689,23 @@ def test_2033_p_readout_two_tiers():
 
 
 def test_2033_depth_factories_and_walls():
-    # R9, R10: D_T = N_T / F*, F* = 1-4 (factory.json); a shot is max(N_T x 1 us, D_T x 10 us) + 0.1 ms = 533-2130 s
+    # R9, R10: D_T = N_T / F*; RV1118-4d (2026-11-19): only the unary-iteration load is counted, F* = 4 at both ends
+    # (was F* = 1-4, 533-2130 s); a shot is max(N_T x 1 us, D_T x 10 us) + 0.1 ms = 533 s
     t = R33.hard_ops[0]
-    assert I33["t_depth_per_shot"] == (t / 4, t)
-    assert I33["f_star"] == (1.0, 4.0)
+    assert I33["t_depth_per_shot"] == (t / 4, t / 4)
+    assert I33["f_star"] == (4.0, 4.0)
     assert I33["baseline_ok"] == (False, False)
     w = I33["wall_per_shot_s"]
-    assert near(w[0], t * 1e-5 / 4 + 1e-4, 1e-12) and near(w[1], t * 1e-5 + 1e-4, 1e-12)
-    assert round(w[0], -1) == 530 and round(w[1], -2) == 2100          # '530--2100 s'
+    assert near(w[0], t * 1e-5 / 4 + 1e-4, 1e-12) and w[1] == w[0]
+    assert round(w[0], -1) == 530                                      # '530 s per shot'
     assert near(I33["wall_per_shot_baseline_s"], 213, 0.001)           # 'rather than 213 s'
     s1, s2 = I33["shots_first"], I33["shots_campaign"]
     assert I33["wall_first_result_s"] == (s1[0] * w[0], s1[1] * w[1])
     assert I33["wall_campaign_s"] == (s2[0] * w[0], s2[1] * w[1]) == R33.wall_time_s
-    assert round(I33["wall_first_result_days"][0]) == 86 and round(I33["wall_first_result_yr"][1], 1) == 2.7
-    assert round(I33["wall_campaign_yr"][0], 1) == 1.6 and round(I33["wall_campaign_yr"][1]) == 18
-    assert round(I33["horizon_ratio_campaign"][1], 1) == 3.7
-    assert I33["fits_horizon_one_machine"] == (True, False)
+    assert round(I33["wall_first_result_days"][0]) == 86 and round(I33["wall_first_result_days"][1]) == 249
+    assert round(I33["wall_campaign_yr"][0], 1) == 1.6 and round(I33["wall_campaign_yr"][1], 1) == 4.6
+    assert round(I33["horizon_ratio_campaign"][1], 2) == 0.92
+    assert I33["fits_horizon_one_machine"] == (True, True)
     u = I33["wall_campaign_unary_iteration_yr"]
     assert round(u[0], 1) == 1.6 and round(u[1], 1) == 4.6 and u[1] < 5      # 'brings the campaign to 1.6--4.6 yr'
     b = I33["wall_campaign_baseline_yr"]
@@ -716,7 +717,7 @@ def test_2033_depth_factories_and_walls():
     for k in ("f_star", "floor_wall_s", "factories_for_1yr"):
         assert I33[k] == dx[k]
     assert near(I33["floor_wall_s"][1], I33["wall_campaign_s"][1] - s2[1] * 1e-4, 1e-9)
-    for s in ("\\textbf{Wall time} & $530$--$2100\\,$s per shot \\\\", "$86\\,$d--$2.7$ yr \\\\", "$1.6$--$18$ yr \\\\",   # MD1117-20 2026-11-17: were '... yr on one machine'
+    for s in ("\\textbf{Wall time} & $530\\,$s per shot \\\\", "$86$--$249\\,$d \\\\", "$1.6$--$4.6$ yr \\\\",   # RV1118-4d: were 530--2100 s, 86 d--2.7 yr, 1.6--18 yr
               "instead of $213\\,$s"):
         assert s in TEX, s
     # the model follows its inputs: F* = 10 everywhere restores the baseline wall
@@ -735,15 +736,15 @@ def test_2033_banks_casher_demonstration():
     assert near(t[0], 1.8e8, 0.02) and near(t[1], 2.7e8, 0.01)
     n = I33["bc_shots"]
     assert near(n[0], 1.1e4, 0.002) and near(n[1], 1.7e4, 0.015)              # simplobs: 1.1e4, 1.7e4
-    assert round(I33["bc_wall_days"][0]) == 58 and round(I33["bc_wall_yr"][1], 1) == 1.5
+    assert round(I33["bc_wall_days"][0]) == 58 and round(I33["bc_wall_days"][1]) == 136    # RV1118-4d: F* = 4 at both ends (was 58 d--1.5 yr)
     # 2026-10-09 ('put some bands'): the 2x on P in the 1.2 fm box, printed as a band on shots and walls
     assert I33["bc_p_uncertainty"] == 2.0
     assert near(I33["bc_shots_band"][0], n[0] / 2, 1e-12) and near(I33["bc_shots_band"][1], 2 * n[1], 1e-12)
-    assert round(I33["bc_wall_band_days"][0]) == 29 and round(I33["bc_wall_band_yr"][1], 1) == 3.0
+    assert round(I33["bc_wall_band_days"][0]) == 29 and round(I33["bc_wall_band_days"][1]) == 272
     rows = m.INSTANCE_ROWS(A, "2033", R33)
     assert rows[1][2] == t and "Banks-Casher" in rows[1][0]
-    assert ("$1.8$--$2.7\\times 10^{8}$ T per shot, $1.1$--$1.7\\times 10^{4}$ shots; $58\\,$d--$1.5$ yr "   # MD1117-9 2026-11-17: was 'T gates per shot'
-            "($29\\,$d--$3.0$ yr within the $2\\times$ on $P$)") in TEX
+    assert ("$1.8$--$2.7\\times 10^{8}$ T per shot, $1.1$--$1.7\\times 10^{4}$ shots; $58$--$136\\,$d "   # MD1117-9 2026-11-17: was 'T gates per shot'
+            "($29$--$272\\,$d within the $2\\times$ on $P$)") in TEX
     assert "we find 18--27 modes below $\\Lambda$" in TEX and "$\\sin(\\pi/16)=0.195$" in TEX
     assert abs(math.sin(math.pi / 16) - 0.195) < 5e-4
 
