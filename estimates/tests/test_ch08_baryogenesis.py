@@ -841,6 +841,8 @@ def test_referee_text_hooks():
 # --- ruling 2026-10-11: finite-volume saddle, bath mixing band, text hooks --------------------
 
 def test_slab_saddle_reproduces_the_assumed_decrement(a, r33):
+    # RECORD since card RV1118-8a rev 3 (2026-11-20): the nucleation circuits use the periodic lattice of
+    # test_critical_bubble_point, and the second point's factor 2 is an assumption, no longer the slab's 0.499.
     # On 15 x 8 no critical bubble fits (its minimum S/T 21.9 > the wall pair's 10.6), the saddle is a wall pair
     # wrapping L_perp, and sigma = 1.32 m_phi^2 reproduces the decrement 2.5e-3 at t = 10/m_phi behind 1e4 shots.
     i = r33.intermediates
@@ -852,13 +854,70 @@ def test_slab_saddle_reproduces_the_assumed_decrement(a, r33):
     assert round(i["lambda_over_mphi_thin_wall"], 2) == 0.25
     # 0.9 T_c: S/T grows from 10.56 to 11.29 and the decrement halves, so that point costs 2x the shots
     _close(i["slab_action_over_t_0p9tc"], (10.56 - 0.1 * 4.0) / 0.9, 1e-12)
-    assert round(i["decrement_ratio_0p9tc"], 2) == 0.5
+    assert round(i["slab_decrement_ratio_0p9tc_record"], 2) == 0.5
+    assert i["decrement_ratio_0p9tc"] == a.nucl_second_point_decrement_ratio.lo == 0.5
     _close(i["nucleation_shots_per_time_0p9tc"], i["nucleation_shots_per_time"] / i["decrement_ratio_0p9tc"], 1e-12)
     # the knob moves the point: a stiffer wall (sigma 1.6) gives a decrement ~10x smaller
     stiff = m.slab_saddle(a, 1.0, 10.0, sigma=1.6)
     assert 8 < i["slab_decrement_tc"] / stiff["decrement"] < 10
     # the 2028 record: a vacuum bounce action of about 8 on 6^2
     assert round(r33.intermediates["slab_action_over_t_tc"]) == 11
+
+
+def test_critical_bubble_point(a, r33):
+    """Card RV1118-8a rev 3 (2026-11-20, bubble/critical_bubble.py): at a m_phi = 0.5 no 120-site lattice has a bubble
+    saddle for any potential shape; on the periodic 12 x 10 lattice at a m_phi = 1 the critical bubble at alpha = 0.5
+    is the saddle, and lambda = 0.0853 m_phi reproduces the assumed decrement at E_c/T = 13.9."""
+    import json
+    from pathlib import Path
+    i = r33.intermediates
+    j = json.loads((Path(__file__).resolve().parents[2] / "applications" / "ch08_baryogenesis" / "bubble"
+                    / "bubble_results.json").read_text())
+    # same register: 120 sites, so the nucleation T counts and the 1000 LQ do not move
+    assert a.nucl_lz_sites.lo * a.nucl_lperp_sites.lo == a.lz_sites.lo * a.lperp_sites.lo == 120
+    assert sci(i["nucleation_t_late_own_budget"]) == ("2.7", 7) and r33.lq == (1000, 1000)
+    assert i["nucl_lattice_matches_register"]
+    assert not m.model(replace(a, nucl_lz_sites=Stated(11, "test")), "2033").intermediates["nucl_lattice_matches_register"]
+    # no bubble at a m_phi = 0.5 on the cylinder or on any periodic reshaping of it, at any alpha computed
+    half = [r for r in j["lattice"] if r["a_mphi"] == 0.5 and r["nz"] * r["ny"] <= 144]
+    assert len(half) == 40 and all(r["bubble"] is None for r in half)
+    _close(j["l_star_min_over_m"], m.L_STAR_MIN_MPHI, 1e-5)
+    assert round(m.L_STAR_MIN_MPHI, 1) == 5.6                               # text: 'above $5.6/m_\phi$'
+    assert not i["bubble_fits_cylinder"] and i["bubble_fits_nucleation_lattice"]
+    _close(i["cylinder_over_l_star_min"], 4.0 / m.L_STAR_MIN_MPHI, 1e-12)
+    # with the 15-site axis open, the cylinder's lowest saddle sits at an open end at half the stripe's energy
+    cyl = [r for r in j["lattice"] if r["geometry"] == "15x8 cylinder" and r["a_mphi"] == 0.5]
+    assert all(0.5 < r["edge"]["e"] / r["stripe"]["e"] < 0.6 for r in cyl)
+    # the point: periodic 12 x 10, a m_phi = 1, alpha = 0.5
+    rec = next(r for r in j["lattice"] if r["geometry"] == "12x10 torus" and r["a_mphi"] == 1.0 and r["alpha"] == 0.5)
+    pt = next(p for p in j["points"] if p["a_mphi"] == 1.0 and p["alpha"] == 0.5)
+    cont = next(c for c in j["continuum"] if c["alpha"] == 0.5)
+    ref = next(r for r in j["reference"] if r["a_mphi"] == 1.0 and r["alpha"] == 0.5)
+    assert round(rec["bubble"]["e"], 4) == a.nucl_bubble_energy.lo and round(cont["e_2d"], 4) == a.nucl_bubble_energy_continuum.lo
+    assert a.nucl_bubble_energy.prov is Provenance.ASSUMED and a.nucl_lambda_over_mphi.prov is Provenance.ASSUMED
+    assert rec["stripe"]["n_neg"] > 1 and rec["stripe"]["e"] > rec["bubble"]["e"]      # the stripe is not the saddle here
+    assert round(i["bubble_energy_over_continuum"], 3) == 0.936                # 6% below the continuum droplet (not printed)
+    assert abs(ref["finite_volume"]) < 0.005 and round(ref["discretization"], 2) == -0.06
+    assert (rec["bubble"]["extent_z_sites"], rec["bubble"]["extent_y_sites"]) == (4, 4)   # text: 'four sites wide'
+    assert round(pt["diameter_half_sites"], 1) == 3.5 and round(pt["diameter_10pct_sites"]) == 7
+    assert rec["bubble"]["chi_far_over_max"] < 0.05 and pt["pn_barrier_over_t"] < 0.02
+    # the coupling: lambda tuned to the decrement, as sigma was for the slab
+    assert round(pt["lambda_over_m"], 4) == a.nucl_lambda_over_mphi.lo == 0.0853          # text: '0.085'
+    assert round(i["bubble_action_over_t"], 1) == 13.9 and i["bubble_reproduces_assumed_decrement"]   # text: 'S_2/T approx 14'
+    _close(i["bubble_decrement"], i["nucleation_decrement_late"], 0.01)
+    assert round(i["bubble_cubic_over_mphi32"], 2) == 0.29
+    assert round(i["bubble_shots_factor_10pct"], 1) == 3.6                    # text: 'about $3.6$-fold'
+    _close(m.bubble_saddle(a, 10.0, lam=0.0853 / 1.1)["action_over_t"], 1.1 * i["bubble_action_over_t"], 1e-12)
+    # thermal activation, Trotter step and field range at the point (script estimates)
+    assert pt["t_crossover_over_m"] < 0.2 and round(i["nucl_omega_max_dt"], 2) == 0.3
+    assert round(pt["n_sigma_bubble"], 1) == 4.9 and round(pt["n_sigma_true_vacuum"], 1) == 3.3
+    assert round(j["current_point"]["n_sigma_true_vacuum"], 1) == 5.7
+    # bubbles are saddles on this lattice up to alpha = 0.8
+    tor = {r["alpha"]: r["bubble"] for r in j["lattice"] if r["geometry"] == "12x10 torus" and r["a_mphi"] == 1.0}
+    assert all(tor[al] is not None for al in (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8)) and tor[0.9] is None
+    # 2028 record: on 6^2 at a m_phi = 0.5 (3/m_phi a side) the vacuum-decay path is spatially uniform
+    v0 = next(v for v in j["vacuum_2028"] if v["alpha"] == 0.0)
+    assert v0["l_localized_exists"] > 3.0 and round(v0["L3"]["uniform"], 1) == 4.8 and round(v0["s_o3"], 1) == 19.4
 
 
 def test_nucleation_circuit_with_dissipator_is_the_upper_end(r33):
@@ -885,7 +944,7 @@ def test_bath_mixing_band_is_words_only(a, r33):
     assert round(s_lo, 1) == 7.8 and round(s_hi) == 50           # box: '7.8--50 yr' (78-500 with the 100-point scan)
     assert s_lo > i["horizon_yr"]                                # the scan with the preparation still misses the window
     f_lo, f_hi = i["first_result_yr_with_prep_band"]
-    assert round(f_lo, 1) == 2.4 and round(f_hi) == 15                           # box '2.4--15 yr' (2.3 at S_int 2.14e-2)
+    assert round(f_lo, 1) == 2.3 and round(f_hi) == 15                           # box '2.3--15 yr' (2.35 -> 2.348 with the second nucleation point at exactly half the decrement, RV1118-8a rev 3; was '2.4')
     # the printed walls do not carry the preparation
     assert r33.hard_ops[0] < 1e9 and round(i["nucleation_point_days"]) == 12
     with pytest.raises(ValueError):
@@ -910,7 +969,13 @@ def test_ruling_2026_10_11_text_hooks():
     assert r"$\Delta n$ wall times grow roughly as $(1+r)^2$" in tex and "5.5$~yr" not in tex
     assert r"nucleation scan and first result ${\gtrsim}\,0.33$ yr; campaign ${\gtrsim}\,0.85$ yr, all without Gibbs preparation" in tex and r"scan $7.8$--$50$ yr" in tex and "$78$--$500$" not in tex and "3.8$ yr" not in tex and "$70$ yr" not in tex and "$14$ times" not in tex
     assert r"$S_{\rm int}=1.6\times 10^{-2}$ on the 15-site axis at $t_{\max}$" in tex and r"$2.6\times 10^{3}$ queries" in tex
-    assert r"\sigma\approx 1.3\,m_\phi^2" in tex and "stays finite at $T_c$" in tex
+    # card RV1118-8a rev 3 (2026-11-20): the nucleation circuits moved to a lattice that holds a critical bubble
+    assert r"\lambda\approx 0.085\,m_\phi" in tex and r"periodic $12\times 10$ lattice at $a m_\phi=1$" in tex
+    assert r"above $5.6/m_\phi$" in tex and r"$S_2/T\approx 14$" in tex and r"about $3.6$-fold" in tex
+    assert "stays finite at $T_c$" not in tex and r"\sigma\approx 1.3" not in tex and "that of this coarse lattice" in tex
+    assert r"nucleation on periodic $12\times 10$, $a m_\phi{=}1$" in tex and r"$\Gamma/V$ to 20\% at two supercooled points" in tex
+    assert r"($6\times 10^{4}$ at the second point) at two times per point" in tex
+    assert r"first result $2.3$--$15$ yr" in tex and "at two supercooled points, with exponential decay assumed" in tex
     assert "$3$--$20$ sweeps" in tex and "the mixing time is unknown" not in tex
 
 

@@ -248,7 +248,9 @@ _POSITIVE = ("v_2028", "n_phi", "n_phi_small", "spinor_components", "lz_sites", 
              "slope_times", "slope_early_fraction_2028", "slope_early_fraction_2033", "decrement_ref_time_2028",
              "detection_sigma", "n_points_first",
              "s_int", "s_int_long_chain", "s_int_readout_band", "t_depth_2028", "t_depth_2028_ref_steps", "t_depth_2033", "t_depth_2033_first",
-             "sigma_over_mphi2", "bath_mixing_sweeps", "bath_mixing_sweeps_central", "n_trot_family",
+             "sigma_over_mphi2", "nucl_lz_sites", "nucl_lperp_sites", "nucl_a_mphi", "nucl_alpha", "nucl_bubble_energy",
+             "nucl_bubble_energy_continuum", "nucl_lambda_over_mphi", "nucl_second_point_decrement_ratio",
+             "bath_mixing_sweeps", "bath_mixing_sweeps_central", "n_trot_family",
              "horizon_yr", "t_2028_box", "am_f", "beta_mphi", "lr_patch_radius", "idle_cycle_s")
 
 
@@ -450,7 +452,9 @@ class Assumptions:
                                                  "estimate 2026-10-10")
 
     # ---- finite-volume saddle behind the nucleation decrement (ruling 2026-10-11) --------------
-    sigma_over_mphi2: Tagged = Assumed(1.32, "wall tension sigma / m_phi^2 of the 2033 scalar potential, chosen so that the "
+    sigma_over_mphi2: Tagged = Assumed(1.32, "RECORD since 2026-11-20 (card RV1118-8a rev 3: the nucleation circuits moved to the "
+                                       "periodic lattice of bubble_saddle). "
+                                       "wall tension sigma / m_phi^2 of the 2033 scalar potential, chosen so that the "
                                        "wall-pair (slab) saddle on the 15x8 cylinder reproduces the decrement 2.5e-3 at "
                                        "t = 10/m_phi behind the printed 1e4 single-time shots; thin-wall phi^4: "
                                        "sigma = m^3/(3 lambda), so lambda/m_phi = 0.25. The chapter never fixed sigma or "
@@ -458,6 +462,37 @@ class Assumptions:
     latent_heat_ell: Tagged = Assumed(1.0, "free-energy difference Delta F = ell m_phi^3 (1 - T/T_c) between the wells "
                                       "(thin wall, T_c = m_phi from beta_mphi); lowers the slab action by ell (1 - T/T_c) "
                                       "L_perp over a strip of width 1/m_phi", "assumed 2026-10-10")
+
+    # ---- critical bubble on the nucleation lattice (card RV1118-8a rev 3, 2026-11-20; bubble/critical_bubble.py) ----
+    # V(phi) = m^2 phi^2/2 - g phi^3 + lambda phi^4/4 around the false vacuum (mass m = m_phi). In units of 1/m_phi the
+    # bubble depends on alpha = lambda m^2 / (2 g^2) only (1 at T_c, 0 at the spinodal); lambda sets E_c / T.
+    nucl_lz_sites: Tagged = Stated(12, f"{TEX}:97,146", "nucleation circuits: periodic 12 x 10 lattice, the 120 sites of the "
+                                   "15 x 8 register (240 links, the count links_per_site already carries)")
+    nucl_lperp_sites: Tagged = Stated(10, f"{TEX}:97,146", "short side of the nucleation lattice, periodic")
+    nucl_a_mphi: Tagged = Stated(1.0, f"{TEX}:97,146", "a m_phi = 1 for the nucleation circuits (false-vacuum mass): 12/m_phi x "
+                                 "10/m_phi. At a m_phi = 0.5 no 120-site lattice has a bubble saddle for any alpha: the bubble "
+                                 "branches off the stripe only above a periodic length 2 pi / sqrt(5/4) = 5.62/m_phi (alpha "
+                                 "= 0, more at larger alpha), the cylinder is 4/m_phi around")
+    nucl_alpha: Tagged = Stated(0.5, f"{TEX}:97", "potential shape lambda m^2 / (2 g^2) = 0.5, halfway from T_c to the spinodal; "
+                                "bubbles are saddles on this lattice for alpha <= 0.8 (bubble_results.json)")
+    nucl_bubble_energy: Tagged = Assumed(4.7345, "COMPUTED (2026-11-20, bubble/critical_bubble.py): energy of the index-1 "
+                                         "(plaquette-centred) saddle of the lattice energy on the periodic 12 x 10 lattice at "
+                                         "a m_phi = 1, alpha = 0.5, in units of alpha m^2 / (2 lambda); 4.7465 on 24 x 24 "
+                                         "(finite volume -0.3%); other centrings within 0.07% (no pinning to speak of)",
+                                         "bubble/bubble_results.json")
+    nucl_bubble_energy_continuum: Tagged = Assumed(5.0557, "COMPUTED (bubble/critical_bubble.py): the continuum 2D critical "
+                                                   "droplet at alpha = 0.5 by shooting, same units; half-maximum radius "
+                                                   "1.76/m_phi, 10-90% wall 2.8/m_phi (not a thin wall: the thin-wall "
+                                                   "formulas do not apply)", "bubble/bubble_results.json")
+    nucl_lambda_over_mphi: Tagged = Assumed(0.0853, "quartic coupling lambda / m_phi of the nucleation point, chosen so that "
+                                            "the bubble's E_c / T = alpha e / (2 lambda/m) = 13.9 at T = m_phi reproduces the "
+                                            "decrement 2.5e-3 at t = 10/m_phi behind the 1e4 single-time shots; then "
+                                            "g = 0.29 m_phi^(3/2). Tree-level saddle of the bare lattice energy, as "
+                                            "sigma_over_mphi2 was", "derived here 2026-11-20")
+    nucl_second_point_decrement_ratio: Tagged = Assumed(0.5, "the second first-result nucleation point, nearer T_c, is taken "
+                                                        "at half the decrement (2x the shots): E_c / T 5% higher, 14.6. Was "
+                                                        "derived from the slab saddle at 0.9 T_c (0.499)",
+                                                        "assumed 2026-11-20")
 
     # ---- interim variant (printed echoes) ------------------------------------------
     t_interim_quoted: Tagged = Stated(1.4e5, f"{TEX}:178,181", "'~1.4e5 T raw (c_T ~ 7.5e2: 2.5e2 + 5.0e2, x 16 x 12)'")
@@ -638,7 +673,11 @@ def slope_shots(eps: float, delta_late: float, r: float) -> float:
 
 
 def slab_saddle(a: "Assumptions", t_over_tc: float, t_mphi: float, sigma: float | None = None) -> dict:
-    """Finite-volume nucleation on the 15 x 8 cylinder from a wall-pair (slab) saddle (heuristic, derived here
+    """RECORD since 2026-11-20 (card RV1118-8a rev 3): the nucleation circuits use the periodic lattice of
+    bubble_saddle, and the shots no longer follow from this function. bubble/critical_bubble.py finds that with the
+    15-site axis open the lowest saddle on the cylinder is a single wall entering at an open end, at half the energy of
+    the wall pair assumed here.
+    Finite-volume nucleation on the 15 x 8 cylinder from a wall-pair (slab) saddle (heuristic, derived here
     2026-10-10). A thin-wall bubble of tension s = sigma/m^2 against Delta F = ell m^3 x, x = 1 - T/T_c, has
     S_2/T >= 4 pi s^2 / (ell T) (at x = 1/2) and a radius s/(ell x) that must fit in L_perp/2 = 2/m_phi; on this
     lattice it never does, and the saddle is a pair of walls wrapping the L_perp = 8a direction with barrier
@@ -658,6 +697,33 @@ def slab_saddle(a: "Assumptions", t_over_tc: float, t_mphi: float, sigma: float 
             "bubble_min_action_over_t": bubble_min_action_over_t,
             "slab_dominates": action_over_t < bubble_min_action_over_t,
             "lambda_over_mphi_thin_wall": 1.0 / (3.0 * s)}
+
+
+L_STAR_MIN_MPHI = 2.0 * math.pi / math.sqrt(1.25)
+"""Shortest periodic length (in 1/m_phi) on which a critical bubble is a saddle distinct from the stripe, over all
+alpha: the 1D droplet at alpha = 0 is (sech(x/2))^2 with negative eigenvalue -5/4 m^2, and a transverse modulation of
+wavenumber 2 pi / L adds a second negative mode only for L above 2 pi / sqrt(5/4) = 5.62. Larger alpha needs more."""
+
+
+def bubble_saddle(a: "Assumptions", t_mphi: float, lam: float | None = None) -> dict:
+    """Critical bubble on the periodic nucleation lattice (card RV1118-8a rev 3, 2026-11-20). The saddle energy is the
+    lattice number of bubble/critical_bubble.py (nucl_bubble_energy, units alpha m^2 / 2 lambda), so
+    E_c / T = alpha e beta m / (2 lambda/m). Prefactor in the convention of slab_saddle with one more zero mode:
+    Gamma t = (V m^2) (S / 2 pi) e^{-S} (m t). Returns the action over T, the decrement over the window t_mphi (in
+    1/m_phi), and whether the lattices can hold a bubble at all."""
+    lam = float(a.nucl_lambda_over_mphi.lo) if lam is None else float(lam)
+    al = float(a.nucl_alpha.lo)
+    am = float(a.nucl_a_mphi.lo)
+    lz, lperp = int(a.nucl_lz_sites.lo) * am, int(a.nucl_lperp_sites.lo) * am          # 12, 10 (in 1/m_phi)
+    action_over_t = al * float(a.nucl_bubble_energy.lo) * float(a.beta_mphi.lo) / (2.0 * lam)
+    rate = lz * lperp * (action_over_t / (2.0 * math.pi)) * math.exp(-action_over_t)     # per unit 1/m_phi time
+    return {"action_over_t": action_over_t, "decrement": rate * t_mphi,
+            "cubic_over_mphi32": math.sqrt(lam / (2.0 * al)),
+            "energy_over_continuum": float(a.nucl_bubble_energy.lo) / float(a.nucl_bubble_energy_continuum.lo),
+            "short_side_over_l_star_min": min(lz, lperp) / L_STAR_MIN_MPHI,
+            "cylinder_over_l_star_min": int(a.lperp_sites.lo) * float(a.a_mphi.lo) / L_STAR_MIN_MPHI,
+            "sites": int(a.nucl_lz_sites.lo) * int(a.nucl_lperp_sites.lo),
+            "omega_max_dt": math.sqrt(1.0 + 4.0 * int(a.lattice_dims.lo) / am ** 2) * float(a.dt.lo)}
 
 
 def bounce_action_implied(gamma_over_area: float) -> float:
@@ -1280,7 +1346,13 @@ def _model_2033(a: Assumptions) -> Result:
     # at T_c, and at 0.9 T_c the action over T grows so the decrement roughly halves (2x the shots at that point).
     slab_tc = slab_saddle(a, 1.0, float(a.t_max_2033.lo))
     slab_09 = slab_saddle(a, 0.9, float(a.t_max_2033.lo))
-    decrement_ratio_09 = slab_09["decrement"] / slab_tc["decrement"]          # 0.50
+    # Card RV1118-8a rev 3 (2026-11-20): the nucleation circuits run on a periodic 12 x 10 lattice at a m_phi = 1, where
+    # a critical bubble is the saddle (bubble_saddle). Same 120 sites and 240 links, so the T counts above are
+    # unchanged, and lambda is chosen to keep the decrement, so the shots are unchanged too. The slab numbers stay as
+    # a record of the cylinder. The second point (key names keep '0p9tc') is taken at half the decrement.
+    bubble = bubble_saddle(a, float(a.t_max_2033.lo))
+    bubble_stiff = bubble_saddle(a, float(a.t_max_2033.lo), lam=float(a.nucl_lambda_over_mphi.lo) / 1.1)
+    decrement_ratio_09 = float(a.nucl_second_point_decrement_ratio.lo)       # 0.5 (was the slab's 0.499 at 0.9 T_c)
     nucl_shots_per_time_09 = nucl_shots_per_time / decrement_ratio_09         # 5.9e4
     nucl_s_09 = nucl_s / decrement_ratio_09                                   # 24 d
     n_dn = int(a.n_dn_points.lo)
@@ -1477,6 +1549,18 @@ def _model_2033(a: Assumptions) -> Result:
         "bubble_min_action_over_t_tc": slab_tc["bubble_min_action_over_t"], "slab_dominates": slab_tc["slab_dominates"],
         "lambda_over_mphi_thin_wall": slab_tc["lambda_over_mphi_thin_wall"],
         "slab_action_over_t_0p9tc": slab_09["action_over_t"], "decrement_ratio_0p9tc": decrement_ratio_09,
+        "slab_decrement_ratio_0p9tc_record": slab_09["decrement"] / slab_tc["decrement"],
+        # critical bubble on the periodic nucleation lattice (bubble_saddle), card RV1118-8a rev 3
+        "bubble_action_over_t": bubble["action_over_t"], "bubble_decrement": bubble["decrement"],
+        "bubble_reproduces_assumed_decrement": math.isclose(bubble["decrement"], delta_2033, rel_tol=0.02),
+        "bubble_energy_over_continuum": bubble["energy_over_continuum"],
+        "bubble_cubic_over_mphi32": bubble["cubic_over_mphi32"],
+        "bubble_shots_factor_10pct": bubble["decrement"] / bubble_stiff["decrement"],
+        "nucl_short_side_over_l_star_min": bubble["short_side_over_l_star_min"],
+        "cylinder_over_l_star_min": bubble["cylinder_over_l_star_min"],
+        "bubble_fits_nucleation_lattice": bubble["short_side_over_l_star_min"] > 1.0,
+        "bubble_fits_cylinder": bubble["cylinder_over_l_star_min"] > 1.0,
+        "nucl_omega_max_dt": bubble["omega_max_dt"], "nucl_lattice_matches_register": bubble["sites"] == v,
         "nucleation_shots_per_time_0p9tc": nucl_shots_per_time_09, "nucleation_point_days_0p9tc": nucl_s_09 / SEC_PER_DAY,
         # bath mixing band (words only)
         "bath_mixing_sweeps": (float(a.bath_mixing_sweeps.lo), float(a.bath_mixing_sweeps.hi)),
@@ -1575,10 +1659,18 @@ def _model_2033(a: Assumptions) -> Result:
         f"{mixing['hi']['nucleation_shot_t']:.2g} T, the scan {mixing['lo']['nucleation_scan_yr']:.0f}-"
         f"{mixing['hi']['nucleation_scan_yr']:.0f} yr, the first result {mixing['lo']['first_result_yr']:.1f}-"
         f"{mixing['hi']['first_result_yr']:.0f} yr; words only, not priced.",
-        f"Saddle on 15x8 (slab_saddle): wall pair, S/T = {slab_tc['action_over_t']:.1f} at sigma = "
+        f"Nucleation lattice {int(a.nucl_lz_sites.lo)}x{int(a.nucl_lperp_sites.lo)} periodic at a m_phi = "
+        f"{float(a.nucl_a_mphi.lo):g} (bubble_saddle): critical bubble at alpha = {float(a.nucl_alpha.lo):g}, lattice energy "
+        f"{bubble['energy_over_continuum']:.3f} of the continuum droplet, E_c/T = {bubble['action_over_t']:.1f} at lambda = "
+        f"{float(a.nucl_lambda_over_mphi.lo)} m_phi (g = {bubble['cubic_over_mphi32']:.2f} m_phi^1.5) reproduces the decrement "
+        f"{bubble['decrement']:.2e} (assumed {delta_2033:.1e}); a 10% higher barrier costs x{bubble['decrement'] / bubble_stiff['decrement']:.1f} "
+        f"the shots; short side {bubble['short_side_over_l_star_min']:.2f} of the minimum periodic length "
+        f"{L_STAR_MIN_MPHI:.2f}/m_phi (the cylinder {bubble['cylinder_over_l_star_min']:.2f}); omega_max dt = "
+        f"{bubble['omega_max_dt']:.2f}; the second point at x{decrement_ratio_09:.2f} the decrement.",
+        f"Record, saddle on 15x8 (slab_saddle): wall pair, S/T = {slab_tc['action_over_t']:.1f} at sigma = "
         f"{float(a.sigma_over_mphi2.lo)} m^2 reproduces the decrement {slab_tc['decrement']:.2e} (assumed {delta_2033:.1e}); "
-        f"bubble minimum S/T {slab_tc['bubble_min_action_over_t']:.1f}; at 0.9 T_c the decrement is x{decrement_ratio_09:.2f}, "
-        f"{nucl_s_09 / SEC_PER_DAY:.0f} d for that point.",
+        f"bubble minimum S/T {slab_tc['bubble_min_action_over_t']:.1f}; at 0.9 T_c the slab decrement is "
+        f"x{slab_09['decrement'] / slab_tc['decrement']:.2f}. Second nucleation point {nucl_s_09 / SEC_PER_DAY:.0f} d.",
         f"Fault model: p_f {p_fault:.3f}; worst bias {bias_worst:.2g} in A_R; eps_l for bias < first-result sigma "
         f"{eps_l_bias_first:.2g} per T; idle qubit-cycles {qubit_cycles:.3g} -> {lam_idle_at_box:.3g} faults at the box "
         f"eps_l; {eps_l_with_idle:.2g} per location for 0.1 faults.",
@@ -1586,8 +1678,8 @@ def _model_2033(a: Assumptions) -> Result:
         f"({deepest_t:.3g} T); printed '<~3e-9' and '<~1e-10'.",
         f"Tiers: first result {first_s / SEC_PER_DAY:.0f} d (2 x 3-sigma Delta n at {first_dn_s / SEC_PER_DAY:.1f} d, "
         f"S_int = {s_int:g} from the free-fermion comparator on the 15-site axis at t_max (sint/scatter15.py; "
-        f"{float(a.s_int_long_chain.lo):g} on the 800-site chain); nucleation slopes {nucl_s / SEC_PER_DAY:.1f} d at T_c and "
-        f"{nucl_s_09 / SEC_PER_DAY:.0f} d at 0.9 T_c); campaign "
+        f"{float(a.s_int_long_chain.lo):g} on the 800-site chain); nucleation slopes {nucl_s / SEC_PER_DAY:.1f} d and "
+        f"{nucl_s_09 / SEC_PER_DAY:.0f} d at the two supercooled points); campaign "
         f"{campaign_serial_yr:.2f} yr, {campaign_over_horizon:.2f}x the horizon; scan + first result {scan_plus_first_yr:.2f} yr fits.",
         f"T-depth {a.t_depth_2033.value} per base circuit (factory.json), F* {dx['f_star'][0]:.1f}-{dx['f_star'][1]:.1f}: "
         "the 10-factory baseline is just fed at A = 10. The first result's ~7-qubit packet label comes from the "

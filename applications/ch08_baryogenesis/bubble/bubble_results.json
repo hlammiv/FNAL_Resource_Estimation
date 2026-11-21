@@ -1,0 +1,4486 @@
+{
+ "potential": "U = chi^2/2 - chi^3/2 + alpha chi^4/8; E = (alpha m^2 / 2 lambda) e; lengths in 1/m_phi",
+ "continuum": [
+  {
+   "alpha": 0.0,
+   "chi0": 1.5946376021507427,
+   "chi_true": null,
+   "r_half": 1.5012207102690087,
+   "r10": 3.136509659210522,
+   "wall_10_90": 2.581038840050628,
+   "e_2d": 3.4447970662124097,
+   "derrick_residual": 3.0484953987444215e-08,
+   "e_thin_wall": 0.0,
+   "r_thin_wall": 0.0,
+   "sigma_scaled": 0.2666666666666669,
+   "dF_scaled": null,
+   "e_1d_per_length": 0.5333333333333338,
+   "omega2_neg_1d": -1.2500029018081797,
+   "l_star": 5.619845261751187,
+   "l_cross": 6.458994499148263,
+   "stripe_half_width": 1.762750706540266
+  },
+  {
+   "alpha": 0.2,
+   "chi0": 1.6859713562816196,
+   "chi_true": 14.30073525436772,
+   "r_half": 1.5709014909416716,
+   "r10": 3.2332774236173485,
+   "wall_10_90": 2.646947652655036,
+   "e_2d": 3.912753131102644,
+   "derrick_residual": 2.6848150972287152e-08,
+   "e_thin_wall": 0.0008544041297584248,
+   "r_thin_wall": 0.0009299890266118424,
+   "sigma_scaled": 0.29243923693292934,
+   "dF_scaled": 314.45450275725375,
+   "e_1d_per_length": 0.5848784738658587,
+   "omega2_neg_1d": -1.1547122019529832,
+   "l_star": 5.847133246771165,
+   "l_cross": 6.689856621394534,
+   "stripe_half_width": 1.803586572165431
+  },
+  {
+   "alpha": 0.4,
+   "chi0": 1.8026855005288807,
+   "chi_true": 6.760398644698073,
+   "r_half": 1.678365262159861,
+   "r10": 3.378770826316687,
+   "wall_10_90": 2.7435905660006052,
+   "e_2d": 4.5852792606253825,
+   "derrick_residual": 2.2200890255822667e-08,
+   "e_thin_wall": 0.012287858983166453,
+   "r_thin_wall": 0.01199262348687575,
+   "sigma_scaled": 0.3261460679270558,
+   "dF_scaled": 27.19555635878814,
+   "e_1d_per_length": 0.6522921358541116,
+   "omega2_neg_1d": -1.0336336136916737,
+   "l_star": 6.180114996580391,
+   "l_cross": 7.029487262821919,
+   "stripe_half_width": 1.8604120740828605
+  },
+  {
+   "alpha": 0.5,
+   "chi0": 1.875235644282752,
+   "chi_true": 5.23606797749979,
+   "r_half": 1.7596180255027067,
+   "r10": 3.4860718762309353,
+   "wall_10_90": 2.812904814056825,
+   "e_2d": 5.055683286281425,
+   "derrick_residual": 2.0640816691196742e-08,
+   "e_thin_wall": 0.03421368099304287,
+   "r_thin_wall": 0.031336887890285374,
+   "sigma_scaled": 0.3475314122114895,
+   "dF_scaled": 11.090169943749466,
+   "e_1d_per_length": 0.695062824422979,
+   "omega2_neg_1d": -0.9585264239723124,
+   "l_star": 6.41767652899369,
+   "l_cross": 7.273706935022036,
+   "stripe_half_width": 1.8989244215043963
+  },
+  {
+   "alpha": 0.6,
+   "chi0": 1.9614611029723144,
+   "chi_true": 4.207825127659934,
+   "r_half": 1.8772631958553858,
+   "r10": 3.637793078411097,
+   "wall_10_90": 2.9079581649676602,
+   "e_2d": 5.683668453626308,
+   "derrick_residual": 1.977751766275129e-08,
+   "e_thin_wall": 0.08967027914115146,
+   "r_thin_wall": 0.07642831754513212,
+   "sigma_scaled": 0.37346022082238844,
+   "dF_scaled": 4.886411644504072,
+   "e_1d_per_length": 0.7469204416447769,
+   "omega2_neg_1d": -0.8689263974342165,
+   "l_star": 6.74044195048733,
+   "l_cross": 7.609469679408463,
+   "stripe_half_width": 1.9487397333329013
+  },
+  {
+   "alpha": 0.7,
+   "chi0": 2.066102792703904,
+   "chi_true": 3.4599349224704126,
+   "r_half": 2.06909782741657,
+   "r10": 3.8772880476836655,
+   "wall_10_90": 3.050636999736235,
+   "e_2d": 6.591751137302499,
+   "derrick_residual": 1.4335480854827731e-08,
+   "e_thin_wall": 0.23712922037644849,
+   "r_thin_wall": 0.1858779674868654,
+   "sigma_scaled": 0.40607596569621407,
+   "dF_scaled": 2.1846374327549523,
+   "e_1d_per_length": 0.8121519313924281,
+   "omega2_neg_1d": -0.758108007500279,
+   "l_star": 7.216295792365286,
+   "l_cross": 8.116401479217064,
+   "stripe_half_width": 2.0173663530168082
+  },
+  {
+   "alpha": 0.8,
+   "chi0": 2.1920833740904726,
+   "chi_true": 2.8827822185373186,
+   "r_half": 2.460850983887522,
+   "r10": 4.343005937538775,
+   "wall_10_90": 3.3006429487560522,
+   "e_2d": 8.116427102302822,
+   "derrick_residual": 1.0189963355772132e-08,
+   "e_thin_wall": 0.692376841401106,
+   "r_thin_wall": 0.49023317873744554,
+   "sigma_scaled": 0.44956237794894977,
+   "dF_scaled": 0.9170378453509818,
+   "e_1d_per_length": 0.8991247558978995,
+   "omega2_neg_1d": -0.6129931793252146,
+   "l_star": 8.02512946277944,
+   "l_cross": 9.027031064446062,
+   "stripe_half_width": 2.122552440574547
+  },
+  {
+   "alpha": 0.9,
+   "chi0": 2.2863675948485183,
+   "chi_true": 2.4120226591665967,
+   "r_half": 3.8373136149769316,
+   "r10": 5.84756230540763,
+   "wall_10_90": 3.849357685059478,
+   "e_2d": 11.882165354268354,
+   "derrick_residual": 3.879963141702323e-09,
+   "e_thin_wall": 2.7739801355739546,
+   "r_thin_wall": 1.7166422486139477,
+   "sigma_scaled": 0.5143676860706313,
+   "dF_scaled": 0.29963592384257254,
+   "e_1d_per_length": 1.0287353721412626,
+   "omega2_neg_1d": -0.40168960888041894,
+   "l_star": 9.913672543182122,
+   "l_cross": 11.550264213756162,
+   "stripe_half_width": 2.325011530302428
+  },
+  {
+   "alpha": 0.95,
+   "chi0": 2.1968294255434877,
+   "chi_true": 2.201692608747328,
+   "r_half": 7.101961761347506,
+   "r10": 9.190742575057774,
+   "wall_10_90": 4.179686666527886,
+   "e_2d": 18.876064466108684,
+   "derrick_residual": 1.341220669740977e-09,
+   "e_thin_wall": 8.203937969703317,
+   "r_thin_wall": 4.622528154849129,
+   "sigma_scaled": 0.5649277784616051,
+   "dF_scaled": 0.12221186319200328,
+   "e_1d_per_length": 1.1298555569232103,
+   "omega2_neg_1d": -0.24305921523630666,
+   "l_star": 12.744529962809548,
+   "l_cross": 16.706617364003087,
+   "stripe_half_width": 2.5546329442627362
+  },
+  {
+   "alpha": 0.975,
+   "chi0": 2.1002206660339375,
+   "chi_true": 2.100228264107863,
+   "r_half": 13.79451786748297,
+   "r10": 15.926400085474501,
+   "wall_10_90": 4.266064876125871,
+   "e_2d": 32.824095756147464,
+   "derrick_residual": 4.619337643086727e-10,
+   "e_thin_wall": 20.569447086693668,
+   "r_thin_wall": 10.88478269029591,
+   "sigma_scaled": 0.6015240310554117,
+   "dF_scaled": 0.05526284246277946,
+   "e_1d_per_length": 1.2030480621108235,
+   "omega2_neg_1d": -0.13642380711059293,
+   "l_star": 17.011193547434374,
+   "l_cross": 27.284110078325153,
+   "stripe_half_width": 2.8087301874931527
+  }
+ ],
+ "lattice": [
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.5,
+   "alpha": 0.0,
+   "bubble": null,
+   "stripe": {
+    "e": 2.045415844663298,
+    "n_neg": 2,
+    "chi_max": 0.9648989507123233,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_stripe",
+    "e": 1.0585009048145835,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.5,
+   "alpha": 0.2,
+   "bubble": null,
+   "stripe": {
+    "e": 2.232325723115844,
+    "n_neg": 2,
+    "chi_max": 1.008801141659896,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_stripe",
+    "e": 1.1612684428205222,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.5,
+   "alpha": 0.4,
+   "bubble": null,
+   "stripe": {
+    "e": 2.469740866433895,
+    "n_neg": 2,
+    "chi_max": 1.0582005603261901,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 1.2957710971562704,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.5,
+   "alpha": 0.5,
+   "bubble": null,
+   "stripe": {
+    "e": 2.6148204826132493,
+    "n_neg": 2,
+    "chi_max": 1.0831816701536183,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_stripe",
+    "e": 1.381162215854477,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.5,
+   "alpha": 0.6,
+   "bubble": null,
+   "stripe": {
+    "e": 2.7828784340501596,
+    "n_neg": 2,
+    "chi_max": 1.103693586585958,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 1.484751919010772,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.5,
+   "alpha": 0.7,
+   "bubble": null,
+   "stripe": {
+    "e": 2.9775547208683517,
+    "n_neg": 2,
+    "chi_max": 1.104416650138026,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 1.615143230052865,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.5,
+   "alpha": 0.8,
+   "bubble": null,
+   "stripe": {
+    "e": 3.1943423963980506,
+    "n_neg": 2,
+    "chi_max": 0.9810776221841392,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_stripe",
+    "e": 1.7891382218653287,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.5,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 3.4335221597216368,
+    "n_neg": 2,
+    "chi_max": 0.9213106741667382,
+    "uniform": true
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 2.0487177295491508,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.75,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.052989887585082,
+    "e_over_continuum": 0.8862611726913354,
+    "chi_max": 1.4845185211151428,
+    "extent_z_sites": 3,
+    "extent_y_sites": 5,
+    "sites_above_half": 11,
+    "chi_far_over_max": 0.31705501939937175,
+    "omega2_neg": -0.8522099857329746,
+    "pinning_eig": 0.000284332719963056,
+    "pn_barrier": 8.462617817439622e-05
+   },
+   "stripe": {
+    "e": 3.14046375087831,
+    "n_neg": 4,
+    "chi_max": 1.0138879845900624,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 1.5274523531270994,
+    "is_stripe": false
+   },
+   "bubble_centerings": {
+    "bubble_site": [
+     3.052989887585082,
+     1
+    ],
+    "bubble_bond_y": [
+     3.053067622592491,
+     2
+    ],
+    "bubble_bond_z": [
+     3.0529972928807165,
+     2
+    ],
+    "bubble_plaq": [
+     3.0530745137632564,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.75,
+   "alpha": 0.2,
+   "bubble": null,
+   "stripe": {
+    "e": 3.447082948273065,
+    "n_neg": 4,
+    "chi_max": 1.0689749114549543,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 1.706902324680145,
+    "is_stripe": false
+   },
+   "bubble_centerings": {
+    "bubble_site": [
+     3.411285369058515,
+     2
+    ],
+    "bubble_bond_y": [
+     3.411288054325488,
+     3
+    ],
+    "bubble_bond_z": [
+     3.411285369058514,
+     2
+    ],
+    "bubble_plaq": [
+     3.411288054325487,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.75,
+   "alpha": 0.4,
+   "bubble": null,
+   "stripe": {
+    "e": 3.8485479680646884,
+    "n_neg": 2,
+    "chi_max": 1.1392749350865181,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_stripe",
+    "e": 1.926353919814596,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.75,
+   "alpha": 0.5,
+   "bubble": null,
+   "stripe": {
+    "e": 4.103474126098826,
+    "n_neg": 2,
+    "chi_max": 1.1830968180285255,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 2.0542369317299323,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.75,
+   "alpha": 0.6,
+   "bubble": null,
+   "stripe": {
+    "e": 4.412718428729126,
+    "n_neg": 2,
+    "chi_max": 1.235637420016445,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 2.2094907242545236,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.75,
+   "alpha": 0.7,
+   "bubble": null,
+   "stripe": {
+    "e": 4.801811257524724,
+    "n_neg": 2,
+    "chi_max": 1.3011027426493205,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 2.405091029151598,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.75,
+   "alpha": 0.8,
+   "bubble": null,
+   "stripe": {
+    "e": 5.3202253556178505,
+    "n_neg": 2,
+    "chi_max": 1.3878584574412205,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 2.666410361220425,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 0.75,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 6.08863338274408,
+    "n_neg": 2,
+    "chi_max": 1.516828364518281,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 3.0569615469369977,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 1.0,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.0628622051698002,
+    "e_over_continuum": 0.8891270360194103,
+    "chi_max": 1.838812840294028,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 5,
+    "chi_far_over_max": 0.05507939616459587,
+    "omega2_neg": -1.9687969438779245,
+    "pinning_eig": 0.22640369918724565,
+    "pn_barrier": 0.07388237468931491
+   },
+   "stripe": {
+    "e": 4.119011107669724,
+    "n_neg": 3,
+    "chi_max": 1.0350906206817954,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 1.5530364631316473,
+    "is_stripe": false
+   },
+   "bubble_centerings": {
+    "bubble_site": [
+     3.0628622051698002,
+     1
+    ],
+    "bubble_bond_y": [
+     3.1047641975432354,
+     2
+    ],
+    "bubble_bond_z": [
+     3.1060363250652,
+     2
+    ],
+    "bubble_plaq": [
+     3.136744579859115,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 1.0,
+   "alpha": 0.2,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.547983053528032,
+    "e_over_continuum": 0.9067740628267501,
+    "chi_max": 1.8681570634523432,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 5,
+    "chi_far_over_max": 0.07172396281773016,
+    "omega2_neg": -1.5336347436703424,
+    "pinning_eig": 0.07557873205391359,
+    "pn_barrier": 0.029413189871188905
+   },
+   "stripe": {
+    "e": 4.528938384400378,
+    "n_neg": 3,
+    "chi_max": 1.0886720529404401,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 1.7820225590118162,
+    "is_stripe": false
+   },
+   "bubble_centerings": {
+    "bubble_site": [
+     3.547983053528032,
+     1
+    ],
+    "bubble_bond_y": [
+     3.5630546404476595,
+     2
+    ],
+    "bubble_bond_z": [
+     3.5639901658813438,
+     2
+    ],
+    "bubble_plaq": [
+     3.577396243399221,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 1.0,
+   "alpha": 0.4,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 4.215872477738836,
+    "e_over_continuum": 0.9194363610394009,
+    "chi_max": 1.9016283731373298,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 9,
+    "chi_far_over_max": 0.09759339515432065,
+    "omega2_neg": -1.170716422366068,
+    "pinning_eig": 0.002716564110555142,
+    "pn_barrier": 0.0014789668310459803
+   },
+   "stripe": {
+    "e": 5.065867885437622,
+    "n_neg": 3,
+    "chi_max": 1.1569418529991962,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 2.108357976342322,
+    "is_stripe": false
+   },
+   "bubble_centerings": {
+    "bubble_site": [
+     4.215872477738836,
+     1
+    ],
+    "bubble_bond_y": [
+     4.216477207243044,
+     2
+    ],
+    "bubble_bond_z": [
+     4.216621521194487,
+     2
+    ],
+    "bubble_plaq": [
+     4.217351444569882,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 1.0,
+   "alpha": 0.5,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 4.664580618572245,
+    "e_over_continuum": 0.9226409872686376,
+    "chi_max": 1.6810890968298613,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 12,
+    "chi_far_over_max": 0.14423329864415665,
+    "omega2_neg": -0.9958813652250491,
+    "pinning_eig": 0.0050983049517220975,
+    "pn_barrier": 0.002649879499312391
+   },
+   "stripe": {
+    "e": 5.407009423436464,
+    "n_neg": 4,
+    "chi_max": 1.1995964371347734,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.667230498071557,
+     3
+    ],
+    "bubble_bond_y": [
+     4.666070690711111,
+     2
+    ],
+    "bubble_bond_z": [
+     4.665769630500664,
+     2
+    ],
+    "bubble_plaq": [
+     4.664580618572245,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 1.0,
+   "alpha": 0.6,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 5.249665978190191,
+    "e_over_continuum": 0.9236404306519298,
+    "chi_max": 1.7717492311856542,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 12,
+    "chi_far_over_max": 0.17932592891997046,
+    "omega2_neg": -0.8029151408871265,
+    "pinning_eig": 0.0013784820349531058,
+    "pn_barrier": 0.001040623349319425
+   },
+   "stripe": {
+    "e": 5.820626845074724,
+    "n_neg": 3,
+    "chi_max": 1.1970868995133077,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.250706601539511,
+     3
+    ],
+    "bubble_bond_y": [
+     5.250379604462766,
+     2
+    ],
+    "bubble_bond_z": [
+     5.249993947000593,
+     2
+    ],
+    "bubble_plaq": [
+     5.249665978190191,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 1.0,
+   "alpha": 0.7,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 6.038048636789712,
+    "e_over_continuum": 0.916000697086484,
+    "chi_max": 1.9753060126368502,
+    "extent_z_sites": 3,
+    "extent_y_sites": 5,
+    "sites_above_half": 11,
+    "chi_far_over_max": 0.22923801995189963,
+    "omega2_neg": -0.617924406529756,
+    "pinning_eig": 0.0010249978979371063,
+    "pn_barrier": 0.00043239624135971155
+   },
+   "stripe": {
+    "e": 6.343274958253009,
+    "n_neg": 4,
+    "chi_max": 1.3155357307374844,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 3.0194344119664054,
+    "is_stripe": false
+   },
+   "bubble_centerings": {
+    "bubble_site": [
+     6.038048636789712,
+     1
+    ],
+    "bubble_bond_y": [
+     6.038270977461779,
+     2
+    ],
+    "bubble_bond_z": [
+     6.038481033031072,
+     2
+    ],
+    "bubble_plaq": [
+     6.03827097746178,
+     2
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 1.0,
+   "alpha": 0.8,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 7.034380299529037,
+    "e_over_continuum": 0.8666843440918993,
+    "chi_max": 1.6898162417572813,
+    "extent_z_sites": 5,
+    "extent_y_sites": 8,
+    "sites_above_half": 28,
+    "chi_far_over_max": 0.6374747848437934,
+    "omega2_neg": -0.5658930731193907,
+    "pinning_eig": 6.18259526161983e-06,
+    "pn_barrier": 2.7755109144322887e-07
+   },
+   "stripe": {
+    "e": 7.041570168382505,
+    "n_neg": 3,
+    "chi_max": 1.4023426359510853,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     7.034380577080128,
+     2
+    ],
+    "bubble_bond_y": [
+     7.034380299529038,
+     1
+    ],
+    "bubble_bond_z": [
+     7.034380577080128,
+     2
+    ],
+    "bubble_plaq": [
+     7.034380299529037,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 cylinder",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "f",
+   "a_mphi": 1.0,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 8.087549426026715,
+    "n_neg": 2,
+    "chi_max": 1.5355734026501426,
+    "uniform": false
+   },
+   "edge": {
+    "kind": "edge_bubble",
+    "e": 4.044215902051407,
+    "is_stripe": true
+   },
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.0,
+   "bubble": null,
+   "stripe": {
+    "e": 2.0454158446632995,
+    "n_neg": 1,
+    "chi_max": 0.9648989507123236,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.2,
+   "bubble": null,
+   "stripe": {
+    "e": 2.2323257231137656,
+    "n_neg": 1,
+    "chi_max": 0.9954537551870929,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.4,
+   "bubble": null,
+   "stripe": {
+    "e": 2.469740866433896,
+    "n_neg": 1,
+    "chi_max": 1.0582005603204783,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.5,
+   "bubble": null,
+   "stripe": {
+    "e": 2.6148204826132506,
+    "n_neg": 1,
+    "chi_max": 1.0831816701536183,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.6,
+   "bubble": null,
+   "stripe": {
+    "e": 2.7828784340501,
+    "n_neg": 1,
+    "chi_max": 1.093494418257036,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.7,
+   "bubble": null,
+   "stripe": {
+    "e": 2.9775547208683517,
+    "n_neg": 1,
+    "chi_max": 1.1044166501380261,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.8,
+   "bubble": null,
+   "stripe": {
+    "e": 3.19434239639805,
+    "n_neg": 1,
+    "chi_max": 0.9783886303847261,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 3.4335221597216368,
+    "n_neg": 1,
+    "chi_max": 0.9213106741667493,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.0529898875850825,
+    "e_over_continuum": 0.8862611726913355,
+    "chi_max": 1.484518521115143,
+    "extent_z_sites": 3,
+    "extent_y_sites": 5,
+    "sites_above_half": 11,
+    "chi_far_over_max": 0.3170550193993717,
+    "omega2_neg": -0.8522099857329879,
+    "pinning_eig": 0.0009023748560122965,
+    "pn_barrier": 0.00030913623122108547
+   },
+   "stripe": {
+    "e": 3.140463750878311,
+    "n_neg": 3,
+    "chi_max": 1.0138879845900624,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.0529898875850825,
+     1
+    ],
+    "bubble_bond_y": [
+     3.0530676225924918,
+     2
+    ],
+    "bubble_bond_z": [
+     3.053222977684425,
+     2
+    ],
+    "bubble_plaq": [
+     3.0532990238163036,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.2,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.411285369058514,
+    "e_over_continuum": 0.8718376178507299,
+    "chi_max": 1.470613889730829,
+    "extent_z_sites": 5,
+    "extent_y_sites": 5,
+    "sites_above_half": 17,
+    "chi_far_over_max": 0.41937738741741504,
+    "omega2_neg": -0.7225263334090757,
+    "pinning_eig": 4.17162899761878e-05,
+    "pn_barrier": 2.9677696555374666e-05
+   },
+   "stripe": {
+    "e": 3.4470829482730663,
+    "n_neg": 3,
+    "chi_max": 1.068974911454954,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.411285369058514,
+     1
+    ],
+    "bubble_bond_y": [
+     3.4112880543254867,
+     2
+    ],
+    "bubble_bond_z": [
+     3.4113123645760743,
+     2
+    ],
+    "bubble_plaq": [
+     3.4113150467550692,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.4,
+   "bubble": null,
+   "stripe": {
+    "e": 3.848546289689545,
+    "n_neg": 1,
+    "chi_max": 1.1007929412377955,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.5,
+   "bubble": null,
+   "stripe": {
+    "e": 4.103472706658112,
+    "n_neg": 1,
+    "chi_max": 1.145592849819768,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.6,
+   "bubble": null,
+   "stripe": {
+    "e": 4.412718428729125,
+    "n_neg": 1,
+    "chi_max": 1.2356374200164444,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.7,
+   "bubble": null,
+   "stripe": {
+    "e": 4.801811257524726,
+    "n_neg": 1,
+    "chi_max": 1.3011027426493202,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.8,
+   "bubble": null,
+   "stripe": {
+    "e": 5.320224850544056,
+    "n_neg": 1,
+    "chi_max": 1.3565276212859345,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 6.0886333827440815,
+    "n_neg": 1,
+    "chi_max": 1.5168283645182805,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.0628622051698,
+    "e_over_continuum": 0.8891270360194102,
+    "chi_max": 1.8388128402940278,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 5,
+    "chi_far_over_max": 0.0550793961645959,
+    "omega2_neg": -1.9687969438779276,
+    "pinning_eig": 0.22649210529198543,
+    "pn_barrier": 0.07389603370201536
+   },
+   "stripe": {
+    "e": 4.119011107669723,
+    "n_neg": 3,
+    "chi_max": 1.0350906206817951,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.0628622051698,
+     1
+    ],
+    "bubble_bond_y": [
+     3.104764197543235,
+     2
+    ],
+    "bubble_bond_z": [
+     3.106048728563724,
+     2
+    ],
+    "bubble_plaq": [
+     3.136758238871815,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.2,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.5479830535280326,
+    "e_over_continuum": 0.9067740628267502,
+    "chi_max": 1.8681570634523428,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 5,
+    "chi_far_over_max": 0.0717239628177302,
+    "omega2_neg": -1.5336347436703353,
+    "pinning_eig": 0.07562783064114853,
+    "pn_barrier": 0.02943252230365756
+   },
+   "stripe": {
+    "e": 4.52893838440038,
+    "n_neg": 3,
+    "chi_max": 1.0886720529404403,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.5479830535280326,
+     1
+    ],
+    "bubble_bond_y": [
+     3.5630546404476577,
+     2
+    ],
+    "bubble_bond_z": [
+     3.564008769876182,
+     2
+    ],
+    "bubble_plaq": [
+     3.57741557583169,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.4,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 4.215872477738836,
+    "e_over_continuum": 0.9194363610394009,
+    "chi_max": 1.9016283731373298,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 9,
+    "chi_far_over_max": 0.09759339515432063,
+    "omega2_neg": -1.1707164223660786,
+    "pinning_eig": 0.002716564110558616,
+    "pn_barrier": 0.0015106193922305167
+   },
+   "stripe": {
+    "e": 5.065867885437623,
+    "n_neg": 3,
+    "chi_max": 1.1569418529991966,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.215872477738836,
+     1
+    ],
+    "bubble_bond_y": [
+     4.216477207243042,
+     2
+    ],
+    "bubble_bond_z": [
+     4.216653066584172,
+     2
+    ],
+    "bubble_plaq": [
+     4.217383097131067,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.5,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 4.664627420829486,
+    "e_over_continuum": 0.9226502446240912,
+    "chi_max": 1.6777306912300722,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 12,
+    "chi_far_over_max": 0.1443409368411386,
+    "omega2_neg": -0.9958854198985403,
+    "pinning_eig": 0.005098849983683104,
+    "pn_barrier": 0.0026030772420702064
+   },
+   "stripe": {
+    "e": 5.406970180259565,
+    "n_neg": 3,
+    "chi_max": 1.1246475493635666,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.667230498071556,
+     3
+    ],
+    "bubble_bond_y": [
+     4.66607069071111,
+     2
+    ],
+    "bubble_bond_z": [
+     4.6658165890311025,
+     2
+    ],
+    "bubble_plaq": [
+     4.664627420829486,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.6,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 5.249743901881146,
+    "e_over_continuum": 0.9236541407568719,
+    "chi_max": 1.7611376420078546,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 12,
+    "chi_far_over_max": 0.1796020597377012,
+    "omega2_neg": -0.8028992651277207,
+    "pinning_eig": 0.0013784237092329028,
+    "pn_barrier": 0.0009626996583662617
+   },
+   "stripe": {
+    "e": 5.8207531852214895,
+    "n_neg": 3,
+    "chi_max": 1.1804190772845604,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.2507066015395125,
+     3
+    ],
+    "bubble_bond_y": [
+     5.250379604462767,
+     2
+    ],
+    "bubble_bond_z": [
+     5.250071868161964,
+     2
+    ],
+    "bubble_plaq": [
+     5.249743901881146,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.7,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 6.038048636789715,
+    "e_over_continuum": 0.9160006970864844,
+    "chi_max": 1.97530601263685,
+    "extent_z_sites": 3,
+    "extent_y_sites": 5,
+    "sites_above_half": 11,
+    "chi_far_over_max": 0.22923801995189955,
+    "omega2_neg": -0.617924406529771,
+    "pinning_eig": 0.0010249978979222434,
+    "pn_barrier": 0.0007779456024632481
+   },
+   "stripe": {
+    "e": 6.3429832163922395,
+    "n_neg": 3,
+    "chi_max": 1.2503235253918443,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     6.038048636789715,
+     1
+    ],
+    "bubble_bond_y": [
+     6.038270977461779,
+     2
+    ],
+    "bubble_bond_z": [
+     6.038602546626796,
+     2
+    ],
+    "bubble_plaq": [
+     6.038826582392178,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.8,
+   "bubble": {
+    "centering": "bubble_bond_y",
+    "e": 7.034380299529039,
+    "e_over_continuum": 0.8666843440918996,
+    "chi_max": 1.6898162417558154,
+    "extent_z_sites": 5,
+    "extent_y_sites": 8,
+    "sites_above_half": 28,
+    "chi_far_over_max": 0.6374747848452236,
+    "omega2_neg": -0.5658930731193494,
+    "pinning_eig": 6.182595292062885e-06,
+    "pn_barrier": 0.0002893572270759037
+   },
+   "stripe": {
+    "e": 7.041570168382506,
+    "n_neg": 3,
+    "chi_max": 1.402342635951088,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     7.034380577080131,
+     2
+    ],
+    "bubble_bond_y": [
+     7.034380299529039,
+     1
+    ],
+    "bubble_bond_z": [
+     7.034669656756115,
+     3
+    ],
+    "bubble_plaq": [
+     7.034669380053024,
+     2
+    ]
+   }
+  },
+  {
+   "geometry": "15x8 torus",
+   "nz": 15,
+   "ny": 8,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 8.087528447601015,
+    "n_neg": 1,
+    "chi_max": 1.4877229861938557,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.0,
+   "bubble": null,
+   "stripe": {
+    "e": 2.2222222222222214,
+    "n_neg": 1,
+    "chi_max": 0.6666666666666671,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.2,
+   "bubble": null,
+   "stripe": {
+    "e": 2.3850827176069096,
+    "n_neg": 1,
+    "chi_max": 0.6992647456322794,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.4,
+   "bubble": null,
+   "stripe": {
+    "e": 2.585440763644416,
+    "n_neg": 1,
+    "chi_max": 0.7396013553019267,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.5,
+   "bubble": null,
+   "stripe": {
+    "e": 2.7050983124842265,
+    "n_neg": 1,
+    "chi_max": 0.7639320225002105,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.6,
+   "bubble": null,
+   "stripe": {
+    "e": 2.84234933512207,
+    "n_neg": 1,
+    "chi_max": 0.7921748723400676,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.7,
+   "bubble": null,
+   "stripe": {
+    "e": 3.002679833960441,
+    "n_neg": 1,
+    "chi_max": 0.8257793632439232,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.8,
+   "bubble": null,
+   "stripe": {
+    "e": 3.194729110529464,
+    "n_neg": 1,
+    "chi_max": 0.8672177814626816,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 3.4335221597216363,
+    "n_neg": 1,
+    "chi_max": 0.9213106741667373,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.227506360127384,
+    "e_over_continuum": 0.9369220590042074,
+    "chi_max": 1.6430906247472923,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 9,
+    "chi_far_over_max": 0.10315314916350558,
+    "omega2_neg": -0.9409103365842038,
+    "pinning_eig": 0.0031031140853891442,
+    "pn_barrier": 0.0010421095458776897
+   },
+   "stripe": {
+    "e": 3.9002817929859663,
+    "n_neg": 3,
+    "chi_max": 1.0066468206149948,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.227506360127384,
+     1
+    ],
+    "bubble_bond_y": [
+     3.228006803344989,
+     2
+    ],
+    "bubble_bond_z": [
+     3.2280602401278484,
+     2
+    ],
+    "bubble_plaq": [
+     3.2285484696732616,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.2,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.6672966770087045,
+    "e_over_continuum": 0.9372675847748237,
+    "chi_max": 1.706122996598187,
+    "extent_z_sites": 3,
+    "extent_y_sites": 5,
+    "sites_above_half": 11,
+    "chi_far_over_max": 0.12168704833392717,
+    "omega2_neg": -0.8052846718096447,
+    "pinning_eig": 0.0003782524384515695,
+    "pn_barrier": 0.00014521535639522298
+   },
+   "stripe": {
+    "e": 4.277099326277789,
+    "n_neg": 3,
+    "chi_max": 1.059885761605876,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.6672966770087045,
+     1
+    ],
+    "bubble_bond_y": [
+     3.6673629113526793,
+     2
+    ],
+    "bubble_bond_z": [
+     3.6673756845108625,
+     2
+    ],
+    "bubble_plaq": [
+     3.6674418923650998,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.4,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 4.28373656168878,
+    "e_over_continuum": 0.9342367865080752,
+    "chi_max": 1.6412753967155194,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 16,
+    "chi_far_over_max": 0.17494933985346708,
+    "omega2_neg": -0.6465778101916483,
+    "pinning_eig": 5.6163189670944136e-05,
+    "pn_barrier": 2.5384330947453293e-05
+   },
+   "stripe": {
+    "e": 4.768093799402093,
+    "n_neg": 3,
+    "chi_max": 1.0900059509831437,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.283761946019728,
+     3
+    ],
+    "bubble_bond_y": [
+     4.283751472265548,
+     2
+    ],
+    "bubble_bond_z": [
+     4.283747065282785,
+     2
+    ],
+    "bubble_plaq": [
+     4.28373656168878,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.5,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 4.697913093071598,
+    "e_over_continuum": 0.9292340574061205,
+    "chi_max": 1.8098609778377526,
+    "extent_z_sites": 5,
+    "extent_y_sites": 5,
+    "sites_above_half": 21,
+    "chi_far_over_max": 0.18749568448724346,
+    "omega2_neg": -0.5568615469128428,
+    "pinning_eig": 1.8241562812064126e-06,
+    "pn_barrier": 1.250423219190111e-06
+   },
+   "stripe": {
+    "e": 5.0780236618862915,
+    "n_neg": 3,
+    "chi_max": 1.1322243885569103,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.697913093071598,
+     1
+    ],
+    "bubble_bond_y": [
+     4.697913904026475,
+     2
+    ],
+    "bubble_bond_z": [
+     4.697913525338423,
+     2
+    ],
+    "bubble_plaq": [
+     4.697914343494817,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.6,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 5.216071749649293,
+    "e_over_continuum": 0.9177297712221976,
+    "chi_max": 1.8242018803580053,
+    "extent_z_sites": 5,
+    "extent_y_sites": 5,
+    "sites_above_half": 21,
+    "chi_far_over_max": 0.24659120551250352,
+    "omega2_neg": -0.46388933210696215,
+    "pinning_eig": 6.482130154903555e-06,
+    "pn_barrier": 4.973714579747934e-06
+   },
+   "stripe": {
+    "e": 5.451402710959828,
+    "n_neg": 3,
+    "chi_max": 1.216220155126577,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.216071749649293,
+     1
+    ],
+    "bubble_bond_y": [
+     5.216072875413101,
+     2
+    ],
+    "bubble_bond_z": [
+     5.21607559867506,
+     2
+    ],
+    "bubble_plaq": [
+     5.216076723363873,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.7,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 5.854102275334641,
+    "e_over_continuum": 0.8880951591461747,
+    "chi_max": 1.6850129835737617,
+    "extent_z_sites": 6,
+    "extent_y_sites": 8,
+    "sites_above_half": 32,
+    "chi_far_over_max": 0.418301341096539,
+    "omega2_neg": -0.38765705879072715,
+    "pinning_eig": 6.343469208756129e-07,
+    "pn_barrier": 6.800221479252855e-07
+   },
+   "stripe": {
+    "e": 5.915630928242774,
+    "n_neg": 3,
+    "chi_max": 1.2738803837422752,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.8541029553567885,
+     3
+    ],
+    "bubble_bond_y": [
+     5.854102885174809,
+     2
+    ],
+    "bubble_bond_z": [
+     5.85410234544376,
+     2
+    ],
+    "bubble_plaq": [
+     5.854102275334641,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.8,
+   "bubble": null,
+   "stripe": {
+    "e": 6.519075610344268,
+    "n_neg": 1,
+    "chi_max": 1.3146615301599645,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 7.350195713955799,
+    "n_neg": 1,
+    "chi_max": 1.4128982161536756,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.078103579866461,
+    "e_over_continuum": 0.89355149830375,
+    "chi_max": 1.854276587636578,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 5,
+    "chi_far_over_max": 0.018033436078443342,
+    "omega2_neg": -1.9928450724710898,
+    "pinning_eig": 0.23810783851034129,
+    "pn_barrier": 0.07940309481642904
+   },
+   "stripe": {
+    "e": 5.146944634421692,
+    "n_neg": 3,
+    "chi_max": 1.0346774060974824,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.078103579866461,
+     1
+    ],
+    "bubble_bond_y": [
+     3.1237324034250262,
+     2
+    ],
+    "bubble_bond_z": [
+     3.1238737873464375,
+     2
+    ],
+    "bubble_plaq": [
+     3.15750667468289,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.2,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.574162212168611,
+    "e_over_continuum": 0.9134647887078386,
+    "chi_max": 1.8911466929711491,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 5,
+    "chi_far_over_max": 0.023184879873919255,
+    "omega2_neg": -1.5505752905626906,
+    "pinning_eig": 0.08072888254442306,
+    "pn_barrier": 0.03252320425227495
+   },
+   "stripe": {
+    "e": 5.658867565357727,
+    "n_neg": 3,
+    "chi_max": 1.0881583105144967,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.574162212168611,
+     1
+    ],
+    "bubble_bond_y": [
+     3.5912975313461315,
+     2
+    ],
+    "bubble_bond_z": [
+     3.5914042415813263,
+     2
+    ],
+    "bubble_plaq": [
+     3.606685416420886,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.4,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 4.264322482672288,
+    "e_over_continuum": 0.9300027850627969,
+    "chi_max": 1.934626018474698,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 9,
+    "chi_far_over_max": 0.03088793372806505,
+    "omega2_neg": -1.1792726665607862,
+    "pinning_eig": 0.0029824907975519997,
+    "pn_barrier": 0.001651977773932778
+   },
+   "stripe": {
+    "e": 6.329221272700201,
+    "n_neg": 3,
+    "chi_max": 1.1562592699443026,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.264322482672288,
+     1
+    ],
+    "bubble_bond_y": [
+     4.265059240824044,
+     2
+    ],
+    "bubble_bond_z": [
+     4.265078936913834,
+     2
+    ],
+    "bubble_plaq": [
+     4.265974460446221,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.5,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 4.734508414964198,
+    "e_over_continuum": 0.9364725096232326,
+    "chi_max": 1.7089425155554099,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 12,
+    "chi_far_over_max": 0.0460342614912337,
+    "omega2_neg": -0.9985630726216588,
+    "pinning_eig": 0.0060772840457821225,
+    "pn_barrier": 0.0032551957915893937
+   },
+   "stripe": {
+    "e": 6.75495540211653,
+    "n_neg": 3,
+    "chi_max": 1.1240139517107663,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.7377636107557874,
+     3
+    ],
+    "bubble_bond_y": [
+     4.736172234167227,
+     2
+    ],
+    "bubble_bond_z": [
+     4.736140896275958,
+     2
+    ],
+    "bubble_plaq": [
+     4.734508414964198,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.6,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 5.363515161201049,
+    "e_over_continuum": 0.9436713638317531,
+    "chi_max": 1.8139660933049753,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 12,
+    "chi_far_over_max": 0.055451023899324936,
+    "omega2_neg": -0.7910638750359613,
+    "pinning_eig": 0.0017836808011657595,
+    "pn_barrier": 0.0010911394809269837
+   },
+   "stripe": {
+    "e": 7.271227508820131,
+    "n_neg": 3,
+    "chi_max": 1.179583116255952,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.364606300681976,
+     3
+    ],
+    "bubble_bond_y": [
+     5.364077935546612,
+     2
+    ],
+    "bubble_bond_z": [
+     5.364040628671867,
+     2
+    ],
+    "bubble_plaq": [
+     5.363515161201049,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.7,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 6.26508690444035,
+    "e_over_continuum": 0.9504434821555131,
+    "chi_max": 2.095428397172071,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 9,
+    "chi_far_over_max": 0.06286446466317086,
+    "omega2_neg": -0.5660913601238926,
+    "pinning_eig": 0.0020925662663619764,
+    "pn_barrier": 0.001446502722617815
+   },
+   "stripe": {
+    "e": 7.9224096734732585,
+    "n_neg": 3,
+    "chi_max": 1.2491241481825206,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     6.26508690444035,
+     1
+    ],
+    "bubble_bond_y": [
+     6.26577668398141,
+     2
+    ],
+    "bubble_bond_z": [
+     6.265843198905515,
+     2
+    ],
+    "bubble_plaq": [
+     6.266533407162968,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.8,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 7.725752938584947,
+    "e_over_continuum": 0.9518662388272998,
+    "chi_max": 2.0611963666052047,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 16,
+    "chi_far_over_max": 0.12935369956524784,
+    "omega2_neg": -0.33767343207995604,
+    "pinning_eig": 0.0008214613017453081,
+    "pn_barrier": 0.0007599564640461409
+   },
+   "stripe": {
+    "e": 8.792424214479121,
+    "n_neg": 3,
+    "chi_max": 1.4000982500537187,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     7.726512895048993,
+     3
+    ],
+    "bubble_bond_y": [
+     7.72621068883814,
+     2
+    ],
+    "bubble_bond_z": [
+     7.726049325958304,
+     2
+    ],
+    "bubble_plaq": [
+     7.725752938584947,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "12x10 torus",
+   "nz": 12,
+   "ny": 10,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 10.090183443053686,
+    "n_neg": 3,
+    "chi_max": 1.482801109561645,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     10.083217333746365,
+     3
+    ],
+    "bubble_bond_y": [
+     10.08321732559941,
+     2
+    ],
+    "bubble_bond_z": [
+     10.083018936721968,
+     2
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.0,
+   "bubble": null,
+   "stripe": {
+    "e": 2.24074074074074,
+    "n_neg": 1,
+    "chi_max": 0.6666666666666682,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.2,
+   "bubble": null,
+   "stripe": {
+    "e": 2.404958406920301,
+    "n_neg": 1,
+    "chi_max": 0.6992647456323295,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.4,
+   "bubble": null,
+   "stripe": {
+    "e": 2.606986103341453,
+    "n_neg": 1,
+    "chi_max": 0.7396013553019269,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.5,
+   "bubble": null,
+   "stripe": {
+    "e": 2.727640798421595,
+    "n_neg": 1,
+    "chi_max": 0.7639320225002113,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.6,
+   "bubble": null,
+   "stripe": {
+    "e": 2.8660355795814207,
+    "n_neg": 1,
+    "chi_max": 0.7921748723400673,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.7,
+   "bubble": null,
+   "stripe": {
+    "e": 3.02770216591011,
+    "n_neg": 1,
+    "chi_max": 0.8257793632438738,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.8,
+   "bubble": null,
+   "stripe": {
+    "e": 3.2213518531172105,
+    "n_neg": 1,
+    "chi_max": 0.8672177814626828,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 3.4621348443859845,
+    "n_neg": 1,
+    "chi_max": 0.9213106741667374,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.2409245584209887,
+    "e_over_continuum": 0.9408172661922344,
+    "chi_max": 1.6535386053444063,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 9,
+    "chi_far_over_max": 0.0713025933693788,
+    "omega2_neg": -0.9471533235157028,
+    "pinning_eig": 0.0033204943448162053,
+    "pn_barrier": 0.001126051260707861
+   },
+   "stripe": {
+    "e": 4.255744836126597,
+    "n_neg": 3,
+    "chi_max": 0.9972330349724472,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.2409245584209887,
+     1
+    ],
+    "bubble_bond_y": [
+     3.241494426058233,
+     2
+    ],
+    "bubble_bond_z": [
+     3.2414944260582335,
+     2
+    ],
+    "bubble_plaq": [
+     3.2420506096816966,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.2,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.6868343217140676,
+    "e_over_continuum": 0.9422609089255496,
+    "chi_max": 1.720165721587167,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 9,
+    "chi_far_over_max": 0.08309391522155833,
+    "omega2_neg": -0.810765472039181,
+    "pinning_eig": 0.0004226019330526433,
+    "pn_barrier": 0.00016066498508138238
+   },
+   "stripe": {
+    "e": 4.661284179942931,
+    "n_neg": 3,
+    "chi_max": 1.0479385058687152,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.6868343217140676,
+     1
+    ],
+    "bubble_bond_y": [
+     3.686914668355009,
+     2
+    ],
+    "bubble_bond_z": [
+     3.6869146683550067,
+     2
+    ],
+    "bubble_plaq": [
+     3.686994986699149,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.4,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 4.316559574145995,
+    "e_over_continuum": 0.9413951318544691,
+    "chi_max": 1.6594241285801468,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 16,
+    "chi_far_over_max": 0.10321543294987055,
+    "omega2_neg": -0.650223996207451,
+    "pinning_eig": 6.97994465584084e-05,
+    "pn_barrier": 2.9597735337283382e-05
+   },
+   "stripe": {
+    "e": 5.186238382182913,
+    "n_neg": 3,
+    "chi_max": 1.0755412821507524,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.316589171881332,
+     3
+    ],
+    "bubble_bond_y": [
+     4.316574392371244,
+     2
+    ],
+    "bubble_bond_z": [
+     4.316574392371246,
+     2
+    ],
+    "bubble_plaq": [
+     4.316559574145995,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.5,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 4.744792859292272,
+    "e_over_continuum": 0.9385067439187196,
+    "chi_max": 1.8411900111697963,
+    "extent_z_sites": 5,
+    "extent_y_sites": 5,
+    "sites_above_half": 21,
+    "chi_far_over_max": 0.1217437954151604,
+    "omega2_neg": -0.5581367886471531,
+    "pinning_eig": 5.166437282884317e-06,
+    "pn_barrier": 2.323761966849247e-06
+   },
+   "stripe": {
+    "e": 5.514885013953815,
+    "n_neg": 3,
+    "chi_max": 1.1140619730093893,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.744792859292272,
+     1
+    ],
+    "bubble_bond_y": [
+     4.744794015713505,
+     2
+    ],
+    "bubble_bond_z": [
+     4.744794015713504,
+     2
+    ],
+    "bubble_plaq": [
+     4.744795183054239,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.6,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 5.2911862656668935,
+    "e_over_continuum": 0.9309456223279523,
+    "chi_max": 1.8757794249107855,
+    "extent_z_sites": 5,
+    "extent_y_sites": 5,
+    "sites_above_half": 21,
+    "chi_far_over_max": 0.15209497373442238,
+    "omega2_neg": -0.45947159153979694,
+    "pinning_eig": 1.3359902754134288e-05,
+    "pn_barrier": 6.192975550156632e-06
+   },
+   "stripe": {
+    "e": 5.9069639429579155,
+    "n_neg": 3,
+    "chi_max": 1.189393593597626,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.2911862656668935,
+     1
+    ],
+    "bubble_bond_y": [
+     5.2911893633750395,
+     2
+    ],
+    "bubble_bond_z": [
+     5.291189363375042,
+     2
+    ],
+    "bubble_plaq": [
+     5.291192458642444,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.7,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 6.000422350751178,
+    "e_over_continuum": 0.9102926105318189,
+    "chi_max": 1.7969067295737051,
+    "extent_z_sites": 6,
+    "extent_y_sites": 6,
+    "sites_above_half": 32,
+    "chi_far_over_max": 0.24857680815077488,
+    "omega2_neg": -0.3652029917181302,
+    "pinning_eig": 4.7863658654138076e-06,
+    "pn_barrier": 2.1420500626589956e-06
+   },
+   "stripe": {
+    "e": 6.3861495098745475,
+    "n_neg": 3,
+    "chi_max": 1.2352045614051281,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     6.0004244928012405,
+     3
+    ],
+    "bubble_bond_y": [
+     6.000423421422191,
+     2
+    ],
+    "bubble_bond_z": [
+     6.000423421422193,
+     2
+    ],
+    "bubble_plaq": [
+     6.000422350751178,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.8,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 6.872185836563293,
+    "e_over_continuum": 0.8467008635626743,
+    "chi_max": 1.7524736186164156,
+    "extent_z_sites": 7,
+    "extent_y_sites": 7,
+    "sites_above_half": 37,
+    "chi_far_over_max": 0.3466024405117727,
+    "omega2_neg": -0.3114850817672286,
+    "pinning_eig": 3.0587782778853716e-07,
+    "pn_barrier": 1.0104056435977782e-07
+   },
+   "stripe": {
+    "e": 6.986871031379895,
+    "n_neg": 3,
+    "chi_max": 1.2526918720731894,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     6.872185836563293,
+     1
+    ],
+    "bubble_bond_y": [
+     6.872185887092163,
+     2
+    ],
+    "bubble_bond_z": [
+     6.872185887092165,
+     2
+    ],
+    "bubble_plaq": [
+     6.872185937603858,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 0.75,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 7.733328131871879,
+    "n_neg": 1,
+    "chi_max": 1.252163509229894,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     7.739446270315162,
+     2
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.079038315441434,
+    "e_over_continuum": 0.8938228453691958,
+    "chi_max": 1.855208863588196,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 5,
+    "chi_far_over_max": 0.012062880415091425,
+    "omega2_neg": -1.9943090538228225,
+    "pinning_eig": 0.23923773522835873,
+    "pn_barrier": 0.07974712944927154
+   },
+   "stripe": {
+    "e": 5.658201646863802,
+    "n_neg": 5,
+    "chi_max": 1.033964939535845,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.079038315441434,
+     1
+    ],
+    "bubble_bond_y": [
+     3.124934648171164,
+     2
+    ],
+    "bubble_bond_z": [
+     3.1249346481711635,
+     2
+    ],
+    "bubble_plaq": [
+     3.1587854448907056,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.2,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.5757668576408213,
+    "e_over_continuum": 0.913874895202791,
+    "chi_max": 1.8925299655359893,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 5,
+    "chi_far_over_max": 0.015464713046102837,
+    "omega2_neg": -1.5516074843147551,
+    "pinning_eig": 0.08113261051485424,
+    "pn_barrier": 0.03271796501261015
+   },
+   "stripe": {
+    "e": 6.22039653363516,
+    "n_neg": 5,
+    "chi_max": 1.0872716090050716,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.5757668576408213,
+     1
+    ],
+    "bubble_bond_y": [
+     3.5930588280138633,
+     2
+    ],
+    "bubble_bond_z": [
+     3.593058828013861,
+     2
+    ],
+    "bubble_plaq": [
+     3.6084848226534314,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.4,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 4.2672875492547275,
+    "e_over_continuum": 0.9306494341356029,
+    "chi_max": 1.9365822017570717,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 9,
+    "chi_far_over_max": 0.02050729523460283,
+    "omega2_neg": -1.1798001737393653,
+    "pinning_eig": 0.0030058561373295933,
+    "pn_barrier": 0.0016609797074131905
+   },
+   "stripe": {
+    "e": 6.956254218705848,
+    "n_neg": 3,
+    "chi_max": 1.1550791830094322,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.2672875492547275,
+     1
+    ],
+    "bubble_bond_y": [
+     4.268037561763673,
+     2
+    ],
+    "bubble_bond_z": [
+     4.268037561763672,
+     2
+    ],
+    "bubble_plaq": [
+     4.268948528962141,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.5,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 4.738772013346216,
+    "e_over_continuum": 0.9373158374467113,
+    "chi_max": 1.710760837816489,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 12,
+    "chi_far_over_max": 0.023801038787277125,
+    "omega2_neg": -0.9987509053797017,
+    "pinning_eig": 0.006133258050988207,
+    "pn_barrier": 0.003297432807486622
+   },
+   "stripe": {
+    "e": 7.423340680407539,
+    "n_neg": 3,
+    "chi_max": 1.1229167504987494,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.742069446153702,
+     3
+    ],
+    "bubble_bond_y": [
+     4.740441682183859,
+     2
+    ],
+    "bubble_bond_z": [
+     4.740441682183862,
+     2
+    ],
+    "bubble_plaq": [
+     4.738772013346216,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.6,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 5.370432242463615,
+    "e_over_continuum": 0.9448883738172937,
+    "chi_max": 1.8169725765230615,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 12,
+    "chi_far_over_max": 0.04461249031900509,
+    "omega2_neg": -0.790432405646547,
+    "pinning_eig": 0.0018246466153239993,
+    "pn_barrier": 0.0010993141574022758
+   },
+   "stripe": {
+    "e": 7.989423366110411,
+    "n_neg": 3,
+    "chi_max": 1.1781330080212722,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.371531556621017,
+     3
+    ],
+    "bubble_bond_y": [
+     5.370980275634332,
+     2
+    ],
+    "bubble_bond_z": [
+     5.370980275634332,
+     2
+    ],
+    "bubble_plaq": [
+     5.370432242463615,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.7,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 6.278878463092596,
+    "e_over_continuum": 0.9525357272001113,
+    "chi_max": 2.1018265832478393,
+    "extent_z_sites": 3,
+    "extent_y_sites": 3,
+    "sites_above_half": 9,
+    "chi_far_over_max": 0.040666762045143905,
+    "omega2_neg": -0.5633061900897984,
+    "pinning_eig": 0.002184664385796231,
+    "pn_barrier": 0.0014907971180200263
+   },
+   "stripe": {
+    "e": 8.702671297146964,
+    "n_neg": 3,
+    "chi_max": 1.2470384082158972,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     6.278878463092596,
+     1
+    ],
+    "bubble_bond_y": [
+     6.279623789049342,
+     2
+    ],
+    "bubble_bond_z": [
+     6.279623789049342,
+     2
+    ],
+    "bubble_plaq": [
+     6.280369260210616,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.8,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 7.770937668267529,
+    "e_over_continuum": 0.9574333102878151,
+    "chi_max": 2.0796765891336495,
+    "extent_z_sites": 4,
+    "extent_y_sites": 4,
+    "sites_above_half": 16,
+    "chi_far_over_max": 0.09655704690519473,
+    "omega2_neg": -0.32474162593700784,
+    "pinning_eig": 0.0009913461447160796,
+    "pn_barrier": 0.0007968820756767414
+   },
+   "stripe": {
+    "e": 9.653556681687595,
+    "n_neg": 3,
+    "chi_max": 1.3961789875159285,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     7.771734550343206,
+     3
+    ],
+    "bubble_bond_y": [
+     7.771332750756148,
+     2
+    ],
+    "bubble_bond_z": [
+     7.771332750756142,
+     2
+    ],
+    "bubble_plaq": [
+     7.770937668267529,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "11x11 torus",
+   "nz": 11,
+   "ny": 11,
+   "bcz": "p",
+   "a_mphi": 1.0,
+   "alpha": 0.9,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 10.630950800641413,
+    "e_over_continuum": 0.8946981028859798,
+    "chi_max": 2.085726875967422,
+    "extent_z_sites": 6,
+    "extent_y_sites": 6,
+    "sites_above_half": 32,
+    "chi_far_over_max": 0.20335545928798288,
+    "omega2_neg": -0.22785789501287593,
+    "pinning_eig": 0.00021577140530448774,
+    "pn_barrier": 0.00016706452475823141
+   },
+   "stripe": {
+    "e": 11.062677962095847,
+    "n_neg": 3,
+    "chi_max": 1.4741946147808138,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     10.631117865166171,
+     3
+    ],
+    "bubble_bond_y": [
+     10.631034672347488,
+     2
+    ],
+    "bubble_bond_z": [
+     10.63103467234749,
+     2
+    ],
+    "bubble_plaq": [
+     10.630950800641413,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "12x12 torus",
+   "nz": 12,
+   "ny": 12,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.0,
+   "bubble": null,
+   "stripe": {
+    "e": 2.6666666666666665,
+    "n_neg": 1,
+    "chi_max": 0.6666666666666684,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x12 torus",
+   "nz": 12,
+   "ny": 12,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.2,
+   "bubble": null,
+   "stripe": {
+    "e": 2.8620992611282925,
+    "n_neg": 1,
+    "chi_max": 0.6992647456322789,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x12 torus",
+   "nz": 12,
+   "ny": 12,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.4,
+   "bubble": null,
+   "stripe": {
+    "e": 3.1025289163733,
+    "n_neg": 1,
+    "chi_max": 0.7396013553019274,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x12 torus",
+   "nz": 12,
+   "ny": 12,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.5,
+   "bubble": null,
+   "stripe": {
+    "e": 3.246117974981072,
+    "n_neg": 1,
+    "chi_max": 0.7639320225002134,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x12 torus",
+   "nz": 12,
+   "ny": 12,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.6,
+   "bubble": null,
+   "stripe": {
+    "e": 3.410819202146485,
+    "n_neg": 1,
+    "chi_max": 0.7921748723400674,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x12 torus",
+   "nz": 12,
+   "ny": 12,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.7,
+   "bubble": null,
+   "stripe": {
+    "e": 3.6032158007525292,
+    "n_neg": 1,
+    "chi_max": 0.8257793632438744,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x12 torus",
+   "nz": 12,
+   "ny": 12,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.8,
+   "bubble": null,
+   "stripe": {
+    "e": 3.833674932635357,
+    "n_neg": 1,
+    "chi_max": 0.8672177814626821,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "12x12 torus",
+   "nz": 12,
+   "ny": 12,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 4.120226591665966,
+    "n_neg": 1,
+    "chi_max": 0.9213106741667373,
+    "uniform": true
+   },
+   "edge": null,
+   "bubble_centerings": {}
+  },
+  {
+   "geometry": "16x16 torus",
+   "nz": 16,
+   "ny": 16,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.3152694240957774,
+    "e_over_continuum": 0.9623990500377866,
+    "chi_max": 1.585004058527969,
+    "extent_z_sites": 5,
+    "extent_y_sites": 5,
+    "sites_above_half": 25,
+    "chi_far_over_max": 0.08559690169774054,
+    "omega2_neg": -0.4068878513920202,
+    "pinning_eig": 3.427902133481198e-07,
+    "pn_barrier": 1.1036993408097828e-07
+   },
+   "stripe": {
+    "e": 4.1480960594750265,
+    "n_neg": 3,
+    "chi_max": 0.9822936148934276,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.3152694240957774,
+     1
+    ],
+    "bubble_bond_y": [
+     3.315269479283406,
+     2
+    ],
+    "bubble_bond_z": [
+     3.3152694792834057,
+     2
+    ],
+    "bubble_plaq": [
+     3.3152695344657115,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "16x16 torus",
+   "nz": 16,
+   "ny": 16,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.2,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 3.7547431174445487,
+    "e_over_continuum": 0.959616666739829,
+    "chi_max": 1.5940102419449718,
+    "extent_z_sites": 6,
+    "extent_y_sites": 6,
+    "sites_above_half": 32,
+    "chi_far_over_max": 0.10523126974893973,
+    "omega2_neg": -0.3521592155629998,
+    "pinning_eig": 8.276165395557078e-09,
+    "pn_barrier": 2.936025200739323e-09
+   },
+   "stripe": {
+    "e": 4.53707331566486,
+    "n_neg": 3,
+    "chi_max": 1.0169147292155343,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.754743120380574,
+     3
+    ],
+    "bubble_bond_y": [
+     3.7547431189125713,
+     2
+    ],
+    "bubble_bond_z": [
+     3.7547431189125704,
+     2
+    ],
+    "bubble_plaq": [
+     3.7547431174445487,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "16x16 torus",
+   "nz": 16,
+   "ny": 16,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.4,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 4.3693286350626215,
+    "e_over_continuum": 0.9529034954496299,
+    "chi_max": 1.7402749954765553,
+    "extent_z_sites": 7,
+    "extent_y_sites": 7,
+    "sites_above_half": 37,
+    "chi_far_over_max": 0.12322150036977594,
+    "omega2_neg": -0.2855128843685586,
+    "pinning_eig": 1.2358808523031675e-09,
+    "pn_barrier": 4.835429834315619e-10
+   },
+   "stripe": {
+    "e": 5.037800376561952,
+    "n_neg": 3,
+    "chi_max": 1.0912014914911725,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.3693286350626215,
+     1
+    ],
+    "bubble_bond_y": [
+     4.369328635304395,
+     2
+    ],
+    "bubble_bond_z": [
+     4.369328635304396,
+     2
+    ],
+    "bubble_plaq": [
+     4.3693286355461645,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "16x16 torus",
+   "nz": 16,
+   "ny": 16,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.5,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 4.781147971692958,
+    "e_over_continuum": 0.9456976833708278,
+    "chi_max": 1.7291524152631355,
+    "extent_z_sites": 8,
+    "extent_y_sites": 8,
+    "sites_above_half": 44,
+    "chi_far_over_max": 0.1521853001549996,
+    "omega2_neg": -0.24704687642101675,
+    "pinning_eig": 6.189781573660906e-10,
+    "pn_barrier": 2.5144597515236455e-10
+   },
+   "stripe": {
+    "e": 5.349169733490769,
+    "n_neg": 3,
+    "chi_max": 1.1256800907913749,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.781147971944404,
+     1
+    ],
+    "bubble_bond_y": [
+     4.781147971818678,
+     1
+    ],
+    "bubble_bond_z": [
+     4.78114797181868,
+     1
+    ],
+    "bubble_plaq": [
+     4.781147971692958,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "16x16 torus",
+   "nz": 16,
+   "ny": 16,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.6,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 5.295800085658288,
+    "e_over_continuum": 0.9317573902959538,
+    "chi_max": 1.8018656019085482,
+    "extent_z_sites": 7,
+    "extent_y_sites": 7,
+    "sites_above_half": 45,
+    "chi_far_over_max": 0.18314080720932777,
+    "omega2_neg": -0.2064217655935053,
+    "pinning_eig": 1.6668228409415467e-10,
+    "pn_barrier": 6.789502293713667e-11
+   },
+   "stripe": {
+    "e": 5.717730311471136,
+    "n_neg": 3,
+    "chi_max": 1.1503340127443775,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.295800085658288,
+     1
+    ],
+    "bubble_bond_y": [
+     5.295800085692233,
+     1
+    ],
+    "bubble_bond_z": [
+     5.2958000856922345,
+     1
+    ],
+    "bubble_plaq": [
+     5.295800085726183,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "16x16 torus",
+   "nz": 16,
+   "ny": 16,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.7,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 5.935598512677458,
+    "e_over_continuum": 0.9004585259731827,
+    "chi_max": 1.739034305026465,
+    "extent_z_sites": 10,
+    "extent_y_sites": 10,
+    "sites_above_half": 68,
+    "chi_far_over_max": 0.26711042979245825,
+    "omega2_neg": -0.1699321544673874,
+    "pinning_eig": 2.094943775324484e-11,
+    "pn_barrier": 7.604583629472472e-12
+   },
+   "stripe": {
+    "e": 6.162041664053941,
+    "n_neg": 3,
+    "chi_max": 1.1995271338797817,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.935598512685063,
+     1
+    ],
+    "bubble_bond_y": [
+     5.935598512681263,
+     1
+    ],
+    "bubble_bond_z": [
+     5.935598512681262,
+     1
+    ],
+    "bubble_plaq": [
+     5.935598512677458,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "16x16 torus",
+   "nz": 16,
+   "ny": 16,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.8,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 6.658470210359052,
+    "e_over_continuum": 0.8203696190987642,
+    "chi_max": 1.5874046502034544,
+    "extent_z_sites": 13,
+    "extent_y_sites": 13,
+    "sites_above_half": 101,
+    "chi_far_over_max": 0.4280859323443694,
+    "omega2_neg": -0.15227674990698187,
+    "pinning_eig": 1.2264254238737362e-13,
+    "pn_barrier": 2.7533531010703882e-14
+   },
+   "stripe": {
+    "e": 6.703140965038944,
+    "n_neg": 3,
+    "chi_max": 1.208755263713299,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     6.658470210359052,
+     1
+    ],
+    "bubble_bond_y": [
+     6.658470210359068,
+     1
+    ],
+    "bubble_bond_z": [
+     6.6584702103590665,
+     1
+    ],
+    "bubble_plaq": [
+     6.65847021035908,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "16x16 torus",
+   "nz": 16,
+   "ny": 16,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.9,
+   "bubble": null,
+   "stripe": {
+    "e": 7.323304324006747,
+    "n_neg": 1,
+    "chi_max": 1.064005695508247,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     7.323518030493345,
+     2
+    ]
+   }
+  },
+  {
+   "geometry": "20x20 torus",
+   "nz": 20,
+   "ny": 20,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.0,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 3.3696354477478994,
+    "e_over_continuum": 0.9781811186494213,
+    "chi_max": 1.62091858889618,
+    "extent_z_sites": 5,
+    "extent_y_sites": 5,
+    "sites_above_half": 25,
+    "chi_far_over_max": 0.026182271923323685,
+    "omega2_neg": -0.4167911398123909,
+    "pinning_eig": 4.977498693734185e-07,
+    "pn_barrier": 1.7511507266476656e-07
+   },
+   "stripe": {
+    "e": 5.278156133422866,
+    "n_neg": 3,
+    "chi_max": 1.00272727799516,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.3696354477478994,
+     1
+    ],
+    "bubble_bond_y": [
+     3.369635535310751,
+     2
+    ],
+    "bubble_bond_z": [
+     3.369635535310752,
+     2
+    ],
+    "bubble_plaq": [
+     3.369635622862972,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "20x20 torus",
+   "nz": 20,
+   "ny": 20,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.2,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 3.832363689696743,
+    "e_over_continuum": 0.9794545071686526,
+    "chi_max": 1.6378637261430173,
+    "extent_z_sites": 6,
+    "extent_y_sites": 6,
+    "sites_above_half": 32,
+    "chi_far_over_max": 0.03182856719704409,
+    "omega2_neg": -0.3612120643098118,
+    "pinning_eig": 1.3645683693412954e-08,
+    "pn_barrier": 5.423236526524988e-09
+   },
+   "stripe": {
+    "e": 5.788380977821119,
+    "n_neg": 3,
+    "chi_max": 1.041459608488038,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     3.8323636951199793,
+     3
+    ],
+    "bubble_bond_y": [
+     3.8323636924083835,
+     2
+    ],
+    "bubble_bond_z": [
+     3.8323636924083835,
+     2
+    ],
+    "bubble_plaq": [
+     3.832363689696743,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "20x20 torus",
+   "nz": 20,
+   "ny": 20,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.4,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 4.4967807753434546,
+    "e_over_continuum": 0.980699433938107,
+    "chi_max": 1.816582260153573,
+    "extent_z_sites": 7,
+    "extent_y_sites": 7,
+    "sites_above_half": 37,
+    "chi_far_over_max": 0.03583375104228176,
+    "omega2_neg": -0.29189529587483865,
+    "pinning_eig": 2.47444420451073e-09,
+    "pn_barrier": 1.1418874734658857e-09
+   },
+   "stripe": {
+    "e": 6.454854556027982,
+    "n_neg": 3,
+    "chi_max": 1.1274775366872019,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.4967807753434546,
+     1
+    ],
+    "bubble_bond_y": [
+     4.496780775914403,
+     2
+    ],
+    "bubble_bond_z": [
+     4.496780775914404,
+     2
+    ],
+    "bubble_plaq": [
+     4.496780776485342,
+     3
+    ]
+   }
+  },
+  {
+   "geometry": "20x20 torus",
+   "nz": 20,
+   "ny": 20,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.5,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 4.960190691453867,
+    "e_over_continuum": 0.9811118320867376,
+    "chi_max": 1.8267926962973189,
+    "extent_z_sites": 8,
+    "extent_y_sites": 8,
+    "sites_above_half": 44,
+    "chi_far_over_max": 0.043490588198238166,
+    "omega2_neg": -0.2500050697150904,
+    "pinning_eig": 1.7291576324482313e-09,
+    "pn_barrier": 8.728671119229148e-10
+   },
+   "stripe": {
+    "e": 6.87696342593801,
+    "n_neg": 3,
+    "chi_max": 1.1708226222316593,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     4.9601906923267345,
+     3
+    ],
+    "bubble_bond_y": [
+     4.960190691890298,
+     2
+    ],
+    "bubble_bond_z": [
+     4.960190691890297,
+     2
+    ],
+    "bubble_plaq": [
+     4.960190691453867,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "20x20 torus",
+   "nz": 20,
+   "ny": 20,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.6,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 5.575320035955862,
+    "e_over_continuum": 0.980936886351751,
+    "chi_max": 1.959155101250696,
+    "extent_z_sites": 7,
+    "extent_y_sites": 7,
+    "sites_above_half": 45,
+    "chi_far_over_max": 0.04981254271699446,
+    "omega2_neg": -0.20184252275444337,
+    "pinning_eig": 8.944717741359761e-10,
+    "pn_barrier": 5.006972614296501e-10
+   },
+   "stripe": {
+    "e": 7.387619800648484,
+    "n_neg": 3,
+    "chi_max": 1.2074640886274313,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     5.575320035955862,
+     1
+    ],
+    "bubble_bond_y": [
+     5.575320036206212,
+     1
+    ],
+    "bubble_bond_z": [
+     5.575320036206211,
+     1
+    ],
+    "bubble_plaq": [
+     5.575320036456559,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "20x20 torus",
+   "nz": 20,
+   "ny": 20,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.7,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 6.450916079385863,
+    "e_over_continuum": 0.9786346518575838,
+    "chi_max": 2.0053305848986107,
+    "extent_z_sites": 8,
+    "extent_y_sites": 8,
+    "sites_above_half": 52,
+    "chi_far_over_max": 0.07015872809067325,
+    "omega2_neg": -0.14703966765603793,
+    "pinning_eig": 2.51604798606765e-10,
+    "pn_barrier": 1.5843060197084924e-10
+   },
+   "stripe": {
+    "e": 8.027373935591712,
+    "n_neg": 3,
+    "chi_max": 1.2862626676320505,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     6.450916079544293,
+     1
+    ],
+    "bubble_bond_y": [
+     6.45091607946508,
+     1
+    ],
+    "bubble_bond_z": [
+     6.450916079465077,
+     1
+    ],
+    "bubble_plaq": [
+     6.450916079385863,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "20x20 torus",
+   "nz": 20,
+   "ny": 20,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.8,
+   "bubble": {
+    "centering": "bubble_plaq",
+    "e": 7.8310260794016475,
+    "e_over_continuum": 0.9648366184647676,
+    "chi_max": 2.085532519159818,
+    "extent_z_sites": 10,
+    "extent_y_sites": 10,
+    "sites_above_half": 76,
+    "chi_far_over_max": 0.11988487313701797,
+    "omega2_neg": -0.0927020110921569,
+    "pinning_eig": 6.284373845308855e-11,
+    "pn_barrier": 4.366995653981576e-11
+   },
+   "stripe": {
+    "e": 8.872827832768118,
+    "n_neg": 3,
+    "chi_max": 1.355650220551439,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     7.8310260794453175,
+     1
+    ],
+    "bubble_bond_y": [
+     7.831026079423482,
+     1
+    ],
+    "bubble_bond_z": [
+     7.8310260794234825,
+     1
+    ],
+    "bubble_plaq": [
+     7.8310260794016475,
+     1
+    ]
+   }
+  },
+  {
+   "geometry": "20x20 torus",
+   "nz": 20,
+   "ny": 20,
+   "bcz": "p",
+   "a_mphi": 0.5,
+   "alpha": 0.9,
+   "bubble": {
+    "centering": "bubble_site",
+    "e": 10.005804146243044,
+    "e_over_continuum": 0.8420859201937232,
+    "chi_max": 1.980708592102802,
+    "extent_z_sites": 13,
+    "extent_y_sites": 13,
+    "sites_above_half": 129,
+    "chi_far_over_max": 0.29617911332578883,
+    "omega2_neg": -0.08188695994369423,
+    "pinning_eig": 9.878354669715075e-13,
+    "pn_barrier": 5.400124791776761e-13
+   },
+   "stripe": {
+    "e": 10.097562999954533,
+    "n_neg": 3,
+    "chi_max": 1.481692989680814,
+    "uniform": false
+   },
+   "edge": null,
+   "bubble_centerings": {
+    "bubble_site": [
+     10.005804146243044,
+     1
+    ],
+    "bubble_bond_y": [
+     10.005804146243314,
+     1
+    ],
+    "bubble_bond_z": [
+     10.005804146243307,
+     1
+    ],
+    "bubble_plaq": [
+     10.005804146243584,
+     1
+    ]
+   }
+  }
+ ],
+ "reference": [
+  {
+   "a_mphi": 0.75,
+   "alpha": 0.0,
+   "e_12x10": 3.227506360127384,
+   "e_24x24": 3.2833856353699686,
+   "e_cont": 3.4447970662124097,
+   "finite_volume": -0.017018797499943505,
+   "discretization": -0.04685658624875533,
+   "pn_over_e": 0.000322883808612095
+  },
+  {
+   "a_mphi": 0.75,
+   "alpha": 0.2,
+   "e_12x10": 3.6672966770087045,
+   "e_24x24": 3.7483917768838326,
+   "e_cont": 3.912753131102644,
+   "finite_volume": -0.021634638186765365,
+   "discretization": -0.04200657406987829,
+   "pn_over_e": 3.959738444550127e-05
+  },
+  {
+   "a_mphi": 0.75,
+   "alpha": 0.4,
+   "e_12x10": 4.28373656168878,
+   "e_24x24": 4.418992147761941,
+   "e_cont": 4.5852792606253825,
+   "finite_volume": -0.03060779054374707,
+   "discretization": -0.036265427558879404,
+   "pn_over_e": 5.925745101712327e-06
+  },
+  {
+   "a_mphi": 0.75,
+   "alpha": 0.5,
+   "e_12x10": 4.697913093071598,
+   "e_24x24": 4.889773168619892,
+   "e_cont": 5.055683286281425,
+   "finite_volume": -0.03923700935240837,
+   "discretization": -0.03281655678703799,
+   "pn_over_e": 2.661656770607813e-07
+  },
+  {
+   "a_mphi": 0.75,
+   "alpha": 0.6,
+   "e_12x10": 5.216071749649293,
+   "e_24x24": 5.519956119142064,
+   "e_cont": 5.683668453626308,
+   "finite_volume": -0.05505195384415518,
+   "discretization": -0.02880399091185415,
+   "pn_over_e": 9.535364577916985e-07
+  },
+  {
+   "a_mphi": 0.75,
+   "alpha": 0.7,
+   "e_12x10": 5.854102275334641,
+   "e_24x24": 6.4335779413946055,
+   "e_cont": 6.591751137302499,
+   "finite_volume": -0.09007051307042258,
+   "discretization": -0.023995626141405157,
+   "pn_over_e": 1.1616164459415993e-07
+  },
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.0,
+   "e_12x10": 3.078103579866461,
+   "e_24x24": 3.0807365265830655,
+   "e_cont": 3.4447970662124097,
+   "finite_volume": -0.0008546484562653722,
+   "discretization": -0.10568417605790414,
+   "pn_over_e": 0.02579610879107383
+  },
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.2,
+   "e_12x10": 3.574162212168611,
+   "e_24x24": 3.5786835091423574,
+   "e_cont": 3.912753131102644,
+   "finite_volume": -0.001263396710604936,
+   "discretization": -0.08537968299220133,
+   "pn_over_e": 0.009099532232070016
+  },
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.4,
+   "e_12x10": 4.264322482672288,
+   "e_24x24": 4.2726771013938105,
+   "e_cont": 4.5852792606253825,
+   "finite_volume": -0.0019553592567987943,
+   "discretization": -0.06817516261570866,
+   "pn_over_e": 0.00038739513267241143
+  },
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.5,
+   "e_12x10": 4.734508414964198,
+   "e_24x24": 4.74651647882668,
+   "e_cont": 5.055683286281425,
+   "finite_volume": -0.0025298687818841037,
+   "discretization": -0.06115232896286604,
+   "pn_over_e": 0.000687546732687349
+  },
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.6,
+   "e_12x10": 5.363515161201049,
+   "e_24x24": 5.382976895705387,
+   "e_cont": 5.683668453626308,
+   "finite_volume": -0.003615422261957879,
+   "discretization": -0.05290448596259567,
+   "pn_over_e": 0.00020343738166718359
+  },
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.7,
+   "e_12x10": 6.26508690444035,
+   "e_24x24": 6.303792074180752,
+   "e_cont": 6.591751137302499,
+   "finite_volume": -0.006139981979883413,
+   "discretization": -0.04368475950073358,
+   "pn_over_e": 0.0002308831058021898
+  },
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.8,
+   "e_12x10": 7.725752938584947,
+   "e_24x24": 7.8517267389710685,
+   "e_cont": 8.116427102302822,
+   "finite_volume": -0.01604408871756413,
+   "discretization": -0.03261291698864044,
+   "pn_over_e": 9.836665372130513e-05
+  }
+ ],
+ "points": [
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.5,
+   "e_lattice": 4.734508414964198,
+   "e_over_continuum": 0.9364725096232326,
+   "action_over_t": 13.87365611482731,
+   "lambda_over_m": 0.08531472122017365,
+   "cubic_over_m32": 0.2920868384918664,
+   "sigma_tc_over_m2": 3.9071021807958837,
+   "decrement": 0.0024999999999999766,
+   "shots_factor_10pct": 3.640261179478023,
+   "decrement_at_minus_10pct": 0.009009646419208012,
+   "r_half_over_m": 1.7596180255027067,
+   "diameter_half_sites": 3.5192360510054135,
+   "diameter_10pct_sites": 6.972143752461871,
+   "wall_10_90_sites": 2.812904814056825,
+   "short_side_sites": 10,
+   "short_side_over_m": 10.0,
+   "sites_above_half": 12,
+   "chi_far_over_max": 0.0460342614912337,
+   "kappa_over_m": 0.9992812780301944,
+   "t_crossover_over_m": 0.15904055493769204,
+   "pn_barrier_over_t": 0.009538786932177377,
+   "omega_max_dt": 0.30000000000000004,
+   "omega_max_dt_true_vacuum": 0.3722109881001592,
+   "m_true_over_m_false": 2.419525153051665,
+   "phi_barrier_lat": 1.307713874484425,
+   "phi_bubble_lat": 3.210065290797022,
+   "phi_true_lat": 8.963204238395692,
+   "site_rms_phi": 0.5755658653465867,
+   "site_rms_pi": 1.175424536119485,
+   "n_sigma_bubble": 4.858158973102173,
+   "n_sigma_true_vacuum": 3.3391001464260435,
+   "bubble_area_fraction": 0.08105978194171556
+  },
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.7,
+   "e_lattice": 6.26508690444035,
+   "e_over_continuum": 0.9504434821555131,
+   "action_over_t": 13.87365611482731,
+   "lambda_over_m": 0.15805353674656916,
+   "cubic_over_m32": 0.33599908242494736,
+   "sigma_tc_over_m2": 2.108990030813524,
+   "decrement": 0.0024999999999999766,
+   "shots_factor_10pct": 3.640261179478023,
+   "decrement_at_minus_10pct": 0.009009646419208012,
+   "r_half_over_m": 2.06909782741657,
+   "diameter_half_sites": 4.13819565483314,
+   "diameter_10pct_sites": 7.754576095367331,
+   "wall_10_90_sites": 3.050636999736235,
+   "short_side_sites": 10,
+   "short_side_over_m": 10.0,
+   "sites_above_half": 9,
+   "chi_far_over_max": 0.06286446466317086,
+   "kappa_over_m": 0.7523904306434875,
+   "t_crossover_over_m": 0.11974665617195089,
+   "pn_barrier_over_t": 0.0032031928126228714,
+   "omega_max_dt": 0.30000000000000004,
+   "omega_max_dt_true_vacuum": 0.3345131145965075,
+   "m_true_over_m_false": 1.7860297824240268,
+   "phi_barrier_lat": 1.2288416939774365,
+   "phi_bubble_lat": 3.0745661235033475,
+   "phi_true_lat": 5.1487267427929115,
+   "site_rms_phi": 0.5755658653465867,
+   "site_rms_pi": 1.175424536119485,
+   "n_sigma_bubble": 4.9041528201819915,
+   "n_sigma_true_vacuum": 4.255975654989589,
+   "bubble_area_fraction": 0.11208065905907923
+  },
+  {
+   "a_mphi": 1.0,
+   "alpha": 0.4,
+   "e_lattice": 4.264322482672288,
+   "e_over_continuum": 0.9300027850627969,
+   "action_over_t": 13.87365611482731,
+   "lambda_over_m": 0.061473665591506806,
+   "cubic_over_m32": 0.27720404396289655,
+   "sigma_tc_over_m2": 5.422376071541545,
+   "decrement": 0.0024999999999999766,
+   "shots_factor_10pct": 3.640261179478023,
+   "decrement_at_minus_10pct": 0.009009646419208012,
+   "r_half_over_m": 1.678365262159861,
+   "diameter_half_sites": 3.356730524319722,
+   "diameter_10pct_sites": 6.757541652633374,
+   "wall_10_90_sites": 2.7435905660006052,
+   "short_side_sites": 10,
+   "short_side_over_m": 10.0,
+   "sites_above_half": 9,
+   "chi_far_over_max": 0.03088793372806505,
+   "kappa_over_m": 1.0859432151640278,
+   "t_crossover_over_m": 0.17283323061046071,
+   "pn_barrier_over_t": 0.005374586851254938,
+   "omega_max_dt": 0.30000000000000004,
+   "omega_max_dt_true_vacuum": 0.4017536305628999,
+   "m_true_over_m_false": 2.853173315283722,
+   "phi_barrier_lat": 1.3340378169247067,
+   "phi_bubble_lat": 3.251549787582045,
+   "phi_true_lat": 12.193903357345942,
+   "site_rms_phi": 0.5755658653465867,
+   "site_rms_pi": 1.175424536119485,
+   "n_sigma_bubble": 4.844182887212294,
+   "n_sigma_true_vacuum": 2.7782909726461105,
+   "bubble_area_fraction": 0.07374653012396196
+  },
+  {
+   "a_mphi": 0.75,
+   "alpha": 0.2,
+   "e_lattice": 3.6672966770087045,
+   "e_over_continuum": 0.9372675847748237,
+   "action_over_t": 13.252485274285338,
+   "lambda_over_m": 0.027672520294171537,
+   "cubic_over_m32": 0.2630233843889719,
+   "sigma_tc_over_m2": 12.045644191054796,
+   "decrement": 0.0024999999999999944,
+   "shots_factor_10pct": 3.4210186158625775,
+   "decrement_at_minus_10pct": 0.008467021074259846,
+   "r_half_over_m": 1.5709014909416716,
+   "diameter_half_sites": 4.189070642511124,
+   "diameter_10pct_sites": 8.622073129646262,
+   "wall_10_90_sites": 3.5292635368733816,
+   "short_side_sites": 10,
+   "short_side_over_m": 7.5,
+   "sites_above_half": 11,
+   "chi_far_over_max": 0.12168704833392717,
+   "kappa_over_m": 1.1965020661612988,
+   "t_crossover_over_m": 0.19042921824923673,
+   "pn_barrier_over_t": 0.0005247637542642209,
+   "omega_max_dt": 0.3901566636906542,
+   "omega_max_dt_true_vacuum": 0.5802872142635387,
+   "m_true_over_m_false": 4.410340449619686,
+   "phi_barrier_lat": 1.1511923837023823,
+   "phi_bubble_lat": 2.7755973636806544,
+   "phi_true_lat": 23.54315387555601,
+   "site_rms_phi": 0.5729137845308945,
+   "site_rms_pi": 1.0915593702869284,
+   "n_sigma_bubble": 5.242937502272703,
+   "n_sigma_true_vacuum": 1.7985211138083974,
+   "bubble_area_fraction": 0.11485343901252205
+  },
+  {
+   "a_mphi": 0.75,
+   "alpha": 0.4,
+   "e_lattice": 4.28373656168878,
+   "e_over_continuum": 0.9342367865080752,
+   "action_over_t": 13.252485274285338,
+   "lambda_over_m": 0.06464804861923965,
+   "cubic_over_m32": 0.28427110435999214,
+   "sigma_tc_over_m2": 5.15612366425135,
+   "decrement": 0.0024999999999999944,
+   "shots_factor_10pct": 3.4210186158625775,
+   "decrement_at_minus_10pct": 0.008467021074259846,
+   "r_half_over_m": 1.678365262159861,
+   "diameter_half_sites": 4.4756406990929625,
+   "diameter_10pct_sites": 9.010055536844499,
+   "wall_10_90_sites": 3.6581207546674737,
+   "short_side_sites": 10,
+   "short_side_over_m": 7.5,
+   "sites_above_half": 16,
+   "chi_far_over_max": 0.17494933985346708,
+   "kappa_over_m": 1.0721341625761818,
+   "t_crossover_over_m": 0.17063545163168908,
+   "pn_barrier_over_t": 7.853084969961108e-05,
+   "omega_max_dt": 0.3901566636906542,
+   "omega_max_dt_true_vacuum": 0.47289343608543916,
+   "m_true_over_m_false": 2.853173315283722,
+   "phi_barrier_lat": 1.1265892884310569,
+   "phi_bubble_lat": 2.745920029414698,
+   "phi_true_lat": 10.297699759529971,
+   "site_rms_phi": 0.5729137845308945,
+   "site_rms_pi": 1.0915593702869284,
+   "n_sigma_bubble": 5.2534699927163935,
+   "n_sigma_true_vacuum": 3.2769409755546683,
+   "bubble_area_fraction": 0.13110494244259904
+  }
+ ],
+ "current_point": {
+  "lambda_over_m": 0.25252525252525254,
+  "phi_true_lat": 1.98997487421324,
+  "site_rms_phi": 0.5826547026563843,
+  "site_rms_pi": 1.016143179028795,
+  "n_sigma_true_vacuum": 5.717206753316886,
+  "omega_max_dt": 0.5729326383255753,
+  "bubble_0p9tc_action_over_t": 70.40768539693632,
+  "bubble_0p9tc_r_half": 13.79451786748297,
+  "bubble_0p9tc_thin_wall_action_over_t": 60.8212337734984,
+  "bubble_0p9tc_thin_wall_radius": 13.2,
+  "alpha_0p9tc": 0.9747474747474747
+ },
+ "l_star_min_over_m": 5.619845261751187,
+ "vacuum_2028": [
+  {
+   "alpha": 0.0,
+   "s_o3": 19.404549651706134,
+   "r_half_o3": 1.220763191254339,
+   "tube_per_length": 3.4447970644588,
+   "tube_omega2_neg": -1.6481376306205235,
+   "l_localized_exists": 5.619845261751187,
+   "l_uniform_is_index1_below": 6.283185307179586,
+   "uniform_per_area": 0.5333333333333338,
+   "L3": {
+    "uniform": 4.800000000000004,
+    "tube": 10.3343911933764,
+    "o3": 19.404549651706134
+   },
+   "L6": {
+    "uniform": 19.200000000000017,
+    "tube": 20.6687823867528,
+    "o3": 19.404549651706134
+   }
+  },
+  {
+   "alpha": 0.5,
+   "s_o3": 35.88229259189043,
+   "r_half_o3": 1.7685910470491177,
+   "tube_per_length": 5.055683286281425,
+   "tube_omega2_neg": -1.0019162108045623,
+   "l_localized_exists": 6.41767652899369,
+   "l_uniform_is_index1_below": 6.798686374912363,
+   "uniform_per_area": 0.695062824422979,
+   "L3": {
+    "uniform": 6.2555654198068105,
+    "tube": 15.167049858844276,
+    "o3": 35.88229259189043
+   },
+   "L6": {
+    "uniform": 25.022261679227242,
+    "tube": 30.334099717688552,
+    "o3": 35.88229259189043
+   }
+  },
+  {
+   "alpha": 0.8,
+   "s_o3": 94.95819956541207,
+   "r_half_o3": 3.7536374042758296,
+   "tube_per_length": 8.116427102302824,
+   "tube_omega2_neg": -0.3178079652833017,
+   "l_localized_exists": 8.02512946277944,
+   "l_uniform_is_index1_below": 7.514281181448215,
+   "uniform_per_area": 0.8991247558978995,
+   "L3": {
+    "uniform": 8.092122803081097,
+    "tube": 24.349281306908473,
+    "o3": 94.95819956541207
+   },
+   "L6": {
+    "uniform": 32.368491212324386,
+    "tube": 48.69856261381695,
+    "o3": 94.95819956541207
+   }
+  }
+ ]
+}

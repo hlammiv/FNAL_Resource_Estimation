@@ -35,7 +35,8 @@ def main(outdir=None):
     d28 = i28["slope_decrement_late"]
     r28 = i28["slope_time_ratio"]
     n28 = i28["slope_shots_per_time"]
-    # 2033: thermal decay on the 15 x 8 cylinder, two times at 33 and 100 of 100 steps, at T_c and 0.9 T_c
+    # 2033: thermal decay on the periodic 12 x 10 lattice (card RV1118-8a rev 3), two times at 33 and 100 of 100 steps,
+    # at two supercooled points, the second at half the decrement (the keys keep '0p9tc')
     t33 = 10.0
     r33 = i33["nucleation_early_steps"] / 100
     d33 = i33["nucleation_decrement_late"]
@@ -53,8 +54,8 @@ def main(outdir=None):
     ax.text(0.63, 1.3e-2, "Zeno regime\n(not computed)", ha="center", va="center", fontsize=7.5, color=ff.DARKGREY)
     # label: text, x where it sits along the curve, side (+1 above, -1 below)
     rows = [(r"2028: vacuum, $6^2$", t28, d28, r28, n28, ff.BLUE, 3.6, -1),
-            (r"2033: $T_c$, $15\times 8$", t33, d33, r33, n33, ff.ORANGE, 1.75, 1),
-            (r"2033: $0.9\,T_c$", t33, d09, r33, n09, ff.GREEN, 5.5, -1)]
+            (r"2033: bubble, $12\times 10$", t33, d33, r33, n33, ff.ORANGE, 1.75, 1),
+            (r"2033: nearer $T_c$", t33, d09, r33, n09, ff.GREEN, 5.5, -1)]
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlim(0.4, 12); ax.set_ylim(1e-4, 3e-2)
     for name, tl, dl, r, n, c, xl, side in rows:
