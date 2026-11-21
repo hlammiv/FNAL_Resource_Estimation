@@ -124,3 +124,15 @@ def test_2028_depth_wall_matches_the_circuit():
     assert d['t_depth_toffoli_one_layer']['floor_wall_s'] == pytest.approx(lo, rel=1e-9)
     assert d['t_depth_report']['floor_wall_s'] == pytest.approx(hi, rel=1e-9)
 
+
+
+def test_2033_campaign_at_the_2028_depth_ratio():
+    """AUD1121-6b (2026-11-21): the chapter sizes the missing 2033 T-depth with the 2028 circuit's ratio."""
+    r28, r33 = m.model(m.Assumptions(), '2028'), m.model(m.Assumptions(), '2033')
+    i = r33.intermediates
+    assert m.CIRCUIT_SERIAL_WALL_2028_S == pytest.approx(r28.intermediates['wall_campaign_s'][0], rel=1e-9)
+    assert round(i['depth_ratio_2028_circuit'], 2) == 4.04
+    assert round(i['wall_campaign_at_2028_depth_ratio_yr'], 1) == 2.8 and i['wall_campaign_at_2028_depth_ratio_yr'] < 5
+    tex = Path(m.__file__).resolve().parents[2] / 'applications' / 'app01_neutrino_nucleus.tex'
+    if tex.exists():
+        assert "the campaign would be about $2.8$ yr, still inside the window" in tex.read_text()

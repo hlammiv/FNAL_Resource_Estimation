@@ -110,6 +110,11 @@ def model(a,era):
         # The box prints '4.6--7.2 h with the circuit's T-depth'. Constants, since the paper test tree has no circuits/.
         inter.update(wall_campaign_depth_s=CIRCUIT_DEPTH_WALL_2028_S)
     if era=='2033':
+        # AUD1121-6b (2026-11-21): no 2033 T-depth is derived. The chapter sizes the effect with the 2028 circuit's
+        # depth-to-count wall ratio (25,909 s / 6,420 s = 4.04, F* = 2.47): 249 d x 4.04 = 2.8 yr, inside five years.
+        depth_ratio_2028=CIRCUIT_DEPTH_WALL_2028_S[1]/CIRCUIT_SERIAL_WALL_2028_S
+        inter.update(depth_ratio_2028_circuit=depth_ratio_2028,
+                     wall_campaign_at_2028_depth_ratio_yr=wall_campaign*depth_ratio_2028/(365.25*86400))
         nfirst=2*math.ceil(2*math.log(4/.05)/.05**2)
         first_T=nfirst*costs[1]
         inter.update(first_result_shots=nfirst,first_result_T=first_T,
@@ -125,6 +130,7 @@ def model(a,era):
                   notes=('Complete correlator; classically checkable finite-volume model. Walls are serial T-count bounds; no depth schedule.',))
 
 CIRCUIT_DEPTH_WALL_2028_S=(16570.20965245071,25908.872258314903)   # 4.60 h, 7.20 h (counts.json depth_exports)
+CIRCUIT_SERIAL_WALL_2028_S=6420.480496834834                      # the same campaign at the T-count rate (counts.json wall_serial_s)
 
 PUBLISHED={
     '2028':Published((37,37),(3.89e4,3.89e4),'app01:2028 complete four-nucleon correlator box (report synthesis convention, ruling 2026-10-12; study convention 8.03e4)',rel_tol=.005),
