@@ -1,4 +1,54 @@
-"""Ch. 9 — Chiral gauge theory (domain-wall / overlap fermions).
+"""Ch. 9 — Chiral lattice fermions: anomaly inflow on a Wilson slab (2028) and the gauged 3-4-5-0 ladder (2033).
+Reproduces the LQ and hard-op numbers of applications/app06_chiral_gauge.tex (CH91121 redraft, 2026-11-21).
+
+INPUTS AND SOURCES
+  2028  free 2+1D Wilson Hamiltonian (arxiv_2312_04012 eq. (e1)), M = r = 1, antiperiodic ring L = 16 x W = 4 open
+        rows, classical U(1) holonomy on rows 0-1, sin^2 ramp to one flux quantum in 20 second-order sweeps, dt = 0.25
+        (inflow_* fields, Stated from the chapter). Counting ported from applications/ch09_chiral_gauge/inflow_2028/
+        v6_count.py (variant R1): five layers per sweep plus the link phase before and after the x layers, each a
+        set of equal-angle commuting rotations through Hamming-weight phasing in groups of at most 32 (common.hwp_*),
+        identical boundary layers merged; frame changes 4 T per site per direction (the Ch. 8 rule); momentum-space
+        Slater determinants (2 rotations per real Givens) and the fermionic Fourier transform with antiperiodic phases.
+        Register 128 fermion + 2 groups x 31 adders + 12 RUS = 202. T-depth from the same script's schedule.
+        Emulated row changes and variances: INFLOW_EMULATION (slabv.py, v2-v9 .out), rerun in the tests
+        (estimates/ch09_emulation.py). Shots ceil(var / (eps |dN_wall|)^2), first result 30%, campaign 10% (v3_var.py).
+  2033  four spinless flavors of charge 3, 4, 5, 0 on a 48 x 4 ladder (NEWREF arXiv:2202.12355, arxiv_2610_42103),
+        t1 e^{i pi/4} and +-t1/2 hops, six-fermion terms on edge B, one Z_256 holonomy with the Coulomb term (our
+        gauging; ladder_* fields). Counting ported from applications/ch09_chiral_gauge/ladder_2033/count2033.py:
+        hops by phasing, hop phases as T pairs, six-fermion terms at 4 Toffolis + 2 rotations, the Coulomb prefix sum
+        and wrap phase by adders, two QFTs per sweep, Slater determinants at 3 rotations per Givens. Register 768 +
+        8 + 25 + 32 = 833. Sweeps: ramp 6.25 L / t1 (ASSUMED) and evolution 47.5 / t1 (1.5 periods) at dt = 0.05.
+        Emulated stiffness counts R: LADDER_EMULATION (ehrenfest.py, calib_mass.py, emu_free.py, ed_table.py,
+        trotter_test.py); the static calibration and the 32 x 4 Ehrenfest run are rerun in the tests.
+  shared  7 T per Toffoli (R5), R-TOL eps_rot = sqrt(1e-2 / N_rot) with the full RUS fit, eps_l = 0.1 / N_T.
+
+WHAT IS NOT DERIVED HERE
+  2028: the 5% quantization caveat (4% ramp time, 2% Trotter) and the ramp-time x level-spacing 1.6 (INFLOW_STATED,
+  verifyS/SUMMARY.md). 2033: the mirror gap (not computed by anyone; the target is conditional on it), the ramp
+  length, the shot counts 40 and 1900 and the 6% / 11% precisions (target2033/SUMMARY.md), the exact 4 x 2
+  diagonalization with six-fermion terms (3.5e7 states, constants from ed_table.py), the quantum-holonomy 4 x 2
+  run (624 s, constants from emu_free.out). Nothing at 2033 is compiled. The alternatives of the Algorithm choice
+  section and the 3+1D registers are other studies' counts (CH09_ALTERNATIVES).
+
+WALL TIME AND FACTORIES
+  t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial.
+  2028: T-depth 4.2-7.0e3 per signal shot from the v6_count.py schedule (two groups per slot, 12 RUS ancilla);
+  F* = 13.5-22.4 >= 10, so each shot is count-limited, max(N_T x 1 us, D_T x 10 us) + 0.1 ms = 94.5 ms (signal) and
+  108 ms (domain-wall control). First result 49 shots at 30% (signal, domain-wall, trivial arms) -> wall_first_result_s
+  4.9 s; campaign 759 shots at 10% (adds charges 3, 4 and opposite-chirality 5) -> wall_campaign_s 74 s.
+  2033: no T-depth (nothing compiled), depth_status 'serial_t_count_bound' as Ch. 2: depth exports None, walls the
+  serial T-count bound. First result 40 shots -> 10.3 h; campaign 1900 shots -> 20.4 d.
+
+RECORDS
+  instance_2028 = 'domain_wall' and instance_2033 = 'su2_higgs' return the retired instances (1+1D Z3 domain wall,
+  3^3 SU(2)-Higgs overlap with the 4^3 pure SU(2) rate) exactly as before the redraft; PUBLISHED_RECORD holds their
+  boxes and RECORD_DOC their documentation. Ch. 6 (ch9_rules_step) and Ch. 10 (the QSVT filter rules) read fields of
+  the record Assumptions.
+"""
+
+from __future__ import annotations
+
+RECORD_DOC = """Ch. 9 — Chiral gauge theory (domain-wall / overlap fermions).
 Reproduces the LQ and hard-op numbers of applications/app06_chiral_gauge.tex.
 
 INPUTS AND SOURCES
@@ -328,8 +378,6 @@ Two chains, one per era.
           n_spin = 1 3.120e11; 2n-3 ladders 5.981e11.
 """
 
-from __future__ import annotations
-
 import itertools
 import math
 from functools import lru_cache as _lru_cache
@@ -341,7 +389,7 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               CircuitStatus, Result, Published, ERAS, T_PER_TOFFOLI,
                               SYNTHESIS_SRC, t_per_rotation, eps_per_rotation, toffoli_t,
                               EPS_SYN, EPS_SYN_SRC, eps_rot_for, RUS_ANCILLA, depth_exports,
-                              REACTION_TIME_S, FACTORY_BASELINE)
+                              REACTION_TIME_S, FACTORY_BASELINE, DEPTH_EXPORTS)
 from estimates.groups import (GROUPS, PRIMCOST, RHOP_SRC, RHOP_N_PAULI_DIAGONAL, rhop_link, hop_link_cost,
                               wilson_mass_rotations, FERMION_DRAFT, FP_KEY, FP_DIR)
 
@@ -349,6 +397,11 @@ TEX = "app06"
 SEC_PER_YR = 3.156e7
 _GROUPINGS = ("color", "color+s", "color+site")
 SINGLET_DIRAC_FIELDS = {"two_dirac_singlets": 2, "one_dirac_singlet": 1, "none": 0}   # ruling r26-yukawa (2026-11-06)
+# Assumptions fields whose value is a signed number or a list, not a positive (lo, hi) range (CH91121 redraft)
+_SIGNED_OR_LIST_FIELDS = frozenset({"inflow_M_trivial", "inflow_field_rows", "inflow_campaign_charges", "ladder_charges",
+                                    "ladder_shots_campaign"})
+INSTANCES_2028 = ("inflow", "domain_wall")
+INSTANCES_2033 = ("ladder", "su2_higgs")
 
 
 # --------------------------------------------------------------------------- #
@@ -1783,11 +1836,99 @@ class Assumptions:
     rate_counting_chis_2033: Tagged = Assumed((3.5, 6.0, 8.5), "counting settings for <(Delta N)^2> ~ 0.02-0.09: "
                                                                "chi^2 S/2 ~ 0.1-3; chi kappa <= 0.29 at g^2 = 8/3")
 
+    # ======================================================================================================== #
+    # CH91121 redraft (2026-11-21): the headline instances. Everything above this line is the record of the
+    # retired domain-wall / SU(2)-Higgs instances (reached with instance_2028 = 'domain_wall', instance_2033 =
+    # 'su2_higgs'); Ch. 6 and Ch. 10 still read some of those fields (ch9_rules_step, the QSVT filter rules).
+    # ======================================================================================================== #
+    instance_2028: Tagged = Assumed("inflow", "CH91120-B rev 2 (H. Lamm, 2026-11-20): the 2028 benchmark is the slab "
+                                              "anomaly-inflow test; 'domain_wall' returns the retired 1+1D Z3 record")
+    instance_2033: Tagged = Assumed("ladder", "CH91120-B rev 2: the 2033 target is the gauged 3-4-5-0 ladder, conditional "
+                                              "on the mirror gap; 'su2_higgs' returns the retired 3^3 SU(2)-Higgs record")
+    phasing_chunk: Tagged = Stated(32, f"{TEX}: Per-system resource scaling", "'Hamming-weight phasing ... in groups of "
+                                                                             "at most 32' (k - w(k) = 31 ancilla per group)")
+
+    # ---- 2028: anomaly inflow on the 4 x 16 Wilson slab (verifyS, 2026-11-21) -----------------------------
+    inflow_L: Tagged = Stated(16, f"{TEX}: 2028 benchmark Setup", "'antiperiodic ring of 16 sites'")
+    inflow_W: Tagged = Stated(4, f"{TEX}: 2028 benchmark Setup", "'4 open rows'")
+    inflow_spinor: Tagged = Stated(2, f"{TEX}: Per-system resource scaling", "'The slab has n_c = 2 spinor components'")
+    inflow_M: Tagged = Stated(1.0, f"{TEX}: eq. (Hslab)", "'M = r = 1' (arxiv_2312_04012 eq. (e1))")
+    inflow_r: Tagged = Stated(1.0, f"{TEX}: eq. (Hslab)", "'M = r = 1'")
+    inflow_M_trivial: Tagged = Stated(-1.0, f"{TEX}: Concrete instantiations", "'With a trivial bulk, M = -1'")
+    inflow_field_rows: Tagged = Stated((0, 1), f"{TEX}: 2028 benchmark Setup", "'classical holonomy on rows 0--1'")
+    inflow_ramp_shape: Tagged = Stated("sin2", f"{TEX}: workflow", "'ramp theta to one flux quantum with a sin^2 profile'")
+    inflow_n_sweeps: Tagged = Stated(20, f"{TEX}: workflow; verifyS/SUMMARY.md 'RECOMMENDED INSTANCE: 20 sweeps (not 16)'",
+                                     "'over 20 Trotter sweeps of step Delta t = 0.25'")
+    inflow_dt: Tagged = Stated(0.25, f"{TEX}: workflow", "'step Delta t = 0.25 in lattice units'")
+    inflow_alternate: Tagged = Stated(True, f"{TEX}: Algorithm choice (e)", "'alternates the order of its five layers of "
+                                                                          "commuting terms, which makes the sweeps second order'")
+    inflow_merged_boundary: Tagged = Assumed(True, "verifyS v6_count.py R1: the identical layers at the sweep boundaries "
+                                                   "(yo.yo and on.on, neither depends on theta) are applied once at twice "
+                                                   "the angle, the same unitary")
+    inflow_givens_rotations: Tagged = Stated(2, "verifyS v4.out sec. 4", "a real Givens rotation is 2 equal-angle Pauli "
+                                                                         "rotations (256 Givens, 512 rotations)")
+    inflow_frame_t: Tagged = Cited(4, "estimates/ch08_baryogenesis.py frame rule; verifyS v4.out sec. 2",
+                                   "frame changes: a pi/4 Givens (2 T) per site in and out per direction, 4 T per site per "
+                                   "direction, 512 T per sweep on 64 sites")
+    inflow_prep_rot_per_chain: Tagged = Stated(16, "verifyS v6_count.py prep()", "4 pi/8 twiddles of the 16-point stage + 12 "
+                                                                                 "antiperiodic phases pi x / 16, on 2 W chains")
+    inflow_prep_t_per_chain: Tagged = Stated(72, "verifyS v6_count.py prep()", "32 F_2 x 2 T + exact twiddles (6) + the exact "
+                                                                               "antiperiodic phases x = 4, 8, 12 (2)")
+    inflow_groups_per_slot: Tagged = Assumed(2, "verifyS v6.out D: two phasing groups of one layer at a time (62 adder "
+                                                "ancilla) with 12 RUS ancilla; 202 LQ")
+    inflow_rus_parallel: Tagged = Assumed(12, "verifyS v6.out D: 12 repeat-until-success rotations in flight")
+    inflow_eps_first: Tagged = Stated(0.30, f"{TEX}: 2028 benchmark Target observable", "'to 30% in the first result'")
+    inflow_eps_campaign: Tagged = Stated(0.10, f"{TEX}: 2028 benchmark Target observable", "'10% in the campaign'")
+    inflow_common_flux: Tagged = Stated(0.2, f"{TEX}: Concrete instantiations", "'in a common field theta = 2 pi / 5' "
+                                                                              "(a fifth of a flux quantum)")
+    inflow_campaign_charges: Tagged = Stated((3, 4, 5), f"{TEX}: Concrete instantiations", "'species of charge 3 and 4 and a "
+                                                                                         "species of charge 5 and opposite chirality'")
+
+    # ---- 2033: the gauged 3-4-5-0 ladder (target2033, 2026-11-21) ------------------------------------------
+    ladder_Lx: Tagged = Stated(48, f"{TEX}: 2033 target Setup", "'48 x 4 sites'")
+    ladder_Ly: Tagged = Stated(4, f"{TEX}: 2033 target Setup", "'four-leg ladder'")
+    ladder_charges: Tagged = Stated((3, 4, 5, 0), f"{TEX}: Specific background", "'four spinless fermion flavors of charge "
+                                                                                "3, 4, 5 and 0' (NEWREF arXiv:2202.12355)")
+    ladder_t1: Tagged = Cited(1.0, "arxiv_2610_42103", "nearest-neighbour amplitude t1 e^{i pi/4} (units of t1)")
+    ladder_t2: Tagged = Cited(0.5, "arxiv_2610_42103", "'the diagonal one +-t1/2'")
+    ladder_velocity: Tagged = Stated(2.0, "target2033/SUMMARY.md 'edge velocity v = 2.00 t1'",
+                                     "free_spec.out gives 1.94 from the level spacing at 64 x 4; the count uses 2")
+    ladder_holonomy_qubits: Tagged = Stated(8, f"{TEX}: Per-system resource scaling", "'a Z_256 holonomy on N_theta = 8 qubits'")
+    ladder_g: Tagged = Stated(5.5, f"{TEX}: workflow", "'ramps g from zero to about 5.5'")
+    ladder_kick_units: Tagged = Stated(2, f"{TEX}: workflow", "'Each shot shifts E_w by two units'")
+    ladder_periods: Tagged = Stated(1.5, f"{TEX}: workflow", "'evolves for up to 1.5 periods'")
+    ladder_evolution_time: Tagged = Stated(47.5, "target2033/count_final.py", "1.5 periods of the chiral-count mode at "
+                                                                              "e^2 = 0.0025 (omega = 0.20), in 1/t1")
+    ladder_e2: Tagged = Stated(0.0025, "target2033/count_final.py", "the gauge coupling that sets the evolution time")
+    ladder_dt: Tagged = Stated(0.05, f"{TEX}: Algorithm choice (e)", "'first-order sweeps at Delta t = 0.05/t1'")
+    ladder_ramp_per_column: Tagged = Assumed(6.25, f"{TEX}: Per-system resource scaling 'We assume a ramp time of 6.25 L/t1, "
+                                                   "which we have not emulated' (ramp time x level spacing = 78)")
+    ladder_six_fermion_channels: Tagged = Cited(2, "arxiv_2610_42103 eq. (Hint)", "two six-fermion channels per bond of edge B, "
+                                                                                 "g1 = g2 = g")
+    ladder_six_fermion_toffolis: Tagged = Stated(4, "target2033/count2033.py fermion_sweep", "a rotation in a two-dimensional "
+                                                 "subspace of 6 qubits: 4 Toffolis (5 controls, uncomputed by measurement)")
+    ladder_six_fermion_rotations: Tagged = Stated(2, "target2033/count2033.py fermion_sweep", "2 rotations per six-fermion term")
+    ladder_givens_rotations: Tagged = Stated(3, "target2033/count2033.py givens", "3 rotations per complex Givens rotation "
+                                                                                 "(the 2028 slab's determinants are real: 2)")
+    ladder_qft_per_sweep: Tagged = Stated(2, "target2033/count2033.py gauge_sweep", "two Fourier transforms of the holonomy "
+                                                                                  "register per sweep, (b - 1)^2 Toffolis each")
+    ladder_shots_first: Tagged = Stated(40, f"{TEX}: 2033 target Shots", "'first result 40': omega to 6%, R to 11%")
+    ladder_shots_campaign: Tagged = Stated((960, 480, 240, 220), f"{TEX}: 2033 target; target2033/SUMMARY.md",
+                                           "both arms at two gauge couplings (960), g = 4 and 7 (480), one strong kick "
+                                           "(240), g = 0 calibration (220)")
+    ladder_g_campaign: Tagged = Stated((4.0, 7.0), f"{TEX}: 2033 target Target observable", "'campaign: ... two gauge "
+                                                                                          "couplings, g = 4 and 7'")
+    ladder_eps_omega_first: Tagged = Stated(0.06, f"{TEX}: 2033 target Target observable", "'omega to 6%'")
+    ladder_eps_R_first: Tagged = Stated(0.12, f"{TEX}: 2033 target Target observable", "'R to 12%': R ~ omega^2, so twice "
+                                        "the 6% on omega (CH9R-5, 2026-11-21; target2033/SUMMARY.md printed 11%)")
+
     def __post_init__(self):
         for f in fields(self):
             v = getattr(self, f.name)
             if not isinstance(v, Tagged):
                 raise TypeError(f"{f.name} must be Tagged")
+            if f.name in _SIGNED_OR_LIST_FIELDS:
+                continue
             if v.is_range:
                 if not (v.lo <= v.hi):
                     raise ValueError(f"{f.name}: range lo > hi")
@@ -1842,6 +1983,14 @@ class Assumptions:
                 and 0 < self.delta_beta.value < 1 and 0 < self.haar_deficit_frac.value < 1
                 and 0 < self.eps_qsp.value < 1 and 0 < self.faults_per_shot.value <= 1):
             raise ValueError("tolerances and fractions must lie in (0,1)")
+        if self.instance_2028.value not in INSTANCES_2028:
+            raise ValueError(f"instance_2028 must be one of {INSTANCES_2028}")
+        if self.instance_2033.value not in INSTANCES_2033:
+            raise ValueError(f"instance_2033 must be one of {INSTANCES_2033}")
+        if self.inflow_ramp_shape.value not in ("sin2", "linear", "smooth"):
+            raise ValueError("inflow_ramp_shape must be 'sin2', 'linear' or 'smooth'")
+        if sum(q * q for q in self.ladder_charges.value[:2]) != sum(q * q for q in self.ladder_charges.value[2:]):
+            raise ValueError("ladder_charges must be anomaly-free: q1^2 + q2^2 = q3^2 + q4^2")
 
 
 # --------------------------------------------------------------------------- #
@@ -3460,12 +3609,486 @@ def _model_2033(a: Assumptions) -> Result:
                   epsilon_l=eps_l, notes=notes)
 
 
+# =========================================================================================================== #
+# CH91121 redraft (2026-11-21): 2028 anomaly inflow on the 4 x 16 Wilson slab, 2033 gauged 3-4-5-0 ladder
+# =========================================================================================================== #
+# The counting logic is ported from the two scripts behind the checked numbers, which read estimates/common.py:
+#   applications/ch09_chiral_gauge/inflow_2028/v6_count.py   (2028: phasing groups, frames, preparation, T-depth)
+#   applications/ch09_chiral_gauge/ladder_2033/count2033.py  (2033: hops, six-fermion terms, Coulomb prefix sum, register)
+# The emulated physics numbers are Stated constants below, each with the script and output file that computed it.
+# tests/test_ch09_chiral_gauge.py reruns the small ones (estimates/ch09_emulation.py) and compares.
+
+INFLOW_SRC = "applications/ch09_chiral_gauge/inflow_2028"
+LADDER_SRC = "applications/ch09_chiral_gauge/ladder_2033"
+EDGE_SRC = "applications/ch09_chiral_gauge/alternatives_edge250/SUMMARY.md"
+
+
+def _si(v, f, note=""):
+    return Stated(v, f"{INFLOW_SRC}/{f}", note)
+
+
+def _sl(v, f, note=""):
+    return Stated(v, f"{LADDER_SRC}/{f}", note)
+
+
+# ---- 2028 emulation of the counted circuit (20 sweeps, dt = 0.25; slabv.py) -------------------------------------
+# Row changes (wall row 0, rows 1, 2, far wall 3) from the theta = 0 ground state, and Wick variances of one row.
+INFLOW_EMULATION = {
+    "signal_rows":      _si((-1.029452, 0.495353, 0.501202, 0.032897), "v8.out", "field on rows 0-1, q theta = 2 pi"),
+    "dw_rows":          _si((-1.062765, -0.005712, 0.005712, 1.062765), "v8.out", "field on all four rows (domain wall)"),
+    "trivial_rows":     _si((-0.011145, 0.001704, 0.004888, 0.004552), "v8.out", "trivial bulk M = -1"),
+    "l3_wall":          _si(-0.617576, "v8.out", "charge 3 in the common field 2 pi / 5"),
+    "l4_wall":          _si(-0.823635, "v8.out", "charge 4 in the common field 2 pi / 5"),
+    "row0_only_wall":   _si(-0.561719, "v8.out", "field on row 0 alone"),
+    "exact_pw_wall":    _si(-1.017744, "v8.out", "exact H with theta held over each sweep (the splitting error alone)"),
+    "slow_exact_wall":  _si(-0.991396, "v3.out", "exact H, piecewise, 32 sweeps (v2.out A: -0.99 from 28 sweeps on)"),
+    "var_signal_wall":  _si(1.908288, "v3.out", "variance of N_0, signal arm"),
+    "var_dw_far":       _si(1.906581, "v3.out", "variance of N_3, domain-wall control"),
+    "var_trivial_wall": _si(0.685826, "v3.out", "variance of N_0, trivial bulk"),
+    "var_r5_wall":      _si(1.908288, "v3.out", "variance of N_0, charge 5 of opposite chirality"),
+    "var_l3_wall":      _si(1.909113, "v3.out", "variance of N_0, charge 3 at 2 pi / 5"),
+    "var_l4_wall":      _si(1.908727, "v3.out", "variance of N_0, charge 4 at 2 pi / 5"),
+    "ramp_off_mean":    _si(16.0, "v9.out", "every row 16 with the ramp off, to 4e-13"),
+    "ramp_off_var":     _si(1.909493, "v3.out", "variance of a row occupation with the ramp off"),
+    "trivial_dt030":    _si((0.065450, 0.092146), "v8.out, v5.out", "max |dN| of the trivial control at dt = 0.30, 20 and "
+                                                                    "16 sweeps"),
+    "schedule_spread":  _si({20: 0.050461, 16: 0.109659}, "v5.out", "rms deviation from -1 of the wall row over 18 "
+                                                                    "schedules (shape x dt x hold)"),
+}
+# Stated without a model behind them (verifyS/SUMMARY.md caveats 5 and 7)
+INFLOW_STATED = {
+    "quantization_error": _si(0.05, "SUMMARY.md caveat 5", "'Quantized to about 5% (ramp time 4%, Trotter 2%)'"),
+    "ramp_time_error":    _si(0.04, "SUMMARY.md caveat 5", "ramp time 4%"),
+    "trotter_error_frac": _si(0.02, "SUMMARY.md caveat 5", "Trotter 2%"),
+    "ramp_time_x_level_spacing": _si(1.6, "SUMMARY.md caveat 7", "'non-adiabatic linear Hall response, ramp time x level "
+                                                                 "spacing = 1.6'"),
+}
+
+
+def _hwp_chunks(k: int, chunk: int) -> list[int]:
+    """Group sizes for k equal-angle rotations in groups of at most `chunk`."""
+    full, rem = divmod(int(k), int(chunk))
+    return [int(chunk)] * full + ([rem] if rem else [])
+
+
+def inflow_layer_groups(a: Assumptions, n: int, dressed_rows: int) -> list[tuple[str, list[int]]]:
+    """Every phasing group of an n-sweep ramp as (layer, [group sizes]) (v6_count.py layer_groups). Five layers per
+    sweep (on-site, x-even, x-odd, y-even, y-odd) and the link-phase R_z before and after the x layers on the
+    `dressed_rows` rows that carry the field. With merged boundaries the on.on and yo.yo pairs where the alternating
+    order meets are applied once at twice the angle (n // 2 + 1 on-site and n // 2 y-odd layers)."""
+    L, W, ch = int(a.inflow_L.value), int(a.inflow_W.value), int(a.phasing_chunk.value)
+    sites = L * W
+    merged = bool(a.inflow_merged_boundary.value)
+    n_on = n // 2 + 1 if merged else n
+    n_yo = n // 2 if merged else n
+    out = [("on-site, 2 Z per site", _hwp_chunks(2 * sites, ch))] * n_on
+    out += [("x-even hops", _hwp_chunks(2 * (W * L // 2), ch))] * n
+    out += [("x-odd hops", _hwp_chunks(2 * (W * L // 2), ch))] * n
+    out += [("y-even hops", _hwp_chunks(2 * L * (W // 2), ch))] * n
+    out += [("y-odd hops", _hwp_chunks(2 * L * ((W - 1) // 2), ch))] * n_yo
+    out += [("link phase before x layers", _hwp_chunks(dressed_rows * L, ch))] * n
+    out += [("link phase after x layers", _hwp_chunks(dressed_rows * L, ch))] * n
+    return out
+
+
+def inflow_preparation(a: Assumptions) -> dict:
+    """Momentum-space Slater determinants (L W W Givens, eta (n - eta) = W^2 per momentum) and the fermionic Fourier
+    transform with antiperiodic phases on 2 W chains (v6_count.py prep): rotations, exact T, rotation layers."""
+    L, W = int(a.inflow_L.value), int(a.inflow_W.value)
+    g = int(a.inflow_givens_rotations.value)
+    chains = int(a.inflow_spinor.value) * W
+    n_giv = L * W * W
+    rot = n_giv * g + chains * int(a.inflow_prep_rot_per_chain.value)
+    return {"givens": n_giv, "rot": rot, "t_exact": chains * int(a.inflow_prep_t_per_chain.value),
+            "layers": [g * L * m for m in (1, 2, 3, 4, 3, 2, 1)] + [4 * chains, 12 * chains], "t_layers": 4 + 3 + 1}
+
+
+def inflow_cost(a: Assumptions, n: int | None = None, dressed_rows: int | None = None) -> dict:
+    """T count of one 2028 shot (v6_count.py cost, variant R1): preparation + n sweeps of phasing groups + frames."""
+    n = int(a.inflow_n_sweeps.value) if n is None else int(n)
+    dressed = len(a.inflow_field_rows.value) if dressed_rows is None else int(dressed_rows)
+    lg = inflow_layer_groups(a, n, dressed)
+    rot = sum(hwp_synth_rotations(k) for _, g in lg for k in g)
+    tof = sum(hwp_toffolis(k) for _, g in lg for k in g)
+    pr = inflow_preparation(a)
+    n_rot = rot + pr["rot"]
+    eps = eps_rot_for(n_rot, float(a.eps_syn.value))
+    t_rot = t_per_rotation(eps, a.rot_synthesis.value)
+    sites = int(a.inflow_L.value) * int(a.inflow_W.value)
+    frames = n * int(a.inflow_frame_t.value) * sites * 2          # 4 T per site per direction, two directions
+    tc = T_PER_TOFFOLI[a.toffoli_convention.value]
+    t_prep = pr["rot"] * t_rot + pr["t_exact"]
+    t_ramp = rot * t_rot + tof * tc + frames
+    return {"n": n, "dressed_rows": dressed, "lg": lg, "rot_ramp": rot, "tof_ramp": tof, "frames": frames, "prep": pr,
+            "n_rot": n_rot, "eps_rot": eps, "t_rot": t_rot, "t_prep": t_prep, "t_ramp": t_ramp, "T": t_prep + t_ramp,
+            "per_sweep": {"rot": rot / n, "tof": tof / n, "frame_t": frames / n, "t": t_ramp / n}}
+
+
+def inflow_depth(a: Assumptions, c: dict, groups_per_slot: int, rus: int) -> dict:
+    """T-depth (lo, hi) of one shot (v6_count.py depth). A slot holds up to `groups_per_slot` phasing groups of one
+    layer; its weight-bit rotations run ceil(n_rot / rus) at a time, each at its T count; the adders take
+    min(ceil(2 log2 k), k - w(k)) layers (carry-save) to k - w(k) (ripple). A frame change is one T layer; the
+    preparation's rotation layers run on the whole workspace. Peak ancilla = adders of a slot + RUS in flight."""
+    lo = hi = 0.0
+    peak = 0
+    for _, g in c["lg"]:
+        for i in range(0, len(g), groups_per_slot):
+            slot = g[i:i + groups_per_slot]
+            nrot = sum(hwp_synth_rotations(k) for k in slot)
+            rounds = math.ceil(nrot / rus)
+            lo += rounds * c["t_rot"] + max(min(math.ceil(2 * math.log2(k)), hwp_toffolis(k)) for k in slot)
+            hi += rounds * c["t_rot"] + max(hwp_toffolis(k) for k in slot)
+            peak = max(peak, sum(hwp_ancilla(k) for k in slot) + min(rus, nrot))
+    sites = int(a.inflow_L.value) * int(a.inflow_W.value)
+    frame_layers = c["frames"] / (2 * sites)
+    prep_layers = sum(math.ceil(r / peak) for r in c["prep"]["layers"]) * c["t_rot"] + c["prep"]["t_layers"]
+    return {"lo": lo + frame_layers + prep_layers, "hi": hi + frame_layers + prep_layers, "peak_ancilla": peak,
+            "prep_layers": prep_layers}
+
+
+def _shot_wall(a: Assumptions, t: float, d: float) -> float:
+    """max(N_T x t_gate, D_T x t_r) + t_0: the report's per-shot rule where a circuit cannot feed ten factories."""
+    return max(t * float(a.t_gate_s.value), d * REACTION_TIME_S) + float(a.shot_overhead_s.value)
+
+
+def inflow_shots(a: Assumptions) -> dict:
+    """Shots for a standard error eps x |dN_wall| on each arm (v3_var.py): n = ceil(var / (eps c)^2), c the signal
+    wall-row change. First result (30%): signal wall row, domain-wall far wall, trivial wall row. Campaign (10%): the
+    same three, the opposite-chirality charge 5 on its own, and charges 3 and 4 at the optimal allocation of the
+    charge-weighted sum, n_i proportional to q_i sqrt(var_i)."""
+    E = {k: v.value for k, v in INFLOW_EMULATION.items()}
+    cw = abs(E["signal_rows"][0])
+
+    def n(var, eps):
+        return math.ceil(var / (eps * cw) ** 2)
+
+    e1, e2 = float(a.inflow_eps_first.value), float(a.inflow_eps_campaign.value)
+    first = {"signal": n(E["var_signal_wall"], e1), "dw_control": n(E["var_dw_far"], e1),
+             "trivial": n(E["var_trivial_wall"], e1)}
+    q = [float(x) for x in a.inflow_campaign_charges.value]
+    v = [E["var_l3_wall"], E["var_l4_wall"], E["var_signal_wall"]]
+    s_an = abs(q[0] * E["l3_wall"] + q[1] * E["l4_wall"] + q[2] * E["signal_rows"][0])
+    w = [qi * math.sqrt(vi) for qi, vi in zip(q, v)]
+    tot = sum(w) ** 2 / (e2 * s_an) ** 2
+    alloc = [math.ceil(tot * wi / sum(w)) for wi in w]
+    camp = {"signal": n(E["var_signal_wall"], e2), "dw_control": n(E["var_dw_far"], e2),
+            "trivial": n(E["var_trivial_wall"], e2), "L3": alloc[0], "L4": alloc[1], "R5": n(E["var_r5_wall"], e2)}
+    return {"first": first, "campaign": camp, "sum_allocation_10pct": tuple(alloc),
+            "n_first": sum(first.values()), "n_campaign": sum(camp.values())}
+
+
+def inflow_physics() -> dict:
+    """The emulated numbers the chapter prints, read from INFLOW_EMULATION, and the anomaly sums built from them."""
+    E = {k: v.value for k, v in INFLOW_EMULATION.items()}
+    sig, dw, tr = E["signal_rows"], E["dw_rows"], E["trivial_rows"]
+    l5, r5 = sig[0], -sig[0]          # opposite chirality gives the opposite sign exactly (v8.out 'R species')
+    return {
+        "dN_wall": sig[0], "dN_rows12": sig[1] + sig[2], "dN_far": sig[3],
+        "dN_wall_slow_exact": E["slow_exact_wall"], "dN_far_dw_control": dw[3],
+        "dN_wall_trivial": abs(tr[0]), "dN_wall_row0_only": E["row0_only_wall"],
+        "row_mean_ramp_off": E["ramp_off_mean"], "row_variance": E["ramp_off_var"],
+        "trotter_error_wall": sig[0] - E["exact_pw_wall"],
+        "dN_trivial_dt030": E["trivial_dt030"],
+        "schedule_spread_rms": dict(E["schedule_spread"]),
+        "anomaly_sum_free": 3 * E["l3_wall"] + 4 * E["l4_wall"] + 5 * r5,
+        "anomaly_sum_same_chirality": 3 * E["l3_wall"] + 4 * E["l4_wall"] + 5 * l5,
+        "linearity": tuple(x / f for x, f in ((E["l3_wall"], 0.6), (E["l4_wall"], 0.8), (l5, 1.0))),
+        "anomaly_arithmetic": 3 ** 2 + 4 ** 2 - 5 ** 2,
+    }
+
+
+def _model_2028_inflow(a: Assumptions) -> Result:
+    L, W = int(a.inflow_L.value), int(a.inflow_W.value)
+    n_modes = int(a.inflow_spinor.value) * L * W
+    sig = inflow_cost(a)
+    dwc = inflow_cost(a, dressed_rows=W)                       # the domain-wall control: link phases on all rows
+    gps, rus = int(a.inflow_groups_per_slot.value), int(a.inflow_rus_parallel.value)
+    d_sig, d_dw = inflow_depth(a, sig, gps, rus), inflow_depth(a, dwc, gps, rus)
+    lq_adder = d_sig["peak_ancilla"] - min(rus, max(hwp_synth_rotations(k) for _, g in sig["lg"] for k in g) * gps)
+    lq_synth = d_sig["peak_ancilla"] - lq_adder
+    lq = n_modes + d_sig["peak_ancilla"]
+    sh = inflow_shots(a)
+    w_sig = _shot_wall(a, sig["T"], d_sig["hi"])
+    w_dw = _shot_wall(a, dwc["T"], d_dw["hi"])
+    first = (sh["first"]["signal"] + sh["first"]["trivial"]) * w_sig + sh["first"]["dw_control"] * w_dw
+    camp = (sh["n_campaign"] - sh["campaign"]["dw_control"]) * w_sig + sh["campaign"]["dw_control"] * w_dw
+    x = depth_exports(sig["T"], (d_sig["lo"], d_sig["hi"]), sh["n_campaign"], a.t_gate_s, a.shot_overhead_s)
+    # the register at which the circuit is depth-limited (verifyS v6.out D): one group per slot with 1 or 6 RUS
+    variants = {}
+    for g_, r_ in ((1, 1), (1, 6)):
+        dv = inflow_depth(a, sig, g_, r_)
+        variants[n_modes + dv["peak_ancilla"]] = {
+            "groups_per_slot": g_, "rus": r_, "t_depth": (dv["lo"], dv["hi"]),
+            "f_star": (sig["T"] / dv["hi"], sig["T"] / dv["lo"]),
+            "shot_s": (_shot_wall(a, sig["T"], dv["lo"]), _shot_wall(a, sig["T"], dv["hi"]))}
+    tc = T_PER_TOFFOLI[a.toffoli_convention.value]
+    src = f"{INFLOW_SRC}/v6_count.py, v6.out C (R1, 20 sweeps)"
+    breakdown = (
+        Primitive("prep_rotations", sig["prep"]["rot"], sig["t_rot"], CircuitStatus.SCALING, src,
+                  f"{sig['prep']['givens']} real Givens x 2 + FFFT twiddles and antiperiodic phases; eps_rot = "
+                  f"{sig['eps_rot']:.2e}"),
+        Primitive("prep_exact_T", sig["prep"]["t_exact"], 1.0, CircuitStatus.SCALING, src, "F_2 and exact twiddles"),
+        Primitive("ramp_hwp_rotations", sig["rot_ramp"], sig["t_rot"], CircuitStatus.SCALING, src,
+                  "floor(log2 k) + 1 weight-bit rotations per phasing group, groups of at most 32"),
+        Primitive("ramp_hwp_toffolis", sig["tof_ramp"], tc, CircuitStatus.SCALING, src, "k - w(k) adder Toffolis per group"),
+        Primitive("ramp_frame_T", sig["frames"], 1.0, CircuitStatus.SCALING, src, "4 T per site per direction per sweep"),
+    )
+    phys = inflow_physics()
+    inter = {
+        **phys, **{k: v.value for k, v in INFLOW_STATED.items()},
+        "instance": "inflow", "L": L, "W": W, "n_modes": n_modes, "n_fermions": L * W,
+        "n_sweeps": sig["n"], "dt": float(a.inflow_dt.value), "ramp_time": sig["n"] * float(a.inflow_dt.value),
+        "M": float(a.inflow_M.value), "r": float(a.inflow_r.value), "field_rows": tuple(a.inflow_field_rows.value),
+        "M_trivial": float(a.inflow_M_trivial.value), "alternate_order": bool(a.inflow_alternate.value),
+        "ramp_shape": a.inflow_ramp_shape.value,
+        "theta_common": 2 * math.pi * float(a.inflow_common_flux.value), "hwp_chunk": int(a.phasing_chunk.value),
+        "lq_fermion": n_modes, "lq_adder": lq_adder, "lq_synthesis": lq_synth,
+        "per_sweep": sig["per_sweep"], "rot_ramp": sig["rot_ramp"], "tof_ramp": sig["tof_ramp"], "frames": sig["frames"],
+        "prep_rotations": sig["prep"]["rot"], "prep_exact_T": sig["prep"]["t_exact"], "t_prep": sig["t_prep"],
+        "rotations_per_shot": sig["n_rot"], "eps_rot": sig["eps_rot"], "t_per_rotation": sig["t_rot"],
+        "t_per_toffoli": tc,
+        "t_per_shot_dw_control": dwc["T"], "dw_control_over_target": dwc["T"] / float(a.envelope_2028.value),
+        "t_per_shot_over_target": sig["T"] / float(a.envelope_2028.value),
+        "t_depth_dw_control": (d_dw["lo"], d_dw["hi"]),
+        "shots_first_result": sh["n_first"], "shots_campaign": sh["n_campaign"], "shots_split": sh,
+        "eps_first": float(a.inflow_eps_first.value), "eps_campaign": float(a.inflow_eps_campaign.value),
+        "shot_time_s": w_sig, "shot_time_dw_control_s": w_dw,
+        "epsilon_l_signal": float(a.faults_per_shot.value) / sig["T"],
+        "epsilon_l_longest": float(a.faults_per_shot.value) / dwc["T"],
+        "depth_limited_variant": variants,
+        "groups_per_slot": gps, "rus_parallel": rus,
+    }
+    for k in ("t_per_shot", "t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr"):
+        inter[k] = x[k]
+    inter["wall_first_result_s"] = (first, first)
+    inter["wall_campaign_s"] = (camp, camp)
+    eps_l = (float(a.faults_per_shot.value) / dwc["T"], float(a.faults_per_shot.value) / sig["T"])
+    return Result(era="2028", lq=(lq, lq), hard_ops=(sig["T"], dwc["T"]), breakdown=breakdown, intermediates=inter,
+                  shots=(sh["n_campaign"], sh["n_campaign"]), wall_time_s=(camp, camp), epsilon_l=eps_l,
+                  notes=("Free fermions in a classical field: classically exact at any size; a verification benchmark.",
+                         "hard_ops = (signal circuit, domain-wall control, the longest circuit)."))
+
+
+# ---- 2033: the gauged 3-4-5-0 ladder (count2033.py) ---------------------------------------------------------------
+
+def ladder_fermion_sweep(a: Assumptions, Lx: int, Ly: int) -> dict:
+    """Hops and six-fermion terms of one sweep (count2033.py fermion_sweep). NN bonds Lx Ly + Lx (Ly - 1), amplitude
+    t1 e^{+-i pi/4}: the phase is a T / T^dag pair (2 T per bond and flavor), the hop 2 equal-angle Pauli strings.
+    NNN: 2 Lx (Ly - 1) diagonals, 2 strings each. Strings of one angle through Hamming-weight phasing in groups of at
+    most 32. Six-fermion terms on edge B: 2 channels x Lx bonds, 4 Toffolis + 2 rotations each."""
+    fl, ch = len(a.ladder_charges.value), int(a.phasing_chunk.value)
+    nn, nnn = Lx * Ly + Lx * (Ly - 1), 2 * Lx * (Ly - 1)
+
+    def hwp(k):
+        g = _hwp_chunks(k, ch)
+        return sum(hwp_synth_rotations(x) for x in g), sum(hwp_toffolis(x) for x in g)
+
+    r1, t1 = hwp(2 * nn * fl)
+    r2, t2 = hwp(2 * nnn * fl)
+    n_int = int(a.ladder_six_fermion_channels.value) * Lx
+    r_int, t_int = int(a.ladder_six_fermion_rotations.value) * n_int, int(a.ladder_six_fermion_toffolis.value) * n_int
+    return {"rot_hop": r1 + r2, "tof_hop": t1 + t2, "t_direct": 2 * nn * fl, "n_int": n_int, "rot_int": r_int,
+            "tof_int": t_int, "rot": r1 + r2 + r_int, "tof": t1 + t2 + t_int}
+
+
+def ladder_gauge_sweep(a: Assumptions, Lx: int, Ly: int) -> dict:
+    """Coulomb term, wrap phase and two QFTs of one sweep (count2033.py gauge_sweep). Per column: the Hamming weight of
+    the Ly modes of each of the 3 charged flavors (Ly - w(Ly) Toffolis each), 5 additions into the b-bit E register
+    (b - 1 Toffolis each), exp(-i dt e^2 E^2 / 2) as b + b(b-1)/2 rotations. The wrap phase: the column-0 charge into
+    a b-bit register and b controlled additions into a phase gradient, twice. Two QFTs at (b - 1)^2 Toffolis."""
+    b = int(a.ladder_holonomy_qubits.value)
+    n_charged = sum(1 for q in a.ladder_charges.value if q)
+    hw = n_charged * (Ly - bin(Ly).count("1"))
+    add = 5 * (b - 1)
+    col_rot = b + b * (b - 1) // 2
+    wrap_tof = 2 * (hw + add + b * (b - 1))
+    qft_tof = int(a.ladder_qft_per_sweep.value) * (b - 1) ** 2
+    return {"rot": Lx * col_rot, "tof": Lx * (hw + add) + wrap_tof + qft_tof, "col_rot": col_rot,
+            "col_tof": hw + add, "wrap_tof": wrap_tof, "qft_tof": qft_tof}
+
+
+def ladder_instance(a: Assumptions, Lx: int | None = None) -> dict:
+    """One ladder instance (count2033.py instance): register, per-sweep count, T per shot, walls, required mirror gap."""
+    Lx = int(a.ladder_Lx.value) if Lx is None else int(Lx)
+    Ly, b = int(a.ladder_Ly.value), int(a.ladder_holonomy_qubits.value)
+    fl = len(a.ladder_charges.value)
+    dt = float(a.ladder_dt.value)
+    n_ramp = round(float(a.ladder_ramp_per_column.value) * Lx / dt)
+    n_evol = round(float(a.ladder_evolution_time.value) / dt)
+    n_sw = n_ramp + n_evol
+    f, g = ladder_fermion_sweep(a, Lx, Ly), ladder_gauge_sweep(a, Lx, Ly)
+    n_modes, half = Lx * Ly, Lx * Ly // 2
+    prep_rot = fl * int(a.ladder_givens_rotations.value) * half * (n_modes - half) + (2 ** b - 1)
+    n_rot = prep_rot + n_sw * (f["rot"] + g["rot"])
+    eps = eps_rot_for(n_rot, float(a.eps_syn.value))
+    t_rot = t_per_rotation(eps, a.rot_synthesis.value)
+    tc = T_PER_TOFFOLI[a.toffoli_convention.value]
+    parts = {"prep": prep_rot * t_rot,
+             "hops": n_sw * (f["rot_hop"] * t_rot + f["tof_hop"] * tc),
+             "hop_phases": n_sw * f["t_direct"],
+             "six_fermion": n_sw * (f["rot_int"] * t_rot + f["tof_int"] * tc),
+             "coulomb": n_sw * (g["rot"] * t_rot + g["tof"] * tc)}
+    T = sum(parts.values())
+    lq_f = fl * Lx * Ly
+    lq_arith = b + b + 3 * (math.floor(math.log2(Ly)) + 1)      # phase gradient, column-charge register, three weights
+    lq_anc = hwp_ancilla(int(a.phasing_chunk.value)) + RUS_ANCILLA
+    shots_first = int(a.ladder_shots_first.value)
+    shots_camp = sum(int(s) for s in a.ladder_shots_campaign.value)
+    w_shot = T * float(a.t_gate_s.value) + float(a.shot_overhead_s.value)
+    return {"Lx": Lx, "Ly": Ly, "n_ramp": n_ramp, "n_evol": n_evol, "n_sweeps": n_sw, "fermion": f, "gauge": g,
+            "prep_rot": prep_rot, "n_rot": n_rot, "eps_rot": eps, "t_rot": t_rot, "parts": parts, "T": T,
+            "t_per_sweep": (f["rot"] + g["rot"]) * t_rot + (f["tof"] + g["tof"]) * tc + f["t_direct"],
+            "rot_per_sweep": f["rot"] + g["rot"], "tof_per_sweep": f["tof"] + g["tof"], "t_direct_per_sweep": f["t_direct"],
+            "lq_fermion": lq_f, "lq_holonomy": b, "lq_arithmetic": lq_arith, "lq_ancilla": lq_anc,
+            "lq": lq_f + b + lq_arith + lq_anc, "n_modes": lq_f,
+            "shots_first": shots_first, "shots_campaign": shots_camp, "shot_s": w_shot,
+            "wall_first_s": shots_first * w_shot, "wall_campaign_s": shots_camp * w_shot,
+            "epsilon_l": float(a.faults_per_shot.value) / T,
+            "mirror_gap_needed": 2 * math.pi * float(a.ladder_velocity.value) / Lx,
+            "over_target": T / float(a.envelope_2033.value)}
+
+
+# ---- 2033 emulations and the classical baseline -----------------------------------------------------------------
+LADDER_EMULATION = {
+    # free mirror (g = 0), classical holonomy, 32 x 4, kick 2 (ehrenfest.py)
+    "R_free_mirror": _sl({0.01: 94.38, 0.0025: 98.67}, "ehrenfest.out", "32 x 4, anomaly-free arm, R = 2 pi omega^2 / (e^2 v)"),
+    "edge_slopes": _sl((-3.0508, -4.0677, 5.0845), "ehrenfest.out", "near-row flavor numbers per winding, charges 3, 4, 5"),
+    "far_row_slope_af": _sl(0.0007, "ehrenfest.out", "gauge-charge slope of the far rows, anomaly-free arm (+0.001)"),
+    "far_row_slope_control": _sl(50.846, "ehrenfest.out", "the same in the anomalous control (charge 5 conjugated back)"),
+    "R_slab_copy_rule": _sl(68.53, "ehrenfest.out", "copy rule rowmask [1, 1, 0, 0]: the same frequency in both arms"),
+    # solvable gapped mirror at 48 x 4 (calib_mass.py): (mirror gap, R) at m = 0, 0.1, 0.2, 0.4, 0.8
+    "R_vs_mirror_gap": _sl(((0.0, 100.07), (0.0700, 78.64), (0.1395, 58.05), (0.2746, 50.37), (0.5127, 50.04)),
+                           "calib_mass.out", "R x 25 at Lx = 48; gap = sqrt(E_B^2 - E_A^2) from the printed levels"),
+    # exact quantum holonomy, 4 x 2 free mirror (emu_free.py, 624 s)
+    "omega_quantum_4x2": _sl(0.5943, "emu_free.out", "quantum rotor omega"),
+    "omega_ehrenfest_4x2": _sl(0.6044, "emu_free.out", "Ehrenfest omega"),
+    # six-fermion arm, exact diagonalization 4 x 2 (3.5e7 states): (E0(0), E0(+d), E0(-d)) at d = 0.08
+    "ed_4x2_energies": _sl({("af", 0): (-29.288222050, -29.258175604, -29.258175604),
+                            ("af", 4): (-29.487057208, -29.459754859, -29.458621789),
+                            ("ctl", 4): (-29.493728917, -29.464086807, -29.463379361),
+                            ("af", 6): (-29.925708102, -29.903401546, -29.900577576),
+                            ("ctl", 6): (-30.134389112, -30.108232961, -30.107088481)},
+                           "ed_table.py, ed_table.out, ed_out/", "three-point stiffness, Lx = 4, Ly = 2"),
+    "ed_4x2_d": _sl(0.08, "ed_table.py", "holonomy step of the three-point stiffness"),
+    # Trotter: first-order sweeps dt = 0.05 on 2 x 2 at g = 5.5, relative error of the lowest gap (trotter_test.py)
+    "trotter_gap_shift_2x2": _sl(0.03963, "trotter_test.out", "first order, step 0.05: lowest gap 0.43905 vs 0.45716"),
+}
+LADDER_STATED = {
+    "ed_mode_limit": Stated(32, f"{LADDER_SRC}/SUMMARY.md 'Classical hardness'", "exact diagonalization stops near 32 modes"),
+    "dmrg_40x2_bond_dim": Cited((6000, 8000), "NEWREF:arXiv:2202.12355", "40 x 2 sites at D = 6000-8000"),
+    "dmrg_8x4_bond_dim": Cited(17500, "arxiv_2610_42103", "8 x 4 at D up to 17500"),
+    "R_chiral_mass": Cited("5e/sqrt(pi)", "NEWREF:arXiv:2608.02728", "eq. (m3450): the exact mass of the continuum 3-4-5-0 "
+                                                                     "gauge theory at v = 1"),
+}
+# Alternatives and the 3+1D paragraph: counts from other studies, carried with their provenance (no model behind them)
+CH09_ALTERNATIVES = {
+    "zn_chain_lq": Stated((113, 147), EDGE_SRC, "item 5: Lootens-Singh chain (arxiv_2611_06880), theta ramp on 8 sites"),
+    "zn_chain_t": Stated((7.6e5, 1.15e6), EDGE_SRC, "item 5: 'about 1e6 T'"),
+    "slab_4x8_dyn_lq": Stated(234, EDGE_SRC, "item 2: 4 x 8 slab, L3 L4 R5, one dynamical Z_32 holonomy"),
+    "slab_4x8_dyn_t": Stated((1.1e5, 2.0e5), EDGE_SRC, "item 2: 8 to 16 sweeps"),
+    "lq_3p1d_slab": Stated((12544 + 1182, 27648 + 3897), "CH91121 design study, slab/review.md sec. 5 (not in this repository)",
+                           "level crossing with chiral anomaly-free content on the slab, 6^3 or 7 x 7 x 2 boundary"),
+    "lq_3p1d_mirror": Stated((1.31e5, 2.21e5), "CH91121 design study, smg/review.md sec. 4 (not in this repository)", "8^3 x 4 and 12^3 x 2: mirror decoupling"),
+    "classical_mirror_study_L": Stated((8, 16), "CH91121 design study, smg/review.md sec. 5 (not in this repository)", "a classical study on 8^3 to 16^3 lattices"),
+    "condition_number_hw": Cited((1e3, 1e4), "arxiv_0803_3197", "condition number of H_W on production ensembles"),
+    "grabowska_slabs": Cited(((24, 12), (24, 20)), "arxiv_2611_13886", "Supplemental Material: slabs of 24 x 12 and 24 x 20"),
+}
+
+
+def ladder_physics(a: Assumptions) -> dict:
+    E = {k: v.value for k, v in LADDER_EMULATION.items()}
+    q = [float(x) for x in a.ladder_charges.value]
+    v = float(a.ladder_velocity.value)
+    d = E["ed_4x2_d"]
+    R_ed = {key: 2 * math.pi * 4 * ((ep + em - 2 * e0) / d ** 2) / v for key, (e0, ep, em) in E["ed_4x2_energies"].items()}
+    sl = E["edge_slopes"]
+    return {
+        "R_chiral": sum(x * x for x in q), "R_mirror": 2 * sum(x * x for x in q),
+        "R_free_mirror": dict(E["R_free_mirror"]), "edge_slopes": sl,
+        "edge_slope_ratio": tuple(s / -sl[0] * 3 for s in sl),
+        "far_row_slope_af": E["far_row_slope_af"], "far_row_slope_control": E["far_row_slope_control"],
+        "R_vs_mirror_gap": tuple(E["R_vs_mirror_gap"]), "R_slab_copy_rule": E["R_slab_copy_rule"],
+        "R_ed_4x2": R_ed, "ehrenfest_error_4x2": E["omega_ehrenfest_4x2"] / E["omega_quantum_4x2"] - 1,
+        "trotter_gap_shift_2x2": E["trotter_gap_shift_2x2"],
+        "ed_mode_limit": LADDER_STATED["ed_mode_limit"].value,
+    }
+
+
+def _model_2033_ladder(a: Assumptions) -> Result:
+    li = ladder_instance(a)
+    variants = {f"{Lx}x{li['Ly']}": ladder_instance(a, Lx) for Lx in (16, 64)}
+    tc = T_PER_TOFFOLI[a.toffoli_convention.value]
+    n = li["n_sweeps"]
+    f, g = li["fermion"], li["gauge"]
+    src = f"{LADDER_SRC}/count2033.py, count_final.out (48 x 4); nothing compiled"
+    breakdown = (
+        Primitive("prep_rotations", li["prep_rot"], li["t_rot"], CircuitStatus.SCALING, src,
+                  f"4 Slater determinants (3 rotations per Givens) + the rotor Gaussian; eps_rot = {li['eps_rot']:.2e}"),
+        Primitive("hop_rotations", n * f["rot_hop"], li["t_rot"], CircuitStatus.SCALING, src, "phasing groups <= 32"),
+        Primitive("hop_toffolis", n * f["tof_hop"], tc, CircuitStatus.SCALING, src),
+        Primitive("hop_phase_T", n * f["t_direct"], 1.0, CircuitStatus.SCALING, src, "e^{+-i pi/4}: a T / T^dag pair"),
+        Primitive("six_fermion_rotations", n * f["rot_int"], li["t_rot"], CircuitStatus.CONJECTURE, src,
+                  "not compiled: 2 rotations per term"),
+        Primitive("six_fermion_toffolis", n * f["tof_int"], tc, CircuitStatus.CONJECTURE, src, "4 Toffolis per term"),
+        Primitive("coulomb_rotations", n * g["rot"], li["t_rot"], CircuitStatus.SCALING, src, "exp(-i dt e^2 E^2 / 2)"),
+        Primitive("coulomb_wrap_qft_toffolis", n * g["tof"], tc, CircuitStatus.SCALING, src,
+                  "prefix-sum adders, wrap phase, two QFTs"),
+    )
+    T = li["T"]
+    p = li["parts"]
+    phys = ladder_physics(a)
+    inter = {key: None for key in DEPTH_EXPORTS}
+    inter.update(phys)
+    inter.update({
+        "instance": "ladder", "depth_status": "serial_t_count_bound", "t_per_shot": (T, T),
+        "Lx": li["Lx"], "Ly": li["Ly"], "charges": tuple(a.ladder_charges.value),
+        "t1": float(a.ladder_t1.value), "t2": float(a.ladder_t2.value),
+        "holonomy_order": 2 ** int(a.ladder_holonomy_qubits.value), "holonomy_qubits": int(a.ladder_holonomy_qubits.value),
+        "g_target": float(a.ladder_g.value), "g_campaign": tuple(float(x) for x in a.ladder_g_campaign.value), "kick_units": int(a.ladder_kick_units.value),
+        "evolution_periods": float(a.ladder_periods.value), "dt": float(a.ladder_dt.value),
+        "ramp_time_per_column": float(a.ladder_ramp_per_column.value), "ramp_time": li["n_ramp"] * float(a.ladder_dt.value),
+        "evolution_period_check": float(a.ladder_evolution_time.value) / (
+            float(a.ladder_periods.value) * 2 * math.pi / math.sqrt(float(a.ladder_e2.value) * float(a.ladder_velocity.value)
+                                                                    * phys["R_chiral"] / (2 * math.pi))),
+        "lq_fermion": li["lq_fermion"], "lq_holonomy": li["lq_holonomy"], "lq_arithmetic": li["lq_arithmetic"],
+        "lq_ancilla": li["lq_ancilla"], "n_modes_2033": li["n_modes"],
+        "n_ramp_sweeps": li["n_ramp"], "n_evol_sweeps": li["n_evol"], "n_sweeps": n,
+        "t_per_sweep": li["t_per_sweep"], "rot_per_sweep": li["rot_per_sweep"], "tof_per_sweep": li["tof_per_sweep"],
+        "t_direct_per_sweep": li["t_direct_per_sweep"], "parts": p,
+        "share_hops": p["hops"] / T, "share_hop_phases": p["hop_phases"] / T, "share_coulomb": p["coulomb"] / T,
+        "share_six_fermion": p["six_fermion"] / T, "share_ramp": li["n_ramp"] / n,
+        "rotations_per_shot": li["n_rot"], "eps_rot": li["eps_rot"], "t_per_rotation": li["t_rot"], "t_per_toffoli": tc,
+        "t_per_shot_over_target": li["over_target"],
+        "shots_first_result": li["shots_first"], "shots_campaign": li["shots_campaign"],
+        "shots_campaign_split": tuple(int(s) for s in a.ladder_shots_campaign.value),
+        "eps_omega_first": float(a.ladder_eps_omega_first.value), "eps_R_first": float(a.ladder_eps_R_first.value),
+        "eps_R_from_omega": 2 * float(a.ladder_eps_omega_first.value),
+        "shot_time_s": li["shot_s"],
+        "wall_first_result_s": (li["wall_first_s"], li["wall_first_s"]),
+        "wall_campaign_s": (li["wall_campaign_s"], li["wall_campaign_s"]),
+        "mirror_gap_needed": li["mirror_gap_needed"],
+        "variants": {k: {"lq": v["lq"], "t_per_shot": v["T"], "mirror_gap_needed": v["mirror_gap_needed"],
+                         "over_target": v["over_target"], "n_ramp_sweeps": v["n_ramp"], "epsilon_l": v["epsilon_l"],
+                         "wall_first_result_s": v["wall_first_s"], "wall_campaign_s": v["wall_campaign_s"]}
+                     for k, v in variants.items()},
+        "alternatives": {k: v.value for k, v in CH09_ALTERNATIVES.items()},
+        "dmrg_40x2_bond_dim": LADDER_STATED["dmrg_40x2_bond_dim"].value,
+        "dmrg_8x4_bond_dim": LADDER_STATED["dmrg_8x4_bond_dim"].value,
+    })
+    wall = li["wall_campaign_s"]
+    return Result(era="2033", lq=(li["lq"], li["lq"]), hard_ops=(T, T), breakdown=breakdown, intermediates=inter,
+                  shots=(li["shots_campaign"],) * 2, wall_time_s=(wall, wall), epsilon_l=(li["epsilon_l"],) * 2,
+                  notes=("Conditional on a mirror gap above 2 pi v / L = 0.26 t1 at 48 columns, which nobody has computed.",
+                         "Nothing compiled; no T-depth, so the walls are serial T-count bounds on one machine.",
+                         "Ramp length 6.25 L / t1 assumed, not emulated."))
+
+
 def model(a: Assumptions, era: str) -> Result:
-    """Return the Result for '2028' | '2033'. Ch. 9 has no codesign box."""
+    """Return the Result for '2028' | '2033'. Ch. 9 has no codesign box. The instance switches reach the records."""
     if era == "2028":
-        return _model_2028(a)
+        return _model_2028_inflow(a) if a.instance_2028.value == "inflow" else _model_2028(a)
     if era == "2033":
-        return _model_2033(a)
+        return _model_2033_ladder(a) if a.instance_2033.value == "ladder" else _model_2033(a)
     if era in ERAS:
         raise ValueError(f"Ch. 9 has no {era!r} box")
     raise ValueError(f"unknown era {era!r}")
@@ -3520,6 +4143,22 @@ ERROR_LEDGER_2033: dict[str, tuple] = {
 }
 
 PUBLISHED = {
+    "2028": Published(lq=(202, 202), hard_ops=(9.4e4, 1.08e5),
+                      src="app06 2028 benchmark (CH91121 redraft): 'Logical qubits & 202 = 128 fermion + 62 adder + 12 "
+                          "synthesis', 'Per-shot T & 9.4e4 (1.08e5 for the domain-wall control)'; the band runs from the signal "
+                          "circuit (94,375) to the longest circuit (107,896). Before the redraft: the 1+1D Z3 domain wall, "
+                          "'250', '2.7-2.9e5' (PUBLISHED_RECORD)",
+                      rel_tol=0.01),
+    "2033": Published(lq=(833, 833), hard_ops=(9.3e8, 9.3e8),
+                      src="app06 2033 target (CH91121 redraft): 'Logical qubits & 833 = 768 fermion + 8 holonomy + 25 "
+                          "arithmetic + 32 ancilla', 'Per-shot T & 9.3e8 (6000 ramp and 950 evolution sweeps of 1.33e5 T)' "
+                          "(928,090,176). Before the redraft: the 3^3 SU(2)-Higgs overlap, '1235', '4.4e10' (PUBLISHED_RECORD)",
+                      rel_tol=0.01),
+}
+
+# The boxes of the retired instances as they printed before the CH91121 redraft (instance_2028 = 'domain_wall',
+# instance_2033 = 'su2_higgs'); tests/test_ch09_chiral_gauge.py checks the records against them.
+PUBLISHED_RECORD = {
     "2028": Published(lq=(250, 250), hard_ops=(2.7e5, 2.9e5),
                       src="app06 2028 box ('Logical qubits & 250 = 192 + 16 + 42', r25 R10: three spatial-hop groups per "
                           "slot, weight bits in parallel, F* 10.4-13.0; r22-r24 '240 = 192 + 16 + 32'). 'Per-shot T & ~2.8e5 T-gates "
@@ -3547,13 +4186,29 @@ PUBLISHED = {
 
 def INSTANCE_ROWS(a: Assumptions, era: str, r: Result):
     """Rows for resources.json: [(label, (lq_lo, lq_hi), (t_lo, t_hi), {extra}), ...]."""
+    i = r.intermediates
+    if era == "2028" and i.get("instance") == "inflow":
+        return [("2+1D Wilson slab 4x16, anomaly inflow in a classical U(1) field", r.lq, r.hard_ops,
+                 {"group": "U(1) background", "shots": r.shots[0], "route": "Trotter (HWP), emulated in full",
+                  "t_signal": i["t_per_shot"], "t_longest": i["t_per_shot_dw_control"], "f_star": i["f_star"],
+                  "wall_first_result_s": i["wall_first_result_s"], "wall_campaign_s": i["wall_campaign_s"],
+                  "t_box": PUBLISHED["2028"].hard_ops})]
+    if era == "2033" and i.get("instance") == "ladder":
+        return [("gauged 3-4-5-0 ladder 48x4, Z_256 holonomy", r.lq, r.hard_ops,
+                 {"group": "U(1) (Z_256 holonomy)", "shots": r.shots[0], "route": "Trotter (HWP), not compiled",
+                  "conditional": True,
+                  "note": "CH91121 (2026-11-21): conditional on a mirror gap above 2 pi v / L = 0.26 t1 at 48 columns, "
+                          "which nobody has computed; the ramp length (6.25 L / t1) is assumed. Drawn as a dashed box in "
+                          "the landscape figure, as Chs. 8 and 10.",
+                  "mirror_gap_needed": i["mirror_gap_needed"], "variants": i["variants"],
+                  "wall_first_result_s": i["wall_first_result_s"], "wall_campaign_s": i["wall_campaign_s"],
+                  "t_box": PUBLISHED["2033"].hard_ops})]
     if era == "2028":
         return [("1+1D Z3 domain-wall, L=8, L5=4 (condensate)", r.lq, r.hard_ops,
                  {"group": "Z3", "shots": r.shots[0], "route": "domain-wall",
                   "f_star": r.intermediates["f_star"],
-                  "t_box": PUBLISHED["2028"].hard_ops})]
+                  "t_box": PUBLISHED_RECORD["2028"].hard_ops})]
     if era == "2033":
-        i = r.intermediates
         return [("3D 3^3 SU(2)/2O overlap + Higgs, TPQ (Chern-Simons growth, method test)", r.lq, r.hard_ops,
                  {"group": "2O", "shots": r.shots[0], "route": "overlap+QSP", "conditional": True,
                   "note": "SR-ch9-1 (2026-11-09): the 2033 count is conditional on the 17-call thermal filter (placeholder; a typical reference succeeds with ln p = -276) and on the counting-field Delta N_CS readout (rn_est v2 2026-11-14: sigma^2 45 at 10a and 104 at 5a on the free lattice, four settings; the Hadamard test needs 1.2e15 shots). Drawn as a dashed box in the landscape figure, as Chs. 5, 8 and 10.",
@@ -3568,7 +4223,7 @@ def INSTANCE_ROWS(a: Assumptions, era: str, r: Result):
                   "t_short_time": i["t_per_shot_short"],
                   "wall_first_result_s": i["wall_first_result_s"], "wall_campaign_s": i["wall_campaign_s"],
                   "f_star": i["f_star"],
-                  "t_box": PUBLISHED["2033"].hard_ops}),
+                  "t_box": PUBLISHED_RECORD["2033"].hard_ops}),
                 ("3D 4^3 pure SU(2)/2T, beta_L = 3 (Chern-Simons diffusion, same-lattice classical comparison)",
                  (i["rate_2033"]["lq"], i["rate_2033"]["lq"]),
                  (i["rate_2033"]["t_per_shot_max"], i["rate_2033"]["t_per_shot_max"]),

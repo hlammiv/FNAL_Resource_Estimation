@@ -1,0 +1,126 @@
+infinite-lattice bulk gap (half the band gap) at M=r=1: 1.000
+
+== STRIP (periodic x, L sites, antiperiodic; open s, W rows): edge branch per momentum
+ W=2 L=8: qubits/species=32, momenta with an edge level (|E|<0.9 gap, >70% on one wall row): 2 of 8
+    k=-1.178  E=-0.9697  sin(k)=-0.9239  weight row0=0.200 rowW-1=0.800  next |E|=1.590
+    k=-0.393  E=-0.3827  sin(k)=-0.3827  weight row0=0.006 rowW-1=0.994  next |E|=1.076
+    k=+0.393  E=-0.3827  sin(k)=+0.3827  weight row0=0.994 rowW-1=0.006  next |E|=1.076
+    k=+1.178  E=+0.9697  sin(k)=+0.9239  weight row0=0.200 rowW-1=0.800  next |E|=1.590
+    k=0 (periodic) wall-mirror splitting 2|E|=0.00e+00;  at k=pi/4: 1.4231 vs 2 sin = 1.4142
+ W=3 L=8: qubits/species=48, momenta with an edge level (|E|<0.9 gap, >70% on one wall row): 2 of 8
+    k=-1.178  E=-0.9379  sin(k)=-0.9239  weight row0=0.054 rowW-1=0.710  next |E|=1.361
+    k=-0.393  E=-0.3827  sin(k)=-0.3827  weight row0=0.000 rowW-1=0.994  next |E|=1.039
+    k=+0.393  E=+0.3827  sin(k)=+0.3827  weight row0=0.000 rowW-1=0.994  next |E|=1.039
+    k=+1.178  E=+0.9379  sin(k)=+0.9239  weight row0=0.054 rowW-1=0.710  next |E|=1.361
+    k=0 (periodic) wall-mirror splitting 2|E|=1.25e-16;  at k=pi/4: 1.4150 vs 2 sin = 1.4142
+ W=4 L=8: qubits/species=64, momenta with an edge level (|E|<0.9 gap, >70% on one wall row): 2 of 8
+    k=-1.178  E=+0.9287  sin(k)=-0.9239  weight row0=0.664 rowW-1=0.017  next |E|=1.232
+    k=-0.393  E=+0.3827  sin(k)=-0.3827  weight row0=0.994 rowW-1=0.000  next |E|=1.023
+    k=+0.393  E=-0.3827  sin(k)=+0.3827  weight row0=0.994 rowW-1=0.000  next |E|=1.023
+    k=+1.178  E=-0.9287  sin(k)=+0.9239  weight row0=0.664 rowW-1=0.017  next |E|=1.232
+    k=0 (periodic) wall-mirror splitting 2|E|=2.22e-16;  at k=pi/4: 1.4143 vs 2 sin = 1.4142
+ W=4 L=12: qubits/species=96, momenta with an edge level (|E|<0.9 gap, >70% on one wall row): 4 of 12
+    k=-1.309  E=+0.9795  sin(k)=-0.9659  weight row0=0.568 rowW-1=0.031  next |E|=1.291
+    k=-0.785  E=+0.7071  sin(k)=-0.7071  weight row0=0.914 rowW-1=0.001  next |E|=1.095
+    k=-0.262  E=-0.2588  sin(k)=-0.2588  weight row0=0.000 rowW-1=0.999  next |E|=1.010
+    k=+0.262  E=-0.2588  sin(k)=+0.2588  weight row0=0.999 rowW-1=0.000  next |E|=1.010
+    k=+0.785  E=-0.7071  sin(k)=+0.7071  weight row0=0.914 rowW-1=0.001  next |E|=1.095
+    k=+1.309  E=-0.9795  sin(k)=+0.9659  weight row0=0.568 rowW-1=0.031  next |E|=1.291
+    k=0 (periodic) wall-mirror splitting 2|E|=2.22e-16;  at k=pi/4: 1.4143 vs 2 sin = 1.4142
+ W=4 L=16: qubits/species=128, momenta with an edge level (|E|<0.9 gap, >70% on one wall row): 6 of 16
+    k=-1.374  E=+1.0016  sin(k)=-0.9808  weight row0=0.525 rowW-1=0.039  next |E|=1.321
+    k=-0.982  E=+0.8321  sin(k)=-0.8315  weight row0=0.808 rowW-1=0.004  next |E|=1.155
+    k=-0.589  E=-0.5556  sin(k)=-0.5556  weight row0=0.000 rowW-1=0.972  next |E|=1.052
+    k=-0.196  E=-0.1951  sin(k)=-0.1951  weight row0=0.000 rowW-1=1.000  next |E|=1.006
+    k=+0.196  E=-0.1951  sin(k)=+0.1951  weight row0=1.000 rowW-1=0.000  next |E|=1.006
+    k=+0.589  E=-0.5556  sin(k)=+0.5556  weight row0=0.972 rowW-1=0.000  next |E|=1.052
+    k=+0.982  E=+0.8321  sin(k)=+0.8315  weight row0=0.004 rowW-1=0.808  next |E|=1.155
+    k=+1.374  E=+1.0016  sin(k)=+0.9808  weight row0=0.039 rowW-1=0.525  next |E|=1.321
+    k=0 (periodic) wall-mirror splitting 2|E|=2.22e-16;  at k=pi/4: 1.4143 vs 2 sin = 1.4142
+ W=4 L=24: qubits/species=192, momenta with an edge level (|E|<0.9 gap, >70% on one wall row): 8 of 24
+    k=-1.440  E=-1.0220  sin(k)=-0.9914  weight row0=0.047 rowW-1=0.486  next |E|=1.352
+    k=-1.178  E=-0.9287  sin(k)=-0.9239  weight row0=0.017 rowW-1=0.664  next |E|=1.232
+    k=-0.916  E=+0.7936  sin(k)=-0.7934  weight row0=0.849 rowW-1=0.002  next |E|=1.133
+    k=-0.654  E=-0.6088  sin(k)=-0.6088  weight row0=0.000 rowW-1=0.957  next |E|=1.065
+    k=-0.393  E=-0.3827  sin(k)=-0.3827  weight row0=0.000 rowW-1=0.994  next |E|=1.023
+    k=-0.131  E=-0.1305  sin(k)=-0.1305  weight row0=0.000 rowW-1=1.000  next |E|=1.003
+    k=+0.131  E=-0.1305  sin(k)=+0.1305  weight row0=1.000 rowW-1=0.000  next |E|=1.003
+    k=+0.393  E=-0.3827  sin(k)=+0.3827  weight row0=0.994 rowW-1=0.000  next |E|=1.023
+    k=+0.654  E=+0.6088  sin(k)=+0.6088  weight row0=0.000 rowW-1=0.957  next |E|=1.065
+    k=+0.916  E=+0.7936  sin(k)=+0.7934  weight row0=0.002 rowW-1=0.849  next |E|=1.133
+    k=+1.178  E=-0.9287  sin(k)=+0.9239  weight row0=0.664 rowW-1=0.017  next |E|=1.232
+    k=+1.440  E=-1.0220  sin(k)=+0.9914  weight row0=0.486 rowW-1=0.047  next |E|=1.352
+    k=0 (periodic) wall-mirror splitting 2|E|=2.22e-16;  at k=pi/4: 1.4143 vs 2 sin = 1.4142
+ W=6 L=16: qubits/species=192, momenta with an edge level (|E|<0.9 gap, >70% on one wall row): 6 of 16
+    k=-1.374  E=+0.9872  sin(k)=-0.9808  weight row0=0.438 rowW-1=0.010  next |E|=1.165
+    k=-0.982  E=+0.8315  sin(k)=-0.8315  weight row0=0.803 rowW-1=0.000  next |E|=1.071
+    k=-0.589  E=-0.5556  sin(k)=-0.5556  weight row0=0.000 rowW-1=0.972  next |E|=1.024
+    k=-0.196  E=-0.1951  sin(k)=-0.1951  weight row0=0.000 rowW-1=1.000  next |E|=1.003
+    k=+0.196  E=+0.1951  sin(k)=+0.1951  weight row0=0.000 rowW-1=1.000  next |E|=1.003
+    k=+0.589  E=+0.5556  sin(k)=+0.5556  weight row0=0.000 rowW-1=0.972  next |E|=1.024
+    k=+0.982  E=-0.8315  sin(k)=+0.8315  weight row0=0.803 rowW-1=0.000  next |E|=1.071
+    k=+1.374  E=-0.9872  sin(k)=+0.9808  weight row0=0.438 rowW-1=0.010  next |E|=1.165
+    k=0 (periodic) wall-mirror splitting 2|E|=2.22e-16;  at k=pi/4: 1.4142 vs 2 sin = 1.4142
+ W=5 L=20: qubits/species=200, momenta with an edge level (|E|<0.9 gap, >70% on one wall row): 8 of 20
+    k=-1.414  E=+1.0028  sin(k)=-0.9877  weight row0=0.444 rowW-1=0.022  next |E|=1.240
+    k=-1.100  E=-0.8917  sin(k)=-0.8910  weight row0=0.003 rowW-1=0.710  next |E|=1.133
+    k=-0.785  E=+0.7071  sin(k)=-0.7071  weight row0=0.914 rowW-1=0.000  next |E|=1.062
+    k=-0.471  E=-0.4540  sin(k)=-0.4540  weight row0=0.000 rowW-1=0.988  next |E|=1.022
+    k=-0.157  E=+0.1564  sin(k)=-0.1564  weight row0=1.000 rowW-1=0.000  next |E|=1.002
+    k=+0.157  E=+0.1564  sin(k)=+0.1564  weight row0=0.000 rowW-1=1.000  next |E|=1.002
+    k=+0.471  E=-0.4540  sin(k)=+0.4540  weight row0=0.988 rowW-1=0.000  next |E|=1.022
+    k=+0.785  E=+0.7071  sin(k)=+0.7071  weight row0=0.000 rowW-1=0.914  next |E|=1.062
+    k=+1.100  E=-0.8917  sin(k)=+0.8910  weight row0=0.710 rowW-1=0.003  next |E|=1.133
+    k=+1.414  E=-1.0028  sin(k)=+0.9877  weight row0=0.444 rowW-1=0.022  next |E|=1.240
+    k=0 (periodic) wall-mirror splitting 2|E|=0.00e+00;  at k=pi/4: 1.4142 vs 2 sin = 1.4142
+
+== OPEN SQUARE n x n (Kaplan-Sen case iii, no mirror): in-gap levels
+ n=4: sites=16 qubits/species=32 rim sites=12  in-gap levels=4 (2 pi/perimeter=0.524)
+    E>0 in gap      : [0.167 0.519]
+    spacing         : [0.335 0.351]
+    weight ring 0   : [0.99 0.98]
+    weight rings 0-1: [1. 1.]
+    dE/dtheta (all in-gap levels, sign = direction of circulation): [-0.71 -0.64 -0.64 -0.71] (x perimeter)
+    trivial control M=-1: lowest |E| = 1.496
+ n=5: sites=25 qubits/species=50 rim sites=16  in-gap levels=6 (2 pi/perimeter=0.393)
+    E>0 in gap      : [0.137 0.416 0.71 ]
+    spacing         : [0.275 0.279 0.294]
+    weight ring 0   : [0.99 0.99 0.97]
+    weight rings 0-1: [1. 1. 1.]
+    dE/dtheta (all in-gap levels, sign = direction of circulation): [-0.  0.  0. -0. -0.  0.] (x perimeter)
+    trivial control M=-1: lowest |E| = 1.369
+ n=6: sites=36 qubits/species=72 rim sites=20  in-gap levels=8 (2 pi/perimeter=0.314)
+    E>0 in gap      : [0.117 0.351 0.589 0.828]
+    spacing         : [0.233 0.234 0.238 0.239]
+    weight ring 0   : [1.   0.99 0.97 0.92]
+    weight rings 0-1: [1.   1.   1.   0.98]
+    dE/dtheta (all in-gap levels, sign = direction of circulation): [-0.64 -0.77 -0.75 -0.74 -0.74 -0.75 -0.77 -0.64] (x perimeter)
+    trivial control M=-1: lowest |E| = 1.286
+ n=7: sites=49 qubits/species=98 rim sites=24  in-gap levels=10 (2 pi/perimeter=0.262)
+    E>0 in gap      : [0.102 0.304 0.508 0.711 0.888]
+    spacing         : [0.203 0.203 0.203 0.203 0.177]
+    weight ring 0   : [1.   0.99 0.98 0.95 0.8 ]
+    weight rings 0-1: [1.   1.   1.   1.   0.94]
+    dE/dtheta (all in-gap levels, sign = direction of circulation): [ 0. -0. -0. -0. -0. -0. -0.  0. -0. -0.] (x perimeter)
+    trivial control M=-1: lowest |E| = 1.228
+ n=8: sites=64 qubits/species=128 rim sites=28  in-gap levels=10 (2 pi/perimeter=0.224)
+    E>0 in gap      : [0.09  0.269 0.448 0.624 0.792]
+    spacing         : [0.18  0.179 0.178 0.177 0.168]
+    weight ring 0   : [1.   0.99 0.98 0.97 0.91]
+    weight rings 0-1: [1.   1.   1.   1.   0.99]
+    dE/dtheta (all in-gap levels, sign = direction of circulation): [-0.69 -0.78 -0.79 -0.8  -0.8  -0.8  -0.8  -0.79 -0.78 -0.69] (x perimeter)
+    trivial control M=-1: lowest |E| = 1.186
+ n=10: sites=100 qubits/species=200 rim sites=36  in-gap levels=14 (2 pi/perimeter=0.175)
+    E>0 in gap      : [0.073 0.219 0.363 0.505 0.644 0.773 0.879]
+    spacing         : [0.146 0.146 0.144 0.142 0.138 0.129 0.106]
+    weight ring 0   : [1.   1.   0.99 0.98 0.96 0.91 0.78]
+    weight rings 0-1: [1.   1.   1.   1.   1.   0.99 0.94]
+    dE/dtheta (all in-gap levels, sign = direction of circulation): [-0.51 -0.69 -0.77 -0.81 -0.82 -0.83 -0.84 -0.84 -0.83 -0.82 -0.81 -0.77 -0.69 -0.51] (x perimeter)
+    trivial control M=-1: lowest |E| = 1.131
+ n=12: sites=144 qubits/species=288 rim sites=44  in-gap levels=16 (2 pi/perimeter=0.143)
+    E>0 in gap      : [0.062 0.185 0.306 0.426 0.543 0.656 0.76  0.851]
+    spacing         : [0.123 0.123 0.122 0.12  0.117 0.113 0.105 0.09 ]
+    weight ring 0   : [1.   1.   0.99 0.99 0.98 0.95 0.91 0.82]
+    weight rings 0-1: [1.   1.   1.   1.   1.   1.   0.99 0.96]
+    dE/dtheta (all in-gap levels, sign = direction of circulation): [-0.56 -0.69 -0.77 -0.81 -0.83 -0.85 -0.86 -0.86 -0.86 -0.86 -0.85 -0.83 -0.81 -0.77 -0.69 -0.56] (x perimeter)
+    trivial control M=-1: lowest |E| = 1.097

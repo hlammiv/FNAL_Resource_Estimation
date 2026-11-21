@@ -1,0 +1,22 @@
+# Ch. 9, 2028 benchmark: anomaly inflow on the 4 x 16 Wilson slab
+
+Scripts and outputs of the independent check of the 2028 benchmark (verifyS, 2026-11-21), copied unchanged except
+for the repository path in `v6_count.py`. `SUMMARY.md` is the check's summary as written.
+
+| file | what it computes |
+|---|---|
+| `slabv.py` | the free Wilson Hamiltonian of arXiv:2312.04012 eq. (e1), the counted Trotter circuit, exact references |
+| `v1_spectrum_arms.py`, `v1.out` | edge spectrum, construction cross-check, the arms at 16 sweeps |
+| `v2_sens.py`, `v2.out` | sweeps, step and ramp-shape sensitivity; slow-ramp exact values |
+| `v3_var.py`, `v3.out` | Wick variances and shot counts at 16, 20, 24 sweeps |
+| `v4_algebra.py`, `v4.out` | frame changes (2 T per site), string structure, momentum-space preparation |
+| `v5_stab.py`, `v5.out` | schedule spread over 18 schedules; Trotter error on the wall row |
+| `v6_count.py`, `v6.out` | T count, register and T-depth in the repository conventions (reads `estimates/common.py`) |
+| `v7_walls.py`, `v7.out` | wall times of the first result and the campaign |
+| `v8_n20.py`, `v8.out` | every printed row change at 20 sweeps |
+| `v9_null.py`, `v9.out` | the ramp-off run: every row 16 to 4e-13 |
+
+The model (`estimates/ch09_chiral_gauge.py`, `_model_2028_inflow`) ports the counting of `v6_count.py` (variant R1:
+merged boundary layers, Ch. 8 frame rule, 2-rotation Givens) and the shot rule of `v3_var.py`, and carries the
+emulated numbers as `INFLOW_EMULATION`. `estimates/ch09_emulation.py` is a port of `slabv.py` that the tests rerun.
+Run from this folder: `python3 v8_n20.py` (seconds), `python3 v6_count.py`.

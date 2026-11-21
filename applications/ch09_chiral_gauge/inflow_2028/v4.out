@@ -1,0 +1,39 @@
+== 1. hop matrices and frames
+  mu=x r=+1: singular values [1. 0.], in the s_mu eigenbasis (order +,-) V^dag B V =
+[[ 0.+0.j  0.+0.j]
+ [-1.+0.j  0.+0.j]]
+  mu=x r=-1: singular values [1. 0.], in the s_mu eigenbasis (order +,-) V^dag B V =
+[[0.+0.j 1.+0.j]
+ [0.+0.j 0.+0.j]]
+  mu=y r=+1: singular values [1. 0.], in the s_mu eigenbasis (order +,-) V^dag B V =
+[[0.+0.j 0.+0.j]
+ [1.+0.j 0.+0.j]]
+  mu=y r=-1: singular values [1. 0.], in the s_mu eigenbasis (order +,-) V^dag B V =
+[[ 0.+0.j -1.+0.j]
+ [ 0.+0.j  0.+0.j]]
+  => r=+1: B = |-><+| (coefficient 1): psi^dag(n) B psi(n+mu) = a^dag_{n,-} a_{n+mu,+}; the same frame at both ends.
+
+== 2. T cost of the frame changes (mode-space 2x2 unitary -> two JW qubits)
+  computational -> x frame (V_x^dag): = (global phase) x diag(1, -1) . Givens(pi/4) . diag(1, -1)  -> pi/4 Givens with Clifford phases
+  x frame -> y frame (V_y^dag V_x): = (global phase) x diag(1, 1j) . Givens(pi/4) . diag(1, 1j)  -> pi/4 Givens with Clifford phases
+  y frame -> computational (V_y): = (global phase) x diag(1, 1j) . Givens(pi/4) . diag(1, -1)  -> pi/4 Givens with Clifford phases
+  x frame -> computational (V_x): = (global phase) x diag(1, 1) . Givens(pi/4) . diag(1, 1)  -> pi/4 Givens with Clifford phases
+  JW unitary of the real pi/4 Givens implements the mode rotation: True
+  JW Givens(pi/4) = exp(-1 i pi/8 XY) exp(+1 i pi/8 YX): two commuting pi/8 Pauli rotations = 2 T (each Clifford-equivalent to T)
+  mode-space phases i^m are S^m on one qubit (Clifford).  So each frame change costs 2 T per site.
+
+== 3. strings per link and layer structure under JW on 16 x 4 (row-major, mode = 2*(s*L+x)+alpha)
+  layer xe: 32 links, 64 strings, all commute: True, GF(2) rank 64 (independent: True), JW string lengths min/max 0/0
+  layer xo: 32 links, 64 strings, all commute: True, GF(2) rank 64 (independent: True), JW string lengths min/max 0/30
+  layer ye: 32 links, 64 strings, all commute: True, GF(2) rank 64 (independent: True), JW string lengths min/max 30/30
+  layer yo: 16 links, 32 strings, all commute: True, GF(2) rank 32 (independent: True), JW string lengths min/max 30/30
+  => each layer is a set of commuting independent strings: one Clifford maps them to distinct single-qubit Z, so the phasing groups do not depend on string length.
+     (T count unchanged; the Clifford cost of 30-qubit strings on y-links and 30 on the wrap links is not counted in the repo convention.)
+
+== 4. momentum-space preparation
+  filled levels per momentum: {4} (W = 4);  D H(k) D^dag real for every k (D = S on one mode per site): True
+  projector from per-momentum Slater determinants + antiperiodic plane waves vs direct ground state: max diff 2.34e-15
+  Givens per momentum: eta (n - eta) = 4*4 = 16, real -> 2 equal-angle Pauli rotations each; total 256 Givens, 512 rotations
+  antiperiodic plane waves = exp(i pi x / L) x periodic FFFT: phases pi x/16, x=1..15: exact for x=4,8,12 (T,S,TS), synthesized for the other 12 per chain
+  trivial M=-1: filled per momentum: {4}
+  R species: filled per momentum: {4}

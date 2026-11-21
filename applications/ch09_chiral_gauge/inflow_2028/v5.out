@@ -1,0 +1,66 @@
+stability of the wall-row number (circuit) under schedule changes; columns: wall, rows1+2, far | DW far | trivial max|dN|
+-- n = 16
+   sin2    dt=0.20 hold=0: -1.187 +1.140 +0.047 | +1.234 | 0.006 | exact-H wall -1.179 (Trotter error -0.008)
+   sin2    dt=0.20 hold=2: -1.093
+   sin2    dt=0.25 hold=0: -1.053 +1.018 +0.034 | +1.087 | 0.011 | exact-H wall -1.031 (Trotter error -0.022)
+   sin2    dt=0.25 hold=2: -1.004
+   sin2    dt=0.30 hold=0: -1.033 +0.995 +0.038 | +1.072 | 0.092 | exact-H wall -1.013 (Trotter error -0.020)
+   sin2    dt=0.30 hold=2: -0.995
+   linear  dt=0.20 hold=0: -0.901 +0.880 +0.021 | +0.923 | 0.006 | exact-H wall -0.919 (Trotter error +0.018)
+   linear  dt=0.20 hold=2: -0.992
+   linear  dt=0.25 hold=0: -0.920 +0.916 +0.004 | +0.925 | 0.007 | exact-H wall -0.936 (Trotter error +0.016)
+   linear  dt=0.25 hold=2: -1.100
+   linear  dt=0.30 hold=0: -1.011 +0.980 +0.032 | +1.043 | 0.064 | exact-H wall -1.010 (Trotter error -0.002)
+   linear  dt=0.30 hold=2: -1.115
+   smooth  dt=0.20 hold=0: -1.304 +1.248 +0.056 | +1.361 | 0.006 | exact-H wall -1.286 (Trotter error -0.018)
+   smooth  dt=0.20 hold=2: -1.122
+   smooth  dt=0.25 hold=0: -1.103 +1.053 +0.050 | +1.153 | 0.010 | exact-H wall -1.064 (Trotter error -0.039)
+   smooth  dt=0.25 hold=2: -0.939
+   smooth  dt=0.30 hold=0: -1.017 +0.973 +0.044 | +1.061 | 0.106 | exact-H wall -0.986 (Trotter error -0.031)
+   smooth  dt=0.30 hold=2: -0.912
+   spread of the wall-row number over these 18 schedules: min -1.304 max -0.901 mean -1.045 rms dev from -1: 0.110
+-- n = 20
+   sin2    dt=0.20 hold=0: -1.043 +1.015 +0.028 | +1.071 | 0.003 | exact-H wall -1.031 (Trotter error -0.012)
+   sin2    dt=0.20 hold=2: -1.009
+   sin2    dt=0.25 hold=0: -1.029 +0.997 +0.033 | +1.063 | 0.011 | exact-H wall -1.018 (Trotter error -0.012)
+   sin2    dt=0.25 hold=2: -1.011
+   sin2    dt=0.30 hold=0: -0.996 +0.966 +0.030 | +1.027 | 0.065 | exact-H wall -1.022 (Trotter error +0.026)
+   sin2    dt=0.30 hold=2: -0.969
+   linear  dt=0.20 hold=0: -0.925 +0.920 +0.006 | +0.931 | 0.003 | exact-H wall -0.936 (Trotter error +0.010)
+   linear  dt=0.20 hold=2: -1.070
+   linear  dt=0.25 hold=0: -1.025 +0.991 +0.034 | +1.060 | 0.012 | exact-H wall -1.017 (Trotter error -0.008)
+   linear  dt=0.25 hold=2: -1.097
+   linear  dt=0.30 hold=0: -0.949 +0.923 +0.026 | +0.974 | 0.047 | exact-H wall -0.974 (Trotter error +0.025)
+   linear  dt=0.30 hold=2: -1.003
+   smooth  dt=0.20 hold=0: -1.087 +1.045 +0.042 | +1.128 | 0.001 | exact-H wall -1.064 (Trotter error -0.023)
+   smooth  dt=0.20 hold=2: -0.959
+   smooth  dt=0.25 hold=0: -0.998 +0.967 +0.032 | +1.030 | 0.012 | exact-H wall -0.984 (Trotter error -0.014)
+   smooth  dt=0.25 hold=2: -0.935
+   smooth  dt=0.30 hold=0: -0.965 +0.938 +0.027 | +0.991 | 0.076 | exact-H wall -0.998 (Trotter error +0.033)
+   smooth  dt=0.30 hold=2: -0.937
+   spread of the wall-row number over these 18 schedules: min -1.097 max -0.925 mean -1.000 rms dev from -1: 0.050
+-- n = 24
+   sin2    dt=0.20 hold=0: -1.025 +0.999 +0.026 | +1.052 | 0.003 | exact-H wall -1.013 (Trotter error -0.012)
+   sin2    dt=0.20 hold=2: -1.020
+   sin2    dt=0.25 hold=0: -1.003 +0.973 +0.030 | +1.033 | 0.015 | exact-H wall -1.022 (Trotter error +0.020)
+   sin2    dt=0.25 hold=2: -0.978
+   sin2    dt=0.30 hold=0: -1.025 +1.003 +0.022 | +1.049 | 0.019 | exact-H wall -0.991 (Trotter error -0.034)
+   sin2    dt=0.30 hold=2: -0.983
+   linear  dt=0.20 hold=0: -1.018 +0.986 +0.032 | +1.051 | 0.002 | exact-H wall -1.010 (Trotter error -0.008)
+   linear  dt=0.20 hold=2: -1.105
+   linear  dt=0.25 hold=0: -0.954 +0.931 +0.023 | +0.977 | 0.013 | exact-H wall -0.974 (Trotter error +0.020)
+   linear  dt=0.25 hold=2: -0.997
+   linear  dt=0.30 hold=0: -0.982 +0.962 +0.020 | +1.004 | 0.023 | exact-H wall -0.964 (Trotter error -0.018)
+   linear  dt=0.30 hold=2: -1.058
+   smooth  dt=0.20 hold=0: -1.001 +0.975 +0.026 | +1.026 | 0.002 | exact-H wall -0.986 (Trotter error -0.015)
+   smooth  dt=0.20 hold=2: -0.946
+   smooth  dt=0.25 hold=0: -0.973 +0.946 +0.027 | +1.000 | 0.014 | exact-H wall -0.998 (Trotter error +0.025)
+   smooth  dt=0.25 hold=2: -0.947
+   smooth  dt=0.30 hold=0: -1.015 +0.996 +0.019 | +1.037 | 0.020 | exact-H wall -0.984 (Trotter error -0.032)
+   smooth  dt=0.30 hold=2: -0.962
+   spread of the wall-row number over these 18 schedules: min -1.105 max -0.946 mean -1.000 rms dev from -1: 0.039
+
+wall row vs time, exact H, sin2 ramps of T = 4, 5, 6 followed by a hold (read every 0.5):
+  T=4.0: [np.float64(-1.031), np.float64(-0.981), np.float64(-0.922), np.float64(-0.923), np.float64(-0.981), np.float64(-1.025), np.float64(-1.016), np.float64(-0.973), np.float64(-0.942), np.float64(-0.946), np.float64(-0.974), np.float64(-1.003), np.float64(-1.009)]
+  T=5.0: [np.float64(-1.018), np.float64(-1.013), np.float64(-0.969), np.float64(-0.939), np.float64(-0.952), np.float64(-0.984), np.float64(-1.005), np.float64(-0.997), np.float64(-0.972), np.float64(-0.955), np.float64(-0.961), np.float64(-0.981), np.float64(-0.994)]
+  T=6.0: [np.float64(-1.022), np.float64(-0.997), np.float64(-0.951), np.float64(-0.936), np.float64(-0.964), np.float64(-1.0), np.float64(-1.008), np.float64(-0.987), np.float64(-0.961), np.float64(-0.953), np.float64(-0.967), np.float64(-0.988), np.float64(-0.998)]

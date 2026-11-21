@@ -1,0 +1,14 @@
+n=6 c=1: E(phi) = E0 + +0.0000 phi + 0.0076 phi^2 near 0;  continuum rim value (pi v/L)/(4 pi^2) with L/v = 10.4 (rim sites 20);  dN_region/dphi = -0.1534 (continuum -0.1592)
+   anomaly-free {L3,L4,R5}: V(theta) = V0 +0.000 theta + 0.382 theta^2  (K = 0.765);  dQ_region/dtheta = -0.000  (continuum +0.000)
+      g_eff^2=0.25: omega=0.44 (period 14.4), zero-point rms theta=0.535 rad, rms q*theta for q=5: 2.67 rad, rms dQ_region = 0.00
+      g_eff^2=1.0: omega=0.87 (period 7.2), zero-point rms theta=0.756 rad, rms q*theta for q=5: 3.78 rad, rms dQ_region = 0.00
+   anomalous   {L3,L4,L5}: V(theta) = V0 +0.000 theta + 0.382 theta^2  (K = 0.765);  dQ_region/dtheta = -7.669  (continuum -7.958)
+      g_eff^2=0.25: omega=0.44 (period 14.4), zero-point rms theta=0.535 rad, rms q*theta for q=5: 2.67 rad, rms dQ_region = 4.10
+      g_eff^2=1.0: omega=0.87 (period 7.2), zero-point rms theta=0.756 rad, rms q*theta for q=5: 3.78 rad, rms dQ_region = 5.80
+n=8 c=2: E(phi) = E0 + +0.0000 phi + 0.0070 phi^2 near 0;  continuum rim value (pi v/L)/(4 pi^2) with L/v = 11.4 (rim sites 28);  dN_region/dphi = -0.1535 (continuum -0.1592)
+   anomaly-free {L3,L4,R5}: V(theta) = V0 +0.000 theta + 0.348 theta^2  (K = 0.697);  dQ_region/dtheta = -0.000  (continuum +0.000)
+      g_eff^2=0.25: omega=0.42 (period 15.1), zero-point rms theta=0.547 rad, rms q*theta for q=5: 2.74 rad, rms dQ_region = 0.00
+      g_eff^2=1.0: omega=0.83 (period 7.5), zero-point rms theta=0.774 rad, rms q*theta for q=5: 3.87 rad, rms dQ_region = 0.00
+   anomalous   {L3,L4,L5}: V(theta) = V0 +0.000 theta + 0.348 theta^2  (K = 0.697);  dQ_region/dtheta = -7.672  (continuum -7.958)
+      g_eff^2=0.25: omega=0.42 (period 15.1), zero-point rms theta=0.547 rad, rms q*theta for q=5: 2.74 rad, rms dQ_region = 4.20
+      g_eff^2=1.0: omega=0.83 (period 7.5), zero-point rms theta=0.774 rad, rms q*theta for q=5: 3.87 rad, rms dQ_region = 5.94

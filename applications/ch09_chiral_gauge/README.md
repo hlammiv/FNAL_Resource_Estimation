@@ -1,5 +1,10 @@
 # Chapter 9: chiral lattice fermions for real-time gauge dynamics
 
+**Since the CH91121 redraft (2026-11-21)** the chapter's instances are the anomaly-inflow benchmark on the 4 x 16
+Wilson slab (2028, `inflow_2028/`) and the gauged 3-4-5-0 ladder at 48 x 4 (2033, conditional, `ladder_2033/`), with
+the survey of alternatives in `alternatives_edge250/`. The rest of this file documents the retired instances, which
+the model keeps as records (`instance_2028 = "domain_wall"`, `instance_2033 = "su2_higgs"`, `PUBLISHED_RECORD`).
+
 Model: `estimates/ch09_chiral_gauge.py`. Tests: `estimates/tests/test_ch09_chiral_gauge.py`. Chapter text: `applications/app06_chiral_gauge.tex` in the paper source (not in this repository).
 
 Every number below was produced by the model as it stands, through `python -m estimates --chapter ch09`, `resources.json`, `model(Assumptions(), era)` or a direct call of one of the model's functions (named where used). Where a number is pinned by a test, the test is named.

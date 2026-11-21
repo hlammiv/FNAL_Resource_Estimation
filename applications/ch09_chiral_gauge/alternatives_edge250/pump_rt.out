@@ -1,0 +1,60 @@
+
+==== n=6 c=1: readout region = site rings < 1 (20 sites); static dN at q*theta=2pi: -0.962, Var(N_reg)=1.63
+  dt   prep pump | dN(pump - no pump) chir=+1   chir=-1 | Var(N_reg) | bulk particles, holes left by the prep | T-sweeps
+  0.5   20   10  |   -0.811                  +0.811 | 2.51 2.51 | 1.639 1.639 | 30
+  0.5   30   14  |   -0.836                  +0.836 | 2.28 2.22 | 1.263 1.263 | 44
+  0.7   12    8  |   -0.559                  +0.559 | 3.53 3.39 | 5.597 5.597 | 20
+  0.7   16    8  |   -0.622                  +0.622 | 3.52 3.35 | 5.834 5.834 | 24
+  0.7   20   10  |   -0.432                  +0.432 | 3.49 3.38 | 6.052 6.052 | 30
+  0.7   30   14  |   -0.442                  +0.442 | 3.50 3.23 | 6.050 6.050 | 44
+  1.0   10    6  |   -0.012                  +0.012 | 3.72 3.43 | 9.331 9.331 | 16
+  1.0   14    8  |   +0.286                  -0.286 | 3.81 3.55 | 9.873 9.873 | 22
+  1.0   20   10  |   +0.340                  -0.340 | 3.60 3.37 | 10.098 10.098 | 30
+  1.2   12    6  |   +0.043                  -0.043 | 3.87 3.87 | 12.268 12.268 | 18
+  1.2   16    8  |   -0.045                  +0.045 | 3.45 3.38 | 12.046 12.046 | 24
+  CONTROL trivial insulator M=-1: dN = -0.5212, Var = 3.128
+  CONTROL hopping removed: dN = +0.0000, Var = -0.000
+  common field theta_max=2pi/5: q=3 chir=+1: dN = -0.329 (continuum -0.60), Var=3.37
+  common field theta_max=2pi/5: q=4 chir=+1: dN = -0.397 (continuum -0.80), Var=3.42
+  common field theta_max=2pi/5: q=5 chir=-1: dN = +0.432 (continuum +1.00), Var=3.49
+  common field theta_max=2pi/5: q=5 chir=+1: dN = -0.432 (continuum -1.00), Var=3.49
+
+==== n=8 c=1: readout region = site rings < 1 (28 sites); static dN at q*theta=2pi: -0.977, Var(N_reg)=2.46
+  dt   prep pump | dN(pump - no pump) chir=+1   chir=-1 | Var(N_reg) | bulk particles, holes left by the prep | T-sweeps
+  0.5   20   10  |   -0.929                  +0.929 | 3.90 3.86 | 3.322 3.322 | 30
+  0.5   30   14  |   -0.865                  +0.865 | 3.57 3.56 | 2.812 2.812 | 44
+  0.7   12    8  |   -0.421                  +0.421 | 5.86 5.75 | 11.495 11.495 | 20
+  0.7   16    8  |   -0.636                  +0.636 | 5.58 5.43 | 11.238 11.238 | 24
+  0.7   20   10  |   -0.734                  +0.734 | 5.51 5.45 | 11.479 11.479 | 30
+  0.7   30   14  |   -0.718                  +0.718 | 5.26 5.19 | 11.189 11.189 | 44
+  1.0   10    6  |   +0.104                  -0.104 | 6.27 6.35 | 18.835 18.835 | 16
+  1.0   14    8  |   +0.145                  -0.145 | 6.09 5.97 | 18.445 18.445 | 22
+  1.0   20   10  |   +0.219                  -0.219 | 5.91 5.79 | 18.631 18.631 | 30
+  1.2   12    6  |   +0.121                  -0.121 | 6.65 6.77 | 21.208 21.208 | 18
+  1.2   16    8  |   -0.115                  +0.115 | 5.99 5.78 | 20.832 20.832 | 24
+  CONTROL trivial insulator M=-1: dN = -0.4863, Var = 4.940
+  CONTROL hopping removed: dN = +0.0000, Var = -0.000
+  common field theta_max=2pi/5: q=3 chir=+1: dN = -0.481 (continuum -0.60), Var=5.46
+  common field theta_max=2pi/5: q=4 chir=+1: dN = -0.625 (continuum -0.80), Var=5.48
+  common field theta_max=2pi/5: q=5 chir=-1: dN = +0.734 (continuum +1.00), Var=5.51
+  common field theta_max=2pi/5: q=5 chir=+1: dN = -0.734 (continuum -1.00), Var=5.51
+
+==== n=8 c=2: readout region = site rings < 2 (48 sites); static dN at q*theta=2pi: -0.963, Var(N_reg)=1.68
+  dt   prep pump | dN(pump - no pump) chir=+1   chir=-1 | Var(N_reg) | bulk particles, holes left by the prep | T-sweeps
+  0.5   20   10  |   -0.849                  +0.849 | 2.57 2.47 | 3.322 3.322 | 30
+  0.5   30   14  |   -0.905                  +0.905 | 2.40 2.41 | 2.812 2.812 | 44
+  0.7   12    8  |   -0.320                  +0.320 | 3.92 3.56 | 11.495 11.495 | 20
+  0.7   16    8  |   -0.472                  +0.472 | 3.71 3.36 | 11.238 11.238 | 24
+  0.7   20   10  |   -0.576                  +0.576 | 3.76 3.50 | 11.479 11.479 | 30
+  0.7   30   14  |   -0.599                  +0.599 | 3.40 3.14 | 11.189 11.189 | 44
+  1.0   10    6  |   +0.098                  -0.098 | 4.67 4.23 | 18.835 18.835 | 16
+  1.0   14    8  |   +0.117                  -0.117 | 4.49 4.06 | 18.445 18.445 | 22
+  1.0   20   10  |   +0.076                  -0.076 | 4.16 3.75 | 18.631 18.631 | 30
+  1.2   12    6  |   +0.341                  -0.341 | 4.72 4.53 | 21.208 21.208 | 18
+  1.2   16    8  |   +0.183                  -0.183 | 4.20 3.86 | 20.832 20.832 | 24
+  CONTROL trivial insulator M=-1: dN = -0.3636, Var = 3.468
+  CONTROL hopping removed: dN = +0.0000, Var = -0.000
+  common field theta_max=2pi/5: q=3 chir=+1: dN = -0.448 (continuum -0.60), Var=3.63
+  common field theta_max=2pi/5: q=4 chir=+1: dN = -0.534 (continuum -0.80), Var=3.69
+  common field theta_max=2pi/5: q=5 chir=-1: dN = +0.576 (continuum +1.00), Var=3.76
+  common field theta_max=2pi/5: q=5 chir=+1: dN = -0.576 (continuum -1.00), Var=3.76

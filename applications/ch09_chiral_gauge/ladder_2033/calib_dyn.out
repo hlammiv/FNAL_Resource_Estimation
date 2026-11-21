@@ -1,0 +1,8 @@
+Dynamic count R_dyn = 2 pi omega^2/(e2 v) from the Ehrenfest frequency, ladder 32x4, two q=1 flavors, mass m on row B (mirror gap ~0.69 m).
+   m=0.0 e2= 0.02: omega=0.1593 damping=+0.0000 R_dyn=3.987
+   m=0.8 e2= 0.02: omega=0.1123 damping=+0.0000 R_dyn=1.980
+   m=0.8 e2= 0.15: omega=0.2997 damping=+0.0017 R_dyn=1.882
+   m=0.8 e2= 0.40: omega=0.4658 damping=+0.0124 R_dyn=1.704
+   m=0.8 e2= 1.00: omega=0.7620 damping=+0.0800 R_dyn=1.824
+   m=0.2 e2= 0.02: omega=0.1162 damping=-0.0000 R_dyn=2.121
+   m=0.2 e2= 0.15: omega=0.4528 damping=+0.0391 R_dyn=4.294

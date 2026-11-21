@@ -1,0 +1,11 @@
+Lx=16 ramp T=  12.5 (T x level spacing 4 pi/Lx =    9.8): energy above ground state 0.0133, excited quasi-particles 0.0098
+Lx=16 ramp T=  25.0 (T x level spacing 4 pi/Lx =   19.6): energy above ground state 0.0039, excited quasi-particles 0.0029
+Lx=16 ramp T=  50.0 (T x level spacing 4 pi/Lx =   39.3): energy above ground state 0.0014, excited quasi-particles 0.0011
+Lx=16 ramp T= 100.0 (T x level spacing 4 pi/Lx =   78.5): energy above ground state 0.0002, excited quasi-particles 0.0002
+Lx=16 ramp T= 200.0 (T x level spacing 4 pi/Lx =  157.1): energy above ground state 0.0001, excited quasi-particles 0.0001
+Lx=16 ramp T= 400.0 (T x level spacing 4 pi/Lx =  314.2): energy above ground state 0.0000, excited quasi-particles 0.0000
+Lx=48 ramp T=  12.5 (T x level spacing 4 pi/Lx =    3.3): energy above ground state 0.3935, excited quasi-particles 0.3650
+Lx=48 ramp T=  25.0 (T x level spacing 4 pi/Lx =    6.5): energy above ground state 0.2048, excited quasi-particles 0.1917
+Lx=48 ramp T=  50.0 (T x level spacing 4 pi/Lx =   13.1): energy above ground state 0.0710, excited quasi-particles 0.0667
+Lx=48 ramp T= 100.0 (T x level spacing 4 pi/Lx =   26.2): energy above ground state 0.0172, excited quasi-particles 0.0162
+Lx=48 ramp T= 200.0 (T x level spacing 4 pi/Lx =   52.4): energy above ground state 0.0039, excited quasi-particles 0.0037

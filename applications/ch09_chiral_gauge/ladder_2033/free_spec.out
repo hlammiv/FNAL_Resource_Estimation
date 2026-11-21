@@ -1,0 +1,14 @@
+Ly=2: bulk band edge min|E| among non-edge states = nan; in-gap(|E|<1) states: 22, on A 11, on B 11; edge-A weight on row0 of the lowest |E| A state 1.0000
+      edge-A level spacing near 0: [0.1946 0.1961 0.1961 0.1946],  v = dE / (2 pi / Lx) = 1.9507 (if one level per 2pi/Lx)
+Ly=4: bulk band edge min|E| among non-edge states = 2.000; in-gap(|E|<1) states: 22, on A 11, on B 11; edge-A weight on row0 of the lowest |E| A state 1.0000
+      edge-A level spacing near 0: [0.1941 0.196  0.196  0.1941],  v = dE / (2 pi / Lx) = 1.9393 (if one level per 2pi/Lx)
+Ly=6: bulk band edge min|E| among non-edge states = 2.000; in-gap(|E|<1) states: 22, on A 11, on B 11; edge-A weight on row0 of the lowest |E| A state 1.0000
+      edge-A level spacing near 0: [0.1941 0.196  0.196  0.1941],  v = dE / (2 pi / Lx) = 1.9393 (if one level per 2pi/Lx)
+Ly=2 Lx=4: min|E|=1.4442  2 pi Lx E''(0) = 4.7255
+Ly=2 Lx=8: min|E|=0.7691  2 pi Lx E''(0) = 4.0909
+Ly=2 Lx=16: min|E|=0.3907  2 pi Lx E''(0) = 4.0210
+Ly=2 Lx=32: min|E|=0.1961  2 pi Lx E''(0) = 4.0052
+Ly=4 Lx=4: min|E|=1.4151  2 pi Lx E''(0) = 5.3503   copy rule rows 0-1 only: 3.4424
+Ly=4 Lx=8: min|E|=0.7654  2 pi Lx E''(0) = 4.1225   copy rule rows 0-1 only: 2.8686
+Ly=4 Lx=16: min|E|=0.3902  2 pi Lx E''(0) = 4.0258   copy rule rows 0-1 only: 2.8238
+Ly=4 Lx=32: min|E|=0.1960  2 pi Lx E''(0) = 4.0064   copy rule rows 0-1 only: 2.8142

@@ -1,0 +1,72 @@
+
+==== n = 16 sweeps, dt = 0.25: per-shot mean change and variance (exact, Wick) of each estimator
+  signal q theta=2pi rows 0,1    | N0 (wall): -1.053 var 1.98 | N1+N2: +1.018 var 3.89 | N3 (far): +0.034 var 1.97 | N0-N3: -1.087 var 4.02 | N0+N1: -0.535 var 2.04 | (N1+N2-N0)/2: +1.036 var 2.44
+  L3 at 2pi/5 (q theta=6pi/5)    | N0 (wall): -0.631 var 1.97 | N1+N2: +0.610 var 3.88 | N3 (far): +0.020 var 1.97 | N0-N3: -0.651 var 4.01 | N0+N1: -0.321 var 2.04 | (N1+N2-N0)/2: +0.621 var 2.43
+  L4 at 2pi/5 (q theta=8pi/5)    | N0 (wall): -0.842 var 1.98 | N1+N2: +0.814 var 3.88 | N3 (far): +0.027 var 1.97 | N0-N3: -0.869 var 4.02 | N0+N1: -0.428 var 2.04 | (N1+N2-N0)/2: +0.828 var 2.44
+  R5 at 2pi/5                    | N0 (wall): +1.053 var 1.98 | N1+N2: -1.018 var 3.89 | N3 (far): -0.034 var 1.97 | N0-N3: +1.087 var 4.02 | N0+N1: +0.535 var 2.04 | (N1+N2-N0)/2: -1.036 var 2.44
+  DW control (all rows)          | N0 (wall): -1.087 var 1.98 | N1+N2: -0.000 var 3.89 | N3 (far): +1.087 var 1.98 | N0-N3: -2.173 var 4.03 | N0+N1: -1.073 var 2.05 | (N1+N2-N0)/2: +0.543 var 2.44
+  trivial M=-1                   | N0 (wall): +0.011 var 0.82 | N1+N2: -0.007 var 1.40 | N3 (far): -0.004 var 0.82 | N0-N3: +0.015 var 1.89 | N0+N1: +0.010 var 1.00 | (N1+N2-N0)/2: -0.009 var 0.90
+  hopping off                    | N0 (wall): -0.000 var 0.00 | N1+N2: -0.000 var 0.00 | N3 (far): -0.000 var 0.00 | N0-N3: +0.000 var 0.00 | N0+N1: -0.000 var 0.00 | (N1+N2-N0)/2: -0.000 var 0.00
+  theta = 0 (no pump)            | N0 (wall): -0.000 var 1.97 | N1+N2: -0.000 var 3.88 | N3 (far): -0.000 var 1.97 | N0-N3: -0.000 var 4.01 | N0+N1: -0.000 var 2.04 | (N1+N2-N0)/2: -0.000 var 2.43
+  contrast (wall row) = 1.053
+  shots for a standard error of 30% / 10% of the wall contrast on each quantity (no reference run needed: <N_s> = 16 exactly at theta=0):
+    signal: wall row       var 1.98: 30% ->   20 shots, 10% ->  179 shots
+    signal: rows 1+2       var 3.89: 30% ->   39 shots, 10% ->  351 shots
+    signal: far wall       var 1.97: 30% ->   20 shots, 10% ->  179 shots
+    DW control: far wall   var 1.98: 30% ->   20 shots, 10% ->  179 shots
+    DW control: wall row   var 1.98: 30% ->   20 shots, 10% ->  179 shots
+    trivial: wall row      var 0.82: 30% ->    9 shots, 10% ->   75 shots
+    R5: wall row           var 1.98: 30% ->   20 shots, 10% ->  179 shots
+  anomaly sums on the wall row: anomalous -10.522, anomaly-free +0.004
+    standard error 30% of 10.5 on the sum: shots per species L3,L4,L5 = [ 8 10 12] (optimal, total 30), or 10 each (equal)
+    standard error 10% of 10.5 on the sum: shots per species L3,L4,L5 = [ 65  86 108] (optimal, total 259), or 90 each (equal)
+
+==== n = 20 sweeps, dt = 0.25: per-shot mean change and variance (exact, Wick) of each estimator
+  signal q theta=2pi rows 0,1    | N0 (wall): -1.029 var 1.91 | N1+N2: +0.997 var 3.78 | N3 (far): +0.033 var 1.91 | N0-N3: -1.062 var 3.86 | N0+N1: -0.534 var 1.98 | (N1+N2-N0)/2: +1.013 var 2.37
+  L3 at 2pi/5 (q theta=6pi/5)    | N0 (wall): -0.618 var 1.91 | N1+N2: +0.598 var 3.78 | N3 (far): +0.020 var 1.91 | N0-N3: -0.637 var 3.86 | N0+N1: -0.320 var 1.98 | (N1+N2-N0)/2: +0.608 var 2.37
+  L4 at 2pi/5 (q theta=8pi/5)    | N0 (wall): -0.824 var 1.91 | N1+N2: +0.797 var 3.78 | N3 (far): +0.026 var 1.91 | N0-N3: -0.850 var 3.86 | N0+N1: -0.427 var 1.98 | (N1+N2-N0)/2: +0.811 var 2.37
+  R5 at 2pi/5                    | N0 (wall): +1.029 var 1.91 | N1+N2: -0.997 var 3.78 | N3 (far): -0.033 var 1.91 | N0-N3: +1.062 var 3.86 | N0+N1: +0.534 var 1.98 | (N1+N2-N0)/2: -1.013 var 2.37
+  DW control (all rows)          | N0 (wall): -1.063 var 1.91 | N1+N2: -0.000 var 3.77 | N3 (far): +1.063 var 1.91 | N0-N3: -2.126 var 3.86 | N0+N1: -1.068 var 1.98 | (N1+N2-N0)/2: +0.531 var 2.36
+  trivial M=-1                   | N0 (wall): -0.011 var 0.69 | N1+N2: +0.007 var 1.35 | N3 (far): +0.005 var 0.69 | N0-N3: -0.016 var 1.39 | N0+N1: -0.009 var 0.75 | (N1+N2-N0)/2: +0.009 var 0.85
+  hopping off                    | N0 (wall): -0.000 var 0.00 | N1+N2: -0.000 var 0.00 | N3 (far): -0.000 var 0.00 | N0-N3: +0.000 var 0.00 | N0+N1: -0.000 var 0.00 | (N1+N2-N0)/2: -0.000 var 0.00
+  theta = 0 (no pump)            | N0 (wall): -0.000 var 1.91 | N1+N2: -0.000 var 3.78 | N3 (far): -0.000 var 1.91 | N0-N3: -0.000 var 3.86 | N0+N1: -0.000 var 1.98 | (N1+N2-N0)/2: -0.000 var 2.37
+  contrast (wall row) = 1.029
+  shots for a standard error of 30% / 10% of the wall contrast on each quantity (no reference run needed: <N_s> = 16 exactly at theta=0):
+    signal: wall row       var 1.91: 30% ->   21 shots, 10% ->  181 shots
+    signal: rows 1+2       var 3.78: 30% ->   40 shots, 10% ->  357 shots
+    signal: far wall       var 1.91: 30% ->   21 shots, 10% ->  181 shots
+    DW control: far wall   var 1.91: 30% ->   20 shots, 10% ->  180 shots
+    DW control: wall row   var 1.91: 30% ->   20 shots, 10% ->  180 shots
+    trivial: wall row      var 0.69: 30% ->    8 shots, 10% ->   65 shots
+    R5: wall row           var 1.91: 30% ->   21 shots, 10% ->  181 shots
+  anomaly sums on the wall row: anomalous -10.295, anomaly-free -0.000
+    standard error 30% of 10.3 on the sum: shots per species L3,L4,L5 = [ 8 10 13] (optimal, total 31), or 11 each (equal)
+    standard error 10% of 10.3 on the sum: shots per species L3,L4,L5 = [ 65  87 109] (optimal, total 261), or 91 each (equal)
+
+==== n = 24 sweeps, dt = 0.25: per-shot mean change and variance (exact, Wick) of each estimator
+  signal q theta=2pi rows 0,1    | N0 (wall): -1.003 var 1.87 | N1+N2: +0.973 var 3.69 | N3 (far): +0.030 var 1.86 | N0-N3: -1.032 var 3.76 | N0+N1: -0.517 var 1.90 | (N1+N2-N0)/2: +0.988 var 2.31
+  L3 at 2pi/5 (q theta=6pi/5)    | N0 (wall): -0.602 var 1.86 | N1+N2: +0.584 var 3.68 | N3 (far): +0.017 var 1.86 | N0-N3: -0.619 var 3.76 | N0+N1: -0.310 var 1.90 | (N1+N2-N0)/2: +0.593 var 2.31
+  L4 at 2pi/5 (q theta=8pi/5)    | N0 (wall): -0.802 var 1.86 | N1+N2: +0.779 var 3.69 | N3 (far): +0.023 var 1.86 | N0-N3: -0.826 var 3.76 | N0+N1: -0.413 var 1.90 | (N1+N2-N0)/2: +0.791 var 2.31
+  R5 at 2pi/5                    | N0 (wall): +1.003 var 1.87 | N1+N2: -0.973 var 3.69 | N3 (far): -0.030 var 1.86 | N0-N3: +1.032 var 3.76 | N0+N1: +0.517 var 1.90 | (N1+N2-N0)/2: -0.988 var 2.31
+  DW control (all rows)          | N0 (wall): -1.033 var 1.86 | N1+N2: -0.000 var 3.69 | N3 (far): +1.033 var 1.86 | N0-N3: -2.065 var 3.77 | N0+N1: -1.034 var 1.90 | (N1+N2-N0)/2: +0.516 var 2.31
+  trivial M=-1                   | N0 (wall): +0.015 var 0.72 | N1+N2: -0.010 var 1.41 | N3 (far): -0.005 var 0.73 | N0-N3: +0.020 var 1.48 | N0+N1: +0.010 var 0.75 | (N1+N2-N0)/2: -0.012 var 0.88
+  hopping off                    | N0 (wall): -0.000 var 0.00 | N1+N2: -0.000 var 0.00 | N3 (far): -0.000 var 0.00 | N0-N3: +0.000 var 0.00 | N0+N1: -0.000 var 0.00 | (N1+N2-N0)/2: -0.000 var 0.00
+  theta = 0 (no pump)            | N0 (wall): -0.000 var 1.86 | N1+N2: -0.000 var 3.68 | N3 (far): -0.000 var 1.86 | N0-N3: -0.000 var 3.75 | N0+N1: -0.000 var 1.90 | (N1+N2-N0)/2: -0.000 var 2.30
+  contrast (wall row) = 1.003
+  shots for a standard error of 30% / 10% of the wall contrast on each quantity (no reference run needed: <N_s> = 16 exactly at theta=0):
+    signal: wall row       var 1.87: 30% ->   21 shots, 10% ->  186 shots
+    signal: rows 1+2       var 3.69: 30% ->   41 shots, 10% ->  368 shots
+    signal: far wall       var 1.86: 30% ->   21 shots, 10% ->  185 shots
+    DW control: far wall   var 1.86: 30% ->   21 shots, 10% ->  186 shots
+    DW control: wall row   var 1.86: 30% ->   21 shots, 10% ->  186 shots
+    trivial: wall row      var 0.72: 30% ->    8 shots, 10% ->   72 shots
+    R5: wall row           var 1.87: 30% ->   21 shots, 10% ->  186 shots
+  anomaly sums on the wall row: anomalous -10.029, anomaly-free -0.001
+    standard error 30% of 10.0 on the sum: shots per species L3,L4,L5 = [ 8 10 13] (optimal, total 31), or 11 each (equal)
+    standard error 10% of 10.0 on the sum: shots per species L3,L4,L5 = [ 67  89 112] (optimal, total 268), or 93 each (equal)
+
+== piecewise-exact DW control and signal at long ramps (slow-limit values)
+  n=24: DW [-1.046 -0.003  0.003  1.046]   signal [-1.022  0.497  0.501  0.024]
+  n=32: DW [-1.014 -0.002  0.002  1.014]   signal [-0.991  0.484  0.485  0.023]
+  n=48: DW [-1.009 -0.     0.     1.009]   signal [-0.987  0.482  0.482  0.022]
+  n=64: DW [-1.003 -0.001  0.001  1.003]   signal [-0.981  0.479  0.48   0.022]

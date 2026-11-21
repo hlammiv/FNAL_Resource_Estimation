@@ -1,0 +1,40 @@
+H(pieces) == H(e1 literal): 0.0
+rank of hop matrix s3(s1+1)/2: 1  s3(s2+1)/2: 1
+
+== edge spectrum, W=4, L=16 antiperiodic
+  k=-2.945 sin k=-0.1951 | E=-1.2523 row0=0.162 row3=0.186 | E=+1.2523 row0=0.186 row3=0.162 | third |E|=1.830
+  k=-2.553 sin k=-0.5556 | E=-1.2272 row0=0.140 row3=0.217 | E=+1.2272 row0=0.217 row3=0.140 | third |E|=1.772
+  k=-2.160 sin k=-0.8315 | E=+1.1781 row0=0.264 row3=0.116 | E=-1.1781 row0=0.116 row3=0.264 | third |E|=1.661
+  k=-1.767 sin k=-0.9808 | E=+1.1053 row0=0.349 row3=0.083 | E=-1.1053 row0=0.083 row3=0.349 | third |E|=1.504
+  k=-1.374 sin k=-0.9808 | E=+1.0016 row0=0.525 row3=0.039 | E=-1.0016 row0=0.039 row3=0.525 | third |E|=1.321
+  k=-0.982 sin k=-0.8315 | E=-0.8321 row0=0.004 row3=0.808 | E=+0.8321 row0=0.808 row3=0.004 | third |E|=1.155
+  k=-0.589 sin k=-0.5556 | E=-0.5556 row0=0.000 row3=0.972 | E=+0.5556 row0=0.972 row3=0.000 | third |E|=1.052
+  k=-0.196 sin k=-0.1951 | E=-0.1951 row0=0.000 row3=1.000 | E=+0.1951 row0=1.000 row3=0.000 | third |E|=1.006
+  k=+0.196 sin k=+0.1951 | E=-0.1951 row0=1.000 row3=0.000 | E=+0.1951 row0=0.000 row3=1.000 | third |E|=1.006
+  k=+0.589 sin k=+0.5556 | E=-0.5556 row0=0.972 row3=0.000 | E=+0.5556 row0=0.000 row3=0.972 | third |E|=1.052
+  k=+0.982 sin k=+0.8315 | E=-0.8321 row0=0.808 row3=0.004 | E=+0.8321 row0=0.004 row3=0.808 | third |E|=1.155
+  k=+1.374 sin k=+0.9808 | E=-1.0016 row0=0.525 row3=0.039 | E=+1.0016 row0=0.039 row3=0.525 | third |E|=1.321
+  k=+1.767 sin k=+0.9808 | E=-1.1053 row0=0.349 row3=0.083 | E=+1.1053 row0=0.083 row3=0.349 | third |E|=1.504
+  k=+2.160 sin k=+0.8315 | E=+1.1781 row0=0.116 row3=0.264 | E=-1.1781 row0=0.264 row3=0.116 | third |E|=1.661
+  k=+2.553 sin k=+0.5556 | E=-1.2272 row0=0.217 row3=0.140 | E=+1.2272 row0=0.140 row3=0.217 | third |E|=1.772
+  k=+2.945 sin k=+0.1951 | E=-1.2523 row0=0.186 row3=0.162 | E=+1.2523 row0=0.162 row3=0.186 | third |E|=1.830
+  edge momenta (|E|<0.9 and >70% on the wall row): row 0: 6  row 3: 6
+  half-filling gap 0.3902; levels with |E|<0.9: 12; exactly W filled per k: yes (asserted)
+  ground-state row occupations: [16. 16. 16. 16.]  site density uniform? 7.771561172376096e-16
+
+== arms, 4x16, 16 sweeps, dt=0.25, q theta_max = 2 pi
+  signal: holonomy rows 0,1          dN rows [-1.053  0.517  0.501  0.034]  (vs untouched ground state: [-1.053  0.517  0.501  0.034]);  theta=0 Trotter drift of rows: [-0. -0. -0. -0.]
+  control DW: holonomy all rows      dN rows [-1.087  0.013 -0.013  1.087]  (vs untouched ground state: [-1.087  0.013 -0.013  1.087]);  theta=0 Trotter drift of rows: [-0. -0. -0. -0.]
+  control trivial M=-1 (r=1)         dN rows [ 0.011 -0.001 -0.006 -0.004]  (vs untouched ground state: [ 0.011 -0.001 -0.006 -0.004]);  theta=0 Trotter drift of rows: [-0. -0. -0. -0.]
+  control hopping off                dN rows [0. 0. 0. 0.]  (vs untouched ground state: [-0. -0. -0. -0.]);  theta=0 Trotter drift of rows: [-0. -0. -0. -0.]
+  opposite chirality (M,r)=(-1,-1)   dN rows [ 1.053 -0.517 -0.501 -0.034]  (vs untouched ground state: [ 1.053 -0.517 -0.501 -0.034]);  theta=0 Trotter drift of rows: [-0. -0. -0. -0.]
+
+== common field theta_max = 2 pi/5, rows 0,1, 16 sweeps
+  q=3 chir=+1: [-0.631  0.31   0.301  0.02 ]
+  q=4 chir=+1: [-0.842  0.413  0.401  0.027]
+  q=5 chir=+1: [-1.053  0.517  0.501  0.034]
+  q=5 chir=-1: [ 1.053 -0.517 -0.501 -0.034]
+  sum q dN by row, {L3,L4,R5}: [ 0.004 -0.004  0.    -0.001]
+  sum q dN by row, {L3,L4,L5}: [-10.522   5.168   5.013   0.341]
+  sum q dN by row, vector-like {L3,R3}: [0. 0. 0. 0.]
+  wall row dN / (q theta/2pi): [np.float64(-1.0514), np.float64(-1.052), np.float64(-1.0526)]

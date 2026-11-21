@@ -1,0 +1,34 @@
+n=6 c=1: lowest |E| at the critical point lam=1/2: 0.209; final rim spacing 0.233
+-- (1) pump alone from the exact ground state: dN(region) [static -0.96..-0.98], Var; trivial control dN
+   dt=0.25 sweeps= 16 T=  4.0: dN=-0.989 Var=1.77   trivial control dN=+0.0000
+   dt=0.25 sweeps= 32 T=  8.0: dN=-0.951 Var=1.74   trivial control dN=+0.0107
+   dt=0.35 sweeps= 12 T=  4.2: dN=-0.975 Var=1.89   trivial control dN=-0.4695
+   dt=0.35 sweeps= 24 T=  8.4: dN=-0.925 Var=1.88   trivial control dN=-0.2160
+   dt=0.50 sweeps=  8 T=  4.0: dN=-0.884 Var=2.36   trivial control dN=-0.3362
+   dt=0.50 sweeps= 12 T=  6.0: dN=-0.794 Var=2.43   trivial control dN=-0.4244
+   dt=0.50 sweeps= 16 T=  8.0: dN=-0.806 Var=2.51   trivial control dN=-0.2513
+   dt=0.50 sweeps= 24 T= 12.0: dN=-0.764 Var=2.45   trivial control dN=-0.1449
+   dt=0.70 sweeps=  8 T=  5.6: dN=-0.457 Var=3.96   trivial control dN=-0.2384
+   dt=0.70 sweeps= 12 T=  8.4: dN=-0.416 Var=3.89   trivial control dN=-0.3428
+   dt=0.70 sweeps= 16 T= 11.2: dN=-0.239 Var=3.93   trivial control dN=-0.5447
+   dt=1.00 sweeps=  8 T=  8.0: dN=+0.400 Var=4.25   trivial control dN=+0.5424
+   dt=1.00 sweeps= 12 T= 12.0: dN=+0.002 Var=4.26   trivial control dN=+0.1277
+-- (2) preparation ramp alone: bulk particles+holes left (|E|>0.9 of the final H)
+   dt=0.25 sweeps= 40 T= 10.0 schedule=sin^2: bulk excitations=0.901
+   dt=0.25 sweeps= 80 T= 20.0 schedule=sin^2: bulk excitations=0.278
+   dt=0.35 sweeps= 30 T= 10.5 schedule=sin^2: bulk excitations=1.172
+   dt=0.35 sweeps= 60 T= 21.0 schedule=sin^2: bulk excitations=0.572
+   dt=0.50 sweeps= 20 T= 10.0 schedule=sin^2: bulk excitations=3.146
+   dt=0.50 sweeps= 40 T= 20.0 schedule=sin^2: bulk excitations=2.279
+   dt=0.50 sweeps= 80 T= 40.0 schedule=sin^2: bulk excitations=2.041
+   dt=0.25 sweeps= 40 T= 10.0 schedule=cubic-slow: bulk excitations=1.540
+   dt=0.25 sweeps= 80 T= 20.0 schedule=cubic-slow: bulk excitations=0.484
+   dt=0.35 sweeps= 30 T= 10.5 schedule=cubic-slow: bulk excitations=1.787
+   dt=0.35 sweeps= 60 T= 21.0 schedule=cubic-slow: bulk excitations=0.755
+   dt=0.50 sweeps= 20 T= 10.0 schedule=cubic-slow: bulk excitations=3.274
+   dt=0.50 sweeps= 40 T= 20.0 schedule=cubic-slow: bulk excitations=2.591
+-- (3) Trotter step alone: holding the exact ground state for 10 sweeps, apparent excitations
+   dt=0.25: apparent bulk excitations 0.1467
+   dt=0.35: apparent bulk excitations 0.6236
+   dt=0.50: apparent bulk excitations 3.7129
+   dt=0.70: apparent bulk excitations 12.7586

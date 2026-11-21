@@ -1,0 +1,4 @@
+# Lx=4 Ly=2 arm=ctl sectors=13 dim=3.465e+07
+   g=6.0 theta=+0.000 E0=-30.134389112 (Lanczos E1 estimate -29.47910) its=58 time=844s
+   g=6.0 theta=+0.080 E0=-30.108232961 (Lanczos E1 estimate -29.45633) its=58 time=1937s
+g=  6.00 arm=ctl  E0=-30.13438911  E0''=8.173797  R = 2 pi Lx E0''/2 = 102.7150  asym=0.00e+00

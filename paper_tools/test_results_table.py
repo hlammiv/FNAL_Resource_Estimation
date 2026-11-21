@@ -35,12 +35,12 @@ LABEL = {"nu_nucleus": 2, "mu2e_0nubb": 3, "hybrid_lqcd": 4, "qgp_transport": 5,
          "curved_space": 7, "baryogenesis": 8, "chiral": 9, "finite_density": 10}
 LQ_TARGET = {"2028": 250, "2033": 1000}
 NEAR = 3.0
-SECONDS = {"d": 86400.0, "yr": YEAR, "mo": YEAR / 12}
+SECONDS = {"h": 3600.0, "d": 86400.0, "yr": YEAR, "mo": YEAR / 12}   # "h": CH91121, Ch. 9's 2033 first result '10.3 h'
 
 # Not results: removed before numbers are read.
 NOT_NUMBERS = (r"\\fits(?:yes|near|no|open)",)
 NUMBER = re.compile(r"(\\sim\s*)?(\d+(?:\.\d+)?)(?:\\times\s*10\^\{(\d+)\})?")
-UNIT = re.compile(r"\$?\s*(\\times|\\%|yr\b|d\b|mo\b|LQ\b)")
+UNIT = re.compile(r"\$?\s*(\\times|\\%|yr\b|d\b|h\b|mo\b|LQ\b)")
 
 
 @lru_cache(maxsize=None)
@@ -78,9 +78,9 @@ def campaign_over_window(ch, end=1):
 # bound when its 2033 shot is. PR-q-09 (2026-11-13, replaces referee follow-up F6): a lower bound below 1x its target
 # is open; at or above 1x it is near or a miss by the point-value thresholds. The bound applies to the hard operations
 # only; the register is a point value.
-# rn_est v2 (2026-11-14): Ch. 9's 2033 cell prints ${\gtrsim}$ (the chapter's counts and wall times are lower bounds),
-# so its campaign below the window is open, not a fit: it fits only under the free-lattice readout.
-LOWER_BOUND = {(8, "2028"), (10, "2028"), (6, "2033"), (8, "2033"), (9, "2033"), (10, "2033")}
+# rn_est v2 (2026-11-14) to CH91121 (2026-11-21): Ch. 9's 2033 cell printed ${\gtrsim}$ for the SU(2)-Higgs N_CS test.
+# The gauged-ladder target is a point count (nothing omitted from the sweep), so (9, "2033") left the set.
+LOWER_BOUND = {(8, "2028"), (10, "2028"), (6, "2033"), (8, "2033"), (10, "2033")}
 
 
 ORDER = (r"\fitsyes", r"\fitsopen", r"\fitsnear", r"\fitsno")
@@ -113,7 +113,7 @@ def wall_sources(ch, key):
 
 # Ranges printed as one number because the model gives one value at the printed precision.
 ONE_VALUE = {(2, "wall_first_result_s"), (2, "wall_campaign_s"), (8, "wall_first_result_s"),
-             (8, "wall_campaign_s"), (9, "wall_first_result_s")}
+             (8, "wall_campaign_s"), (9, "wall_first_result_s"), (9, "wall_campaign_s")}
 DIGITAL = sorted(LABEL.values())
 
 
@@ -201,16 +201,21 @@ def test_registers_bullet():
     registers = [lq(ch, "2028") for ch in DIGITAL]
     assert f"All nine 2028 benchmarks fit the 250-LQ register, at {min(registers):.0f}--{max(registers):.0f} LQ." in top_line()
     assert max(registers) <= 250
-    large = [lq(ch, "2033") for ch in (6, 7, 8, 9, 10)]   # staggered ruling 2026-11-13: Ch. 5 dropped to 2^3 (436-536 LQ); was (5, 6, 7, 9)
-    # NUM1117-1 2026-11-17: the bullet now names Chs. 6-10 (upper ends 964, 1050, 1000, 1235, 1014); was 'reach ... LQ in Chs.' 6, 7, 9
-    assert (f"The 2033 registers of Chs.~\\ref{{ch:collider}}--\\ref{{ch:finite_density}} reach "
-            f"${min(large):.0f}$--${max(large):.0f}$ LQ") in top_line()
+    large = [lq(ch, "2033") for ch in (6, 7, 8, 10)]   # staggered ruling 2026-11-13: Ch. 5 dropped to 2^3 (436-536 LQ); was (5, 6, 7, 9)
+    # NUM1117-1 2026-11-17: the bullet named Chs. 6-10 (upper ends 964, 1050, 1000, 1235, 1014); was 'reach ... LQ in Chs.' 6, 7, 9
+    # CH91121 2026-11-21: Ch. 9's ladder is 833 LQ, below 1000, so the bullet names Chs. 6-8 and 10 (964-1050)
+    assert [ch for ch in DIGITAL if lq(ch, "2033") > 900] == [2, 6, 7, 8, 10] and lq(9, "2033") < 900
+    assert (f"The 2033 registers of Chs.~\\ref{{ch:collider}}--\\ref{{ch:baryogenesis}} and~\\ref{{ch:finite_density}} reach "
+            f"${min(large):.0f}$--${max(large):.0f}$ LQ, from ${100 * (1 - min(large) / 1000):.0f}\\%$ below to "
+            f"${100 * (max(large) / 1000 - 1):.0f}\\%$ above 1000 LQ") in top_line()
 
 
 # PR-cross-1 2026-11-13: the bullet compares upper ends (5.6 to 41). Ch. 3 string-count Trotter step (2026-11-13):
 # Ch. 3's 2033 headline is 4.7x, so six 2033 instances exceed 1e9, from 4.7 to 41 (was five, 5.6 to 41).
 # RV1118-3d (2026-11-18): Ch. 3 at the USDB gap is 2.0x, still above 1e9, so six, from 2 to 44
-@pytest.mark.parametrize("era,target,lo_end,count", [("2028", r"$10^{5}$", 1, "Five"), ("2033", r"$10^{9}$", 1, "Seven")])
+# CH91121 (2026-11-21): Ch. 9's ladder is 0.93x, so six 2033 instances exceed 1e9, from 2 to 25 (was seven, 2 to 44);
+# its 2028 slab is 1.08x (1.1 at two digits), still one of the five, and the 2028 ends stay 1.1 and 9.1
+@pytest.mark.parametrize("era,target,lo_end,count", [("2028", r"$10^{5}$", 1, "Five"), ("2033", r"$10^{9}$", 1, "Six")])
 def test_hard_operations_bullet(era, target, lo_end, count):
     above = [ch for ch in DIGITAL if float(f"{over(ch, era):.2g}") > 1.0]
     assert len(above) == {"Five": 5, "Six": 6, "Seven": 7}[count]   # RV1118-8b-mark: Ch. 8's nucleation circuit with the dissipator (13x)
@@ -221,21 +226,23 @@ def test_hard_operations_bullet(era, target, lo_end, count):
 
 
 def test_co_design_band_in_bullet():
-    assert [ch for ch in DIGITAL if over(ch, "2033") >= 10] == [6, 7, 8, 9]   # RV1118-8b-mark: Ch. 8 at 13x   # staggered ruling 2026-11-13: Ch. 5 on 2^3 is 2.5-9.4x (was [5, 6, 7, 9])
+    assert ("three of those (Chs.~\\ref{ch:collider}, \\ref{ch:curved_space} and~\\ref{ch:baryogenesis}) reach the "
+            "co-design band, Chs.~\\ref{ch:collider} and~\\ref{ch:baryogenesis} only at their upper ends") in top_line()
+    assert [ch for ch in DIGITAL if over(ch, "2033") >= 10] == [6, 7, 8]   # CH91121: Ch. 9 left (0.93x); RV1118-8b-mark: Ch. 8 at 13x   # staggered ruling 2026-11-13: Ch. 5 on 2^3 is 2.5-9.4x (was [5, 6, 7, 9])
     assert over(6, "2033", 0) < 10 <= over(6, "2033", 1)      # "Ch. 6 at its upper end"
     assert over(8, "2033", 0) < 10 <= over(8, "2033", 1)      # RV1118-8b-mark: "Chs. 6 and 8 only at their upper ends"
 
 
 def test_machine_time_bullet():
     within = [ch for ch in DIGITAL if campaign_over_window(ch) <= 1 and (ch, "2033") not in LOWER_BOUND]
-    assert within == [2, 3, 4, 7]       # RV1118-4d 2026-11-19: Ch. 4 at the unary-iteration load only (1.6-4.6 yr) fits          # rn_est v2 2026-11-14: Ch. 9 (2.1-2.8 yr) is a lower bound below the window; F6: Ch. 8 is one
-    assert [ch for ch in DIGITAL if campaign_status(ch) == r"\fitsopen"] == [8, 9]  # PR-q-09: Ch. 10 (1.7x) is near; rn_est v2: Ch. 9 open
+    assert within == [2, 3, 4, 7, 9]    # CH91121 2026-11-21: Ch. 9's ladder campaign, 20.4 d, a point value       # RV1118-4d 2026-11-19: Ch. 4 at the unary-iteration load only (1.6-4.6 yr) fits          # rn_est v2 2026-11-14: Ch. 9 (2.1-2.8 yr) is a lower bound below the window; F6: Ch. 8 is one
+    assert [ch for ch in DIGITAL if campaign_status(ch) == r"\fitsopen"] == [8]   # CH91121: Ch. 9 fits (was open)  # PR-q-09: Ch. 10 (1.7x) is near; rn_est v2: Ch. 9 open
     misses = [ch for ch in DIGITAL if campaign_status(ch) in (r"\fitsnear", r"\fitsno")]
     assert misses == [5, 6, 10]
     text = top_line()
-    assert ("Four of the nine campaigns fit the five-year window on one machine. Chs.~\\ref{ch:baryogenesis} and~"
-            "\\ref{ch:chiral} give lower bounds below it") in text   # VP2-ch1-a 2026-11-15 split   # re-pinned rn_est v2 2026-11-14 (PR-q-09: 'Ch. 8's gives a lower bound')
-    assert "Ch.~\\ref{ch:chiral}'s bound holds only under the free-lattice readout" in text   # VP2-ch1-a 2026-11-15
+    assert ("Five of the nine campaigns fit the five-year window on one machine. Ch.~\\ref{ch:baryogenesis} gives a "
+            "lower bound below it, but its scan") in text   # CH91121 2026-11-21 (was 'Four ... Chs. 8 and 9 give lower bounds')   # VP2-ch1-a 2026-11-15 split   # re-pinned rn_est v2 2026-11-14 (PR-q-09: 'Ch. 8's gives a lower bound')
+    assert "free-lattice readout" not in text      # CH91121: the clause went with the SU(2)-Higgs N_CS test (VP2-ch1-a 2026-11-15)
     assert "The other three miss at their upper ends" in text
     # RV1118-10c (2026-11-18): with the filter degree from the mass-term bound, Ch. 10's depth floor at the upper end
     # (6.2 yr) also exceeds the window, so no miss closes with more factories there (was 'every range but Ch. 10's')
@@ -275,9 +282,10 @@ def test_wall_time_sentence():
     text = top_line()
     lo = {ch: min(walls_2028(ch)) for ch in DIGITAL}
     hi = {ch: max(walls_2028(ch)) for ch in DIGITAL}
-    assert min(lo, key=lo.get) == 5 and max(hi, key=hi.get) == 2
+    # CH91121 (2026-11-21): the shortest is now Ch. 9's slab first result, 4.9 s (49 shots of 94.5-108 ms), below Ch. 5's 19 s
+    assert min(lo, key=lo.get) == 9 and max(hi, key=hi.get) == 2
     assert x(8, "2028", "slope_wall_min") * 60 == pytest.approx(hi[8])
-    assert (f"from ${lo[5]:.0f}$~s (the first result of Ch.~\\ref{{ch:qgp_transport}}) to "
+    assert (f"from ${lo[9]:.2g}$~s (the first result of Ch.~\\ref{{ch:chiral}}) to "
             f"${hi[2] / 3600:.1f}$~h (Ch.~\\ref{{ch:nu_nucleus}} at its T-depth)") in text
 
 
@@ -294,14 +302,15 @@ def test_measured_reaction_time_sentence():
     # 10 us while fully depth-bound (10-29 yr at 63 us). Chs. 5 and 6 miss by more than 3x at 10 us already and are
     # not named. Ch. 2 has no 2033 T-depth. Chs. 3 and 7 stay inside the window.
     has_depth = [ch for ch in DIGITAL if result(ch, "2033").intermediates.get("floor_wall_s") is not None]
-    assert [ch for ch in DIGITAL if ch not in has_depth] == [2]
+    # CH91121 (2026-11-21): Ch. 9's 2033 ladder has no T-depth either (nothing compiled), so it leaves the sentence
+    assert [ch for ch in DIGITAL if ch not in has_depth] == [2, 9]
     over = {ch: campaign_at_measured_reaction(ch) / WINDOW_S for ch in has_depth}
     exceed = [ch for ch in has_depth if over[ch] > 1]
-    assert exceed == [4, 5, 6, 8, 9, 10]
+    assert exceed == [4, 5, 6, 8, 10]
     named = [ch for ch in exceed if campaign_status(ch) != r"\fitsno"]
-    assert named == [4, 8, 9, 10]
+    assert named == [4, 8, 10]
     assert [ch for ch in named if over[ch] > 5] == [4, 10]
-    assert ("At the measured $63\\,\\mu$s, the campaigns of Chs.~\\ref{ch:hybrid_lqcd} and~\\ref{ch:baryogenesis}--"
+    assert ("At the measured $63\\,\\mu$s, the campaigns of Chs.~\\ref{ch:hybrid_lqcd}, \\ref{ch:baryogenesis} and~"
             "\\ref{ch:finite_density} exceed five years, Chs.~\\ref{ch:hybrid_lqcd} and~\\ref{ch:finite_density} by more "
             "than $5\\times$ at their upper ends.") in top_line()
 
@@ -310,7 +319,7 @@ def test_measured_reaction_time_sentence():
 # 2033 wall times lower bounds in the chapter (omitted shots and circuit parts), so their cells now carry it too.
 # Their marks do not move (a lower bound above its target takes the mark of its value). Ch. 2 is held: its campaign
 # is inside the window, so the mark rule would turn it open.
-WALL_LOWER_BOUND = {5, 6, 8, 9, 10}
+WALL_LOWER_BOUND = {5, 6, 8, 10}      # CH91121 (2026-11-21): Ch. 9's ladder walls are the serial count, no mark (was in)
 
 
 @pytest.mark.parametrize("ch", DIGITAL)

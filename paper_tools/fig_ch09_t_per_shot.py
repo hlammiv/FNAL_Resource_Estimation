@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ch. 9: T per shot of the 2033 target across the counted variations, against the 10^9 T target.
+"""Ch. 9 RECORD (not in the chapter since the CH91121 redraft): T per shot of the retired 3^3 SU(2)-Higgs 2033 target across the counted variations, against the 10^9 T target.
 
 Every value comes from the Ch. 9 model. The Yukawa band reruns the model at y rho_max = 0.3 and 2
 (Assumption yukawa_weight_band).
@@ -15,7 +15,8 @@ import fnalfig as ff
 
 def data():
     m = estimates.load(9)
-    a = m.Assumptions()
+    # CH91121 (2026-11-21): the 3^3 SU(2)-Higgs target is a record and the figure left the chapter; it draws the record
+    a = dataclasses.replace(m.Assumptions(), instance_2033=c.Assumed("su2_higgs", "record instance (retired figure)"))
     i = m.model(a, "2033").intermediates
     w_lo, w_hi = a.yukawa_weight_band.lo, a.yukawa_weight_band.hi
     # weight = y rho_max: the band's ends are y = 0.3 at rho_max a = 1 and y = 1 at rho_max a = 2

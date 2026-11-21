@@ -1,0 +1,9 @@
+signal 16 max |N_s - 16| with the ramp off: 2.7711166694643907e-13  max site density dev: 2.7644553313166398e-14
+signal 20 max |N_s - 16| with the ramp off: 3.4283687000424834e-13  max site density dev: 3.275157922644212e-14
+signal 24 max |N_s - 16| with the ramp off: 4.085620730620576e-13  max site density dev: 3.8413716652030416e-14
+trivial 16 max |N_s - 16| with the ramp off: 2.0605739337042905e-13  max site density dev: 2.4980018054066022e-14
+trivial 20 max |N_s - 16| with the ramp off: 2.6290081223123707e-13  max site density dev: 2.9531932455029164e-14
+trivial 24 max |N_s - 16| with the ramp off: 3.126388037344441e-13  max site density dev: 3.5083047578154947e-14
+R 16 max |N_s - 16| with the ramp off: 3.694822225952521e-13  max site density dev: 3.7414515929867775e-14
+R 20 max |N_s - 16| with the ramp off: 4.511946372076636e-13  max site density dev: 4.596323321948148e-14
+R 24 max |N_s - 16| with the ramp off: 5.400124791776761e-13  max site density dev: 5.417888360170764e-14

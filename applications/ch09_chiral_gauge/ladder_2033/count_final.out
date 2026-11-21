@@ -1,0 +1,86 @@
+Final instances.  dt = 0.05 per sweep.  Ramp time = 6.25 Lx (ramp time x edge level spacing 2 pi v / Lx = 78, ASSUMED, not emulated).
+Evolution 47.5 = 1.5 periods of the chiral-count mode at e^2 = 0.0025 (omega = 0.20); 23.75 at e^2 = 0.01.
+
+### smaller variant (ramp 100, evolution 47.5): ladder 16 x 4, 4 flavors, holonomy Z_256
+   logical qubits: 256 fermion + 33 gauge and arithmetic + 32 phasing/synthesis = 321  (0.32 x 1000)
+   Slater determinants, 4 flavors (Givens) + rotor Gaussian   rot      12543  Tof           0  direct T          0 -> T  3.179e+05
+   hops, 2950 sweeps (HWP)                                    rot     920400  Tof     4755400  direct T          0 -> T  5.661e+07
+   hop phases e^(+-i pi/4), 2950 sweeps                       rot          0  Tof           0  direct T    2643200 -> T  2.643e+06
+   six-fermion terms, 2950 sweeps x 32                        rot     188800  Tof      377600  direct T          0 -> T  7.428e+06
+   Coulomb term + wrap phase + 2 QFT, 2950 sweeps             rot    1699200  Tof     2955900  direct T          0 -> T  6.375e+07
+   per sweep: 952 rotations (312 hop, 64 six-fermion, 576 gauge), 2742 Toffolis (1612 hop, 128 six-fermion, 1002 gauge), 896 T -> 4.421e+04 T
+   rotations per shot 2.821e+06, eps_rot 5.95e-05, T per rotation 25.3
+   sweeps: 2000 preparation ramp + 950 evolution = 2950
+   T per shot 1.308e+08 = 0.13 x 1e9;  eps_l = 0.1/T = 7.6e-10
+   first result: 40 shots, serial wall 5.23e+03 s = 0.0605 d
+   campaign: 1900 shots, serial wall 2.48e+05 s = 2.88 d
+
+### 2033 target (ramp 300, evolution 47.5): ladder 48 x 4, 4 flavors, holonomy Z_256
+   logical qubits: 768 fermion + 33 gauge and arithmetic + 32 phasing/synthesis = 833  (0.83 x 1000)
+   Slater determinants, 4 flavors (Givens) + rotor Gaussian   rot     110847  Tof           0  direct T          0 -> T  2.989e+06
+   hops, 6950 sweeps (HWP)                                    rot    6505200  Tof    33610200  direct T          0 -> T  4.107e+08
+   hop phases e^(+-i pi/4), 6950 sweeps                       rot          0  Tof           0  direct T   18681600 -> T  1.868e+07
+   six-fermion terms, 6950 sweeps x 96                        rot    1334400  Tof     2668800  direct T          0 -> T  5.466e+07
+   Coulomb term + wrap phase + 2 QFT, 6950 sweeps             rot   12009600  Tof    16749500  direct T          0 -> T  4.411e+08
+   per sweep: 2856 rotations (936 hop, 192 six-fermion, 1728 gauge), 7630 Toffolis (4836 hop, 384 six-fermion, 2410 gauge), 2688 T -> 1.331e+05 T
+   rotations per shot 1.996e+07, eps_rot 2.24e-05, T per rotation 27.0
+   sweeps: 6000 preparation ramp + 950 evolution = 6950
+   T per shot 9.281e+08 = 0.93 x 1e9;  eps_l = 0.1/T = 1.1e-10
+   first result: 40 shots, serial wall 3.71e+04 s = 0.43 d
+   campaign: 1900 shots, serial wall 1.76e+06 s = 20.4 d
+
+### larger variant (ramp 400, evolution 47.5): ladder 64 x 4, 4 flavors, holonomy Z_256
+   logical qubits: 1024 fermion + 33 gauge and arithmetic + 32 phasing/synthesis = 1089  (1.09 x 1000)
+   Slater determinants, 4 flavors (Givens) + rotor Gaussian   rot     196863  Tof           0  direct T          0 -> T  5.397e+06
+   hops, 8950 sweeps (HWP)                                    rot   11169600  Tof    57709600  direct T          0 -> T  7.102e+08
+   hop phases e^(+-i pi/4), 8950 sweeps                       rot          0  Tof           0  direct T   32076800 -> T  3.208e+07
+   six-fermion terms, 8950 sweeps x 128                       rot    2291200  Tof     4582400  direct T          0 -> T  9.489e+07
+   Coulomb term + wrap phase + 2 QFT, 8950 sweeps             rot   20620800  Tof    27870300  direct T          0 -> T  7.604e+08
+   per sweep: 3808 rotations (1248 hop, 256 six-fermion, 2304 gauge), 10074 Toffolis (6448 hop, 512 six-fermion, 3114 gauge), 3584 T -> 1.785e+05 T
+   rotations per shot 3.428e+07, eps_rot 1.71e-05, T per rotation 27.4
+   sweeps: 8000 preparation ramp + 950 evolution = 8950
+   T per shot 1.603e+09 = 1.60 x 1e9;  eps_l = 0.1/T = 6.2e-11
+   first result: 40 shots, serial wall 6.41e+04 s = 0.742 d
+   campaign: 1900 shots, serial wall 3.05e+06 s = 35.2 d
+
+### 2033 target at e^2 = 0.01 (ramp 300, evolution 23.75): ladder 48 x 4, 4 flavors, holonomy Z_256
+   logical qubits: 768 fermion + 33 gauge and arithmetic + 32 phasing/synthesis = 833  (0.83 x 1000)
+   Slater determinants, 4 flavors (Givens) + rotor Gaussian   rot     110847  Tof           0  direct T          0 -> T  2.982e+06
+   hops, 6475 sweeps (HWP)                                    rot    6060600  Tof    31313100  direct T          0 -> T  3.823e+08
+   hop phases e^(+-i pi/4), 6475 sweeps                       rot          0  Tof           0  direct T   17404800 -> T  1.740e+07
+   six-fermion terms, 6475 sweeps x 96                        rot    1243200  Tof     2486400  direct T          0 -> T  5.085e+07
+   Coulomb term + wrap phase + 2 QFT, 6475 sweeps             rot   11188800  Tof    15604750  direct T          0 -> T  4.103e+08
+   per sweep: 2856 rotations (936 hop, 192 six-fermion, 1728 gauge), 7630 Toffolis (4836 hop, 384 six-fermion, 2410 gauge), 2688 T -> 1.329e+05 T
+   rotations per shot 1.860e+07, eps_rot 2.32e-05, T per rotation 26.9
+   sweeps: 6000 preparation ramp + 475 evolution = 6475
+   T per shot 8.638e+08 = 0.86 x 1e9;  eps_l = 0.1/T = 1.2e-10
+   first result: 40 shots, serial wall 3.46e+04 s = 0.4 d
+   campaign: 1900 shots, serial wall 1.64e+06 s = 19 d
+
+### 2033 target with half the ramp (ramp 150, evolution 47.5): ladder 48 x 4, 4 flavors, holonomy Z_256
+   logical qubits: 768 fermion + 33 gauge and arithmetic + 32 phasing/synthesis = 833  (0.83 x 1000)
+   Slater determinants, 4 flavors (Givens) + rotor Gaussian   rot     110847  Tof           0  direct T          0 -> T  2.937e+06
+   hops, 3950 sweeps (HWP)                                    rot    3697200  Tof    19102200  direct T          0 -> T  2.317e+08
+   hop phases e^(+-i pi/4), 3950 sweeps                       rot          0  Tof           0  direct T   10617600 -> T  1.062e+07
+   six-fermion terms, 3950 sweeps x 96                        rot     758400  Tof     1516800  direct T          0 -> T  3.071e+07
+   Coulomb term + wrap phase + 2 QFT, 3950 sweeps             rot    6825600  Tof     9519500  direct T          0 -> T  2.475e+08
+   per sweep: 2856 rotations (936 hop, 192 six-fermion, 1728 gauge), 7630 Toffolis (4836 hop, 384 six-fermion, 2410 gauge), 2688 T -> 1.318e+05 T
+   rotations per shot 1.139e+07, eps_rot 2.96e-05, T per rotation 26.5
+   sweeps: 3000 preparation ramp + 950 evolution = 3950
+   T per shot 5.235e+08 = 0.52 x 1e9;  eps_l = 0.1/T = 1.9e-10
+   first result: 40 shots, serial wall 2.09e+04 s = 0.242 d
+   campaign: 1900 shots, serial wall 9.95e+05 s = 11.5 d
+
+### 2033 target at dt = 0.1 (first-order gaps 9% off on the 2x2 test): ladder 48 x 4, 4 flavors, holonomy Z_256
+   logical qubits: 768 fermion + 33 gauge and arithmetic + 32 phasing/synthesis = 833  (0.83 x 1000)
+   Slater determinants, 4 flavors (Givens) + rotor Gaussian   rot     110847  Tof           0  direct T          0 -> T  2.926e+06
+   hops, 3475 sweeps (HWP)                                    rot    3252600  Tof    16805100  direct T          0 -> T  2.035e+08
+   hop phases e^(+-i pi/4), 3475 sweeps                       rot          0  Tof           0  direct T    9340800 -> T  9.341e+06
+   six-fermion terms, 3475 sweeps x 96                        rot     667200  Tof     1334400  direct T          0 -> T  2.695e+07
+   Coulomb term + wrap phase + 2 QFT, 3475 sweeps             rot    6004800  Tof     8374750  direct T          0 -> T  2.171e+08
+   per sweep: 2856 rotations (936 hop, 192 six-fermion, 1728 gauge), 7630 Toffolis (4836 hop, 384 six-fermion, 2410 gauge), 2688 T -> 1.315e+05 T
+   rotations per shot 1.004e+07, eps_rot 3.16e-05, T per rotation 26.4
+   sweeps: 3000 preparation ramp + 475 evolution = 3475
+   T per shot 4.598e+08 = 0.46 x 1e9;  eps_l = 0.1/T = 2.2e-10
+   first result: 40 shots, serial wall 1.84e+04 s = 0.213 d
+   campaign: 1900 shots, serial wall 8.74e+05 s = 10.1 d

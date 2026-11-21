@@ -625,100 +625,96 @@
   {
    "ch": 9,
    "era": "2028",
-   "label": "1+1D Z3 domain-wall, L=8, L5=4 (condensate)",
+   "label": "2+1D Wilson slab 4x16, anomaly inflow in a classical U(1) field",
    "lq": [
-    250,
-    250
+    202,
+    202
    ],
    "t": [
-    268994.91760371893,
-    288535.47382854996
+    94374.51282132258,
+    107895.95317345239
    ],
    "codesign": false,
-   "src": "app06 2028 box ('Logical qubits & 250 = 192 + 16 + 42', r25 R10: three spatial-hop groups per slot, weight bits in parallel, F* 10.4-13.0; r22-r24 '240 = 192 + 16 + 32'). 'Per-shot T & ~2.8e5 T-gates (2.7-2.9e5)'); lower end unchunked (268,995), upper end chunked to k <= 32 (288,535), the end that fits the 32 ancilla. r22 (E26): 31 phasing ancilla + 1 RUS (was 37 + 2 = 39, 247 LQ); the T count does not move",
-   "group": "Z3",
-   "shots": 1124.9999999999998,
-   "route": "domain-wall",
+   "src": "app06 2028 benchmark (CH91121 redraft): 'Logical qubits & 202 = 128 fermion + 62 adder + 12 synthesis', 'Per-shot T & 9.4e4 (1.08e5 for the domain-wall control)'; the band runs from the signal circuit (94,375) to the longest circuit (107,896). Before the redraft: the 1+1D Z3 domain wall, '250', '2.7-2.9e5' (PUBLISHED_RECORD)",
+   "group": "U(1) background",
+   "shots": 759,
+   "route": "Trotter (HWP), emulated in full",
+   "t_signal": [
+    94374.51282132258,
+    94374.51282132258
+   ],
+   "t_longest": 107895.95317345239,
    "f_star": [
-    10.418863854828055,
-    12.96522694227462
+    13.525463244452206,
+    22.44050146290248
    ],
-   "t_box": [
-    270000.0,
-    290000.0
-   ]
-  },
-  {
-   "ch": 9,
-   "era": "2033",
-   "label": "3D 3^3 SU(2)/2O overlap + Higgs, TPQ (Chern-Simons growth, method test)",
-   "lq": [
-    1235,
-    1235
-   ],
-   "t": [
-    43558398959.99652,
-    43558398959.99652
-   ],
-   "codesign": false,
-   "src": "app06 2033 box (rn_est v2 2026-11-14: 4.364e10 with the counting term, was 4.1e10; r26-yukawa 2026-11-06: '1235 = 432 + 486 + 270 + 47', 21,985 x 1,872,027 + gauge steps + reflections = 4.147e10; before the ruling '1015 = 216 + 486 + 270 + 43', sphaleron shot at 10a '1.9e10'; verifier 2026-10-04: 17 filter calls in 8 rounds (2k + 1), 1513 applications, 10,063 x t_dov = 1.8597e10; referee C1 (2026-10-04): the thermal filter at beta||H|| = 2Q / (T a) = 864, d_beta 89, 712 applications, 9262 x 1,847,860 = 1.7115e10 '1.7e10'; r25 '1.6e10': Yukawa inside (a second sgn sequence, 417 queries per application, 8790 x 1,847,747.1 = 1.6242e10) and the +5-LQ fan-out (R10). r24 box '1010 = 216 + 486 + 270 + 38', '8.2e9'; r24: kappa = 30, t = 10a, 450 steps x 19 + 240 = 8790 applications x 937,592.7 T = 8.2414e9; the condensate arm row '2.2e8' is the preparation alone). r22-r23 box: '~2.0e11': 65,643 applications x 3,058,805 T, carried exact and rounded once (R4). r22 (E26): the sign function on the single-particle kernel (arxiv_2607_28524; 598 Toffolis + 24 T + 6 rotations per query, 692 queries + lift + Higgs per application), N_Trotter from the state-dependent estimate (5031; range 1186-14,242), 13 applications per step, 38 ancilla. In the prose, not the box: the range 1.1-3.5e11, the worst-case bound 8.3e4 steps / 1.3e12, Ch. 5's fixed step 1.1e11. r21 box was 1005 LQ, ~1.8e13",
-   "group": "2O",
-   "shots": 495.4082747734103,
-   "route": "overlap+QSP",
-   "conditional": true,
-   "note": "SR-ch9-1 (2026-11-09): the 2033 count is conditional on the 17-call thermal filter (placeholder; a typical reference succeeds with ln p = -276) and on the counting-field Delta N_CS readout (rn_est v2 2026-11-14: sigma^2 45 at 10a and 104 at 5a on the free lattice, four settings; the Hadamard test needs 1.2e15 shots). Drawn as a dashed box in the landscape figure, as Chs. 5, 8 and 10.",
-   "sgn_architecture": "single_particle_lift",
-   "trotter_rule": "state",
-   "t_representative": 43558398959.99652,
-   "t_condensate_arm": 4921422857.933803,
-   "kappa": 30.0,
-   "t_evol_lattice": 10.0,
-   "t_range_step_count": [
-    33739431787.81392,
-    61834267300.427376
-   ],
-   "t_alternative_fixed_step": 36695979848.66607,
-   "t_alternative_worst_case_bound": 272906516747.08826,
-   "t_record_second_quantized": 35276148902959.37,
-   "t_short_time": 22245246887.510403,
    "wall_first_result_s": [
-    47368327.17356937,
-    47368327.17356937
+    4.899679935287402,
+    4.899679935287402
    ],
    "wall_campaign_s": [
-    67054019.005304575,
-    86739710.83703977
-   ],
-   "f_star": [
-    12.006337632041813,
-    12.10800628633553
+    74.1400144947672,
+    74.1400144947672
    ],
    "t_box": [
-    44000000000.0,
-    44000000000.0
+    94000.0,
+    108000.0
    ]
   },
   {
    "ch": 9,
    "era": "2033",
-   "label": "3D 4^3 pure SU(2)/2T, beta_L = 3 (Chern-Simons diffusion, same-lattice classical comparison)",
+   "label": "gauged 3-4-5-0 ladder 48x4, Z_256 holonomy",
    "lq": [
-    984,
-    984
+    833,
+    833
    ],
    "t": [
-    13771114122.564611,
-    13771114122.564611
+    928090176.2351738,
+    928090176.2351738
    ],
    "codesign": false,
-   "src": "app06 2033 box (rn_est v2 2026-11-14: 4.364e10 with the counting term, was 4.1e10; r26-yukawa 2026-11-06: '1235 = 432 + 486 + 270 + 47', 21,985 x 1,872,027 + gauge steps + reflections = 4.147e10; before the ruling '1015 = 216 + 486 + 270 + 43', sphaleron shot at 10a '1.9e10'; verifier 2026-10-04: 17 filter calls in 8 rounds (2k + 1), 1513 applications, 10,063 x t_dov = 1.8597e10; referee C1 (2026-10-04): the thermal filter at beta||H|| = 2Q / (T a) = 864, d_beta 89, 712 applications, 9262 x 1,847,860 = 1.7115e10 '1.7e10'; r25 '1.6e10': Yukawa inside (a second sgn sequence, 417 queries per application, 8790 x 1,847,747.1 = 1.6242e10) and the +5-LQ fan-out (R10). r24 box '1010 = 216 + 486 + 270 + 38', '8.2e9'; r24: kappa = 30, t = 10a, 450 steps x 19 + 240 = 8790 applications x 937,592.7 T = 8.2414e9; the condensate arm row '2.2e8' is the preparation alone). r22-r23 box: '~2.0e11': 65,643 applications x 3,058,805 T, carried exact and rounded once (R4). r22 (E26): the sign function on the single-particle kernel (arxiv_2607_28524; 598 Toffolis + 24 T + 6 rotations per query, 692 queries + lift + Higgs per application), N_Trotter from the state-dependent estimate (5031; range 1186-14,242), 13 applications per step, 38 ancilla. In the prose, not the box: the range 1.1-3.5e11, the worst-case bound 8.3e4 steps / 1.3e12, Ch. 5's fixed step 1.1e11. r21 box was 1005 LQ, ~1.8e13",
-   "group": "2T",
-   "shots": 2068.857407922099,
-   "route": "Trotter (KS) + counting field",
+   "src": "app06 2033 target (CH91121 redraft): 'Logical qubits & 833 = 768 fermion + 8 holonomy + 25 arithmetic + 32 ancilla', 'Per-shot T & 9.3e8 (6000 ramp and 950 evolution sweeps of 1.33e5 T)' (928,090,176). Before the redraft: the 3^3 SU(2)-Higgs overlap, '1235', '4.4e10' (PUBLISHED_RECORD)",
+   "group": "U(1) (Z_256 holonomy)",
+   "shots": 1900,
+   "route": "Trotter (HWP), not compiled",
    "conditional": true,
-   "note": "author decision 2026-11-14 (option 2): pure gauge, no fermions; quench thermalization assumed; Trotter steps from the weak-coupling state-dependent estimate at g^2 = 8/3; shots from the classical-statistical Kubo <(Delta N_CS)^2> and Re G(chi) on the same lattice",
-   "wall_s": 17309378.36865454,
-   "t_short_time": 2782737282.409421
+   "note": "CH91121 (2026-11-21): conditional on a mirror gap above 2 pi v / L = 0.26 t1 at 48 columns, which nobody has computed; the ramp length (6.25 L / t1) is assumed. Drawn as a dashed box in the landscape figure, as Chs. 8 and 10.",
+   "mirror_gap_needed": 0.2617993877991494,
+   "variants": {
+    "16x4": {
+     "lq": 321,
+     "t_per_shot": 130751499.81217098,
+     "mirror_gap_needed": 0.7853981633974483,
+     "over_target": 0.130751499812171,
+     "n_ramp_sweeps": 2000,
+     "epsilon_l": 7.648095826331127e-10,
+     "wall_first_result_s": 5230.063992486839,
+     "wall_campaign_s": 248428.03964312485
+    },
+    "64x4": {
+     "lq": 1089,
+     "t_per_shot": 1602885896.4844391,
+     "mirror_gap_needed": 0.19634954084936207,
+     "over_target": 1.6028858964844392,
+     "n_ramp_sweeps": 8000,
+     "epsilon_l": 6.238747263253546e-11,
+     "wall_first_result_s": 64115.43985937757,
+     "wall_campaign_s": 3045483.3933204343
+    }
+   },
+   "wall_first_result_s": [
+    37123.61104940695,
+    37123.61104940695
+   ],
+   "wall_campaign_s": [
+    1763371.5248468302,
+    1763371.5248468302
+   ],
+   "t_box": [
+    930000000.0,
+    930000000.0
+   ]
   },
   {
    "ch": 10,

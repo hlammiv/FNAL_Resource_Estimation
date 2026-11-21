@@ -1,0 +1,7 @@
+g= 0 arm=af : E0=-29.288222  E0''=9.3895  R= 117.99  R/R_free=1.000  dE0/dtheta=+0.00000
+g= 4 arm=af : E0=-29.487057  E0''=8.7090  R= 109.44  R/R_free=0.928  dE0/dtheta=-0.00708
+g= 4 arm=ctl: E0=-29.493729  E0''=9.3737  R= 117.79  R/R_free=0.998  dE0/dtheta=-0.00442
+g= 6 arm=af : E0=-29.925708  E0''=7.4120  R=  93.14  R/R_free=0.789  dE0/dtheta=-0.01765
+g= 6 arm=ctl: E0=-30.134389  E0''=8.3526  R= 104.96  R/R_free=0.890  dE0/dtheta=-0.00715
+g= 8 arm=ctl: E0=-33.653710  E0''=6.1116  R=  76.80  R/R_free=0.651  dE0/dtheta=+0.00034
+not completed: af g=8 (ground state near-degenerate, E0=-33.127871, Lanczos E1 estimate -33.0951); g=12: af E0=-41.493527 (E1 est -41.4876), ctl E0=-41.956272 (E1 est -41.4911)

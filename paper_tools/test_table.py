@@ -69,7 +69,7 @@ HEADLINE = {
     (6, "2028"): H(lq="lq_2028"),                    # box '230' (64 + 144 + 22; r25 R10, was 216 = 64 + 144 + 8), '1.3e5' (E20, 1 ramp + 2 evo: 132,174.9)
     (7, "2028"): H(cell_digits=1),                   # CIRC1118-6: '9.9e4' (98,703 with the first frame shear) prints two digits so it does not round to 1e5; box '220-240' (222-242), was '9.5e4' (94,753; option (c): one step at K = 8, smaller ruling (b) 2026-10-05; was '160-180', '9.4e4')
     (8, "2028"): H(t_rel=r"\gtrsim"),                # box '174', '>~9.1e5' (9.095e5 at 20 steps, unreduced: RV1118-8d 2026-11-18, was '>~2.8e5' with the assumed 3.3x; preparation unpriced, referee B3 2026-10-05)
-    (9, "2028"): H(),                                # box '250' (r25 R10: 42 ancilla, was 240), '2.7-2.9e5'; the cell prints the band (268,995-288,535)
+    (9, "2028"): H(),                                # CH91121 (2026-11-21): box '202', '9.4e4 (1.08e5 for the domain-wall control)': the band runs from the signal circuit (94,375) to the longest circuit (107,896); the cell prints the upper end, '10^5'. Was the 1+1D Z3 domain wall, '250', '2.7-2.9e5
     (10, "2028"): H(keep_zeros=True, t_rel=r"\gtrsim"),  # box '~180' (176), '>~4.0e5' (r19 E20+E21: 399,956.8; one Trotter step, a lower bound on the ramp, referee G2)
     # ---- next generation --------------------------------------------------------------
     (2, "2033"): H(t_digits=2),                                # box '908', '2.07e8' (ruling 2026-10-12; study 7.23e8)
@@ -80,9 +80,7 @@ HEADLINE = {
     # card RF3-ch1-tbl, 2026-11-12 (H. Lamm): the cell prints '1.5e10' as the box does, an accepted exception to one-digit rounding (was '10^10')
     (7, "2033"): H(keep_zeros=True, cell_digits=1),  # box '1050' (prose 1030-1050), '1.5e10' (1.486e10; referee U2 step m_phi dt = 0.05, 2026-10-04; was '1.0e9')
     (8, "2033"): H(t_rel=r"\gtrsim"),                # RV1118-8b-mark: cell '>~1e10', the upper end (nucleation circuit with a dissipative step per Trotter step, 1.33e10, the note under the box); box '1000', deepest MLAE circuit '>~9.9e8' (33 x 3.0056e7 + 16 x 7.42e4 = 9.930e8; free preparation and reflections priced 2026-10-05; G2 2026-10-04, was the 3.0e7 base circuit; lower bound, dressing ramp unpriced)
-    # card RF3-ch1-tbl, 2026-11-12 (H. Lamm): box and cell mark the N_CS count a lower bound ('>~4.1e10', cell '>~4e10'); the chapter says
-    # the 2033 T-counts are lower bounds on this circuit (Higgs terms of each step and the filter's gauge and Higgs terms omitted)
-    (9, "2033"): H(keep_zeros=True, t_rel=r"\gtrsim"),  # box '1235', N_CS method test '4.1e10' (r26-yukawa: gauge-singlet fermions, 4.1470e10; before 1015, 2.5e10; Yukawa weight in the normalization 2026-10-10: 2.4534e10; before 1.9e10 / 1.8909e10; r25 '1.6e10'); the condensate (4.9e9) is not the cell
+    (9, "2033"): H(),                                # CH91121 (2026-11-21): box '833', '9.3e8' (928,090,176; nothing compiled), cell '9e8', a point value (no lower-bound mark). Was the 3^3 SU(2)-Higgs N_CS method test, '1235', '>~4.4e10' (H(keep_zeros=True, t_rel=r"\gtrsim"))
     (10, "2033"): H(t="t_per_shot_range", t_rel=r"\gtrsim"),           # box '~500-1000' (514-1014), '2.8-5.6e9' (author ruling 2026-10-05: QSVT/TPQ thermal state, 17 filter calls of degree 30, 2-4 c_step per query, 2.7726e9-5.6340e9, conditional on the reference; was the Gibbs sampler 8.4e13-4.4e14, open item 1(a) 2026-10-04; before that '>~5.5e9')
 }
 

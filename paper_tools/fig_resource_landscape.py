@@ -54,7 +54,11 @@ LABEL_SLOTS = {
 # Keyed by (label text, era), so a merged label ("8,9") can be steered too: at
 # 7pt the inset's 2028 labels otherwise land between the Ch. 6 and 7 marks.
 LABEL_PREFER = {("10", "2028"): NE, ("8,9", "2028"): RIGHT, ("6", "2028"): ABOVE,
-                ("7", "2028"): LEFT}
+                ("7", "2028"): LEFT, ("9", "2028"): BELOW}
+# Marks that keep their own label even when another sits within merge_pts. CH91121 (2026-11-21): Ch. 9's 2028 slab
+# (202 LQ, 9.4e4-1.08e5 T) sits on the 1e5 line just below Ch. 7's capsule (222-242 LQ, 9.9e4 T); a shared "7,9"
+# would not say which mark is which.
+NO_MERGE = {(9, "2028")}
 # The canvas is the printed size (full text width), so these sizes print as set.
 FS = 7.0           # every label on the figure: the smallest the report prints
 CHAR_PT = 4.2      # width of one label character at FS
@@ -233,6 +237,8 @@ def draw_labels(ax, instances, merge_pts=9.0, lines_block=True):
             if j in used:
                 continue
             if FRONTIER[f["inst"]["ch"]] != FRONTIER[e["inst"]["ch"]]:
+                continue
+            if {(f["inst"]["ch"], f["inst"]["era"]), (e["inst"]["ch"], e["inst"]["era"])} & NO_MERGE:
                 continue
             if np.hypot(f["px"] - e["px"], f["py"] - e["py"]) <= merge_pts * pt:
                 grp.append(f)

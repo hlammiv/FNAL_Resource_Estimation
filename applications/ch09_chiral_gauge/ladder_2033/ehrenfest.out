@@ -1,0 +1,16 @@
+16x4 arm=af mask=all rows e2=0.01 kick=2: omega=0.5494 damping=+0.00005 R=94.83 theta_max=0.550 (0.09 windings) fermion energy max 0.320
+     slopes dN/(theta/2pi): near rows [-3.0507 -4.0678  5.085 ], far rows [ 3.0507  4.0678 -5.085 ];  gauge charge slope near +0.001, far -0.001;  max|sum q dN_far| = 0.0386
+16x4 arm=ctl mask=all rows e2=0.01 kick=2: omega=0.5494 damping=+0.00005 R=94.83 theta_max=0.550 (0.09 windings) fermion energy max 0.320
+     slopes dN/(theta/2pi): near rows [-3.0507 -4.0678 -5.085 ], far rows [3.0507 4.0678 5.085 ];  gauge charge slope near -50.848, far +50.848;  max|sum q dN_far| = 4.8116
+32x4 arm=af mask=all rows e2=0.01 kick=2: omega=0.5481 damping=+0.00005 R=94.38 theta_max=1.103 (0.18 windings) fermion energy max 0.640
+     slopes dN/(theta/2pi): near rows [-3.0508 -4.0677  5.0845], far rows [ 3.0508  4.0677 -5.0845];  gauge charge slope near -0.001, far +0.001;  max|sum q dN_far| = 0.0829
+32x4 arm=ctl mask=all rows e2=0.01 kick=2: omega=0.5481 damping=+0.00005 R=94.38 theta_max=1.103 (0.18 windings) fermion energy max 0.640
+     slopes dN/(theta/2pi): near rows [-3.0508 -4.0677 -5.0845], far rows [3.0508 4.0677 5.0845];  gauge charge slope near -50.846, far +50.846;  max|sum q dN_far| = 9.6380
+32x4 arm=af mask=[1, 1, 0, 0] e2=0.01 kick=2: omega=0.4670 damping=+0.00002 R=68.53 theta_max=1.338 (0.21 windings) fermion energy max 0.640
+     slopes dN/(theta/2pi): near rows [-1.5187 -2.0249  2.531 ], far rows [ 1.5187  2.0249 -2.531 ];  gauge charge slope near -0.001, far +0.001;  max|sum q dN_far| = 0.0431
+32x4 arm=ctl mask=[1, 1, 0, 0] e2=0.01 kick=2: omega=0.4670 damping=+0.00002 R=68.53 theta_max=1.338 (0.21 windings) fermion energy max 0.640
+     slopes dN/(theta/2pi): near rows [-1.5187 -2.0249 -2.531 ], far rows [1.5187 2.0249 2.531 ];  gauge charge slope near -25.311, far +25.311;  max|sum q dN_far| = 5.4967
+32x4 arm=af mask=all rows e2=0.01 kick=12: omega=0.5238 damping=+0.00240 R=86.21 theta_max=6.834 (1.09 windings) fermion energy max 23.042
+     slopes dN/(theta/2pi): near rows [-3.017  -3.9169  4.6847], far rows [ 3.017   3.9169 -4.6847];  gauge charge slope near -1.295, far +1.295;  max|sum q dN_far| = 7.3546
+32x4 arm=af mask=all rows e2=0.0025 kick=2: omega=0.2802 damping=+0.00000 R=98.67 theta_max=0.563 (0.09 windings) fermion energy max 0.160
+     slopes dN/(theta/2pi): near rows [-3.0134 -4.0179  5.0223], far rows [ 3.0134  4.0179 -5.0223];  gauge charge slope near -0.000, far +0.000;  max|sum q dN_far| = 0.0090

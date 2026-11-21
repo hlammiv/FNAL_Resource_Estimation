@@ -1,0 +1,70 @@
+
+== n=5 c=1: static dN(q theta = 2 pi) = -0.941, ground-state Var(N_region) = 1.21
+   dt=0.25 sweeps=  8 T= 2.0: dN chir+ -0.841  chir- +0.841  Var 1.49 | trivial M=-1 -0.0170  M=-0.5 -0.0771
+   dt=0.25 sweeps= 12 T= 3.0: dN chir+ -0.939  chir- +0.939  Var 1.38 | trivial M=-1 +0.0054  M=-0.5 -0.0174
+   dt=0.25 sweeps= 16 T= 4.0: dN chir+ -0.914  chir- +0.914  Var 1.35 | trivial M=-1 -0.0001  M=-0.5 +0.0034
+   dt=0.25 sweeps= 24 T= 6.0: dN chir+ -0.938  chir- +0.938  Var 1.32 | trivial M=-1 -0.0111  M=-0.5 +0.0058
+   dt=0.30 sweeps= 10 T= 3.0: dN chir+ -0.943  chir- +0.943  Var 1.41 | trivial M=-1 -0.0624  M=-0.5 -0.0088
+   dt=0.30 sweeps= 14 T= 4.2: dN chir+ -0.909  chir- +0.909  Var 1.38 | trivial M=-1 -0.0239  M=-0.5 +0.0129
+   dt=0.20 sweeps= 20 T= 4.0: dN chir+ -0.920  chir- +0.920  Var 1.32 | trivial M=-1 -0.0013  M=-0.5 +0.0023
+
+== n=6 c=1: static dN(q theta = 2 pi) = -0.962, ground-state Var(N_region) = 1.63
+   dt=0.25 sweeps=  8 T= 2.0: dN chir+ -1.064  chir- +1.064  Var 1.84 | trivial M=-1 -0.0162  M=-0.5 -0.0432
+   dt=0.25 sweeps= 12 T= 3.0: dN chir+ -1.072  chir- +1.072  Var 1.79 | trivial M=-1 +0.0048  M=-0.5 -0.0071
+   dt=0.25 sweeps= 16 T= 4.0: dN chir+ -0.989  chir- +0.989  Var 1.77 | trivial M=-1 +0.0000  M=-0.5 +0.0000
+   dt=0.25 sweeps= 24 T= 6.0: dN chir+ -0.959  chir- +0.959  Var 1.75 | trivial M=-1 +0.0018  M=-0.5 -0.0035
+   dt=0.30 sweeps= 10 T= 3.0: dN chir+ -1.076  chir- +1.076  Var 1.85 | trivial M=-1 -0.0642  M=-0.5 +0.0048
+   dt=0.30 sweeps= 14 T= 4.2: dN chir+ -0.981  chir- +0.981  Var 1.82 | trivial M=-1 -0.0153  M=-0.5 +0.0069
+   dt=0.20 sweeps= 20 T= 4.0: dN chir+ -0.989  chir- +0.989  Var 1.73 | trivial M=-1 -0.0002  M=-0.5 -0.0045
+   common background field, theta_max = 2 pi/5 (dt=0.25, 16 sweeps); static in brackets
+     q=3 chir=+1: dN = -0.617 [-0.578]  continuum -0.60   Var 1.74
+     q=4 chir=+1: dN = -0.810 [-0.770]  continuum -0.80   Var 1.75
+     q=5 chir=-1: dN = +0.989 [+0.962]  continuum +1.00   Var 1.77
+     q=5 chir=+1: dN = -0.989 [-0.962]  continuum -1.00   Var 1.77
+     sum q dN: anomaly-free {L3,L4,R5} = -0.146   anomalous {L3,L4,L5} = -10.037   (continuum 0, -10)
+   full winding theta_max = 2 pi (q theta = 2 pi q), same circuit length
+     q=3 chir=+1: dN = -2.144 (16 sweeps), -2.378 (48 sweeps)   continuum -3
+     q=4 chir=+1: dN = -2.295 (16 sweeps), -2.837 (48 sweeps)   continuum -4
+     q=5 chir=-1: dN = +1.730 (16 sweeps), +2.846 (48 sweeps)   continuum +5
+
+== n=8 c=1: static dN(q theta = 2 pi) = -0.977, ground-state Var(N_region) = 2.46
+   dt=0.25 sweeps=  8 T= 2.0: dN chir+ -1.231  chir- +1.231  Var 2.63 | trivial M=-1 -0.0022  M=-0.5 -0.0158
+   dt=0.25 sweeps= 12 T= 3.0: dN chir+ -1.183  chir- +1.183  Var 2.63 | trivial M=-1 +0.0021  M=-0.5 +0.0069
+   dt=0.25 sweeps= 16 T= 4.0: dN chir+ -1.042  chir- +1.042  Var 2.66 | trivial M=-1 +0.0026  M=-0.5 +0.0033
+   dt=0.25 sweeps= 24 T= 6.0: dN chir+ -0.976  chir- +0.976  Var 2.62 | trivial M=-1 +0.0017  M=-0.5 -0.0005
+   dt=0.30 sweeps= 10 T= 3.0: dN chir+ -1.185  chir- +1.185  Var 2.74 | trivial M=-1 -0.0703  M=-0.5 +0.0203
+   dt=0.30 sweeps= 14 T= 4.2: dN chir+ -1.041  chir- +1.041  Var 2.75 | trivial M=-1 -0.0074  M=-0.5 +0.0051
+   dt=0.20 sweeps= 20 T= 4.0: dN chir+ -1.034  chir- +1.034  Var 2.59 | trivial M=-1 +0.0007  M=-0.5 +0.0005
+   common background field, theta_max = 2 pi/5 (dt=0.25, 16 sweeps); static in brackets
+     q=3 chir=+1: dN = -0.633 [-0.587]  continuum -0.60   Var 2.64
+     q=4 chir=+1: dN = -0.841 [-0.782]  continuum -0.80   Var 2.64
+     q=5 chir=-1: dN = +1.042 [+0.977]  continuum +1.00   Var 2.66
+     q=5 chir=+1: dN = -1.042 [-0.977]  continuum -1.00   Var 2.66
+     sum q dN: anomaly-free {L3,L4,R5} = -0.053   anomalous {L3,L4,L5} = -10.473   (continuum 0, -10)
+   full winding theta_max = 2 pi (q theta = 2 pi q), same circuit length
+     q=3 chir=+1: dN = -2.585 (16 sweeps), -2.353 (48 sweeps)   continuum -3
+     q=4 chir=+1: dN = -3.158 (16 sweeps), -2.808 (48 sweeps)   continuum -4
+     q=5 chir=-1: dN = +3.657 (16 sweeps), +3.135 (48 sweeps)   continuum +5
+
+== n=8 c=2: static dN(q theta = 2 pi) = -0.963, ground-state Var(N_region) = 1.68
+   dt=0.25 sweeps=  8 T= 2.0: dN chir+ -1.050  chir- +1.050  Var 1.87 | trivial M=-1 -0.0063  M=-0.5 -0.0774
+   dt=0.25 sweeps= 12 T= 3.0: dN chir+ -1.156  chir- +1.156  Var 1.83 | trivial M=-1 +0.0030  M=-0.5 -0.0288
+   dt=0.25 sweeps= 16 T= 4.0: dN chir+ -1.021  chir- +1.021  Var 1.81 | trivial M=-1 +0.0050  M=-0.5 -0.0105
+   dt=0.25 sweeps= 24 T= 6.0: dN chir+ -0.993  chir- +0.993  Var 1.77 | trivial M=-1 +0.0046  M=-0.5 +0.0034
+   dt=0.30 sweeps= 10 T= 3.0: dN chir+ -1.162  chir- +1.162  Var 1.90 | trivial M=-1 -0.1591  M=-0.5 -0.0233
+   dt=0.30 sweeps= 14 T= 4.2: dN chir+ -1.016  chir- +1.016  Var 1.87 | trivial M=-1 -0.0539  M=-0.5 +0.0019
+   dt=0.20 sweeps= 20 T= 4.0: dN chir+ -1.015  chir- +1.015  Var 1.77 | trivial M=-1 +0.0024  M=-0.5 -0.0150
+   common background field, theta_max = 2 pi/5 (dt=0.25, 16 sweeps); static in brackets
+     q=3 chir=+1: dN = -0.621 [-0.578]  continuum -0.60   Var 1.79
+     q=4 chir=+1: dN = -0.825 [-0.771]  continuum -0.80   Var 1.80
+     q=5 chir=-1: dN = +1.021 [+0.963]  continuum +1.00   Var 1.81
+     q=5 chir=+1: dN = -1.021 [-0.963]  continuum -1.00   Var 1.81
+     sum q dN: anomaly-free {L3,L4,R5} = -0.059   anomalous {L3,L4,L5} = -10.270   (continuum 0, -10)
+   full winding theta_max = 2 pi (q theta = 2 pi q), same circuit length
+     q=3 chir=+1: dN = -2.561 (16 sweeps), -2.569 (48 sweeps)   continuum -3
+     q=4 chir=+1: dN = -3.085 (16 sweeps), -3.086 (48 sweeps)   continuum -4
+     q=5 chir=-1: dN = +2.805 (16 sweeps), +3.151 (48 sweeps)   continuum +5
+
+== n=10 c=2: static dN(q theta = 2 pi) = -0.978, ground-state Var(N_region) = 2.54
+   dt=0.25 sweeps= 16 T= 4.0: dN chir+ -1.057  chir- +1.057  Var 2.73 | trivial M=-1 +0.0066  M=-0.5 -0.0018
+   dt=0.25 sweeps= 24 T= 6.0: dN chir+ -1.008  chir- +1.008  Var 2.68 | trivial M=-1 +0.0058  M=-0.5 +0.0039
