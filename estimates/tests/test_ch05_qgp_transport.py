@@ -938,7 +938,7 @@ def test_bad_inputs_rejected(a):
     # E27 (2026-10-02): one machine, serial; the excess over the horizon is an algorithmic reduction, never a machine count
     # referee verifier 2026-10-04 (T3, G8)
     r"so $\Sigma(72\times 3)$ under $H_{\rm KS}$ would sit on a coarse, confined lattice.",
-    r"The Hamiltonian limit moves freezing to stronger coupling (Ch.~\ref{ch:overview}), so",   # RV1118-9d 2026-11-19: was '(anisotropic) limit ..., so'
+    r"The Hamiltonian limit moves freezing to stronger coupling~\cite{arxiv_2609_07886}, so",   # AUD1121-5 2026-11-21: cites the paper directly (was a pointer to Ch. 1, RV1118-9d)
     # quench thermal route (author ruling 2026-10-05)
     r"\cite{arxiv_cond-mat_9403051,arxiv_0708_1324,arxiv_1509_06411,arxiv_0902_0927}",
     r"\cite{arxiv_2303_14264,arxiv_2308_16202}",

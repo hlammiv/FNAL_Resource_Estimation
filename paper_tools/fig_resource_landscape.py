@@ -461,7 +461,9 @@ def main():
              ls=(0, (4, 2)), zorder=2)
     axz.plot([1e5, 1e5], [zy[0], 250], color=ff.FNAL_BLUE, lw=0.8,
              ls=(0, (4, 2)), zorder=2)
-    zoomed = [i for i in INSTANCES if i["era"] == "2028" and i["ch"] != 4]
+    # Chs. 2 and 4 sit below the inset's register range (37 and 19 LQ), so they are marked and
+    # labelled in the main panel only (AUD1121-3: Ch. 2's 2028 point had no chapter number).
+    zoomed = [i for i in INSTANCES if i["era"] == "2028" and i["ch"] not in (2, 4)]
     for inst in zoomed:
         # The full stub would reach back past the Ch. 3 mark at 5.4e3 in the
         # tightened window; a short one still reads as an upper bound.

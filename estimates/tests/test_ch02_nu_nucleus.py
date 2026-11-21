@@ -109,3 +109,18 @@ def test_2028_register_holds_the_rus_ancilla():
     assert w['min_idle_workspace_at_a_rotation']==0 and w['qubits_if_rus_needs_its_own_ancilla']==37
     r=m.model(m.Assumptions(),'2028')
     assert r.lq==(37,37) and r.intermediates['register_study']==x['benchmark']['qubits']['total']==36
+
+
+def test_2028_depth_wall_matches_the_circuit():
+    """AUD1121-1 (2026-11-21): the 2028 box's '4.6--7.2 h with the circuit's T-depth' is the model constant, and the
+    constant is circuits/ch02_four_nucleon/counts.json (compared when the circuits folder is present)."""
+    import json, pathlib
+    lo, hi = m.model(m.Assumptions(), '2028').intermediates['wall_campaign_depth_s']
+    assert round(lo / 3600, 1) == 4.6 and round(hi / 3600, 1) == 7.2
+    counts = pathlib.Path(m.__file__).resolve().parents[1] / 'circuits' / 'ch02_four_nucleon' / 'counts.json'
+    if not counts.exists():
+        pytest.skip('circuits/ not beside the package')
+    d = json.loads(counts.read_text())['depth_exports']
+    assert d['t_depth_toffoli_one_layer']['floor_wall_s'] == pytest.approx(lo, rel=1e-9)
+    assert d['t_depth_report']['floor_wall_s'] == pytest.approx(hi, rel=1e-9)
+

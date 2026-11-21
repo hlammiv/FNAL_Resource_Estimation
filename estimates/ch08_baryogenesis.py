@@ -1731,9 +1731,9 @@ def INSTANCE_ROWS(a, era, r):
                   note=f"{TEX}:128 prints 9.1e5 = 1263.1 x 36 x 20, unreduced (RV1118-8d; c_T derived here, R12; "
                        "slope times 10 and 20 steps, ruling 2026-10-11)")),
             (r"family $8^2$, $N_\phi{=}4$", (i["family_8x8_nphi4_lq"],) * 2,
-             (i["family_8x8_nphi4_t_banked"],) * 2, dict(base, note="r16 record (no longer printed): 158 LQ, 5.9e4 T (1.944e5/3.3) at 12 steps")),
+             (i["family_8x8_nphi4_t_raw"],) * 2, dict(base, note="r16 record (not printed in the chapter): 158 LQ, 1.9e5 T at 12 steps, unreduced (AUD1121-3, 2026-11-21: the 3.3x reduction was dropped by RV1118-8d; was 5.9e4)")),
             (r"family $8^2$, $N_\phi{=}16$", (i["family_8x8_nphi16_lq"],) * 2,
-             (i["family_8x8_nphi16_t_banked"],) * 2, dict(base, note="r16 record (no longer printed): 286 LQ, 2.9e5 T (9.723e5/3.3) at 12 steps")),
+             (i["family_8x8_nphi16_t_raw"],) * 2, dict(base, note="r16 record (not printed in the chapter): 286 LQ, 9.7e5 T at 12 steps, unreduced (AUD1121-3; was 2.9e5)")),
             # the interim 4^2 scalar+Wilson variant was removed from the chapter text (2026-10-08);
             # its intermediates are kept below as a record and are no longer published
         ]

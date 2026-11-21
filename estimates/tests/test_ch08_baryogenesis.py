@@ -237,6 +237,10 @@ def test_2028_family_rows(r28):
     assert i["family_8x8_nphi16_lq"] == 286
     _close(i["family_8x8_nphi16_t_banked"], i["family_8x8_nphi16_t_raw"] / 3.3, 1e-12)
     assert sci(i["family_8x8_nphi16_t_banked"]) == ("2.9", 5)   # '2.9e5 T'
+    # AUD1121-3 (2026-11-21): Fig. 1.2 plots the two family points unreduced, as the benchmark is since RV1118-8d
+    assert sci(i["family_8x8_nphi4_t_raw"]) == ("1.9", 5) and sci(i["family_8x8_nphi16_t_raw"]) == ("9.7", 5)
+    fam = {row[0]: row[2] for row in m.INSTANCE_ROWS(m.Assumptions(), "2028", r28) if "family" in row[0]}
+    assert sorted(v[0] for v in fam.values()) == [i["family_8x8_nphi4_t_raw"], i["family_8x8_nphi16_t_raw"]]
 
 
 def test_2028_fermion_arm_numbers_are_facts(r28):

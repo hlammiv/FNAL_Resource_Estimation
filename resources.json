@@ -574,15 +574,15 @@
     158
    ],
    "t": [
-    58906.78463287797,
-    58906.78463287797
+    194392.3892884973,
+    194392.3892884973
    ],
    "codesign": false,
    "src": "app05:2028 box ('174', '>~9.1e5'): c_T 1263.1 x 36 x 20 = 9.095e5, unreduced (RV1118-8d, 2026-11-18; was 2.8e5 = 9.095e5 / 3.3, the assumed reduction now quoted only in the Algorithm development list)",
    "t_bound": null,
    "conditional": false,
    "reconciled": false,
-   "note": "r16 record (no longer printed): 158 LQ, 5.9e4 T (1.944e5/3.3) at 12 steps"
+   "note": "r16 record (not printed in the chapter): 158 LQ, 1.9e5 T at 12 steps, unreduced (AUD1121-3, 2026-11-21: the 3.3x reduction was dropped by RV1118-8d; was 5.9e4)"
   },
   {
    "ch": 8,
@@ -593,15 +593,15 @@
     286
    ],
    "t": [
-    294649.4585081366,
-    294649.4585081366
+    972343.2130768509,
+    972343.2130768509
    ],
    "codesign": false,
    "src": "app05:2028 box ('174', '>~9.1e5'): c_T 1263.1 x 36 x 20 = 9.095e5, unreduced (RV1118-8d, 2026-11-18; was 2.8e5 = 9.095e5 / 3.3, the assumed reduction now quoted only in the Algorithm development list)",
    "t_bound": null,
    "conditional": false,
    "reconciled": false,
-   "note": "r16 record (no longer printed): 286 LQ, 2.9e5 T (9.723e5/3.3) at 12 steps"
+   "note": "r16 record (not printed in the chapter): 286 LQ, 9.7e5 T at 12 steps, unreduced (AUD1121-3; was 2.9e5)"
   },
   {
    "ch": 8,

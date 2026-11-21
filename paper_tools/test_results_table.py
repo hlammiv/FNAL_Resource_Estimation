@@ -256,9 +256,65 @@ def test_far_end_bullet():
     assert min(r2.hard_ops) >= 1e12 and min(r3.hard_ops) >= 1e12
 
 
+def walls_2028(ch):
+    """Every 2028 wall time a chapter prints for its benchmark, in seconds: the first result where the model has one,
+    the campaign, and for Ch. 2 the campaign at the explicit circuit's T-depth."""
+    r = result(ch, "2028")
+    out = []
+    for key in ("wall_first_result_s", "wall_campaign_s", "wall_campaign_depth_s"):
+        v = r.intermediates.get(key)
+        if v is not None:
+            out += list(v) if isinstance(v, (tuple, list)) else [v]
+    return out
+
+
 def test_wall_time_sentence():
+    # AUD1121-1 (2026-11-21): the two ends are the minimum and maximum over all nine models (the earlier pin named
+    # Chs. 9 and 8 without checking that). Shortest: Ch. 5's first result from the explicit circuit, 19 s (CIRC1118-2).
+    # Longest: Ch. 2 at its circuit's T-depth, 7.2 h (CIRC1118-4), above Ch. 8's 6.8 h (RV1118-8d) and Ch. 4's 6.4 h.
     text = top_line()
-    assert f"from ${x(9, '2028', 'wall_first_result_s'):.0f}$~s (the first result of Ch." in text
-    # RV1118-8d (2026-11-18): Ch. 8's unreduced 2028 benchmark (6.8 h) is now the longest, above Ch. 4's 6.4 h
-    assert x(8, "2028", "slope_wall_min") / 60 > x(4, "2028", "wall_total_corrected_h")
-    assert f"to ${x(8, '2028', 'slope_wall_min') / 60:.1f}$~h (Ch.~\\ref{{ch:baryogenesis}})" in text
+    lo = {ch: min(walls_2028(ch)) for ch in DIGITAL}
+    hi = {ch: max(walls_2028(ch)) for ch in DIGITAL}
+    assert min(lo, key=lo.get) == 5 and max(hi, key=hi.get) == 2
+    assert x(8, "2028", "slope_wall_min") * 60 == pytest.approx(hi[8])
+    assert (f"from ${lo[5]:.0f}$~s (the first result of Ch.~\\ref{{ch:qgp_transport}}) to "
+            f"${hi[2] / 3600:.1f}$~h (Ch.~\\ref{{ch:nu_nucleus}} at its T-depth)") in text
+
+
+REACTION_MEASURED_OVER_ASSUMED = 6.3    # 63 us measured against the 10 us assumed (Overview, T-depth paragraph)
+
+
+def campaign_at_measured_reaction(ch, end=1):
+    """The 2033 campaign with every T-depth layer at 63 us: the longer of the printed campaign and 6.3 x its depth floor."""
+    return max(x(ch, "2033", "wall_campaign_s", end), REACTION_MEASURED_OVER_ASSUMED * x(ch, "2033", "floor_wall_s", end))
+
+
+def test_measured_reaction_time_sentence():
+    # AUD1121-1 (2026-11-21): no test covered this sentence. Ch. 4 joined it when RV1118-4d made its campaign fit at
+    # 10 us while fully depth-bound (10-29 yr at 63 us). Chs. 5 and 6 miss by more than 3x at 10 us already and are
+    # not named. Ch. 2 has no 2033 T-depth. Chs. 3 and 7 stay inside the window.
+    has_depth = [ch for ch in DIGITAL if result(ch, "2033").intermediates.get("floor_wall_s") is not None]
+    assert [ch for ch in DIGITAL if ch not in has_depth] == [2]
+    over = {ch: campaign_at_measured_reaction(ch) / WINDOW_S for ch in has_depth}
+    exceed = [ch for ch in has_depth if over[ch] > 1]
+    assert exceed == [4, 5, 6, 8, 9, 10]
+    named = [ch for ch in exceed if campaign_status(ch) != r"\fitsno"]
+    assert named == [4, 8, 9, 10]
+    assert [ch for ch in named if over[ch] > 5] == [4, 10]
+    assert ("At the measured $63\\,\\mu$s, the campaigns of Chs.~\\ref{ch:hybrid_lqcd} and~\\ref{ch:baryogenesis}--"
+            "\\ref{ch:finite_density} exceed five years, Chs.~\\ref{ch:hybrid_lqcd} and~\\ref{ch:finite_density} by more "
+            "than $5\\times$ at their upper ends.") in top_line()
+
+
+# AUD1121-6 (2026-11-21): wall-time cells that print the lower-bound mark. Chs. 8-10 had it. Chs. 5 and 6 call their
+# 2033 wall times lower bounds in the chapter (omitted shots and circuit parts), so their cells now carry it too.
+# Their marks do not move (a lower bound above its target takes the mark of its value). Ch. 2 is held: its campaign
+# is inside the window, so the mark rule would turn it open.
+WALL_LOWER_BOUND = {5, 6, 8, 9, 10}
+
+
+@pytest.mark.parametrize("ch", DIGITAL)
+def test_wall_cells_marked_as_lower_bounds(ch):
+    row = table_rows()[ch]
+    for col in ("first", "campaign"):
+        assert ("\\gtrsim" in row[col]) == (ch in WALL_LOWER_BOUND), (ch, col, row[col])

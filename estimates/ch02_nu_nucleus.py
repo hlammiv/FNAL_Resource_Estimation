@@ -104,6 +104,11 @@ def model(a,era):
                  campaign_T_scope='deepest-shot upper estimate' if era=='2028' else 'sum of time-specific costs',
                  register_study=REGISTER_STUDY[era],rus_ancilla=RUS_IN_FLIGHT*RUS_ANCILLA,
                  complete_circuit=True,exact_synthesis=False)
+    if era=='2028':
+        # CIRC1118-4 / AUD1121-1 (2026-11-21): the explicit circuit's T-depth (circuits/ch02_four_nucleon/counts.json,
+        # depth_exports: floor_wall_s with Toffoli as one layer, and with each rz and Toffoli laid out in sequence).
+        # The box prints '4.6--7.2 h with the circuit's T-depth'. Constants, since the paper test tree has no circuits/.
+        inter.update(wall_campaign_depth_s=CIRCUIT_DEPTH_WALL_2028_S)
     if era=='2033':
         nfirst=2*math.ceil(2*math.log(4/.05)/.05**2)
         first_T=nfirst*costs[1]
@@ -118,6 +123,8 @@ def model(a,era):
                   intermediates=inter,shots=(campaign,campaign),wall_time_s=(wall_campaign,wall_campaign),
                   epsilon_l=(a.fault_budget.lo/cost,)*2,
                   notes=('Complete correlator; classically checkable finite-volume model. Walls are serial T-count bounds; no depth schedule.',))
+
+CIRCUIT_DEPTH_WALL_2028_S=(16570.20965245071,25908.872258314903)   # 4.60 h, 7.20 h (counts.json depth_exports)
 
 PUBLISHED={
     '2028':Published((37,37),(3.89e4,3.89e4),'app01:2028 complete four-nucleon correlator box (report synthesis convention, ruling 2026-10-12; study convention 8.03e4)',rel_tol=.005),
