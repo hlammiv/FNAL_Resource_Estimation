@@ -78,10 +78,10 @@ def domainwall(ax):
     ct.txt(ax, (0.06, 1.09), r"$L_5$", size=7, ha="right")
 
     ct.txt(ax, (1.72, 2.24), "handedness separated", size=7, color=ff.INK)
-    ct.txt(ax, (1.72, -0.24), r"mixing $\sim e^{-L_5}$;  register $\times\,L_5$",
+    ct.txt(ax, (1.72, -0.24), r"mixing $\sim e^{-L_5}$,  register $\times\,L_5$",
            size=7, color=ff.MIDGREY)
 
-    ax.annotate("(b)  domain wall: pay in qubits", xy=(0.5, -0.135),
+    ax.annotate("(b)  domain wall: cost in qubits", xy=(0.5, -0.135),
                 xycoords="axes fraction", ha="center", fontsize=7.5,
                 color=ff.INK, annotation_clip=False)
 
@@ -112,14 +112,14 @@ def overlap(ax):
     ct.txt(ax, (-1.05, -1.56), r"depth $\sim\kappa\log\varepsilon^{-1}$",
            size=7, color=ff.BLUE, ha="left")
 
-    ax.annotate("(c)  overlap: pay in depth", xy=(0.5, -0.135),
+    ax.annotate("(c)  overlap: cost in depth", xy=(0.5, -0.135),
                 xycoords="axes fraction", ha="center", fontsize=7.5,
                 color=ff.INK, annotation_clip=False)
 
 
 def main():
-    ff.setup(truetype=True, tight=False)   # canvas = printed size (0.98 textwidth)
-    fig, axes = plt.subplots(1, 3, figsize=(0.98 * ff.TEXTWIDTH_IN, 2.0), dpi=300,
+    ff.setup(truetype=True, tight=False)   # canvas = printed size (0.98 textwidth); 1.6 in tall since CUT9-1 (2026-11-22), was 2.0
+    fig, axes = plt.subplots(1, 3, figsize=(0.98 * ff.TEXTWIDTH_IN, 1.6), dpi=300,
                              gridspec_kw=dict(width_ratios=[1.02, 1.0, 0.92],
                                               wspace=0.16))
     wilson(axes[0])

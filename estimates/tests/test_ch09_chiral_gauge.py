@@ -479,8 +479,8 @@ def test_text_2028_prose(tex, i28):
     _all_in(tex, [
         r"the longest circuit, the domain-wall control, is "
         rf"${r(i28['dw_control_over_target'], 2)}$ times the 2028 target of $10^{{5}}$ T",
-        rf"We take ${i28['n_sweeps']}$ sweeps, where the spread over ramp shape, step and hold time is "
-        rf"${i28['schedule_spread_rms'][20] * 100:.0f}\%$ rms, against ${i28['schedule_spread_rms'][16] * 100:.0f}\%$ at $16$",
+        rf"We take ${i28['n_sweeps']}$ sweeps, since at $16$ the spread over ramp shape, step and hold time is "
+        rf"${i28['schedule_spread_rms'][16] * 100:.0f}\%$ rms",   # CUT9-3 2026-11-22: the 5% at 20 sweeps is the box's Systematics row
         r"The register runs two phasing groups at once",
         rf"a determinant of ${i28['n_fermions']}$ fermions",
         rf"over ${i28['n_sweeps']}$ Trotter sweeps of step $\Delta t={i28['dt']}$",
@@ -492,8 +492,7 @@ def test_text_2028_prose(tex, i28):
         rf"a standard domain wall, the far wall gains ${r(i28['dN_far_dw_control'], 2)}$",
         rf"With a trivial bulk, $M={i28['M_trivial']:.0f}$, the wall row changes by ${r(i28['dN_wall_trivial'], 3)}$",
         rf"the mean occupation of every row is exactly ${i28['row_mean_ramp_off']:.0f}$ with variance ${r(i28['row_variance'], 1)}$",
-        rf"only to about ${i28['quantization_error'] * 100:.0f}\%$, with ${i28['ramp_time_error'] * 100:.0f}\%$ from the ramp "
-        rf"time and ${i28['trotter_error_frac'] * 100:.0f}\%$ from the Trotter step",
+        rf"only to about ${i28['quantization_error'] * 100:.0f}\%$.",   # CUT9-3 2026-11-22: the 4% / 2% split is the box's Systematics row
         rf"its duration times the level spacing is ${i28['ramp_time_x_level_spacing']}$",
         r"in a common field $\theta=2\pi/5$",
         rf"The charge-weighted sum of the three wall-row changes is then ${r(abs(i28['anomaly_sum_free']), 3)}$, against "
@@ -581,10 +580,10 @@ def test_text_2033_prose(tex, i33):
         rf"$R$ falls from ${gaps[0][1]:.0f}$ to ${r(gaps[3][1], 1)}$ once the mirror gap reaches ${r(gaps[3][0], 2)}\,t_1$",
         rf"gives $R={r(ed[('af', 6)], 1)}$ at $g=6$, against ${r(ed[('ctl', 6)], 1)}$ in the control",
         rf"which requires a mirror gap above ${r(i33['mirror_gap_needed'], 2)}\,t_1$ at $48$ columns",
-        rf"A $16\times 4$ ladder at ${v16['lq']}$ LQ and ${sci(v16['t_per_shot'])}$ T checks the circuit, but it would need a "
-        rf"mirror gap of ${r(v16['mirror_gap_needed'], 2)}\,t_1$",
-        rf"A $64\times 4$ ladder lowers the required gap to ${r(v64['mirror_gap_needed'], 2)}\,t_1$ at ${v64['lq']}$ LQ and "
-        rf"${sci(v64['t_per_shot'])}$ T, ${r(v64['over_target'], 1)}$ times the 2033 target",
+        rf"A $16\times 4$ ladder at ${v16['lq']}$ LQ and ${sci(v16['t_per_shot'])}$ T checks the circuit but needs an "
+        rf"unreachable mirror gap of ${r(v16['mirror_gap_needed'], 2)}\,t_1$, and a $64\times 4$ ladder needs "
+        rf"${r(v64['mirror_gap_needed'], 2)}\,t_1$ at ${v64['lq']}$ LQ and ${sci(v64['t_per_shot'])}$ T, "
+        rf"${r(v64['over_target'], 1)}$ times the 2033 target",   # CUT9-3 2026-11-22: one sentence
         rf"Its assumed ${i33['n_ramp_sweeps']}$ sweeps are most of the 2033 shot",
         r"on at least $16\times 4$ by DMRG",
         r"a Trotter estimate beyond $2\times 2$",
