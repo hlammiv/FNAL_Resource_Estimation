@@ -3,6 +3,10 @@ name: tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
+  schedule:
+    # Mondays 06:17 UTC, on the default branch: catches drift in what the qac job downloads.
+    - cron: "17 6 * * 1"
 
 jobs:
   pytest:
@@ -14,3 +18,44 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: OMP_NUM_THREADS=2 python -m pytest estimates/tests -q
+
+  # Records for the QAC claims registry (qac/): counts, committed reproductions, and QAC's own
+  # validator at the commit the records are pinned to, with and without our schema proposal.
+  qac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: QAC's repository at the pinned commit
+        run: |
+          commit=$(python -c "from qac.instances import QAC_COMMIT; print(QAC_COMMIT)")
+          url=$(python -c "from qac.instances import QAC_REPO_URL; print(QAC_REPO_URL)")
+          git init -q "$RUNNER_TEMP/qac-claims"
+          git -C "$RUNNER_TEMP/qac-claims" fetch -q --depth 1 "$url" "$commit"
+          git -C "$RUNNER_TEMP/qac-claims" checkout -q FETCH_HEAD
+          echo "QAC_CLAIMS_DIR=$RUNNER_TEMP/qac-claims" >> "$GITHUB_ENV"
+      - run: OMP_NUM_THREADS=2 python -m pytest qac/tests -q
+
+  # Rerun every reproduction with the packages of its lockfile and compare with the committed
+  # results.json (`qacclaims execute`). Weekly and on request, since it installs the QDK.
+  qac-reproduce:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: pip install -r qac/claims/su2-bt-2p1d-transport-lamm-2026/reproductions/qdk-2026-12/requirements.lock.txt jsonschema PyYAML
+      - name: QAC's repository at the pinned commit
+        run: |
+          commit=$(python -c "from qac.instances import QAC_COMMIT; print(QAC_COMMIT)")
+          url=$(python -c "from qac.instances import QAC_REPO_URL; print(QAC_REPO_URL)")
+          git init -q "$RUNNER_TEMP/qac-claims"
+          git -C "$RUNNER_TEMP/qac-claims" fetch -q --depth 1 "$url" "$commit"
+          git -C "$RUNNER_TEMP/qac-claims" checkout -q FETCH_HEAD
+          echo "QAC_CLAIMS_DIR=$RUNNER_TEMP/qac-claims" >> "$GITHUB_ENV"
+      - run: python -m qac.registry execute

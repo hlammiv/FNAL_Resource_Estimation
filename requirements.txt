@@ -11,3 +11,8 @@ sympy
 matplotlib
 # Test runner.
 pytest
+# qac/: the record generator and QAC's validator (qac/build_records.py, qac/registry.py). The
+# qac tests that need them are skipped when they are absent. The reproductions themselves pin
+# their own packages in qac/claims/*/reproductions/*/requirements.lock.txt.
+PyYAML
+jsonschema
