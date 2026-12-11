@@ -6,11 +6,25 @@ the scenarios of QAC's FeMoCo record (claims/femoco-low-2025, reproduction qdk-s
 with one change: QAC imposed the paper's code distance, and here the estimator selects it,
 because the report states no distance.
 
+The scenarios after the first five change the hardware model, the code or the factory, one at a
+time where the estimator allows it. Each uses a model that ships with qdk.qre and the parameter
+values written here, so that no number depends on a default that a later release could change.
+
 Fields
-    architecture            qdk.qre.models.GateBased(error_rate, gate_time, measurement_time), times in ns
+    architecture            the qubit model, times in ns. "model" (default "gate_based") is one of
+                            "gate_based":   GateBased(error_rate, gate_time, measurement_time)
+                            "neutral_atom": NeutralAtom(rydberg_error, rydberg_time, one_qubit_error,
+                                            one_qubit_time, measurement_error, measurement_time,
+                                            and the transport values listed in the entry)
+                            "majorana":     Majorana(error_rate, time)
+    code                    "surface" (default): SurfaceCode
+                            "surface_low_move":  SurfaceCodeLowMove, one mobile ancilla per plaquette
+                            "three_aux":         ThreeAux, the pairwise-measurement surface code
     code_cycle_override_ns  SurfaceCode(code_cycle_override=...); None lets the gate times set the cycle
-    factory                 "litinski19": Litinski19Factory
-                            "gsj24_ccx":  RoundBasedFactory feeding GSJ24CCXFactory
+    factory                 "litinski19":  Litinski19Factory
+                            "gsj24_ccx":   RoundBasedFactory feeding GSJ24CCXFactory
+                            "round_based": RoundBasedFactory on the scenario's own code
+                            "cultivation": GSJ24Factory, magic state cultivation
     ccx_magic_states        PSSPC(ccx_magic_states=...)
     max_error               total failure budget of one shot handed to qdk.qre.estimate
     select                  which point of the returned frontier is recorded:
@@ -32,6 +46,8 @@ FNAL_BUDGET = FNAL_FAULTS_PER_SHOT + 0.01
 QAC_BUDGET = 0.01
 
 _SC_E3 = {"error_rate": 1e-3, "gate_time_ns": 100, "measurement_time_ns": 500}
+_FEWEST = {"ccx_magic_states": False, "max_error": QAC_BUDGET, "select": "fewest_qubits",
+           "max_t_factories": None, "slow_down_factors": [1.0]}
 
 SCENARIOS: tuple[dict, ...] = (
     {
@@ -91,6 +107,45 @@ SCENARIOS: tuple[dict, ...] = (
         "select": "fastest",
         "max_t_factories": 10,
         "slow_down_factors": [1.0, 2.0, 4.0, 8.0, 16.0],
+    },
+    {
+        # The headline scenario with T states grown by magic state cultivation
+        # (Gidney, Shutty and Jones, arXiv:2409.17595) in place of distillation.
+        "id": "cultivation-t-states",
+        "architecture": _SC_E3,
+        "code_cycle_override_ns": 1000,
+        "factory": "cultivation",
+        **_FEWEST,
+    },
+    {
+        # A reconfigurable neutral-atom array. The values are those of qdk.qre's NeutralAtom
+        # model at qdk 1.33.1, which its documentation calls optimistic representative values
+        # and not those of a specific machine. The code is the rotated surface code with one
+        # mobile ancilla per plaquette, and atom transport sets the code cycle.
+        "id": "neutral-atom-low-move",
+        "architecture": {
+            "model": "neutral_atom",
+            "error_rate": 1e-3, "gate_time_ns": 500, "measurement_time_ns": 10_000,
+            "one_qubit_error": 1e-4, "one_qubit_time_ns": 1000, "measurement_error": 1e-4,
+            "handoff_time_ns": 0, "atom_spacing_um": 3.0, "data_qubit_spacing_um": 12.0,
+            "max_velocity_m_per_s": 0.25, "max_acceleration_m_per_s2": 5000.0,
+        },
+        "code": "surface_low_move",
+        "code_cycle_override_ns": None,
+        "factory": "litinski19",
+        **_FEWEST,
+    },
+    {
+        # Majorana qubits with measurement-only Clifford operations at error 1e-5 and a physical
+        # T gate at error 1.5e-2 (the middle case of qdk.qre's Majorana model), on the
+        # pairwise-measurement surface code of Grans-Samuelsson et al., arXiv:2310.12981.
+        "id": "majorana-three-aux-p1e5",
+        "architecture": {"model": "majorana", "error_rate": 1e-5, "t_error_rate": 0.015,
+                         "gate_time_ns": 1000, "measurement_time_ns": 1000},
+        "code": "three_aux",
+        "code_cycle_override_ns": None,
+        "factory": "round_based",
+        **_FEWEST,
     },
 )
 

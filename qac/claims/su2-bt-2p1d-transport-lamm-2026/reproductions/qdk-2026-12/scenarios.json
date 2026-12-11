@@ -87,5 +87,69 @@
       8.0,
       16.0
     ]
+  },
+  {
+    "id": "cultivation-t-states",
+    "architecture": {
+      "error_rate": 0.001,
+      "gate_time_ns": 100,
+      "measurement_time_ns": 500
+    },
+    "code_cycle_override_ns": 1000,
+    "factory": "cultivation",
+    "ccx_magic_states": false,
+    "max_error": 0.01,
+    "select": "fewest_qubits",
+    "max_t_factories": null,
+    "slow_down_factors": [
+      1.0
+    ]
+  },
+  {
+    "id": "neutral-atom-low-move",
+    "architecture": {
+      "model": "neutral_atom",
+      "error_rate": 0.001,
+      "gate_time_ns": 500,
+      "measurement_time_ns": 10000,
+      "one_qubit_error": 0.0001,
+      "one_qubit_time_ns": 1000,
+      "measurement_error": 0.0001,
+      "handoff_time_ns": 0,
+      "atom_spacing_um": 3.0,
+      "data_qubit_spacing_um": 12.0,
+      "max_velocity_m_per_s": 0.25,
+      "max_acceleration_m_per_s2": 5000.0
+    },
+    "code": "surface_low_move",
+    "code_cycle_override_ns": null,
+    "factory": "litinski19",
+    "ccx_magic_states": false,
+    "max_error": 0.01,
+    "select": "fewest_qubits",
+    "max_t_factories": null,
+    "slow_down_factors": [
+      1.0
+    ]
+  },
+  {
+    "id": "majorana-three-aux-p1e5",
+    "architecture": {
+      "model": "majorana",
+      "error_rate": 1e-05,
+      "t_error_rate": 0.015,
+      "gate_time_ns": 1000,
+      "measurement_time_ns": 1000
+    },
+    "code": "three_aux",
+    "code_cycle_override_ns": null,
+    "factory": "round_based",
+    "ccx_magic_states": false,
+    "max_error": 0.01,
+    "select": "fewest_qubits",
+    "max_t_factories": null,
+    "slow_down_factors": [
+      1.0
+    ]
   }
 ]

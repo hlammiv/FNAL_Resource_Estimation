@@ -23,13 +23,17 @@ QDK_VERSION = "1.33.1"
 # (physical qubits, seconds per shot, code distance) from qdk 1.33.1, in the order of S.IDS.
 PINNED = {
     "su2-bt-2p1d-transport-lamm-2026": [
-        (203279, 0.60768, 15), (395283, 0.61596, 15), (41977, 0.283584, 7), (203279, 364.608, 15), (159487, 0.505128, 13)],
+        (203279, 0.60768, 15), (395283, 0.61596, 15), (41977, 0.283584, 7), (203279, 364.608, 15), (159487, 0.505128, 13),
+        (177411, 0.60768, 15), (180179, 800.8736256, 15), (92263, 1.174848, 5)],
     "four-nucleon-correlator-lamm-2026": [
-        (53430, 0.270686, 13), (137138, 0.381548, 17), (11970, 0.140077, 7), (53430, 162.4116, 13), (49410, 0.2112, 11)],
+        (53430, 0.270686, 13), (137138, 0.381548, 17), (11970, 0.140077, 7), (53430, 162.4116, 13), (49410, 0.2112, 11),
+        (31719, 0.270686, 13), (34950, 312.82639648, 13), (46802, 0.780429, 7)],
     "scalar-de-sitter-step-lamm-2026": [
-        (315565, 0.08907, 15), (1379345, 0.136574, 23), (61475, 0.041566, 7), (315565, 53.442, 15), (180185, 0.306384, 13)],
+        (315565, 0.08907, 15), (1379345, 0.136574, 23), (61475, 0.041566, 7), (315565, 53.442, 15), (180185, 0.306384, 13),
+        (153874, 0.07839, 13), (164875, 89.90265856, 13), (276729, 0.231582, 7)],
     "logdet-staggered-lamm-2026": [
-        (34993, 0.222781, 13), (71141, 0.267135, 15), (7993, 0.117607, 7), (34993, 133.6686, 13), (34909, 0.181115, 11)],
+        (34993, 0.222781, 13), (71141, 0.267135, 15), (7993, 0.117607, 7), (34993, 133.6686, 13), (34909, 0.181115, 11),
+        (17439, 0.222781, 13), (21133, 257.46354608, 13), (34361, 0.720759, 7)],
 }
 # Logical qubits after the QDK's layout (PSSPC and lattice surgery), against the circuit's own.
 LAID_OUT = {"su2-bt-2p1d-transport-lamm-2026": 391, "four-nucleon-correlator-lamm-2026": 90,
@@ -117,6 +121,15 @@ def test_scenarios_order_as_expected(inst, results):
     assert slow["physical_qubits"] == head["physical_qubits"]
     assert slow["runtime_seconds"] == pytest.approx(600 * head["runtime_seconds"], rel=1e-9)
     assert slow["code"]["cycle_time_ns"] == 600 * head["code"]["cycle_time_ns"]
+    # The hardware scenarios: cultivation needs fewer qubits than distillation on the same device,
+    # atom transport sets a cycle near a millisecond, and each names its model and code variant.
+    assert by["cultivation-t-states"]["physical_qubits"] < head["physical_qubits"]
+    atoms, majorana = by["neutral-atom-low-move"], by["majorana-three-aux-p1e5"]
+    assert 1e6 < atoms["code"]["cycle_time_ns"] < 2e6 and atoms["runtime_seconds"] > 100 * head["runtime_seconds"]
+    assert "SurfaceCodeLowMove" in atoms["code"]["parameters"] and "ThreeAux" in majorana["code"]["parameters"]
+    assert majorana["code"]["distance"] < head["code"]["distance"]
+    assert {p["architecture"]["platform"] for p in results["physical"]} == {"gate_based", "neutral_atom", "majorana"}
+    assert all("parameters" not in by[sid]["code"] for sid in S.IDS[:6])
 
 
 def test_run_record(inst):
@@ -164,6 +177,9 @@ def test_stock_results_schema_refuses_what_the_proposal_adds(inst, results, chec
                 ("tooling/packages", "required"),                # `qdk-chemistry` pin
                 ("inputs", "required"), ("inputs", "additionalProperties")}
     expected |= {(f"physical/{k}", "additionalProperties") for k in range(len(S.IDS))}   # logical_qubits, t_states_per_rotation
+    expected |= {(f"physical/{k}/architecture", "additionalProperties") for k in range(len(S.IDS))}   # platform
+    expected |= {(f"physical/{k}/code", "additionalProperties")                           # the code variant
+                 for k, spec in enumerate(S.SCENARIOS) if spec.get("code", "surface") != "surface"}
     assert refused == expected
 
 

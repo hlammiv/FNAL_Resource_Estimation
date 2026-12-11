@@ -8,6 +8,14 @@ from qac import scenarios as S
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")      # QAC's scenario_id pattern
 FIELDS = {"id", "architecture", "code_cycle_override_ns", "factory", "ccx_magic_states", "max_error",
           "select", "max_t_factories", "slow_down_factors"}
+GATE_BASED = {"error_rate", "gate_time_ns", "measurement_time_ns"}
+ARCHITECTURE = {
+    "gate_based": GATE_BASED,
+    "neutral_atom": GATE_BASED | {"model", "one_qubit_error", "one_qubit_time_ns", "measurement_error",
+                                  "handoff_time_ns", "atom_spacing_um", "data_qubit_spacing_um",
+                                  "max_velocity_m_per_s", "max_acceleration_m_per_s2"},
+    "majorana": GATE_BASED | {"model", "t_error_rate"},
+}
 
 
 def by_id(sid):
@@ -17,10 +25,12 @@ def by_id(sid):
 def test_table_shape():
     assert S.IDS[0] == S.HEADLINE == "litinski19-t-factories"
     for s in S.SCENARIOS:
-        assert set(s) == FIELDS and ID.match(s["id"])
-        assert s["factory"] in ("litinski19", "gsj24_ccx") and s["select"] in ("fewest_qubits", "fastest")
+        assert set(s) - {"code"} == FIELDS and ID.match(s["id"])
+        assert s["factory"] in ("litinski19", "gsj24_ccx", "round_based", "cultivation")
+        assert s["select"] in ("fewest_qubits", "fastest")
         assert s["slow_down_factors"][0] == 1.0 and 0 < s["max_error"] < 1
-        assert set(s["architecture"]) == {"error_rate", "gate_time_ns", "measurement_time_ns"}
+        assert set(s["architecture"]) == ARCHITECTURE[s["architecture"].get("model", "gate_based")]
+        assert s.get("code", "surface") in ("surface", "surface_low_move", "three_aux")
 
 
 def test_first_two_are_the_femoco_scenarios():
@@ -50,3 +60,20 @@ def test_variants_differ_from_the_headline_in_one_input():
     slow = by_id("slow-clock-p1e3")
     assert slow["architecture"] == {"error_rate": 1e-3, "gate_time_ns": 100_000, "measurement_time_ns": 100_000}
     assert slow["code_cycle_override_ns"] is None
+
+
+def test_hardware_scenarios_keep_the_headline_budget_and_selection():
+    """The scenarios after the first five change the hardware model, the code or the factory.
+    Each keeps the failure budget and the selection rule of the headline scenario."""
+    head = by_id(S.HEADLINE)
+    later = S.SCENARIOS[5:]
+    assert [s["id"] for s in later] == ["cultivation-t-states", "neutral-atom-low-move", "majorana-three-aux-p1e5"]
+    for s in later:
+        for key in ("ccx_magic_states", "max_error", "select", "max_t_factories", "slow_down_factors"):
+            assert s[key] == head[key], (s["id"], key)
+    cultivation = by_id("cultivation-t-states")
+    assert {k: v for k, v in cultivation.items() if k not in ("id", "factory")} == \
+           {k: v for k, v in head.items() if k not in ("id", "factory")}
+    assert by_id("neutral-atom-low-move")["code"] == "surface_low_move"
+    majorana = by_id("majorana-three-aux-p1e5")
+    assert majorana["code"] == "three_aux" and majorana["architecture"]["error_rate"] == 1e-5

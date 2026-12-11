@@ -27,7 +27,8 @@ from qdk.openqasm import ProgramType, import_openqasm
 from qdk.qre import PSSPC, LatticeSurgery, estimate, instruction_name
 from qdk.qre import instruction_ids, property_keys
 from qdk.qre.application import OpenQASMApplication
-from qdk.qre.models import GateBased, GSJ24CCXFactory, Litinski19Factory, RoundBasedFactory, SurfaceCode
+from qdk.qre.models import (GateBased, GSJ24CCXFactory, GSJ24Factory, Litinski19Factory, Majorana,
+                            NeutralAtom, RoundBasedFactory, SurfaceCode, SurfaceCodeLowMove, ThreeAux)
 from qdk.qsharp import logical_counts
 
 HERE = Path(__file__).resolve().parent
@@ -47,9 +48,48 @@ def hard_operations(counts: dict, eps_syn: float) -> int:
     return round(T_PER_TOFFOLI * toffoli + counts["tCount"] + n_rot * per_rotation)
 
 
+def architecture(spec: dict):
+    """The qubit model of a scenario, with every parameter taken from scenarios.json."""
+    arch = spec["architecture"]
+    model = arch.get("model", "gate_based")
+    if model == "gate_based":
+        return GateBased(error_rate=arch["error_rate"], gate_time=arch["gate_time_ns"],
+                         measurement_time=arch["measurement_time_ns"])
+    if model == "neutral_atom":
+        return NeutralAtom(
+            rydberg_time=arch["gate_time_ns"], rydberg_error=arch["error_rate"],
+            one_qubit_time=arch["one_qubit_time_ns"], one_qubit_error=arch["one_qubit_error"],
+            measurement_time=arch["measurement_time_ns"], measurement_error=arch["measurement_error"],
+            handoff_time=arch["handoff_time_ns"], atom_spacing=arch["atom_spacing_um"],
+            data_qubit_spacing=arch["data_qubit_spacing_um"], max_velocity=arch["max_velocity_m_per_s"],
+            max_acceleration=arch["max_acceleration_m_per_s2"])
+    if model == "majorana":
+        if arch["gate_time_ns"] != arch["measurement_time_ns"]:
+            raise ValueError("the Majorana model has one time for every operation")
+        return Majorana(error_rate=arch["error_rate"], time=arch["gate_time_ns"],
+                        t_error_rate=arch["t_error_rate"])
+    raise ValueError(f"unknown qubit model {model!r}")
+
+
+CODE_VARIANTS = {
+    "surface": "",
+    "surface_low_move": "rotated surface code, one mobile ancilla per plaquette (SurfaceCodeLowMove)",
+    "three_aux": "pairwise-measurement surface code, three auxiliary qubits (ThreeAux)",
+}
+
+
 def surface_code(spec: dict):
+    kind = spec.get("code", "surface")
     override = spec["code_cycle_override_ns"]
-    return SurfaceCode.q(code_cycle_override=override) if override is not None else SurfaceCode.q()
+    if kind == "surface":
+        return SurfaceCode.q(code_cycle_override=override) if override is not None else SurfaceCode.q()
+    if override is not None:
+        raise ValueError(f"{spec['id']}: a cycle override is defined for the plain surface code only")
+    if kind == "surface_low_move":
+        return SurfaceCodeLowMove.q()
+    if kind == "three_aux":
+        return ThreeAux.q()
+    raise ValueError(f"unknown code {kind!r}")
 
 
 def isa_query(spec: dict):
@@ -59,6 +99,10 @@ def isa_query(spec: dict):
         return (surface_code(spec)
                 * RoundBasedFactory.q(use_cache=False, code_query=surface_code(spec))
                 * GSJ24CCXFactory.q())
+    if spec["factory"] == "round_based":
+        return surface_code(spec) * RoundBasedFactory.q(use_cache=False, code_query=surface_code(spec))
+    if spec["factory"] == "cultivation":
+        return surface_code(spec) * GSJ24Factory.q()
     raise ValueError(f"unknown factory {spec['factory']!r}")
 
 
@@ -89,8 +133,7 @@ def physical(counts, spec: dict) -> dict:
     for factor in spec["slow_down_factors"]:
         table = estimate(
             OpenQASMApplication(counts),
-            GateBased(error_rate=arch["error_rate"], gate_time=arch["gate_time_ns"],
-                      measurement_time=arch["measurement_time_ns"]),
+            architecture(spec),
             isa_query(spec),
             PSSPC.q(ccx_magic_states=spec["ccx_magic_states"]) * LatticeSurgery.q(slow_down_factor=factor),
             max_error=spec["max_error"],
@@ -107,19 +150,24 @@ def physical(counts, spec: dict) -> dict:
                           for iid, result in entry.factories.items()) or "none"
     magic = "CCX and T magic states" if spec["ccx_magic_states"] else "T magic states"
     design = {"litinski19": "Litinski 2019 T factories",
-              "gsj24_ccx": "round-based T factory feeding GSJ24 8T->CCX factory"}[spec["factory"]]
+              "gsj24_ccx": "round-based T factory feeding GSJ24 8T->CCX factory",
+              "round_based": "round-based T factories",
+              "cultivation": "GSJ24 magic state cultivation"}[spec["factory"]]
+    variant = CODE_VARIANTS[spec.get("code", "surface")]
     return {
         "scenario_id": spec["id"],
         "architecture": {
             "physical_error_rate": arch["error_rate"],
             "gate_time_ns": arch["gate_time_ns"],
             "measurement_time_ns": arch["measurement_time_ns"],
+            "platform": arch.get("model", "gate_based"),
         },
         "code": {
             "family": "surface",
             "distance": int(surgery.transform.distance),
             "distance_source": "selected_by_tool",
             "cycle_time_ns": int(surgery.instruction.get_property(property_keys.CODE_CYCLE_TIME)),
+            **({"parameters": variant} if variant else {}),
         },
         "factories": factories,
         "synthesis": f"PSSPC with {magic}; {design}; lattice surgery{slowed}",
