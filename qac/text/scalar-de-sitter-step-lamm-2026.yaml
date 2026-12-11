@@ -1,0 +1,61 @@
+# Sentences of the Ch. 7 record. DRAFT: reviewed by Henry before it is committed.
+
+title: One time step of a free scalar field on de Sitter space, 4x4x4 lattice (Lamm et al., 2026)
+short_title: Free scalar on de Sitter, one step (Lamm et al. 2026)
+domain: high_energy_physics
+headline: >-
+  One shot of a free scalar field on an expanding 4x4x4 lattice needs about [[hard_ops]] T gates
+  on [[lq_range]] logical qubits.
+
+what_is_claimed: >-
+  One shot of a free real scalar field on de Sitter space, on a periodic 4x4x4 lattice with three
+  qubits per site, needs [[hard_ops]] T gates on [[lq_range]] logical qubits. The shot is one
+  second-order time step and a state preparation that the source states at 30,000 T gates without
+  a circuit. The circuit of the step has [[rotations]] rotations and [[fixed_t]] T gates and no
+  Toffoli gates.
+system: Free real scalar field on de Sitter space, periodic 4x4x4 lattice, field amplitude on an eight-point grid per site
+target_observable: occupation number per momentum shell of the out state, from equal-time two-point functions
+precision_note: Statistical precision on each infrared momentum shell. The record is for one shot.
+method: Second-order Trotter step with the Hamiltonian at the step midpoint, with the field digitized on a uniform amplitude grid and a Fourier transform per site between field and momentum bases.
+
+classical_status_note: >-
+  The field is free, so the evolution is Gaussian and is solved classically. The source uses
+  this to check the circuit.
+
+what_this_does_not_show:
+  - The state preparation is not built. The source states 30,000 T gates for it, about a third of the shot.
+  - The readout settings are not built, and the accuracy of the eight-point grid on this lattice is not checked by the record.
+
+finding_notes:
+  hard_operations: The circuit file is the time step with both end shears and without the state preparation. The reported figure is the full shot.
+  logical_qubits: The circuit file holds the 192 system qubits. The source adds an allowance of 30 to 50 ancillas.
+
+deviations:
+  - aspect: Scope of the circuit
+    reported: One shot, which is a state preparation stated at 30,000 T gates and one time step with the first frame shear
+    used: The time step alone, with the frame shears at both ends
+    why: The preparation has no circuit. The file is the exact digitized one-step map, which has both shears.
+  - aspect: Logical qubits
+    reported: 192 system qubits and an allowance of 30 to 50 ancillas
+    used: The 192 system qubits of the circuit file
+    why: The circuit uses no ancilla. The allowance is not derived from a circuit.
+
+narrative_title: One time step of a free scalar field on de Sitter space
+claim_paragraph: >-
+  Chapter 7 of the Fermilab report *A Program for Scientific Quantum Utility at Fermilab* takes
+  particle production in an expanding universe as an application. Its 2028 benchmark is a free
+  real scalar field on de Sitter space, on a periodic 4x4x4 lattice with the field amplitude on
+  an eight-point grid per site. The
+  [source repository]({{ links[label=Source repository].url }}) holds the resource model and a
+  gate-level circuit of one time step. Read literally, the source claims:
+counts_sentence: >-
+  The circuit of the time step has {{ reported.figures.t_count.value | n }} T gates and no
+  Toffoli gates.
+logical_paragraph: >-
+  The reported figure is larger because it is the full shot. It adds a state preparation that
+  the source states at 30,000 T gates without a circuit, and it leaves out the last frame shear
+  that the file contains. The file holds the 192 system qubits, and the source adds an allowance
+  of 30 to 50 ancillas.
+limits_paragraph: >-
+  The file is the time step only. The state preparation, about a third of the reported T gates,
+  and the readout are not built. The field is free, so the instance can be checked classically.

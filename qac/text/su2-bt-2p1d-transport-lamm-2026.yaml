@@ -1,0 +1,55 @@
+# Sentences of the Ch. 5 record. DRAFT: reviewed by Henry before it is committed.
+# [[name]] slots are filled with the model's numbers by qac/build_records.py.
+
+title: Six Trotter steps of 2+1D SU(2) gauge theory on the binary tetrahedral group, 4x4 lattice (Lamm et al., 2026)
+short_title: 2+1D SU(2) on 2T, six Trotter steps (Lamm et al. 2026)
+domain: high_energy_physics
+headline: >-
+  Six Trotter steps of 2+1D SU(2) lattice gauge theory on a 4x4 lattice need about
+  [[hard_ops]] T gates on [[lq_range]] logical qubits.
+
+what_is_claimed: >-
+  Six Trotter steps of the Kogut-Susskind Hamiltonian for 2+1D pure-gauge SU(2), digitized on
+  the binary tetrahedral group with five qubits per link on a periodic 4x4 lattice, need
+  [[toffoli]] Toffoli gates, [[rotations]] rotations and [[fixed_t]] T gates. With seven T gates
+  per Toffoli and repeat-until-success synthesis at a one percent synthesis error per shot, this is
+  [[hard_ops]] T gates per shot on [[lq_range]] logical qubits.
+system: 2+1D pure-gauge SU(2) on the binary tetrahedral group 2T, Kogut-Susskind Hamiltonian, periodic 4x4 lattice with 32 links
+target_observable: shear-channel autocorrelator of the momentum-projected stress tensor at early times
+precision_note: Trotter error of one shot. The statistical precision of the measurement is set by the shot count, which the record does not include.
+method: Trotter evolution with group-element registers. Each step has one electric layer on the links and one magnetic layer on the plaquettes, built from group multiplication, inversion, trace and Fourier primitives.
+
+classical_status_note: >-
+  The source cites no classical computation of this real-time evolution at this lattice size.
+  The circuit was verified block by block on the physical domain of each block, and was not run
+  as one statevector.
+
+what_this_does_not_show:
+  - The circuit file holds the six evolution steps only. The initial state, the Hadamard test and the observable are not built.
+  - The couplings in the file are a stand-in at unit bare coupling. The counts do not depend on the angles.
+
+deviations:
+  - aspect: Logical qubits
+    reported: 160 link qubits, 16 workspace qubits, one or two Hadamard-test ancillas and eight synthesis ancillas
+    used: The 160 link qubits and 16 workspace qubits of the circuit file
+    why: The file holds the evolution steps. The Hadamard test is not built, and the synthesis ancillas are not part of the logical circuit.
+
+narrative_title: Six Trotter steps of 2+1D SU(2) gauge theory on the binary tetrahedral group
+claim_paragraph: >-
+  Chapter 5 of the Fermilab report *A Program for Scientific Quantum Utility at Fermilab* takes
+  transport in the quark-gluon plasma as an application. Its 2028 benchmark is the real-time
+  evolution of 2+1D pure-gauge SU(2), digitized on the 24-element binary tetrahedral group, on a
+  periodic 4x4 lattice. The [source repository]({{ links[label=Source repository].url }}) holds
+  the resource model and a gate-level circuit for six Trotter steps. Read literally, the source
+  claims:
+counts_sentence: >-
+  The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli gates and
+  {{ reported.figures.t_count.value | n }} T gates.
+logical_paragraph: >-
+  The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The
+  circuit has {{ comparisons[aspect=logical_qubits].ratio | pctabs }} fewer qubits than the source
+  provisions, because the Hadamard test and the synthesis ancillas are not in the file.
+limits_paragraph: >-
+  The file holds the six evolution steps only. The initial state, the Hadamard test and the
+  observable are not built, so a full shot of the benchmark has more qubits and gates than this
+  record. The source verified the circuit block by block and did not run it as one statevector.

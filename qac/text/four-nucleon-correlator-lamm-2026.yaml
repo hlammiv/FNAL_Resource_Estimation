@@ -1,0 +1,52 @@
+# Sentences of the Ch. 2 record. DRAFT: reviewed by Henry before it is committed.
+
+title: Four-nucleon charge correlator on a 3x3x3 lattice, complete Hadamard-test circuit (Lamm et al., 2026)
+short_title: Four-nucleon charge correlator, 3^3 (Lamm et al. 2026)
+domain: nuclear_physics
+headline: >-
+  One shot of the real-time charge correlator of four nucleons on a 3x3x3 lattice needs about
+  [[hard_ops]] T gates on [[lq_range]] logical qubits.
+
+what_is_claimed: >-
+  A complete Hadamard-test circuit for the real-time charge correlator of four nucleons on a
+  periodic 3x3x3 lattice, with state preparation, current insertion and six controlled
+  second-order evolution steps, needs [[toffoli]] Toffoli gates, [[rotations]] rotations and
+  [[fixed_t]] T gates. With seven T gates per Toffoli and repeat-until-success synthesis at a one
+  percent synthesis error per shot, this is [[hard_ops]] T gates per shot on [[lq_range]] logical
+  qubits.
+system: Four nucleons in first quantization on a periodic 3x3x3 lattice
+target_observable: real part of the charge correlator at one current pair and one evolution time
+precision_note: Statistical precision of each correlator estimate, which fixes the shots per estimate. The record is for one shot.
+method: Hadamard test on a deterministic state preparation in eight layers, a current insertion, and six controlled second-order Trotter steps.
+
+classical_status_note: >-
+  The instance is a finite-volume model chosen to be checkable. The source simulates the full
+  36-qubit circuit exactly from the circuit file.
+
+what_this_does_not_show:
+  - The record covers one current pair, one evolution time and the real part. The source's benchmark measures three evolution times, with real and imaginary parts.
+
+deviations:
+  - aspect: Logical qubits
+    reported: The 36 qubits of the circuit and one ancilla for repeat-until-success synthesis
+    used: The 36 qubits of the circuit file
+    why: The synthesis ancilla is not part of the logical circuit.
+
+narrative_title: The four-nucleon charge correlator on a 3x3x3 lattice
+claim_paragraph: >-
+  Chapter 2 of the Fermilab report *A Program for Scientific Quantum Utility at Fermilab* takes
+  the neutrino-nucleus response as an application. Its 2028 benchmark is the real-time charge
+  correlator of four nucleons on a periodic 3x3x3 lattice, measured by a Hadamard test. The
+  [source repository]({{ links[label=Source repository].url }}) holds the resource model and a
+  gate-level circuit of one complete shot. Read literally, the source claims:
+counts_sentence: >-
+  The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli gates and
+  {{ reported.figures.t_count.value | n }} T gates.
+logical_paragraph: >-
+  The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The
+  source provisions one more qubit than the file holds, the ancilla of repeat-until-success
+  synthesis.
+limits_paragraph: >-
+  The record covers one current pair, one evolution time and the real part of the correlator. The
+  instance is a finite-volume model that can be checked classically. It is not a physical cross
+  section.

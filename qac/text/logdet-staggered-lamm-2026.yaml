@@ -1,0 +1,55 @@
+# Sentences of the Ch. 4 record. DRAFT: reviewed by Henry before it is committed.
+
+title: Log-determinant of the free staggered fermion operator on a 4x4x4x4 lattice by eigenvalue transformation (Lamm et al., 2026)
+short_title: log det W, free staggered, 4^4 (Lamm et al. 2026)
+domain: high_energy_physics
+headline: >-
+  One shot of the log-determinant of free staggered fermions on a 4x4x4x4 lattice needs about
+  [[hard_ops]] T gates on [[lq_range]] logical qubits.
+
+what_is_claimed: >-
+  One shot of a Hadamard test on a degree-84 eigenvalue transformation of a block encoding of
+  the free staggered operator W on a periodic 4x4x4x4 lattice needs [[toffoli]] Toffoli gates and
+  [[rotations]] rotations. With seven T gates per Toffoli and repeat-until-success synthesis, this
+  is [[hard_ops]] T gates per shot on [[lq_range]] logical qubits. This count is the upper end of the
+  source's range, for the circuit as the block-encoding paper draws it.
+system: Free staggered fermions on a periodic 4x4x4x4 lattice at bare mass 0.4, W equal to the Hermitian square of the staggered matrix
+target_observable: log det W, from the trace of a polynomial approximation of the logarithm
+precision_note: Relative error on log det W. The polynomial's uniform error guarantees it for the circuit without noise.
+method: Hadamard-test trace of a quantum eigenvalue transformation of degree 84 applied to the sparse block encoding of arXiv:2407.13080.
+
+classical_status_note: >-
+  The operator is free, so log det W is known exactly from the plane-wave spectrum. The source
+  uses the exact value to check the circuit.
+
+what_this_does_not_show:
+  - The record is for the free operator. The gauged circuits of the source's later instances are not covered.
+  - The source's range has a lower end, for a circuit with merged controlled shifts. That circuit is published and is not part of this record.
+
+deviations:
+  - aspect: Logical qubits
+    reported: The 18 qubits of the circuit and one ancilla for repeat-until-success synthesis
+    used: The 18 qubits of the circuit file
+    why: The synthesis ancilla is not part of the logical circuit.
+  - aspect: Synthesis error in the fold
+    reported: A synthesis error per shot set to a tenth of the polynomial tolerance, below the report-wide one percent
+    used: The same value, read from the chapter model
+    why: The chapter departs from the report-wide value, and the fold follows the chapter.
+
+narrative_title: The log-determinant of free staggered fermions on a 4x4x4x4 lattice
+claim_paragraph: >-
+  Chapter 4 of the Fermilab report *A Program for Scientific Quantum Utility at Fermilab* takes
+  hybrid lattice QCD as an application, where a quantum computer evaluates traces of the fermion
+  matrix on classical gauge configurations. Its 2028 benchmark is log det W for free staggered
+  fermions on a periodic 4x4x4x4 lattice, by a Hadamard test on a degree-84 eigenvalue
+  transformation. The [source repository]({{ links[label=Source repository].url }}) holds the
+  resource model and a gate-level circuit of one shot. Read literally, the source claims:
+counts_sentence: >-
+  The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli gates and no T gates.
+logical_paragraph: >-
+  The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The
+  source provisions one more qubit than the file holds, the ancilla of repeat-until-success
+  synthesis.
+limits_paragraph: >-
+  The operator is free, so the answer is known exactly and the instance is a check of the
+  method. The gauged circuits of the source's later instances are larger and are not covered.
