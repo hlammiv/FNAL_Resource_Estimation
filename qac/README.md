@@ -81,4 +81,8 @@ through `bin/tables-python` with the standard library.
 - The lifted-product architecture for neutral atoms (arXiv:2603.28627). That paper covers circuits
   of Clifford and Toffoli gates, and its T states are too noisy for three of the four circuits.
 - A compiled schedule on the walking cat architecture. Its row is a cost table.
-- A license. QAC's records are CC BY 4.0 and its code is MIT. This repository states none yet.
+
+## Licenses
+
+The records under `claims/` are licensed under CC BY 4.0 and the code under the MIT License, as in
+QAC's registry. See `LICENSE-DATA.md` and `LICENSE` at the top of the repository.

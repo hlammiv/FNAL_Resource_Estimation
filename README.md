@@ -92,3 +92,7 @@ For the estimates, cite the paper:
 For the code itself:
 
 > H. Lamm, *FNAL_Resource_Estimation*, https://github.com/hlammiv/FNAL_Resource_Estimation (2026).
+
+## License
+
+The source code is licensed under the MIT License (see `LICENSE`). The circuit files, the tabulated results, the documents and the records under `qac/claims/` are licensed under CC BY 4.0 (see `LICENSE-DATA.md`).
