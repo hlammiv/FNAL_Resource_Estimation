@@ -87,7 +87,7 @@ Chapter 11 (qudit platforms) has no resource model; its photon-loss versus Gauss
 
 For the estimates, cite the paper:
 
-> N. Holtkamp *et al.*, *A Program for Scientific Quantum Utility at Fermilab*, Fermilab whitepaper (2026).
+> H. Lamm *et al.*, *A Program for Scientific Quantum Utility at Fermilab*, Fermilab whitepaper (2026).
 
 For the code itself:
 
