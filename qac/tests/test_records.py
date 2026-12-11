@@ -24,16 +24,16 @@ QDK_VERSION = "1.33.1"
 PINNED = {
     "su2-bt-2p1d-transport-lamm-2026": [
         (203279, 0.60768, 15), (395283, 0.61596, 15), (41977, 0.283584, 7), (203279, 364.608, 15), (159487, 0.505128, 13),
-        (177411, 0.60768, 15), (180179, 800.8736256, 15), (92263, 1.174848, 5)],
+        (177411, 0.60768, 15), (180179, 800.8736256, 15), (92263, 1.174848, 5), (41977, 170.1504, 7)],
     "four-nucleon-correlator-lamm-2026": [
         (53430, 0.270686, 13), (137138, 0.381548, 17), (11970, 0.140077, 7), (53430, 162.4116, 13), (49410, 0.2112, 11),
-        (31719, 0.270686, 13), (34950, 312.82639648, 13), (46802, 0.780429, 7)],
+        (31719, 0.270686, 13), (34950, 312.82639648, 13), (46802, 0.780429, 7), (11970, 84.0462, 7)],
     "scalar-de-sitter-step-lamm-2026": [
         (315565, 0.08907, 15), (1379345, 0.136574, 23), (61475, 0.041566, 7), (315565, 53.442, 15), (180185, 0.306384, 13),
-        (153874, 0.07839, 13), (164875, 89.90265856, 13), (276729, 0.231582, 7)],
+        (153874, 0.07839, 13), (164875, 89.90265856, 13), (276729, 0.231582, 7), (61475, 24.9396, 7)],
     "logdet-staggered-lamm-2026": [
         (34993, 0.222781, 13), (71141, 0.267135, 15), (7993, 0.117607, 7), (34993, 133.6686, 13), (34909, 0.181115, 11),
-        (17439, 0.222781, 13), (21133, 257.46354608, 13), (34361, 0.720759, 7)],
+        (17439, 0.222781, 13), (21133, 257.46354608, 13), (34361, 0.720759, 7), (7993, 70.5642, 7)],
 }
 # Logical qubits after the QDK's layout (PSSPC and lattice surgery), against the circuit's own.
 LAID_OUT = {"su2-bt-2p1d-transport-lamm-2026": 391, "four-nucleon-correlator-lamm-2026": 90,
@@ -130,6 +130,8 @@ def test_scenarios_order_as_expected(inst, results):
     assert majorana["code"]["distance"] < head["code"]["distance"]
     assert {p["architecture"]["platform"] for p in results["physical"]} == {"gate_based", "neutral_atom", "majorana"}
     assert all("parameters" not in by[sid]["code"] for sid in S.IDS[:6])
+    assert by["slow-clock-p1e4"]["code"]["distance"] < slow["code"]["distance"]
+    assert by["slow-clock-p1e4"]["code"]["cycle_time_ns"] == slow["code"]["cycle_time_ns"]
 
 
 def test_run_record(inst):

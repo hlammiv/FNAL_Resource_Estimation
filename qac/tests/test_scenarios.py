@@ -67,7 +67,8 @@ def test_hardware_scenarios_keep_the_headline_budget_and_selection():
     Each keeps the failure budget and the selection rule of the headline scenario."""
     head = by_id(S.HEADLINE)
     later = S.SCENARIOS[5:]
-    assert [s["id"] for s in later] == ["cultivation-t-states", "neutral-atom-low-move", "majorana-three-aux-p1e5"]
+    assert [s["id"] for s in later] == ["cultivation-t-states", "neutral-atom-low-move", "majorana-three-aux-p1e5",
+                                        "slow-clock-p1e4"]
     for s in later:
         for key in ("ccx_magic_states", "max_error", "select", "max_t_factories", "slow_down_factors"):
             assert s[key] == head[key], (s["id"], key)
@@ -77,3 +78,7 @@ def test_hardware_scenarios_keep_the_headline_budget_and_selection():
     assert by_id("neutral-atom-low-move")["code"] == "surface_low_move"
     majorana = by_id("majorana-three-aux-p1e5")
     assert majorana["code"] == "three_aux" and majorana["architecture"]["error_rate"] == 1e-5
+    slow, slower = by_id("slow-clock-p1e3"), by_id("slow-clock-p1e4")
+    assert slower["architecture"] == {**slow["architecture"], "error_rate": 1e-4}
+    assert {k: v for k, v in slower.items() if k not in ("id", "architecture")} == \
+           {k: v for k, v in slow.items() if k not in ("id", "architecture")}

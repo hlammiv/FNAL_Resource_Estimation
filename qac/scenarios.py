@@ -147,6 +147,15 @@ SCENARIOS: tuple[dict, ...] = (
         "factory": "round_based",
         **_FEWEST,
     },
+    {
+        # The slow clock at a tenfold lower error rate: the optimistic microsecond gate-based
+        # qubit of Beverland et al., arXiv:2211.07629, which that paper relates to trapped ions.
+        "id": "slow-clock-p1e4",
+        "architecture": {"error_rate": 1e-4, "gate_time_ns": 100_000, "measurement_time_ns": 100_000},
+        "code_cycle_override_ns": None,
+        "factory": "litinski19",
+        **_FEWEST,
+    },
 )
 
 IDS = tuple(s["id"] for s in SCENARIOS)

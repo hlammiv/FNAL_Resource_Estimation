@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "su2-bt-2p1d-transport-lamm-2026",
   "reproduction_id": "qdk-2026-12",
-  "generated_at": "2026-12-11T18:31:11+00:00",
+  "generated_at": "2026-12-11T18:35:07+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -251,6 +251,32 @@
       "runtime_seconds": 1.174848,
       "error_budget": 0.01,
       "achieved_error": 0.007259494255165075,
+      "logical_qubits": 391,
+      "t_states_per_rotation": 16
+    },
+    {
+      "scenario_id": "slow-clock-p1e4",
+      "architecture": {
+        "physical_error_rate": 0.0001,
+        "gate_time_ns": 100000,
+        "measurement_time_ns": 100000,
+        "platform": "gate_based"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 7,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 600000
+      },
+      "factories": "5\u00d7T",
+      "synthesis": "PSSPC with T magic states; Litinski 2019 T factories; lattice surgery",
+      "physical_qubits": 41977,
+      "compute_qubits": 37927,
+      "factory_qubits": 4050,
+      "memory_qubits": 0,
+      "runtime_seconds": 170.1504,
+      "error_budget": 0.01,
+      "achieved_error": 0.00933977094704804,
       "logical_qubits": 391,
       "t_states_per_rotation": 16
     }
