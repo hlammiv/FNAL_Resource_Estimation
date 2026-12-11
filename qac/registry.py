@@ -15,9 +15,10 @@ The checkout is found through --qac or the environment variable QAC_CLAIMS_DIR. 
 QAC's is copied into this repository. Needs `jsonschema` and `PyYAML` in the interpreter that
 runs this module, and `git`.
 
-`execute` runs each reproduction with the interpreter named by --python (default "python", so
-put the pinned environment first on PATH). The command recorded in run.json is then
-"python reproduce.py", with no local path in it.
+`execute` runs each QDK reproduction with the interpreter named by --python (default "python",
+so put the pinned environment first on PATH). The command recorded in run.json is then
+"python reproduce.py", with no local path in it. A QLX reproduction runs inside the QLX
+container image through qac/bin/qlx-python, which needs `docker` and the image loaded locally.
 """
 
 from __future__ import annotations
@@ -38,6 +39,9 @@ HERE = Path(__file__).resolve().parent
 CLAIMS = HERE / "claims"
 PATCH = HERE / "schema_proposal" / f"qac-claims-{QAC_COMMIT[:7]}.patch"
 REPRODUCTION_ID = "qdk-2026-12"
+BIN = HERE / "bin"
+# Reproductions that do not run in a pip environment: reproduction id -> interpreter in qac/bin.
+INTERPRETERS = {"qlx-2026-12": "qlx-python"}
 
 _RUN = ("import sys; sys.path.insert(0, sys.argv[1]); "
         "from qacclaims.cli import main; sys.exit(main(sys.argv[2:]))")
@@ -106,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("build")
     p_execute = sub.add_parser("execute")
     p_execute.add_argument("slugs", nargs="*")
+    p_execute.add_argument("--reproduction", default=None, help="only this reproduction id")
+    p_execute.add_argument("--timeout", type=int, default=3600, help="seconds allowed per reproduction")
     p_execute.add_argument("--write", action="store_true")
     p_execute.add_argument("--python", default="python", help="interpreter of the pinned environment")
     p_execute.add_argument("--operator", default=None)
@@ -125,14 +131,18 @@ def main(argv: list[str] | None = None) -> int:
         return done.returncode
 
     status = 0
+    env = dict(os.environ, PATH=f"{BIN}{os.pathsep}{os.environ.get('PATH', '')}")
     with assembled_root(checkout) as root:
         for repro in reproduction_dirs(args.slugs):
-            call = ["execute", str(root / "claims" / repro.relative_to(CLAIMS)), "--python", args.python]
+            if args.reproduction and repro.name != args.reproduction:
+                continue
+            call = ["execute", str(root / "claims" / repro.relative_to(CLAIMS)),
+                    "--python", INTERPRETERS.get(repro.name, args.python), "--timeout", str(args.timeout)]
             if args.write:
                 call += ["--write", "--refresh-lock"]
                 if args.operator:
                     call += ["--operator", args.operator]
-            done = qacclaims(root, *call)
+            done = qacclaims(root, *call, env=env)
             print(f"== {repro.relative_to(CLAIMS)}\n{done.stdout}{done.stderr}", end="")
             status = status or done.returncode
     return status

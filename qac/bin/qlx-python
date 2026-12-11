@@ -1,0 +1,13 @@
+#!/bin/sh
+# python3 of the CUDA-Q Logical (QLX) alpha image, run on the current directory.
+#
+# `python -m qac.registry execute` hands this to QAC's `qacclaims execute --python` for the
+# QLX reproductions, so that the script, `pip freeze` and the Python version all come from
+# inside the image. The image is NVIDIA's and is not in this repository: load it locally
+# first. It is run by its id, the same id that qac/qlx_scenarios.py records, with no network.
+IMAGE=cudaq-qlx-alpha:latest
+IMAGE_ID=sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc
+exec docker run --rm --network none --user "$(id -u):$(id -g)" \
+    --cpus "${QLX_CPUS:-4}" --memory "${QLX_MEMORY:-7g}" \
+    -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e QLX_IMAGE="$IMAGE" -e QLX_IMAGE_ID="$IMAGE_ID" \
+    -v "$PWD":/work -w /work "$IMAGE_ID" python3 "$@"

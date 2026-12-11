@@ -7,7 +7,7 @@ Writes, per claim:
     claim.yaml
     estimates/reported.yaml
     estimates/reproduction-<id>.yaml           (no numbers: QAC's validator rejects them there)
-    reproductions/<id>/reproduce.py            byte copy of qac/reproduce_qdk.py
+    reproductions/<id>/reproduce.py            byte copy of qac/reproduce_qdk.py or qac/reproduce_qlx.py
     reproductions/<id>/circuit.qasm            byte copy of the circuit under circuits/
     reproductions/<id>/instance.json, scenarios.json
     narrative.md
@@ -33,6 +33,7 @@ from pathlib import Path
 import yaml
 
 from . import instances as I
+from . import qlx_scenarios as Q
 from . import scenarios as S
 from .registry import CLAIMS, REPRODUCTION_ID
 
@@ -41,6 +42,15 @@ TEXT = HERE / "text"
 SCHEMA_VERSION = "1.0"
 STOCK_ASPECTS = ("logical_qubits", "toffoli_count", "t_count", "physical_qubits", "runtime_seconds", "code_distance")
 INFORMATION_CUTOFF = "2026-12-11"
+
+# The reproductions of every record. `text` names the block of qac/text/common.yaml that holds
+# the tool, scenario and deviation sentences (None: the top level). QAC orders reproductions
+# by id, so the QDK one is `reproductions.0` in the placeholders and carries the findings.
+REPRODUCTIONS = (
+    {"id": REPRODUCTION_ID, "script": "reproduce_qdk.py", "scenarios": S.SCENARIOS, "headline": S.HEADLINE, "text": None},
+    {"id": Q.REPRODUCTION_ID, "script": "reproduce_qlx.py", "scenarios": Q.SCENARIOS, "headline": Q.HEADLINE, "text": "qlx"},
+)
+assert [r["id"] for r in REPRODUCTIONS] == sorted(r["id"] for r in REPRODUCTIONS)
 
 # Where each compared aspect is read from in results.json. Physical figures come from the
 # headline scenario; build_figure_map fills in its index.
@@ -234,41 +244,43 @@ def build_reported(inst: I.Instance, common_text: dict) -> dict:
     }
 
 
-def build_figure_map(figures: dict, results: dict | None) -> dict:
+def build_figure_map(figures: dict, results: dict | None, repro: dict = REPRODUCTIONS[0]) -> dict:
     if results is None:
-        headline = S.IDS.index(S.HEADLINE)
+        headline = [s["id"] for s in repro["scenarios"]].index(repro["headline"])
     else:
-        headline = [p["scenario_id"] for p in results["physical"]].index(S.HEADLINE)
+        headline = [p["scenario_id"] for p in results["physical"]].index(repro["headline"])
     return {aspect: FIGURE_POINTERS[aspect].format(headline=headline)
             for aspect in figures if aspect in FIGURE_POINTERS}
 
 
-def build_reproduction(inst: I.Instance, common_text: dict, text: dict, results: dict | None) -> dict:
+def build_reproduction(inst: I.Instance, common_text: dict, text: dict, results: dict | None,
+                       repro: dict = REPRODUCTIONS[0]) -> dict:
     """The reproduction record. Strings only."""
+    tool_text = common_text if repro["text"] is None else common_text[repro["text"]]
     return {
         "schema_version": SCHEMA_VERSION,
         "kind": "reproduction",
         "claim_id": inst.slug,
-        "reproduction_id": REPRODUCTION_ID,
-        "results_file": f"reproductions/{REPRODUCTION_ID}/results.json",
-        "tool": common_text["tool"],
-        "headline_scenario": S.HEADLINE,
-        "scenarios": {sid: common_text["scenarios"][sid] for sid in S.IDS},
-        "figure_map": build_figure_map(I.reported_figures(inst), results),
-        "deviations_from_reported": text.get("deviations", []) + common_text["deviations"],
-        "interpretation": {"label": "consistent_with_caveats", "statement": common_text["interpretation"]},
-        "notes": common_text["reproduction_notes"],
+        "reproduction_id": repro["id"],
+        "results_file": f"reproductions/{repro['id']}/results.json",
+        "tool": tool_text["tool"],
+        "headline_scenario": repro["headline"],
+        "scenarios": {s["id"]: tool_text["scenarios"][s["id"]] for s in repro["scenarios"]},
+        "figure_map": build_figure_map(I.reported_figures(inst), results, repro),
+        "deviations_from_reported": text.get("deviations", []) + tool_text["deviations"],
+        "interpretation": {"label": "consistent_with_caveats", "statement": tool_text["interpretation"]},
+        "notes": tool_text["reproduction_notes"],
     }
 
 
-def stage_reproduction(inst: I.Instance, dest: Path) -> None:
+def stage_reproduction(inst: I.Instance, dest: Path, repro: dict = REPRODUCTIONS[0]) -> None:
     """Everything reproduce.py reads, beside it. Outputs of a run are left alone."""
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(inst.qasm_path, dest / "circuit.qasm")
-    shutil.copyfile(HERE / "reproduce_qdk.py", dest / "reproduce.py")
+    shutil.copyfile(HERE / repro["script"], dest / "reproduce.py")
     instance = {
         "claim_id": inst.slug,
-        "reproduction_id": REPRODUCTION_ID,
+        "reproduction_id": repro["id"],
         "circuit_file": "circuit.qasm",
         "circuit_sha256": inst.qasm_sha256,
         "source_repository": I.REPO_URL,
@@ -279,25 +291,30 @@ def stage_reproduction(inst: I.Instance, dest: Path) -> None:
         "parameters": inst.parameters,
     }
     (dest / "instance.json").write_text(json.dumps(instance, indent=2) + "\n", encoding="utf-8")
-    (dest / "scenarios.json").write_text(json.dumps(list(S.SCENARIOS), indent=2) + "\n", encoding="utf-8")
+    (dest / "scenarios.json").write_text(json.dumps(list(repro["scenarios"]), indent=2) + "\n", encoding="utf-8")
 
 
 def build(inst: I.Instance, claims: Path = CLAIMS) -> Path:
     common_text = load_text("common.yaml")
     text = fill_all(load_text(f"{inst.slug}.yaml"), number_slots(inst))
     claim_dir = claims / inst.slug
-    repro_dir = claim_dir / "reproductions" / REPRODUCTION_ID
-    stage_reproduction(inst, repro_dir)
-    results_path = repro_dir / "results.json"
-    results = json.loads(results_path.read_text(encoding="utf-8")) if results_path.exists() else None
+    all_results = {}
+    for repro in REPRODUCTIONS:
+        repro_dir = claim_dir / "reproductions" / repro["id"]
+        stage_reproduction(inst, repro_dir, repro)
+        results_path = repro_dir / "results.json"
+        all_results[repro["id"]] = json.loads(results_path.read_text(encoding="utf-8")) if results_path.exists() else None
+    results = all_results[REPRODUCTION_ID]        # the findings compare the source with the QDK reproduction
 
     dump_yaml(claim_dir / "claim.yaml", build_claim(inst, common_text, text, results))
     dump_yaml(claim_dir / "estimates" / "reported.yaml", build_reported(inst, common_text))
-    dump_yaml(claim_dir / "estimates" / f"reproduction-{REPRODUCTION_ID}.yaml",
-              build_reproduction(inst, common_text, text, results))
+    for repro in REPRODUCTIONS:
+        dump_yaml(claim_dir / "estimates" / f"reproduction-{repro['id']}.yaml",
+                  build_reproduction(inst, common_text, text, all_results[repro["id"]], repro))
     template = (TEXT / "narrative.md.in").read_text(encoding="utf-8")
     slots = {key: value for key, value in text.items() if isinstance(value, str)}
     slots.update(circuit_path=inst.qasm, slug=inst.slug, reproduction_id=REPRODUCTION_ID,
+                 qlx_reproduction_id=Q.REPRODUCTION_ID, qlx_image=Q.IMAGE, qlx_image_id=Q.IMAGE_ID,
                  walk_steps_meaning=inst.walk_steps_meaning, headline_index=str(S.IDS.index(S.HEADLINE)))
     (claim_dir / "narrative.md").write_text(fill(template, slots), encoding="utf-8")
     return claim_dir

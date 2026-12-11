@@ -39,8 +39,9 @@ jobs:
           echo "QAC_CLAIMS_DIR=$RUNNER_TEMP/qac-claims" >> "$GITHUB_ENV"
       - run: OMP_NUM_THREADS=2 python -m pytest qac/tests -q
 
-  # Rerun every reproduction with the packages of its lockfile and compare with the committed
-  # results.json (`qacclaims execute`). Weekly and on request, since it installs the QDK.
+  # Rerun every QDK reproduction with the packages of its lockfile and compare with the committed
+  # results.json (`qacclaims execute`). Weekly and on request, since it installs the QDK. The QLX
+  # reproductions need NVIDIA's container image and are rerun by hand.
   qac-reproduce:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -58,4 +59,4 @@ jobs:
           git -C "$RUNNER_TEMP/qac-claims" fetch -q --depth 1 "$url" "$commit"
           git -C "$RUNNER_TEMP/qac-claims" checkout -q FETCH_HEAD
           echo "QAC_CLAIMS_DIR=$RUNNER_TEMP/qac-claims" >> "$GITHUB_ENV"
-      - run: python -m qac.registry execute
+      - run: python -m qac.registry execute --reproduction qdk-2026-12
