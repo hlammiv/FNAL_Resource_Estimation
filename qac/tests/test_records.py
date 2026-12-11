@@ -1,0 +1,198 @@
+"""The committed reproductions: staged inputs, the QDK's logical counts, the physical numbers
+of the pinned QDK, the run record, and QAC's schemas with and without our proposal.
+
+The schema tests need a checkout of QAC's repository at the pinned commit (QAC_CLAIMS_DIR) and
+`jsonschema`. The whole-record tests also need the records' text (claim.yaml). Each is skipped
+when what it needs is absent.
+"""
+
+import hashlib
+import json
+import os
+import re
+
+import pytest
+
+from qac import instances as I
+from qac import logical as L
+from qac import registry as R
+from qac import scenarios as S
+
+QDK_VERSION = "1.33.1"
+
+# (physical qubits, seconds per shot, code distance) from qdk 1.33.1, in the order of S.IDS.
+PINNED = {
+    "su2-bt-2p1d-transport-lamm-2026": [
+        (203279, 0.60768, 15), (395283, 0.61596, 15), (41977, 0.283584, 7), (203279, 364.608, 15), (159487, 0.505128, 13)],
+    "four-nucleon-correlator-lamm-2026": [
+        (53430, 0.270686, 13), (137138, 0.381548, 17), (11970, 0.140077, 7), (53430, 162.4116, 13), (49410, 0.2112, 11)],
+    "scalar-de-sitter-step-lamm-2026": [
+        (315565, 0.08907, 15), (1379345, 0.136574, 23), (61475, 0.041566, 7), (315565, 53.442, 15), (180185, 0.306384, 13)],
+    "logdet-staggered-lamm-2026": [
+        (34993, 0.222781, 13), (71141, 0.267135, 15), (7993, 0.117607, 7), (34993, 133.6686, 13), (34909, 0.181115, 11)],
+}
+# Logical qubits after the QDK's layout (PSSPC and lattice surgery), against the circuit's own.
+LAID_OUT = {"su2-bt-2p1d-transport-lamm-2026": 391, "four-nucleon-correlator-lamm-2026": 90,
+            "scalar-de-sitter-step-lamm-2026": 425, "logdet-staggered-lamm-2026": 49}
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def repro_dir(inst):
+    return R.CLAIMS / inst.slug / "reproductions" / R.REPRODUCTION_ID
+
+
+@pytest.fixture(scope="module", params=I.INSTANCES, ids=lambda i: i.slug)
+def inst(request):
+    if not (repro_dir(request.param) / "results.json").exists():
+        pytest.skip("reproduction not run")
+    return request.param
+
+
+@pytest.fixture(scope="module")
+def results(inst):
+    return json.loads((repro_dir(inst) / "results.json").read_text())
+
+
+def test_staged_inputs(inst):
+    d = repro_dir(inst)
+    assert (d / "circuit.qasm").read_bytes() == inst.qasm_path.read_bytes()
+    assert sha(d / "circuit.qasm") == inst.qasm_sha256
+    assert (d / "reproduce.py").read_bytes() == (R.HERE / "reproduce_qdk.py").read_bytes()
+    assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(S.SCENARIOS))
+    staged = json.loads((d / "instance.json").read_text())
+    assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == R.REPRODUCTION_ID
+    assert staged["circuit_sha256"] == inst.qasm_sha256 and staged["walk_steps"] == inst.walk_steps
+    assert staged["source_path"] == inst.qasm and staged["eps_syn"] == I.eps_syn(inst)
+
+
+def test_reproduction_holds_no_local_trace(inst):
+    """Nothing of the machine that ran it: no home directory, no host name, no absolute path."""
+    d = repro_dir(inst)
+    for name in ("results.json", "run.json", "instance.json", "scenarios.json", "requirements.lock.txt", "reproduce.py"):
+        text = (d / name).read_text()
+        assert "/home/" not in text and "/Users/" not in text and " @ file:" not in text, name
+    run = json.loads((d / "run.json").read_text())
+    assert set(run["host"]) == {"platform", "machine"} and run["command"] == "python reproduce.py"
+
+
+def test_qdk_logical_counts_equal_ours(inst, results):
+    assert results["logical"] == L.logical_counts_file(inst.qasm_path, inst.walk_steps)
+    assert results["inputs"]["kind"] == "openqasm_circuit" and results["inputs"]["sha256"] == inst.qasm_sha256
+    assert results["claim_id"] == inst.slug and results["tooling"]["packages"] == {"qdk": QDK_VERSION}
+
+
+def test_fold_of_the_qdk_counts(inst, results):
+    logical, derived = results["logical"], results["derived"]
+    assert derived["eps_syn"] == I.eps_syn(inst)
+    fold = I.hard_operations(logical["toffoli_count"], logical["t_count"], logical["rotation_count"], derived["eps_syn"])
+    assert derived["hard_operations"] == round(fold)
+    assert fold == pytest.approx(I.check_counts_match_model(inst)[0], rel=1e-12)
+
+
+def test_physical_numbers_of_the_pinned_qdk(inst, results):
+    physical = results["physical"]
+    assert [p["scenario_id"] for p in physical] == list(S.IDS)
+    for p, spec, (qubits, seconds, distance) in zip(physical, S.SCENARIOS, PINNED[inst.slug]):
+        assert (p["physical_qubits"], p["code"]["distance"]) == (qubits, distance), p["scenario_id"]
+        assert p["runtime_seconds"] == pytest.approx(seconds, rel=1e-9), p["scenario_id"]
+        assert p["physical_qubits"] == p["compute_qubits"] + p["factory_qubits"] + p["memory_qubits"]
+        assert p["achieved_error"] <= p["error_budget"] == spec["max_error"]
+        assert p["code"]["family"] == "surface" and p["code"]["distance_source"] == "selected_by_tool"
+        assert p["logical_qubits"] == LAID_OUT[inst.slug] > results["logical"]["num_qubits"]
+        if spec["max_t_factories"] is not None:
+            t_copies = sum(int(n) for n in re.findall(r"(\d+)×T\b", p["factories"]))
+            assert 0 < t_copies <= spec["max_t_factories"]
+
+
+def test_scenarios_order_as_expected(inst, results):
+    by = {p["scenario_id"]: p for p in results["physical"]}
+    head = by[S.HEADLINE]
+    assert by["litinski19-t-factories-p1e4"]["physical_qubits"] < head["physical_qubits"]
+    assert by["litinski19-t-factories-p1e4"]["code"]["distance"] < head["code"]["distance"]
+    assert by["gsj24-ccx-factories"]["physical_qubits"] > head["physical_qubits"]
+    slow = by["slow-clock-p1e3"]
+    assert slow["physical_qubits"] == head["physical_qubits"]
+    assert slow["runtime_seconds"] == pytest.approx(600 * head["runtime_seconds"], rel=1e-9)
+    assert slow["code"]["cycle_time_ns"] == 600 * head["code"]["cycle_time_ns"]
+
+
+def test_run_record(inst):
+    d = repro_dir(inst)
+    run = json.loads((d / "run.json").read_text())
+    assert run["reproduction_id"] == R.REPRODUCTION_ID and run["python"].startswith("3.10.")
+    assert run["entrypoint_sha256"] == sha(d / "reproduce.py")
+    assert run["results_sha256"] == sha(d / "results.json")
+    assert run["lockfile_sha256"] == sha(d / "requirements.lock.txt")
+    assert f"qdk=={QDK_VERSION}" in (d / "requirements.lock.txt").read_text().split()
+
+
+# ---------------------------------------------------------------- QAC's schemas
+
+@pytest.fixture(scope="module")
+def checkout():
+    pytest.importorskip("jsonschema")
+    if not os.environ.get(R.QAC_DIR_ENV):
+        pytest.skip(f"${R.QAC_DIR_ENV} is not set")
+    return R.qac_checkout()
+
+
+def schema_errors(root, name, document):
+    from jsonschema import Draft202012Validator, FormatChecker
+    schema = json.loads((root / "schemas" / name).read_text())
+    return sorted("/".join(map(str, e.absolute_path)) + ": " + e.message.split(" is ")[-1][:60]
+                  for e in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(document))
+
+
+def test_results_and_run_pass_the_proposed_schemas(inst, results, checkout):
+    with R.assembled_root(checkout) as root:
+        assert schema_errors(root, "results.schema.json", results) == []
+        assert schema_errors(root, "run.schema.json", json.loads((repro_dir(inst) / "run.json").read_text())) == []
+
+
+def test_stock_results_schema_refuses_what_the_proposal_adds(inst, results, checkout):
+    """v1.0 is written for chemistry. This pins what it refuses in our results, so that the
+    proposal stays as small as it is and a change at QAC shows up here."""
+    from jsonschema import Draft202012Validator
+    with R.assembled_root(checkout, stock=True) as root:
+        schema = json.loads((root / "schemas" / "results.schema.json").read_text())
+    refused = {("/".join(str(x) for x in e.absolute_path), e.validator)
+               for e in Draft202012Validator(schema).iter_errors(results)}
+    expected = {("", "additionalProperties"),                    # the top-level `derived` block
+                ("tooling/packages", "required"),                # `qdk-chemistry` pin
+                ("inputs", "required"), ("inputs", "additionalProperties")}
+    expected |= {(f"physical/{k}", "additionalProperties") for k in range(len(S.IDS))}   # logical_qubits, t_states_per_rotation
+    assert refused == expected
+
+
+def have_text():
+    return all((R.CLAIMS / i.slug / "claim.yaml").exists() for i in I.INSTANCES)
+
+
+@pytest.mark.skipif(not have_text(), reason="the records' text is not in this checkout")
+def test_whole_records_validate_under_the_proposal(checkout):
+    pytest.importorskip("yaml")
+    code, problems = R.validate(checkout)
+    assert (code, problems) == (0, [])
+
+
+@pytest.mark.skipif(not have_text(), reason="the records' text is not in this checkout")
+def test_whole_records_fail_the_stock_schemas_in_the_known_places(checkout):
+    pytest.importorskip("yaml")
+    code, problems = R.validate(checkout, stock=True)
+    assert code == 1
+    seen = set()
+    for line in problems:
+        m = re.match(r"\[error\] claims/([a-z0-9-]+)/claim\.yaml#(\S+): '(\w+)' is not one of", line)
+        assert m, line
+        slug, where, value = m.groups()
+        seen.add((slug, "domain" if where == "domain" else "finding", value))
+    import yaml
+    expected = set()
+    for i in I.INSTANCES:
+        domain = yaml.safe_load((R.CLAIMS / i.slug / "claim.yaml").read_text())["domain"]
+        assert domain in ("high_energy_physics", "nuclear_physics")     # the two the proposal adds
+        expected |= {(i.slug, "domain", domain), (i.slug, "finding", "rotation_count"), (i.slug, "finding", "hard_operations")}
+    assert seen == expected and len(problems) == len(expected)

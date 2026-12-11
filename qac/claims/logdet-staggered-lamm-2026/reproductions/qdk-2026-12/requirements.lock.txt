@@ -1,0 +1,8 @@
+numpy==2.2.6
+pandas==2.3.3
+pyqir==0.12.9
+python-dateutil==3.0.0
+pytz==2026.6
+qdk==1.33.1
+six==1.17.0
+tzdata==2026.6

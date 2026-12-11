@@ -1,0 +1,91 @@
+[
+  {
+    "id": "litinski19-t-factories",
+    "architecture": {
+      "error_rate": 0.001,
+      "gate_time_ns": 100,
+      "measurement_time_ns": 500
+    },
+    "code_cycle_override_ns": 1000,
+    "factory": "litinski19",
+    "ccx_magic_states": false,
+    "max_error": 0.01,
+    "select": "fewest_qubits",
+    "max_t_factories": null,
+    "slow_down_factors": [
+      1.0
+    ]
+  },
+  {
+    "id": "gsj24-ccx-factories",
+    "architecture": {
+      "error_rate": 0.001,
+      "gate_time_ns": 100,
+      "measurement_time_ns": 500
+    },
+    "code_cycle_override_ns": 1000,
+    "factory": "gsj24_ccx",
+    "ccx_magic_states": true,
+    "max_error": 0.01,
+    "select": "fewest_qubits",
+    "max_t_factories": null,
+    "slow_down_factors": [
+      1.0
+    ]
+  },
+  {
+    "id": "litinski19-t-factories-p1e4",
+    "architecture": {
+      "error_rate": 0.0001,
+      "gate_time_ns": 100,
+      "measurement_time_ns": 500
+    },
+    "code_cycle_override_ns": 1000,
+    "factory": "litinski19",
+    "ccx_magic_states": false,
+    "max_error": 0.01,
+    "select": "fewest_qubits",
+    "max_t_factories": null,
+    "slow_down_factors": [
+      1.0
+    ]
+  },
+  {
+    "id": "slow-clock-p1e3",
+    "architecture": {
+      "error_rate": 0.001,
+      "gate_time_ns": 100000,
+      "measurement_time_ns": 100000
+    },
+    "code_cycle_override_ns": null,
+    "factory": "litinski19",
+    "ccx_magic_states": false,
+    "max_error": 0.01,
+    "select": "fewest_qubits",
+    "max_t_factories": null,
+    "slow_down_factors": [
+      1.0
+    ]
+  },
+  {
+    "id": "fnal-ten-factories",
+    "architecture": {
+      "error_rate": 0.001,
+      "gate_time_ns": 100,
+      "measurement_time_ns": 500
+    },
+    "code_cycle_override_ns": 1000,
+    "factory": "litinski19",
+    "ccx_magic_states": false,
+    "max_error": 0.11,
+    "select": "fastest",
+    "max_t_factories": 10,
+    "slow_down_factors": [
+      1.0,
+      2.0,
+      4.0,
+      8.0,
+      16.0
+    ]
+  }
+]
