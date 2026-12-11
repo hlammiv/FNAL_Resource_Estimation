@@ -1,0 +1,458 @@
+# Sentences shared by every record. qac/build_records.py reads this file.
+# DRAFT: each field is reviewed by Henry before it is committed.
+
+architecture_assumed: >-
+  None. The source counts logical resources with all-to-all connectivity. Its wall time
+  assumes one T gate per microsecond, which corresponds to about ten magic-state factories.
+
+summary_plain: >-
+  The QDK resource estimator read the circuit file and counted
+  {{ reproductions.0.figures.logical_qubits.value | n }} qubits,
+  {{ reproductions.0.figures.rotation_count.value | n }} rotations and
+  {{ reproductions.0.figures.t_count.value | n }} T gates. Under the source's conventions, this is
+  {{ reproductions.0.figures.hard_operations.value | sci }} T gates per shot, against the
+  reported {{ reported.figures.hard_operations.value | sci }}. On a surface code at a physical
+  error rate of {{ reproductions.0.results.physical.0.architecture.physical_error_rate | g }},
+  one shot takes {{ reproductions.0.results.physical.0.physical_qubits | n }} physical qubits
+  and {{ reproductions.0.results.physical.0.runtime_seconds | g }} s.
+
+what_this_shows:
+  - Three further tools read the published circuit file. Each finds the Toffoli, T and rotation counts that the source reports for it.
+  - The source's T count per shot follows from those counts and its stated synthesis rule.
+  - The source reports no physical resources. The scenarios give physical qubits and run time for one shot of this circuit.
+
+what_this_does_not_show:
+  - The bicycle compiler alone synthesizes the rotations. The source, the QDK and QLX each assume a number of T gates per rotation.
+  - The estimates are for one shot. The shots of a measurement and their total run time are not included.
+  - The QDK compiles no layout or schedule of this circuit, and its physical figures use its models. QLX and the bicycle compiler schedule the circuit, each on its own model of a device.
+  - The reproduction was prepared by the source's first author and has not been reviewed outside the source's group.
+
+finding_notes:
+  logical_qubits: The circuit file holds fewer qubits than the source provisions. The deviations list the difference.
+  toffoli_count: Counted from the same circuit file by a second tool.
+  t_count: T and T-dagger gates written in the circuit file.
+  rotation_count: Arbitrary-angle rotations, kept as rz gates in the circuit file.
+  hard_operations: The source's fold into T gates, applied to the estimator's counts.
+  runtime_seconds: The source assumes one T gate per microsecond. The estimator schedules lattice surgery at the code distance it selects.
+  physical_qubits: The source reports no physical qubits.
+  code_distance: The source states no code distance. The estimator selects one.
+
+publication_notes: >-
+  Draft prepared by the source's authors as a proposal to QAC. The assessment is an author
+  self-assessment until QAC reviews the record.
+
+reported_notes:
+  - Read from the chapter model and from the circuit's counts.json in the source repository.
+  - The keys rotation_count and hard_operations belong to the schema proposal in qac/schema_proposal of the source repository.
+
+links:
+  - label: QDK (resource estimator)
+    url: https://github.com/microsoft/qdk
+  - label: QAC record with the same two factory scenarios (femoco-low-2025)
+    url: https://github.com/QuantumApplicationsCenter/qac-claims/tree/main/claims/femoco-low-2025
+
+tool:
+  name: QDK resource estimator
+  role: >-
+    The QDK reads the OpenQASM file and counts its logical resources. Its resource estimator
+    then converts those counts into physical qubits and run time for each scenario.
+  url: https://github.com/microsoft/qdk
+
+scenarios:
+  litinski19-t-factories:
+    label: Litinski (2019) T factories
+    description: >-
+      Surface code with T-state factories following Litinski (2019), at a physical error rate
+      of one in a thousand and a one microsecond code cycle. Rotations are synthesized with
+      Parallel Synthesis Sequential Pauli Computation (PSSPC) and mapped to lattice surgery. The estimator selects the code distance and the
+      number of factories. This is the first scenario of QAC's FeMoCo record, where the
+      distance was imposed. The comparison table uses this scenario.
+    references:
+      - label: "Litinski, Magic State Distillation: Not as Costly as You Think, Quantum 3, 205 (2019)"
+        url: https://doi.org/10.22331/q-2019-12-02-205
+      - label: Beverland et al., Assessing requirements to scale to practical quantum advantage (PSSPC)
+        url: https://arxiv.org/abs/2211.07629
+  gsj24-ccx-factories:
+    label: CCX factories
+    description: >-
+      T-state factories feeding the QDK's CCX factories, each of which converts eight T states
+      into one CCX state. Toffoli gates use CCX states and rotations use T states. The error
+      rate, cycle time and failure budget are those of the Litinski scenario. This is the
+      second scenario of QAC's FeMoCo record, and the first reference is the one that record
+      gives.
+    references:
+      - label: "Gidney, Shutty, and Jones, Magic state cultivation: growing T states as cheap as CNOT gates (2024)"
+        url: https://arxiv.org/abs/2409.17595
+      - label: Beverland et al., Assessing requirements to scale to practical quantum advantage (PSSPC)
+        url: https://arxiv.org/abs/2211.07629
+  litinski19-t-factories-p1e4:
+    label: Litinski T factories at a tenfold lower error rate
+    description: >-
+      The Litinski scenario with the physical error rate lowered to one in ten thousand. All
+      other inputs are unchanged.
+    references:
+      - label: "Litinski, Magic State Distillation: Not as Costly as You Think, Quantum 3, 205 (2019)"
+        url: https://doi.org/10.22331/q-2019-12-02-205
+  slow-clock-p1e3:
+    label: Slow clock
+    description: >-
+      The Litinski scenario on the microsecond gate-based qubit of Beverland et al., with
+      gates and measurements of one hundred microseconds at an error rate of one in a
+      thousand. The code cycle follows from the gate times. This is the slow end of the range of gate times, as
+      for trapped ions or neutral atoms.
+    references:
+      - label: Beverland et al., Assessing requirements to scale to practical quantum advantage
+        url: https://arxiv.org/abs/2211.07629
+  fnal-ten-factories:
+    label: Source convention, at most ten factories
+    description: >-
+      The Litinski scenario with the source's failure budget, a tenth of a logical fault per
+      shot plus one percent synthesis error, and at most ten T factories. The estimator sizes
+      the factories to the depth of the circuit, so the depth is stretched by powers of two up
+      to sixteen. Of the estimates with at most ten factories, the fastest is recorded.
+    references:
+      - label: Source repository, conventions every model shares
+        url: https://github.com/hlammiv/FNAL_Resource_Estimation#conventions-every-model-shares
+  cultivation-t-states:
+    label: Magic state cultivation
+    description: >-
+      The Litinski scenario with the T factories replaced by magic state cultivation following
+      Gidney, Shutty, and Jones (2024), where a T state is grown inside a surface-code patch.
+      The error rate, code cycle and failure budget are unchanged.
+    references:
+      - label: "Gidney, Shutty, and Jones, Magic state cultivation: growing T states as cheap as CNOT gates (2024)"
+        url: https://arxiv.org/abs/2409.17595
+  neutral-atom-low-move:
+    label: Neutral atoms
+    description: >-
+      A reconfigurable array of neutral atoms as the QDK models it. Two-qubit gates take half
+      a microsecond at an error rate of one in a thousand, a measurement takes ten
+      microseconds, and atoms move at up to a quarter of a meter per second. The code is the
+      rotated surface code with one mobile ancilla per plaquette, so atom transport sets a code
+      cycle near one millisecond. T states come from Litinski factories. The QDK documents
+      these values as optimistic and representative, and they describe no specific machine.
+    references:
+      - label: Bluvstein et al., Logical quantum processor based on reconfigurable atom arrays (2023)
+        url: https://arxiv.org/abs/2312.03982
+      - label: Jandura, Pecorari, and Pupillo, Surface Code Stabilizer Measurements for Rydberg Atoms (2024)
+        url: https://arxiv.org/abs/2405.16621
+  majorana-three-aux-p1e5:
+    label: Majorana qubits
+    description: >-
+      Majorana qubits as the QDK models them. Clifford operations are measurements of one
+      microsecond at an error rate of one in a hundred thousand, and the physical T gate has an
+      error rate of 1.5 percent. The code is the pairwise-measurement surface code of
+      Grans-Samuelsson et al. (2023) with three auxiliary qubits per stabilizer. T states come
+      from the QDK's round-based distillation factories.
+    references:
+      - label: Grans-Samuelsson et al., Improved Pairwise Measurement-Based Surface Code (2023)
+        url: https://arxiv.org/abs/2310.12981
+      - label: Karzig et al., Scalable Designs for Quasiparticle-Poisoning-Protected Topological Quantum Computation with Majorana Zero Modes (2016)
+        url: https://arxiv.org/abs/1610.05289
+  slow-clock-p1e4:
+    label: Slow clock at a tenfold lower error rate
+    description: >-
+      The slow-clock scenario with the physical error rate lowered to one in ten thousand. This
+      is the optimistic microsecond gate-based qubit of Beverland et al., which that paper relates
+      to trapped ions.
+    references:
+      - label: Beverland et al., Assessing requirements to scale to practical quantum advantage
+        url: https://arxiv.org/abs/2211.07629
+
+deviations:
+  - aspect: Toffoli gates
+    reported: Seven T gates per Toffoli
+    used: The estimator's own construction, from T states or from one CCX state per Toffoli in the CCX-factory scenario
+    why: The estimator compiles Toffoli gates this way. The source's fold is applied separately to the estimator's counts.
+  - aspect: Rotation synthesis
+    reported: Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent synthesis error per shot
+    used: PSSPC with a number of T states per rotation that the estimator chooses and results.json records
+    why: The estimator compiles rotations this way.
+    references:
+      - label: Beverland et al., Assessing requirements to scale to practical quantum advantage
+        url: https://arxiv.org/abs/2211.07629
+      - label: Bocharov, Roetteler, and Svore, Efficient synthesis of universal repeat-until-success quantum circuits
+        url: https://arxiv.org/abs/1404.5320
+  - aspect: Failure budget
+    reported: A tenth of an expected logical fault per shot, counted on T gates, plus the synthesis error
+    used: A total failure probability of one percent per shot, and the source's budget in the scenario fnal-ten-factories
+    why: QAC's FeMoCo record uses one percent. The same value keeps the physical figures comparable across records.
+  - aspect: Magic-state factories
+    reported: About ten factories, each delivering one T state per logical cycle of ten microseconds
+    used: Factory design and number chosen by the estimator, and at most ten in the scenario fnal-ten-factories
+    why: The source states a rate of T states. It does not specify a factory.
+  - aspect: Reaction time
+    reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+    used: No separate reaction time
+    why: The timing model used here has no separate reaction-time parameter.
+  - aspect: Logical qubits after layout
+    reported: The algorithmic register only
+    used: The estimator adds routing space for lattice surgery, and results.json records both counts
+    why: A physical estimate needs a layout. The source counts qubits before layout.
+  - aspect: Code distance and physical error rate
+    reported: Not stated
+    used: Error rates of the scenarios, with the code distance selected by the estimator for the failure budget
+    why: The source gives no physical model, so there is no distance to impose.
+
+interpretation: >-
+  The Toffoli, T and rotation counts of the circuit file agree with the source, and the source's T count per
+  shot follows from them. The physical figures are new. They depend on the factory design,
+  the synthesis and the timing model of the estimator, and the source has no physical
+  figures to compare them with.
+
+reproduction_notes:
+  - Every scenario uses the same circuit file and the same logical counts.
+  - The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json holds its checksum.
+
+# The second reproduction, with CUDA-Q Logical (QLX). Same keys as above.
+qlx:
+  tool:
+    name: CUDA-Q Logical (QLX), alpha release
+    role: >-
+      QLX replays the circuit file gate by gate as a logical kernel and counts its logical
+      resources. Its scheduler then places every operation on a surface-code device with
+      magic-state factories and returns physical qubits, run time and failure probability.
+
+  scenarios:
+    qlx-surface-ten-factories:
+      label: Surface code with ten factories
+      description: >-
+        Surface code at a physical error rate of one in a thousand and a one microsecond code
+        cycle, with ten magic-state factories as the source assumes. Toffoli gates use CCZ
+        states from catalysed factories following Gidney and Fowler (2019). T gates and
+        rotations use T states from 15-to-1 factories. The ten factories are split between
+        the two kinds in proportion to the factory time each kind needs. Each rotation is a
+        ladder of T gates with the length of the source's synthesis rule, rounded up. The
+        code distance is the smallest that keeps the failure probability of one shot below
+        one percent. The device follows the reference device that ships with QLX.
+      references:
+        - label: "Gidney and Fowler, Efficient magic state factories with a catalyzed |CCZ> to 2|T> transformation (2019)"
+          url: https://arxiv.org/abs/1812.01238
+        - label: "Gidney and Ekerå, How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits (2019)"
+          url: https://arxiv.org/abs/1905.09749
+    qlx-atoms-tricycle-ccz:
+      label: Neutral atoms with tricycle CCZ blocks
+      description: >-
+        The same surface-code compute region on a neutral-atom array, at an error rate of one in
+        a thousand with a code cycle and a reaction time of one millisecond, as in Zhou et al.
+        (2025). The catalysed CCZ factories are replaced by blocks of the tricycle code with 84
+        data qubits and six logical qubits of Menon et al. (2025). A block yields two CCZ states
+        through a transversal circuit and is kept when no check fires, which that paper finds
+        for about 8.5 percent of the samples. The checks of a tricycle code are not
+        local in two dimensions, so the scenario needs qubits that can be moved. T states come
+        from the 15-to-1 factories of the first scenario.
+      references:
+        - label: "Menon et al., Magic tricycles: Efficient magic state generation with finite block-length quantum LDPC codes (2025)"
+          url: https://arxiv.org/abs/2508.10714
+        - label: Zhou et al., Resource analysis of low-overhead transversal architectures for reconfigurable atom arrays (2025)
+          url: https://arxiv.org/abs/2505.15907
+    qlx-atoms-erasure-tricycle-ccz:
+      label: Neutral atoms with erasure conversion
+      description: >-
+        The neutral-atom scenario with 98 percent of the errors converted to erasures. Wu et al.
+        (2022) find that this raises the threshold of the surface code from 0.94 to 4.15 percent,
+        and the scenario uses the higher threshold in the scaling law of the compute region. The
+        factories are unchanged.
+      references:
+        - label: Wu, Kolkowitz, Puri, and Thompson, Erasure conversion for fault-tolerant quantum computing in alkaline earth Rydberg atom arrays (2022)
+          url: https://arxiv.org/abs/2201.03540
+
+  deviations:
+    - aspect: Toffoli gates
+      reported: Seven T gates per Toffoli
+      used: One CCZ state per Toffoli, from a catalysed CCZ factory or from a tricycle block
+      why: The reference device of QLX realizes a Toffoli this way. The source's fold is applied separately to the counts.
+    - aspect: Rotation synthesis
+      reported: Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent synthesis error per shot
+      used: A ladder of T gates per rotation, with the length of the source's rule rounded up to an integer, which results.json records
+      why: QLX does not synthesize rotations in its physical tiers, so the T gates are written into the kernel.
+    - aspect: Failure budget
+      reported: A tenth of an expected logical fault per shot, counted on T gates, plus the synthesis error
+      used: A failure probability of one percent per shot from gates, idling, factories and transfers
+      why: The value is that of the QDK reproduction and of QAC's FeMoCo record. QLX has no term for the synthesis error, which enters through the length of the ladders.
+    - aspect: Magic-state factories
+      reported: About ten factories, each delivering one T state per logical cycle of ten microseconds
+      used: Ten factories with the stock production models of QLX, declared as one group of CCZ factories and one group of T factories
+      why: The source states a rate of T states and does not specify a factory. The scheduler of QLX places production in the one region a gate names, so a group stands for its factories.
+    - aspect: Clifford gates
+      reported: Not counted
+      used: The transversal gates of QLX's surface-code library, and one round for an S gate
+      why: The reference device of QLX treats Clifford gates this way.
+    - aspect: Reaction time
+      reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+      used: The device declares the same ten microseconds on the surface-code scenario and one millisecond on the two neutral-atom scenarios. Consuming a T state takes three code cycles and a CCZ state four
+      why: These are the injection times of QLX's reference device.
+    - aspect: Logical qubits after layout
+      reported: The algorithmic register only
+      used: Two surface-code tiles per qubit of the circuit
+      why: A physical estimate needs room for routing. The factor of two is our choice.
+    - aspect: Code distance and physical error rate
+      reported: Not stated
+      used: Error rates of the scenarios, with the smallest listed code distance that meets the failure budget
+      why: The source gives no physical model, so there is no distance to impose.
+
+  interpretation: >-
+    QLX reads the same Toffoli, T and rotation counts from the circuit file as the QDK and the
+    source. Its physical figures come from other factory models and from a fixed number of
+    factories, so they differ from those of the QDK. The narrative compares the two.
+
+  reproduction_notes:
+    - The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json holds its checksum.
+    - A QLX schedule is a number of code cycles. At another cycle time the run time is that number times the cycle, with the same qubits and distance.
+    - QLX estimates the failure probability at a given code distance. The script schedules the circuit at the first listed distance, extrapolates with the scaling law of QLX, and schedules the chosen distance again to confirm it. It records the smallest listed distance that meets the budget.
+    - QLX reports a T depth and no rotation depth. The rotation depth in results.json is counted by the script with the layering rule of the QDK.
+    - The scheduler of QLX truncates a program at 100,000 tasks. A larger circuit is scheduled in consecutive pieces, and the synthesis field of results.json says so. The summed run time is an upper bound.
+    - The scheduler of QLX does not use the acceptance probability of a factory. For the stock factories it is above 98 percent at this error rate and is left out. For the tricycle blocks the rounds of an attempt are divided by the acceptance.
+    - The published error rate of the tricycle code is per round and per logical qubit, and it does not include the CCZ circuit. The script multiplies it by the rounds of an attempt and by three.
+    - QLX is distributed as a container image and is not a pip package. results.json records the image id, and the lockfile pins the pip packages inside the image.
+
+bicycle:
+  tool:
+    name: Bicycle architecture compiler (IBM), with Qiskit
+    role: >-
+      Qiskit reads the circuit file and rewrites it as a sequence of Pauli rotations. IBM's
+      compiler for the bicycle architecture then compiles every rotation to the instructions
+      of modules that each hold one block of a bivariate bicycle code. It adds up the duration
+      and the logical error of the instructions with the figures of Yoder et al. (2025).
+
+  scenarios:
+    bicycle-two-gross-p1e3:
+      label: Two-gross code
+      description: >-
+        The bicycle architecture of Yoder et al. (2025) with the two-gross code, which holds
+        twelve logical qubits in 288 data qubits at distance 18. A module is one code block
+        with a logical processing unit, and eleven of its logical qubits hold data. The modules
+        stand in a line, and one factory supplies the T states by cultivation. The physical
+        error rate is one in a thousand. The durations and logical error rates of the
+        instructions are those of Table 2 of that paper, as the tool ships them. The physical
+        qubits follow from its Table 1 and Eq. (25). The paper counts time in timesteps of one
+        physical operation and gives no duration. We assume one syndrome cycle of eight
+        timesteps per microsecond, the cycle time that Müller et al. (2025) use for decoding.
+      references:
+        - label: "Yoder et al., Tour de gross: A modular quantum computer based on bivariate bicycle codes (2025)"
+          url: https://arxiv.org/abs/2506.03094
+        - label: "Bravyi et al., High-threshold and low-overhead fault-tolerant quantum memory (2024)"
+          url: https://arxiv.org/abs/2308.07915
+        - label: "Müller et al., Improved belief propagation is sufficient for real-time decoding of quantum memory (2025)"
+          url: https://arxiv.org/abs/2506.01779
+    bicycle-two-gross-p1e4:
+      label: Two-gross code at a lower error rate
+      description: >-
+        The same architecture at a physical error rate of one in ten thousand. The paper pairs
+        the two-gross code at this error rate with a factory that distils T states and holds
+        18,600 physical qubits, which is most of the machine for these circuits.
+      references:
+        - label: "Yoder et al., Tour de gross: A modular quantum computer based on bivariate bicycle codes (2025)"
+          url: https://arxiv.org/abs/2506.03094
+
+  deviations:
+    - aspect: Rotation synthesis
+      reported: Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent synthesis error per shot
+      used: The gridsynth routine inside the compiler, at a tolerance of the source's synthesis error divided by the number of rotations
+      why: The compiler synthesizes the rotations itself. Its synthesis is deterministic, so the errors of the rotations can add linearly and the tolerance is the smaller one.
+    - aspect: Failure budget
+      reported: A tenth of an expected logical fault per shot, counted on T gates, plus the synthesis error
+      used: A failure probability of one percent per shot from the instructions, idling and T injections
+      why: The value is that of the QDK reproduction and of QAC's FeMoCo record. The tool has no term for the synthesis error, which enters through the tolerance of the rotations.
+    - aspect: Magic-state factories
+      reported: About ten factories, each delivering one T state per logical cycle of ten microseconds
+      used: One T factory at the end of the line of modules
+      why: This is the architecture that the compiler models.
+    - aspect: Clifford gates
+      reported: Not counted
+      used: Moved to the end of the circuit and dropped. Every remaining rotation acts on a product of Pauli operators, which the modules measure
+      why: This is the Pauli-based computation that the compiler takes as input.
+    - aspect: Reaction time
+      reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+      used: None
+      why: The durations of the tool have no term for decoding or reaction.
+    - aspect: Logical qubits after layout
+      reported: The algorithmic register only
+      used: Eleven data qubits per module
+      why: The compiler keeps the twelfth logical qubit of a block as a pivot for measurements.
+    - aspect: Code distance and physical error rate
+      reported: Not stated
+      used: The two-gross code at the two error rates for which the paper gives figures
+      why: The source gives no physical model. The code is imposed, and the script stops if the failure probability is above the budget.
+    - aspect: Duration of a physical operation
+      reported: Not stated
+      used: 125 nanoseconds per timestep, which is one syndrome cycle per microsecond
+      why: The paper gives no duration. The value is our assumption and matches the code cycle of the surface-code scenarios.
+
+  interpretation: >-
+    Qiskit reads the same Toffoli, T and rotation counts from the circuit file as the QDK and
+    the source. The physical figures are for another code and another way of computing, so they
+    are a further point of comparison and do not check the surface-code figures.
+
+  reproduction_notes:
+    - The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json holds its checksum.
+    - The compiler counts timesteps. The run time is that count times the duration of a timestep, which is our assumption. At another duration the run time changes in proportion and nothing else changes.
+    - The compiler does not count physical qubits. The script applies Eq. (25) of Yoder et al. with the numbers of their Table 1.
+    - The failure probability is the sum of the error probabilities of all instructions, as the tool computes it.
+    - For the two-gross code the paper assumes the error rates of the measurements within and between modules without simulation data. The results inherit these assumptions.
+    - Qiskit translates the circuit without optimization, so that each Toffoli is seven T gates and the circuit is the one the other tools read.
+    - The compiler is built from its public source. results.json records the repository and the commit, and the lockfile pins Qiskit.
+
+tables:
+  tool:
+    name: Published cost tables, applied by a script
+    role: >-
+      Some architectures are published as a paper with tables and without a tool that takes a
+      circuit. The script counts the gates of the circuit file, folds them into T gates with
+      the source's rule, and applies the numbers of the paper. No estimator is run and nothing
+      is compiled.
+
+  scenarios:
+    walking-cat-q70-ch2:
+      label: Trapped ions, walking cat architecture
+      description: >-
+        The walking cat architecture of Tripier et al. (2026) for trapped ions on a
+        two-dimensional grid, where the qubits are moved between zones. The machine is one that
+        the paper tabulates. It has 34 blocks of a bicycle-type code with 70 data qubits and six
+        logical qubits each, and nine factories of T-type states. All figures of the paper are
+        for a physical error rate of one in ten thousand and 200 microseconds per layer of
+        operations. The physical qubits are those of its Table 5. The run time uses the number
+        of syndrome extraction cycles per T gate that the paper finds for its own compiled
+        factoring circuit on the same machine. The paper gives no failure probability for an
+        algorithm, so the script sums its error rates for the factories, the blocks and the
+        logical measurements.
+      references:
+        - label: "Tripier et al., Fault-Tolerant Quantum Computing with Trapped Ions: The Walking Cat Architecture (2026)"
+          url: https://arxiv.org/abs/2604.19481
+
+  deviations:
+    - aspect: Method
+      reported: A count of T gates and a rate of T gates
+      used: The tables of an architecture paper applied to the gate counts
+      why: We found no public tool that takes a circuit for this architecture.
+    - aspect: Toffoli gates and rotations
+      reported: Seven T gates per Toffoli and repeat-until-success synthesis of the rotations
+      used: The same fold, rounded to a whole number of T gates
+      why: The paper's factories deliver T-type states, and it quotes repeat-until-success synthesis for rotations.
+    - aspect: Run time
+      reported: One T gate per logical cycle of ten microseconds from each of about ten factories
+      used: The syndrome extraction cycles per T gate of the paper's compiled factoring circuit on the same machine
+      why: The paper compiles its own circuits and gives no rule for others. Our circuits are not arithmetic circuits, so the rate is an assumption.
+    - aspect: Failure budget
+      reported: A tenth of an expected logical fault per shot, counted on T gates, plus the synthesis error
+      used: A failure probability of one percent per shot, compared with a sum of the paper's error rates
+      why: The budget is that of the other reproductions. The sum is ours, since the paper states no failure probability for an algorithm.
+    - aspect: Logical qubits after layout
+      reported: The algorithmic register only
+      used: The 204 logical qubits of the tabulated machine
+      why: The paper tabulates machines of about 100, 200 and 300 logical qubits. The one with nine factories of this kind and 204 logical qubits holds every circuit of this set.
+    - aspect: Code distance and physical error rate
+      reported: Not stated
+      used: Distance 9 at a physical error rate of one in ten thousand
+      why: The paper gives its figures at this error rate only.
+
+  interpretation: >-
+    The row is a cost table and no reproduction by a tool. It places the circuit on a published
+    trapped-ion machine under the assumptions listed with the scenario.
+
+  reproduction_notes:
+    - The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json holds its checksum.
+    - Every number of the paper is in scenarios.json, and qac/table_scenarios.py in the source repository names the table of each.
+    - The machine is larger than three of the four circuits need. A smaller one would need the paper's layout rules for the transport qubits, which it does not give in closed form.
+    - The failure estimate has one term per pair of T gates, one per syndrome extraction cycle and block, and one per logical measurement. results.json lists the three terms.
+    - The lifted-product architecture for neutral atoms of Cain et al. (2026) is not included. That paper covers circuits of Clifford and Toffoli gates and offers T states at an error near one in a million, which is too high for three of the four circuits.

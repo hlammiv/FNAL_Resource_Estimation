@@ -1,0 +1,41 @@
+schema_version: '1.0'
+kind: reported
+claim_id: logdet-staggered-lamm-2026
+figures:
+  logical_qubits:
+    value: 19
+    unit: count
+    locator: estimates/ch04_hybrid_lqcd.py, model(Assumptions(), '2028').lq
+  t_count:
+    value: 0
+    unit: count
+    locator: circuits/ch04_logdet_staggered/counts.json, variants/literal/n_t_fixed
+    note: >-
+      T and T-dagger gates written in the circuit. The source's folded total is the hard_operations figure
+  rotation_count:
+    value: 336
+    unit: count
+    locator: circuits/ch04_logdet_staggered/counts.json, variants/literal/n_rot
+  hard_operations:
+    value: 35342
+    unit: count
+    qualifier: rounded
+    locator: estimates/ch04_hybrid_lqcd.py, model(Assumptions(), '2028').hard_ops
+    note: >-
+      Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit
+      per rotation
+  runtime_seconds:
+    value: 0.0354424
+    unit: seconds
+    qualifier: lower_bound
+    locator: estimates/ch04_hybrid_lqcd.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s
+    note: 'One shot, serial on one machine: one microsecond per T gate plus 0.1 ms per shot'
+  toffoli_count:
+    value: 4032
+    unit: count
+    locator: circuits/ch04_logdet_staggered/counts.json, variants/literal/n_toffoli
+notes:
+- Read from the chapter model and from the circuit's counts.json in the source repository.
+- >-
+  The keys rotation_count and hard_operations belong to the schema proposal in qac/schema_proposal of
+  the source repository.

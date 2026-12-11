@@ -1,0 +1,187 @@
+schema_version: '1.0'
+id: su2-bt-2p1d-transport-lamm-2026
+title: >-
+  Six Trotter steps of 2+1D SU(2) gauge theory on the binary tetrahedral group, 4x4 lattice (Lamm et al.,
+  2026)
+short_title: 2+1D SU(2) on 2T, six Trotter steps (Lamm et al. 2026)
+headline: >-
+  Six Trotter steps of 2+1D SU(2) lattice gauge theory on a 4x4 lattice need about 1.1 × 10⁵ T gates on
+  185 to 186 logical qubits.
+claim_type: literature_resource_estimate
+domain: high_energy_physics
+taxonomy: application
+source:
+  type: repository
+  title: >-
+    FNAL_Resource_Estimation: resource models and explicit circuits for the report A Program for Scientific
+    Quantum Utility at Fermilab
+  authors:
+  - Henry Lamm
+  author_list_complete: false
+  year: 2026
+  url: https://github.com/hlammiv/FNAL_Resource_Estimation
+assertion:
+  what_is_claimed: >-
+    Six Trotter steps of the Kogut-Susskind Hamiltonian for 2+1D pure-gauge SU(2), digitized on the binary
+    tetrahedral group with five qubits per link on a periodic 4x4 lattice, need 8,448 Toffoli gates, 2,496
+    rotations and 3,840 T gates. With seven T gates per Toffoli and repeat-until-success synthesis at
+    a one percent synthesis error per shot, this is 1.1 × 10⁵ T gates per shot on 185 to 186 logical qubits.
+  workload:
+    system: >-
+      2+1D pure-gauge SU(2) on the binary tetrahedral group 2T, Kogut-Susskind Hamiltonian, periodic 4x4
+      lattice with 32 links
+    target_observable: shear-channel autocorrelator of the momentum-projected stress tensor at early times
+    target_precision:
+      value: 0.1
+      unit: dimensionless
+      locator: estimates/ch05_qgp_transport.py, Assumptions.trotter_eps
+      note: >-
+        Trotter error of one shot. The statistical precision of the measurement is set by the shot count,
+        which the record does not include.
+  method: >-
+    Trotter evolution with group-element registers. Each step has one electric layer on the links and
+    one magnetic layer on the plaquettes, built from group multiplication, inversion, trace and Fourier
+    primitives.
+  architecture_assumed: >-
+    None. The source counts logical resources with all-to-all connectivity. Its wall time assumes one
+    T gate per microsecond, which corresponds to about ten magic-state factories.
+assumptions_as_reported:
+  t_gate_time:
+    value: 1.0e-06
+    unit: seconds
+    locator: estimates/ch05_qgp_transport.py, Assumptions.t_gate_s
+  shot_overhead:
+    value: 0.0001
+    unit: seconds
+    locator: estimates/ch05_qgp_transport.py, Assumptions.shot_overhead_s
+  magic_state_factories:
+    value: 10
+    unit: count
+    locator: estimates/common.py, FACTORY_BASELINE
+  reaction_time:
+    value: 1.0e-05
+    unit: seconds
+    locator: estimates/common.py, REACTION_TIME_S
+  t_gates_per_toffoli:
+    value: 7
+    unit: count
+    locator: estimates/common.py, T_PER_TOFFOLI
+  synthesis_error_per_shot:
+    value: 0.01
+    unit: dimensionless
+    locator: estimates/common.py, EPS_SYN
+  rotation_synthesis:
+    value: >-
+      repeat-until-success, 1.15 log2(1/eps_rot) + 9.2 T gates per rotation, eps_rot = sqrt(eps_syn /
+      N_rot)
+    locator: estimates/common.py, t_per_rotation and eps_rot_for
+  logical_faults_per_shot:
+    value: 0.1
+    unit: dimensionless
+    locator: README.md, Conventions every model shares, Fault budget
+  target_precision:
+    value: 0.1
+    unit: dimensionless
+    locator: estimates/ch05_qgp_transport.py, Assumptions.trotter_eps
+  physical_error_rate:
+    value: not stated
+    locator: circuits/README.md, Not yet verified
+  code_distance:
+    value: not stated
+    locator: circuits/README.md, Not yet verified
+  qec_scheme:
+    value: not stated
+    locator: circuits/README.md, Not yet verified
+assessment:
+  reproduction_status: logical_counts_reproduced
+  summary_plain: >-
+    The QDK resource estimator read the circuit file and counted {{ reproductions.0.figures.logical_qubits.value
+    | n }} qubits, {{ reproductions.0.figures.rotation_count.value | n }} rotations and {{ reproductions.0.figures.t_count.value
+    | n }} T gates. Under the source's conventions, this is {{ reproductions.0.figures.hard_operations.value
+    | sci }} T gates per shot, against the reported {{ reported.figures.hard_operations.value | sci }}.
+    On a surface code at a physical error rate of {{ reproductions.0.results.physical.0.architecture.physical_error_rate
+    | g }}, one shot takes {{ reproductions.0.results.physical.0.physical_qubits | n }} physical qubits
+    and {{ reproductions.0.results.physical.0.runtime_seconds | g }} s.
+  what_this_shows:
+  - >-
+    Three further tools read the published circuit file. Each finds the Toffoli, T and rotation counts
+    that the source reports for it.
+  - The source's T count per shot follows from those counts and its stated synthesis rule.
+  - >-
+    The source reports no physical resources. The scenarios give physical qubits and run time for one
+    shot of this circuit.
+  what_this_does_not_show:
+  - >-
+    The circuit file holds the six evolution steps only. The initial state, the Hadamard test and the
+    observable are not built.
+  - >-
+    The couplings in the file are a stand-in at unit bare coupling. The counts do not depend on the angles.
+  - >-
+    The bicycle compiler alone synthesizes the rotations. The source, the QDK and QLX each assume a number
+    of T gates per rotation.
+  - >-
+    The estimates are for one shot. The shots of a measurement and their total run time are not included.
+  - >-
+    The QDK compiles no layout or schedule of this circuit, and its physical figures use its models. QLX
+    and the bicycle compiler schedule the circuit, each on its own model of a device.
+  - >-
+    The reproduction was prepared by the source's first author and has not been reviewed outside the source's
+    group.
+  findings:
+  - aspect: logical_qubits
+    verdict: within_factor
+    note: >-
+      The circuit file holds fewer qubits than the source provisions. The deviations list the difference.
+  - aspect: toffoli_count
+    verdict: matches
+    note: Counted from the same circuit file by a second tool.
+  - aspect: t_count
+    verdict: matches
+    note: T and T-dagger gates written in the circuit file.
+  - aspect: rotation_count
+    verdict: matches
+    note: Arbitrary-angle rotations, kept as rz gates in the circuit file.
+  - aspect: hard_operations
+    verdict: matches
+    note: The source's fold into T gates, applied to the estimator's counts.
+  - aspect: runtime_seconds
+    verdict: differs
+    note: >-
+      The source assumes one T gate per microsecond. The estimator schedules lattice surgery at the code
+      distance it selects.
+  - aspect: physical_qubits
+    verdict: not_compared
+    note: The source reports no physical qubits.
+  - aspect: code_distance
+    verdict: not_compared
+    note: The source states no code distance. The estimator selects one.
+  classical_status: unknown
+  classical_status_note: >-
+    The source cites no classical computation of this real-time evolution at this lattice size. The circuit
+    was verified block by block on the physical domain of each block, and was not run as one statevector.
+review:
+  prepared_by:
+  - name: Henry Lamm
+    affiliation: Fermilab
+    github: hlammiv
+  reviewed_by: []
+  approved_by: []
+  information_cutoff: '2026-12-11'
+links:
+- label: Source repository
+  url: https://github.com/hlammiv/FNAL_Resource_Estimation
+- label: Circuit file
+  url: >-
+    https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps.qasm
+- label: Chapter model
+  url: >-
+    https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/estimates/ch05_qgp_transport.py
+- label: QDK (resource estimator)
+  url: https://github.com/microsoft/qdk
+- label: QAC record with the same two factory scenarios (femoco-low-2025)
+  url: https://github.com/QuantumApplicationsCenter/qac-claims/tree/main/claims/femoco-low-2025
+publication:
+  status: draft
+  notes: >-
+    Draft prepared by the source's authors as a proposal to QAC. The assessment is an author self-assessment
+    until QAC reviews the record.

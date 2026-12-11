@@ -1,0 +1,100 @@
+schema_version: '1.0'
+kind: reproduction
+claim_id: su2-bt-2p1d-transport-lamm-2026
+reproduction_id: vendor-tables-2026-12
+results_file: reproductions/vendor-tables-2026-12/results.json
+tool:
+  name: Published cost tables, applied by a script
+  role: >-
+    Some architectures are published as a paper with tables and without a tool that takes a circuit. The
+    script counts the gates of the circuit file, folds them into T gates with the source's rule, and applies
+    the numbers of the paper. No estimator is run and nothing is compiled.
+headline_scenario: walking-cat-q70-ch2
+scenarios:
+  walking-cat-q70-ch2:
+    label: Trapped ions, walking cat architecture
+    description: >-
+      The walking cat architecture of Tripier et al. (2026) for trapped ions on a two-dimensional grid,
+      where the qubits are moved between zones. The machine is one that the paper tabulates. It has 34
+      blocks of a bicycle-type code with 70 data qubits and six logical qubits each, and nine factories
+      of T-type states. All figures of the paper are for a physical error rate of one in ten thousand
+      and 200 microseconds per layer of operations. The physical qubits are those of its Table 5. The
+      run time uses the number of syndrome extraction cycles per T gate that the paper finds for its own
+      compiled factoring circuit on the same machine. The paper gives no failure probability for an algorithm,
+      so the script sums its error rates for the factories, the blocks and the logical measurements.
+    references:
+    - label: >-
+        Tripier et al., Fault-Tolerant Quantum Computing with Trapped Ions: The Walking Cat Architecture
+        (2026)
+      url: https://arxiv.org/abs/2604.19481
+figure_map:
+  logical_qubits: '#/logical/num_qubits'
+  t_count: '#/logical/t_count'
+  rotation_count: '#/logical/rotation_count'
+  hard_operations: '#/derived/hard_operations'
+  runtime_seconds: '#/physical/0/runtime_seconds'
+  toffoli_count: '#/logical/toffoli_count'
+deviations_from_reported:
+- aspect: Logical qubits
+  reported: >-
+    160 link qubits, 16 workspace qubits, one or two Hadamard-test ancillas and eight synthesis ancillas
+  used: The 160 link qubits and 16 workspace qubits of the circuit file
+  why: >-
+    The file holds the evolution steps. The Hadamard test is not built, and the synthesis ancillas are
+    not part of the logical circuit.
+- aspect: Method
+  reported: A count of T gates and a rate of T gates
+  used: The tables of an architecture paper applied to the gate counts
+  why: We found no public tool that takes a circuit for this architecture.
+- aspect: Toffoli gates and rotations
+  reported: Seven T gates per Toffoli and repeat-until-success synthesis of the rotations
+  used: The same fold, rounded to a whole number of T gates
+  why: >-
+    The paper's factories deliver T-type states, and it quotes repeat-until-success synthesis for rotations.
+- aspect: Run time
+  reported: One T gate per logical cycle of ten microseconds from each of about ten factories
+  used: >-
+    The syndrome extraction cycles per T gate of the paper's compiled factoring circuit on the same machine
+  why: >-
+    The paper compiles its own circuits and gives no rule for others. Our circuits are not arithmetic
+    circuits, so the rate is an assumption.
+- aspect: Failure budget
+  reported: >-
+    A tenth of an expected logical fault per shot, counted on T gates, plus the synthesis error
+  used: >-
+    A failure probability of one percent per shot, compared with a sum of the paper's error rates
+  why: >-
+    The budget is that of the other reproductions. The sum is ours, since the paper states no failure
+    probability for an algorithm.
+- aspect: Logical qubits after layout
+  reported: The algorithmic register only
+  used: The 204 logical qubits of the tabulated machine
+  why: >-
+    The paper tabulates machines of about 100, 200 and 300 logical qubits. The one with nine factories
+    of this kind and 204 logical qubits holds every circuit of this set.
+- aspect: Code distance and physical error rate
+  reported: Not stated
+  used: Distance 9 at a physical error rate of one in ten thousand
+  why: The paper gives its figures at this error rate only.
+interpretation:
+  label: consistent_with_caveats
+  statement: >-
+    The row is a cost table and no reproduction by a tool. It places the circuit on a published trapped-ion
+    machine under the assumptions listed with the scenario.
+notes:
+- >-
+  The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json
+  holds its checksum.
+- >-
+  Every number of the paper is in scenarios.json, and qac/table_scenarios.py in the source repository
+  names the table of each.
+- >-
+  The machine is larger than three of the four circuits need. A smaller one would need the paper's layout
+  rules for the transport qubits, which it does not give in closed form.
+- >-
+  The failure estimate has one term per pair of T gates, one per syndrome extraction cycle and block,
+  and one per logical measurement. results.json lists the three terms.
+- >-
+  The lifted-product architecture for neutral atoms of Cain et al. (2026) is not included. That paper
+  covers circuits of Clifford and Toffoli gates and offers T states at an error near one in a million,
+  which is too high for three of the four circuits.

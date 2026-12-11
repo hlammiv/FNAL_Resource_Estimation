@@ -1,0 +1,162 @@
+schema_version: '1.0'
+kind: reproduction
+claim_id: scalar-de-sitter-step-lamm-2026
+reproduction_id: qlx-2026-12
+results_file: reproductions/qlx-2026-12/results.json
+tool:
+  name: CUDA-Q Logical (QLX), alpha release
+  role: >-
+    QLX replays the circuit file gate by gate as a logical kernel and counts its logical resources. Its
+    scheduler then places every operation on a surface-code device with magic-state factories and returns
+    physical qubits, run time and failure probability.
+headline_scenario: qlx-surface-ten-factories
+scenarios:
+  qlx-surface-ten-factories:
+    label: Surface code with ten factories
+    description: >-
+      Surface code at a physical error rate of one in a thousand and a one microsecond code cycle, with
+      ten magic-state factories as the source assumes. Toffoli gates use CCZ states from catalysed factories
+      following Gidney and Fowler (2019). T gates and rotations use T states from 15-to-1 factories. The
+      ten factories are split between the two kinds in proportion to the factory time each kind needs.
+      Each rotation is a ladder of T gates with the length of the source's synthesis rule, rounded up.
+      The code distance is the smallest that keeps the failure probability of one shot below one percent.
+      The device follows the reference device that ships with QLX.
+    references:
+    - label: >-
+        Gidney and Fowler, Efficient magic state factories with a catalyzed |CCZ> to 2|T> transformation
+        (2019)
+      url: https://arxiv.org/abs/1812.01238
+    - label: >-
+        Gidney and Ekerå, How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits
+        (2019)
+      url: https://arxiv.org/abs/1905.09749
+  qlx-atoms-tricycle-ccz:
+    label: Neutral atoms with tricycle CCZ blocks
+    description: >-
+      The same surface-code compute region on a neutral-atom array, at an error rate of one in a thousand
+      with a code cycle and a reaction time of one millisecond, as in Zhou et al. (2025). The catalysed
+      CCZ factories are replaced by blocks of the tricycle code with 84 data qubits and six logical qubits
+      of Menon et al. (2025). A block yields two CCZ states through a transversal circuit and is kept
+      when no check fires, which that paper finds for about 8.5 percent of the samples. The checks of
+      a tricycle code are not local in two dimensions, so the scenario needs qubits that can be moved.
+      T states come from the 15-to-1 factories of the first scenario.
+    references:
+    - label: >-
+        Menon et al., Magic tricycles: Efficient magic state generation with finite block-length quantum
+        LDPC codes (2025)
+      url: https://arxiv.org/abs/2508.10714
+    - label: >-
+        Zhou et al., Resource analysis of low-overhead transversal architectures for reconfigurable atom
+        arrays (2025)
+      url: https://arxiv.org/abs/2505.15907
+  qlx-atoms-erasure-tricycle-ccz:
+    label: Neutral atoms with erasure conversion
+    description: >-
+      The neutral-atom scenario with 98 percent of the errors converted to erasures. Wu et al. (2022)
+      find that this raises the threshold of the surface code from 0.94 to 4.15 percent, and the scenario
+      uses the higher threshold in the scaling law of the compute region. The factories are unchanged.
+    references:
+    - label: >-
+        Wu, Kolkowitz, Puri, and Thompson, Erasure conversion for fault-tolerant quantum computing in
+        alkaline earth Rydberg atom arrays (2022)
+      url: https://arxiv.org/abs/2201.03540
+figure_map:
+  logical_qubits: '#/logical/num_qubits'
+  t_count: '#/logical/t_count'
+  rotation_count: '#/logical/rotation_count'
+  hard_operations: '#/derived/hard_operations'
+  runtime_seconds: '#/physical/0/runtime_seconds'
+deviations_from_reported:
+- aspect: Scope of the circuit
+  reported: >-
+    One shot, which is a state preparation stated at 30,000 T gates and one time step with the first frame
+    shear
+  used: The time step alone, with the frame shears at both ends
+  why: >-
+    The preparation has no circuit. The file is the exact digitized one-step map, which has both shears.
+- aspect: Logical qubits
+  reported: 192 system qubits and an allowance of 30 to 50 ancillas
+  used: The 192 system qubits of the circuit file
+  why: The circuit uses no ancilla. The allowance is not derived from a circuit.
+- aspect: Toffoli gates
+  reported: Seven T gates per Toffoli
+  used: One CCZ state per Toffoli, from a catalysed CCZ factory or from a tricycle block
+  why: >-
+    The reference device of QLX realizes a Toffoli this way. The source's fold is applied separately to
+    the counts.
+- aspect: Rotation synthesis
+  reported: >-
+    Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent
+    synthesis error per shot
+  used: >-
+    A ladder of T gates per rotation, with the length of the source's rule rounded up to an integer, which
+    results.json records
+  why: >-
+    QLX does not synthesize rotations in its physical tiers, so the T gates are written into the kernel.
+- aspect: Failure budget
+  reported: >-
+    A tenth of an expected logical fault per shot, counted on T gates, plus the synthesis error
+  used: A failure probability of one percent per shot from gates, idling, factories and transfers
+  why: >-
+    The value is that of the QDK reproduction and of QAC's FeMoCo record. QLX has no term for the synthesis
+    error, which enters through the length of the ladders.
+- aspect: Magic-state factories
+  reported: About ten factories, each delivering one T state per logical cycle of ten microseconds
+  used: >-
+    Ten factories with the stock production models of QLX, declared as one group of CCZ factories and
+    one group of T factories
+  why: >-
+    The source states a rate of T states and does not specify a factory. The scheduler of QLX places production
+    in the one region a gate names, so a group stands for its factories.
+- aspect: Clifford gates
+  reported: Not counted
+  used: The transversal gates of QLX's surface-code library, and one round for an S gate
+  why: The reference device of QLX treats Clifford gates this way.
+- aspect: Reaction time
+  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  used: >-
+    The device declares the same ten microseconds on the surface-code scenario and one millisecond on
+    the two neutral-atom scenarios. Consuming a T state takes three code cycles and a CCZ state four
+  why: These are the injection times of QLX's reference device.
+- aspect: Logical qubits after layout
+  reported: The algorithmic register only
+  used: Two surface-code tiles per qubit of the circuit
+  why: A physical estimate needs room for routing. The factor of two is our choice.
+- aspect: Code distance and physical error rate
+  reported: Not stated
+  used: >-
+    Error rates of the scenarios, with the smallest listed code distance that meets the failure budget
+  why: The source gives no physical model, so there is no distance to impose.
+interpretation:
+  label: consistent_with_caveats
+  statement: >-
+    QLX reads the same Toffoli, T and rotation counts from the circuit file as the QDK and the source.
+    Its physical figures come from other factory models and from a fixed number of factories, so they
+    differ from those of the QDK. The narrative compares the two.
+notes:
+- >-
+  The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json
+  holds its checksum.
+- >-
+  A QLX schedule is a number of code cycles. At another cycle time the run time is that number times the
+  cycle, with the same qubits and distance.
+- >-
+  QLX estimates the failure probability at a given code distance. The script schedules the circuit at
+  the first listed distance, extrapolates with the scaling law of QLX, and schedules the chosen distance
+  again to confirm it. It records the smallest listed distance that meets the budget.
+- >-
+  QLX reports a T depth and no rotation depth. The rotation depth in results.json is counted by the script
+  with the layering rule of the QDK.
+- >-
+  The scheduler of QLX truncates a program at 100,000 tasks. A larger circuit is scheduled in consecutive
+  pieces, and the synthesis field of results.json says so. The summed run time is an upper bound.
+- >-
+  The scheduler of QLX does not use the acceptance probability of a factory. For the stock factories it
+  is above 98 percent at this error rate and is left out. For the tricycle blocks the rounds of an attempt
+  are divided by the acceptance.
+- >-
+  The published error rate of the tricycle code is per round and per logical qubit, and it does not include
+  the CCZ circuit. The script multiplies it by the rounds of an attempt and by three.
+- >-
+  QLX is distributed as a container image and is not a pip package. results.json records the image id,
+  and the lockfile pins the pip packages inside the image.

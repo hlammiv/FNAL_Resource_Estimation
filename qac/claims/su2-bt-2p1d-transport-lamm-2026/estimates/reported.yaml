@@ -1,0 +1,42 @@
+schema_version: '1.0'
+kind: reported
+claim_id: su2-bt-2p1d-transport-lamm-2026
+figures:
+  logical_qubits:
+    value: 186
+    unit: count
+    locator: estimates/ch05_qgp_transport.py, model(Assumptions(), '2028').lq
+    note: Stated as 185 to 186
+  t_count:
+    value: 3840
+    unit: count
+    locator: circuits/ch05_bt_link_step/counts.json, circuit/full/n_t_fixed
+    note: >-
+      T and T-dagger gates written in the circuit. The source's folded total is the hard_operations figure
+  rotation_count:
+    value: 2496
+    unit: count
+    locator: circuits/ch05_bt_link_step/counts.json, circuit/full/n_rot
+  hard_operations:
+    value: 111671
+    unit: count
+    qualifier: rounded
+    locator: estimates/ch05_qgp_transport.py, model(Assumptions(), '2028').hard_ops
+    note: >-
+      Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit
+      per rotation
+  runtime_seconds:
+    value: 0.111771
+    unit: seconds
+    qualifier: lower_bound
+    locator: estimates/ch05_qgp_transport.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s
+    note: 'One shot, serial on one machine: one microsecond per T gate plus 0.1 ms per shot'
+  toffoli_count:
+    value: 8448
+    unit: count
+    locator: circuits/ch05_bt_link_step/counts.json, circuit/full/n_toffoli
+notes:
+- Read from the chapter model and from the circuit's counts.json in the source repository.
+- >-
+  The keys rotation_count and hard_operations belong to the schema proposal in qac/schema_proposal of
+  the source repository.
