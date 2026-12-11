@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "claim_id": "four-nucleon-correlator-lamm-2026",
+  "reproduction_id": "vendor-tables-2026-12",
+  "generated_at": "2026-12-11T19:36:29+00:00",
+  "producer": {
+    "entrypoint": "reproduce.py"
+  },
+  "tooling": {
+    "python": "3.12.12",
+    "packages": {},
+    "published_tables": [
+      "https://arxiv.org/abs/2604.19481v1"
+    ]
+  },
+  "inputs": {
+    "kind": "openqasm_circuit",
+    "file": "circuit.qasm",
+    "sha256": "2e0543465c3936e1b38b57297f059a76493b6b07f46999616783b7a4f2755894",
+    "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+    "source_path": "circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3",
+    "parameters": {
+      "nucleons": 4,
+      "lattice": "3x3x3 periodic",
+      "evolution_steps": 6,
+      "current_pair": "(p0, p0), real part",
+      "preparation_layers": 8
+    }
+  },
+  "logical": {
+    "walk_steps": 6,
+    "num_qubits": 36,
+    "t_count": 744,
+    "rotation_count": 1192,
+    "rotation_depth": 811,
+    "ccz_count": 2240,
+    "ccix_count": 0,
+    "measurement_count": 1,
+    "toffoli_count": 2240
+  },
+  "derived": {
+    "hard_operations": 38948,
+    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts",
+    "eps_syn": 0.01
+  },
+  "physical": [
+    {
+      "scenario_id": "walking-cat-q70-ch2",
+      "architecture": {
+        "physical_error_rate": 0.0001,
+        "gate_time_ns": 200000,
+        "measurement_time_ns": 200000,
+        "platform": "trapped ions on a two-dimensional grid with moving qubits"
+      },
+      "code": {
+        "family": "bivariate_bicycle",
+        "distance": 9,
+        "distance_source": "imposed",
+        "cycle_time_ns": 5540000.0,
+        "parameters": "Q70 [[70,6,9]]"
+      },
+      "factories": "9\u00d7T pairs (CH2)",
+      "synthesis": "cost table, no compilation: 38948 T gates from the source's fold of the circuit; 34xQ70 + 9xCH2 of arXiv:2604.19481 Table 5; 8.41 syndrome extraction cycles per T gate, the rate of the paper's compiled circuit on this machine (Table 29); failure probability summed by this script from the paper's rates",
+      "physical_qubits": 13264,
+      "compute_qubits": 11707,
+      "factory_qubits": 1557,
+      "memory_qubits": 0,
+      "runtime_seconds": 1813.73506,
+      "error_budget": 0.01,
+      "achieved_error": 0.0033835494475999996,
+      "logical_qubits": 204,
+      "t_states_per_rotation": 19,
+      "tool_counts": {
+        "syndrome_extraction_cycles": 327389,
+        "memory_blocks": 34,
+        "error_from_factories": 0.0014021279999999999,
+        "error_from_memory": 0.0019736318475999997,
+        "error_from_measurements": 7.7896e-06
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ Writes, per claim:
     claim.yaml
     estimates/reported.yaml
     estimates/reproduction-<id>.yaml           (no numbers: QAC's validator rejects them there)
-    reproductions/<id>/reproduce.py            byte copy of qac/reproduce_qdk.py or qac/reproduce_qlx.py
+    reproductions/<id>/reproduce.py            byte copy of qac/reproduce_<tool>.py
     reproductions/<id>/circuit.qasm            byte copy of the circuit under circuits/
     reproductions/<id>/instance.json, scenarios.json
     narrative.md
@@ -32,9 +32,11 @@ from pathlib import Path
 
 import yaml
 
+from . import bicycle_scenarios as B
 from . import instances as I
 from . import qlx_scenarios as Q
 from . import scenarios as S
+from . import table_scenarios as T
 from .registry import CLAIMS, REPRODUCTION_ID
 
 HERE = Path(__file__).resolve().parent
@@ -49,6 +51,10 @@ INFORMATION_CUTOFF = "2026-12-11"
 REPRODUCTIONS = (
     {"id": REPRODUCTION_ID, "script": "reproduce_qdk.py", "scenarios": S.SCENARIOS, "headline": S.HEADLINE, "text": None},
     {"id": Q.REPRODUCTION_ID, "script": "reproduce_qlx.py", "scenarios": Q.SCENARIOS, "headline": Q.HEADLINE, "text": "qlx"},
+    {"id": B.REPRODUCTION_ID, "script": "reproduce_bicycle.py", "scenarios": B.SCENARIOS, "headline": B.HEADLINE,
+     "text": "bicycle"},
+    {"id": T.REPRODUCTION_ID, "script": "reproduce_tables.py", "scenarios": T.SCENARIOS, "headline": T.HEADLINE,
+     "text": "tables"},
 )
 assert [r["id"] for r in REPRODUCTIONS] == sorted(r["id"] for r in REPRODUCTIONS)
 
@@ -315,6 +321,8 @@ def build(inst: I.Instance, claims: Path = CLAIMS) -> Path:
     slots = {key: value for key, value in text.items() if isinstance(value, str)}
     slots.update(circuit_path=inst.qasm, slug=inst.slug, reproduction_id=REPRODUCTION_ID,
                  qlx_reproduction_id=Q.REPRODUCTION_ID, qlx_image=Q.IMAGE, qlx_image_id=Q.IMAGE_ID,
+                 bicycle_reproduction_id=B.REPRODUCTION_ID, bicycle_commit=B.COMPILER_COMMIT[:12],
+                 tables_reproduction_id=T.REPRODUCTION_ID,
                  walk_steps_meaning=inst.walk_steps_meaning, headline_index=str(S.IDS.index(S.HEADLINE)))
     (claim_dir / "narrative.md").write_text(fill(template, slots), encoding="utf-8")
     return claim_dir

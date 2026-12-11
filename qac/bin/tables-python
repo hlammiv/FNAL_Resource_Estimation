@@ -1,0 +1,7 @@
+#!/bin/sh
+# Python for the cost-table reproductions, which need the standard library only.
+#
+# `python -m qac.registry execute` hands this to QAC's `qacclaims execute --python` for the
+# vendor-tables reproductions. TABLES_PYTHON names the interpreter (default python3). Point it
+# at an empty virtual environment so that the lockfile holds no unrelated package.
+exec "${TABLES_PYTHON:-python3}" "$@"

@@ -66,14 +66,14 @@ index ea2e7ac..c36b97b 100644
            }
          },
 diff --git a/schemas/results.schema.json b/schemas/results.schema.json
-index c79741b..09efa12 100644
+index c79741b..8d84d71 100644
 --- a/schemas/results.schema.json
 +++ b/schemas/results.schema.json
-@@ -66,77 +66,146 @@
+@@ -66,77 +66,182 @@
            "additionalProperties": {
              "type": "string"
            },
-+          "minProperties": 1
++          "description": "Pinned pip packages. Empty for a script that needs the standard library only."
 +        },
 +        "container": {
 +          "type": "object",
@@ -102,6 +102,42 @@ index c79741b..09efa12 100644
 +              "pattern": "^(sha256:[0-9a-f]{64}|not recorded)$"
 +            }
 +          }
++        },
++        "built_from_source": {
++          "type": "object",
++          "additionalProperties": false,
++          "required": [
++            "tool",
++            "tool_version",
++            "repository",
++            "commit"
++          ],
++          "description": "For a tool that is built from a public source repository and not installed as a pip package: the repository and the commit the binaries were built from.",
++          "properties": {
++            "tool": {
++              "type": "string"
++            },
++            "tool_version": {
++              "type": "string"
++            },
++            "repository": {
++              "type": "string",
++              "format": "uri"
++            },
++            "commit": {
++              "type": "string",
++              "pattern": "^[0-9a-f]{40}$"
++            }
++          }
++        },
++        "published_tables": {
++          "type": "array",
++          "minItems": 1,
++          "items": {
++            "type": "string",
++            "format": "uri"
++          },
++          "description": "For a reproduction that applies published cost tables and runs no estimator: the papers the tables come from."
          }
        }
      },
@@ -267,7 +303,7 @@ index c79741b..09efa12 100644
      },
      "logical": {
        "type": "object",
-@@ -192,6 +261,29 @@
+@@ -192,6 +297,29 @@
          }
        }
      },
@@ -297,7 +333,7 @@ index c79741b..09efa12 100644
      "physical": {
        "type": "array",
        "minItems": 1,
-@@ -238,6 +330,14 @@
+@@ -238,6 +366,14 @@
                "measurement_time_ns": {
                  "type": "number",
                  "exclusiveMinimum": 0
@@ -312,7 +348,7 @@ index c79741b..09efa12 100644
                }
              }
            },
-@@ -252,7 +352,8 @@
+@@ -252,7 +388,8 @@
              "properties": {
                "family": {
                  "enum": [
@@ -322,7 +358,7 @@ index c79741b..09efa12 100644
                  ]
                },
                "distance": {
-@@ -268,6 +369,10 @@
+@@ -268,6 +405,10 @@
                "cycle_time_ns": {
                  "type": "number",
                  "exclusiveMinimum": 0
@@ -333,7 +369,7 @@ index c79741b..09efa12 100644
                }
              }
            },
-@@ -308,6 +413,15 @@
+@@ -308,6 +449,22 @@
              "type": "number",
              "minimum": 0,
              "maximum": 1
@@ -346,6 +382,13 @@ index c79741b..09efa12 100644
 +          "t_states_per_rotation": {
 +            "type": "integer",
 +            "minimum": 0
++          },
++          "tool_counts": {
++            "type": "object",
++            "additionalProperties": {
++              "type": "number"
++            },
++            "description": "Counts that the tool reports and that have no field of their own, e.g. modules, timesteps, magic state injections."
            }
          }
        }

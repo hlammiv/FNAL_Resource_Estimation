@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "claim_id": "su2-bt-2p1d-transport-lamm-2026",
+  "reproduction_id": "tour-de-gross-2026-12",
+  "generated_at": "2026-12-11T19:48:33+00:00",
+  "producer": {
+    "entrypoint": "reproduce.py"
+  },
+  "tooling": {
+    "python": "3.12.12",
+    "packages": {
+      "qiskit": "2.6.3",
+      "qiskit-qasm3-import": "0.6.0"
+    },
+    "built_from_source": {
+      "tool": "bicycle-architecture-compiler",
+      "tool_version": "0.3.0",
+      "repository": "https://github.com/qiskit-community/bicycle-architecture-compiler",
+      "commit": "ad97e823fc4077a9ee3d5fe57cabc25b6d9201d6"
+    }
+  },
+  "inputs": {
+    "kind": "openqasm_circuit",
+    "file": "circuit.qasm",
+    "sha256": "48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+    "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+    "source_path": "circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps.qasm",
+    "parameters": {
+      "gauge_group": "binary tetrahedral 2T",
+      "lattice": "4x4 periodic, 2+1D",
+      "hamiltonian": "Kogut-Susskind, pure gauge",
+      "trotter_steps": 6,
+      "qubits_per_link": 5,
+      "workspace_qubits": 16
+    }
+  },
+  "logical": {
+    "walk_steps": 6,
+    "num_qubits": 176,
+    "t_count": 3840,
+    "rotation_count": 2496,
+    "rotation_depth": 552,
+    "ccz_count": 8448,
+    "ccix_count": 0,
+    "measurement_count": 0,
+    "toffoli_count": 8448
+  },
+  "derived": {
+    "hard_operations": 111671,
+    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to Qiskit's gate counts",
+    "eps_syn": 0.01
+  },
+  "physical": [
+    {
+      "scenario_id": "bicycle-two-gross-p1e3",
+      "architecture": {
+        "physical_error_rate": 0.001,
+        "gate_time_ns": 125,
+        "measurement_time_ns": 125,
+        "platform": "bicycle architecture, modules in a line"
+      },
+      "code": {
+        "family": "bivariate_bicycle",
+        "distance": 18,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "two-gross [[288,12,18]]"
+      },
+      "factories": "1\u00d7T (cultivation)",
+      "synthesis": "Pauli-based computation after the Litinski transformation: 62976 rotations by pi/4 and 2496 rotations synthesized by gridsynth to 4.006e-06 each, 203424 T injections in all; 16 modules in a line; 559104236 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1",
+      "physical_qubits": 12746,
+      "compute_qubits": 12254,
+      "factory_qubits": 492,
+      "memory_qubits": 0,
+      "runtime_seconds": 69.8880295,
+      "error_budget": 0.01,
+      "achieved_error": 0.0048896879821929955,
+      "logical_qubits": 176,
+      "t_states_per_rotation": 56,
+      "tool_counts": {
+        "modules": 16,
+        "timesteps": 559104236,
+        "t_injections": 203424,
+        "in_module_measurements": 2283446,
+        "inter_module_measurements": 594942,
+        "automorphisms": 1851678,
+        "idles": 959511691
+      }
+    },
+    {
+      "scenario_id": "bicycle-two-gross-p1e4",
+      "architecture": {
+        "physical_error_rate": 0.0001,
+        "gate_time_ns": 125,
+        "measurement_time_ns": 125,
+        "platform": "bicycle architecture, modules in a line"
+      },
+      "code": {
+        "family": "bivariate_bicycle",
+        "distance": 18,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "two-gross [[288,12,18]]"
+      },
+      "factories": "1\u00d7T (distillation)",
+      "synthesis": "Pauli-based computation after the Litinski transformation: 62976 rotations by pi/4 and 2496 rotations synthesized by gridsynth to 4.006e-06 each, 203424 T injections in all; 16 modules in a line; 288971338 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1",
+      "physical_qubits": 30903,
+      "compute_qubits": 12254,
+      "factory_qubits": 18649,
+      "memory_qubits": 0,
+      "runtime_seconds": 36.12141725,
+      "error_budget": 0.01,
+      "achieved_error": 8.212004599932252e-13,
+      "logical_qubits": 176,
+      "t_states_per_rotation": 56,
+      "tool_counts": {
+        "modules": 16,
+        "timesteps": 288971338,
+        "t_injections": 203424,
+        "in_module_measurements": 2283446,
+        "inter_module_measurements": 594942,
+        "automorphisms": 1851678,
+        "idles": 464292447
+      }
+    }
+  ]
+}

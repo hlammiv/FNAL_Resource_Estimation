@@ -1,0 +1,15 @@
+#!/bin/sh
+# Python for the bicycle-architecture reproductions, with IBM's compiler binaries on PATH.
+#
+# `python -m qac.registry execute` hands this to QAC's `qacclaims execute --python` for the
+# tour-de-gross reproductions. Two things are needed on the machine, and neither is in this
+# repository:
+#   BICYCLE_PYTHON   a Python with the packages of the reproduction's requirements.lock.txt
+#   BICYCLE_BIN      the directory that holds `bicycle_compiler` and `bicycle_numerics`, built
+#                    from https://github.com/qiskit-community/bicycle-architecture-compiler at
+#                    the commit named in qac/bicycle_scenarios.py (cargo build --release --locked)
+# Optional: BICYCLE_TABLES, a directory with the Clifford tables `table_gross` and
+# `table_two-gross` written by `bicycle_compiler <code> generate <file>`.
+: "${BICYCLE_PYTHON:?set BICYCLE_PYTHON to a Python with Qiskit}"
+: "${BICYCLE_BIN:?set BICYCLE_BIN to the directory of the bicycle compiler binaries}"
+PATH="$BICYCLE_BIN:$PATH" exec "$BICYCLE_PYTHON" "$@"
