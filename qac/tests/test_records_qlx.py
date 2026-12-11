@@ -23,10 +23,14 @@ QLX_VERSION = "0.1.0"
 
 # (physical qubits, seconds per shot, code distance, "n×CCZ, m×T") from the pinned image, in the order of Q.IDS.
 PINNED = {
-    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.256506, 17, "2×CCZ, 8×T")],
-    "four-nucleon-correlator-lamm-2026": [(92476, 0.090891, 15, "1×CCZ, 9×T")],
-    "scalar-de-sitter-step-lamm-2026": [(275448, 0.220328, 17, "10×T")],
-    "logdet-staggered-lamm-2026": [(91084, 0.040838, 13, "4×CCZ, 6×T")],
+    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.256506, 17, "2×CCZ, 8×T"), (241408, 282.252, 17, "3×CCZ, 7×T"),
+                                        (123136, 282.252, 11, "3×CCZ, 7×T")],
+    "four-nucleon-correlator-lamm-2026": [(92476, 0.090891, 15, "1×CCZ, 9×T"), (75824, 87.962, 15, "2×CCZ, 8×T"),
+                                          (55088, 87.962, 9, "2×CCZ, 8×T")],
+    "scalar-de-sitter-step-lamm-2026": [(275448, 0.220328, 17, "10×T"), (275448, 220.328, 17, "10×T"),
+                                        (115704, 220.328, 9, "10×T")],
+    "logdet-staggered-lamm-2026": [(91084, 0.040838, 13, "4×CCZ, 6×T"), (40052, 52.526, 13, "5×CCZ, 5×T"),
+                                   (31412, 52.526, 7, "5×CCZ, 5×T")],
 }
 
 
@@ -100,6 +104,7 @@ def test_physical_numbers_of_the_pinned_image(inst, results):
     assert [p["scenario_id"] for p in physical] == list(Q.IDS)
     n = results["logical"]["num_qubits"]
     ladder = math.ceil(X.t_per_rotation(results["logical"]["rotation_count"], results["derived"]["eps_syn"]))
+    assert len(PINNED[inst.slug]) == len(Q.SCENARIOS)
     for p, spec, (qubits, seconds, distance, factories) in zip(physical, Q.SCENARIOS, PINNED[inst.slug]):
         assert (p["physical_qubits"], p["code"]["distance"], p["factories"]) == (qubits, distance, factories), p["scenario_id"]
         assert p["runtime_seconds"] == pytest.approx(seconds, rel=1e-12), p["scenario_id"]
@@ -113,8 +118,27 @@ def test_physical_numbers_of_the_pinned_image(inst, results):
         assert ("CCZ" in p["factories"]) == (results["logical"]["toffoli_count"] > 0)
         assert p["architecture"]["physical_error_rate"] == spec["p_phys"]
         assert p["architecture"]["reaction_time_ns"] == spec["reaction_time_ns"]
-    rounds = physical[0]["runtime_seconds"] * 1e9 / Q.SCENARIOS[0]["cycle_time_ns"]
-    assert abs(rounds - round(rounds)) < 1e-6          # a whole number of code cycles
+    for p, spec in zip(physical, Q.SCENARIOS):
+        rounds = p["runtime_seconds"] * 1e9 / spec["cycle_time_ns"]
+        assert abs(rounds - round(rounds)) < 1e-6      # a whole number of code cycles
+
+
+def test_atom_scenarios_against_the_surface_one(inst, results):
+    """Without Toffoli gates the tricycle blocks are not used, so the atom scenario is the first
+    one on a clock a thousand times slower. With them the factory qubits drop, since a tricycle
+    block is far smaller than a catalysed factory. Erasure conversion lowers the distance."""
+    surface, atoms, erasure = results["physical"]
+    assert atoms["code"]["distance"] == surface["code"]["distance"] > erasure["code"]["distance"]
+    assert atoms["compute_qubits"] == surface["compute_qubits"] > erasure["compute_qubits"]
+    assert erasure["runtime_seconds"] == atoms["runtime_seconds"] and erasure["factories"] == atoms["factories"]
+    if results["logical"]["toffoli_count"] == 0:
+        assert atoms["physical_qubits"] == surface["physical_qubits"]
+        assert atoms["runtime_seconds"] == pytest.approx(1000 * surface["runtime_seconds"], rel=1e-12)
+        assert "tricycle" in atoms["synthesis"]       # the device is described even where it idles
+    else:
+        assert atoms["factory_qubits"] < surface["factory_qubits"]
+        assert "tricycle [[84,6]]" in atoms["synthesis"] and "130 rounds" in atoms["synthesis"]
+        assert "catalysed CCZ factories at distances 15 and 27" in surface["synthesis"]
 
 
 def test_large_circuits_are_scheduled_in_pieces(inst, results):

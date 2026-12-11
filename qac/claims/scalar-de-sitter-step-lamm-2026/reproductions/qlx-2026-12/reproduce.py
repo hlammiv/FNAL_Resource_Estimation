@@ -28,6 +28,14 @@ region, eight tiles per CCZ factory, one output tile plus the spec's scratch blo
 factory, S and S-dagger as one round, and a fixed number of factories split between CCZ and T
 in proportion to the factory time each kind of state needs.
 
+A scenario may replace the catalysed CCZ factories by tricycle-code blocks (Menon et al.,
+arXiv:2508.10714), built here from the code's published polynomials. One block yields a batch
+of CCZ states by a transversal circuit and is post-selected on a clean syndrome record. The
+scheduler does not use a factory's acceptance probability, so for a tricycle block the
+rounds of one attempt are divided by the acceptance and rounded up. A scenario may also name
+the scaling law of the logical error (`scaling`), for example a raised threshold for
+erasure-converted errors. Without it the scheduler's surface-code default applies.
+
 QLX's scheduler places every production task in the one factory region that the gate's gadget
 names, with at most `pipeline_depth` attempts under way at a time. The n factories of a kind
 are therefore declared as one bank: a single region with n times the tiles and n times the
@@ -189,6 +197,181 @@ def make_kernel(n_qubits: int, ops: list, ladder: int | None):
     return circuit
 
 
+def _gf2_inverse(matrix):
+    """Inverse of a square matrix over GF(2), by Gauss-Jordan elimination."""
+    import numpy as np
+    k = matrix.shape[0]
+    work = np.concatenate([matrix % 2, np.eye(k, dtype=np.int8)], axis=1)
+    for col in range(k):
+        pivot = next((row for row in range(col, k) if work[row, col]), None)
+        if pivot is None:
+            raise ValueError("singular matrix over GF(2)")
+        work[[col, pivot]] = work[[pivot, col]]
+        for row in range(k):
+            if row != col and work[row, col]:
+                work[row] ^= work[col]
+    return work[:, k:] % 2
+
+
+def _gf2_nullspace(matrix):
+    """A basis of the vectors v with matrix v = 0 over GF(2)."""
+    import numpy as np
+    work = matrix.copy() % 2
+    rows, cols = work.shape
+    pivots, rank = [], 0
+    for col in range(cols):
+        pivot = next((row for row in range(rank, rows) if work[row, col]), None)
+        if pivot is None:
+            continue
+        work[[rank, pivot]] = work[[pivot, rank]]
+        for row in range(rows):
+            if row != rank and work[row, col]:
+                work[row] ^= work[rank]
+        pivots.append(col)
+        rank += 1
+        if rank == rows:
+            break
+    basis = []
+    for free in (c for c in range(cols) if c not in set(pivots)):
+        vector = np.zeros(cols, dtype=np.int8)
+        vector[free] = 1
+        for row, col in enumerate(pivots):
+            if work[row, free]:
+                vector[col] = 1
+        basis.append(vector)
+    return basis
+
+
+def _gf2_logicals(stabilizers, other_checks):
+    """Vectors that commute with `other_checks` and are independent modulo `stabilizers`."""
+    import numpy as np
+    span: list[tuple[int, object]] = []
+
+    def add(vector):
+        vector = vector.copy() % 2
+        for pivot, row in span:
+            if vector[pivot]:
+                vector ^= row
+        support = np.nonzero(vector)[0]
+        if len(support) == 0:
+            return None
+        span.append((int(support[0]), vector))
+        return vector
+
+    for row in stabilizers:
+        add(row)
+    return [v for v in (add(c) for c in _gf2_nullspace(other_checks)) if v is not None]
+
+
+def tricycle_matrices(tri: dict):
+    """(H_X, H_Z, L_X, L_Z) of a tricycle code as 0/1 matrices, from its polynomials.
+
+    Menon et al., arXiv:2508.10714, Eq. 1: on the group Z_l x Z_m x Z_n with three polynomials
+    a, b, c (lists of exponent triples), H_X = [A^T B^T C^T] and H_Z = [[C, 0, A], [0, C, B],
+    [B, A, 0]]. The logical operators are paired, L_X L_Z^T = 1. The block length and the
+    number of logical qubits must equal the published N and K, or the build stops.
+    """
+    import numpy as np
+
+    orders = tri["group_orders"]
+    size = orders[0] * orders[1] * orders[2]
+
+    def shift(order: int, power: int):
+        return np.roll(np.eye(order, dtype=np.int8), power % order, axis=1)
+
+    def binary(monomials):
+        total = np.zeros((size, size), dtype=np.int8)
+        for i, j, k in monomials:
+            total = (total + np.kron(np.kron(shift(orders[0], i), shift(orders[1], j)), shift(orders[2], k))) % 2
+        return total
+
+    a, b, c = (binary(tri["polynomials"][key]) for key in ("a", "b", "c"))
+    zero = np.zeros((size, size), dtype=np.int8)
+    hx = np.concatenate([a.T, b.T, c.T], axis=1)
+    hz = np.block([[c, zero, a], [zero, c, b], [b, a, zero]])
+    if ((hz @ hx.T) % 2).any():
+        raise SystemExit(f"tricycle {tri['name']}: the X and Z checks do not commute")
+    lx = np.array(_gf2_logicals(list(hx), hz), dtype=np.int8)
+    lz = np.array(_gf2_logicals(list(hz), hx), dtype=np.int8)
+    if hx.shape[1] != tri["n"] or len(lx) != tri["k"] or len(lz) != tri["k"]:
+        raise SystemExit(f"tricycle {tri['name']}: built [[{hx.shape[1]},{len(lx)}]], expected [[{tri['n']},{tri['k']}]]")
+    lz = (_gf2_inverse(((lx @ lz.T) % 2).T) @ lz) % 2
+    return hx, hz, lx, lz
+
+
+_TRICYCLES: dict[str, object] = {}
+
+
+def tricycle_code(tri: dict):
+    """The tricycle code of a scenario as an `@fq.code` with its real checks and logical operators."""
+    import numpy as np
+    import qlx.fabric as fq
+
+    if tri["name"] not in _TRICYCLES:
+        hx, hz, lx, lz = tricycle_matrices(tri)
+
+        def supports(matrix):
+            return tuple(tuple(int(q) for q in np.nonzero(row)[0]) for row in matrix)
+
+        cls = type(f"Tricycle_{tri['name'].replace('-', '_')}", (), {
+            "distance": min(tri["distance_x"], tri["distance_z"]),
+            "block": fq.CSSBlock(data=tri["n"], sx=hx.shape[0], sz=hz.shape[0], lx=supports(lx), lz=supports(lz)),
+            "hx": list(supports(hx)), "hz": list(supports(hz)),
+        })
+        _TRICYCLES[tri["name"]] = fq.code(cls)
+    return _TRICYCLES[tri["name"]]
+
+
+def tricycle_rounds(tri: dict) -> int:
+    """Rounds one block needs per accepted batch of CCZ states: the error-correction window plus
+    the depth of the transversal CCZ circuit, divided by the acceptance and rounded up."""
+    return math.ceil((tri["window_rounds"] + tri["ccz_circuit_depth"]) / tri["acceptance"])
+
+
+def tricycle_state_error(tri: dict) -> float:
+    """Error of one CCZ state: the published logical error per round and logical qubit, times
+    the rounds of one attempt and the three logical qubits of a state."""
+    return tri["error_per_round_per_logical"] * (tri["window_rounds"] + tri["ccz_circuit_depth"]) * 3
+
+
+def ccz_production(spec: dict, n_ccz: int, tag: str):
+    """(code, production spec of the bank, tiles per factory) for the scenario's CCZ factories."""
+    import dataclasses
+    import qlx.fabric as fq
+    from qlx.fabric.codes import Surface
+    from qlx.fabric.protocols.ccz_gidney_fowler import ccz_gidney_fowler_factory
+
+    ccz = spec["ccz_factory"]
+    if ccz.get("kind", "gidney_fowler") == "gidney_fowler":
+        stock = ccz_gidney_fowler_factory(d1=ccz["d1"], d2=ccz["d2"], pipeline_depth=ccz["pipeline_depth"])
+        bank = dataclasses.replace(stock, name=f"{stock.name}-bank{n_ccz}-{tag}",
+                                   pipeline_depth=max(1, n_ccz) * stock.pipeline_depth)
+        return Surface[ccz["d2"]], bank, ccz["tiles"]
+    if ccz["kind"] == "tricycle":
+        if spec["p_phys"] != ccz["valid_at_p_phys"]:
+            raise SystemExit(f"{spec['id']}: the tricycle error is published at p = {ccz['valid_at_p_phys']} only")
+        code = tricycle_code(ccz)
+        error = tricycle_state_error(ccz)
+        bank = fq.ProductionSpec(
+            name=f"tricycle-{ccz['name']}-bank{n_ccz}-{tag}", produces=fq.ResourceType.CCZ,
+            on_code=code, port_code=code, scratch_blocks=0, cycles_per_attempt=tricycle_rounds(ccz),
+            output_error=lambda p, _e=error: _e, acceptance_probability=lambda p: 1.0,
+            pipeline_depth=max(1, n_ccz) * ccz["states_per_block"])
+        return code, bank, 1
+    raise ValueError(f"unknown CCZ factory {ccz['kind']!r}")
+
+
+def scaling_of(spec: dict):
+    """The logical-error scaling law of a scenario, or None for the scheduler's default."""
+    from qlx.estimate import Scaling
+    law = spec.get("scaling")
+    if law is None:
+        return None
+    if law["kind"] == "threshold":         # A (p / p_threshold)^ceil(d/2), the form of Scaling.surface()
+        return Scaling(A=law["A"], B=1.0 / law["p_threshold"], p_threshold=law["p_threshold"])
+    raise ValueError(f"unknown scaling law {law['kind']!r}")
+
+
 _BUILDS = 0
 
 
@@ -197,19 +380,15 @@ def build_device(n_qubits: int, distance: int, spec: dict, n_ccz: int, n_t: int)
     import dataclasses
     import qlx.fabric as fq
     from qlx.fabric.codes import Surface
-    from qlx.fabric.protocols.ccz_gidney_fowler import ccz_gidney_fowler_factory
     from qlx.fabric.protocols.distill_15to1 import DISTILL_15TO1_T
 
     global _BUILDS
     _BUILDS += 1
     tag = f"b{_BUILDS}_d{distance}"          # gadget symbols are global, so every build gets its own
-    ccz, tf = spec["ccz_factory"], spec["t_factory"]
+    tf = spec["t_factory"]
     Compute = Surface[distance].default_gadgets()         # extract, h, x, z, cx
-    CczCode = Surface[ccz["d2"]]
+    CczCode, ccz_spec, ccz_tiles = ccz_production(spec, n_ccz, tag)
     TCode = Surface[tf["distance"]]
-    stock_ccz = ccz_gidney_fowler_factory(d1=ccz["d1"], d2=ccz["d2"], pipeline_depth=ccz["pipeline_depth"])
-    ccz_spec = dataclasses.replace(stock_ccz, name=f"{stock_ccz.name}-bank{n_ccz}-{tag}",
-                                   pipeline_depth=max(1, n_ccz) * stock_ccz.pipeline_depth)
     t_spec = dataclasses.replace(DISTILL_15TO1_T, name=f"{DISTILL_15TO1_T.name}-bank{n_t}-{tag}",
                                  on_code=TCode, port_code=TCode,
                                  pipeline_depth=max(1, n_t) * DISTILL_15TO1_T.pipeline_depth)
@@ -279,7 +458,7 @@ def build_device(n_qubits: int, distance: int, spec: dict, n_ccz: int, n_t: int)
     }
     # One bank per kind of state (see the module docstring).
     port = 0
-    for kind, number, code, produces, tiles in (("ccz", n_ccz, CczCode, ccz_spec, ccz["tiles"]),
+    for kind, number, code, produces, tiles in (("ccz", n_ccz, CczCode, ccz_spec, ccz_tiles),
                                                 ("t", n_t, TCode, t_spec, t_tiles)):
         if number:
             members[f"{kind}_factory_0"] = fq.region(code=code, role="factory", produces=produces,
@@ -304,13 +483,16 @@ def split_factories(total: int, ccz_work: float, t_work: float) -> tuple[int, in
 
 
 def rounds_per_state(spec: dict) -> tuple[float, float]:
-    """(CCZ, T): rounds one stock factory needs per state, cycles per attempt over pipeline depth."""
+    """(CCZ, T): rounds one factory needs per state, cycles per attempt over pipeline depth."""
     from qlx.fabric.protocols.ccz_gidney_fowler import ccz_gidney_fowler_factory
     from qlx.fabric.protocols.distill_15to1 import DISTILL_15TO1_T
-    ccz = ccz_gidney_fowler_factory(d1=spec["ccz_factory"]["d1"], d2=spec["ccz_factory"]["d2"],
-                                    pipeline_depth=spec["ccz_factory"]["pipeline_depth"])
-    return (ccz.cycles_per_attempt / ccz.pipeline_depth,
-            DISTILL_15TO1_T.cycles_per_attempt / DISTILL_15TO1_T.pipeline_depth)
+    ccz = spec["ccz_factory"]
+    if ccz.get("kind", "gidney_fowler") == "tricycle":
+        ccz_rounds = tricycle_rounds(ccz) / ccz["states_per_block"]
+    else:
+        stock = ccz_gidney_fowler_factory(d1=ccz["d1"], d2=ccz["d2"], pipeline_depth=ccz["pipeline_depth"])
+        ccz_rounds = stock.cycles_per_attempt / stock.pipeline_depth
+    return ccz_rounds, DISTILL_15TO1_T.cycles_per_attempt / DISTILL_15TO1_T.pipeline_depth
 
 
 # ------------------------------------------------------------------ scheduling in pieces
@@ -357,7 +539,8 @@ def schedule(n_qubits: int, ops: list, ladder: int, distance: int, spec: dict, n
         lowered = qlx.logical.lower(make_kernel(n_qubits, piece, ladder), device)
         with warnings.catch_warnings():
             warnings.simplefilter("error", RuntimeWarning)      # "task count exceeded ...; truncating"
-            estimate, diagram = est.schedule(lowered.module)
+            law = scaling_of(spec)
+            estimate, diagram = est.schedule(lowered.module) if law is None else est.schedule(lowered.module, scaling=law)
         if len(list(diagram.entries)) >= SCHEDULER_LIMIT:
             raise SystemExit(f"{spec['id']}: a piece reached the scheduler's {SCHEDULER_LIMIT} task limit")
         budget = estimate.failure_budget
@@ -396,7 +579,7 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict) -> dict:
     ccz_rounds, t_rounds = rounds_per_state(spec)
     n_ccz, n_t = split_factories(spec["factories"], ccz_states * ccz_rounds, t_states * t_rounds)
     distances = spec["distances"]
-    scaling = Scaling.surface()            # the default of qlx.estimate.schedule, which the device does not override
+    scaling = scaling_of(spec) or Scaling.surface()     # the latter is the default of qlx.estimate.schedule
     scheduled: dict[int, dict] = {}
 
     def at(distance: int) -> dict:
@@ -438,6 +621,11 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict) -> dict:
         raise SystemExit(f"{spec['id']}: regions do not add up to the device")
     ccz, tf = spec["ccz_factory"], spec["t_factory"]
     factories = ", ".join(part for part in (f"{n_ccz}×CCZ" if n_ccz else "", f"{n_t}×T" if n_t else "") if part)
+    if ccz.get("kind", "gidney_fowler") == "tricycle":
+        ccz_design = (f"post-selected tricycle [[{ccz['n']},{ccz['k']}]] CCZ blocks, {ccz['states_per_block']} states "
+                      f"per accepted batch of {tricycle_rounds(ccz)} rounds")
+    else:
+        ccz_design = f"catalysed CCZ factories at distances {ccz['d1']} and {ccz['d2']}"
     cut = "" if found["pieces"] == 1 else f", scheduled in {found['pieces']} consecutive pieces"
     return {
         "scenario_id": spec["id"],
@@ -456,7 +644,7 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict) -> dict:
         },
         "factories": factories,
         "synthesis": (f"repeat-until-success T ladders of {ladder} T gates per rotation; "
-                      f"catalysed CCZ factories at distances {ccz['d1']} and {ccz['d2']}; "
+                      f"{ccz_design}; "
                       f"15-to-1 T factories at distance {tf['distance']}; QLX Tier 3 schedule{cut}"),
         "physical_qubits": found["physical_qubits"],
         "compute_qubits": found["compute_qubits"],

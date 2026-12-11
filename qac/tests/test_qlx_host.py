@@ -89,8 +89,9 @@ def test_repeated_steps_are_scheduled_once():
 
 def test_scenario_mirrors_the_first_qdk_one():
     head = next(s for s in S.SCENARIOS if s["id"] == S.HEADLINE)
-    (q,) = Q.SCENARIOS
-    assert Q.IDS == ("qlx-surface-ten-factories",) and Q.HEADLINE == Q.IDS[0]
+    q = Q.SCENARIOS[0]
+    assert Q.IDS == ("qlx-surface-ten-factories", "qlx-atoms-tricycle-ccz", "qlx-atoms-erasure-tricycle-ccz")
+    assert Q.HEADLINE == Q.IDS[0] and "scaling" not in q
     assert q["p_phys"] == head["architecture"]["error_rate"] == 1e-3
     assert q["gate_time_ns"] == head["architecture"]["gate_time_ns"]
     assert q["measurement_time_ns"] == head["architecture"]["measurement_time_ns"]
@@ -102,9 +103,47 @@ def test_scenario_mirrors_the_first_qdk_one():
     assert q["distances"] == sorted(q["distances"]) and all(d % 2 == 1 for d in q["distances"])
 
 
+def test_atom_scenarios_change_the_clock_the_ccz_source_and_the_threshold():
+    """Zhou et al., arXiv:2505.15907: p = 0.1%, 1 ms cycle and reaction time, 1 us gates and
+    500 us measurement. Wu et al., arXiv:2201.03540: threshold 4.15% at 98% erasures."""
+    surface, atoms, erasure = Q.SCENARIOS
+    changed = {"id", "platform", "gate_time_ns", "measurement_time_ns", "cycle_time_ns", "reaction_time_ns", "ccz_factory"}
+    assert {k for k in atoms if atoms[k] != surface.get(k)} == changed
+    assert (atoms["p_phys"], atoms["cycle_time_ns"], atoms["reaction_time_ns"]) == (1e-3, 1e6, 1e6)
+    assert (atoms["gate_time_ns"], atoms["measurement_time_ns"]) == (1e3, 5e5)
+    assert atoms["ccz_factory"] is Q._TRICYCLE_84_6 and atoms["p_phys"] == Q._TRICYCLE_84_6["valid_at_p_phys"]
+    assert {k for k in erasure if erasure[k] != atoms.get(k)} == {"id", "platform", "scaling"}
+    assert erasure["scaling"] == {"kind": "threshold", "A": 0.03, "p_threshold": 0.0415}
+
+
 def test_wrapper_runs_the_recorded_image():
     wrapper = (R.BIN / "qlx-python").read_text(encoding="utf-8")
     assert re.search(r"^IMAGE_ID=(\S+)$", wrapper, re.M).group(1) == Q.IMAGE_ID
     assert re.search(r"^IMAGE=(\S+)$", wrapper, re.M).group(1) == Q.IMAGE
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", Q.IMAGE_ID)
     assert "--network none" in wrapper and R.INTERPRETERS[Q.REPRODUCTION_ID] == "qlx-python"
+
+
+def test_tricycle_code_is_the_published_one():
+    """The polynomials of Table 2 of arXiv:2508.10714 give the [[84,6]] code of its Table 1:
+    commuting checks of weight 8 (X) and at most 6 (Z), six logical qubits, paired logicals."""
+    np = pytest.importorskip("numpy")
+    tri = Q._TRICYCLE_84_6
+    hx, hz, lx, lz = X.tricycle_matrices(tri)
+    assert hx.shape == (28, 84) and hz.shape == (84, 84) and lx.shape == lz.shape == (6, 84)
+    assert not ((hz @ hx.T) % 2).any()
+    assert set(hx.sum(axis=1)) == {8} and max(hz.sum(axis=1)) == 6
+    assert not ((hz @ lx.T) % 2).any() and not ((hx @ lz.T) % 2).any()
+    assert ((lx @ lz.T) % 2 == np.eye(6, dtype=int)).all()
+    wrong = {**tri, "k": 7}
+    with pytest.raises(SystemExit):
+        X.tricycle_matrices(wrong)
+
+
+def test_tricycle_rounds_and_error():
+    """Eleven rounds per attempt at 8.5% acceptance: 130 rounds per accepted batch of two
+    states. The state error is the published rate times those eleven rounds and three qubits."""
+    tri = Q._TRICYCLE_84_6
+    assert X.tricycle_rounds(tri) == math.ceil(11 / 0.085) == 130
+    assert X.tricycle_state_error(tri) == pytest.approx(7e-14 * 11 * 3)
+    assert X.tricycle_rounds(tri) / tri["states_per_block"] == 65
