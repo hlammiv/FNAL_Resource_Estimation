@@ -16,7 +16,8 @@ existing record.
 | `results.schema.json` | optional `derived` block: `hard_operations`, its convention and `eps_syn` | The report's main figure is a T count folded from Toffoli gates, T gates and rotations |
 | `results.schema.json` | optional `logical_qubits` and `t_states_per_rotation` in a physical scenario | Both are chosen by the tool and are needed to read a comparison |
 | `results.schema.json` | optional `architecture.reaction_time_ns` and `architecture.platform` | QLX devices carry a reaction time |
-| `results.schema.json` | `code.family` may be `bivariate_bicycle`, with free `code.parameters` | The bicycle and walking cat scenarios use codes other than the surface code. The QDK scenarios use `code.parameters` to name a variant of the surface code |
+| `results.schema.json` | optional `scope` in a physical scenario. With `logical_schedule` the scenario needs no `architecture`, qubit counts or failure probability | The PBC compiler schedules Pauli measurements on a code-surgery cost model and does not count physical qubits. Its run time is a count of code cycles at an assumed cycle time |
+| `results.schema.json` | `code.family` may be `bivariate_bicycle` or `qldpc`, with free `code.parameters` | The bicycle, walking cat and PBC scenarios use codes other than the surface code. The QDK scenarios use `code.parameters` to name a variant of the surface code |
 | `estimate.schema.json` | figures and figure maps may hold `rotation_count` and `hard_operations` | The report states both |
 | `claim.schema.json` | `domain` may be `high_energy_physics` or `nuclear_physics` | v1.0 has no domain for these applications |
 | `claim.schema.json`, `qacclaims/loader.py` | findings may name the two new figures, with their units | Follows from the two new figures |

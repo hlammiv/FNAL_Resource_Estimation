@@ -66,7 +66,7 @@ index ea2e7ac..c36b97b 100644
            }
          },
 diff --git a/schemas/results.schema.json b/schemas/results.schema.json
-index c79741b..8d84d71 100644
+index c79741b..1c3baf5 100644
 --- a/schemas/results.schema.json
 +++ b/schemas/results.schema.json
 @@ -66,77 +66,182 @@
@@ -333,7 +333,58 @@ index c79741b..8d84d71 100644
      "physical": {
        "type": "array",
        "minItems": 1,
-@@ -238,6 +366,14 @@
+@@ -200,19 +328,42 @@
+         "additionalProperties": false,
+         "required": [
+           "scenario_id",
+-          "architecture",
+           "code",
+           "factories",
+           "synthesis",
+-          "physical_qubits",
+-          "compute_qubits",
+-          "factory_qubits",
+-          "memory_qubits",
+-          "runtime_seconds",
+-          "error_budget",
+-          "achieved_error"
++          "runtime_seconds"
+         ],
++        "if": {
++          "not": {
++            "required": [
++              "scope"
++            ],
++            "properties": {
++              "scope": {
++                "const": "logical_schedule"
++              }
++            }
++          }
++        },
++        "then": {
++          "required": [
++            "architecture",
++            "physical_qubits",
++            "compute_qubits",
++            "factory_qubits",
++            "memory_qubits",
++            "error_budget",
++            "achieved_error"
++          ]
++        },
+         "properties": {
++          "scope": {
++            "enum": [
++              "physical",
++              "logical_schedule"
++            ],
++            "description": "physical (the default): a physical estimate with qubits and a failure probability. logical_schedule: a compiled schedule of logical operations on a stated code-surgery cost model, with no physical qubits or failure probability. Its run time is a cycle count times an assumed cycle time."
++          },
+           "scenario_id": {
+             "type": "string",
+             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+@@ -238,6 +389,14 @@
                "measurement_time_ns": {
                  "type": "number",
                  "exclusiveMinimum": 0
@@ -348,17 +399,18 @@ index c79741b..8d84d71 100644
                }
              }
            },
-@@ -252,7 +388,8 @@
+@@ -252,7 +411,9 @@
              "properties": {
                "family": {
                  "enum": [
 -                  "surface"
 +                  "surface",
-+                  "bivariate_bicycle"
++                  "bivariate_bicycle",
++                  "qldpc"
                  ]
                },
                "distance": {
-@@ -268,6 +405,10 @@
+@@ -268,6 +429,10 @@
                "cycle_time_ns": {
                  "type": "number",
                  "exclusiveMinimum": 0
@@ -369,7 +421,7 @@ index c79741b..8d84d71 100644
                }
              }
            },
-@@ -308,6 +449,22 @@
+@@ -308,6 +473,22 @@
              "type": "number",
              "minimum": 0,
              "maximum": 1
