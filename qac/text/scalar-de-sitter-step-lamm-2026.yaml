@@ -59,3 +59,21 @@ logical_paragraph: >-
 limits_paragraph: >-
   The file is the time step only. The state preparation, about a third of the reported T gates,
   and the readout are not built. The field is free, so the instance can be checked classically.
+
+pbc_deviations:
+  - aspect: T count after lowering
+    reported: "[[hard_ops]] T gates per shot under the source's fold"
+    used: 165,696 T-like rotations after the tool's gridsynth step, 2.3 times the source's count
+    why: Gridsynth at the tool's worst-case budget spends 46 T gates per rotation, where the source's repeat-until-success rule spends about 20.
+pbc_paragraph: >-
+  That is above the size at which the compiler is run on pieces. The file is one time step, so
+  the lowered circuit was cut into eight consecutive pieces of equal T count, each compiled on
+  its own. The depth and the makespans are sums over the pieces.
+pbc_comparison: >-
+  The makespan is ten times the QDK's run time. A factor of three is the T count, since gridsynth
+  spends 46 T gates per rotation and the QDK 15. Another factor of three is the time per batch.
+  Of the batches, 61 percent are in the highest surgery tier at 4d cycles, so a batch takes 45
+  cycles on average, where the QDK charges one logical cycle of 15 code cycles per step. The
+  rest comes from batches that hold fewer than ten measurements. The supply of magic states does
+  not limit this makespan, and thirty factories halve it only because a batch can then hold more
+  measurements.

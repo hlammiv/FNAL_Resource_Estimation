@@ -114,6 +114,33 @@ rate of 0.0001. It needs
 0.00631235. The run time takes the paper's rate for
 its own compiled factoring circuit, and the failure estimate is our sum of the paper's error rates.
 
+**A compiler for QLDPC codes.** The PBC compiler of Anand et al. (2026), for Pauli-based
+computation, takes a Clifford+T circuit,
+rewrites it as Pauli product measurements and schedules them on a QLDPC memory with code surgery,
+against a periodic supply of magic states. Its gridsynth step lowers the file to
+165,696 T-like rotations, about
+46 T gates per rotation. Their minimum depth is
+8,315 layers, and a measurement acts on
+5.033 qubits on average. That is above the size at which the compiler is run on pieces. The file is one time step, so the lowered circuit was cut into eight consecutive pieces of equal T count, each compiled on its own. The depth and the makespans are sums over the pieces.
+
+| factories | period (cycles) | d | makespan (cycles) | run time per shot (s) | batches in the highest tier |
+|---|---|---|---|---|---|
+| 10 | 10 | 8 | 588,372 | 0.588372 | 12,279 of 20,178 |
+| 10 | 10 | 13 | 912,907 | 0.912907 | 12,279 of 20,178 |
+| 10 | 50 | 8 | 1,008,572 | 1.00857 | 12,279 of 20,178 |
+| 10 | 50 | 13 | 1,622,567 | 1.62257 | 12,279 of 20,178 |
+| 10 | 100 | 8 | 2,017,072 | 2.01707 | 12,279 of 20,178 |
+| 10 | 100 | 13 | 2,017,117 | 2.01712 | 12,279 of 20,178 |
+| 4 | 100 | 8 | 4,393,072 | 4.39307 | 20,799 of 43,938 |
+| 4 | 100 | 13 | 4,393,117 | 4.39312 | 20,799 of 43,938 |
+| 30 | 10 | 8 | 290,292 | 0.290292 | 6,250 of 9,514 |
+| 30 | 10 | 13 | 447,897 | 0.447897 | 6,250 of 9,514 |
+
+The scheduler runs batches of commuting measurements one after another. A batch takes d cycles in
+the two lowest surgery tiers, 2d or 4d in the others, rounded up to whole factory periods. The
+tool's last stage, which sizes the code-surgery space, was not run, so the rows have no physical
+qubits. The run time assumes one cycle per microsecond.
+
 ## How to read the comparison
 
 The logical counts are two readings of one file, so their agreement checks the counting and the
@@ -141,12 +168,16 @@ and 62.3976 s per shot. The architecture has
 one T factory, and every T gate is a measurement across the modules that takes several thousand
 physical operations. The surface-code estimates use many factories and far more qubits.
 
+With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
+0.912907 s, against 0.08907 s
+from the QDK. The makespan is ten times the QDK's run time. A factor of three is the T count, since gridsynth spends 46 T gates per rotation and the QDK 15. Another factor of three is the time per batch. Of the batches, 61 percent are in the highest surgery tier at 4d cycles, so a batch takes 45 cycles on average, where the QDK charges one logical cycle of 15 code cycles per step. The rest comes from batches that hold fewer than ten measurements. The supply of magic states does not limit this makespan, and thirty factories halve it only because a batch can then hold more measurements.
+
 ## What this does not show
 
 The file is the time step only. The state preparation, about a third of the reported T gates, and the readout are not built. The field is free, so the instance can be checked classically.
 
-The bicycle compiler alone synthesized the rotations, and the QDK compiled no layout or schedule
-of the circuit. The figures are for one shot. The source's shot counts multiply the run time and do not
+The bicycle and PBC compilers alone synthesized the rotations, and the QDK compiled no layout or
+schedule of the circuit. The figures are for one shot. The source's shot counts multiply the run time and do not
 change the qubit count.
 
 ## Reproducing this result
@@ -171,6 +202,11 @@ records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a25
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The
 script takes about 100 seconds.
+
+The PBC reproduction, `reproductions/pbc-2026-12/reproduce.py`, needs Python 3.13 with
+the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit
+`b88d53ff0a26`. The script took 1.6 hours on a 32-core
+workstation.
 
 The cost table, `reproductions/vendor-tables-2026-12/reproduce.py`, needs the Python standard
 library only.

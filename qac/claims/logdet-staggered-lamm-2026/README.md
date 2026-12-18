@@ -114,6 +114,33 @@ rate of 0.0001. It needs
 0.00307029. The run time takes the paper's rate for
 its own compiled factoring circuit, and the failure estimate is our sum of the paper's error rates.
 
+**A compiler for QLDPC codes.** The PBC compiler of Anand et al. (2026), for Pauli-based
+computation, takes a Clifford+T circuit,
+rewrites it as Pauli product measurements and schedules them on a QLDPC memory with code surgery,
+against a periodic supply of magic states. Its gridsynth step lowers the file to
+41,056 T-like rotations, about
+38 T gates per rotation. Their minimum depth is
+13,019 layers, and a measurement acts on
+1.682 qubits on average. The file is compiled whole. Merging rotations about the same Pauli axis within a layer halves the count to 20,832 measurements.
+
+| factories | period (cycles) | d | makespan (cycles) | run time per shot (s) | batches in the highest tier |
+|---|---|---|---|---|---|
+| 10 | 10 | 8 | 131,868 | 0.131868 | 56 of 13,019 |
+| 10 | 10 | 13 | 262,613 | 0.262613 | 56 of 13,019 |
+| 10 | 50 | 8 | 650,908 | 0.650908 | 56 of 13,019 |
+| 10 | 50 | 13 | 653,713 | 0.653713 | 56 of 13,019 |
+| 10 | 100 | 8 | 1,301,808 | 1.30181 | 56 of 13,019 |
+| 10 | 100 | 13 | 1,301,813 | 1.30181 | 56 of 13,019 |
+| 4 | 100 | 8 | 1,402,708 | 1.40271 | 28 of 14,028 |
+| 4 | 100 | 13 | 1,402,713 | 1.40271 | 28 of 14,028 |
+| 30 | 10 | 8 | 131,868 | 0.131868 | 56 of 13,019 |
+| 30 | 10 | 13 | 262,613 | 0.262613 | 56 of 13,019 |
+
+The scheduler runs batches of commuting measurements one after another. A batch takes d cycles in
+the two lowest surgery tiers, 2d or 4d in the others, rounded up to whole factory periods. The
+tool's last stage, which sizes the code-surgery space, was not run, so the rows have no physical
+qubits. The run time assumes one cycle per microsecond.
+
 ## How to read the comparison
 
 The logical counts are two readings of one file, so their agreement checks the counting and the
@@ -141,12 +168,16 @@ and 19.641 s per shot. The architecture has
 one T factory, and every T gate is a measurement across the modules that takes several thousand
 physical operations. The surface-code estimates use many factories and far more qubits.
 
+With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
+0.262613 s, against 0.222781 s
+from the QDK. Here the depth sets the makespan. Each layer is one batch, and thirty factories give the same makespan as ten. The two run times agree to about 20 percent.
+
 ## What this does not show
 
 The operator is free, so the answer is known exactly and the instance is a check of the method. The gauged circuits of the source's later instances are larger and are not covered.
 
-The bicycle compiler alone synthesized the rotations, and the QDK compiled no layout or schedule
-of the circuit. The figures are for one shot. The source's shot counts multiply the run time and do not
+The bicycle and PBC compilers alone synthesized the rotations, and the QDK compiled no layout or
+schedule of the circuit. The figures are for one shot. The source's shot counts multiply the run time and do not
 change the qubit count.
 
 ## Reproducing this result
@@ -171,6 +202,11 @@ records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a25
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The
 script takes about 79 seconds.
+
+The PBC reproduction, `reproductions/pbc-2026-12/reproduce.py`, needs Python 3.13 with
+the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit
+`b88d53ff0a26`. The script took 21.1 minutes on a 32-core
+workstation.
 
 The cost table, `reproductions/vendor-tables-2026-12/reproduce.py`, needs the Python standard
 library only.

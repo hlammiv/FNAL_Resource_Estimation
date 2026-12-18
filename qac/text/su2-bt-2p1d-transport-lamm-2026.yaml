@@ -53,3 +53,18 @@ limits_paragraph: >-
   The file holds the six evolution steps only. The initial state, the Hadamard test and the
   observable are not built, so a full shot of the benchmark has more qubits and gates than this
   record. The source verified the circuit block by block and did not run it as one statevector.
+
+pbc_deviations:
+  - aspect: T count after lowering
+    reported: "[[hard_ops]] T gates per shot under the source's fold"
+    used: 177,024 T-like rotations after the tool's gridsynth step, 1.6 times the source's count
+    why: Gridsynth at the tool's worst-case budget spends 46 T gates per rotation, where the source's repeat-until-success rule spends about 20.
+pbc_paragraph: >-
+  That is above the size at which the compiler is run on pieces. The file is six identical
+  Trotter steps, so one step was lowered with a sixth of the synthesis budget and compiled. The
+  depth and the makespans are six times those of the step. The six lowered steps hold
+  exactly the T-like rotations of the whole file.
+pbc_comparison: >-
+  The two run times agree to about ten percent, although the compiler schedules 1.6 times as
+  many T gates as the source counts. Of its batches, 38 percent are in the highest surgery
+  tier.

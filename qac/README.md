@@ -15,8 +15,9 @@ explicit gate-level circuit under `circuits/`. Nothing here has been submitted t
 | `scalar-de-sitter-step-lamm-2026` | 7 | `circuits/ch07_scalar_ds_step/ch07_scalar_ds_step_4x4x4_K8.qasm` | 1 time step |
 | `logdet-staggered-lamm-2026` | 4 | `circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal.qasm` | polynomial of degree 84 |
 
-Each record has four reproductions. In all of them the circuit file is the only input. The first
-three run a tool that counts the logical resources itself. The fourth applies published tables.
+Each record has five reproductions. In all of them the circuit file is the only input. Three run
+a tool that counts the logical resources itself, one compiles a logical schedule, and one applies
+published tables.
 
 - `qdk-2026-12` uses the resource estimator of the [QDK](https://github.com/microsoft/qdk) at the
   version QAC pins. Its first two scenarios are those of QAC's FeMoCo record. Four further scenarios
@@ -32,6 +33,13 @@ three run a tool that counts the logical resources itself. The fourth applies pu
   architecture of Yoder et al. (arXiv:2506.03094), after Qiskit has rewritten the circuit as Pauli
   rotations. The code is the two-gross code at two physical error rates. The compiler is built from
   source and is not in this repository. The commit is recorded in each `results.json`.
+- `pbc-2026-12` uses the open compiler of Anand et al. (arXiv:2612.14103) for Pauli-based
+  computation on QLDPC codes. It lowers the circuit with gridsynth, rewrites it as Pauli product
+  measurements and schedules them against a supply of magic states. Its last stage, which sizes
+  the code-surgery space, is not run, so it gives T-like count, depth and makespan in code cycles
+  and no physical qubits. A circuit above 70,000 T-like rotations after lowering is compiled in
+  consecutive pieces. The compiler runs from its public source, which is not in this repository.
+  The commit is recorded in each `results.json`.
 - `vendor-tables-2026-12` is a cost table and no tool run. It applies the published numbers of the
   walking cat architecture for trapped ions (arXiv:2604.19481) to the gate counts. Its assumptions
   are listed in `table_scenarios.py`.
@@ -42,8 +50,8 @@ three run a tool that counts the logical resources itself. The fourth applies pu
 |---|---|
 | `instances.py` | the four instances, the checksum of each circuit file, and the figures the report gives |
 | `logical.py` | our own count of a circuit file, used to check the tools |
-| `scenarios.py`, `qlx_scenarios.py`, `bicycle_scenarios.py`, `table_scenarios.py` | the physical scenarios of the four reproductions |
-| `reproduce_qdk.py`, `reproduce_qlx.py`, `reproduce_bicycle.py`, `reproduce_tables.py` | the reproduction scripts, copied unchanged into every record |
+| `scenarios.py`, `qlx_scenarios.py`, `bicycle_scenarios.py`, `pbc_scenarios.py`, `table_scenarios.py` | the scenarios of the five reproductions |
+| `reproduce_qdk.py`, `reproduce_qlx.py`, `reproduce_bicycle.py`, `reproduce_pbc.py`, `reproduce_tables.py` | the reproduction scripts, copied unchanged into every record |
 | `bin/` | wrappers that start a reproduction in its own interpreter |
 | `build_records.py` | writes the record files from the models, the circuits and `text/` |
 | `registry.py` | runs QAC's own tools (`qacclaims validate`, `build`, `execute`) on `claims/` |
@@ -71,8 +79,11 @@ that reproduction's `requirements.lock.txt` (Python 3.10). It runs a QLX reprodu
 `bin/qlx-python`, which needs `docker` and the QLX image loaded locally. It runs a bicycle
 reproduction through `bin/bicycle-python`. That one needs a Python with Qiskit in `BICYCLE_PYTHON`
 and, in `BICYCLE_BIN`, the binaries `bicycle_compiler` and `bicycle_numerics` built with
-`cargo build --release --locked` at the commit named in `bicycle_scenarios.py`. The cost table runs
-through `bin/tables-python` with the standard library.
+`cargo build --release --locked` at the commit named in `bicycle_scenarios.py`. It runs a PBC
+reproduction through `bin/pbc-python`, which needs in `PBC_PYTHON` a Python 3.13 with the packages
+of the compiler's `requirements-lock.txt` and in `PBC_SRC` a clean checkout of the compiler at the
+commit named in `pbc_scenarios.py`. The four PBC runs took a few hours on a 32-core workstation.
+The cost table runs through `bin/tables-python` with the standard library.
 
 ## Not yet done
 

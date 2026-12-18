@@ -95,13 +95,13 @@ assumptions_as_reported:
 assessment:
   reproduction_status: logical_counts_reproduced
   summary_plain: >-
-    The QDK resource estimator read the circuit file and counted {{ reproductions.0.figures.logical_qubits.value
-    | n }} qubits, {{ reproductions.0.figures.rotation_count.value | n }} rotations and {{ reproductions.0.figures.t_count.value
-    | n }} T gates. Under the source's conventions, this is {{ reproductions.0.figures.hard_operations.value
+    The QDK resource estimator read the circuit file and counted {{ reproductions.1.figures.logical_qubits.value
+    | n }} qubits, {{ reproductions.1.figures.rotation_count.value | n }} rotations and {{ reproductions.1.figures.t_count.value
+    | n }} T gates. Under the source's conventions, this is {{ reproductions.1.figures.hard_operations.value
     | sci }} T gates per shot, against the reported {{ reported.figures.hard_operations.value | sci }}.
-    On a surface code at a physical error rate of {{ reproductions.0.results.physical.0.architecture.physical_error_rate
-    | g }}, one shot takes {{ reproductions.0.results.physical.0.physical_qubits | n }} physical qubits
-    and {{ reproductions.0.results.physical.0.runtime_seconds | g }} s.
+    On a surface code at a physical error rate of {{ reproductions.1.results.physical.0.architecture.physical_error_rate
+    | g }}, one shot takes {{ reproductions.1.results.physical.0.physical_qubits | n }} physical qubits
+    and {{ reproductions.1.results.physical.0.runtime_seconds | g }} s.
   what_this_shows:
   - >-
     Three further tools read the published circuit file. Each finds the Toffoli, T and rotation counts
@@ -110,6 +110,9 @@ assessment:
   - >-
     The source reports no physical resources. The scenarios give physical qubits and run time for one
     shot of this circuit.
+  - >-
+    A compiler for QLDPC codes gives a logical schedule of the same circuit, with its depth and makespan
+    for several supplies of magic states.
   what_this_does_not_show:
   - >-
     The record is for the free operator. The gauged circuits of the source's later instances are not covered.
@@ -117,13 +120,14 @@ assessment:
     The source's range has a lower end, for a circuit with merged controlled shifts. That circuit is published
     and is not part of this record.
   - >-
-    The bicycle compiler alone synthesizes the rotations. The source, the QDK and QLX each assume a number
-    of T gates per rotation.
+    The bicycle and PBC compilers synthesize the rotations themselves. The source, the QDK and QLX each
+    assume a number of T gates per rotation.
   - >-
     The estimates are for one shot. The shots of a measurement and their total run time are not included.
   - >-
     The QDK compiles no layout or schedule of this circuit, and its physical figures use its models. QLX
-    and the bicycle compiler schedule the circuit, each on its own model of a device.
+    and the bicycle compiler schedule the circuit, each on its own model of a device. The PBC compiler
+    schedules it on a cost model of code surgery and gives no physical qubits.
   - >-
     The reproduction was prepared by the source's first author and has not been reviewed outside the source's
     group.

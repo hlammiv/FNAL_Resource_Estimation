@@ -53,3 +53,15 @@ logical_paragraph: >-
 limits_paragraph: >-
   The operator is free, so the answer is known exactly and the instance is a check of the
   method. The gauged circuits of the source's later instances are larger and are not covered.
+
+pbc_deviations:
+  - aspect: T count after lowering
+    reported: "[[hard_ops]] T gates per shot under the source's fold"
+    used: 41,056 T-like rotations after the tool's gridsynth step, 1.16 times the source's count
+    why: Seven T gates per Toffoli are common to both. For the rotations gridsynth at the tool's worst-case budget spends 38 T gates each, where the source's repeat-until-success rule spends about 21.
+pbc_paragraph: >-
+  The file is compiled whole. Merging rotations about the same Pauli axis within a layer halves
+  the count to 20,832 measurements.
+pbc_comparison: >-
+  Here the depth sets the makespan. Each layer is one batch, and thirty factories give the same
+  makespan as ten. The two run times agree to about 20 percent.

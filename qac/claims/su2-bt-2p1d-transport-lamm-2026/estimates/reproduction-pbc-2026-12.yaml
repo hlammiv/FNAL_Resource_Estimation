@@ -1,0 +1,173 @@
+schema_version: '1.0'
+kind: reproduction
+claim_id: su2-bt-2p1d-transport-lamm-2026
+reproduction_id: pbc-2026-12
+results_file: reproductions/pbc-2026-12/results.json
+tool:
+  name: PBC compiler for QLDPC codes (Anand et al.)
+  role: >-
+    The compiler of Anand et al. (2026) lowers the circuit to Clifford and T gates with gridsynth and
+    rewrites it as Pauli product rotations, with the Clifford ones moved to the end. Every remaining T-like
+    rotation is one Pauli product measurement that consumes a magic state. The compiler finds the shortest
+    layering of these measurements and schedules them against a periodic supply of magic states, on a
+    QLDPC memory with code surgery. It returns the number of measurements, their depth and the makespan
+    in error-correction cycles.
+  url: https://github.com/panand2257/ionq-qldpc-compiler
+headline_scenario: pbc-f10-p10-d13
+scenarios:
+  pbc-f10-p10-d8:
+    label: Ten factories every ten cycles, d = 8
+    description: >-
+      Ten factories deliver ten magic states every ten error-correction cycles. At one cycle per microsecond
+      this is the source's rate of one T state per factory every ten microseconds. The surgery cost model
+      of the tool uses d = 8. The tool counts cycles and gives no duration, so one cycle per microsecond
+      is our assumption.
+    references:
+    - label: Anand et al., Logical compiler for Pauli-based computation with QLDPC codes (2026)
+      url: https://arxiv.org/abs/2612.14103
+  pbc-f10-p10-d13:
+    label: Ten factories every ten cycles, d = 13
+    description: >-
+      The supply of the first scenario with d = 13, near the code distances of 13 to 15 that the QDK selects
+      for these circuits. This is the headline scenario.
+  pbc-f10-p50-d8:
+    label: Ten factories every 50 cycles, d = 8
+    description: >-
+      Ten factories deliver ten magic states every 50 cycles, five times slower than the source's rate,
+      with d = 8.
+  pbc-f10-p50-d13:
+    label: Ten factories every 50 cycles, d = 13
+    description: Ten factories every 50 cycles, with d = 13.
+  pbc-f10-p100-d8:
+    label: Ten factories every 100 cycles, d = 8
+    description: >-
+      Ten factories deliver ten magic states every 100 cycles, with d = 8. At this rate the supply sets
+      the makespan.
+  pbc-f10-p100-d13:
+    label: Ten factories every 100 cycles, d = 13
+    description: Ten factories every 100 cycles, with d = 13.
+  pbc-f4-p100-d8:
+    label: Four factories every 100 cycles, d = 8
+    description: >-
+      Four factories deliver four magic states every 100 cycles, the slowest supply here, with d = 8.
+  pbc-f4-p100-d13:
+    label: Four factories every 100 cycles, d = 13
+    description: Four factories every 100 cycles, with d = 13.
+  pbc-f30-p10-d8:
+    label: Thirty factories every ten cycles, d = 8
+    description: >-
+      Thirty factories deliver thirty magic states every ten cycles, three times the source's rate, with
+      d = 8.
+  pbc-f30-p10-d13:
+    label: Thirty factories every ten cycles, d = 13
+    description: Thirty factories every ten cycles, with d = 13.
+figure_map:
+  logical_qubits: '#/logical/num_qubits'
+  t_count: '#/logical/t_count'
+  rotation_count: '#/logical/rotation_count'
+  hard_operations: '#/derived/hard_operations'
+  toffoli_count: '#/logical/toffoli_count'
+deviations_from_reported:
+- aspect: Logical qubits
+  reported: >-
+    160 link qubits, 16 workspace qubits, one or two Hadamard-test ancillas and eight synthesis ancillas
+  used: The 160 link qubits and 16 workspace qubits of the circuit file
+  why: >-
+    The file holds the evolution steps. The Hadamard test is not built, and the synthesis ancillas are
+    not part of the logical circuit.
+- aspect: T count after lowering
+  reported: 1.1 × 10⁵ T gates per shot under the source's fold
+  used: 177,024 T-like rotations after the tool's gridsynth step, 1.6 times the source's count
+  why: >-
+    Gridsynth at the tool's worst-case budget spends 46 T gates per rotation, where the source's repeat-until-success
+    rule spends about 20.
+- aspect: Rotation synthesis
+  reported: >-
+    Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent
+    synthesis error per shot
+  used: >-
+    The tool's gridsynth step at a total budget of 0.1 in worst-case mode, with the T gates per rotation
+    that results.json records
+  why: >-
+    The tool lowers every rotation itself. In worst-case mode the errors of the rotations add linearly,
+    so each rotation gets a smaller tolerance than in the source's rule.
+  references:
+  - label: Ross and Selinger, Optimal ancilla-free Clifford+T approximation of z-rotations
+    url: https://arxiv.org/abs/1403.2975
+- aspect: Failure budget
+  reported: >-
+    A tenth of an expected logical fault per shot, counted on T gates, plus the synthesis error
+  used: A synthesis error of 0.1 per shot and no budget for the schedule
+  why: >-
+    The schedule has no error model. The tool's Stage 6, which sizes the code-surgery space, is not run.
+- aspect: Magic-state factories
+  reported: About ten factories, each delivering one T state per logical cycle of ten microseconds
+  used: >-
+    F factories that deliver F states every p error-correction cycles, for five pairs of F and p
+  why: >-
+    The headline pair, ten factories every ten cycles, is the source's rate at one cycle per microsecond.
+    Three of the other pairs, and d = 8, are from the paper's benchmarks.
+- aspect: Clifford gates
+  reported: Not counted
+  used: Moved to the end of the circuit, or of each piece of a cut circuit, and dropped
+  why: This is the Pauli-based computation that the tool compiles (its Policy A).
+- aspect: Reaction time
+  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  used: None
+  why: The schedule of the tool has no term for decoding or feed-forward.
+- aspect: Physical resources
+  reported: Not stated
+  used: >-
+    None. Each scenario is a logical schedule with no physical qubits, code family or failure probability
+  why: >-
+    Stage 6 of the tool is not run. It gives the code-surgery space in relative units, not physical qubits.
+- aspect: Size of the compiled circuit
+  reported: One circuit per shot
+  used: >-
+    Above 70,000 T-like rotations after lowering, consecutive pieces compiled one at a time, with their
+    depths and makespans added
+  why: >-
+    The time of the depth stage grows as the square of the T-like count. A run of a whole circuit with
+    165,696 T-like rotations ran out of memory after 26 hours.
+- aspect: Duration of an error-correction cycle
+  reported: Not stated
+  used: One microsecond
+  why: >-
+    The tool counts cycles and gives no duration. The value is our assumption and matches the code cycle
+    of the surface-code scenarios.
+interpretation:
+  label: consistent_with_caveats
+  statement: >-
+    The script reads the same Toffoli, T and rotation counts from the circuit file as the QDK and the
+    source, and the tool's own lowering gives the T-like count it schedules. The makespan is a logical
+    schedule on a code-surgery cost model, not a physical estimate. It checks the order of the run times
+    of the other tools and shows how the run time depends on the supply of magic states.
+notes:
+- >-
+  The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json
+  holds its checksum.
+- >-
+  The compiler runs from its public source and is not a pip package. results.json records the repository
+  and the commit, and the lockfile pins the packages of the compiler's requirements-lock.txt.
+- >-
+  The tool takes a unitary circuit, so the final readout measurement, where the circuit has one, is dropped
+  before lowering. The logical block of results.json still counts it, and the Toffoli, T and rotation
+  counts there are the script's own.
+- >-
+  The tool's scheduler runs batches of up to F commuting measurements one after another. A batch takes
+  1, 1, 2 or 4 times d cycles by its surgery tier, rounded up to whole factory periods. tool_counts records
+  the batches of each tier.
+- >-
+  A circuit above 70,000 T-like rotations is compiled in pieces. If it is a run of identical steps, the
+  pieces are the steps, each lowered with its share of the synthesis budget, and one step is compiled.
+  Otherwise the lowered circuit is cut into pieces of about 21,000 T-like rotations each. The Clifford
+  frame is applied at each cut and is not counted.
+- >-
+  Compiling the first two of the eight pieces of the scalar de Sitter step as one gives the depth of the
+  deeper piece, against the sum of both, and a makespan 5 to 7 percent below the sum. The summed depth
+  is thus a loose upper bound, and the summed makespan is close to that of the whole.
+- >-
+  Because every Clifford moves to the end, rotations late in a long circuit carry the accumulated Clifford
+  frame and their Pauli weight grows. Two SU(2) Trotter steps compiled as one have a mean weight of 24.9
+  against 8.1 for one step, and their makespan at fast supply is 3.4 times that of one step. Cutting at
+  the steps keeps the weight per step bounded. tool_counts records the mean weight.

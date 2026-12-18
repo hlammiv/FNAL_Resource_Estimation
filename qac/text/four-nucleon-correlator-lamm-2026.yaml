@@ -50,3 +50,14 @@ limits_paragraph: >-
   The record covers one current pair, one evolution time and the real part of the correlator. The
   instance is a finite-volume model that can be checked classically. It is not a physical cross
   section.
+
+pbc_deviations:
+  - aspect: T count after lowering
+    reported: "[[hard_ops]] T gates per shot under the source's fold"
+    used: 69,394 T-like rotations after the tool's gridsynth step, 1.78 times the source's count
+    why: Seven T gates per Toffoli are common to both. For the rotations gridsynth at the tool's worst-case budget spends 44 T gates each, where the source's repeat-until-success rule spends about 19.
+pbc_paragraph: >-
+  The file is compiled whole, just below the size at which the compiler is run on pieces.
+pbc_comparison: >-
+  The makespan is 1.7 times the QDK's run time, close to the ratio of 1.78 between the T count of
+  the compiler and that of the source.

@@ -17,7 +17,9 @@ the reproduction (`python -m qac.registry execute --write`), never from this scr
 
 Numbers come from the chapter models and the circuits' counts.json through qac/instances.py.
 Sentences come from qac/text/: `common.yaml`, one `<slug>.yaml` per instance, and the
-narrative template `narrative.md.in`. The generated files are never edited by hand.
+narrative template `narrative.md.in`. A `<slug>.yaml` may add `<block>_deviations` and
+`<block>_notes` for one reproduction, where <block> is its block of common.yaml. The
+generated files are never edited by hand.
 
 Needs PyYAML.
 """
@@ -34,6 +36,7 @@ import yaml
 
 from . import bicycle_scenarios as B
 from . import instances as I
+from . import pbc_scenarios as P
 from . import qlx_scenarios as Q
 from . import scenarios as S
 from . import table_scenarios as T
@@ -47,8 +50,13 @@ INFORMATION_CUTOFF = "2026-12-11"
 
 # The reproductions of every record. `text` names the block of qac/text/common.yaml that holds
 # the tool, scenario and deviation sentences (None: the top level). QAC orders reproductions
-# by id, so the QDK one is `reproductions.0` in the placeholders and carries the findings.
+# by id, so the PBC one is `reproductions.0` and the QDK one, which carries the findings, is
+# `reproductions.1` in the placeholders. `unmapped` lists figures a reproduction does not map:
+# QAC's narrative selects comparisons[aspect=...] by first match, and a logical schedule is not
+# a physical run time.
 REPRODUCTIONS = (
+    {"id": P.REPRODUCTION_ID, "script": "reproduce_pbc.py", "scenarios": P.SCENARIOS, "headline": P.HEADLINE,
+     "text": "pbc", "unmapped": ("runtime_seconds",)},
     {"id": REPRODUCTION_ID, "script": "reproduce_qdk.py", "scenarios": S.SCENARIOS, "headline": S.HEADLINE, "text": None},
     {"id": Q.REPRODUCTION_ID, "script": "reproduce_qlx.py", "scenarios": Q.SCENARIOS, "headline": Q.HEADLINE, "text": "qlx"},
     {"id": B.REPRODUCTION_ID, "script": "reproduce_bicycle.py", "scenarios": B.SCENARIOS, "headline": B.HEADLINE,
@@ -250,17 +258,17 @@ def build_reported(inst: I.Instance, common_text: dict) -> dict:
     }
 
 
-def build_figure_map(figures: dict, results: dict | None, repro: dict = REPRODUCTIONS[0]) -> dict:
+def build_figure_map(figures: dict, results: dict | None, repro: dict = REPRODUCTIONS[1]) -> dict:
     if results is None:
         headline = [s["id"] for s in repro["scenarios"]].index(repro["headline"])
     else:
         headline = [p["scenario_id"] for p in results["physical"]].index(repro["headline"])
     return {aspect: FIGURE_POINTERS[aspect].format(headline=headline)
-            for aspect in figures if aspect in FIGURE_POINTERS}
+            for aspect in figures if aspect in FIGURE_POINTERS and aspect not in repro.get("unmapped", ())}
 
 
 def build_reproduction(inst: I.Instance, common_text: dict, text: dict, results: dict | None,
-                       repro: dict = REPRODUCTIONS[0]) -> dict:
+                       repro: dict = REPRODUCTIONS[1]) -> dict:
     """The reproduction record. Strings only."""
     tool_text = common_text if repro["text"] is None else common_text[repro["text"]]
     return {
@@ -273,13 +281,14 @@ def build_reproduction(inst: I.Instance, common_text: dict, text: dict, results:
         "headline_scenario": repro["headline"],
         "scenarios": {s["id"]: tool_text["scenarios"][s["id"]] for s in repro["scenarios"]},
         "figure_map": build_figure_map(I.reported_figures(inst), results, repro),
-        "deviations_from_reported": text.get("deviations", []) + tool_text["deviations"],
+        "deviations_from_reported": (text.get("deviations", []) + text.get(f"{repro['text']}_deviations", [])
+                                     + tool_text["deviations"]),
         "interpretation": {"label": "consistent_with_caveats", "statement": tool_text["interpretation"]},
-        "notes": tool_text["reproduction_notes"],
+        "notes": tool_text["reproduction_notes"] + text.get(f"{repro['text']}_notes", []),
     }
 
 
-def stage_reproduction(inst: I.Instance, dest: Path, repro: dict = REPRODUCTIONS[0]) -> None:
+def stage_reproduction(inst: I.Instance, dest: Path, repro: dict = REPRODUCTIONS[1]) -> None:
     """Everything reproduce.py reads, beside it. Outputs of a run are left alone."""
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(inst.qasm_path, dest / "circuit.qasm")
@@ -322,6 +331,7 @@ def build(inst: I.Instance, claims: Path = CLAIMS) -> Path:
     slots.update(circuit_path=inst.qasm, slug=inst.slug, reproduction_id=REPRODUCTION_ID,
                  qlx_reproduction_id=Q.REPRODUCTION_ID, qlx_image=Q.IMAGE, qlx_image_id=Q.IMAGE_ID,
                  bicycle_reproduction_id=B.REPRODUCTION_ID, bicycle_commit=B.COMPILER_COMMIT[:12],
+                 pbc_reproduction_id=P.REPRODUCTION_ID, pbc_commit=P.COMPILER_COMMIT[:12],
                  tables_reproduction_id=T.REPRODUCTION_ID,
                  walk_steps_meaning=inst.walk_steps_meaning, headline_index=str(S.IDS.index(S.HEADLINE)))
     (claim_dir / "narrative.md").write_text(fill(template, slots), encoding="utf-8")

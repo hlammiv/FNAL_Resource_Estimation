@@ -1,0 +1,19 @@
+{
+  "claim_id": "scalar-de-sitter-step-lamm-2026",
+  "reproduction_id": "pbc-2026-12",
+  "circuit_file": "circuit.qasm",
+  "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24",
+  "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+  "source_path": "circuits/ch07_scalar_ds_step/ch07_scalar_ds_step_4x4x4_K8.qasm",
+  "walk_steps": 1,
+  "walk_steps_meaning": "second-order time steps",
+  "eps_syn": 0.01,
+  "parameters": {
+    "field": "free real scalar on de Sitter",
+    "lattice": "4x4x4 periodic",
+    "field_grid_K": 8,
+    "qubits_per_site": 3,
+    "time_steps": 1,
+    "step_over_hubble_time": 0.5
+  }
+}

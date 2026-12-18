@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "reproduction_id": "pbc-2026-12",
+  "executed_at": "2026-12-18T17:41:12+00:00",
+  "executed_by": {
+    "name": "Henry Lamm"
+  },
+  "host": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64"
+  },
+  "duration_seconds": 5588.44,
+  "python": "3.13.18",
+  "lockfile": "requirements.lock.txt",
+  "entrypoint": "reproduce.py",
+  "entrypoint_sha256": "f21774b3d65cf7c7f7b2f50401976d1c4ef680abd863194f72701464131da4e7",
+  "results_sha256": "6dffc529b50cac3db22a68ff0e0bb3baf9ce0ccd67c0a7a0d0277a39db47b93e",
+  "lockfile_sha256": "6c0e826b18c113d88f69aa63c676d113a4a54c60e68c2dbe367886b7f7f12c65",
+  "command": "pbc-python reproduce.py"
+}
