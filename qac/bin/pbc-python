@@ -1,0 +1,14 @@
+#!/bin/sh
+# Python for the Pauli-based-computation reproductions, with the compiler of arXiv:2612.14103.
+#
+# `python -m qac.registry execute` hands this to QAC's `qacclaims execute --python` for the
+# pbc reproductions. Two things are needed on the machine, and neither is in this repository:
+#   PBC_PYTHON   a Python 3.13 with the packages of the compiler's requirements-lock.txt (and pip,
+#                which `qacclaims execute --write` uses to write the lockfile)
+#   PBC_SRC      a clean checkout of https://github.com/panand2257/ionq-qldpc-compiler at the
+#                commit named in qac/pbc_scenarios.py
+# Optional: PBC_WORKERS, how many pieces of a cut circuit are compiled at the same time.
+: "${PBC_PYTHON:?set PBC_PYTHON to the Python of the compiler's requirements-lock.txt}"
+: "${PBC_SRC:?set PBC_SRC to a checkout of the compiler at the pinned commit}"
+export PBC_SRC
+exec "$PBC_PYTHON" "$@"

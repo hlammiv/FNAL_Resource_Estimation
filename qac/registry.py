@@ -20,8 +20,10 @@ so put the pinned environment first on PATH). The command recorded in run.json i
 "python reproduce.py", with no local path in it. A QLX reproduction runs inside the QLX
 container image through qac/bin/qlx-python, which needs `docker` and the image loaded locally.
 A bicycle-architecture reproduction runs through qac/bin/bicycle-python, which needs a Python
-with Qiskit and the binaries of IBM's compiler (see that file). A cost-table reproduction runs
-through qac/bin/tables-python and needs the standard library only.
+with Qiskit and the binaries of IBM's compiler (see that file). A Pauli-based-computation
+reproduction runs through qac/bin/pbc-python, which needs the Python and a checkout of the
+compiler of arXiv:2612.14103 (see that file). A cost-table reproduction runs through
+qac/bin/tables-python and needs the standard library only.
 """
 
 from __future__ import annotations
@@ -44,7 +46,7 @@ PATCH = HERE / "schema_proposal" / f"qac-claims-{QAC_COMMIT[:7]}.patch"
 REPRODUCTION_ID = "qdk-2026-12"
 BIN = HERE / "bin"
 # Reproductions that do not run in a pip environment: reproduction id -> interpreter in qac/bin.
-INTERPRETERS = {"qlx-2026-12": "qlx-python", "tour-de-gross-2026-12": "bicycle-python",
+INTERPRETERS = {"pbc-2026-12": "pbc-python", "qlx-2026-12": "qlx-python", "tour-de-gross-2026-12": "bicycle-python",
                 "vendor-tables-2026-12": "tables-python"}
 
 _RUN = ("import sys; sys.path.insert(0, sys.argv[1]); "
