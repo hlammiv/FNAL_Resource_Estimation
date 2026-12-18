@@ -148,6 +148,9 @@ notes:
   QLX reports a T depth and no rotation depth. The rotation depth in results.json is counted by the script
   with the layering rule of the QDK.
 - >-
+  The kernel holds the gates in the order of the circuit file and QLX schedules them in that order. Its
+  run time is thus an upper bound on a schedule that reorders commuting gates.
+- >-
   The scheduler of QLX truncates a program at 100,000 tasks. A larger circuit is scheduled in consecutive
   pieces, and the synthesis field of results.json says so. The summed run time is an upper bound.
 - >-

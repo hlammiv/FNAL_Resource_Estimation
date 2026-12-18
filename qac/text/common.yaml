@@ -302,6 +302,7 @@ qlx:
     - A QLX schedule is a number of code cycles. At another cycle time the run time is that number times the cycle, with the same qubits and distance.
     - QLX estimates the failure probability at a given code distance. The script schedules the circuit at the first listed distance, extrapolates with the scaling law of QLX, and schedules the chosen distance again to confirm it. It records the smallest listed distance that meets the budget.
     - QLX reports a T depth and no rotation depth. The rotation depth in results.json is counted by the script with the layering rule of the QDK.
+    - The kernel holds the gates in the order of the circuit file and QLX schedules them in that order. Its run time is thus an upper bound on a schedule that reorders commuting gates.
     - The scheduler of QLX truncates a program at 100,000 tasks. A larger circuit is scheduled in consecutive pieces, and the synthesis field of results.json says so. The summed run time is an upper bound.
     - The scheduler of QLX does not use the acceptance probability of a factory. For the stock factories it is above 98 percent at this error rate and is left out. For the tricycle blocks the rounds of an attempt are divided by the acceptance.
     - The published error rate of the tricycle code is per round and per logical qubit, and it does not include the CCZ circuit. The script multiplies it by the rounds of an attempt and by three.
