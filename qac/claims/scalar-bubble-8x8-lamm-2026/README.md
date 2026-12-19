@@ -1,0 +1,144 @@
+<!-- Rendered by `qacclaims build` from narrative.md. Edit narrative.md; this file is regenerated. -->
+
+# Twelve Trotter steps of a scalar field with a biased double well on an 8x8 lattice
+
+*Henry Lamm, Fermilab. Draft proposed to the Quantum Applications Center (QAC). It has not been reviewed by QAC.*
+*Numbers on this page are rendered from the claim record. The record's numbers come from `reproductions/qdk-2026-12/results.json`.*
+
+## The claim
+
+Chapter 8 of the Fermilab report *A Program for Scientific Quantum Utility at Fermilab* takes baryogenesis and the dynamics of bubbles at a first-order phase transition as an application. Its 2028 benchmark is the decay of the false vacuum of a real scalar field with a biased double well, on a periodic 6x6 lattice with the field amplitude on 16 points per site. The chapter model also has a family row on a periodic 8x8 lattice with 12 Trotter steps, which it marks as not printed in the chapter. This record is that row. The [source repository](https://github.com/hlammiv/FNAL_Resource_Estimation) holds the resource model and a gate-level circuit of the 12 Trotter steps. Read literally, the source claims:
+
+> Twelve Trotter steps of a real scalar field with a biased double well on an 8x8 lattice need about 9.7 × 10⁵ T gates on 286 logical qubits.
+
+The source reports 286 logical qubits and 9.72 × 10⁵ T gates per shot, from the family row of the chapter model. The circuit has 4,608 Toffoli gates, 42,368 rotations and 16,960 T gates, which the record reports as the source's counts. Under the source's conventions they fold to 975,311 T gates, 0.31 percent above the model's figure. The conventions are 7 T gates per Toffoli, the T gates written in the circuit, and repeat-until-success synthesis of the rotations at a total synthesis error of 0.01 per shot. The model does not count the last layer of centering phases of the Fourier transform, which the circuit has.
+
+The source states no physical model and no wall time for this row. Its rate of one T gate per microsecond, with about 10 factories, and its overhead of 0.0001 s per shot give 0.972443 s for the T count of the row. The record reports that value as the source's wall time.
+
+## What we did
+
+The source publishes one Trotter step as an OpenQASM 3 file, [`circuits/ch08_scalar_bubble/family_8x8_nphi16_step.qasm`](https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/circuits/ch08_scalar_bubble/family_8x8_nphi16_step.qasm), and a manifest that states how 12 steps make the full circuit. Step 1 differs from the other steps in the angles of 256 rotations, and one layer of phases follows the last step. The record's circuit is that assembly, and its checksum is the one the manifest gives. It erases each AND ancilla by a measurement and classically controlled Clifford gates, which is what the model counts. The source also publishes a unitary variant, in which a second Toffoli erases each ancilla. A tool that cannot take feed-forward ran that variant, and the record says so where it did. The source checked the full circuit block by block from the QASM text, in 781 contiguous pieces that exhaust the gate list: each site on all 16 field values, each link on all 256 pairs, and each kinetic block as a dense matrix for all 64 records of measurement outcomes, with errors at or below 7.3e-15. A reviewer repeated the check with a second parser and reference. Complete circuits were run as statevectors up to 28 qubits. The 286-qubit circuit was not run as one statevector. We gave the assembled file to the [QDK](https://github.com/microsoft/qdk) (version 1.33.1) and did not use the source's own counting code.
+
+**Logical counts.** The QDK finds 286 qubits,
+4,608 Toffoli gates,
+16,960 T gates,
+42,368 rotations and
+4,608 measurements over
+12 first-order Trotter steps. The source's fold applied
+to these counts gives 975,311 T gates per shot,
+1.00× the reported figure. The fold is the circuit's own T count. The Toffoli count is 1.00× the reported one, and the qubits agree with the source by allocation. The rotation depth of the QDK, 939 layers, is below the 986 of our own walk of the file. Our walk makes a classically controlled gate wait for its measurement, and the counter of the QDK does not.
+
+**Physical resources.** We ran the QDK resource estimator on the same file for one shot. The first
+two scenarios are those of QAC's
+[FeMoCo record](https://github.com/QuantumApplicationsCenter/qac-claims/tree/main/claims/femoco-low-2025),
+so that the two records can be compared. Here the estimator selects the code distance, since the
+source states none.
+
+| scenario | error rate | code cycle (ns) | code distance | factories | physical qubits | run time per shot (s) |
+|---|---|---|---|---|---|---|
+| Litinski T factories | 0.001 | 1,000 | 17 | 62×T | 1,029,467 | 1.59329 |
+| CCX factories | 0.001 | 1,000 | 25 | 82×T, 2×CCX | 2,966,557 | 2.34307 |
+| Lower error rate | 0.0001 | 1,000 | 9 | 17×T | 119,531 | 0.843507 |
+| Slow clock | 0.001 | 600,000 | 17 | 62×T | 1,029,467 | 955.975 |
+| Source convention | 0.001 | 1,000 | 15 | 6×T | 306,549 | 5.62338 |
+| Cultivation | 0.001 | 1,000 | 17 | 20×T | 367,577 | 1.60925 |
+| Neutral atoms | 0.001 | 1,480,160 | 17 | 1×T | 369,142 | 2358.33 |
+| Majorana qubits | 1e-05 | 35,000 | 7 | 74×T | 287,389 | 3.6552 |
+| Slow clock, lower error rate | 0.0001 | 600,000 | 9 | 17×T | 119,531 | 506.104 |
+
+Every scenario allows a failure probability of
+0.01 per shot except the source convention,
+which uses the source's budget of 0.11 and at
+most 10 factories. The last four rows change
+the hardware. Cultivation grows the T states inside surface-code patches on the device of the first
+row. The neutral-atom and Majorana rows use the qubit models that ship with the QDK, each with its
+own form of the surface code. The last row is the slow clock at an error rate of one in ten thousand.
+
+The estimator counts each of the 4,608 measurements as one logical step, which is about five percent of the steps of this circuit. The source counts no time for them. With at most ten factories the estimator stretches the circuit fourfold.
+
+**A second tool.** We also gave the file to CUDA-Q Logical (QLX), which replays it gate by gate and schedules every operation on a surface-code device with the source's 10 factories. That run gave no result. The script scheduled the whole circuit at the first listed code distance and then stopped on its own check, with the message that the factories alone exceed the failure budget. With a ladder of 22 T gates per rotation the circuit needs 949,056 T states. QLX assigns each T state of its stock 15-to-1 factory a failure of 3.5e-8, a value from a side run on the 6x6 circuit, so the factories give 0.033 against a budget of 0.01 at any code distance. The scenarios are the same in all records of this set and were not changed for this circuit. The record holds the script and its inputs, and no results.
+
+**A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical processing unit beside each block. Its input has no classical condition, and Qiskit's rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus ran the unitary variant of the circuit. That file has 9,216 Toffoli gates and folds to 1,007,567 T gates, 1.03 times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each rotation of another angle, with about 69 T gates.
+
+| scenario | physical error rate | modules | T injections | physical qubits | run time per shot (s) | failure probability |
+|---|---|---|---|---|---|---|
+| Two-gross code | 0.001 | 26 | 3,007,680 | 20,426 | 909.068 | 0.0647733 |
+| Two-gross code, lower error rate | 0.0001 | 26 | 3,007,680 | 38,583 | 251.639 | 4.61967e-12 |
+
+Both rows use the two-gross code, which holds twelve logical qubits in 288 data qubits at distance 18. The physical qubits are those of Table 1 of Yoder et al. (2025) for the modules and one T factory. The paper counts time in physical operations and gives no duration, so the run time assumes one syndrome cycle per microsecond. The first row does not meet the failure budget of 0.01. Its 3,007,680 T injections alone give about 0.063. The row is kept and marked in `results.json`. The second row meets the budget and is the headline scenario of this reproduction. The gross code was not run on this circuit.
+
+**A cost table for trapped ions.** For the walking cat architecture of Tripier et al. (2026) we found no tool that takes a circuit, so the other records of this set apply the tables of the paper to the gate counts. This record has no such row. The machine of the scenario holds 204 logical qubits and the circuit has 286, so the script counts the circuit and stops. The paper also tabulates a machine with 300 logical qubits. It is not a scenario here, because the paper compiles circuits only on its two smaller machines. The circuit's T count is also 8.5 times the 115,109 T gates at which the fixed code and factories reach the failure budget by the script's own sum. The record holds the script and its inputs, and no results.
+
+**A compiler for QLDPC codes.** The PBC compiler of Anand et al. (2026), for Pauli-based computation, takes a unitary Clifford+T circuit and stops at a classically controlled gate. This reproduction thus also ran the unitary variant. The compiler rewrites it as Pauli product measurements and schedules them on a QLDPC memory with code surgery, against a periodic supply of magic states. Its gridsynth step lowers the whole circuit to 2,580,672 T-like rotations, about 59 T gates per rotation. That is above the size at which the compiler is run on pieces. The circuit is 12 steps and an epilogue, and steps 2 to 12 are identical. The script compiled that step once, in eleven pieces, counted it 12 times, and compiled the epilogue. Step 1 differs in the angles of 256 rotations. It was lowered and counted but not compiled. The compiled total is 2,580,416 T-like rotations, 256 below the whole circuit. The minimum depth, summed over the pieces, is 153,458 layers, and a measurement acts on 4.434 qubits on average.
+
+| factories | period (cycles) | d | makespan (cycles) | run time per shot (s) | batches in the highest tier |
+|---|---|---|---|---|---|
+| 10 | 10 | 8 | 8,218,648 | 8.21865 | 161,196 of 319,521 |
+| 10 | 10 | 13 | 13,025,513 | 13.0255 | 161,196 of 319,521 |
+| 10 | 50 | 8 | 15,971,808 | 15.9718 | 161,196 of 319,521 |
+| 10 | 50 | 13 | 24,030,713 | 24.0307 | 161,196 of 319,521 |
+| 10 | 100 | 8 | 31,941,208 | 31.9412 | 161,196 of 319,521 |
+| 10 | 100 | 13 | 31,942,713 | 31.9427 | 161,196 of 319,521 |
+| 4 | 100 | 8 | 66,778,308 | 66.7783 | 261,684 of 667,892 |
+| 4 | 100 | 13 | 66,779,813 | 66.7798 | 261,684 of 667,892 |
+| 30 | 10 | 8 | 4,746,598 | 4.7466 | 99,936 of 167,232 |
+| 30 | 10 | 13 | 7,417,973 | 7.41797 | 99,936 of 167,232 |
+
+The scheduler runs batches of commuting measurements one after another. A batch takes d cycles in
+the two lowest surgery tiers, 2d or 4d in the others, rounded up to whole factory periods. The
+tool's last stage, which sizes the code-surgery space, was not run, so the rows have no physical
+qubits. The run time assumes one cycle per microsecond.
+
+## How to read the comparison
+
+The logical counts are two readings of one file, so their agreement checks the counting and the
+file. It does not check the circuit against the physics, which the source does with its own
+simulations. The run time per shot is 1.6× the
+source's wall time. The source's figure is a rate of T gates, while the estimator schedules lattice
+surgery at distance 17 and uses
+17 T states per rotation. After layout
+the 286 qubits of the circuit become
+621 logical qubits.
+
+QLX gave no schedule of this circuit under the shared scenarios, so the record has no second surface-code figure. The source's rate of T gates gives 0.972443 s, and the QDK with at most ten factories gives 5.62338 s.
+
+On the two-gross code at a physical error rate of one in ten thousand the compiler needs 38,583 physical qubits and 251.639 s per shot, for the unitary variant of the circuit. Most of those qubits are the factory that distils the T states. The architecture has one T factory, and every T gate is a measurement across the modules that takes several thousand physical operations. The surface-code estimates use many factories and far more qubits.
+
+With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
+13.0255 s, against 1.59329 s
+from the QDK. The two tools ran different variants of the circuit. The makespan is 8.2 times the QDK's run time. The compiler schedules 2.6 times the T gates of the source's fold, since gridsynth spends 59 T gates per rotation where the source's rule spends about 22. Of its batches, 50 percent are in the highest surgery tier at 4d cycles. Thirty factories shorten the makespan by 43 percent, so the supply of magic states limits it.
+
+## What this does not show
+
+The couplings and the field grid are stand-ins, and the counts do not depend on them. The 286 qubits match the model by allocation of 30 workspace qubits. The file is the evolution only. The ramp, the false-vacuum projector and the readout are not built. The first-order step has a sizeable Trotter error. In the source's review a 2x2 lattice with the same step gave a first-order state with an infidelity of 0.189 after 20 steps, and a slope of a false-vacuum probability that is 30 percent too high. No such check was made at 12 steps or on this lattice. Whether the stand-in couplings give a decay within the 12 steps was not tested, and the counts were not minimized. QLX gave no result, the machine of the cost table is too small, and the bicycle and PBC compilers ran the unitary variant.
+
+The bicycle and PBC compilers alone synthesized the rotations, and the QDK compiled no layout or
+schedule of the circuit. The figures are for one shot. The source's shot counts multiply the run time and do not
+change the qubit count.
+
+## Reproducing this result
+
+The reproduction is a script, `reproductions/qdk-2026-12/reproduce.py`, which reads the
+circuit file beside it and needs only the `qdk` package. It runs in about
+8 seconds in the environment pinned by
+`requirements.lock.txt` (Python 3.10.22):
+
+```bash
+pip install -r claims/scalar-bubble-8x8-lamm-2026/reproductions/qdk-2026-12/requirements.lock.txt
+qacclaims execute claims/scalar-bubble-8x8-lamm-2026/reproductions/qdk-2026-12
+```
+
+The second command reruns the script and reports any difference from the committed `results.json`.
+
+The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, stops for this circuit with the message given above, after about 1.6 hours on one core of a 32-core workstation. The directory holds the script and its inputs.
+
+The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
+the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The
+script takes about 576 seconds.
+
+The PBC reproduction, `reproductions/pbc-2026-12/reproduce.py`, needs Python 3.13 with the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit `b88d53ff0a26`. The run in `run.json` compiled four pieces at a time and took 1.8 hours on a 32-core workstation. The stage times of that run add up to 6.7 hours, which is the serial time on one machine. The sum is from the timing log of the run. It is in `qac/side_runs.json` of the source repository and not in the record.
+
+The cost table, `reproductions/vendor-tables-2026-12/reproduce.py`, needs the Python standard library only. For this circuit it prints its counts and stops, because the circuit does not fit the machine.
+
+The record uses figure keys and input fields that QAC's schema v1.0 does not have. They are listed in
+`qac/schema_proposal` of the [source repository](https://github.com/hlammiv/FNAL_Resource_Estimation).

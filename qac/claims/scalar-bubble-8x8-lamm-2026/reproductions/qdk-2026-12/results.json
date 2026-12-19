@@ -1,0 +1,292 @@
+{
+  "schema_version": "1.0",
+  "claim_id": "scalar-bubble-8x8-lamm-2026",
+  "reproduction_id": "qdk-2026-12",
+  "generated_at": "2026-12-19T01:33:25+00:00",
+  "producer": {
+    "entrypoint": "reproduce.py"
+  },
+  "tooling": {
+    "python": "3.10.22",
+    "packages": {
+      "qdk": "1.33.1"
+    }
+  },
+  "inputs": {
+    "kind": "openqasm_circuit",
+    "file": "circuit.qasm",
+    "sha256": "3d873540d1add4b7c2e6d75da8e26bf0f6bf6c4cbad6f447c06a495485cea56a",
+    "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+    "source_path": "circuits/ch08_scalar_bubble/family_8x8_nphi16_step.qasm",
+    "parameters": {
+      "field": "real scalar, biased double well",
+      "lattice": "8x8 periodic, 2+1D",
+      "field_points_per_site": 16,
+      "qubits_per_site": 4,
+      "trotter_steps": 12,
+      "trotter_order": 1,
+      "dt_m_phi": 0.1,
+      "a_m_phi": 0.5,
+      "workspace_qubits": 30,
+      "stand_in_couplings": {
+        "alpha": 0.5,
+        "lambda_over_m_phi": 0.194
+      },
+      "circuit_variant": "measure, exact"
+    }
+  },
+  "logical": {
+    "walk_steps": 12,
+    "num_qubits": 286,
+    "t_count": 16960,
+    "rotation_count": 42368,
+    "rotation_depth": 939,
+    "ccz_count": 4608,
+    "ccix_count": 0,
+    "measurement_count": 4608,
+    "toffoli_count": 4608
+  },
+  "derived": {
+    "hard_operations": 975311,
+    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to the QDK's counts",
+    "eps_syn": 0.01
+  },
+  "physical": [
+    {
+      "scenario_id": "litinski19-t-factories",
+      "architecture": {
+        "physical_error_rate": 0.001,
+        "gate_time_ns": 100,
+        "measurement_time_ns": 500,
+        "platform": "gate_based"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 17,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 1000
+      },
+      "factories": "62\u00d7T",
+      "synthesis": "PSSPC with T magic states; Litinski 2019 T factories; lattice surgery",
+      "physical_qubits": 1029467,
+      "compute_qubits": 358317,
+      "factory_qubits": 671150,
+      "memory_qubits": 0,
+      "runtime_seconds": 1.593291,
+      "error_budget": 0.01,
+      "achieved_error": 0.007243815891318555,
+      "logical_qubits": 621,
+      "t_states_per_rotation": 17
+    },
+    {
+      "scenario_id": "gsj24-ccx-factories",
+      "architecture": {
+        "physical_error_rate": 0.001,
+        "gate_time_ns": 100,
+        "measurement_time_ns": 500,
+        "platform": "gate_based"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 25,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 1000
+      },
+      "factories": "82\u00d7T, 2\u00d7CCX",
+      "synthesis": "PSSPC with CCX and T magic states; round-based T factory feeding GSJ24 8T->CCX factory; lattice surgery",
+      "physical_qubits": 2966557,
+      "compute_qubits": 775629,
+      "factory_qubits": 2190928,
+      "memory_qubits": 0,
+      "runtime_seconds": 2.343075,
+      "error_budget": 0.01,
+      "achieved_error": 0.008265936277089167,
+      "logical_qubits": 621,
+      "t_states_per_rotation": 17
+    },
+    {
+      "scenario_id": "litinski19-t-factories-p1e4",
+      "architecture": {
+        "physical_error_rate": 0.0001,
+        "gate_time_ns": 100,
+        "measurement_time_ns": 500,
+        "platform": "gate_based"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 9,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 1000
+      },
+      "factories": "17\u00d7T",
+      "synthesis": "PSSPC with T magic states; Litinski 2019 T factories; lattice surgery",
+      "physical_qubits": 119531,
+      "compute_qubits": 99981,
+      "factory_qubits": 19550,
+      "memory_qubits": 0,
+      "runtime_seconds": 0.843507,
+      "error_budget": 0.01,
+      "achieved_error": 0.006269324270318554,
+      "logical_qubits": 621,
+      "t_states_per_rotation": 17
+    },
+    {
+      "scenario_id": "slow-clock-p1e3",
+      "architecture": {
+        "physical_error_rate": 0.001,
+        "gate_time_ns": 100000,
+        "measurement_time_ns": 100000,
+        "platform": "gate_based"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 17,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 600000
+      },
+      "factories": "62\u00d7T",
+      "synthesis": "PSSPC with T magic states; Litinski 2019 T factories; lattice surgery",
+      "physical_qubits": 1029467,
+      "compute_qubits": 358317,
+      "factory_qubits": 671150,
+      "memory_qubits": 0,
+      "runtime_seconds": 955.9746,
+      "error_budget": 0.01,
+      "achieved_error": 0.007243815891318555,
+      "logical_qubits": 621,
+      "t_states_per_rotation": 17
+    },
+    {
+      "scenario_id": "fnal-ten-factories",
+      "architecture": {
+        "physical_error_rate": 0.001,
+        "gate_time_ns": 100,
+        "measurement_time_ns": 500,
+        "platform": "gate_based"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 15,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 1000
+      },
+      "factories": "6\u00d7T",
+      "synthesis": "PSSPC with T magic states; Litinski 2019 T factories; lattice surgery, circuit depth stretched by a factor of 4",
+      "physical_qubits": 306549,
+      "compute_qubits": 278829,
+      "factory_qubits": 27720,
+      "memory_qubits": 0,
+      "runtime_seconds": 5.62338,
+      "error_budget": 0.11,
+      "achieved_error": 0.10923850528131859,
+      "logical_qubits": 621,
+      "t_states_per_rotation": 17
+    },
+    {
+      "scenario_id": "cultivation-t-states",
+      "architecture": {
+        "physical_error_rate": 0.001,
+        "gate_time_ns": 100,
+        "measurement_time_ns": 500,
+        "platform": "gate_based"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 17,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 1000
+      },
+      "factories": "20\u00d7T",
+      "synthesis": "PSSPC with T magic states; GSJ24 magic state cultivation; lattice surgery",
+      "physical_qubits": 367577,
+      "compute_qubits": 358317,
+      "factory_qubits": 9260,
+      "memory_qubits": 0,
+      "runtime_seconds": 1.609254,
+      "error_budget": 0.01,
+      "achieved_error": 0.007951577081950023,
+      "logical_qubits": 621,
+      "t_states_per_rotation": 18
+    },
+    {
+      "scenario_id": "neutral-atom-low-move",
+      "architecture": {
+        "physical_error_rate": 0.001,
+        "gate_time_ns": 500,
+        "measurement_time_ns": 10000,
+        "platform": "neutral_atom"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 17,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 1480160,
+        "parameters": "rotated surface code, one mobile ancilla per plaquette (SurfaceCodeLowMove)"
+      },
+      "factories": "1\u00d7T",
+      "synthesis": "PSSPC with T magic states; Litinski 2019 T factories; lattice surgery",
+      "physical_qubits": 369142,
+      "compute_qubits": 358317,
+      "factory_qubits": 10825,
+      "memory_qubits": 0,
+      "runtime_seconds": 2358.32560656,
+      "error_budget": 0.01,
+      "achieved_error": 0.007243815891318555,
+      "logical_qubits": 621,
+      "t_states_per_rotation": 17
+    },
+    {
+      "scenario_id": "majorana-three-aux-p1e5",
+      "architecture": {
+        "physical_error_rate": 1e-05,
+        "gate_time_ns": 1000,
+        "measurement_time_ns": 1000,
+        "platform": "majorana"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 7,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 35000,
+        "parameters": "pairwise-measurement surface code, three auxiliary qubits (ThreeAux)"
+      },
+      "factories": "74\u00d7T",
+      "synthesis": "PSSPC with T magic states; round-based T factories; lattice surgery",
+      "physical_qubits": 287389,
+      "compute_qubits": 119853,
+      "factory_qubits": 167536,
+      "memory_qubits": 0,
+      "runtime_seconds": 3.655197,
+      "error_budget": 0.01,
+      "achieved_error": 0.006546965293596355,
+      "logical_qubits": 621,
+      "t_states_per_rotation": 17
+    },
+    {
+      "scenario_id": "slow-clock-p1e4",
+      "architecture": {
+        "physical_error_rate": 0.0001,
+        "gate_time_ns": 100000,
+        "measurement_time_ns": 100000,
+        "platform": "gate_based"
+      },
+      "code": {
+        "family": "surface",
+        "distance": 9,
+        "distance_source": "selected_by_tool",
+        "cycle_time_ns": 600000
+      },
+      "factories": "17\u00d7T",
+      "synthesis": "PSSPC with T magic states; Litinski 2019 T factories; lattice surgery",
+      "physical_qubits": 119531,
+      "compute_qubits": 99981,
+      "factory_qubits": 19550,
+      "memory_qubits": 0,
+      "runtime_seconds": 506.1042,
+      "error_budget": 0.01,
+      "achieved_error": 0.006269324270318554,
+      "logical_qubits": 621,
+      "t_states_per_rotation": 17
+    }
+  ]
+}

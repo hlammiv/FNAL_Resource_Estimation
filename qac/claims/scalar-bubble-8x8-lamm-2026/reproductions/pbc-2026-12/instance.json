@@ -1,0 +1,46 @@
+{
+  "claim_id": "scalar-bubble-8x8-lamm-2026",
+  "reproduction_id": "pbc-2026-12",
+  "circuit_file": "circuit.qasm",
+  "circuit_sha256": "77b02fd86c2bec180761b94eaa21370ae5f7086ca30d287bc38a75b498d36fe3",
+  "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+  "source_path": "circuits/ch08_scalar_bubble/family_8x8_nphi16_step_toffoli.qasm",
+  "walk_steps": 12,
+  "walk_steps_meaning": "first-order Trotter steps",
+  "eps_syn": 0.01,
+  "parameters": {
+    "field": "real scalar, biased double well",
+    "lattice": "8x8 periodic, 2+1D",
+    "field_points_per_site": 16,
+    "qubits_per_site": 4,
+    "trotter_steps": 12,
+    "trotter_order": 1,
+    "dt_m_phi": 0.1,
+    "a_m_phi": 0.5,
+    "workspace_qubits": 30,
+    "stand_in_couplings": {
+      "alpha": 0.5,
+      "lambda_over_m_phi": 0.194
+    },
+    "circuit_variant": "toffoli, exact"
+  },
+  "variant": "unitary",
+  "assembly": {
+    "manifest": "circuits/ch08_scalar_bubble/manifest.json",
+    "name": "exact",
+    "statement": "The circuit is the `exact` assembly of 12 steps that circuits/ch08_scalar_bubble/manifest.json states for family_8x8_nphi16_step_toffoli.qasm, which is the headline circuit of that directory with each controlled-phase ancilla erased by a second Toffoli.",
+    "header_lines": 3,
+    "steps": 12,
+    "lines_per_step": 14016,
+    "first_step_changed_lines": 256,
+    "epilogue_lines": 256
+  },
+  "record_circuit": {
+    "variant": "measured",
+    "circuit_variant": "measure, exact",
+    "circuit_sha256": "3d873540d1add4b7c2e6d75da8e26bf0f6bf6c4cbad6f447c06a495485cea56a",
+    "source_path": "circuits/ch08_scalar_bubble/family_8x8_nphi16_step.qasm"
+  },
+  "fold_over_record_circuit": 1.03307,
+  "fold_locator": "circuits/ch08_scalar_bubble/counts.json, instances/family_8x8_nphi16/variants/toffoli_exact over instances/family_8x8_nphi16/variants/measure_exact, each folded as estimates/common.py does"
+}

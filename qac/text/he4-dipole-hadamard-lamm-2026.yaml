@@ -1,0 +1,300 @@
+# Sentences of the Ch. 3 record. DRAFT: reviewed by Henry before it is committed.
+# [[name]] slots are filled with the model's and the circuit's numbers by qac/build_records.py.
+# Numbers written out here are pinned against their sources in qac/tests/test_text_numbers.py.
+
+title: One shot of the Hadamard test for a 4He matrix element, state loaded from 600 configurations (Lamm et al., 2026)
+short_title: 4He dipole Hadamard test, D = 600 (Lamm et al. 2026)
+domain: nuclear_physics
+headline: >-
+  One shot of a Hadamard test for a ground-state matrix element of 4He, with the state loaded
+  from 600 configurations, needs about [[hard_ops]] T gates on [[lq_range]] logical qubits.
+
+what_is_claimed: >-
+  One shot of a Hadamard test for the ground-state expectation value of the chapter's dipole
+  operator on 4He, in a space of 40 single-particle modes, needs [[hard_ops]] T gates on
+  [[lq_range]] logical qubits. The shot loads the ground state from D classical configurations
+  and applies one controlled query of a block encoding of the operator. The source gives a range
+  for D = 100 to 600, and this record is the D = 600 end. The model counts the operator as a
+  bound of 128 Pauli strings. The circuit of the shot has the operator's 24 strings. It has
+  [[toffoli]] Toffoli gates, [[rotations]] rotations and [[fixed_t]] T gate, and it folds to
+  [[circuit_fold]] T gates.
+system: 4He in the 0s-0p-1s0d oscillator space, 40 Jordan-Wigner modes, ground state loaded from the 600 largest configurations of a classical calculation
+target_observable: ground-state expectation value of the proton charge operator at a momentum transfer equal to the muon mass, which the chapter calls the dipole
+precision_note: Relative precision on one matrix element, stated as 0.1 to 0.3. It sets the number of shots. The record is for one shot.
+method: Hadamard test on one controlled query of a block encoding of the operator as a linear combination of Pauli strings. The state is loaded with the sparse-state algorithm of arXiv:2310.18410, with angle lookups by unary iteration and rotations by addition into a phase-gradient register.
+
+classical_status_note: >-
+  The loaded state comes from a classical calculation, and the expectation value follows from
+  it classically. The source uses that value to check the circuit. The status was assigned by
+  the author of the record.
+
+what_this_does_not_show:
+  - The loaded state is the study's stand-in for the 4He ground state, from a Minnesota potential with a Lawson term. It is not a chiral ground state. Another state changes the angles and the list of configurations, and the counts only through the number of configurations.
+  - The model's insertion is a bound of 128 Pauli strings, and no operator with 128 strings is defined. The circuit has the 24 strings of the dipole, so the record does not check that bound.
+  - The circuit keeps the inverse of the coefficient preparation because the model states it. A plain Hadamard-test shot does not need it, since only the test qubit is measured. Without it the shot has 89,297 T gates.
+  - The shot is under the reference count of 100,000 T gates only if each AND ancilla is erased by a measurement with feed-forward. With a second Toffoli per ancilla it has [[unitary_fold]] T gates.
+  - The record does not check the circuit against the physics. The source did. The builder's checker and a checker by a reviewer who did not write the generator each ran the whole 106-qubit file from the QASM text as a sparse statevector, with four records of measurement outcomes, to a deviation of 4.7e-13 or less. The file was run on the one input state it is built for. The rotation synthesis, the shots and the statistics of the estimator were not simulated.
+  - The reported wall time follows from the T count alone. The circuit has a T depth of 12,910 layers, where the model's compiled value is 7,040. The model's floor on the run time is ten microseconds per layer of T depth. For the circuit that is 0.129 s, above the reported 0.101 s. The 0.129 s is arithmetic with the model's rule, not a model run.
+  - The counts are upper bounds for these constructions, and nothing was minimized. Of the 48 rotations, 14 lie within the synthesis tolerance of a multiple of π/4 and are still counted as arbitrary rotations, 227 T gates in all.
+  - The cut at 600 configurations falls inside a group of 24 configurations of equal amplitude, of which 11 are kept. Rounding in the sort decides which. The loaded state is thus not unique, and a data file made on another machine can give another QASM text and another checksum. The counts do not change.
+  - Qiskit and the PBC compiler cannot take a classically controlled gate. Their reproductions ran the unitary variant of the circuit, and no bicycle or PBC figure exists for the record's circuit.
+  - QLX schedules the classically controlled gates with no wait for the measurement outcome, and its scheduler leaves 997 of the 13,508 state injections without a task. The QLX run time is not corrected for either.
+
+finding_notes:
+  logical_qubits: The circuit file holds 106 qubits. The source states 120 to 170, which is 40 system qubits and an allowance of 80 to 130 ancillas.
+  hard_operations: The reported figure is the model's, with an insertion bound of 128 strings. The estimator's counts fold to the circuit's own figure, which is lower.
+  runtime_seconds: The source assumes one T gate per microsecond and no time for a measurement. Its figure follows from the T count, and the T depth of the circuit would give 0.129 s by the model's own floor. The estimator schedules lattice surgery at the code distance it selects and counts each measurement as one logical step.
+
+links:
+  - label: Circuit directory with the verification record
+    url: https://github.com/hlammiv/FNAL_Resource_Estimation/tree/main/circuits/ch03_he4_dipole_hadamard
+
+deviations:
+  - aspect: T count per shot
+    reported: "[[hard_ops_exact]] T gates, the model at D = 600 with an insertion bound of 128 strings, 13,695 Toffoli gates and 264 rotations"
+    used: "The record's circuit, which folds to [[circuit_fold]] T gates from [[toffoli]] Toffoli gates, [[rotations]] rotations and [[fixed_t]] T gate"
+    why: The circuit builds the 24 strings of the dipole, and its angle lookups skip the empty subtrees. The model was not changed to match it. The reported Toffoli, rotation and T counts are the circuit's, so they do not fold to the reported T count.
+  - aspect: Logical qubits
+    reported: 40 system qubits and an allowance of 80 to 130 ancillas
+    used: The 106 qubits of the circuit file
+    why: The circuit allocates 40 mode qubits, 10 index qubits, 37 workspace qubits, 13 qubits for the phase-gradient state, one test qubit and five address qubits. The allowance is not derived from a circuit.
+  - aspect: T depth and wall time
+    reported: A wall time of 0.101 s from the T count at one T gate per microsecond. The model's compiled T depth at D = 600 is 7,040 layers
+    used: The record's circuit has a longest path of 12,910 layers, 1.83 times the model's compiled value and 0.87 of its ladder value of 14,840
+    why: The model takes each multi-controlled flip as a tree of AND gates. The circuit uses a ladder on one shared workspace, as the count of the model's source does. It has 6.9 T gates per layer, below the ten that ten factories supply. The model's floor of ten microseconds per layer then gives 0.129 s for the circuit's shot against the reported 0.101 s. The 0.129 s is arithmetic with the model's rule, not a model run, and no tool of this record uses that rule.
+
+qdk_deviations:
+  - aspect: Mid-circuit measurements
+    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+    used: Each of the 12,692 measurements of the file as one logical step. The classically controlled gates are Clifford gates and add no count
+    why: The estimator counts every measurement of the file. They are about a quarter of its logical steps for this circuit.
+
+qlx_deviations:
+  - aspect: Feed-forward
+    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+    used: Non-destructive Z measurements, with each classically controlled Clifford gate scheduled on every outcome and no wait for the outcome
+    why: This is how the scheduler of QLX places a conditional block. The reaction time of the device does not enter the rounds of these gates, so the run time is a lower figure for a machine that must wait.
+  - aspect: Scheduled state injections
+    reported: Not stated
+    used: 12,511 of the 13,508 injections of a T or CCZ state as tasks of the schedule
+    why: The scheduler of QLX pairs the operands of a gadget on two or three qubits by position and loses a qubit. It then emits no task for later gates on that qubit. This is a defect of the tool, found in this run. results.json records the counts.
+qlx_notes:
+  - This run used the files of the pinned image outside the container, on a 32-core workstation without docker, under that machine's Python 3.10. The wrapper qac/bin/qlx-python checks a checksum of the files first. The image name in results.json says so.
+  - A side run with the scheduler's operands paired by type gave 2.3 percent more code cycles at the same code distance. It used a patched scheduler, so it is no tool result. Its code cycles are in qac/side_runs.json of the source repository and in no record.
+
+bicycle_deviations:
+  - aspect: Circuit variant
+    reported: Each AND ancilla erased by a measurement with feed-forward
+    used: "The unitary variant, with [[unitary_toffoli]] Toffoli gates and one measurement. It folds to [[unitary_fold]] T gates, [[unitary_ratio]] times the record's circuit"
+    why: Qiskit reads the classically controlled gates, but its rewriting into Pauli rotations stops at them, and the input of the compiler has no classical condition. Nothing was scaled back to the measured circuit.
+  - aspect: T injections
+    reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
+    used: 179,490 T injections, 0.6 percent more
+    why: The Toffoli and T gates agree exactly. Gridsynth at the tolerance of one rotation spends about 38 T gates on each of the 48 rotations, where the source's repeat-until-success rule spends about 16.
+  - aspect: Clifford instructions per T injection
+    reported: Not stated
+    used: 58 measurements inside a module, 60 automorphisms and 6.9 measurements between modules per T injection. The other six records of this set have at most 11, 9.1 and 2.9
+    why: Nearly every T injection of this circuit is a Pauli rotation of its own, from a Toffoli gate. The circuit has 1.01 T injections per Pauli rotation, and the other records have 1.7 to 40. Per Pauli rotation it has 58 measurements inside a module, against 12 to 35 in the other records. The run time is 84.1 s at a physical error rate of one in a thousand and 82.1 s at one in ten thousand, where every other record is 1.9 to 3.7 times faster at the lower rate. The presets of the tool shorten only the T injection at the lower rate, so the other instructions set the run time of this circuit. Why its rotations need more of them than those of the other circuits was not traced in the compiled circuit.
+
+pbc_deviations:
+  - aspect: Circuit variant
+    reported: Each AND ancilla erased by a measurement with feed-forward
+    used: "The unitary variant, with [[unitary_toffoli]] Toffoli gates. It folds to [[unitary_fold]] T gates, [[unitary_ratio]] times the record's circuit"
+    why: The compiler takes a unitary circuit and stops at a classically controlled gate. Nothing was scaled back to the measured circuit.
+  - aspect: T count after lowering
+    reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
+    used: 173,435 T-like rotations after the tool's lowering, 0.97 of that fold
+    why: The tool lowers with Qiskit at an optimization level that merges T gates of neighbouring Toffoli gates. That cause is from a probe outside the record. results.json has no T count per rotation for this circuit, because the T-like count less seven per Toffoli is negative.
+pbc_notes:
+  - The duration in run.json is the wall time of a run that compiled three pieces at a time. The stage times of that run add up to 2.2 hours, which is the serial time on one machine. The sum is in qac/side_runs.json of the source repository.
+
+tables_deviations:
+  - aspect: Feed-forward
+    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+    used: No time and no failure term for the 12,691 measurements with feed-forward and the 25,382 classically controlled gates
+    why: The table has a rate per T gate from the paper's compiled factoring circuit. Whether that rate contains the time of measurement and feed-forward was not checked.
+tables_notes:
+  - The script counts the circuit with a port of our own reader, so its counts are not independent of ours.
+
+overrides:
+  what_this_shows:
+    - The QDK, QLX and the cost-table script read the record's circuit, with its mid-circuit measurements and classically controlled gates. Each finds the Toffoli, T and rotation counts that the source gives for the circuit. The reader of the cost-table script is a port of ours.
+    - "The fold of those counts under the source's synthesis rule is the circuit's own T count per shot, [[circuit_fold]]. It is 0.89 of the model's figure, which the record reports."
+    - The source reports no physical resources. The scenarios give physical qubits and run time for one shot of this circuit.
+    - Qiskit and the PBC script read the unitary variant of the circuit and find twice the Toffoli gates. The two compilers give a schedule of that variant, with its run time for several supplies of magic states.
+  interpretation: >-
+    The Toffoli, T and rotation counts of the circuit file agree with the counts the source gives
+    for the circuit. They fold to [[circuit_fold]] T gates, where the source's model states
+    [[hard_ops_exact]]. The physical figures are new. They depend on the factory design, the
+    synthesis and the timing model of the estimator, and the source has no physical figures to
+    compare them with.
+  bicycle.interpretation: >-
+    Qiskit reads the unitary variant of the circuit and finds the counts the source gives for
+    that variant, with twice the Toffoli gates of the record's circuit. The physical figures are
+    for another code, another way of computing and another variant of the circuit, so they are a
+    further point of comparison and do not check the surface-code figures.
+  bicycle.deviations[Code distance and physical error rate].why: The source gives no physical model. The code is imposed. A scenario whose failure probability is above the budget is kept and marked in results.json.
+  pbc.interpretation: >-
+    The script reads the unitary variant of the circuit and finds the counts the source gives for
+    that variant. The tool's own lowering gives the T-like count it schedules. The makespan is a
+    logical schedule of the unitary variant on a code-surgery cost model, not a physical estimate.
+    It shows how the run time depends on the supply of magic states.
+  qlx.reproduction_notes.4: The kernel holds the gates in the order of the circuit file and QLX schedules them in that order. Against a schedule that reorders commuting gates the run time is thus an upper bound. Two effects of the tool work the other way for this circuit. The schedule does not wait for a measured outcome, and 997 state injections have no task. A side run that placed every injection gave 2.3 percent more code cycles. The run time of this record is thus not an upper bound for the circuit.
+  qlx.reproduction_notes.5: The scheduler of QLX truncates a program at 100,000 tasks. This circuit is scheduled in eight consecutive pieces, and the synthesis field of results.json says so. The sum over the pieces is an upper bound only against a schedule that overlaps the pieces.
+  tables.reproduction_notes.2: The machine holds 204 logical qubits and the circuit has 106. A smaller one would need the paper's layout rules for the transport qubits, which it does not give in closed form.
+
+narrative_title: One shot of the Hadamard test for a 4He matrix element
+claim_paragraph: >-
+  Chapter 3 of the Fermilab report *A Program for Scientific Quantum Utility at Fermilab* takes
+  nuclear matrix elements for muon conversion and neutrinoless double beta decay as an
+  application. Its 2028 benchmark is a Hadamard test for a ground-state matrix element of 4He in
+  a space of 40 single-particle modes. One shot loads the ground state from D classical
+  configurations and applies one controlled query of a block encoding of the operator. The source
+  gives a range for D = 100 to 600, and this record is the D = 600 end. The
+  [source repository]({{ links[label=Source repository].url }}) holds the resource model and a
+  gate-level circuit of one shot. Read literally, the source claims:
+claim_counts: >-
+  The source reports {{ reported.figures.logical_qubits.value | n }} logical qubits at the upper
+  end of its range and {{ reported.figures.hard_operations.value | sci }} T gates per shot. That T
+  count is the chapter model's at 600 configurations. The model counts the operator as a bound of
+  128 Pauli strings, with 13,695 Toffoli gates and 264 rotations in the shot. The circuit has the
+  operator's 24 strings. It has {{ reported.figures.toffoli_count.value | n }} Toffoli gates,
+  {{ reported.figures.rotation_count.value | n }} rotations and
+  {{ reported.figures.t_count.value | n }} T gate, which the record reports as the source's counts.
+  Under the source's conventions they fold to [[circuit_fold]] T gates, 0.89 of the model's figure.
+  The conventions are {{ assumptions_as_reported.t_gates_per_toffoli.value }} T gates per Toffoli,
+  the T gates written in the circuit, and repeat-until-success synthesis of the rotations at a
+  total synthesis error of {{ assumptions_as_reported.synthesis_error_per_shot.value | g }} per
+  shot. The reported counts thus do not fold to the reported T count. The model was not changed
+  to match the circuit.
+circuit_paragraph: >-
+  The circuit is published as an OpenQASM 3 file,
+  [`[[circuit_path]]`]({{ links[label=Circuit file].url }}). It erases each AND ancilla by a
+  measurement and classically controlled Clifford gates, which is what the model counts. The
+  source also publishes a unitary variant, in which a second Toffoli erases each ancilla. A tool
+  that cannot take feed-forward ran that variant, and the record says so where it did. The
+  source's circuit directory records how the circuit was checked. The builder's checker and a
+  checker by a reviewer who did not write the generator each ran the whole 106-qubit file from
+  the QASM text as a sparse statevector, with four records of measurement outcomes, to a
+  deviation of 4.7e-13 or less. The file was run on the one input state it is built for, and its
+  rotation synthesis was not simulated. We gave the file to the
+  [QDK]({{ links[label=QDK (resource estimator)].url }}) (version {{ reproductions.1.results.tooling.packages.qdk }})
+  and did not use the source's own counting code.
+walk_steps_phrase: controlled query of the block encoding
+logical_paragraph: >-
+  The fold is the circuit's own T count, and the reported figure is the model's. The model counts
+  the insertion as a bound of 128 strings where the circuit has 24, and it takes the bound of its
+  source for the angle lookups. The Toffoli count is
+  {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The file holds
+  {{ comparisons[aspect=logical_qubits].ratio | pctabs }} fewer qubits than the upper end of the
+  source's range, which is 40 system qubits and an allowance of 80 to 130.
+qdk_note: >-
+  The estimator counts each of the {{ reproductions.1.results.logical.measurement_count | n }}
+  measurements as one logical step, which is about a quarter of the steps of this circuit. The
+  source counts no time for them. The classically controlled gates are Clifford gates and add no
+  count.
+qlx_note: >-
+  The file has mid-circuit measurements with feed-forward. QLX takes them as non-destructive
+  measurements and schedules each classically controlled gate on every outcome, with no wait for
+  the outcome. Its run time is thus a lower figure for a machine that must wait. The schedule
+  holds {{ reproductions.[[i_qlx]].results.physical.0.tool_counts.scheduled_state_injections | n }}
+  of the {{ reproductions.[[i_qlx]].results.physical.0.tool_counts.magic_state_count | n }}
+  injections of a magic state as tasks. The scheduler of QLX loses a qubit when it pairs the
+  operands of a gadget on two or three qubits, and it then emits no task for later gates on that
+  qubit. This is a defect of the tool. A side run with the operands paired by type, which is no
+  tool result and is in no record, gave 2.3 percent more code cycles at the same distance. QLX
+  ran from the files of the pinned image outside the container, on a workstation without docker.
+bicycle_intro: >-
+  **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in
+  which the logical qubits sit in blocks of a bivariate bicycle code and are measured through a
+  logical processing unit beside each block. Its input has no classical condition, and Qiskit's
+  rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus
+  ran the unitary variant of the circuit. That file has
+  {{ reproductions.[[i_bicycle]].results.logical.toffoli_count | n }} Toffoli gates and folds to
+  {{ reproductions.[[i_bicycle]].results.derived.hard_operations | n }} T gates, [[unitary_ratio]]
+  times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites
+  the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each
+  rotation of another angle, with about
+  {{ reproductions.[[i_bicycle]].results.physical.0.t_states_per_rotation }} T gates.
+bicycle_closing: >-
+  Both rows use the two-gross code, which holds twelve logical qubits in 288 data qubits at
+  distance 18. The physical qubits are those of Table 1 of Yoder et al. (2025) for the modules
+  and one T factory. The paper counts time in physical operations and gives no duration, so the
+  run time assumes one syndrome cycle per microsecond. The gross code was not run on this
+  circuit.
+tables_section: >-
+  **A cost table for trapped ions.** For the walking cat architecture of Tripier et al. (2026) we
+  found no tool that takes a circuit, so this row applies the tables of the paper to the gate
+  counts of the record's circuit. The machine has
+  {{ reproductions.[[i_tables]].results.physical.0.tool_counts.memory_blocks | n }} code blocks and
+  {{ reproductions.[[i_tables]].results.physical.0.logical_qubits | n }} logical qubits at a
+  physical error rate of
+  {{ reproductions.[[i_tables]].results.physical.0.architecture.physical_error_rate | g }}. It needs
+  {{ reproductions.[[i_tables]].results.physical.0.physical_qubits | n }} physical qubits and
+  {{ reproductions.[[i_tables]].results.physical.0.runtime_seconds | n }} s per shot, with a failure
+  estimate of {{ reproductions.[[i_tables]].results.physical.0.achieved_error | g }}. The run time
+  takes the paper's rate for its own compiled factoring circuit, and the failure estimate is our
+  sum of the paper's error rates. The
+  {{ reproductions.[[i_tables]].results.physical.0.tool_counts.feed_forward_measurement_count | n }}
+  measurements with feed-forward add no time and no failure term in the table. Whether the
+  paper's rate already contains such time was not checked.
+pbc_intro: >-
+  **A compiler for QLDPC codes.** The PBC compiler of Anand et al. (2026), for Pauli-based
+  computation, takes a unitary Clifford+T circuit and stops at a classically controlled gate.
+  This reproduction thus also ran the unitary variant. The compiler rewrites it as Pauli product
+  measurements and schedules them on a QLDPC memory with code surgery, against a periodic supply
+  of magic states. Its lowering gives
+  {{ reproductions.0.results.physical.1.tool_counts.t_like | n }} T-like rotations, 0.97 of the
+  source's fold of the same file. Their minimum depth is
+  {{ reproductions.0.results.physical.1.tool_counts.depth | n }} layers, and a measurement acts on
+  {{ reproductions.0.results.physical.1.tool_counts.mean_pauli_weight }} qubits on average. That
+  count is above the size at which the compiler is run on pieces. The file is one shot, so the
+  lowered circuit was cut into nine consecutive pieces of equal T count, each compiled on its
+  own. The depth and the makespans are sums over the pieces. The tool's merge of rotations about
+  the same axis leaves
+  {{ reproductions.0.results.physical.1.tool_counts.t_like_simplified | n }} measurements, fewer
+  than the T count of the measured circuit. The factor of [[unitary_ratio]] between the two
+  variants thus does not carry into the schedule.
+pbc_comparison: >-
+  The two tools ran different variants of the circuit. Tripling the factories changes the
+  makespan by 0.2 percent, so the number of factories does not set it. The factory period does,
+  because each batch is rounded up to whole periods. A period of 50 cycles gives 2.4 times the
+  makespan and a period of 100 cycles 4.8 times. Of the batches, 95 percent are in the second of
+  the four surgery tiers, at d cycles.
+bicycle_comparison: >-
+  On the two-gross code the compiler needs
+  {{ reproductions.[[i_bicycle]].results.physical.0.physical_qubits | n }} physical qubits at the
+  same error rate and {{ reproductions.[[i_bicycle]].results.physical.0.runtime_seconds | g }} s
+  per shot, for the unitary variant of the circuit. The architecture has one T factory, and every
+  T gate is a measurement across the modules that takes several thousand physical operations. The
+  surface-code estimates use many factories and far more qubits. For this circuit the run time is
+  nearly the same at the two error rates, where every other record of this set is 1.9 to 3.7
+  times faster at the lower one. The compiled circuit has 58 measurements inside a module per T
+  injection, and the other records have at most 11. The presets of the tool shorten only the T
+  injection at the lower rate. Why this circuit needs that many measurements was not traced.
+limits_paragraph: >-
+  The loaded state is the study's stand-in for the 4He ground state and not a chiral one. The
+  model's bound of 128 strings has no operator behind it, and the circuit has the 24 strings of
+  the dipole. The circuit keeps the inverse of the coefficient preparation, which a plain
+  Hadamard test does not need. The shot is under 100,000 T gates only with measured erasure. With
+  a second Toffoli per ancilla it has [[unitary_fold]] T gates, and that is the variant the
+  bicycle and PBC compilers ran. The circuit's T depth is 12,910 layers against the model's
+  compiled 7,040, and the model's floor of ten microseconds per layer would give 0.129 s per
+  shot. The counts are upper bounds and were not minimized. The cut at 600 configurations falls
+  inside a group of equal amplitudes, so the loaded state and the checksum of the file depend on
+  the data file.
+qlx_reproducing: >-
+  The QLX reproduction, `reproductions/[[qlx_reproduction_id]]/reproduce.py`, runs on the QLX
+  alpha container image, which NVIDIA distributes and which is not part of the record.
+  `results.json` records the image id, `[[qlx_image_id]]`. This run used the files of that image
+  outside the container, after a check of their checksum. The script took
+  {{ reproductions.[[i_qlx]].run.duration_seconds | hours }} on one core of a 32-core
+  workstation.
+pbc_reproducing: >-
+  The PBC reproduction, `reproductions/[[pbc_reproduction_id]]/reproduce.py`, needs Python 3.13
+  with the packages of the compiler's `requirements-lock.txt` and a checkout of its public source
+  at commit `[[pbc_commit]]`. The run in `run.json` compiled three pieces at a time and took
+  {{ reproductions.0.run.duration_seconds | hours }} on a 32-core workstation. The stage times of
+  that run add up to 2.2 hours, which is the serial time on one machine. The sum is from the
+  timing log of the run. It is in `qac/side_runs.json` of the source repository and not in the
+  record.

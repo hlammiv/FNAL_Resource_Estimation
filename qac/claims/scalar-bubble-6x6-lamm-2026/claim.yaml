@@ -1,0 +1,232 @@
+schema_version: '1.0'
+id: scalar-bubble-6x6-lamm-2026
+title: >-
+  Twenty Trotter steps of a scalar field with a biased double well on a 6x6 lattice (Lamm et al., 2026)
+short_title: Scalar bubble, 6x6, 20 Trotter steps (Lamm et al. 2026)
+headline: >-
+  Twenty Trotter steps of a real scalar field with a biased double well on a 6x6 lattice need about 9.1
+  × 10⁵ T gates on 174 logical qubits.
+claim_type: literature_resource_estimate
+domain: high_energy_physics
+taxonomy: application
+source:
+  type: repository
+  title: >-
+    FNAL_Resource_Estimation: resource models and explicit circuits for the report A Program for Scientific
+    Quantum Utility at Fermilab
+  authors:
+  - Henry Lamm
+  author_list_complete: false
+  year: 2026
+  url: https://github.com/hlammiv/FNAL_Resource_Estimation
+assertion:
+  what_is_claimed: >-
+    Twenty first-order Trotter steps of a real scalar field with a biased double-well potential on a periodic
+    6x6 lattice, with the field amplitude on 16 points per site, need 9.1 × 10⁵ T gates on 174 logical
+    qubits. This is the evolution of the chapter's 2028 benchmark for the decay of the false vacuum. The
+    source's count leaves out the ramp that prepares the false vacuum and the projector of the readout.
+    The circuit has 4,320 Toffoli gates, 39,672 rotations and 15,876 T gates. It folds to 911,117 T gates,
+    0.18 percent above the model, because it has one last layer of phases that the model does not count.
+  workload:
+    system: >-
+      Real scalar field with a biased double-well potential, periodic 6x6 lattice in 2+1 dimensions, field
+      amplitude on a 16-point grid per site, lattice spacing 0.5 and time step 0.1 in units of the inverse
+      scalar mass
+    target_observable: >-
+      decay rate of the false vacuum per unit volume, from the slope of the logarithm of the false-vacuum
+      probability between two times
+    target_precision:
+      value: 0.2
+      unit: dimensionless
+      locator: estimates/ch08_baryogenesis.py, Assumptions.accuracy
+      note: >-
+        Relative accuracy on the decay rate per volume. It sets the number of shots. The record is for
+        one shot of the evolution.
+  method: >-
+    First-order Trotter evolution. Each step has one diagonal layer for the potential and the gradient,
+    written as Z-string rotations on the field grid, and one kinetic layer per site between an exact quantum
+    Fourier transform and its inverse. Each controlled phase of the transform uses an AND ancilla, which
+    is erased by a measurement with feed-forward.
+  architecture_assumed: >-
+    None. The source counts logical resources with all-to-all connectivity. Its wall time assumes one
+    T gate per microsecond, which corresponds to about ten magic-state factories.
+assumptions_as_reported:
+  t_gate_time:
+    value: 1.0e-06
+    unit: seconds
+    locator: estimates/ch08_baryogenesis.py, Assumptions.t_gate_s
+  shot_overhead:
+    value: 0.0001
+    unit: seconds
+    locator: estimates/ch08_baryogenesis.py, Assumptions.shot_overhead_s
+  magic_state_factories:
+    value: 10
+    unit: count
+    locator: estimates/common.py, FACTORY_BASELINE
+  reaction_time:
+    value: 1.0e-05
+    unit: seconds
+    locator: estimates/common.py, REACTION_TIME_S
+  t_gates_per_toffoli:
+    value: 7
+    unit: count
+    locator: estimates/common.py, T_PER_TOFFOLI
+  synthesis_error_per_shot:
+    value: 0.01
+    unit: dimensionless
+    locator: estimates/common.py, EPS_SYN
+  rotation_synthesis:
+    value: >-
+      repeat-until-success, 1.15 log2(1/eps_rot) + 9.2 T gates per rotation, eps_rot = sqrt(eps_syn /
+      N_rot)
+    locator: estimates/common.py, t_per_rotation and eps_rot_for
+  logical_faults_per_shot:
+    value: 0.1
+    unit: dimensionless
+    locator: README.md, Conventions every model shares, Fault budget
+  target_precision:
+    value: 0.2
+    unit: dimensionless
+    locator: estimates/ch08_baryogenesis.py, Assumptions.accuracy
+  physical_error_rate:
+    value: not stated
+    locator: circuits/README.md, Not yet verified
+  code_distance:
+    value: not stated
+    locator: circuits/README.md, Not yet verified
+  qec_scheme:
+    value: not stated
+    locator: circuits/README.md, Not yet verified
+assessment:
+  reproduction_status: logical_counts_reproduced
+  summary_plain: >-
+    The QDK resource estimator read the circuit file and counted {{ reproductions.1.figures.logical_qubits.value
+    | n }} qubits, {{ reproductions.1.figures.rotation_count.value | n }} rotations and {{ reproductions.1.figures.t_count.value
+    | n }} T gates. Under the source's conventions, this is {{ reproductions.1.figures.hard_operations.value
+    | sci }} T gates per shot, against the reported {{ reported.figures.hard_operations.value | sci }}.
+    On a surface code at a physical error rate of {{ reproductions.1.results.physical.0.architecture.physical_error_rate
+    | g }}, one shot takes {{ reproductions.1.results.physical.0.physical_qubits | n }} physical qubits
+    and {{ reproductions.1.results.physical.0.runtime_seconds | g }} s.
+  what_this_shows:
+  - >-
+    The QDK and the cost-table script read the record's circuit, with its mid-circuit measurements and
+    classically controlled gates. Each finds the Toffoli, T and rotation counts that the source gives
+    for the circuit. The reader of the cost-table script is a port of ours.
+  - >-
+    The fold of those counts under the source's synthesis rule is the circuit's own T count per shot,
+    911,117. It is 0.18 percent above the model's figure, which the record reports.
+  - >-
+    The source reports no physical resources. The scenarios of the QDK give physical qubits and run time
+    for one shot of this circuit.
+  - >-
+    Qiskit and the PBC script read the unitary variant of the circuit and find the counts the source gives
+    for it. The two compilers give a schedule of that variant, with its run time for several supplies
+    of magic states.
+  what_this_does_not_show:
+  - >-
+    The couplings and the field grid in the file are stand-ins. The chapter and the model fix neither
+    for this benchmark. The counts do not depend on the angles. Whether these couplings give a decay of
+    the false vacuum within the 20 steps was not tested.
+  - >-
+    The 174 qubits match the model by allocation. The circuit needs 145 qubits and would use 180 with
+    one ancilla per site. It allocates the model's 30 workspace qubits, which the model does not derive
+    from a circuit.
+  - >-
+    The file is the evolution only. The ramp that prepares the false vacuum, the false-vacuum projector
+    and the readout are not built, and the model has no construction for them.
+  - >-
+    The first-order step has a sizeable Trotter error. The source's review ran 20 steps of the same length
+    on a 2x2 lattice with 16 points per site. The first-order state has an infidelity of 0.189 against
+    the exact evolution, and the logarithmic slope of a false-vacuum probability between 10 and 20 steps
+    is 30 percent too high. That check has four sites and a state and a projector chosen for it. It is
+    not the benchmark observable. In the same check a second-order product at the same step has an infidelity
+    of 0.016. With half angles in the first diagonal layer the circuit is that product up to a last half
+    layer, at the same count, if the readout is of the field. That variant is not built as a circuit.
+  - >-
+    The record does not check the circuit against the physics. The source did, block by block from the
+    QASM text, in 741 contiguous pieces that exhaust the gate list, with errors at or below 7.3e-15, and
+    a reviewer repeated the check with a second parser and reference. Complete circuits were run as statevectors
+    up to 28 qubits. The 174-qubit circuit was not run as one statevector. No periodic lattice with four
+    distinct neighbours per site was run as a statevector at 16 field points per site. The smallest such
+    lattice, 3x3, has 36 qubits. The rotation synthesis and the digitization error on this lattice were
+    not simulated.
+  - The counts are upper bounds for these constructions and were not minimized.
+  - >-
+    QLX gave no result for this circuit under the scenarios that all records of this set share. Qiskit
+    and the PBC compiler cannot take a classically controlled gate and ran the unitary variant of the
+    circuit. The cost table gives a failure estimate above the budget.
+  - >-
+    The bicycle and PBC compilers synthesize the rotations themselves. The source and the QDK each assume
+    a number of T gates per rotation.
+  - >-
+    The estimates are for one shot. The shots of a measurement and their total run time are not included.
+  - >-
+    The QDK compiles no layout or schedule of this circuit, and its physical figures use its models. The
+    bicycle compiler schedules the unitary variant on its own model of a device. The PBC compiler schedules
+    that variant on a cost model of code surgery and gives no physical qubits.
+  - >-
+    The reproduction was prepared by the source's first author and has not been reviewed outside the source's
+    group.
+  findings:
+  - aspect: logical_qubits
+    verdict: matches
+    note: >-
+      The circuit file holds the 174 qubits the source states. The match is by allocation of the model's
+      30 workspace qubits.
+  - aspect: toffoli_count
+    verdict: matches
+    note: Counted from the same circuit file by a second tool.
+  - aspect: t_count
+    verdict: matches
+    note: T and T-dagger gates written in the circuit file.
+  - aspect: rotation_count
+    verdict: matches
+    note: Arbitrary-angle rotations, kept as rz gates in the circuit file.
+  - aspect: hard_operations
+    verdict: within_factor
+    note: >-
+      The estimator's counts fold to the circuit's own T count. The circuit has one last layer of phases
+      that the model leaves out.
+  - aspect: runtime_seconds
+    verdict: within_factor
+    note: >-
+      The source assumes one T gate per microsecond and no time for a measurement. The estimator schedules
+      lattice surgery at the code distance it selects and counts each measurement as one logical step.
+  - aspect: physical_qubits
+    verdict: not_compared
+    note: The source reports no physical qubits.
+  - aspect: code_distance
+    verdict: not_compared
+    note: The source states no code distance. The estimator selects one.
+  classical_status: unknown
+  classical_status_note: >-
+    The source cites no classical computation of this real-time evolution at this lattice size. The status
+    was assigned by the author of the record.
+review:
+  prepared_by:
+  - name: Henry Lamm
+    affiliation: Fermilab
+    github: hlammiv
+  reviewed_by: []
+  approved_by: []
+  information_cutoff: '2026-12-19'
+links:
+- label: Source repository
+  url: https://github.com/hlammiv/FNAL_Resource_Estimation
+- label: Circuit file
+  url: >-
+    https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/circuits/ch08_scalar_bubble/bubble_6x6_nphi16_step.qasm
+- label: Chapter model
+  url: >-
+    https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/estimates/ch08_baryogenesis.py
+- label: Circuit directory with the manifest and the verification record
+  url: https://github.com/hlammiv/FNAL_Resource_Estimation/tree/main/circuits/ch08_scalar_bubble
+- label: QDK (resource estimator)
+  url: https://github.com/microsoft/qdk
+- label: QAC record with the same two factory scenarios (femoco-low-2025)
+  url: https://github.com/QuantumApplicationsCenter/qac-claims/tree/main/claims/femoco-low-2025
+publication:
+  status: draft
+  notes: >-
+    Draft prepared by the source's authors as a proposal to QAC. The assessment is an author self-assessment
+    until QAC reviews the record.

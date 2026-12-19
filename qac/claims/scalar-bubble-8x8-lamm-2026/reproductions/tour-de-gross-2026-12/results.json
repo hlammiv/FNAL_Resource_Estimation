@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "claim_id": "scalar-bubble-8x8-lamm-2026",
+  "reproduction_id": "tour-de-gross-2026-12",
+  "generated_at": "2026-12-19T01:47:00+00:00",
+  "producer": {
+    "entrypoint": "reproduce.py"
+  },
+  "tooling": {
+    "python": "3.12.12",
+    "packages": {
+      "qiskit": "2.6.3",
+      "qiskit-qasm3-import": "0.6.0"
+    },
+    "built_from_source": {
+      "tool": "bicycle-architecture-compiler",
+      "tool_version": "0.3.0",
+      "repository": "https://github.com/qiskit-community/bicycle-architecture-compiler",
+      "commit": "ad97e823fc4077a9ee3d5fe57cabc25b6d9201d6"
+    }
+  },
+  "inputs": {
+    "kind": "openqasm_circuit",
+    "file": "circuit.qasm",
+    "sha256": "77b02fd86c2bec180761b94eaa21370ae5f7086ca30d287bc38a75b498d36fe3",
+    "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+    "source_path": "circuits/ch08_scalar_bubble/family_8x8_nphi16_step_toffoli.qasm",
+    "parameters": {
+      "field": "real scalar, biased double well",
+      "lattice": "8x8 periodic, 2+1D",
+      "field_points_per_site": 16,
+      "qubits_per_site": 4,
+      "trotter_steps": 12,
+      "trotter_order": 1,
+      "dt_m_phi": 0.1,
+      "a_m_phi": 0.5,
+      "workspace_qubits": 30,
+      "stand_in_couplings": {
+        "alpha": 0.5,
+        "lambda_over_m_phi": 0.194
+      },
+      "circuit_variant": "toffoli, exact"
+    }
+  },
+  "logical": {
+    "walk_steps": 12,
+    "num_qubits": 286,
+    "t_count": 16960,
+    "rotation_count": 42368,
+    "rotation_depth": 1137,
+    "ccz_count": 9216,
+    "ccix_count": 0,
+    "measurement_count": 0,
+    "toffoli_count": 9216
+  },
+  "derived": {
+    "hard_operations": 1007567,
+    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to Qiskit's gate counts",
+    "eps_syn": 0.01
+  },
+  "physical": [
+    {
+      "scenario_id": "bicycle-two-gross-p1e3",
+      "architecture": {
+        "physical_error_rate": 0.001,
+        "gate_time_ns": 125,
+        "measurement_time_ns": 125,
+        "platform": "bicycle architecture, modules in a line"
+      },
+      "code": {
+        "family": "bivariate_bicycle",
+        "distance": 18,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "two-gross [[288,12,18]]"
+      },
+      "factories": "1\u00d7T (cultivation)",
+      "synthesis": "Pauli-based computation after the Litinski transformation: 81472 rotations by pi/4 and 42368 rotations synthesized by gridsynth to 2.360e-07 each, 3007680 T injections in all; 26 modules in a line; 7272542656 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1. The failure probability of the shot is above the budget",
+      "physical_qubits": 20426,
+      "compute_qubits": 19934,
+      "factory_qubits": 492,
+      "memory_qubits": 0,
+      "runtime_seconds": 909.067832,
+      "error_budget": 0.01,
+      "achieved_error": 0.06477327766840374,
+      "logical_qubits": 286,
+      "t_states_per_rotation": 69,
+      "tool_counts": {
+        "modules": 26,
+        "timesteps": 7272542656,
+        "t_injections": 3007680,
+        "in_module_measurements": 3508728,
+        "inter_module_measurements": 1576902,
+        "automorphisms": 1979020,
+        "idles": 22519845824
+      }
+    },
+    {
+      "scenario_id": "bicycle-two-gross-p1e4",
+      "architecture": {
+        "physical_error_rate": 0.0001,
+        "gate_time_ns": 125,
+        "measurement_time_ns": 125,
+        "platform": "bicycle architecture, modules in a line"
+      },
+      "code": {
+        "family": "bivariate_bicycle",
+        "distance": 18,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "two-gross [[288,12,18]]"
+      },
+      "factories": "1\u00d7T (distillation)",
+      "synthesis": "Pauli-based computation after the Litinski transformation: 81472 rotations by pi/4 and 42368 rotations synthesized by gridsynth to 2.360e-07 each, 3007680 T injections in all; 26 modules in a line; 2013111499 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1",
+      "physical_qubits": 38583,
+      "compute_qubits": 19934,
+      "factory_qubits": 18649,
+      "memory_qubits": 0,
+      "runtime_seconds": 251.638937375,
+      "error_budget": 0.01,
+      "achieved_error": 4.619669279978387e-12,
+      "logical_qubits": 286,
+      "t_states_per_rotation": 69,
+      "tool_counts": {
+        "modules": 26,
+        "timesteps": 2013111499,
+        "t_injections": 3007680,
+        "in_module_measurements": 3508728,
+        "inter_module_measurements": 1576902,
+        "automorphisms": 1979020,
+        "idles": 6113283141
+      }
+    }
+  ]
+}

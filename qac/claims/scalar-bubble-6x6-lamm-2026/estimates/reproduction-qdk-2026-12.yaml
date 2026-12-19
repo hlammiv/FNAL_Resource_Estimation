@@ -1,0 +1,215 @@
+schema_version: '1.0'
+kind: reproduction
+claim_id: scalar-bubble-6x6-lamm-2026
+reproduction_id: qdk-2026-12
+results_file: reproductions/qdk-2026-12/results.json
+tool:
+  name: QDK resource estimator
+  role: >-
+    The QDK reads the OpenQASM file and counts its logical resources. Its resource estimator then converts
+    those counts into physical qubits and run time for each scenario.
+  url: https://github.com/microsoft/qdk
+headline_scenario: litinski19-t-factories
+scenarios:
+  litinski19-t-factories:
+    label: Litinski (2019) T factories
+    description: >-
+      Surface code with T-state factories following Litinski (2019), at a physical error rate of one in
+      a thousand and a one microsecond code cycle. Rotations are synthesized with Parallel Synthesis Sequential
+      Pauli Computation (PSSPC) and mapped to lattice surgery. The estimator selects the code distance
+      and the number of factories. This is the first scenario of QAC's FeMoCo record, where the distance
+      was imposed. The comparison table uses this scenario.
+    references:
+    - label: 'Litinski, Magic State Distillation: Not as Costly as You Think, Quantum 3, 205 (2019)'
+      url: https://doi.org/10.22331/q-2019-12-02-205
+    - label: Beverland et al., Assessing requirements to scale to practical quantum advantage (PSSPC)
+      url: https://arxiv.org/abs/2211.07629
+  gsj24-ccx-factories:
+    label: CCX factories
+    description: >-
+      T-state factories feeding the QDK's CCX factories, each of which converts eight T states into one
+      CCX state. Toffoli gates use CCX states and rotations use T states. The error rate, cycle time and
+      failure budget are those of the Litinski scenario. This is the second scenario of QAC's FeMoCo record,
+      and the first reference is the one that record gives.
+    references:
+    - label: >-
+        Gidney, Shutty, and Jones, Magic state cultivation: growing T states as cheap as CNOT gates (2024)
+      url: https://arxiv.org/abs/2409.17595
+    - label: Beverland et al., Assessing requirements to scale to practical quantum advantage (PSSPC)
+      url: https://arxiv.org/abs/2211.07629
+  litinski19-t-factories-p1e4:
+    label: Litinski T factories at a tenfold lower error rate
+    description: >-
+      The Litinski scenario with the physical error rate lowered to one in ten thousand. All other inputs
+      are unchanged.
+    references:
+    - label: 'Litinski, Magic State Distillation: Not as Costly as You Think, Quantum 3, 205 (2019)'
+      url: https://doi.org/10.22331/q-2019-12-02-205
+  slow-clock-p1e3:
+    label: Slow clock
+    description: >-
+      The Litinski scenario on the microsecond gate-based qubit of Beverland et al., with gates and measurements
+      of one hundred microseconds at an error rate of one in a thousand. The code cycle follows from the
+      gate times. This is the slow end of the range of gate times, as for trapped ions or neutral atoms.
+    references:
+    - label: Beverland et al., Assessing requirements to scale to practical quantum advantage
+      url: https://arxiv.org/abs/2211.07629
+  fnal-ten-factories:
+    label: Source convention, at most ten factories
+    description: >-
+      The Litinski scenario with the source's failure budget, a tenth of a logical fault per shot plus
+      one percent synthesis error, and at most ten T factories. The estimator sizes the factories to the
+      depth of the circuit, so the depth is stretched by powers of two up to sixteen. Of the estimates
+      with at most ten factories, the fastest is recorded.
+    references:
+    - label: Source repository, conventions every model shares
+      url: https://github.com/hlammiv/FNAL_Resource_Estimation#conventions-every-model-shares
+  cultivation-t-states:
+    label: Magic state cultivation
+    description: >-
+      The Litinski scenario with the T factories replaced by magic state cultivation following Gidney,
+      Shutty, and Jones (2024), where a T state is grown inside a surface-code patch. The error rate,
+      code cycle and failure budget are unchanged.
+    references:
+    - label: >-
+        Gidney, Shutty, and Jones, Magic state cultivation: growing T states as cheap as CNOT gates (2024)
+      url: https://arxiv.org/abs/2409.17595
+  neutral-atom-low-move:
+    label: Neutral atoms
+    description: >-
+      A reconfigurable array of neutral atoms as the QDK models it. Two-qubit gates take half a microsecond
+      at an error rate of one in a thousand, a measurement takes ten microseconds, and atoms move at up
+      to a quarter of a meter per second. The code is the rotated surface code with one mobile ancilla
+      per plaquette, so atom transport sets a code cycle near one millisecond. T states come from Litinski
+      factories. The QDK documents these values as optimistic and representative, and they describe no
+      specific machine.
+    references:
+    - label: Bluvstein et al., Logical quantum processor based on reconfigurable atom arrays (2023)
+      url: https://arxiv.org/abs/2312.03982
+    - label: >-
+        Jandura, Pecorari, and Pupillo, Surface Code Stabilizer Measurements for Rydberg Atoms (2024)
+      url: https://arxiv.org/abs/2405.16621
+  majorana-three-aux-p1e5:
+    label: Majorana qubits
+    description: >-
+      Majorana qubits as the QDK models them. Clifford operations are measurements of one microsecond
+      at an error rate of one in a hundred thousand, and the physical T gate has an error rate of 1.5
+      percent. The code is the pairwise-measurement surface code of Grans-Samuelsson et al. (2023) with
+      three auxiliary qubits per stabilizer. T states come from the QDK's round-based distillation factories.
+    references:
+    - label: Grans-Samuelsson et al., Improved Pairwise Measurement-Based Surface Code (2023)
+      url: https://arxiv.org/abs/2310.12981
+    - label: >-
+        Karzig et al., Scalable Designs for Quasiparticle-Poisoning-Protected Topological Quantum Computation
+        with Majorana Zero Modes (2016)
+      url: https://arxiv.org/abs/1610.05289
+  slow-clock-p1e4:
+    label: Slow clock at a tenfold lower error rate
+    description: >-
+      The slow-clock scenario with the physical error rate lowered to one in ten thousand. This is the
+      optimistic microsecond gate-based qubit of Beverland et al., which that paper relates to trapped
+      ions.
+    references:
+    - label: Beverland et al., Assessing requirements to scale to practical quantum advantage
+      url: https://arxiv.org/abs/2211.07629
+figure_map:
+  logical_qubits: '#/logical/num_qubits'
+  t_count: '#/logical/t_count'
+  rotation_count: '#/logical/rotation_count'
+  hard_operations: '#/derived/hard_operations'
+  runtime_seconds: '#/physical/0/runtime_seconds'
+  toffoli_count: '#/logical/toffoli_count'
+deviations_from_reported:
+- aspect: T count per shot
+  reported: >-
+    909,452 T gates, the model's count, which leaves out the last layer of centering phases of the Fourier
+    transform
+  used: The record's circuit, which has that layer and folds to 911,117 T gates
+  why: >-
+    The layer is diagonal in the field basis, so a readout of the field would not see it. The readout
+    is not built, and the circuit keeps the layer. The reported Toffoli, rotation and T counts are the
+    circuit's, so they fold to the circuit's figure and not to the reported T count.
+- aspect: Circuit file
+  reported: One Trotter step as a file, and a manifest that states how 20 steps make the full circuit
+  used: The full circuit, put together from the committed step file and the manifest
+  why: >-
+    Step 1 differs from the other steps in the angles of 144 rotations, and one layer of phases follows
+    the last step. The checksum of the assembled text is the one the manifest gives.
+- aspect: Mid-circuit measurements
+  reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+  used: >-
+    Each of the 4,320 measurements of the file as one logical step. The classically controlled gates are
+    Clifford gates and add no count
+  why: >-
+    The estimator counts every measurement of the file. They are about five percent of its logical steps
+    for this circuit.
+- aspect: Rotation depth
+  reported: Not stated
+  used: 1,156 layers by the counter of the QDK, where our own walk of the same file gives 1,215
+  why: >-
+    Our walk makes a classically controlled gate wait for the measurement it depends on, and the counter
+    of the QDK does not. A diagnostic run with our depth gave a run time 1.1 percent longer. It is in
+    qac/side_runs.json of the source repository and in no record.
+- aspect: Toffoli gates
+  reported: Seven T gates per Toffoli
+  used: >-
+    The estimator's own construction, from T states or from one CCX state per Toffoli in the CCX-factory
+    scenario
+  why: >-
+    The estimator compiles Toffoli gates this way. The source's fold is applied separately to the estimator's
+    counts.
+- aspect: Rotation synthesis
+  reported: >-
+    Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent
+    synthesis error per shot
+  used: >-
+    PSSPC with a number of T states per rotation that the estimator chooses and results.json records
+  why: The estimator compiles rotations this way.
+  references:
+  - label: Beverland et al., Assessing requirements to scale to practical quantum advantage
+    url: https://arxiv.org/abs/2211.07629
+  - label: >-
+      Bocharov, Roetteler, and Svore, Efficient synthesis of universal repeat-until-success quantum circuits
+    url: https://arxiv.org/abs/1404.5320
+- aspect: Failure budget
+  reported: >-
+    A tenth of an expected logical fault per shot, counted on T gates, plus the synthesis error
+  used: >-
+    A total failure probability of one percent per shot, and the source's budget in the scenario fnal-ten-factories
+  why: >-
+    QAC's FeMoCo record uses one percent. The same value keeps the physical figures comparable across
+    records.
+- aspect: Magic-state factories
+  reported: About ten factories, each delivering one T state per logical cycle of ten microseconds
+  used: >-
+    Factory design and number chosen by the estimator, and at most ten in the scenario fnal-ten-factories
+  why: The source states a rate of T states. It does not specify a factory.
+- aspect: Reaction time
+  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  used: No separate reaction time
+  why: The timing model used here has no separate reaction-time parameter.
+- aspect: Logical qubits after layout
+  reported: The algorithmic register only
+  used: The estimator adds routing space for lattice surgery, and results.json records both counts
+  why: A physical estimate needs a layout. The source counts qubits before layout.
+- aspect: Code distance and physical error rate
+  reported: Not stated
+  used: >-
+    Error rates of the scenarios, with the code distance selected by the estimator for the failure budget
+  why: The source gives no physical model, so there is no distance to impose.
+interpretation:
+  label: consistent_with_caveats
+  statement: >-
+    The Toffoli, T and rotation counts of the circuit file agree with the counts the source gives for
+    the circuit. They fold to a T count 0.18 percent above the model's. The rotation depth of the QDK
+    is below that of our own walk of the file, because the QDK does not make a classically controlled
+    gate wait for its measurement. The physical figures are new. They depend on the factory design, the
+    synthesis and the timing model of the estimator, and the source has no physical figures to compare
+    them with.
+notes:
+- Every scenario uses the same circuit file and the same logical counts.
+- >-
+  The reproduction reads circuit.qasm, the record's circuit, which erases each ancilla by a mid-circuit
+  measurement with feed-forward. It is put together from the one-step file and manifest.json of the source
+  repository. instance.json holds its checksum, which is the one the manifest gives, and the lines at
+  which the steps begin.

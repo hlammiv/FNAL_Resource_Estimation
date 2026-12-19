@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "claim_id": "he4-dipole-hadamard-lamm-2026",
+  "reproduction_id": "vendor-tables-2026-12",
+  "generated_at": "2026-12-19T01:36:29+00:00",
+  "producer": {
+    "entrypoint": "reproduce.py"
+  },
+  "tooling": {
+    "python": "3.12.12",
+    "packages": {},
+    "published_tables": [
+      "https://arxiv.org/abs/2604.19481v1"
+    ]
+  },
+  "inputs": {
+    "kind": "openqasm_circuit",
+    "file": "circuit.qasm",
+    "sha256": "7128af2be20206fc7c02ffc68991fafcf646647f58ede186edbd4a2f1c5897ff",
+    "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+    "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured.qasm",
+    "parameters": {
+      "nucleus": "4He",
+      "single_particle_space": "0s-0p-1s0d, 40 modes",
+      "configurations_D": 600,
+      "operator": "proton charge monopole at q = m_mu, 24 Pauli strings",
+      "angle_bits": 13,
+      "block_encoding_queries": 1,
+      "prepare_dagger": "kept",
+      "circuit_variant": "measured"
+    }
+  },
+  "logical": {
+    "walk_steps": 1,
+    "num_qubits": 106,
+    "t_count": 1,
+    "rotation_count": 48,
+    "rotation_depth": 30,
+    "ccz_count": 12691,
+    "ccix_count": 0,
+    "measurement_count": 12692,
+    "toffoli_count": 12691
+  },
+  "derived": {
+    "hard_operations": 89617,
+    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts",
+    "eps_syn": 0.01
+  },
+  "physical": [
+    {
+      "scenario_id": "walking-cat-q70-ch2",
+      "architecture": {
+        "physical_error_rate": 0.0001,
+        "gate_time_ns": 200000,
+        "measurement_time_ns": 200000,
+        "platform": "trapped ions on a two-dimensional grid with moving qubits"
+      },
+      "code": {
+        "family": "bivariate_bicycle",
+        "distance": 9,
+        "distance_source": "imposed",
+        "cycle_time_ns": 5540000.0,
+        "parameters": "Q70 [[70,6,9]]"
+      },
+      "factories": "9\u00d7T pairs (CH2)",
+      "synthesis": "cost table, no compilation: 89617 T gates from the source's fold of the circuit; 34xQ70 + 9xCH2 of arXiv:2604.19481 Table 5; 8.41 syndrome extraction cycles per T gate, the rate of the paper's compiled circuit on this machine (Table 29); failure probability summed by this script from the paper's rates. The 12691 measurements with feed-forward and the 25382 classically controlled Clifford gates of the circuit add no time and no failure term in this table",
+      "physical_qubits": 13264,
+      "compute_qubits": 11707,
+      "factory_qubits": 1557,
+      "memory_qubits": 0,
+      "runtime_seconds": 4173.29308,
+      "error_budget": 0.01,
+      "achieved_error": 0.0077853771767999996,
+      "logical_qubits": 204,
+      "t_states_per_rotation": 16,
+      "tool_counts": {
+        "syndrome_extraction_cycles": 753302,
+        "memory_blocks": 34,
+        "error_from_factories": 0.0032262479999999997,
+        "error_from_memory": 0.0045412057768,
+        "error_from_measurements": 1.7923400000000002e-05,
+        "feed_forward_measurement_count": 12691,
+        "conditioned_gate_count": 25382
+      }
+    }
+  ]
+}

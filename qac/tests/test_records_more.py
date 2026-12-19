@@ -4,6 +4,11 @@ proposed schema.
 
 Skipped per record when a reproduction has not been run. Rerunning the bicycle one needs
 Qiskit and IBM's compiler (see qac/bin/bicycle-python).
+
+The staged inputs, the counts, the run record and the schema are checked for every record. The
+physical numbers pinned here are those of the four circuits of Chs. 2, 4, 5 and 7. Those of
+Chs. 3 and 8, which have a measured and a unitary file, are pinned in test_bicycle_host.py and
+test_tables_host.py beside the checks of the variants.
 """
 
 import hashlib
@@ -18,11 +23,22 @@ from qac import logical as L
 from qac import registry as R
 from qac import reproduce_bicycle as XB
 from qac import table_scenarios as T
+from qac.build_records import REPRODUCTIONS
+from qac.stage import staged_variant
 
+# `older_script` is the checksum of the script the four first records were run with. Their
+# results are kept with that script (qac/stage.py), and run.json pins it.
 KINDS = {
-    B.REPRODUCTION_ID: {"module": B, "script": "reproduce_bicycle.py", "command": "bicycle-python reproduce.py"},
-    T.REPRODUCTION_ID: {"module": T, "script": "reproduce_tables.py", "command": "tables-python reproduce.py"},
+    B.REPRODUCTION_ID: {"module": B, "script": "reproduce_bicycle.py", "command": "bicycle-python reproduce.py",
+                        "older_script": "0570becd503a2e47bf10c2411b3c245192abaf5fbfd0a79978ce077d55549d29"},
+    T.REPRODUCTION_ID: {"module": T, "script": "reproduce_tables.py", "command": "tables-python reproduce.py",
+                        "older_script": "c57296dd277bb1665b258e4a8367296811d9c89e8929f9fca1311b6f1d6ed04b"},
 }
+REPRO = {r["id"]: r for r in REPRODUCTIONS}
+FIRST_BATCH = [i for i in I.INSTANCES if not I.has_unitary_variant(i)]
+# Our walk makes a conditioned gate wait for its measurement and the QDK's counter does not, so
+# the rotation depth of the two Ch. 8 files differs by this much (test_records.py).
+QDK_ROTATION_DEPTH_BELOW_OURS = {"scalar-bubble-6x6-lamm-2026": 59, "scalar-bubble-8x8-lamm-2026": 47}
 
 # Bicycle compiler 0.3.0 at the pinned commit with Qiskit 2.6.3, in the order of B.IDS:
 # (modules, timesteps, T injections, physical qubits, failure probability).
@@ -53,6 +69,15 @@ def repro_dir(inst, rid):
     return R.CLAIMS / inst.slug / "reproductions" / rid
 
 
+def variant(inst, rid):
+    """The file of the circuit this reproduction was given."""
+    return staged_variant(inst, REPRO[rid])
+
+
+def test_the_pins_cover_the_first_four_records():
+    assert set(BICYCLE) == set(TABLES) == {i.slug for i in FIRST_BATCH}
+
+
 @pytest.fixture(scope="module", params=[(i, rid) for rid in KINDS for i in I.INSTANCES],
                 ids=lambda p: f"{p[1]}:{p[0].slug}")
 def case(request):
@@ -65,12 +90,16 @@ def case(request):
 def test_staged_inputs(case):
     inst, rid, _ = case
     d, kind = repro_dir(inst, rid), KINDS[rid]
-    assert (d / "circuit.qasm").read_bytes() == inst.qasm_path.read_bytes()
-    assert (d / "reproduce.py").read_bytes() == (R.HERE / kind["script"]).read_bytes()
+    assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, variant(inst, rid))
+    if inst in FIRST_BATCH:
+        assert sha(d / "reproduce.py") in (kind["older_script"], sha(R.HERE / kind["script"]))
+    else:
+        assert (d / "reproduce.py").read_bytes() == (R.HERE / kind["script"]).read_bytes()
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(kind["module"].SCENARIOS))
     staged = json.loads((d / "instance.json").read_text())
     assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == rid
-    assert staged["circuit_sha256"] == inst.qasm_sha256 and staged["eps_syn"] == I.eps_syn(inst)
+    assert staged["circuit_sha256"] == I.circuit_sha256(inst, variant(inst, rid)) and staged["eps_syn"] == I.eps_syn(inst)
+    assert staged.get("variant", "measured") == variant(inst, rid)
 
 
 def test_reproduction_holds_no_local_trace(case):
@@ -91,22 +120,40 @@ def test_reproduction_holds_no_local_trace(case):
 
 def test_counts_equal_ours_and_the_qdk(case):
     inst, rid, results = case
-    assert results["logical"] == L.logical_counts_file(inst.qasm_path, inst.walk_steps)
-    assert results["inputs"]["sha256"] == inst.qasm_sha256 and results["claim_id"] == inst.slug
+    which = variant(inst, rid)
+    assert results["logical"] == L.logical_counts(I.circuit_text(inst, which), inst.walk_steps)
+    assert results["inputs"]["sha256"] == I.circuit_sha256(inst, which) and results["claim_id"] == inst.slug
     logical, derived = results["logical"], results["derived"]
     fold = I.hard_operations(logical["toffoli_count"], logical["t_count"], logical["rotation_count"], derived["eps_syn"])
-    assert derived["hard_operations"] == round(fold) and derived["eps_syn"] == I.eps_syn(inst)
+    assert derived["hard_operations"] == round(fold) == round(I.circuit_fold(inst, which))
+    assert derived["eps_syn"] == I.eps_syn(inst)
     qdk = repro_dir(inst, R.REPRODUCTION_ID) / "results.json"
-    if qdk.exists():
-        other = json.loads(qdk.read_text())
-        assert results["logical"] == other["logical"] and results["inputs"] == other["inputs"]
-        assert derived["hard_operations"] == other["derived"]["hard_operations"]
+    if not qdk.exists():
+        return
+    other = json.loads(qdk.read_text())
+    if which == "unitary":
+        # The QDK read the measured file. The two files have the same qubits, T gates and
+        # rotations, and the unitary one has a second Toffoli for each measurement.
+        assert results["inputs"]["sha256"] != other["inputs"]["sha256"]
+        for key in ("num_qubits", "t_count", "rotation_count"):
+            assert logical[key] == other["logical"][key], key
+        erased = other["logical"]["measurement_count"] - logical["measurement_count"]
+        assert erased > 0 and logical["toffoli_count"] == other["logical"]["toffoli_count"] + erased
+        assert derived["hard_operations"] > other["derived"]["hard_operations"]
+        return
+    below = QDK_ROTATION_DEPTH_BELOW_OURS.get(inst.slug, 0)
+    assert logical["rotation_depth"] - other["logical"]["rotation_depth"] == below
+    assert {**logical, "rotation_depth": None} == {**other["logical"], "rotation_depth": None}
+    assert results["inputs"] == other["inputs"]
+    assert derived["hard_operations"] == other["derived"]["hard_operations"]
 
 
 def test_bicycle_numbers_of_the_pinned_tool(case):
     inst, rid, results = case
     if rid != B.REPRODUCTION_ID:
         pytest.skip("bicycle reproduction only")
+    if inst not in FIRST_BATCH:
+        pytest.skip("pinned in test_bicycle_host.py")
     tooling = results["tooling"]
     assert tooling["built_from_source"] == {"tool": "bicycle-architecture-compiler", "tool_version": B.COMPILER_VERSION,
                                             "repository": B.COMPILER_URL, "commit": B.COMPILER_COMMIT}
@@ -142,6 +189,8 @@ def test_cost_table_numbers(case):
     inst, rid, results = case
     if rid != T.REPRODUCTION_ID:
         pytest.skip("cost-table reproduction only")
+    if inst not in FIRST_BATCH:
+        pytest.skip("pinned in test_tables_host.py")
     assert results["tooling"]["packages"] == {} and results["tooling"]["published_tables"] == ["https://arxiv.org/abs/2604.19481v1"]
     assert (repro_dir(inst, rid) / "requirements.lock.txt").read_text().strip() == ""
     (p,) = results["physical"]

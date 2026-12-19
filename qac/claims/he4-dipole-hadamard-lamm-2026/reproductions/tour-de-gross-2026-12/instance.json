@@ -1,0 +1,30 @@
+{
+  "claim_id": "he4-dipole-hadamard-lamm-2026",
+  "reproduction_id": "tour-de-gross-2026-12",
+  "circuit_file": "circuit.qasm",
+  "circuit_sha256": "7511b1051e0fb8a68dc2cdc179b9064b97fdadae91dee995293dabf3d6b77beb",
+  "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+  "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_toffoli.qasm",
+  "walk_steps": 1,
+  "walk_steps_meaning": "controlled queries of the block encoding",
+  "eps_syn": 0.01,
+  "parameters": {
+    "nucleus": "4He",
+    "single_particle_space": "0s-0p-1s0d, 40 modes",
+    "configurations_D": 600,
+    "operator": "proton charge monopole at q = m_mu, 24 Pauli strings",
+    "angle_bits": 13,
+    "block_encoding_queries": 1,
+    "prepare_dagger": "kept",
+    "circuit_variant": "toffoli"
+  },
+  "variant": "unitary",
+  "record_circuit": {
+    "variant": "measured",
+    "circuit_variant": "measured",
+    "circuit_sha256": "7128af2be20206fc7c02ffc68991fafcf646647f58ede186edbd4a2f1c5897ff",
+    "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured.qasm"
+  },
+  "fold_over_record_circuit": 1.9913,
+  "fold_locator": "circuits/ch03_he4_dipole_hadamard/counts.json, circuit/D600_toffoli over circuit/D600_measured, each folded as estimates/common.py does"
+}

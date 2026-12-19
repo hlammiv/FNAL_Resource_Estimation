@@ -1,0 +1,44 @@
+schema_version: '1.0'
+kind: reported
+claim_id: scalar-bubble-6x6-lamm-2026
+figures:
+  logical_qubits:
+    value: 174
+    unit: count
+    locator: estimates/ch08_baryogenesis.py, model(Assumptions(), '2028').lq
+  t_count:
+    value: 15876
+    unit: count
+    locator: >-
+      circuits/ch08_scalar_bubble/counts.json, instances/bubble_6x6_nphi16/variants/measure_exact/n_t_fixed
+    note: >-
+      T and T-dagger gates written in the circuit. The source's folded total is the hard_operations figure
+  rotation_count:
+    value: 39672
+    unit: count
+    locator: >-
+      circuits/ch08_scalar_bubble/counts.json, instances/bubble_6x6_nphi16/variants/measure_exact/n_rot
+  hard_operations:
+    value: 909452
+    unit: count
+    qualifier: rounded
+    locator: estimates/ch08_baryogenesis.py, model(Assumptions(), '2028').hard_ops
+    note: >-
+      Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit
+      per rotation
+  runtime_seconds:
+    value: 0.909552
+    unit: seconds
+    qualifier: lower_bound
+    locator: estimates/ch08_baryogenesis.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s
+    note: 'One shot, serial on one machine: one microsecond per T gate plus 0.1 ms per shot'
+  toffoli_count:
+    value: 4320
+    unit: count
+    locator: >-
+      circuits/ch08_scalar_bubble/counts.json, instances/bubble_6x6_nphi16/variants/measure_exact/n_toffoli
+notes:
+- Read from the chapter model and from the circuit's counts.json in the source repository.
+- >-
+  The keys rotation_count and hard_operations belong to the schema proposal in qac/schema_proposal of
+  the source repository.

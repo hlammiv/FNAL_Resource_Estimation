@@ -1,0 +1,379 @@
+{
+  "schema_version": "1.0",
+  "claim_id": "he4-dipole-hadamard-lamm-2026",
+  "reproduction_id": "pbc-2026-12",
+  "generated_at": "2026-12-19T02:26:01+00:00",
+  "producer": {
+    "entrypoint": "reproduce.py"
+  },
+  "tooling": {
+    "python": "3.13.18",
+    "packages": {
+      "qiskit": "2.4.1",
+      "numpy": "2.4.6",
+      "pygridsynth": "2.0.0",
+      "mpmath": "1.3.0"
+    },
+    "built_from_source": {
+      "tool": "ionq-qldpc-compiler",
+      "tool_version": "git b88d53f",
+      "repository": "https://github.com/panand2257/ionq-qldpc-compiler",
+      "commit": "b88d53ff0a264fb4a90957c96b184c0d88f924bc"
+    }
+  },
+  "inputs": {
+    "kind": "openqasm_circuit",
+    "file": "circuit.qasm",
+    "sha256": "7511b1051e0fb8a68dc2cdc179b9064b97fdadae91dee995293dabf3d6b77beb",
+    "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+    "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_toffoli.qasm",
+    "parameters": {
+      "nucleus": "4He",
+      "single_particle_space": "0s-0p-1s0d, 40 modes",
+      "configurations_D": 600,
+      "operator": "proton charge monopole at q = m_mu, 24 Pauli strings",
+      "angle_bits": 13,
+      "block_encoding_queries": 1,
+      "prepare_dagger": "kept",
+      "circuit_variant": "toffoli"
+    }
+  },
+  "logical": {
+    "walk_steps": 1,
+    "num_qubits": 106,
+    "t_count": 1,
+    "rotation_count": 48,
+    "rotation_depth": 30,
+    "ccz_count": 25382,
+    "ccix_count": 0,
+    "measurement_count": 1,
+    "toffoli_count": 25382
+  },
+  "derived": {
+    "hard_operations": 178454,
+    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts",
+    "eps_syn": 0.01
+  },
+  "physical": [
+    {
+      "scenario_id": "pbc-f10-p10-d8",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 8,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "10\u00d7T, one batch every 10 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 226962 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 0.226962,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 226962,
+        "factories": 10,
+        "period_cycles": 10,
+        "batches": 21239,
+        "batches_tier0": 306,
+        "batches_tier1": 20142,
+        "batches_tier2": 457,
+        "batches_tier3": 334
+      }
+    },
+    {
+      "scenario_id": "pbc-f10-p10-d13",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 13,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "10\u00d7T, one batch every 10 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 442647 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 0.442647,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 442647,
+        "factories": 10,
+        "period_cycles": 10,
+        "batches": 21239,
+        "batches_tier0": 306,
+        "batches_tier1": 20142,
+        "batches_tier2": 457,
+        "batches_tier3": 334
+      }
+    },
+    {
+      "scenario_id": "pbc-f10-p50-d8",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 8,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "10\u00d7T, one batch every 50 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 1061572 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 1.061572,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 1061572,
+        "factories": 10,
+        "period_cycles": 50,
+        "batches": 21239,
+        "batches_tier0": 306,
+        "batches_tier1": 20142,
+        "batches_tier2": 457,
+        "batches_tier3": 334
+      }
+    },
+    {
+      "scenario_id": "pbc-f10-p50-d13",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 13,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "10\u00d7T, one batch every 50 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 1078317 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 1.078317,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 1078317,
+        "factories": 10,
+        "period_cycles": 50,
+        "batches": 21239,
+        "batches_tier0": 306,
+        "batches_tier1": 20142,
+        "batches_tier2": 457,
+        "batches_tier3": 334
+      }
+    },
+    {
+      "scenario_id": "pbc-f10-p100-d8",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 8,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "10\u00d7T, one batch every 100 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 2123072 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 2.123072,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 2123072,
+        "factories": 10,
+        "period_cycles": 100,
+        "batches": 21239,
+        "batches_tier0": 306,
+        "batches_tier1": 20142,
+        "batches_tier2": 457,
+        "batches_tier3": 334
+      }
+    },
+    {
+      "scenario_id": "pbc-f10-p100-d13",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 13,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "10\u00d7T, one batch every 100 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 2123117 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 2.123117,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 2123117,
+        "factories": 10,
+        "period_cycles": 100,
+        "batches": 21239,
+        "batches_tier0": 306,
+        "batches_tier1": 20142,
+        "batches_tier2": 457,
+        "batches_tier3": 334
+      }
+    },
+    {
+      "scenario_id": "pbc-f4-p100-d8",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 8,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "4\u00d7T, one batch every 100 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 2172672 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 2.172672,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 2172672,
+        "factories": 4,
+        "period_cycles": 100,
+        "batches": 21735,
+        "batches_tier0": 399,
+        "batches_tier1": 20546,
+        "batches_tier2": 464,
+        "batches_tier3": 326
+      }
+    },
+    {
+      "scenario_id": "pbc-f4-p100-d13",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 13,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "4\u00d7T, one batch every 100 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 2172717 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 2.172717,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 2172717,
+        "factories": 4,
+        "period_cycles": 100,
+        "batches": 21735,
+        "batches_tier0": 399,
+        "batches_tier1": 20546,
+        "batches_tier2": 464,
+        "batches_tier3": 326
+      }
+    },
+    {
+      "scenario_id": "pbc-f30-p10-d8",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 8,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "30\u00d7T, one batch every 10 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 226602 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 0.226602,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 226602,
+        "factories": 30,
+        "period_cycles": 10,
+        "batches": 21204,
+        "batches_tier0": 301,
+        "batches_tier1": 20113,
+        "batches_tier2": 456,
+        "batches_tier3": 334
+      }
+    },
+    {
+      "scenario_id": "pbc-f30-p10-d13",
+      "scope": "logical_schedule",
+      "code": {
+        "family": "qldpc",
+        "distance": 13,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "generalized code surgery, distance d of the tool's surgery cost model"
+      },
+      "factories": "30\u00d7T, one batch every 10 EC cycles",
+      "synthesis": "gridsynth to Clifford+T at a total budget of 0.1 (worst case, 2.083e-03 per rotation), Policy A, ASAP depth, supply-limited schedule; 173435 T-like after lowering, above 70000: cut into 9 consecutive pieces of equal T count; Clifford frame applied at each cut and not counted; 441937 EC cycles at 1000 ns (assumed); Stage 6 (space) not run, no physical qubits",
+      "runtime_seconds": 0.441937,
+      "logical_qubits": 106,
+      "tool_counts": {
+        "pieces": 9,
+        "t_like": 173435,
+        "t_like_simplified": 48055,
+        "depth": 21195,
+        "asap_depth": 21884,
+        "greedy_depth": 22886,
+        "mean_pauli_weight": 3.798,
+        "makespan_cycles": 441937,
+        "factories": 30,
+        "period_cycles": 10,
+        "batches": 21204,
+        "batches_tier0": 301,
+        "batches_tier1": 20113,
+        "batches_tier2": 456,
+        "batches_tier3": 334
+      }
+    }
+  ]
+}

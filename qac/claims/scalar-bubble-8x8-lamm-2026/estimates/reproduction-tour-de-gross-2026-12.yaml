@@ -1,0 +1,170 @@
+schema_version: '1.0'
+kind: reproduction
+claim_id: scalar-bubble-8x8-lamm-2026
+reproduction_id: tour-de-gross-2026-12
+results_file: reproductions/tour-de-gross-2026-12/results.json
+tool:
+  name: Bicycle architecture compiler (IBM), with Qiskit
+  role: >-
+    Qiskit reads the circuit file and rewrites it as a sequence of Pauli rotations. IBM's compiler for
+    the bicycle architecture then compiles every rotation to the instructions of modules that each hold
+    one block of a bivariate bicycle code. It adds up the duration and the logical error of the instructions
+    with the figures of Yoder et al. (2025).
+headline_scenario: bicycle-two-gross-p1e4
+scenarios:
+  bicycle-two-gross-p1e3:
+    label: Two-gross code
+    description: >-
+      The bicycle architecture of Yoder et al. (2025) with the two-gross code, which holds twelve logical
+      qubits in 288 data qubits at distance 18. A module is one code block with a logical processing unit,
+      and eleven of its logical qubits hold data. The modules stand in a line, and one factory supplies
+      the T states by cultivation. The physical error rate is one in a thousand. The durations and logical
+      error rates of the instructions are those of Table 2 of that paper, as the tool ships them. The
+      physical qubits follow from its Table 1 and Eq. (25). The paper counts time in timesteps of one
+      physical operation and gives no duration. We assume one syndrome cycle of eight timesteps per microsecond,
+      the cycle time that Müller et al. (2025) use for decoding.
+    references:
+    - label: >-
+        Yoder et al., Tour de gross: A modular quantum computer based on bivariate bicycle codes (2025)
+      url: https://arxiv.org/abs/2506.03094
+    - label: Bravyi et al., High-threshold and low-overhead fault-tolerant quantum memory (2024)
+      url: https://arxiv.org/abs/2308.07915
+    - label: >-
+        Müller et al., Improved belief propagation is sufficient for real-time decoding of quantum memory
+        (2025)
+      url: https://arxiv.org/abs/2506.01779
+  bicycle-two-gross-p1e4:
+    label: Two-gross code at a lower error rate
+    description: >-
+      The same architecture at a physical error rate of one in ten thousand. The paper pairs the two-gross
+      code at this error rate with a factory that distils T states and holds 18,600 physical qubits, which
+      is most of the machine for these circuits.
+    references:
+    - label: >-
+        Yoder et al., Tour de gross: A modular quantum computer based on bivariate bicycle codes (2025)
+      url: https://arxiv.org/abs/2506.03094
+figure_map:
+  logical_qubits: '#/logical/num_qubits'
+  t_count: '#/logical/t_count'
+  rotation_count: '#/logical/rotation_count'
+deviations_from_reported:
+- aspect: T count per shot
+  reported: >-
+    972,343 T gates, the count of the model's family row, which leaves out the last layer of centering
+    phases of the Fourier transform
+  used: The record's circuit, which has that layer and folds to 975,311 T gates
+  why: >-
+    The layer is diagonal in the field basis, so a readout of the field would not see it. The readout
+    is not built, and the circuit keeps the layer. The reported Toffoli, rotation and T counts are the
+    circuit's, so they fold to the circuit's figure and not to the reported T count.
+- aspect: Circuit file
+  reported: One Trotter step as a file, and a manifest that states how 12 steps make the full circuit
+  used: The full circuit, put together from the committed step file and the manifest
+  why: >-
+    Step 1 differs from the other steps in the angles of 256 rotations, and one layer of phases follows
+    the last step. The checksum of the assembled text is the one the manifest gives.
+- aspect: Circuit variant
+  reported: Each AND ancilla erased by a measurement with feed-forward
+  used: >-
+    The unitary variant, with 9,216 Toffoli gates and no measurement. It folds to 1,007,567 T gates, 1.03
+    times the record's circuit
+  why: >-
+    Qiskit reads the classically controlled gates, but its rewriting into Pauli rotations stops at them,
+    and the input of the compiler has no classical condition. Nothing was scaled back to the measured
+    circuit.
+- aspect: T injections
+  reported: 1,007,567 T gates for the unitary variant under the source's fold
+  used: 3,007,680 T injections, 3.0 times that fold
+  why: >-
+    The Toffoli and T gates agree exactly. Gridsynth at the tolerance of one rotation spends about 69
+    T gates on each of the 42,368 rotations, where the source's repeat-until-success rule spends about
+    22.
+- aspect: Failure budget at a physical error rate of one in a thousand
+  reported: Not stated
+  used: >-
+    A failure probability of 0.065 for the first scenario, above the budget of 0.01. The row is kept and
+    marked in results.json
+  why: >-
+    The T injections alone give 0.063 at 2.1e-8 per injection, the tool's preset for this code and error
+    rate. The headline scenario of this reproduction is thus the one at one in ten thousand, which meets
+    the budget.
+- aspect: Rotation synthesis
+  reported: >-
+    Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent
+    synthesis error per shot
+  used: >-
+    The gridsynth routine inside the compiler, at a tolerance of the source's synthesis error divided
+    by the number of rotations
+  why: >-
+    The compiler synthesizes the rotations itself. Its synthesis is deterministic, so the errors of the
+    rotations can add linearly and the tolerance is the smaller one.
+- aspect: Failure budget
+  reported: >-
+    A tenth of an expected logical fault per shot, counted on T gates, plus the synthesis error
+  used: >-
+    A failure probability of one percent per shot from the instructions, idling and T injections
+  why: >-
+    The value is that of the QDK reproduction and of QAC's FeMoCo record. The tool has no term for the
+    synthesis error, which enters through the tolerance of the rotations.
+- aspect: Magic-state factories
+  reported: About ten factories, each delivering one T state per logical cycle of ten microseconds
+  used: One T factory at the end of the line of modules
+  why: This is the architecture that the compiler models.
+- aspect: Clifford gates
+  reported: Not counted
+  used: >-
+    Moved to the end of the circuit and dropped. Every remaining rotation acts on a product of Pauli operators,
+    which the modules measure
+  why: This is the Pauli-based computation that the compiler takes as input.
+- aspect: Reaction time
+  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  used: None
+  why: The durations of the tool have no term for decoding or reaction.
+- aspect: Logical qubits after layout
+  reported: The algorithmic register only
+  used: Eleven data qubits per module
+  why: The compiler keeps the twelfth logical qubit of a block as a pivot for measurements.
+- aspect: Code distance and physical error rate
+  reported: Not stated
+  used: The two-gross code at the two error rates for which the paper gives figures
+  why: >-
+    The source gives no physical model. The code is imposed. A scenario whose failure probability is above
+    the budget is kept and marked in results.json.
+- aspect: Duration of a physical operation
+  reported: Not stated
+  used: 125 nanoseconds per timestep, which is one syndrome cycle per microsecond
+  why: >-
+    The paper gives no duration. The value is our assumption and matches the code cycle of the surface-code
+    scenarios.
+interpretation:
+  label: architecture_dependent
+  statement: >-
+    Qiskit reads the unitary variant of the circuit and finds the counts the source gives for that variant.
+    At a physical error rate of one in a thousand the two-gross code does not meet the failure budget
+    for this circuit. At one in ten thousand it does, and that scenario is the headline of this reproduction.
+    The physical figures are for another code, another way of computing and another variant of the circuit,
+    so they do not check the surface-code figures.
+notes:
+- >-
+  The reproduction reads circuit.qasm, the unitary variant of the record's circuit, in which a second
+  Toffoli erases each ancilla. It is put together from the one-step file and manifest.json of the source
+  repository. instance.json holds its checksum, the checksum of the record's circuit, the ratio of the
+  T counts of the two files, and the lines at which the steps begin.
+- >-
+  The compiler counts timesteps. The run time is that count times the duration of a timestep, which is
+  our assumption. At another duration the run time changes in proportion and nothing else changes.
+- >-
+  The compiler does not count physical qubits. The script applies Eq. (25) of Yoder et al. with the numbers
+  of their Table 1.
+- >-
+  The failure probability is the sum of the error probabilities of all instructions, as the tool computes
+  it.
+- >-
+  For the two-gross code the paper assumes the error rates of the measurements within and between modules
+  without simulation data. The results inherit these assumptions.
+- >-
+  Qiskit translates the circuit without optimization, so that each Toffoli is seven T gates and the circuit
+  is the one the other tools read.
+- >-
+  The compiler is built from its public source. results.json records the repository and the commit, and
+  the lockfile pins Qiskit.

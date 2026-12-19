@@ -1,11 +1,17 @@
 """The committed reproductions: staged inputs, the QDK's logical counts, the physical numbers
 of the pinned QDK, the run record, and QAC's schemas with and without our proposal.
 
+The circuits of Chs. 3 and 8 have a measured and a unitary file. The QDK is given the measured
+one, the record's circuit (qac/scenarios.py, CIRCUIT_VARIANT). It reads the conditioned gates
+and counts every measurement, so no fold ratio between the two files applies here.
+
 The schema tests need a checkout of QAC's repository at the pinned commit (QAC_CLAIMS_DIR) and
 `jsonschema`. The whole-record tests also need the records' text (claim.yaml). Each is skipped
 when what it needs is absent.
 """
 
+import dataclasses
+import functools
 import hashlib
 import json
 import os
@@ -34,10 +40,30 @@ PINNED = {
     "logdet-staggered-lamm-2026": [
         (34993, 0.222781, 13), (71141, 0.267135, 15), (7993, 0.117607, 7), (34993, 133.6686, 13), (34909, 0.181115, 11),
         (17439, 0.222781, 13), (21133, 257.46354608, 13), (34361, 0.720759, 7), (7993, 70.5642, 7)],
+    "he4-dipole-hadamard-lamm-2026": [
+        (122967, 0.76806, 15), (168119, 0.76806, 15), (26001, 0.358428, 7), (122967, 460.836, 15), (100371, 0.664482, 13),
+        (110033, 0.76761, 15), (113727, 1012.2416352, 15), (53003, 1.484046, 5), (26001, 215.0568, 7)],
+    "scalar-bubble-6x6-lamm-2026": [
+        (852752, 1.75712, 19), (2566647, 2.312, 25), (80707, 0.83232, 9), (852752, 1054.272, 19), (201483, 5.47944, 15),
+        (230707, 1.591812, 17), (234124, 2327.0483456, 17), (235435, 3.60672, 7), (80707, 499.392, 9)],
+    "scalar-bubble-8x8-lamm-2026": [
+        (1029467, 1.593291, 17), (2966557, 2.343075, 25), (119531, 0.843507, 9), (1029467, 955.9746, 17), (306549, 5.62338, 15),
+        (367577, 1.609254, 17), (369142, 2358.32560656, 17), (287389, 3.655197, 7), (119531, 506.1042, 9)],
 }
 # Logical qubits after the QDK's layout (PSSPC and lattice surgery), against the circuit's own.
 LAID_OUT = {"su2-bt-2p1d-transport-lamm-2026": 391, "four-nucleon-correlator-lamm-2026": 90,
-            "scalar-de-sitter-step-lamm-2026": 425, "logdet-staggered-lamm-2026": 49}
+            "scalar-de-sitter-step-lamm-2026": 425, "logdet-staggered-lamm-2026": 49,
+            "he4-dipole-hadamard-lamm-2026": 243, "scalar-bubble-6x6-lamm-2026": 387,
+            "scalar-bubble-8x8-lamm-2026": 621}
+# Rotation depth of qdk 1.33.1 where it is not that of qac/logical.py: the two measured Ch. 8
+# files, where our walk gives 1215 and 986. The QDK layers a conditioned gate without a wait
+# for the measured bit (test_qdk_rotation_depth_has_no_classical_wait).
+QDK_ROTATION_DEPTH = {"scalar-bubble-6x6-lamm-2026": 1156, "scalar-bubble-8x8-lamm-2026": 939}
+# Measurements of the file that are a final readout and feed no conditioned gate.
+READOUTS = {"su2-bt-2p1d-transport-lamm-2026": 0, "four-nucleon-correlator-lamm-2026": 1,
+            "scalar-de-sitter-step-lamm-2026": 0, "logdet-staggered-lamm-2026": 1,
+            "he4-dipole-hadamard-lamm-2026": 1, "scalar-bubble-6x6-lamm-2026": 0,
+            "scalar-bubble-8x8-lamm-2026": 0}
 
 
 def sha(path):
@@ -46,6 +72,18 @@ def sha(path):
 
 def repro_dir(inst):
     return R.CLAIMS / inst.slug / "reproductions" / R.REPRODUCTION_ID
+
+
+def variant_of(inst):
+    """Which file of the instance the QDK reproduction is given."""
+    return S.CIRCUIT_VARIANT if I.has_unitary_variant(inst) else "measured"
+
+
+@functools.lru_cache(maxsize=None)
+def parsed(slug):
+    """(declared qubits, operations) of the circuit the QDK reproduction is given, read by us."""
+    inst = I.BY_SLUG[slug]
+    return L.parse(I.circuit_text(inst, variant_of(inst)))
 
 
 @pytest.fixture(scope="module", params=I.INSTANCES, ids=lambda i: i.slug)
@@ -62,14 +100,27 @@ def results(inst):
 
 def test_staged_inputs(inst):
     d = repro_dir(inst)
-    assert (d / "circuit.qasm").read_bytes() == inst.qasm_path.read_bytes()
-    assert sha(d / "circuit.qasm") == inst.qasm_sha256
+    variant = variant_of(inst)
+    assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, variant)
+    assert sha(d / "circuit.qasm") == I.circuit_sha256(inst, variant)
     assert (d / "reproduce.py").read_bytes() == (R.HERE / "reproduce_qdk.py").read_bytes()
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(S.SCENARIOS))
     staged = json.loads((d / "instance.json").read_text())
     assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == R.REPRODUCTION_ID
-    assert staged["circuit_sha256"] == inst.qasm_sha256 and staged["walk_steps"] == inst.walk_steps
-    assert staged["source_path"] == inst.qasm and staged["eps_syn"] == I.eps_syn(inst)
+    assert staged["circuit_sha256"] == I.circuit_sha256(inst, variant) and staged["walk_steps"] == inst.walk_steps
+    assert staged["source_path"] == I.source_path(inst, variant) and staged["eps_syn"] == I.eps_syn(inst)
+
+
+def test_the_qdk_is_given_the_record_circuit(inst, results):
+    """The measured file, which is the record's circuit, so the reproduction states no fold ratio."""
+    staged = json.loads((repro_dir(inst) / "instance.json").read_text())
+    assert results["inputs"]["sha256"] == inst.qasm_sha256
+    if not I.has_unitary_variant(inst):
+        assert "variant" not in staged
+        return
+    assert staged["variant"] == S.CIRCUIT_VARIANT == "measured"
+    assert "record_circuit" not in staged and "fold_over_record_circuit" not in staged
+    assert results["inputs"]["parameters"]["circuit_variant"] == I.variant_name(inst, "measured")
 
 
 def test_reproduction_holds_no_local_trace(inst):
@@ -83,9 +134,59 @@ def test_reproduction_holds_no_local_trace(inst):
 
 
 def test_qdk_logical_counts_equal_ours(inst, results):
-    assert results["logical"] == L.logical_counts_file(inst.qasm_path, inst.walk_steps)
-    assert results["inputs"]["kind"] == "openqasm_circuit" and results["inputs"]["sha256"] == inst.qasm_sha256
+    """Qubits, T gates, rotations, Toffolis and measurements are ours on every file. So is the
+    rotation depth, except on the two measured Ch. 8 files, where the QDK's is pinned."""
+    ours = L._logical(*parsed(inst.slug), inst.walk_steps)
+    assert list(results["logical"]) == list(ours)
+    assert (inst.slug in QDK_ROTATION_DEPTH) == (results["logical"]["rotation_depth"] != ours["rotation_depth"])
+    assert results["logical"] == {**ours, "rotation_depth": QDK_ROTATION_DEPTH.get(inst.slug, ours["rotation_depth"])}
+    assert results["inputs"]["kind"] == "openqasm_circuit"
+    assert results["inputs"]["sha256"] == I.circuit_sha256(inst, variant_of(inst))
     assert results["claim_id"] == inst.slug and results["tooling"]["packages"] == {"qdk": QDK_VERSION}
+
+
+def test_qdk_rotation_depth_has_no_classical_wait(inst, results):
+    """Where the QDK's rotation depth is not ours, the classical wait is the whole difference.
+
+    Our walk makes a conditioned gate wait for the measured bit (qac/logical.py, rotation_depth).
+    Without that wait the depth is the QDK's on every file, whether each conditioned gate is
+    walked like a plain gate or left out. The outcome the QDK draws for a measurement thus does
+    not move its depth on these files. The wait adds layers on the two Ch. 8 files and none on
+    the Ch. 3 file.
+    """
+    n_qubits, ops = parsed(inst.slug)
+    walked = [dataclasses.replace(op, condition=None) for op in ops]
+    left_out = [op for op in ops if op.condition is None]
+    qdk = results["logical"]["rotation_depth"]
+    assert L.rotation_depth(n_qubits, walked) == L.rotation_depth(n_qubits, left_out) == qdk
+    assert L.rotation_depth(n_qubits, ops) - qdk == {"scalar-bubble-6x6-lamm-2026": 59,
+                                                     "scalar-bubble-8x8-lamm-2026": 47}.get(inst.slug, 0)
+
+
+def test_measurements_reach_the_estimate(inst, results):
+    """The QDK counts every measurement of the file, and each is one logical step of the estimate.
+
+    The count is the erasure measurements with feed-forward plus the readouts. With d code
+    cycles to a logical step, the run time of a scenario is measurements + rotations + T gates
+    + 3 per Toffoli + (T states per rotation) x (rotation depth) steps, times the stretch
+    factor. The Majorana scenario records a cycle that is not one d-th of its logical step and
+    is left out.
+    """
+    logical = results["logical"]
+    control = L._classical_control(parsed(inst.slug)[1])
+    assert logical["measurement_count"] == control["feed_forward_measurement_count"] + READOUTS[inst.slug]
+    assert (control["conditioned_gate_count"] > 0) == I.has_unitary_variant(inst)
+    fixed = (logical["measurement_count"] + logical["rotation_count"] + logical["t_count"]
+             + 3 * logical["toffoli_count"])
+    checked = 0
+    for p, spec in zip(results["physical"], S.SCENARIOS):
+        if spec.get("code") == "three_aux":
+            continue
+        stretch = re.search(r"stretched by a factor of (\d+)$", p["synthesis"])
+        steps = (fixed + p["t_states_per_rotation"] * logical["rotation_depth"]) * (int(stretch.group(1)) if stretch else 1)
+        assert p["runtime_seconds"] * 1e9 == pytest.approx(steps * p["code"]["distance"] * p["code"]["cycle_time_ns"], rel=1e-9)
+        checked += 1
+    assert checked == len(S.IDS) - 1
 
 
 def test_fold_of_the_qdk_counts(inst, results):
@@ -161,9 +262,20 @@ def schema_errors(root, name, document):
                   for e in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(document))
 
 
-def test_results_and_run_pass_the_proposed_schemas(inst, results, checkout):
+def test_results_pass_the_proposed_schema(inst, results, checkout):
+    # The two Ch. 8 instances carry `stand_in_couplings` as a map of scalars (qac/instances.py).
+    # The proposal allows one such map as an instance parameter, and nothing deeper.
+    nested = sorted(k for k, v in results["inputs"]["parameters"].items() if isinstance(v, (dict, list)))
+    assert nested == (["stand_in_couplings"] if inst.chapter == 8 else [])
     with R.assembled_root(checkout) as root:
         assert schema_errors(root, "results.schema.json", results) == []
+        deeper = json.loads(json.dumps(results))
+        deeper["inputs"]["parameters"]["probe"] = {"a": {"b": 1}}
+        assert schema_errors(root, "results.schema.json", deeper) != []
+
+
+def test_run_record_passes_the_proposed_schema(inst, checkout):
+    with R.assembled_root(checkout) as root:
         assert schema_errors(root, "run.schema.json", json.loads((repro_dir(inst) / "run.json").read_text())) == []
 
 

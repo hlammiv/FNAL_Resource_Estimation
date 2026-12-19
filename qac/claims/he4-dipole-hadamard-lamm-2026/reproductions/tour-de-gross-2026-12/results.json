@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "claim_id": "he4-dipole-hadamard-lamm-2026",
+  "reproduction_id": "tour-de-gross-2026-12",
+  "generated_at": "2026-12-19T01:36:30+00:00",
+  "producer": {
+    "entrypoint": "reproduce.py"
+  },
+  "tooling": {
+    "python": "3.12.12",
+    "packages": {
+      "qiskit": "2.6.3",
+      "qiskit-qasm3-import": "0.6.0"
+    },
+    "built_from_source": {
+      "tool": "bicycle-architecture-compiler",
+      "tool_version": "0.3.0",
+      "repository": "https://github.com/qiskit-community/bicycle-architecture-compiler",
+      "commit": "ad97e823fc4077a9ee3d5fe57cabc25b6d9201d6"
+    }
+  },
+  "inputs": {
+    "kind": "openqasm_circuit",
+    "file": "circuit.qasm",
+    "sha256": "7511b1051e0fb8a68dc2cdc179b9064b97fdadae91dee995293dabf3d6b77beb",
+    "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+    "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_toffoli.qasm",
+    "parameters": {
+      "nucleus": "4He",
+      "single_particle_space": "0s-0p-1s0d, 40 modes",
+      "configurations_D": 600,
+      "operator": "proton charge monopole at q = m_mu, 24 Pauli strings",
+      "angle_bits": 13,
+      "block_encoding_queries": 1,
+      "prepare_dagger": "kept",
+      "circuit_variant": "toffoli"
+    }
+  },
+  "logical": {
+    "walk_steps": 1,
+    "num_qubits": 106,
+    "t_count": 1,
+    "rotation_count": 48,
+    "rotation_depth": 30,
+    "ccz_count": 25382,
+    "ccix_count": 0,
+    "measurement_count": 1,
+    "toffoli_count": 25382
+  },
+  "derived": {
+    "hard_operations": 178454,
+    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to Qiskit's gate counts",
+    "eps_syn": 0.01
+  },
+  "physical": [
+    {
+      "scenario_id": "bicycle-two-gross-p1e3",
+      "architecture": {
+        "physical_error_rate": 0.001,
+        "gate_time_ns": 125,
+        "measurement_time_ns": 125,
+        "platform": "bicycle architecture, modules in a line"
+      },
+      "code": {
+        "family": "bivariate_bicycle",
+        "distance": 18,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "two-gross [[288,12,18]]"
+      },
+      "factories": "1\u00d7T (cultivation)",
+      "synthesis": "Pauli-based computation after the Litinski transformation: 177675 rotations by pi/4 and 48 rotations synthesized by gridsynth to 2.083e-04 each, 179490 T injections in all; 10 modules in a line; 673040105 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1",
+      "physical_qubits": 8138,
+      "compute_qubits": 7646,
+      "factory_qubits": 492,
+      "memory_qubits": 0,
+      "runtime_seconds": 84.130013125,
+      "error_budget": 0.01,
+      "achieved_error": 0.005110589104736262,
+      "logical_qubits": 110,
+      "t_states_per_rotation": 38,
+      "tool_counts": {
+        "modules": 10,
+        "timesteps": 673040105,
+        "t_injections": 179490,
+        "in_module_measurements": 10364933,
+        "inter_module_measurements": 1237608,
+        "automorphisms": 10698224,
+        "idles": 420519679
+      }
+    },
+    {
+      "scenario_id": "bicycle-two-gross-p1e4",
+      "architecture": {
+        "physical_error_rate": 0.0001,
+        "gate_time_ns": 125,
+        "measurement_time_ns": 125,
+        "platform": "bicycle architecture, modules in a line"
+      },
+      "code": {
+        "family": "bivariate_bicycle",
+        "distance": 18,
+        "distance_source": "imposed",
+        "cycle_time_ns": 1000,
+        "parameters": "two-gross [[288,12,18]]"
+      },
+      "factories": "1\u00d7T (distillation)",
+      "synthesis": "Pauli-based computation after the Litinski transformation: 177675 rotations by pi/4 and 48 rotations synthesized by gridsynth to 2.083e-04 each, 179490 T injections in all; 10 modules in a line; 657190365 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1",
+      "physical_qubits": 26295,
+      "compute_qubits": 7646,
+      "factory_qubits": 18649,
+      "memory_qubits": 0,
+      "runtime_seconds": 82.148795625,
+      "error_budget": 0.01,
+      "achieved_error": 1.5207473299766108e-12,
+      "logical_qubits": 110,
+      "t_states_per_rotation": 38,
+      "tool_counts": {
+        "modules": 10,
+        "timesteps": 657190365,
+        "t_injections": 179490,
+        "in_module_measurements": 10364933,
+        "inter_module_measurements": 1237608,
+        "automorphisms": 10698224,
+        "idles": 441251883
+      }
+    }
+  ]
+}

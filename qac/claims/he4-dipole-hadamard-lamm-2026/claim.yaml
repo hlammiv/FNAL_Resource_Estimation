@@ -1,0 +1,241 @@
+schema_version: '1.0'
+id: he4-dipole-hadamard-lamm-2026
+title: >-
+  One shot of the Hadamard test for a 4He matrix element, state loaded from 600 configurations (Lamm et
+  al., 2026)
+short_title: 4He dipole Hadamard test, D = 600 (Lamm et al. 2026)
+headline: >-
+  One shot of a Hadamard test for a ground-state matrix element of 4He, with the state loaded from 600
+  configurations, needs about 1.0 × 10⁵ T gates on 120 to 170 logical qubits.
+claim_type: literature_resource_estimate
+domain: nuclear_physics
+taxonomy: application
+source:
+  type: repository
+  title: >-
+    FNAL_Resource_Estimation: resource models and explicit circuits for the report A Program for Scientific
+    Quantum Utility at Fermilab
+  authors:
+  - Henry Lamm
+  author_list_complete: false
+  year: 2026
+  url: https://github.com/hlammiv/FNAL_Resource_Estimation
+assertion:
+  what_is_claimed: >-
+    One shot of a Hadamard test for the ground-state expectation value of the chapter's dipole operator
+    on 4He, in a space of 40 single-particle modes, needs 1.0 × 10⁵ T gates on 120 to 170 logical qubits.
+    The shot loads the ground state from D classical configurations and applies one controlled query of
+    a block encoding of the operator. The source gives a range for D = 100 to 600, and this record is
+    the D = 600 end. The model counts the operator as a bound of 128 Pauli strings. The circuit of the
+    shot has the operator's 24 strings. It has 12,691 Toffoli gates, 48 rotations and 1 T gate, and it
+    folds to 89,617 T gates.
+  workload:
+    system: >-
+      4He in the 0s-0p-1s0d oscillator space, 40 Jordan-Wigner modes, ground state loaded from the 600
+      largest configurations of a classical calculation
+    target_observable: >-
+      ground-state expectation value of the proton charge operator at a momentum transfer equal to the
+      muon mass, which the chapter calls the dipole
+    target_precision:
+      value: 0.1
+      unit: dimensionless
+      locator: estimates/ch03_mu2e_0nubb.py, Assumptions.eps_2028
+      note: >-
+        Relative precision on one matrix element, stated as 0.1 to 0.3. It sets the number of shots. The
+        record is for one shot.
+  method: >-
+    Hadamard test on one controlled query of a block encoding of the operator as a linear combination
+    of Pauli strings. The state is loaded with the sparse-state algorithm of arXiv:2310.18410, with angle
+    lookups by unary iteration and rotations by addition into a phase-gradient register.
+  architecture_assumed: >-
+    None. The source counts logical resources with all-to-all connectivity. Its wall time assumes one
+    T gate per microsecond, which corresponds to about ten magic-state factories.
+assumptions_as_reported:
+  t_gate_time:
+    value: 1.0e-06
+    unit: seconds
+    locator: estimates/ch03_mu2e_0nubb.py, Assumptions.t_gate_s
+  shot_overhead:
+    value: 0.0001
+    unit: seconds
+    locator: estimates/ch03_mu2e_0nubb.py, Assumptions.shot_overhead_s
+  magic_state_factories:
+    value: 10
+    unit: count
+    locator: estimates/common.py, FACTORY_BASELINE
+  reaction_time:
+    value: 1.0e-05
+    unit: seconds
+    locator: estimates/common.py, REACTION_TIME_S
+  t_gates_per_toffoli:
+    value: 7
+    unit: count
+    locator: estimates/common.py, T_PER_TOFFOLI
+  synthesis_error_per_shot:
+    value: 0.01
+    unit: dimensionless
+    locator: estimates/common.py, EPS_SYN
+  rotation_synthesis:
+    value: >-
+      repeat-until-success, 1.15 log2(1/eps_rot) + 9.2 T gates per rotation, eps_rot = sqrt(eps_syn /
+      N_rot)
+    locator: estimates/common.py, t_per_rotation and eps_rot_for
+  logical_faults_per_shot:
+    value: 0.1
+    unit: dimensionless
+    locator: README.md, Conventions every model shares, Fault budget
+  target_precision:
+    value: 0.1
+    unit: dimensionless
+    locator: estimates/ch03_mu2e_0nubb.py, Assumptions.eps_2028
+  physical_error_rate:
+    value: not stated
+    locator: circuits/README.md, Not yet verified
+  code_distance:
+    value: not stated
+    locator: circuits/README.md, Not yet verified
+  qec_scheme:
+    value: not stated
+    locator: circuits/README.md, Not yet verified
+assessment:
+  reproduction_status: logical_counts_reproduced
+  summary_plain: >-
+    The QDK resource estimator read the circuit file and counted {{ reproductions.1.figures.logical_qubits.value
+    | n }} qubits, {{ reproductions.1.figures.rotation_count.value | n }} rotations and {{ reproductions.1.figures.t_count.value
+    | n }} T gates. Under the source's conventions, this is {{ reproductions.1.figures.hard_operations.value
+    | sci }} T gates per shot, against the reported {{ reported.figures.hard_operations.value | sci }}.
+    On a surface code at a physical error rate of {{ reproductions.1.results.physical.0.architecture.physical_error_rate
+    | g }}, one shot takes {{ reproductions.1.results.physical.0.physical_qubits | n }} physical qubits
+    and {{ reproductions.1.results.physical.0.runtime_seconds | g }} s.
+  what_this_shows:
+  - >-
+    The QDK, QLX and the cost-table script read the record's circuit, with its mid-circuit measurements
+    and classically controlled gates. Each finds the Toffoli, T and rotation counts that the source gives
+    for the circuit. The reader of the cost-table script is a port of ours.
+  - >-
+    The fold of those counts under the source's synthesis rule is the circuit's own T count per shot,
+    89,617. It is 0.89 of the model's figure, which the record reports.
+  - >-
+    The source reports no physical resources. The scenarios give physical qubits and run time for one
+    shot of this circuit.
+  - >-
+    Qiskit and the PBC script read the unitary variant of the circuit and find twice the Toffoli gates.
+    The two compilers give a schedule of that variant, with its run time for several supplies of magic
+    states.
+  what_this_does_not_show:
+  - >-
+    The loaded state is the study's stand-in for the 4He ground state, from a Minnesota potential with
+    a Lawson term. It is not a chiral ground state. Another state changes the angles and the list of configurations,
+    and the counts only through the number of configurations.
+  - >-
+    The model's insertion is a bound of 128 Pauli strings, and no operator with 128 strings is defined.
+    The circuit has the 24 strings of the dipole, so the record does not check that bound.
+  - >-
+    The circuit keeps the inverse of the coefficient preparation because the model states it. A plain
+    Hadamard-test shot does not need it, since only the test qubit is measured. Without it the shot has
+    89,297 T gates.
+  - >-
+    The shot is under the reference count of 100,000 T gates only if each AND ancilla is erased by a measurement
+    with feed-forward. With a second Toffoli per ancilla it has 178,454 T gates.
+  - >-
+    The record does not check the circuit against the physics. The source did. The builder's checker and
+    a checker by a reviewer who did not write the generator each ran the whole 106-qubit file from the
+    QASM text as a sparse statevector, with four records of measurement outcomes, to a deviation of 4.7e-13
+    or less. The file was run on the one input state it is built for. The rotation synthesis, the shots
+    and the statistics of the estimator were not simulated.
+  - >-
+    The reported wall time follows from the T count alone. The circuit has a T depth of 12,910 layers,
+    where the model's compiled value is 7,040. The model's floor on the run time is ten microseconds per
+    layer of T depth. For the circuit that is 0.129 s, above the reported 0.101 s. The 0.129 s is arithmetic
+    with the model's rule, not a model run.
+  - >-
+    The counts are upper bounds for these constructions, and nothing was minimized. Of the 48 rotations,
+    14 lie within the synthesis tolerance of a multiple of π/4 and are still counted as arbitrary rotations,
+    227 T gates in all.
+  - >-
+    The cut at 600 configurations falls inside a group of 24 configurations of equal amplitude, of which
+    11 are kept. Rounding in the sort decides which. The loaded state is thus not unique, and a data file
+    made on another machine can give another QASM text and another checksum. The counts do not change.
+  - >-
+    Qiskit and the PBC compiler cannot take a classically controlled gate. Their reproductions ran the
+    unitary variant of the circuit, and no bicycle or PBC figure exists for the record's circuit.
+  - >-
+    QLX schedules the classically controlled gates with no wait for the measurement outcome, and its scheduler
+    leaves 997 of the 13,508 state injections without a task. The QLX run time is not corrected for either.
+  - >-
+    The bicycle and PBC compilers synthesize the rotations themselves. The source, the QDK and QLX each
+    assume a number of T gates per rotation.
+  - >-
+    The estimates are for one shot. The shots of a measurement and their total run time are not included.
+  - >-
+    The QDK compiles no layout or schedule of this circuit, and its physical figures use its models. QLX
+    and the bicycle compiler schedule the circuit, each on its own model of a device. The PBC compiler
+    schedules it on a cost model of code surgery and gives no physical qubits.
+  - >-
+    The reproduction was prepared by the source's first author and has not been reviewed outside the source's
+    group.
+  findings:
+  - aspect: logical_qubits
+    verdict: within_factor
+    note: >-
+      The circuit file holds 106 qubits. The source states 120 to 170, which is 40 system qubits and an
+      allowance of 80 to 130 ancillas.
+  - aspect: toffoli_count
+    verdict: matches
+    note: Counted from the same circuit file by a second tool.
+  - aspect: t_count
+    verdict: matches
+    note: T and T-dagger gates written in the circuit file.
+  - aspect: rotation_count
+    verdict: matches
+    note: Arbitrary-angle rotations, kept as rz gates in the circuit file.
+  - aspect: hard_operations
+    verdict: within_factor
+    note: >-
+      The reported figure is the model's, with an insertion bound of 128 strings. The estimator's counts
+      fold to the circuit's own figure, which is lower.
+  - aspect: runtime_seconds
+    verdict: differs
+    note: >-
+      The source assumes one T gate per microsecond and no time for a measurement. Its figure follows
+      from the T count, and the T depth of the circuit would give 0.129 s by the model's own floor. The
+      estimator schedules lattice surgery at the code distance it selects and counts each measurement
+      as one logical step.
+  - aspect: physical_qubits
+    verdict: not_compared
+    note: The source reports no physical qubits.
+  - aspect: code_distance
+    verdict: not_compared
+    note: The source states no code distance. The estimator selects one.
+  classical_status: solved_classically
+  classical_status_note: >-
+    The loaded state comes from a classical calculation, and the expectation value follows from it classically.
+    The source uses that value to check the circuit. The status was assigned by the author of the record.
+review:
+  prepared_by:
+  - name: Henry Lamm
+    affiliation: Fermilab
+    github: hlammiv
+  reviewed_by: []
+  approved_by: []
+  information_cutoff: '2026-12-19'
+links:
+- label: Source repository
+  url: https://github.com/hlammiv/FNAL_Resource_Estimation
+- label: Circuit file
+  url: >-
+    https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured.qasm
+- label: Chapter model
+  url: https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/estimates/ch03_mu2e_0nubb.py
+- label: Circuit directory with the verification record
+  url: >-
+    https://github.com/hlammiv/FNAL_Resource_Estimation/tree/main/circuits/ch03_he4_dipole_hadamard
+- label: QDK (resource estimator)
+  url: https://github.com/microsoft/qdk
+- label: QAC record with the same two factory scenarios (femoco-low-2025)
+  url: https://github.com/QuantumApplicationsCenter/qac-claims/tree/main/claims/femoco-low-2025
+publication:
+  status: draft
+  notes: >-
+    Draft prepared by the source's authors as a proposal to QAC. The assessment is an author self-assessment
+    until QAC reviews the record.

@@ -3,6 +3,10 @@ the physical numbers of the pinned image, the run record, and the proposed schem
 
 Skipped per record when the reproduction has not been run. Rerunning one needs the QLX
 container image (`python -m qac.registry execute --reproduction qlx-2026-12`).
+
+The four older records were run inside the container with the script of that time, and they
+keep it. The records of Chs. 3 and 8 were run with the script of today on a 32-core workstation
+without docker, on the files of the image outside the container (qac/bin/qlx-python).
 """
 
 import hashlib
@@ -20,6 +24,9 @@ from qac import registry as R
 from qac import reproduce_qlx as X
 
 QLX_VERSION = "0.1.0"
+OLDER = ("su2-bt-2p1d-transport-lamm-2026", "four-nucleon-correlator-lamm-2026",
+         "scalar-de-sitter-step-lamm-2026", "logdet-staggered-lamm-2026")
+OLDER_SCRIPT_SHA256 = "2105b69f380775ff260d38a15de4f946c790d1fae9973f9988b42d4b8e25daeb"
 
 # (physical qubits, seconds per shot, code distance, "n×CCZ, m×T") from the pinned image, in the order of Q.IDS.
 PINNED = {
@@ -31,6 +38,8 @@ PINNED = {
                                         (115704, 220.328, 9, "10×T")],
     "logdet-staggered-lamm-2026": [(91084, 0.040838, 13, "4×CCZ, 6×T"), (40052, 52.526, 13, "5×CCZ, 5×T"),
                                    (31412, 52.526, 7, "5×CCZ, 5×T")],
+    "he4-dipole-hadamard-lamm-2026": [(205480, 0.07393, 15, "9×CCZ, 1×T"), (102340, 100.815, 15, "9×CCZ, 1×T"),
+                                      (41284, 100.815, 9, "9×CCZ, 1×T")],
 }
 
 
@@ -54,14 +63,27 @@ def results(inst):
     return json.loads((repro_dir(inst) / "results.json").read_text())
 
 
+@pytest.fixture(scope="module")
+def circuit(inst):
+    """(text, gates, steps) of the staged circuit, read by the script of today."""
+    text = (repro_dir(inst) / "circuit.qasm").read_text(encoding="utf-8")
+    _, ops = X.parse(text)
+    staged = json.loads((repro_dir(inst) / "instance.json").read_text())
+    return text, ops, X.segments(text, ops, staged.get("assembly"))
+
+
 def test_staged_inputs(inst):
     d = repro_dir(inst)
-    assert (d / "circuit.qasm").read_bytes() == inst.qasm_path.read_bytes()
-    assert (d / "reproduce.py").read_bytes() == (R.HERE / "reproduce_qlx.py").read_bytes()
+    assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, Q.CIRCUIT_VARIANT)
+    if inst.slug in OLDER:
+        assert sha(d / "reproduce.py") == OLDER_SCRIPT_SHA256       # the script these four were run with
+    else:
+        assert (d / "reproduce.py").read_bytes() == (R.HERE / "reproduce_qlx.py").read_bytes()
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(Q.SCENARIOS))
     staged = json.loads((d / "instance.json").read_text())
     assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == Q.REPRODUCTION_ID
-    assert staged["circuit_sha256"] == inst.qasm_sha256 and staged["eps_syn"] == I.eps_syn(inst)
+    assert staged["circuit_sha256"] == I.circuit_sha256(inst, Q.CIRCUIT_VARIANT) and staged["eps_syn"] == I.eps_syn(inst)
+    assert staged.get("variant", "measured") == "measured"           # QLX runs the record's own circuit
 
 
 def test_reproduction_holds_no_local_trace(inst):
@@ -74,23 +96,38 @@ def test_reproduction_holds_no_local_trace(inst):
 
 
 def test_tier0_counts_equal_ours_and_the_qdk(inst, results):
-    assert results["logical"] == L.logical_counts_file(inst.qasm_path, inst.walk_steps)
-    assert results["inputs"]["sha256"] == inst.qasm_sha256 and results["claim_id"] == inst.slug
+    """QLX's Tier 0 counts of qubits, T gates, rotations, CCZ gates and measurements equal our
+    count of the same file. The rotation depth is the script's own walk, since QLX gives none."""
+    text = I.circuit_text(inst, Q.CIRCUIT_VARIANT)
+    assert results["logical"] == L.logical_counts(text, inst.walk_steps)
+    assert results["inputs"]["sha256"] == I.circuit_sha256(inst, Q.CIRCUIT_VARIANT) and results["claim_id"] == inst.slug
     qdk = repro_dir(inst, R.REPRODUCTION_ID) / "results.json"
     if qdk.exists():
         other = json.loads(qdk.read_text())
-        assert results["logical"] == other["logical"]
+        if other["inputs"]["sha256"] != results["inputs"]["sha256"]:
+            pytest.skip("the QDK reproduction ran another variant of the circuit")
+        # On a file with feed-forward the QDK walks a conditioned gate on a drawn outcome, so
+        # its rotation depth is not ours (qac/logical.py). Every other field must agree.
+        skip = set() if inst.slug in OLDER else {"rotation_depth"}
+        assert {k: v for k, v in results["logical"].items() if k not in skip} == \
+               {k: v for k, v in other["logical"].items() if k not in skip}
         assert results["derived"]["hard_operations"] == other["derived"]["hard_operations"]
         assert results["inputs"] == other["inputs"]
 
 
 def test_tooling_names_the_image(inst, results):
     tooling = results["tooling"]
-    assert tooling["container"] == {"tool": "qlx", "tool_version": QLX_VERSION, "image": Q.IMAGE, "image_id": Q.IMAGE_ID}
+    image = Q.IMAGE if inst.slug in OLDER else Q.IMAGE_OUTSIDE
+    assert tooling["container"] == {"tool": "qlx", "tool_version": QLX_VERSION, "image": image, "image_id": Q.IMAGE_ID}
     assert set(tooling["packages"]) == set(X.PINNED) and tooling["python"].startswith("3.10.")
     lock = (repro_dir(inst) / "requirements.lock.txt").read_text().split()
     for name, version in tooling["packages"].items():
         assert f"{name}=={version}" in lock
+    # The same pip packages in every record, inside the container or outside it. Two versions
+    # of pip list them in a different order.
+    first = repro_dir(I.BY_SLUG[OLDER[0]]) / "requirements.lock.txt"
+    if first.exists():
+        assert sorted(lock) == sorted(first.read_text().split())
 
 
 def test_fold_of_the_counts(inst, results):
@@ -141,14 +178,56 @@ def test_atom_scenarios_against_the_surface_one(inst, results):
         assert "catalysed CCZ factories at distances 15 and 27" in surface["synthesis"]
 
 
-def test_large_circuits_are_scheduled_in_pieces(inst, results):
+def test_large_circuits_are_scheduled_in_pieces(inst, results, circuit):
     text = results["physical"][0]["synthesis"]
     cut = re.search(r"scheduled in (\d+) consecutive pieces", text)
-    _, ops = X.parse(inst.qasm_path.read_text(encoding="utf-8"))
+    _, ops, parts = circuit
     ladder = results["physical"][0]["t_states_per_rotation"]
-    expected = sum(times for _, times in X.pieces(ops, ladder, Q.SCENARIOS[0]["max_tasks_per_piece"]))
-    assert (int(cut.group(1)) if cut else 1) == expected
+    plan = X.plan(parts, ladder, Q.SCENARIOS[0]["max_tasks_per_piece"])
+    assert (int(cut.group(1)) if cut else 1) == sum(times for _, times in plan)
     assert f"T ladders of {ladder} T gates" in text
+    steps = re.search(r"pieces cut at the step boundaries, (\d+) of them distinct", text)
+    if inst.assembly is None:
+        assert steps is None and parts == [(ops, 1)]
+    else:
+        # one step is scheduled once and counted as often as it occurs
+        assert int(steps.group(1)) == len(plan) and parts[0][1] == inst.walk_steps
+        assert sum(times for _, times in plan) == inst.walk_steps * (len(plan) - 1) + 1
+
+
+def test_feed_forward_is_recorded(inst, results, circuit):
+    """A circuit with feed-forward: every scenario states how many measurements and conditioned
+    gates the kernel held, and they equal our count of the file. Without any, nothing is added."""
+    text, ops, _ = circuit
+    ours = L.classical_control_counts(text)
+    for p in results["physical"]:
+        if ours["conditioned_gate_count"] == 0:
+            assert "tool_counts" not in p and "feed-forward" not in p["synthesis"]
+            continue
+        counts = p["tool_counts"]
+        assert {key: counts[key] for key in ours} == ours
+        kernel = X.classical_control(ops)
+        assert {key: counts[key] for key in kernel} == kernel
+        assert set(counts) == set(kernel) | {"scheduled_product_measurements", "magic_state_count",
+                                             "scheduled_state_productions", "scheduled_state_injections"}
+        # What the schedule itself holds. Every T and CCZ state is produced. QLX's scheduler loses
+        # a qubit after it has been the target of a two-qubit gate, so some measurements and some
+        # injections have no task (see the script). The sentence in `synthesis` gives both numbers.
+        logical = results["logical"]
+        states = logical["ccz_count"] + logical["t_count"] + p["t_states_per_rotation"] * logical["rotation_count"]
+        assert counts["magic_state_count"] == counts["scheduled_state_productions"] == states
+        assert 0 < counts["scheduled_state_injections"] <= states
+        assert 0 <= counts["scheduled_product_measurements"] <= len(X.kept_measurements(ops)) == ours["feed_forward_measurement_count"]
+        assert (f"The schedule holds {counts['scheduled_product_measurements']} of these measurements and "
+                f"{counts['scheduled_state_injections']} of the {states} injections of a T or CCZ state as tasks") in p["synthesis"]
+        assert (f"The {ours['feed_forward_measurement_count']} measurements with feed-forward are non-destructive Z "
+                "measurements") in p["synthesis"]
+        assert f"The {ours['conditioned_gate_count']} classically controlled Clifford gates" in p["synthesis"]
+        assert "no wait for the outcome and no reaction time" in p["synthesis"]
+    if ours["conditioned_gate_count"]:
+        # every measurement of the file is in the kernel: those with feed-forward and the final readout
+        assert results["logical"]["measurement_count"] >= ours["feed_forward_measurement_count"]
+        assert inst.slug not in OLDER
 
 
 def test_run_record(inst):

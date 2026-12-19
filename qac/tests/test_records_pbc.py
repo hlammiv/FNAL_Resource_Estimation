@@ -4,6 +4,14 @@ schema.
 
 Skipped per record when the reproduction has not been run. Rerunning one needs the compiler's
 source and Python (see qac/bin/pbc-python) and takes hours for the larger circuits.
+
+The circuits of Chs. 3 and 8 are run in their unitary variant, because the compiler refuses
+classical control. Their counts are compared with ours for that file, and with the QDK's, which
+reads the record's measured circuit, only where the two variants agree.
+
+The four records of the first batch hold the script they were run with. The later script adds
+the gate cy and the step layout of an assembled circuit, which none of those four circuits has,
+so their results stand. Either script is accepted for them, and run.json pins which one it is.
 """
 
 import hashlib
@@ -19,13 +27,25 @@ from qac import registry as R
 from qac import reproduce_pbc as X
 
 # Compiler at the pinned commit: (pieces, T-like after lowering, depth, makespan in cycles of
-# the headline scenario, T gates per rotation).
+# the headline scenario, T gates per rotation). None: the field is left out (see reproduce_pbc.py).
 PINNED = {
     "su2-bt-2p1d-transport-lamm-2026": (6, 177024, 12420, 673632, 46),
     "four-nucleon-correlator-lamm-2026": (1, 69394, 19117, 465563, 44),
     "scalar-de-sitter-step-lamm-2026": (8, 165696, 8315, 912907, 46),
     "logdet-staggered-lamm-2026": (1, 41056, 13019, 262613, 38),
+    "he4-dipole-hadamard-lamm-2026": (9, 173435, 21195, 442647, None),
+    "scalar-bubble-6x6-lamm-2026": (121, 2397564, 142782, 11781633, 59),
+    "scalar-bubble-8x8-lamm-2026": (133, 2580416, 153458, 13025513, 59),
 }
+# Assembled circuits: T-like after lowering of (the whole circuit, step 1, the generic step, the
+# epilogue), pieces per step, pieces compiled.
+PINNED_STEPS = {
+    "scalar-bubble-6x6-lamm-2026": (2397276, 119376, 119664, 4284, 6, 7),
+    "scalar-bubble-8x8-lamm-2026": (2580672, 214656, 214400, 7616, 11, 12),
+}
+# The script the four records of the first batch were run with.
+FIRST_BATCH = tuple(i.slug for i in I.INSTANCES if not I.has_unitary_variant(i))
+FIRST_BATCH_SCRIPT = "f21774b3d65cf7c7f7b2f50401976d1c4ef680abd863194f72701464131da4e7"
 
 
 def sha(path):
@@ -34,6 +54,11 @@ def sha(path):
 
 def repro_dir(inst, rid=P.REPRODUCTION_ID):
     return R.CLAIMS / inst.slug / "reproductions" / rid
+
+
+def variant(inst):
+    """The variant of the circuit this reproduction is given."""
+    return P.CIRCUIT_VARIANT if I.has_unitary_variant(inst) else "measured"
 
 
 @pytest.fixture(scope="module", params=I.INSTANCES, ids=lambda i: i.slug)
@@ -50,12 +75,20 @@ def results(inst):
 
 def test_staged_inputs(inst):
     d = repro_dir(inst)
-    assert (d / "circuit.qasm").read_bytes() == inst.qasm_path.read_bytes()
-    assert (d / "reproduce.py").read_bytes() == (R.HERE / "reproduce_pbc.py").read_bytes()
+    assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, variant(inst))
+    scripts = {sha(R.HERE / "reproduce_pbc.py")} | ({FIRST_BATCH_SCRIPT} if inst.slug in FIRST_BATCH else set())
+    assert sha(d / "reproduce.py") in scripts
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(P.SCENARIOS))
     staged = json.loads((d / "instance.json").read_text())
     assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == P.REPRODUCTION_ID
-    assert staged["circuit_sha256"] == inst.qasm_sha256 and staged["eps_syn"] == I.eps_syn(inst)
+    assert staged["circuit_sha256"] == I.circuit_sha256(inst, variant(inst)) and staged["eps_syn"] == I.eps_syn(inst)
+    assert staged.get("variant", "measured") == variant(inst)
+    assert ("assembly" in staged) == (inst.assembly is not None) == (inst.slug in PINNED_STEPS)
+
+
+def test_first_batch_is_the_circuits_with_one_file():
+    assert set(FIRST_BATCH) | set(PINNED_STEPS) | {"he4-dipole-hadamard-lamm-2026"} == set(PINNED) == set(I.BY_SLUG)
+    assert len(FIRST_BATCH) == 4 and FIRST_BATCH_SCRIPT != sha(R.HERE / "reproduce_pbc.py")
 
 
 def test_reproduction_holds_no_local_trace(inst):
@@ -74,11 +107,36 @@ def test_reproduction_holds_no_local_trace(inst):
 
 
 def test_counts_equal_ours_and_the_qdk(inst, results):
-    assert results["logical"] == L.logical_counts_file(inst.qasm_path, inst.walk_steps)
-    assert results["inputs"]["sha256"] == inst.qasm_sha256 and results["claim_id"] == inst.slug
-    qdk = json.loads((repro_dir(inst, R.REPRODUCTION_ID) / "results.json").read_text())
-    assert results["logical"] == qdk["logical"] and results["inputs"] == qdk["inputs"]
-    assert results["derived"]["hard_operations"] == qdk["derived"]["hard_operations"]
+    ours = L.logical_counts(I.circuit_text(inst, variant(inst)), inst.walk_steps)
+    assert results["logical"] == ours
+    assert results["inputs"]["sha256"] == I.circuit_sha256(inst, variant(inst)) and results["claim_id"] == inst.slug
+    assert results["inputs"]["source_path"] == I.source_path(inst, variant(inst))
+    fold = I.hard_operations(ours["toffoli_count"], ours["t_count"], ours["rotation_count"], I.eps_syn(inst))
+    assert results["derived"]["hard_operations"] == round(fold)
+    qdk_path = repro_dir(inst, R.REPRODUCTION_ID) / "results.json"
+    if variant(inst) == "measured":
+        qdk = json.loads(qdk_path.read_text())
+        assert results["logical"] == qdk["logical"] and results["inputs"] == qdk["inputs"]
+        assert results["derived"]["hard_operations"] == qdk["derived"]["hard_operations"]
+        return
+    # The unitary file: twice the Toffolis of the record's circuit, no erasure measurement,
+    # and otherwise the same counts. The fold ratio is the one instance.json states.
+    measured = L.logical_counts(I.circuit_text(inst), inst.walk_steps)
+    control = L.classical_control_counts(I.circuit_text(inst))
+    for key in ("walk_steps", "num_qubits", "t_count", "rotation_count", "ccix_count"):
+        assert ours[key] == measured[key], key
+    assert ours["toffoli_count"] == ours["ccz_count"] == 2 * measured["toffoli_count"]
+    assert measured["measurement_count"] - ours["measurement_count"] == control["feed_forward_measurement_count"]
+    assert results["inputs"]["parameters"]["circuit_variant"] == inst.unitary_variant
+    staged = json.loads((repro_dir(inst) / "instance.json").read_text())
+    assert results["derived"]["hard_operations"] == round(I.circuit_fold(inst, "unitary"))
+    assert staged["fold_over_record_circuit"] == pytest.approx(fold / I.circuit_fold(inst), rel=1e-5)
+    assert staged["record_circuit"]["circuit_sha256"] == inst.qasm_sha256
+    if qdk_path.exists():
+        qdk = json.loads(qdk_path.read_text())
+        if qdk["inputs"]["sha256"] == inst.qasm_sha256:        # the QDK was given the record's circuit
+            for key in ("num_qubits", "t_count", "rotation_count"):
+                assert results["logical"][key] == qdk["logical"][key], key
 
 
 def test_pinned_tool_and_lockfile(inst, results):
@@ -99,7 +157,14 @@ def test_schedule_numbers_of_the_pinned_tool(inst, results):
     head = physical[P.IDS.index(P.HEADLINE)]
     counts = head["tool_counts"]
     assert (counts["pieces"], counts["t_like"], counts["depth"], counts["makespan_cycles"]) == (pieces, t_like, depth, makespan)
-    assert head["t_states_per_rotation"] == per_rotation
+    assert head.get("t_states_per_rotation") == per_rotation
+    fixed = 7 * results["logical"]["toffoli_count"] + results["logical"]["t_count"]
+    assert (per_rotation is None) == (t_like < fixed)
+    assert {"whole": "compiled whole" in head["synthesis"], "steps": "one per step" in head["synthesis"],
+            "layout": "copies of that step" in head["synthesis"],
+            "equal": "consecutive pieces of equal T count; Clifford" in head["synthesis"]} == {
+        "whole": pieces == 1, "steps": inst.slug == "su2-bt-2p1d-transport-lamm-2026", "layout": inst.slug in PINNED_STEPS,
+        "equal": pieces > 1 and inst.slug not in PINNED_STEPS and inst.slug != "su2-bt-2p1d-transport-lamm-2026"}
     for p, spec in zip(physical, P.SCENARIOS):
         c = p["tool_counts"]
         assert p["scope"] == "logical_schedule" and "physical_qubits" not in p and "architecture" not in p
@@ -110,10 +175,33 @@ def test_schedule_numbers_of_the_pinned_tool(inst, results):
         assert c["depth"] <= c["asap_depth"] <= c["greedy_depth"]
         # batches run one after another, each taking at least one factory period
         assert c["makespan_cycles"] >= (c["batches"] - c["pieces"]) * spec["period_cycles"]
+        assert ("t_states_per_rotation" in p) == (per_rotation is not None)
+        assert ("t_like_whole_circuit" in c) == (inst.slug in PINNED_STEPS)
     by = {p["scenario_id"]: p["tool_counts"]["makespan_cycles"] for p in physical}
     for f, period in P.REGIMES:
         assert by[f"pbc-f{f}-p{period}-d13"] >= by[f"pbc-f{f}-p{period}-d8"]
     assert by["pbc-f30-p10-d13"] <= by["pbc-f10-p10-d13"] <= by["pbc-f10-p50-d13"] <= by["pbc-f10-p100-d13"] <= by["pbc-f4-p100-d13"]
+
+
+def test_step_counts_of_an_assembled_circuit(inst, results):
+    """The schedule is walk_steps copies of the generic step and the epilogue. The whole circuit
+    lowers to step 1, walk_steps - 1 generic steps and the epilogue, so cutting it at the step
+    boundaries changes no T count, and what is compiled differs from it by one step's difference."""
+    if inst.slug not in PINNED_STEPS:
+        pytest.skip("not an assembled circuit")
+    whole, first, step, epilogue, per_step, compiled = PINNED_STEPS[inst.slug]
+    steps = inst.walk_steps
+    for p in results["physical"]:
+        c = p["tool_counts"]
+        assert (c["t_like_whole_circuit"], c["t_like_first_step"], c["t_like_generic_step"], c["t_like_epilogue"],
+                c["pieces_per_step"], c["pieces_compiled"]) == (whole, first, step, epilogue, per_step, compiled)
+        assert c["pieces"] == steps * per_step + (compiled - per_step)
+        assert c["t_like"] == steps * step + epilogue
+    assert whole == first + (steps - 1) * step + epilogue
+    assert abs(steps * step + epilogue - whole) == abs(step - first) < 0.005 * step
+    assert per_step == -(-step // P.PIECE_T)
+    staged = json.loads((repro_dir(inst) / "instance.json").read_text())
+    assert f"angles of {staged['assembly']['first_step_changed_lines']} rz gates" in results["physical"][0]["synthesis"]
 
 
 def test_results_pass_the_proposed_schema_and_not_the_stock_one(results):
@@ -123,6 +211,7 @@ def test_results_pass_the_proposed_schema_and_not_the_stock_one(results):
     checkout = R.qac_checkout()
     with R.assembled_root(checkout) as root:
         schema = json.loads((root / "schemas" / "results.schema.json").read_text())
+    # The Ch. 8 instances have one parameter that is a map of scalars, which the proposal allows.
     assert list(jsonschema.Draft202012Validator(schema).iter_errors(results)) == []
     with R.assembled_root(checkout, stock=True) as root:
         schema = json.loads((root / "schemas" / "results.schema.json").read_text())

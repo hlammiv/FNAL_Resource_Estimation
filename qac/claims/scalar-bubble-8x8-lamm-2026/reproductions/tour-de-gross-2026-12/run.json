@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "reproduction_id": "tour-de-gross-2026-12",
+  "executed_at": "2026-12-19T01:47:06+00:00",
+  "executed_by": {
+    "name": "Henry Lamm"
+  },
+  "host": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64"
+  },
+  "duration_seconds": 576.4,
+  "python": "3.12.12",
+  "lockfile": "requirements.lock.txt",
+  "entrypoint": "reproduce.py",
+  "entrypoint_sha256": "ae684015ea375b9dbf575395abed20b42aafcedbb246cf8e9fc8b24e952814e8",
+  "results_sha256": "eb290a5fad558873040470ee340154e9bef12f30cdac348a02039899361d4fbe",
+  "lockfile_sha256": "8e23c1c90f1d6b93c7c26c2ffb446905d3ebd223e87a56f19116c3756effd1ee",
+  "command": "bicycle-python reproduce.py"
+}

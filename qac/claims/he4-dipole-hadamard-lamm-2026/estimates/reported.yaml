@@ -1,0 +1,45 @@
+schema_version: '1.0'
+kind: reported
+claim_id: he4-dipole-hadamard-lamm-2026
+figures:
+  logical_qubits:
+    value: 170
+    unit: count
+    locator: estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028').lq
+    note: Stated as 120 to 170
+  t_count:
+    value: 1
+    unit: count
+    locator: circuits/ch03_he4_dipole_hadamard/counts.json, circuit/D600_measured/n_t_fixed
+    note: >-
+      T and T-dagger gates written in the circuit. The source's folded total is the hard_operations figure
+  rotation_count:
+    value: 48
+    unit: count
+    locator: circuits/ch03_he4_dipole_hadamard/counts.json, circuit/D600_measured/n_rot
+  hard_operations:
+    value: 100516
+    unit: count
+    qualifier: rounded
+    locator: estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028').hard_ops
+    note: >-
+      Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit
+      per rotation. The model gives 17,020 to 100,516 for D = 100 to 600 configurations. This is the D
+      = 600 end
+  runtime_seconds:
+    value: 0.100616
+    unit: seconds
+    qualifier: lower_bound
+    locator: estimates/ch03_mu2e_0nubb.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s
+    note: >-
+      One shot, serial on one machine: one microsecond per T gate plus 0.1 ms per shot. At the D = 600
+      end of the model's range
+  toffoli_count:
+    value: 12691
+    unit: count
+    locator: circuits/ch03_he4_dipole_hadamard/counts.json, circuit/D600_measured/n_toffoli
+notes:
+- Read from the chapter model and from the circuit's counts.json in the source repository.
+- >-
+  The keys rotation_count and hard_operations belong to the schema proposal in qac/schema_proposal of
+  the source repository.

@@ -1,0 +1,104 @@
+schema_version: '1.0'
+kind: attempt
+claim_id: scalar-bubble-6x6-lamm-2026
+reproduction_id: qlx-2026-12
+tool:
+  name: CUDA-Q Logical (QLX), alpha release
+  role: >-
+    QLX replays the circuit file gate by gate as a logical kernel and counts its logical resources. Its
+    scheduler then places every operation on a surface-code device with magic-state factories and returns
+    physical qubits, run time and failure probability.
+scenarios:
+  qlx-surface-ten-factories:
+    label: Surface code with ten factories
+    description: >-
+      Surface code at a physical error rate of one in a thousand and a one microsecond code cycle, with
+      ten magic-state factories as the source assumes. Toffoli gates use CCZ states from catalysed factories
+      following Gidney and Fowler (2019). T gates and rotations use T states from 15-to-1 factories. The
+      ten factories are split between the two kinds in proportion to the factory time each kind needs.
+      Each rotation is a ladder of T gates with the length of the source's synthesis rule, rounded up.
+      The code distance is the smallest that keeps the failure probability of one shot below one percent.
+      The device follows the reference device that ships with QLX.
+    references:
+    - label: >-
+        Gidney and Fowler, Efficient magic state factories with a catalyzed |CCZ> to 2|T> transformation
+        (2019)
+      url: https://arxiv.org/abs/1812.01238
+    - label: >-
+        Gidney and Ekerå, How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits
+        (2019)
+      url: https://arxiv.org/abs/1905.09749
+  qlx-atoms-tricycle-ccz:
+    label: Neutral atoms with tricycle CCZ blocks
+    description: >-
+      The same surface-code compute region on a neutral-atom array, at an error rate of one in a thousand
+      with a code cycle and a reaction time of one millisecond, as in Zhou et al. (2025). The catalysed
+      CCZ factories are replaced by blocks of the tricycle code with 84 data qubits and six logical qubits
+      of Menon et al. (2025). A block yields two CCZ states through a transversal circuit and is kept
+      when no check fires, which that paper finds for about 8.5 percent of the samples. The checks of
+      a tricycle code are not local in two dimensions, so the scenario needs qubits that can be moved.
+      T states come from the 15-to-1 factories of the first scenario.
+    references:
+    - label: >-
+        Menon et al., Magic tricycles: Efficient magic state generation with finite block-length quantum
+        LDPC codes (2025)
+      url: https://arxiv.org/abs/2508.10714
+    - label: >-
+        Zhou et al., Resource analysis of low-overhead transversal architectures for reconfigurable atom
+        arrays (2025)
+      url: https://arxiv.org/abs/2505.15907
+  qlx-atoms-erasure-tricycle-ccz:
+    label: Neutral atoms with erasure conversion
+    description: >-
+      The neutral-atom scenario with 98 percent of the errors converted to erasures. Wu et al. (2022)
+      find that this raises the threshold of the surface code from 0.94 to 4.15 percent, and the scenario
+      uses the higher threshold in the scaling law of the compute region. The factories are unchanged.
+    references:
+    - label: >-
+        Wu, Kolkowitz, Puri, and Thompson, Erasure conversion for fault-tolerant quantum computing in
+        alkaline earth Rydberg atom arrays (2022)
+      url: https://arxiv.org/abs/2201.03540
+outcome:
+  status: stopped
+  message: 'qlx-surface-ten-factories: the factories alone exceed the failure budget'
+  reason: >-
+    The script scheduled the whole circuit at the first listed code distance and then stopped on its own
+    check, which is the same in every record. The scenarios fix ten factories and the stock 15-to-1 T
+    factory of QLX at distance 15. With a ladder of 22 T gates on each of its 39,672 rotations and its
+    15,876 T gates, the circuit needs 888,660 T states. In a side run on the last part of the circuit
+    QLX assigned each T state of that factory a failure of 3.5e-8. At that rate the factories alone give
+    0.031 against the budget of 0.01, at any code distance of the compute region. The scenarios, the factory
+    and the budget are shared by all records of this set and were not changed for this circuit.
+deviations_from_reported:
+- aspect: T count per shot
+  reported: >-
+    909,452 T gates, the model's count, which leaves out the last layer of centering phases of the Fourier
+    transform
+  used: The record's circuit, which has that layer and folds to 911,117 T gates
+  why: >-
+    The layer is diagonal in the field basis, so a readout of the field would not see it. The readout
+    is not built, and the circuit keeps the layer. The reported Toffoli, rotation and T counts are the
+    circuit's, so they fold to the circuit's figure and not to the reported T count.
+- aspect: Circuit file
+  reported: One Trotter step as a file, and a manifest that states how 20 steps make the full circuit
+  used: The full circuit, put together from the committed step file and the manifest
+  why: >-
+    Step 1 differs from the other steps in the angles of 144 rotations, and one layer of phases follows
+    the last step. The checksum of the assembled text is the one the manifest gives.
+notes:
+- >-
+  The reproduction reads circuit.qasm, the record's circuit, which erases each ancilla by a mid-circuit
+  measurement with feed-forward. It is put together from the one-step file and manifest.json of the source
+  repository. instance.json holds its checksum, which is the one the manifest gives, and the lines at
+  which the steps begin.
+- >-
+  The run stopped after about 1.3 hours on one core of a 32-core workstation. No run.json exists, so that
+  time is not in the record. The time, the failure per T state and the counts of the next note are in
+  qac/side_runs.json of the source repository.
+- >-
+  In a separate run of the first step of the script, QLX counted 174 qubits, 15,876 T gates, 39,672 rotations,
+  4,320 Toffoli gates and 4,320 measurements for the whole circuit, equal to our own count. These counts
+  are in no results.json.
+- >-
+  Only the first scenario was reached. That the two neutral-atom scenarios stop in the same way rests
+  on the failure per T state measured on the last part of the circuit, not on a run of those scenarios.

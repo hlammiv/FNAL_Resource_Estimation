@@ -1,0 +1,38 @@
+{
+  "claim_id": "scalar-bubble-6x6-lamm-2026",
+  "reproduction_id": "qdk-2026-12",
+  "circuit_file": "circuit.qasm",
+  "circuit_sha256": "1cbac804f7c8212203711bb6bdc3c1efa775c75f0aa3367a2c5a70d4617f8d03",
+  "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
+  "source_path": "circuits/ch08_scalar_bubble/bubble_6x6_nphi16_step.qasm",
+  "walk_steps": 20,
+  "walk_steps_meaning": "first-order Trotter steps",
+  "eps_syn": 0.01,
+  "parameters": {
+    "field": "real scalar, biased double well",
+    "lattice": "6x6 periodic, 2+1D",
+    "field_points_per_site": 16,
+    "qubits_per_site": 4,
+    "trotter_steps": 20,
+    "trotter_order": 1,
+    "dt_m_phi": 0.1,
+    "a_m_phi": 0.5,
+    "workspace_qubits": 30,
+    "stand_in_couplings": {
+      "alpha": 0.5,
+      "lambda_over_m_phi": 0.194
+    },
+    "circuit_variant": "measure, exact"
+  },
+  "variant": "measured",
+  "assembly": {
+    "manifest": "circuits/ch08_scalar_bubble/manifest.json",
+    "name": "exact",
+    "statement": "The circuit is the `exact` assembly of 20 steps that circuits/ch08_scalar_bubble/manifest.json states for bubble_6x6_nphi16_step.qasm, which is the headline circuit of that directory.",
+    "header_lines": 4,
+    "steps": 20,
+    "lines_per_step": 8532,
+    "first_step_changed_lines": 144,
+    "epilogue_lines": 144
+  }
+}
