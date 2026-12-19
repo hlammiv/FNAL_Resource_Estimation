@@ -61,12 +61,12 @@
     170
    ],
    "t": [
-    17020.340034297187,
-    100516.34003429719
+    11658.13319818281,
+    89498.13319818281
    ],
    "codesign": false,
-   "src": "app11 2028 box ('~120-170', '1.7e4-1.0e5 T per shot: insertion + complete load with its angle rotations at D = 1e2-600'; M3 ruling 2026-10-04: angle rotations folded in, model 17020.3-100516.3; referee G2 1.6e4-9.9e4 without them; the insertion alone 5.4e3 (R13) was the headline before)",
-   "note": "insertion + complete state load with its angle rotations (D = 1e2-600; 1.005x at D = 600); conditional on D"
+   "src": "ruling 2026-12-19, after the explicit circuit: model 11658.1-89498.1 T per shot at D = 1e2-600 (the dipole's 24 strings, no PREPARE^dag, the load as built with its angle rotations, measured AND erasure), to be printed '1.2e4-8.9e4'. The app11 2028 box ('~120-170', '1.7e4-1.0e5 T per shot: insertion + complete load with its angle rotations at D = 1e2-600') holds the count before the ruling, model 17020.3-100516.3 (M3 ruling 2026-10-04. Referee G2 1.6e4-9.9e4 without the angle rotations. The insertion alone 5.4e3 (R13) was the headline before)",
+   "note": "insertion of the dipole's 24 strings without PREPARE^dag + complete state load as built with its angle rotations (D = 1e2-600. 0.895x the 1e5 reference count at D = 600, largest D under it 671). Conditional on D. Each AND is erased by a mid-circuit measurement (ruling 2026-12-19, after the explicit circuit)"
   },
   {
    "ch": 3,
@@ -563,7 +563,7 @@
    "t_bound": null,
    "conditional": false,
    "reconciled": true,
-   "note": "app05:128 prints 9.1e5 = 1263.1 x 36 x 20, unreduced (RV1118-8d; c_T derived here, R12; slope times 10 and 20 steps, ruling 2026-10-11)"
+   "note": "app05:128 prints 9.1e5 = 1263.1 x 36 x 20, unreduced (RV1118-8d; c_T derived here, R12; slope times 10 and 20 steps, ruling 2026-10-11). Second-order field-basis product with the same counts, readout in the field basis (ruling 2026-12-19, after the explicit circuit)"
   },
   {
    "ch": 8,
@@ -582,7 +582,7 @@
    "t_bound": null,
    "conditional": false,
    "reconciled": false,
-   "note": "r16 record (not printed in the chapter): 158 LQ, 1.9e5 T at 12 steps, unreduced (AUD1121-3, 2026-11-21: the 3.3x reduction was dropped by RV1118-8d; was 5.9e4)"
+   "note": "r16 record (not printed in the chapter): 158 LQ, 1.9e5 T at 12 steps, unreduced (AUD1121-3, 2026-11-21: the 3.3x reduction was dropped by RV1118-8d; was 5.9e4). Gate count only (ruling 2026-12-19): the four field values are 1.58 apart against a site width of 0.53 and the first oscillator gap is 61% low, so this row is not a usable field grid"
   },
   {
    "ch": 8,
