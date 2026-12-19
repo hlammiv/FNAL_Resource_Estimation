@@ -42,6 +42,16 @@ publication_notes: >-
   Draft prepared by the source's authors as a proposal to QAC. The assessment is an author
   self-assessment until QAC reviews the record.
 
+# What circuit.qasm is in a reproduction directory. `file` is the sentence in the notes of every
+# tool below. For a circuit with a measured and a unitary variant (Chs. 3 and 8) the builder
+# puts one of the other four in its place.
+circuit_notes:
+  file: The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json holds its checksum.
+  measured: The reproduction reads circuit.qasm, a byte copy of the record's circuit in the source repository. That is the variant that erases each ancilla by a mid-circuit measurement with feed-forward. instance.json holds its checksum.
+  measured_assembled: The reproduction reads circuit.qasm, the record's circuit, which erases each ancilla by a mid-circuit measurement with feed-forward. It is put together from the one-step file and manifest.json of the source repository. instance.json holds its checksum, which is the one the manifest gives, and the lines at which the steps begin.
+  unitary: The reproduction reads circuit.qasm, a byte copy of the unitary variant of the record's circuit in the source repository, in which a second Toffoli erases each ancilla. instance.json holds its checksum, the checksum of the record's circuit, and the ratio of the T counts of the two files.
+  unitary_assembled: The reproduction reads circuit.qasm, the unitary variant of the record's circuit, in which a second Toffoli erases each ancilla. It is put together from the one-step file and manifest.json of the source repository. instance.json holds its checksum, the checksum of the record's circuit, the ratio of the T counts of the two files, and the lines at which the steps begin.
+
 reported_notes:
   - Read from the chapter model and from the circuit's counts.json in the source repository.
   - The keys rotation_count and hard_operations belong to the schema proposal in qac/schema_proposal of the source repository.
@@ -195,6 +205,7 @@ deviations:
     used: Error rates of the scenarios, with the code distance selected by the estimator for the failure budget
     why: The source gives no physical model, so there is no distance to impose.
 
+interpretation_label: consistent_with_caveats
 interpretation: >-
   The Toffoli, T and rotation counts of the circuit file agree with the source, and the source's T count per
   shot follows from them. The physical figures are new. They depend on the factory design,
@@ -292,6 +303,7 @@ qlx:
       used: Error rates of the scenarios, with the smallest listed code distance that meets the failure budget
       why: The source gives no physical model, so there is no distance to impose.
 
+  interpretation_label: consistent_with_caveats
   interpretation: >-
     QLX reads the same Toffoli, T and rotation counts from the circuit file as the QDK and the
     source. Its physical figures come from other factory models and from a fixed number of
@@ -381,6 +393,7 @@ bicycle:
       used: 125 nanoseconds per timestep, which is one syndrome cycle per microsecond
       why: The paper gives no duration. The value is our assumption and matches the code cycle of the surface-code scenarios.
 
+  interpretation_label: consistent_with_caveats
   interpretation: >-
     Qiskit reads the same Toffoli, T and rotation counts from the circuit file as the QDK and
     the source. The physical figures are for another code and another way of computing, so they
@@ -442,12 +455,13 @@ tables:
     - aspect: Logical qubits after layout
       reported: The algorithmic register only
       used: The 204 logical qubits of the tabulated machine
-      why: The paper tabulates machines of about 100, 200 and 300 logical qubits. The one with nine factories of this kind and 204 logical qubits holds every circuit of this set.
+      why: The paper tabulates machines of about 100, 200 and 300 logical qubits. The record uses the one with nine factories of this kind and 204 logical qubits, which holds this circuit.
     - aspect: Code distance and physical error rate
       reported: Not stated
       used: Distance 9 at a physical error rate of one in ten thousand
       why: The paper gives its figures at this error rate only.
 
+  interpretation_label: consistent_with_caveats
   interpretation: >-
     The row is a cost table and no reproduction by a tool. It places the circuit on a published
     trapped-ion machine under the assumptions listed with the scenario.
@@ -455,9 +469,9 @@ tables:
   reproduction_notes:
     - The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json holds its checksum.
     - Every number of the paper is in scenarios.json, and qac/table_scenarios.py in the source repository names the table of each.
-    - The machine is larger than three of the four circuits need. A smaller one would need the paper's layout rules for the transport qubits, which it does not give in closed form.
+    - The machine is larger than three of the four circuits of Chs. 2, 4, 5 and 7 need. A smaller one would need the paper's layout rules for the transport qubits, which it does not give in closed form.
     - The failure estimate has one term per pair of T gates, one per syndrome extraction cycle and block, and one per logical measurement. results.json lists the three terms.
-    - The lifted-product architecture for neutral atoms of Cain et al. (2026) is not included. That paper covers circuits of Clifford and Toffoli gates and offers T states at an error near one in a million, which is too high for three of the four circuits.
+    - The lifted-product architecture for neutral atoms of Cain et al. (2026) is not included. That paper covers circuits of Clifford and Toffoli gates and offers T states at an error near one in a million, which is too high for three of the four circuits of Chs. 2, 4, 5 and 7. The circuits of Chs. 3 and 8 were not checked against it.
 
 # The Pauli-based-computation reproduction, with the compiler of Anand et al. Same keys as above.
 pbc:
@@ -559,6 +573,7 @@ pbc:
       used: One microsecond
       why: The tool counts cycles and gives no duration. The value is our assumption and matches the code cycle of the surface-code scenarios.
 
+  interpretation_label: consistent_with_caveats
   interpretation: >-
     The script reads the same Toffoli, T and rotation counts from the circuit file as the QDK
     and the source, and the tool's own lowering gives the T-like count it schedules. The

@@ -18,9 +18,19 @@ existing record.
 | `results.schema.json` | optional `architecture.reaction_time_ns` and `architecture.platform` | QLX devices carry a reaction time |
 | `results.schema.json` | optional `scope` in a physical scenario. With `logical_schedule` the scenario needs no `architecture`, qubit counts or failure probability | The PBC compiler schedules Pauli measurements on a code-surgery cost model and does not count physical qubits. Its run time is a count of code cycles at an assumed cycle time |
 | `results.schema.json` | `code.family` may be `bivariate_bicycle` or `qldpc`, with free `code.parameters` | The bicycle, walking cat and PBC scenarios use codes other than the surface code. The QDK scenarios use `code.parameters` to name a variant of the surface code |
+| `results.schema.json` | a value of `inputs.parameters` may be one map of names to scalars | The Ch. 8 instance records its stand-in couplings as one named set |
 | `estimate.schema.json` | figures and figure maps may hold `rotation_count` and `hard_operations` | The report states both |
+| `estimate.schema.json`, `qacclaims/validate.py`, `qacclaims/build.py` | a third kind of record, `attempt`, in `estimates/attempt-<id>.yaml`: the tool, the scenarios, and an `outcome` with the status `stopped`, the message the script stopped with and the reason | v1.0 requires `results.json` and `run.json` in every directory under `reproductions/`. A run that stopped has neither, and leaving its directory out would hide that the tool was tried |
 | `claim.schema.json` | `domain` may be `high_energy_physics` or `nuclear_physics` | v1.0 has no domain for these applications |
 | `claim.schema.json`, `qacclaims/loader.py` | findings may name the two new figures, with their units | Follows from the two new figures |
+
+An attempt holds the script and its inputs and no results. The validator requires its entry point
+and refuses a `results.json` or a `run.json` beside it. An attempt may hold no number, as a
+reproduction record may not. The built record lists attempts under `attempts`, apart from
+`reproductions`, so no comparison is made from them.
+
+The proposal adds no field for measurements with feed-forward. A tool that counts them puts the
+counts in `tool_counts`.
 
 `python -m qac.registry validate` applies the patch to a temporary copy of QAC's schemas and tools.
 `python -m qac.registry validate --stock` leaves them as they are. The tests pin which rules of

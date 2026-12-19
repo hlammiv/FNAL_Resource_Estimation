@@ -9,27 +9,33 @@
 
 > {{ headline }}
 
+[[?claim_counts]]
 The source reports {{ reported.figures.logical_qubits.value | n }} logical qubits and
 {{ reported.figures.hard_operations.value | sci }} T gates per shot. [[counts_sentence]]
 The T count is a fold of the circuit under the source's conventions: {{ assumptions_as_reported.t_gates_per_toffoli.value }}
 T gates per Toffoli, the T gates written in the circuit, and repeat-until-success synthesis of the
 {{ reported.figures.rotation_count.value | n }} rotations at a total synthesis error of
 {{ assumptions_as_reported.synthesis_error_per_shot.value | g }} per shot.
+[[/claim_counts]]
 
+[[?wall_time]]
 The source states no physical model. Its only physical figure is a wall time of
 {{ reported.figures.runtime_seconds.value | g }} s per shot, from one T gate per microsecond with
 about {{ assumptions_as_reported.magic_state_factories.value }} factories.
+[[/wall_time]]
 
 ## What we did
 
+[[?circuit_paragraph]]
 The circuit is published as an OpenQASM 3 file,
 [`[[circuit_path]]`]({{ links[label=Circuit file].url }}). We gave that file to the
 [QDK]({{ links[label=QDK (resource estimator)].url }}) (version {{ reproductions.1.results.tooling.packages.qdk }})
 and did not use the source's own counting code.
+[[/circuit_paragraph]]
 
 **Logical counts.** The QDK finds {{ reproductions.1.results.logical.num_qubits | n }} qubits,
 {{ reproductions.1.results.logical.toffoli_count | n }} Toffoli gates,
-{{ reproductions.1.results.logical.t_count | n }} T gates,
+{{ reproductions.1.results.logical.t_count | n }} [[t_noun]],
 {{ reproductions.1.results.logical.rotation_count | n }} rotations and
 {{ reproductions.1.results.logical.measurement_count | n }} measurements over
 {{ reproductions.1.results.logical.walk_steps | n }} [[walk_steps_meaning]]. The source's fold applied
@@ -62,56 +68,67 @@ the hardware. Cultivation grows the T states inside surface-code patches on the 
 row. The neutral-atom and Majorana rows use the qubit models that ship with the QDK, each with its
 own form of the surface code. The last row is the slow clock at an error rate of one in ten thousand.
 
+[[+qdk_note]]
+[[?qlx_section]]
 **A second tool.** We also gave the file to CUDA-Q Logical (QLX), which replays it gate by gate and
 schedules every operation on a surface-code device. QLX finds
-{{ reproductions.2.results.logical.toffoli_count | n }} Toffoli gates,
-{{ reproductions.2.results.logical.t_count | n }} T gates and
-{{ reproductions.2.results.logical.rotation_count | n }} rotations on
-{{ reproductions.2.results.logical.num_qubits | n }} qubits. QLX does not choose the number of
+{{ reproductions.[[i_qlx]].results.logical.toffoli_count | n }} Toffoli gates,
+{{ reproductions.[[i_qlx]].results.logical.t_count | n }} [[t_noun]] and
+{{ reproductions.[[i_qlx]].results.logical.rotation_count | n }} rotations on
+{{ reproductions.[[i_qlx]].results.logical.num_qubits | n }} qubits. QLX does not choose the number of
 factories, so the device has the source's {{ assumptions_as_reported.magic_state_factories.value }}.
-Each rotation is a ladder of {{ reproductions.2.results.physical.0.t_states_per_rotation }} T gates,
+Each rotation is a ladder of {{ reproductions.[[i_qlx]].results.physical.0.t_states_per_rotation }} T gates,
 which is the source's synthesis rule rounded up.
 
 | scenario | code cycle (ns) | code distance | factories | physical qubits | run time per shot (s) |
 |---|---|---|---|---|---|
-| Ten factories | {{ reproductions.2.results.physical.0.code.cycle_time_ns | n }} | {{ reproductions.2.results.physical.0.code.distance }} | {{ reproductions.2.results.physical.0.factories }} | {{ reproductions.2.results.physical.0.physical_qubits | n }} | {{ reproductions.2.results.physical.0.runtime_seconds | g }} |
-| Neutral atoms, tricycle CCZ blocks | {{ reproductions.2.results.physical.1.code.cycle_time_ns | n }} | {{ reproductions.2.results.physical.1.code.distance }} | {{ reproductions.2.results.physical.1.factories }} | {{ reproductions.2.results.physical.1.physical_qubits | n }} | {{ reproductions.2.results.physical.1.runtime_seconds | g }} |
-| Neutral atoms, erasure conversion | {{ reproductions.2.results.physical.2.code.cycle_time_ns | n }} | {{ reproductions.2.results.physical.2.code.distance }} | {{ reproductions.2.results.physical.2.factories }} | {{ reproductions.2.results.physical.2.physical_qubits | n }} | {{ reproductions.2.results.physical.2.runtime_seconds | g }} |
+| Ten factories | {{ reproductions.[[i_qlx]].results.physical.0.code.cycle_time_ns | n }} | {{ reproductions.[[i_qlx]].results.physical.0.code.distance }} | {{ reproductions.[[i_qlx]].results.physical.0.factories }} | {{ reproductions.[[i_qlx]].results.physical.0.physical_qubits | n }} | {{ reproductions.[[i_qlx]].results.physical.0.runtime_seconds | g }} |
+| Neutral atoms, tricycle CCZ blocks | {{ reproductions.[[i_qlx]].results.physical.1.code.cycle_time_ns | n }} | {{ reproductions.[[i_qlx]].results.physical.1.code.distance }} | {{ reproductions.[[i_qlx]].results.physical.1.factories }} | {{ reproductions.[[i_qlx]].results.physical.1.physical_qubits | n }} | {{ reproductions.[[i_qlx]].results.physical.1.runtime_seconds | g }} |
+| Neutral atoms, erasure conversion | {{ reproductions.[[i_qlx]].results.physical.2.code.cycle_time_ns | n }} | {{ reproductions.[[i_qlx]].results.physical.2.code.distance }} | {{ reproductions.[[i_qlx]].results.physical.2.factories }} | {{ reproductions.[[i_qlx]].results.physical.2.physical_qubits | n }} | {{ reproductions.[[i_qlx]].results.physical.2.runtime_seconds | g }} |
 
 Every QLX scenario allows a failure probability of
-{{ reproductions.2.results.physical.0.error_budget | g }} per shot at a physical error rate of
-{{ reproductions.2.results.physical.0.architecture.physical_error_rate | g }}. The second and third
+{{ reproductions.[[i_qlx]].results.physical.0.error_budget | g }} per shot at a physical error rate of
+{{ reproductions.[[i_qlx]].results.physical.0.architecture.physical_error_rate | g }}. The second and third
 rows move the device to a neutral-atom array with a code cycle of one millisecond. There the CCZ
 states come from blocks of a tricycle code, whose checks need qubits that can be moved. In the
 third row most errors are converted to erasures, which raises the threshold of the surface code.
+[[/qlx_section]]
 
+[[+qlx_note]]
+[[?bicycle_intro]]
 **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which
 the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical
 processing unit beside each block. We gave it the same file. Qiskit first rewrites the circuit as
 Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each rotation of
-another angle, with about {{ reproductions.3.results.physical.0.t_states_per_rotation }} T gates.
+another angle, with about {{ reproductions.[[i_bicycle]].results.physical.0.t_states_per_rotation }} T gates.
+[[/bicycle_intro]]
 
 | scenario | physical error rate | modules | T injections | physical qubits | run time per shot (s) | failure probability |
 |---|---|---|---|---|---|---|
-| Two-gross code | {{ reproductions.3.results.physical.0.architecture.physical_error_rate | g }} | {{ reproductions.3.results.physical.0.tool_counts.modules | n }} | {{ reproductions.3.results.physical.0.tool_counts.t_injections | n }} | {{ reproductions.3.results.physical.0.physical_qubits | n }} | {{ reproductions.3.results.physical.0.runtime_seconds | g }} | {{ reproductions.3.results.physical.0.achieved_error | g }} |
-| Two-gross code, lower error rate | {{ reproductions.3.results.physical.1.architecture.physical_error_rate | g }} | {{ reproductions.3.results.physical.1.tool_counts.modules | n }} | {{ reproductions.3.results.physical.1.tool_counts.t_injections | n }} | {{ reproductions.3.results.physical.1.physical_qubits | n }} | {{ reproductions.3.results.physical.1.runtime_seconds | g }} | {{ reproductions.3.results.physical.1.achieved_error | g }} |
+| Two-gross code | {{ reproductions.[[i_bicycle]].results.physical.0.architecture.physical_error_rate | g }} | {{ reproductions.[[i_bicycle]].results.physical.0.tool_counts.modules | n }} | {{ reproductions.[[i_bicycle]].results.physical.0.tool_counts.t_injections | n }} | {{ reproductions.[[i_bicycle]].results.physical.0.physical_qubits | n }} | {{ reproductions.[[i_bicycle]].results.physical.0.runtime_seconds | g }} | {{ reproductions.[[i_bicycle]].results.physical.0.achieved_error | g }} |
+| Two-gross code, lower error rate | {{ reproductions.[[i_bicycle]].results.physical.1.architecture.physical_error_rate | g }} | {{ reproductions.[[i_bicycle]].results.physical.1.tool_counts.modules | n }} | {{ reproductions.[[i_bicycle]].results.physical.1.tool_counts.t_injections | n }} | {{ reproductions.[[i_bicycle]].results.physical.1.physical_qubits | n }} | {{ reproductions.[[i_bicycle]].results.physical.1.runtime_seconds | g }} | {{ reproductions.[[i_bicycle]].results.physical.1.achieved_error | g }} |
 
+[[?bicycle_closing]]
 Both rows use the two-gross code, which holds twelve logical qubits in 288 data qubits at distance
 18. The physical qubits are those of Table 1 of Yoder et al. (2025) for the modules and one T
 factory. The paper counts time in physical operations and gives no duration, so the run time
 assumes one syndrome cycle per microsecond. The gross code is absent because the circuit fails on
 it with a probability above the budget at both error rates.
+[[/bicycle_closing]]
 
+[[?tables_section]]
 **A cost table for trapped ions.** For the walking cat architecture of Tripier et al. (2026) we
 found no tool that takes a circuit, so this row applies the tables of the paper to the gate counts.
-The machine has {{ reproductions.4.results.physical.0.tool_counts.memory_blocks | n }} code blocks
-and {{ reproductions.4.results.physical.0.logical_qubits | n }} logical qubits at a physical error
-rate of {{ reproductions.4.results.physical.0.architecture.physical_error_rate | g }}. It needs
-{{ reproductions.4.results.physical.0.physical_qubits | n }} physical qubits and
-{{ reproductions.4.results.physical.0.runtime_seconds | n }} s per shot, with a failure estimate of
-{{ reproductions.4.results.physical.0.achieved_error | g }}. The run time takes the paper's rate for
+The machine has {{ reproductions.[[i_tables]].results.physical.0.tool_counts.memory_blocks | n }} code blocks
+and {{ reproductions.[[i_tables]].results.physical.0.logical_qubits | n }} logical qubits at a physical error
+rate of {{ reproductions.[[i_tables]].results.physical.0.architecture.physical_error_rate | g }}. It needs
+{{ reproductions.[[i_tables]].results.physical.0.physical_qubits | n }} physical qubits and
+{{ reproductions.[[i_tables]].results.physical.0.runtime_seconds | n }} s per shot, with a failure estimate of
+{{ reproductions.[[i_tables]].results.physical.0.achieved_error | g }}. The run time takes the paper's rate for
 its own compiled factoring circuit, and the failure estimate is our sum of the paper's error rates.
+[[/tables_section]]
 
+[[?pbc_intro]]
 **A compiler for QLDPC codes.** The PBC compiler of Anand et al. (2026), for Pauli-based
 computation, takes a Clifford+T circuit,
 rewrites it as Pauli product measurements and schedules them on a QLDPC memory with code surgery,
@@ -120,6 +137,7 @@ against a periodic supply of magic states. Its gridsynth step lowers the file to
 {{ reproductions.0.results.physical.1.t_states_per_rotation }} T gates per rotation. Their minimum depth is
 {{ reproductions.0.results.physical.1.tool_counts.depth | n }} layers, and a measurement acts on
 {{ reproductions.0.results.physical.1.tool_counts.mean_pauli_weight }} qubits on average. [[pbc_paragraph]]
+[[/pbc_intro]]
 
 | factories | period (cycles) | d | makespan (cycles) | run time per shot (s) | batches in the highest tier |
 |---|---|---|---|---|---|
@@ -150,21 +168,25 @@ surgery at distance {{ reproductions.1.results.physical.0.code.distance }} and u
 the {{ reproductions.1.results.logical.num_qubits | n }} qubits of the circuit become
 {{ reproductions.1.results.physical.0.logical_qubits | n }} logical qubits.
 
+[[?qlx_comparison]]
 With ten factories QLX schedules one shot in
-{{ reproductions.2.results.physical.0.runtime_seconds | g }} s. The source's rate of T gates gives
+{{ reproductions.[[i_qlx]].results.physical.0.runtime_seconds | g }} s. The source's rate of T gates gives
 {{ reported.figures.runtime_seconds.value | g }} s, and the QDK with at most ten factories gives
 {{ reproductions.1.results.physical.4.runtime_seconds | g }} s. The two tools use different factory
 models. In QLX a Toffoli consumes one CCZ state from a catalysed factory, while in the first QDK
 scenario it is built from T states. QLX needs
-{{ reproductions.2.results.physical.0.physical_qubits | n }} physical qubits at distance
-{{ reproductions.2.results.physical.0.code.distance }}, of which
-{{ reproductions.2.results.physical.0.factory_qubits | n }} are in the factories.
+{{ reproductions.[[i_qlx]].results.physical.0.physical_qubits | n }} physical qubits at distance
+{{ reproductions.[[i_qlx]].results.physical.0.code.distance }}, of which
+{{ reproductions.[[i_qlx]].results.physical.0.factory_qubits | n }} are in the factories.
+[[/qlx_comparison]]
 
+[[?bicycle_comparison]]
 On the two-gross code the compiler needs
-{{ reproductions.3.results.physical.0.physical_qubits | n }} physical qubits at the same error rate
-and {{ reproductions.3.results.physical.0.runtime_seconds | g }} s per shot. The architecture has
+{{ reproductions.[[i_bicycle]].results.physical.0.physical_qubits | n }} physical qubits at the same error rate
+and {{ reproductions.[[i_bicycle]].results.physical.0.runtime_seconds | g }} s per shot. The architecture has
 one T factory, and every T gate is a measurement across the modules that takes several thousand
 physical operations. The surface-code estimates use many factories and far more qubits.
+[[/bicycle_comparison]]
 
 With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
 {{ reproductions.0.results.physical.1.runtime_seconds | g }} s, against {{ reproductions.1.results.physical.0.runtime_seconds | g }} s
@@ -192,22 +214,28 @@ qacclaims execute claims/[[slug]]/reproductions/[[reproduction_id]]
 
 The second command reruns the script and reports any difference from the committed `results.json`.
 
+[[?qlx_reproducing]]
 The QLX reproduction, `reproductions/[[qlx_reproduction_id]]/reproduce.py`, runs inside the QLX alpha
 container image, which NVIDIA distributes and which is not part of the record. `results.json`
 records the image id, `[[qlx_image_id]]`. The script takes about
-{{ reproductions.2.run.duration_seconds | n }} seconds.
+{{ reproductions.[[i_qlx]].run.duration_seconds | n }} seconds.
+[[/qlx_reproducing]]
 
 The bicycle reproduction, `reproductions/[[bicycle_reproduction_id]]/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `[[bicycle_commit]]`. The
-script takes about {{ reproductions.3.run.duration_seconds | n }} seconds.
+script takes about {{ reproductions.[[i_bicycle]].run.duration_seconds | n }} seconds.
 
+[[?pbc_reproducing]]
 The PBC reproduction, `reproductions/[[pbc_reproduction_id]]/reproduce.py`, needs Python 3.13 with
 the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit
 `[[pbc_commit]]`. The script took {{ reproductions.0.run.duration_seconds | hours }} on a 32-core
 workstation.
+[[/pbc_reproducing]]
 
+[[?tables_reproducing]]
 The cost table, `reproductions/[[tables_reproduction_id]]/reproduce.py`, needs the Python standard
 library only.
+[[/tables_reproducing]]
 
 The record uses figure keys and input fields that QAC's schema v1.0 does not have. They are listed in
 `qac/schema_proposal` of the [source repository]({{ links[label=Source repository].url }}).

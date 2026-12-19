@@ -72,8 +72,8 @@ deviations_from_reported:
   reported: The algorithmic register only
   used: The 204 logical qubits of the tabulated machine
   why: >-
-    The paper tabulates machines of about 100, 200 and 300 logical qubits. The one with nine factories
-    of this kind and 204 logical qubits holds every circuit of this set.
+    The paper tabulates machines of about 100, 200 and 300 logical qubits. The record uses the one with
+    nine factories of this kind and 204 logical qubits, which holds this circuit.
 - aspect: Code distance and physical error rate
   reported: Not stated
   used: Distance 9 at a physical error rate of one in ten thousand
@@ -91,12 +91,13 @@ notes:
   Every number of the paper is in scenarios.json, and qac/table_scenarios.py in the source repository
   names the table of each.
 - >-
-  The machine is larger than three of the four circuits need. A smaller one would need the paper's layout
-  rules for the transport qubits, which it does not give in closed form.
+  The machine is larger than three of the four circuits of Chs. 2, 4, 5 and 7 need. A smaller one would
+  need the paper's layout rules for the transport qubits, which it does not give in closed form.
 - >-
   The failure estimate has one term per pair of T gates, one per syndrome extraction cycle and block,
   and one per logical measurement. results.json lists the three terms.
 - >-
   The lifted-product architecture for neutral atoms of Cain et al. (2026) is not included. That paper
   covers circuits of Clifford and Toffoli gates and offers T states at an error near one in a million,
-  which is too high for three of the four circuits.
+  which is too high for three of the four circuits of Chs. 2, 4, 5 and 7. The circuits of Chs. 3 and 8
+  were not checked against it.
