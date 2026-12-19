@@ -8,6 +8,10 @@ rotations at c_T = t_per_rotation(eps_rot_for(N_rot, EPS_SYN)) with N_rot the ar
 of the complete circuit (all steps), T and Tdg one T each. Counts are per shot, serial, on one machine.
 Logical qubits are the allocated register with its workspace. No synthesis ancilla is included.
 
+The headline circuit is build.HEADLINE: measured uncompute, half angles in the diagonal layer of step 1, no
+last centering layer. It assumes a field-basis readout (ruling of 2026-12-19). The first-order circuits keep
+the variant names they had before that ruling.
+
 T-depth: a Toffoli is one layer, a T gate one layer, a rotation c_T layers, each gate as soon as its qubits are
 free (build.weighted_depth), with no limit on rotations in flight. A second figure caps the rotations in
 flight (build.rotation_layers with a cap) and multiplies the layers by c_T, which is how the model's 2028
@@ -29,23 +33,40 @@ import build as B  # noqa: E402
 from estimates import ch08_baryogenesis as M  # noqa: E402
 from estimates.common import EPS_SYN, eps_rot_for, t_per_rotation, toffoli_t  # noqa: E402
 
-HEADLINE = ("measure", "exact")
+HEADLINE = "measure_second_order_readout_dropped"
 VARIANTS = {
-    "measure_exact": dict(cphase="measure", boundary="exact",
-                          note="headline: the model's QFT (one Toffoli per controlled phase, measured uncompute), "
-                               "last centering layer kept. The committed step file assembles to this circuit "
-                               "by manifest.json, full_circuits.exact"),
-    "measure_readout_dropped": dict(cphase="measure", boundary="readout_dropped",
-                                    note="last centering layer dropped before a field-basis readout: the "
-                                         "model's accounting"),
-    "measure_explicit": dict(cphase="measure", boundary="explicit",
-                             note="both centering layers as their own gates: manifest.json, "
+    "measure_second_order_readout_dropped": dict(
+        cphase="measure", boundary="readout_dropped", product="second_order",
+        note="headline (ruling of 2026-12-19). It assumes a field-basis readout: (K V)^(n-1) K V^(1/2), that is "
+             "half angles in the diagonal layer of step 1, which gives second-order field probabilities, and no "
+             "last centering layer. The model's QFT (one Toffoli per controlled phase, measured uncompute). The "
+             "committed step file assembles to this circuit by manifest.json, full_circuits.headline"),
+    "toffoli_second_order_readout_dropped": dict(
+        cphase="toffoli", boundary="readout_dropped", product="second_order",
+        note="the headline as a unitary gate list: the AND ancilla is uncomputed by a second Toffoli. "
+             "manifest.json, full_circuits.headline of the _toffoli step file"),
+    "measure_second_order_exact": dict(
+        cphase="measure", boundary="exact", product="second_order",
+        note="the headline with the last centering layer kept: the operator (K V)^(n-1) K V^(1/2) exactly"),
+    "no_ancilla_second_order_readout_dropped": dict(
+        cphase="no_ancilla", boundary="readout_dropped", product="second_order",
+        note="the headline without ancillas: a controlled phase at distance >= 2 is three rotations"),
+    "measure_exact": dict(cphase="measure", boundary="exact", product="first_order",
+                          note="first order, last centering layer kept: the exact first-order product and the "
+                               "headline until the ruling of 2026-12-19. manifest.json, full_circuits.exact"),
+    "measure_readout_dropped": dict(cphase="measure", boundary="readout_dropped", product="first_order",
+                                    note="first order, last centering layer dropped before a field-basis readout. "
+                                         "Gate for gate the headline but for the angles of step 1"),
+    "measure_explicit": dict(cphase="measure", boundary="explicit", product="first_order",
+                             note="first order, both centering layers as their own gates: manifest.json, "
                                   "full_circuits.explicit"),
-    "toffoli_exact": dict(cphase="toffoli", boundary="exact",
-                          note="unitary gate list: the AND ancilla is uncomputed by a second Toffoli"),
-    "no_ancilla_exact": dict(cphase="no_ancilla", boundary="exact",
-                             note="no ancilla: a controlled phase at distance >= 2 is three rotations"),
+    "toffoli_exact": dict(cphase="toffoli", boundary="exact", product="first_order",
+                          note="first order as a unitary gate list: the AND ancilla is uncomputed by a second "
+                               "Toffoli"),
+    "no_ancilla_exact": dict(cphase="no_ancilla", boundary="exact", product="first_order",
+                             note="first order, no ancilla: a controlled phase at distance >= 2 is three rotations"),
 }
+EARLY_VARIANTS = (HEADLINE, "toffoli_second_order_readout_dropped", "measure_exact", "measure_readout_dropped")
 DEPTH_CAPS = (10, 29, 30)     # 10 factories of the report baseline; A = 29-30 of the model's depth input
 MODEL_TERMS = {               # model primitive -> (blocks, what is counted)
     "scalar_onsite_polynomial": (("onsite",), "rot"),
@@ -58,6 +79,11 @@ MODEL_TERMS = {               # model primitive -> (blocks, what is counted)
 
 def report_t(n_toffoli: float, n_rot: float, n_t: float, c_t: float) -> float:
     return toffoli_t(n_toffoli, "textbook") + n_t + n_rot * c_t
+
+
+def build_variant(inst: B.Instance, vname: str) -> B.Circuit:
+    v = VARIANTS[vname]
+    return B.build_circuit(inst, v["cphase"], v["boundary"], product=v["product"])
 
 
 def model_values() -> dict:
@@ -173,6 +199,10 @@ def line_items(w: dict, m: dict) -> list:
 def main() -> dict:
     model = model_values()
     out = dict(
+        headline=dict(variant=HEADLINE, **B.HEADLINE,
+                      assumption="The readout is in the field basis. Under that assumption the diagonal layer "
+                                 "of step 1 has half angles, which gives second-order field probabilities, and "
+                                 "the last centering layer is omitted (ruling of 2026-12-19)."),
         convention=dict(t_per_toffoli=toffoli_t(1, "textbook"), eps_syn=EPS_SYN,
                         c_rot="estimates.common.t_per_rotation(eps_rot_for(N_rot, EPS_SYN)), N_rot of the "
                               "complete circuit",
@@ -185,6 +215,8 @@ def main() -> dict:
         model=model, instances={})
     # the generator defaults must be the model's instances
     assert B.N_ANC_MODEL == model["n_anc"]
+    assert B.EARLY_STEPS == {"bubble_6x6_nphi16": model["slope_early_steps"]}
+    assert {k: VARIANTS[HEADLINE][k] for k in B.HEADLINE} == B.HEADLINE
     uniform_l3 = 6.2555654198068105          # bubble_results.json vacuum_2028, alpha = 0.5, L3 uniform
     with open(os.path.join(REPO, "applications", "ch08_baryogenesis", "bubble", "bubble_results.json")) as fh:
         rec = [r for r in json.load(fh)["vacuum_2028"] if abs(r["alpha"] - B.ALPHA_STAND_IN) < 1e-12][0]
@@ -208,10 +240,13 @@ def main() -> dict:
         for vname, v in VARIANTS.items():
             if inst.n_q < 3 and v["cphase"] != "measure":
                 continue                  # no ancilla at n_q = 2: the three QFT modes are one gate list
-            c = B.build_circuit(inst, v["cphase"], v["boundary"])
+            c = build_variant(inst, vname)
             w = walk(c, inst)
             w["note"] = v["note"]
+            w.update(cphase=v["cphase"], boundary=v["boundary"], product=v["product"])
             w["line_items"] = line_items(w, m)
+            w["line_items_differing_from_model"] = [r["item"] for r in w["line_items"] if r["model"] is not None and (
+                r["circuit"] != r["model"] if r["model"] == 0 else abs(r["ratio"] - 1.0) > 1e-12)]
             w["t_total_over_model"] = w["t_total"] / m["t_total"]
             w["t_total_at_model_c_rot"] = report_t(w["n_toffoli"], w["n_rot"], w["n_t_fixed"], m["c_rot"])
             if "t_depth" in m:
@@ -222,12 +257,19 @@ def main() -> dict:
             early = B.replace(inst, n_steps=model["slope_early_steps"])
             rec["early_time_circuit"] = dict(n_steps=early.n_steps, model_t_total=model["slope_t_early"],
                                              model_source="model(a, '2028').intermediates['slope_t_early']")
-            for vname in ("measure_exact", "measure_readout_dropped"):
-                v = VARIANTS[vname]
-                w = walk(B.build_circuit(early, v["cphase"], v["boundary"]), early, with_depth=False)
+            for vname in EARLY_VARIANTS:
+                w = walk(build_variant(early, vname), early, with_depth=False)
                 rec["early_time_circuit"][vname] = dict(
-                    n_toffoli=w["n_toffoli"], n_rot=w["n_rot"], n_t_fixed=w["n_t_fixed"], c_rot=w["c_rot"],
-                    t_total=w["t_total"], t_total_over_model=w["t_total"] / model["slope_t_early"])
+                    n_gates=w["n_gates"], n_toffoli=w["n_toffoli"], n_rot=w["n_rot"], n_t_fixed=w["n_t_fixed"],
+                    c_rot=w["c_rot"], t_total=w["t_total"], t_total_over_model=w["t_total"] / model["slope_t_early"])
+            # the campaign of the slope measurement with the circuit counts at both times (serial, one machine)
+            a = M.Assumptions()
+            late, early_t = rec["variants"][HEADLINE]["t_total"], rec["early_time_circuit"][HEADLINE]["t_total"]
+            wall = lambda t2, t1: model["shots_per_time"] * ((t2 + t1) * float(a.t_gate_s.lo)
+                                                            + 2 * float(a.shot_overhead_s.lo))
+            rec["early_time_circuit"]["campaign_seconds"] = dict(
+                circuit=wall(late, early_t), model=wall(m["t_total"], model["slope_t_early"]),
+                source="slope_shots_per_time x ((T late + T early) x t_gate_s + 2 x shot_overhead_s)")
         # one step: the exported unit
         for mode in B.exported_modes(inst):
             u = B.build_step_unit(inst, mode)
@@ -236,14 +278,17 @@ def main() -> dict:
                 file=B.step_file(inst, mode), n_gates=len(u), n_toffoli=g["toffoli"], n_rot=g["rot"],
                 n_t_fixed=g["t"], n_measure=g["measure"], qubits=u.n_qubits,
                 per_site=dict(n_toffoli=g["toffoli"] / inst.V, n_rot=g["rot"] / inst.V, n_t_fixed=g["t"] / inst.V))
-        # workspace sweep of the headline (depth only moves)
+        # workspace sweep of the headline (depth only moves). 1 is the minimum, V is one ancilla per site
         if inst.n_q >= 3:
             rec["workspace_sweep"] = {}
             for nw in (1, 10, B.N_ANC_MODEL, inst.V):
-                c = B.build_circuit(B.replace(inst, n_workspace=nw), *HEADLINE)
+                c = build_variant(B.replace(inst, n_workspace=nw), HEADLINE)
                 w = walk(c, inst)
-                rec["workspace_sweep"][str(nw)] = dict(logical_qubits=w["logical_qubits"], t_total=w["t_total"],
-                                                       t_depth=w["t_depth"], rotation_layers=w["rotation_layers"])
+                rec["workspace_sweep"][str(nw)] = dict(
+                    logical_qubits=w["logical_qubits"], t_total=w["t_total"], t_depth=w["t_depth"],
+                    rotation_layers=w["rotation_layers"],
+                    rotation_layers_width_capped=w["rotation_layers_width_capped"],
+                    t_depth_width_capped_estimate=w["t_depth_width_capped_estimate"])
         out["instances"][name] = rec
     with open(os.path.join(HERE, "counts.json"), "w") as fh:
         json.dump(out, fh, indent=1, default=float)
@@ -270,13 +315,15 @@ if __name__ == "__main__":
                   f"{w['t_total_over_model']:.4f})  T-depth {w['t_depth']:.5g}  capped "
                   + ", ".join(f"{k}: {v:.4g}" for k, v in w["t_depth_width_capped_estimate"].items()))
         print(f"  {'line item (headline)':58s}{'circuit':>12s}{'model':>12s}{'ratio':>8s}")
-        for row in rec["variants"]["measure_exact"]["line_items"]:
+        for row in rec["variants"][HEADLINE]["line_items"]:
             print(f"  {row['item']:58s}{_fmt(row['circuit']):>12s}{_fmt(row['model']):>12s}{_fmt(row['ratio']):>8s}")
         if "early_time_circuit" in rec:
             e = rec["early_time_circuit"]
-            print(f"  early-time circuit, {e['n_steps']} steps: T total {e['measure_exact']['t_total']:.6g} "
-                  f"(model {e['model_t_total']:.6g}, ratio {e['measure_exact']['t_total_over_model']:.4f}); "
-                  f"readout dropped {e['measure_readout_dropped']['t_total']:.6g}")
+            print(f"  early-time circuit, {e['n_steps']} steps: T total {e[HEADLINE]['t_total']:.6g} "
+                  f"(model {e['model_t_total']:.6g}, ratio {e[HEADLINE]['t_total_over_model']:.4f}); "
+                  f"first order with the last centering layer {e['measure_exact']['t_total']:.6g}; campaign "
+                  f"{e['campaign_seconds']['circuit']:.6g} s (model {e['campaign_seconds']['model']:.6g} s)")
         if "workspace_sweep" in rec:
             for nw, w in rec["workspace_sweep"].items():
-                print(f"  workspace {nw:>3s}: LQ {w['logical_qubits']}  T-depth {w['t_depth']:.5g}")
+                print(f"  workspace {nw:>3s}: LQ {w['logical_qubits']}  T-depth {w['t_depth']:.5g}  capped "
+                      + ", ".join(f"{k}: {v:.4g}" for k, v in w["t_depth_width_capped_estimate"].items()))

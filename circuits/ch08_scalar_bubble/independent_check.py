@@ -1,6 +1,10 @@
 """Second-pass check of the Ch. 8 scalar circuits. Written for the review. It imports nothing from build.py,
 count.py or verify_independent.py.
 
+Extended on 2026-12-19 for the headline circuit of the ruling of that day: with K the kinetic and V the
+diagonal part of a step, the headline is (K V)^(n-1) K V^(1/2) without the last centering layer. It assumes a
+field-basis readout. The first-order product (K V)^n is `first_order` below, the headline form `second_order`.
+
 What it does, all from the OpenQASM text:
 
   recount      qubits, ccx, rz, t, tdg, cx and the rest with its own parser. T total by the report convention
@@ -10,10 +14,13 @@ What it does, all from the OpenQASM text:
                Diagonal layer, two ways: (A) as a parity network, every site on its K values and every link on
                its K^2 pairs, (B) the whole register at once on random configurations by pushing bit strings
                through the gates. Kinetic block: every measurement record as a Kraus operator on site + ancilla.
-  statevector  a complete circuit of a reduced lattice against the Trotter product of the reference.
+  statevector  a complete circuit of a reduced lattice against the product of the reference, and its field-basis
+               probabilities against the second-order (Strang) product written out with two half layers per step.
   physics      what the reference itself is worth: oscillator spectrum on the field grid, and the Trotter error
-               of 20 first-order steps on a 2x2 lattice (information, not a pass/fail check).
-  selftest     faults written into the 6^2 step file in memory must be found.
+               of 20 steps on a 2x2 lattice for the first-order product, the Strang product and the product of
+               the headline circuit (information, not a pass/fail check). --trotter runs it on another lattice.
+  selftest     faults written into the 6^2 step file in memory, and into the assembled headline circuit, must be
+               found.
 
 The reference is built from the chapter's potential and the study code, not from the circuit:
 
@@ -24,22 +31,27 @@ The reference is built from the chapter's potential and the study code, not from
   kinetic                 Pi^2 as a real symmetric K x K matrix, (Pi^2)_jj' = (dpi^2 / K) sum_k (k - c)^2
                           cos(2 pi (k - c)(j - j') / K), c = (K - 1)/2, dpi = 2 pi / (K dphi), exponentiated by eigh
   one step                prod_x exp(-i tau Pi_x^2 / 2) . exp(-i tau [potential + gradient]), tau = dt / a
+  products                first_order (K V)^n. second_order (K V)^(n-1) K V^(1/2), which has the field-basis
+                          probabilities of the Strang product (V^(1/2) K V^(1/2))^n
 
 Run from the repository root:
 
     python circuits/ch08_scalar_bubble/independent_check.py                  # everything on the exported files
     python circuits/ch08_scalar_bubble/independent_check.py --variants DIR   # also full circuits found in DIR
     python circuits/ch08_scalar_bubble/independent_check.py --statevector F.qasm --dims 3,3 --nq 3 --steps 2
+    python circuits/ch08_scalar_bubble/independent_check.py --trotter 3,2 --nq 4 --steps 20 --json OUT
 
---statevector takes --threads N and --fuse (see run_statevector) and --json OUT. The main run takes --attach
-OUT ... to store such records, --mutations FILE to store the summary of the mutation runs, and --reduced DIR to
-compare the statevector runner with and without its devices.
+--statevector takes --product second_order (default first_order), --no-last-centering, --threads N and --fuse
+(see run_statevector) and --json OUT. The main run takes --attach OUT ... to store such records, --trotter-records
+OUT ... to store records of --trotter, --mutations FILE to store the summary of the mutation runs, and
+--reduced DIR to compare the statevector runner with and without its devices.
 
 DIR holds full circuits written by the generator, one file per variant, named
-<instance>__<cphase>__<boundary>.qasm (for example bubble_6x6_nphi16__measure__exact.qasm), and
-<instance>__<cphase>__<boundary>__ws<N>.qasm for a circuit with N workspace qubits. They are not in the
-repository. A scratch driver wrote them with build.to_qasm(build.build_circuit(build.BENCHMARKS[name], cphase,
-boundary)). The results of the last run are in independent_check.json.
+<instance>__<cphase>__<product>__<boundary>.qasm (for example
+bubble_6x6_nphi16__measure__second_order__readout_dropped.qasm, the headline), and with __ws<N> appended for a
+circuit with N workspace qubits. They are not in the repository. A scratch driver wrote them with
+build.to_qasm(build.build_circuit(build.BENCHMARKS[name], cphase, boundary, product=product)). The results of
+the last run are in independent_check.json.
 """
 from __future__ import annotations
 
@@ -60,6 +72,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 TWO_PI = 2.0 * math.pi
 TOL = 1e-9
+FIRST_SCALE = {"first_order": 1.0, "second_order": 0.5}      # factor on the diagonal layer of step 1
 PHASE_OF = {"t": math.pi / 4, "tdg": -math.pi / 4, "s": math.pi / 2, "sdg": -math.pi / 2, "z": math.pi}
 ARITY = {"h": 1, "x": 1, "z": 1, "s": 1, "sdg": 1, "t": 1, "tdg": 1, "rz": 1, "cx": 2, "cz": 2, "ccx": 3}
 
@@ -400,9 +413,10 @@ def _const_phase_error(delta: np.ndarray) -> float:
     return float(np.abs(z - z[0]).max())
 
 
-def check_diag_exhaustive(diag, lat: Lattice, with_centering: bool) -> dict:
+def check_diag_exhaustive(diag, lat: Lattice, with_centering: bool, scale: float = 1.0) -> dict:
     """(A) every site on its K values, every link on its K^2 pairs. The reference energy is split into its
-    one-site parts (potential plus the one-site means of the link energies) and the pure two-site parts."""
+    one-site parts (potential plus the one-site means of the link energies) and the pure two-site parts.
+    `scale` multiplies the energy of the reference (1/2 for a half layer), not the centering phases."""
     K, nq = lat.K, lat.n_q
     j = np.arange(K)
     par = np.array([[bin(m & jj).count("1") & 1 for jj in range(K)] for m in range(K)], dtype=float)   # par[m, j]
@@ -435,7 +449,7 @@ def check_diag_exhaustive(diag, lat: Lattice, with_centering: bool) -> dict:
     err_site = err_link = 0.0
     mean_other = np.zeros((lat.V, K))
     for (x, y), mult in lat.links.items():
-        g = -lat.tau * 0.5 * mult * (lat.phi[:, None] - lat.phi[None, :]) ** 2
+        g = -scale * lat.tau * 0.5 * mult * (lat.phi[:, None] - lat.phi[None, :]) ** 2
         row, col, tot = g.mean(axis=1), g.mean(axis=0), g.mean()
         mean_other[x] += row
         mean_other[y] += col
@@ -443,13 +457,14 @@ def check_diag_exhaustive(diag, lat: Lattice, with_centering: bool) -> dict:
         err_link = max(err_link, _const_phase_error(link_tab[(x, y)] - pure))
     cen = sum(lat.center_angle[q] * ((j >> q) & 1) for q in range(nq)) if with_centering else 0.0
     for x in range(lat.V):
-        ref = -lat.tau * lat.v_site + mean_other[x] + cen
+        ref = -scale * lat.tau * lat.v_site + mean_other[x] + cen
         err_site = max(err_site, _const_phase_error(site_tab[x] - ref))
     return dict(max_error_site=err_site, max_error_link=err_link, site_terms=n_site_terms, link_terms=n_link_terms,
                 links=len(link_tab))
 
 
-def check_diag_sampled(diag, lat: Lattice, with_centering: bool, n_cfg: int = 2048, seed: int = 1) -> float:
+def check_diag_sampled(diag, lat: Lattice, with_centering: bool, n_cfg: int = 2048, seed: int = 1,
+                       scale: float = 1.0) -> float:
     """(B) the whole field register at once: random configurations of all sites are pushed through the gates as
     bit strings and the collected phase is compared with -tau times the lattice energy."""
     rng = np.random.default_rng(seed)
@@ -472,7 +487,7 @@ def check_diag_sampled(diag, lat: Lattice, with_centering: bool, n_cfg: int = 20
             phase += (par if name == "rz" else PHASE_OF[name]) * bits[:, qs[0]]
     if not np.array_equal(bits, start):
         raise ValueError("a diagonal layer changes a basis state")
-    ref = -lat.tau * lat.energy(cfg)
+    ref = -scale * lat.tau * lat.energy(cfg)
     if with_centering:
         for q in range(lat.n_q):
             ref = ref + lat.center_angle[q] * ((cfg >> q) & 1).sum(axis=1)
@@ -577,10 +592,12 @@ def _relabel(block, n_q: int, site: int, anc):
 
 
 def check_blocks(gates, lat: Lattice, n_steps: int, last_centering: bool, first_centering: bool = True,
-                 sample: int = 2048) -> dict:
-    """The whole gate list as D^dag (prod_x B_x . V)^n D: first diagonal layer = V D, the others = V, every
-    kinetic block B = D exp(-i tau Pi^2/2) D^dag, last piece D^dag. D commutes with V, so this is the first-order
-    Trotter product. A bare step file has neither centering layer (first_centering = last_centering = False)."""
+                 sample: int = 2048, first_scale: float = 1.0) -> dict:
+    """The whole gate list as D^dag (prod_x B_x . V)^(n-1) (prod_x B_x . V^first_scale) D: first diagonal layer
+    = V^first_scale D, the others = V, every kinetic block B = D exp(-i tau Pi^2/2) D^dag, last piece D^dag. D
+    commutes with V, so with first_scale = 1 this is the first-order Trotter product and with first_scale = 1/2
+    the product of the headline circuit. A bare step file has neither centering layer (first_centering =
+    last_centering = False)."""
     layers, tail = cut(gates, lat)
     if len(layers) != n_steps:
         raise ValueError(f"{len(layers)} layers, expected {n_steps}")
@@ -593,10 +610,11 @@ def check_blocks(gates, lat: Lattice, n_steps: int, last_centering: bool, first_
     seen_kin: dict = {}
     for s, (diag, blocks) in enumerate(layers):
         cen = first_centering and s == 0
-        key = (cen, tuple(diag))
+        scale = first_scale if s == 0 else 1.0
+        key = (cen, scale, tuple(diag))
         if key not in seen_diag:
-            a = check_diag_exhaustive(diag, lat, with_centering=cen)
-            b = check_diag_sampled(diag, lat, with_centering=cen, n_cfg=sample, seed=7 + s)
+            a = check_diag_exhaustive(diag, lat, with_centering=cen, scale=scale)
+            b = check_diag_sampled(diag, lat, with_centering=cen, n_cfg=sample, seed=7 + s, scale=scale)
             seen_diag[key] = (a, b)
         a, b = seen_diag[key]
         out["max_error_site"] = max(out["max_error_site"], a["max_error_site"])
@@ -819,10 +837,9 @@ def selfcheck_simulator(text: str, n_data: int, seed: int = 3) -> float:
     return float(np.abs(a - b).max())
 
 
-def reference_trotter(psi: np.ndarray, lat: Lattice, n_steps: int) -> np.ndarray:
-    """n first-order steps on psi (index = sum_x j_x K^x), by the lattice energy and the kinetic matrix."""
+def _reference_pieces(lat: Lattice):
+    """-tau x energy on all configurations (axis a holds site V - 1 - a) and the kinetic matrix of one site."""
     V, K = lat.V, lat.K
-    t = psi.reshape((K,) * V)                       # axis a holds site V - 1 - a
     e = np.zeros((K,) * V)
     for x in range(V):
         shape = [1] * V
@@ -834,18 +851,42 @@ def reference_trotter(psi: np.ndarray, lat: Lattice, n_steps: int) -> np.ndarray
         sy[V - 1 - y] = K
         e += 0.5 * mult * (lat.phi.reshape(sx) - lat.phi.reshape(sy)) ** 2
     e *= -lat.tau
+    return e, lat.kinetic()
+
+
+def reference_trotter(psi: np.ndarray, lat: Lattice, n_steps: int, first_scale: float = 1.0) -> np.ndarray:
+    """(K V)^(n-1) K V^first_scale on psi (index = sum_x j_x K^x), by the lattice energy and the kinetic matrix.
+    first_scale = 1: n first-order steps. first_scale = 1/2: the product of the headline circuit."""
+    V, K = lat.V, lat.K
+    t = psi.reshape((K,) * V)                       # axis a holds site V - 1 - a
+    e, uk = _reference_pieces(lat)
     ph = np.exp(1j * e)
+    ph_first = ph if first_scale == 1.0 else np.exp(1j * first_scale * e)
     del e
-    uk = lat.kinetic()
-    for _ in range(n_steps):
-        t = t * ph
+    for step in range(n_steps):
+        t = t * (ph if step else ph_first)
         for a in range(V):
             t = np.moveaxis(np.tensordot(uk, t, axes=(1, a)), 0, a)
     return np.ascontiguousarray(t).reshape(-1)
 
 
+def reference_strang(psi: np.ndarray, lat: Lattice, n_steps: int) -> np.ndarray:
+    """The second-order product (V^(1/2) K V^(1/2))^n on psi, every step with its two half layers."""
+    V, K = lat.V, lat.K
+    t = psi.reshape((K,) * V)
+    e, uk = _reference_pieces(lat)
+    half = np.exp(0.5j * e)
+    del e
+    for _ in range(n_steps):
+        t = t * half
+        for a in range(V):
+            t = np.moveaxis(np.tensordot(uk, t, axes=(1, a)), 0, a)
+        t = t * half
+    return np.ascontiguousarray(t).reshape(-1)
+
+
 def check_statevector(text: str, lat: Lattice, n_steps: int, seed: int, last_centering: bool = True,
-                      threads: int = 1, fuse: bool = False) -> dict:
+                      threads: int = 1, fuse: bool = False, first_scale: float = 1.0) -> dict:
     nq, nc, gates = read_qasm(text)
     nd = lat.n_data
     if nq < nd:
@@ -854,12 +895,15 @@ def check_statevector(text: str, lat: Lattice, n_steps: int, seed: int, last_cen
     psi0 = rng.standard_normal(1 << nd) + 1j * rng.standard_normal(1 << nd)
     psi0 /= np.linalg.norm(psi0)
     t0 = time.time()
-    ref = reference_trotter(psi0.copy(), lat, n_steps)
+    ref = reference_trotter(psi0.copy(), lat, n_steps, first_scale)
     if not last_centering:                           # the circuit stops before D^dag: it is D times the reference
         dd = np.ones(1)
         for x in range(lat.V):
             dd = np.kron(lat.centering(), dd)
         ref = ref * dd
+    # field-basis probabilities of the two products the circuit is not built from
+    p_strang = np.abs(reference_strang(psi0.copy(), lat, n_steps)) ** 2
+    p_first = np.abs(reference_trotter(psi0.copy(), lat, n_steps)) ** 2
     psi = np.zeros(1 << nq, dtype=complex)
     psi[: 1 << nd] = psi0
     del psi0
@@ -868,11 +912,18 @@ def check_statevector(text: str, lat: Lattice, n_steps: int, seed: int, last_cen
     leak = float(np.linalg.norm(psi[1 << nd:])) if nq > nd else 0.0
     ph = np.vdot(ref, out)
     err = float(np.abs(out * np.conj(ph / abs(ph)) - ref).max()) if abs(ph) > 1e-9 else float("inf")
+    p = np.abs(out) ** 2
     return dict(dims=list(lat.dims), n_q=lat.n_q, steps=n_steps, qubits=nq, gates=len(gates), seed=seed,
+                first_scale=first_scale, last_centering=bool(last_centering),
                 measurements=len(info["record"]), ones_in_record=int(sum(info["record"])),
                 qasm_sha256=hashlib.sha256(text.encode()).hexdigest(), max_error=err,
                 largest_amplitude=float(np.abs(ref).max()), relative_error=err / float(np.abs(ref).max()),
                 overlap_modulus=float(abs(ph)), norm_outside_ancilla_zero=leak,
+                largest_probability=float(p_strang.max()),
+                max_probability_error_vs_strang=float(np.abs(p - p_strang).max()),
+                max_probability_difference_from_first_order=float(np.abs(p - p_first).max()),
+                total_variation_from_strang=float(0.5 * np.abs(p - p_strang).sum()),
+                total_variation_from_first_order=float(0.5 * np.abs(p - p_first).sum()),
                 max_outcome_prob_minus_half=info["max_outcome_prob_minus_half"], threads=threads,
                 fused_patterns=info["fused_patterns"],
                 gates_run_on_field_part_only=info["gates_run_on_field_part_only"],
@@ -903,14 +954,19 @@ def oscillator_check(lat: Lattice) -> dict:
                 virial_ratio_minus_one=comm)
 
 
-def trotter_error_small(n_q: int = 4, n_steps: int = 20, sub: int = 64) -> dict:
-    """Information only. 20 first-order steps of the benchmark's step length on a 2x2 lattice (each pair of
-    sites joined twice, coordination 4), against the same evolution by second-order steps 64 times shorter.
-    Initial state: at every site a Gaussian at the false vacuum with the free-field width."""
-    lat = Lattice((2, 2), n_q)
+def trotter_error_small(n_q: int = 4, n_steps: int = 20, sub: int = 64, dims=(2, 2)) -> dict:
+    """Information only, on a toy lattice. n_steps steps of the benchmark's step length (tau = dt / a = 0.2) on
+    a small periodic lattice, against the same evolution by second-order steps `sub` times shorter. Three
+    products at the benchmark's step: first order (K V)^n, the Strang product (V^(1/2) K V^(1/2))^n, and the
+    product of the headline circuit (K V)^(n-1) K V^(1/2). The last differs from the Strang product by one
+    diagonal layer, so its state is a different state and its field-basis probabilities are the same. Initial
+    state: at every site a Gaussian at the false vacuum with the free-field width of that lattice. On 2x2 each
+    pair of sites is joined twice (coordination 4)."""
+    lat = Lattice(tuple(dims), n_q)
     V, K = lat.V, lat.K
     cfg = np.stack(np.meshgrid(*[np.arange(K)] * V, indexing="ij"), -1).reshape(-1, V)     # cfg[:, a] = site a
     e = lat.energy(cfg).reshape((K,) * V)
+    del cfg
     g = np.exp(-lat.phi ** 2 / (4 * lat.sigma_phi ** 2))
     g /= np.linalg.norm(g)
     psi0 = g
@@ -935,6 +991,11 @@ def trotter_error_small(n_q: int = 4, n_steps: int = 20, sub: int = 64) -> dict:
             t = kin(t * ph, u) * ph
         return t
 
+    def headline(t, tau, n):
+        """(K V)^(n-1) K V^(1/2) from the start of the shot."""
+        t = kin(t * np.exp(-0.5j * tau * e), lat.kinetic(tau))
+        return first_order(t, tau, n - 1)
+
     half = n_steps // 2
     exact_h = strang(psi0, lat.tau / sub, half * sub)
     exact = strang(exact_h, lat.tau / sub, (n_steps - half) * sub)
@@ -943,6 +1004,8 @@ def trotter_error_small(n_q: int = 4, n_steps: int = 20, sub: int = 64) -> dict:
     first = first_order(first_h, lat.tau, n_steps - half)
     second_h = strang(psi0, lat.tau, half)
     second = strang(second_h, lat.tau, n_steps - half)
+    head_h = headline(psi0, lat.tau, half)
+    head = first_order(head_h, lat.tau, n_steps - half)      # the early-time circuit is a prefix of the late one
     barrier = lat.scale * _study().stationary(lat.alpha)[0]
     below = (lat.phi < barrier)
     w = below.astype(float)
@@ -953,20 +1016,38 @@ def trotter_error_small(n_q: int = 4, n_steps: int = 20, sub: int = 64) -> dict:
     def p_fv(t):
         return float((np.abs(t) ** 2 * proj).sum())
 
-    return dict(lattice="2x2 periodic", n_phi=K, steps=n_steps, tau=lat.tau, omega_max_dt=lat.omega_max * lat.tau,
+    def tv(t, u):
+        return float(0.5 * np.abs(np.abs(t) ** 2 - np.abs(u) ** 2).sum())
+
+    def log_ratio(th, tf):
+        return math.log(p_fv(th) / p_fv(tf))
+
+    exact_ratio = log_ratio(exact_h, exact)
+    return dict(lattice="x".join(str(d) for d in lat.dims) + " periodic, a toy size", sites=V, n_phi=K,
+                steps=n_steps, tau=lat.tau, omega_max_dt=lat.omega_max * lat.tau, substeps_of_the_reference=sub,
                 reference_self_infidelity=float(1 - abs(np.vdot(exact, exact2)) ** 2),
                 infidelity_first_order=float(1 - abs(np.vdot(exact, first)) ** 2),
                 infidelity_second_order_same_step=float(1 - abs(np.vdot(exact, second)) ** 2),
+                field_distribution_total_variation_from_exact=dict(
+                    first_order=tv(first, exact), second_order=tv(second, exact), headline_circuit_form=tv(head, exact)),
+                headline_form_minus_second_order_max_probability=float(
+                    np.abs(np.abs(head) ** 2 - np.abs(second) ** 2).max()),
                 p_all_sites_below_barrier=dict(initial=p_fv(psi0), exact=p_fv(exact), first_order=p_fv(first),
-                                               second_order=p_fv(second)),
+                                               second_order=p_fv(second), headline_circuit_form=p_fv(head)),
                 p_all_sites_below_barrier_at_half_time=dict(exact=p_fv(exact_h), first_order=p_fv(first_h),
-                                                            second_order=p_fv(second_h)),
-                log_ratio_half_time_to_full_time=dict(exact=math.log(p_fv(exact_h) / p_fv(exact)),
-                                                      first_order=math.log(p_fv(first_h) / p_fv(first)),
-                                                      second_order=math.log(p_fv(second_h) / p_fv(second))),
-                note="The projector (every site below the barrier top) and the Gaussian product state are choices "
-                     "of this check. The chapter's ramp and false-vacuum projector are not built. The numbers "
-                     "size the Trotter error of the step, they are not the benchmark observable.",
+                                                            second_order=p_fv(second_h),
+                                                            headline_circuit_form=p_fv(head_h)),
+                log_ratio_half_time_to_full_time=dict(exact=exact_ratio, first_order=log_ratio(first_h, first),
+                                                      second_order=log_ratio(second_h, second),
+                                                      headline_circuit_form=log_ratio(head_h, head)),
+                log_ratio_relative_error=dict(first_order=log_ratio(first_h, first) / exact_ratio - 1.0,
+                                              second_order=log_ratio(second_h, second) / exact_ratio - 1.0,
+                                              headline_circuit_form=log_ratio(head_h, head) / exact_ratio - 1.0),
+                note="A toy lattice, not the benchmark. The projector (every site below the barrier top) and the "
+                     "Gaussian product state are choices of this check. The chapter's ramp and false-vacuum "
+                     "projector are not built. The numbers size the Trotter error of the step, they are not the "
+                     "benchmark observable. headline_circuit_form is the reference product (K V)^(n-1) K V^(1/2), "
+                     "not a run of the circuit.",
                 initial_norm_on_grid=float(np.vdot(psi0, psi0).real))
 
 
@@ -976,10 +1057,21 @@ def trotter_error_small(n_q: int = 4, n_steps: int = 20, sub: int = 64) -> dict:
 
 STATEVECTOR_NOTE = (
     "Complete circuits of reduced lattices, written by the generator in a scratch directory (file name: "
-    "dims, qubits per site, steps, workspace qubits, cphase, boundary) and run by --statevector on a random "
-    "state of the field register. max_error is the largest amplitude difference after one global phase. "
-    "Runs up to 24 qubits on a laptop. The runs of 25 to 28 qubits on a 32-core workstation, one process "
-    "each. The 25- and 28-qubit 'exact' circuits have the hashes recorded in statevector_checks.json.")
+    "dims, qubits per site, steps, workspace qubits, cphase, product, boundary) and run by --statevector on a "
+    "random state of the field register. max_error is the largest amplitude difference after one global "
+    "phase, against (K V)^(n-1) K V^first_scale of the reference. max_probability_error_vs_strang compares "
+    "the field-basis probabilities with the Strang product. Runs up to 24 qubits on a laptop. The runs of 25 "
+    "to 28 qubits on a 32-core workstation, one process each. The circuits have the hashes recorded in "
+    "statevector_checks.json. Records without first_scale are first-order circuits from the review.")
+
+HEADLINE_SELFTEST_FILES = ("bubble_6x6_nphi16_step.qasm", "family_8x8_nphi4_step.qasm")
+ASSEMBLY_VARIANT = {"headline": "{mode}_second_order_readout_dropped", "exact": "{mode}_exact",
+                    "explicit": "{mode}_explicit"}      # name under full_circuits -> variant of counts.json
+
+
+def variant_key(mode: str, product: str, boundary: str) -> str:
+    """Name of a variant in counts.json. The first-order circuits keep the names they had before 2026-12-19."""
+    return f"{mode}_{boundary}" if product == "first_order" else f"{mode}_{product}_{boundary}"
 
 INSTANCES = {     # from the chapter model: V, N_phi, steps. Checked against the model in model_values().
     "bubble_6x6_nphi16": dict(dims=(6, 6), n_q=4, steps=20, row=r"scalar bubble $6^2$"),
@@ -1096,6 +1188,83 @@ def selftest(text: str, lat: Lattice, n_steps: int = 1) -> dict:
     return out
 
 
+def selftest_headline(text: str, lat: Lattice, n_steps: int) -> dict:
+    """Single faults of the headline form written into the assembled headline circuit. Each must raise or exceed
+    the tolerance when the circuit is checked as (K V)^(n-1) K V^(1/2) without a last centering layer."""
+    nq, nc, gates = read_qasm(text)
+    layers, tail = cut(gates, lat)
+    if tail:
+        raise ValueError("the headline circuit has gates after the last kinetic layer")
+    n_diag = len(layers[0][0])
+    per_step = n_diag + sum(len(b[2]) for b in layers[0][1])
+    if len(gates) != n_steps * per_step:
+        raise ValueError("the headline circuit is not whole steps")
+    rz1 = [i for i in range(n_diag) if gates[i][0] == "rz"]
+    site0 = [i for i in rz1 if all(q < lat.n_q for q in _support(gates, i, n_diag))]
+    rz2 = [per_step + i for i in rz1]
+    kin1 = [i for i in range(n_diag, per_step) if gates[i][0] == "rz" and gates[i][1][0] < lat.n_data]
+
+    def scaled(idx, f):
+        g = list(gates)
+        for i in idx:
+            g[i] = (g[i][0], g[i][1], g[i][2] * f, g[i][3])
+        return g
+
+    # weight-1 on-site angles of step 1 carry the centering phase: lam is known to the reference
+    def recentered(sign_only: bool):
+        """Step 1 without the first centering layer, and the last centering layer appended: the layer dropped at
+        the wrong end."""
+        g = list(gates)
+        for i in rz1:
+            sup = _support(gates, i, n_diag)
+            if len(sup) == 1:
+                q = next(iter(sup))
+                g[i] = (g[i][0], g[i][1], g[i][2] - lat.center_angle[q % lat.n_q], g[i][3])
+        extra = [("rz", (x * lat.n_q + q,), -lat.center_angle[q], None) for x in range(lat.V) for q in range(lat.n_q)]
+        return g + ([] if sign_only else extra)
+
+    faults = {
+        "the angles of site 0 in step 1 not halved (twice the half angle on its strings without centering)":
+            scaled([i for i in site0 if len(_support(gates, i, n_diag)) > 1], 2.0),
+        "one link angle of step 1 not halved": scaled([rz1[-1]], 2.0),
+        "the diagonal layer of step 2 halved as well": scaled(rz2, 0.5),
+        "the kinetic angles of step 1 halved": scaled(kin1, 0.5),
+        "first centering layer left out": recentered(True),
+    }
+    out = {}
+    for label, g in faults.items():
+        try:
+            r = check_blocks(g, lat, n_steps, last_centering=False, first_scale=0.5, sample=256)
+            out[label] = dict(found=bool(r["max_error"] > TOL), max_error=r["max_error"])
+        except ValueError as exc:
+            out[label] = dict(found=True, raised=str(exc)[:80])
+    try:
+        check_blocks(recentered(False), lat, n_steps, last_centering=False, first_scale=0.5, sample=256)
+        out["centering dropped at the wrong end (first left out, last kept)"] = dict(found=False)
+    except ValueError as exc:
+        out["centering dropped at the wrong end (first left out, last kept)"] = dict(found=True, raised=str(exc)[:80])
+    # the correct circuit read with the wrong expectation
+    for label, kw in (("the headline read as a first-order circuit", dict(last_centering=False, first_scale=1.0)),
+                      ("the headline read as a circuit with a last centering layer",
+                       dict(last_centering=True, first_scale=0.5))):
+        try:
+            r = check_blocks(gates, lat, n_steps, sample=256, **kw)
+            out[label] = dict(found=bool(r["max_error"] > TOL), max_error=r["max_error"])
+        except ValueError as exc:
+            out[label] = dict(found=True, raised=str(exc)[:80])
+    return out
+
+
+def _support(gates, i: int, n_diag: int) -> set:
+    """Qubits of the Z-string whose phase gate is gate i of a diagonal layer that starts at gate 0."""
+    mask = {}
+    for name, qs, par, cond in gates[:i]:
+        if name == "cx":
+            mask[qs[1]] = mask.get(qs[1], {qs[1]}) ^ mask.get(qs[0], {qs[0]})
+    q = gates[i][1][0]
+    return set(mask.get(q, {q}))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--variants", help="directory with full circuits <instance>__<cphase>__<boundary>.qasm")
@@ -1105,6 +1274,11 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=2)
     ap.add_argument("--seed", type=int, default=5)
     ap.add_argument("--no-last-centering", action="store_true")
+    ap.add_argument("--product", default="first_order", choices=sorted(FIRST_SCALE),
+                    help="product form of the circuit given to --statevector")
+    ap.add_argument("--trotter", help="dims of a toy lattice: the Trotter comparison of trotter_error_small")
+    ap.add_argument("--sub", type=int, default=64, help="substeps of the reference of --trotter")
+    ap.add_argument("--trotter-records", nargs="*", default=[], help="JSON records of --trotter runs to store")
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--fuse", action="store_true", help="apply cx, phase, cx as one parity phase")
     ap.add_argument("--json", help="write the result of --statevector here")
@@ -1115,12 +1289,24 @@ def main(argv=None) -> int:
                                       "and without its time-saving devices, on every circuit of 20 qubits or fewer")
     args = ap.parse_args(argv)
 
+    if args.trotter:
+        t0 = time.time()
+        r = trotter_error_small(args.nq, args.steps, args.sub, tuple(int(x) for x in args.trotter.split(",")))
+        r["seconds"] = round(time.time() - t0, 1)
+        print(json.dumps(r, indent=1))
+        if args.json:
+            with open(args.json, "w") as fh:
+                json.dump(r, fh, indent=1)
+                fh.write("\n")
+        return 0
+
     if args.statevector:
         lat = Lattice([int(x) for x in args.dims.split(",")], args.nq)
         with open(args.statevector) as fh:
             r = check_statevector(fh.read(), lat, args.steps, args.seed, not args.no_last_centering,
-                                  threads=args.threads, fuse=args.fuse)
+                                  threads=args.threads, fuse=args.fuse, first_scale=FIRST_SCALE[args.product])
         r["file"] = os.path.basename(args.statevector)
+        r["product"] = args.product
         print(json.dumps(r, indent=1))
         if args.json:
             with open(args.json, "w") as fh:
@@ -1133,7 +1319,8 @@ def main(argv=None) -> int:
     with open(os.path.join(HERE, "manifest.json")) as fh:
         manifest = json.load(fh)
     model = model_values()
-    out = dict(what="Second-pass check of circuits/ch08_scalar_bubble by independent_check.py. Tolerance 1e-9.",
+    out = dict(what="Check of circuits/ch08_scalar_bubble by independent_check.py, the checker of the review, "
+                    "extended and run again after the ruling of 2026-12-19 on the headline circuit. Tolerance 1e-9.",
                model=model, files={}, variants={}, mismatches_with_counts_json=[], physics={}, selftest={})
     mism = out["mismatches_with_counts_json"]
     ok = True
@@ -1168,25 +1355,73 @@ def main(argv=None) -> int:
         _compare(f"{e['unit_file']} manifest qubits", nq, e["qubits"], mism)
         rec["line_items_per_site"] = {k: v / lat.V for k, v in line_items(gates, lat).items()}
         rec["blocks_one_step"] = check_blocks(gates, lat, 1, last_centering=False, first_centering=False)
-        # assembly: header, prologue, repetitions x body, epilogue
+        # assemblies of the manifest: declarations, prologue, step 1 = the step with the listed lines exchanged,
+        # repetitions - 1 further copies of the step, epilogue
         body = [l for l in text.split("\n")[2:] if l.strip() and not _QDECL.match(l.strip()) and not _CDECL.match(l.strip())]
         head = text.split("\n")[: len(text.split("\n")) - len(body) - 1]
-        full_text = "\n".join(head + e["prologue"] + body * e["repetitions"] + e["epilogue"]) + "\n"
-        fq, fc, fg = read_qasm(full_text)
         assert e["repetitions"] == inst["steps"]
-        frec = _full_record(fq, fc, fg)
-        frec["blocks"] = check_blocks(fg, lat, e["repetitions"], last_centering=True)
-        rec["assembled_full"] = frec
-        vkey = f"{mode}_explicit"
-        if vkey in counts["instances"][name]["variants"]:
-            _compare_variant(f"{name} {vkey} (assembled)", frec, counts["instances"][name]["variants"][vkey], mism)
-        for part in (rec["blocks_one_step"], frec["blocks"]):
-            ok &= part["max_error"] < TOL and part["sites_per_layer_ok"]
-        out["files"][e["unit_file"]] = rec
+        ok &= rec["blocks_one_step"]["max_error"] < TOL and rec["blocks_one_step"]["sites_per_layer_ok"]
         print(f"{e['unit_file']}: {nq} qubits, {t['gates']} gates, ccx {t['ccx']}, rz {t['rz']}, t+tdg {t['t_gates']}, "
-              f"cx {t['cx']}; one step max error {rec['blocks_one_step']['max_error']:.2e}; assembled x{e['repetitions']}: "
-              f"{frec['tally']['gates']} gates, {frec['blocks']['pieces']} pieces, max error {frec['blocks']['max_error']:.2e}, "
-              f"T {frec['t_total']:.0f}")
+              f"cx {t['cx']}; one step max error {rec['blocks_one_step']['max_error']:.2e}")
+        rec["assembled"] = {}
+        for which, asm in e["full_circuits"].items():
+            first = list(body)
+            changed_kinds = set()
+            for index, old, new in asm["first_step_replace"]:
+                assert first[index] == old, "a line the manifest replaces is not in the step file"
+                changed_kinds.add((old.split("(")[0], new.split("(")[0], old.split(")")[1] == new.split(")")[1]))
+                first[index] = new
+            assert changed_kinds <= {("rz", "rz", True)}, "step 1 differs from the step in more than rz angles"
+
+            def assembled(reps):
+                return "\n".join(head + asm["prologue"] + first + body * (reps - 1) + asm["epilogue"]) + "\n"
+
+            full_text = assembled(e["repetitions"])
+            fq, fc, fg = read_qasm(full_text)
+            frec = _full_record(fq, fc, fg)
+            frec["sha256"] = hashlib.sha256(full_text.encode()).hexdigest()
+            frec["sha256_equals_manifest"] = frec["sha256"] == asm["sha256"]
+            frec["product"], frec["boundary"] = asm["product"], asm["boundary"]
+            frec["first_step_lines_replaced"] = len(asm["first_step_replace"])
+            frec["prologue_lines"], frec["epilogue_lines"] = len(asm["prologue"]), len(asm["epilogue"])
+            frec["blocks"] = check_blocks(fg, lat, e["repetitions"], last_centering=(asm["boundary"] != "readout_dropped"),
+                                          first_scale=FIRST_SCALE[asm["product"]])
+            frec["line_items"] = line_items(fg, lat)
+            ok &= frec["blocks"]["max_error"] < TOL and frec["blocks"]["sites_per_layer_ok"] and frec["sha256_equals_manifest"]
+            for k_mine, k_theirs in (("gates", "gates"), ("ccx", "n_toffoli"), ("rz", "n_rot"), ("t_gates", "n_t_fixed")):
+                _compare(f"{e['unit_file']} manifest {which} {k_theirs}", frec["tally"][k_mine], asm[k_theirs], mism)
+            vkey = ASSEMBLY_VARIANT[which].format(mode=mode)
+            if vkey in counts["instances"][name]["variants"]:
+                _compare_variant(f"{name} {vkey} (assembled {which})", frec, counts["instances"][name]["variants"][vkey], mism)
+            elif which != "explicit":
+                mism.append(f"{name}: counts.json has no variant {vkey}")
+            if "early_time" in asm:
+                et = asm["early_time"]
+                etext = assembled(et["repetitions"])
+                eq, ec, eg = read_qasm(etext)
+                erec = _full_record(eq, ec, eg, with_depth=False)
+                erec["sha256"] = hashlib.sha256(etext.encode()).hexdigest()
+                erec["sha256_equals_manifest"] = erec["sha256"] == et["sha256"]
+                erec["blocks"] = check_blocks(eg, lat, et["repetitions"], last_centering=(asm["boundary"] != "readout_dropped"),
+                                              first_scale=FIRST_SCALE[asm["product"]])
+                ok &= erec["blocks"]["max_error"] < TOL and erec["blocks"]["sites_per_layer_ok"] and erec["sha256_equals_manifest"]
+                for k_mine, k_theirs in (("gates", "gates"), ("ccx", "n_toffoli"), ("rz", "n_rot"), ("t_gates", "n_t_fixed")):
+                    _compare(f"{e['unit_file']} manifest {which} early_time {k_theirs}", erec["tally"][k_mine], et[k_theirs], mism)
+                cj_early = counts["instances"][name].get("early_time_circuit", {}).get(vkey)
+                if cj_early:
+                    _compare(f"{name} early-time {vkey} t_total", erec["t_total"], cj_early["t_total"], mism, 1e-12)
+                frec["early_time"] = erec
+            rec["assembled"][which] = frec
+            print(f"   {which} x{e['repetitions']}: {frec['tally']['gates']} gates, {frec['blocks']['pieces']} pieces, "
+                  f"max error {frec['blocks']['max_error']:.2e}, T {frec['t_total']:.0f}, T-depth {frec['t_depth']:.0f}, "
+                  f"{frec['first_step_lines_replaced']} lines of step 1 replaced, hash as in the manifest: "
+                  f"{frec['sha256_equals_manifest']}")
+            if which == "headline" and e["unit_file"] in HEADLINE_SELFTEST_FILES:
+                st = selftest_headline(full_text, lat, e["repetitions"])
+                out["selftest"][f"{e['unit_file']} headline assembly"] = st
+                ok &= all(v["found"] for v in st.values())
+                print(f"   selftest of the headline assembly: {sum(v['found'] for v in st.values())} of {len(st)} faults found")
+        out["files"][e["unit_file"]] = rec
 
     # ---- full circuits written by the generator (not in the repository) ----
     if args.variants:
@@ -1194,8 +1429,12 @@ def main(argv=None) -> int:
             if not fn.endswith(".qasm") or "__" not in fn:
                 continue
             parts = fn[:-5].split("__")
-            name, mode, boundary = parts[:3]
-            ws = parts[3][2:] if len(parts) > 3 else None          # workspace sweep: ...__ws10.qasm
+            ws = None
+            if parts[-1].startswith("ws"):                         # workspace sweep: ...__ws10.qasm
+                ws, parts = parts[-1][2:], parts[:-1]
+            if len(parts) == 3:                                    # a name from before 2026-12-19: first order
+                parts = parts[:2] + ["first_order"] + parts[2:]
+            name, mode, product, boundary = parts
             steps = INSTANCES[name]["steps"]
             with open(os.path.join(args.variants, fn)) as fh:
                 text = fh.read()
@@ -1205,9 +1444,11 @@ def main(argv=None) -> int:
             frec = _full_record(fq, fc, fg)
             frec["sha256"] = hashlib.sha256(text.encode()).hexdigest()
             frec["line_items"] = line_items(fg, lat) if mode != "no_ancilla" else None
-            frec["blocks"] = check_blocks(fg, lat, steps, last_centering=(boundary != "readout_dropped"))
+            frec["product"], frec["boundary"] = product, boundary
+            frec["blocks"] = check_blocks(fg, lat, steps, last_centering=(boundary != "readout_dropped"),
+                                          first_scale=FIRST_SCALE[product])
             ok &= frec["blocks"]["max_error"] < TOL and frec["blocks"]["sites_per_layer_ok"]
-            vkey = f"{mode}_{boundary}"
+            vkey = variant_key(mode, product, boundary)
             m = model["instances"][name]
             frec["t_total_over_model"] = frec["t_total"] / m["t_total"]
             if ws is not None:
@@ -1216,6 +1457,8 @@ def main(argv=None) -> int:
                 _compare(f"{fn} t_total", frec["t_total"], cw["t_total"], mism, 1e-12)
                 _compare(f"{fn} t_depth", frec["t_depth"], cw["t_depth"], mism, 1e-9)
                 _compare(f"{fn} rotation_layers", frec["rotation_layers"], cw["rotation_layers"], mism)
+                for k, v in frec["rotation_layers_capped"].items():
+                    _compare(f"{fn} rotation_layers cap {k}", v, cw["rotation_layers_width_capped"][k], mism)
                 frec["in_counts_json"] = True
             elif vkey in counts["instances"][name]["variants"]:
                 _compare_variant(f"{name} {vkey}", frec, counts["instances"][name]["variants"][vkey], mism)
@@ -1237,35 +1480,65 @@ def main(argv=None) -> int:
             with open(path) as fh:
                 out["variants"] = json.load(fh).get("variants", {})
 
-    # ---- the early-time circuit of the slope measurement, from the counts of the step file ----
+    # ---- the early-time circuit of the slope measurement ----
+    # The headline has no gates outside its steps, so its early-time circuit has n_early times the counts of the
+    # step file. The assembled early-time circuit of the manifest was recounted and checked above.
     u = out["files"]["bubble_6x6_nphi16_step.qasm"]["tally"]
-    lc = out["variants"].get("bubble_6x6_nphi16__measure__exact", {}).get("line_items")
+    head_rec = out["files"]["bubble_6x6_nphi16_step.qasm"]["assembled"]["headline"]
+    old_rec = out["files"]["bubble_6x6_nphi16_step.qasm"]["assembled"]["exact"]
     n_early = model["slope_early_steps"]
     early = {}
-    for label, extra_rot, extra_t in (("readout_dropped", 0, 0),) + (
-            (("exact", lc["last_centering_rot"], lc["last_centering_t"]),) if lc else ()):
+    lc = old_rec["line_items"]
+    for label, extra_rot, extra_t in (("headline", 0, 0),
+                                      ("first_order_exact", lc["last_centering_rot"], lc["last_centering_t"])):
         r = report_t(u["ccx"] * n_early, u["rz"] * n_early + extra_rot, u["t_gates"] * n_early + extra_t)
         early[label] = dict(t_total=r["t_total"], over_model=r["t_total"] / model["slope_t_early"])
     out["early_time_circuit"] = dict(steps=n_early, model_t=model["slope_t_early"], **early)
-    full = out["variants"].get("bubble_6x6_nphi16__measure__exact")
-    if full and "exact" in early:
-        f = lambda t_late, t_early: model["shots_per_time"] * ((t_late + t_early) * model["t_gate_s"]
-                                                               + 2 * model["shot_overhead_s"])
-        out["early_time_circuit"]["campaign_seconds"] = dict(
-            circuit=f(full["t_total"], early["exact"]["t_total"]),
-            model=f(model["instances"]["bubble_6x6_nphi16"]["t_total"], model["slope_t_early"]))
+    if "early_time" in head_rec:
+        _compare("early-time headline: step counts against the assembled circuit", early["headline"]["t_total"],
+                 head_rec["early_time"]["t_total"], mism, 1e-12)
+    f = lambda t_late, t_early: model["shots_per_time"] * ((t_late + t_early) * model["t_gate_s"]
+                                                           + 2 * model["shot_overhead_s"])
+    out["early_time_circuit"]["campaign_seconds"] = dict(
+        circuit=f(head_rec["t_total"], early["headline"]["t_total"]),
+        first_order_exact_circuit=f(old_rec["t_total"], early["first_order_exact"]["t_total"]),
+        model=f(model["instances"]["bubble_6x6_nphi16"]["t_total"], model["slope_t_early"]))
     print("early-time circuit:", out["early_time_circuit"])
+
+    # ---- the headline against the model, line item by line item ----
+    out["headline_against_model"] = {}
+    for e in manifest["files"]:
+        if e["cphase"] != "measure":
+            continue
+        name = e["instance"]
+        frec, m = out["files"][e["unit_file"]]["assembled"]["headline"], model["instances"][name]
+        li = frec["line_items"]
+        rows = {k: dict(circuit=li[k], model=m[k]) for k in ("onsite_rot", "link_rot", "pi2_rot", "qft_rot", "qft_exact_t")}
+        rows["n_rot"] = dict(circuit=frec["tally"]["rz"], model=m["n_rot"])
+        rows["last_centering_rot"] = dict(circuit=li["last_centering_rot"], model=0)
+        rows["last_centering_t"] = dict(circuit=li["last_centering_t"], model=0)
+        rows["t_total"] = dict(circuit=frec["t_total"], model=m["t_total"])
+        rows["logical_qubits"] = dict(circuit=frec["tally"]["qubits_touched"], model=m["lq"])
+        differ = [k for k, v in rows.items() if abs(v["circuit"] - v["model"]) > 1e-9 * max(1.0, abs(v["model"]))]
+        out["headline_against_model"][name] = dict(rows=rows, differing=differ)
+        print(f"headline against the model, {name}: differing line items {differ if differ else 'none'}")
 
     # ---- physics of the reference ----
     for name, inst in INSTANCES.items():
         out["physics"][f"oscillator_{name}"] = oscillator_check(Lattice(inst["dims"], inst["n_q"]))
     out["physics"]["trotter_error_2x2_nphi16"] = trotter_error_small()
+    for fn in args.trotter_records:
+        with open(fn) as fh:
+            r = json.load(fh)
+        out["physics"]["trotter_error_" + r["lattice"].split(" ")[0] + f"_nphi{r['n_phi']}"] = r
     print("oscillator first gap, relative error:",
           {k: f"{v['relative_error_of_first_gap']:.2e}" for k, v in out["physics"].items() if k.startswith("osc")})
-    te = out["physics"]["trotter_error_2x2_nphi16"]
-    print(f"2x2, N_phi = 16, 20 steps: infidelity first order {te['infidelity_first_order']:.3e}, second order "
-          f"{te['infidelity_second_order_same_step']:.3e}; P(all sites below the barrier) {te['p_all_sites_below_barrier']}; "
-          f"log ratio half to full time {te['log_ratio_half_time_to_full_time']}")
+    for key, te in out["physics"].items():
+        if key.startswith("trotter_error_"):
+            print(f"{te['lattice']}, N_phi = {te['n_phi']}, {te['steps']} steps: infidelity first order "
+                  f"{te['infidelity_first_order']:.3e}, second order {te['infidelity_second_order_same_step']:.3e}; "
+                  f"P(all sites below the barrier) {te['p_all_sites_below_barrier']}; log ratio half to full time "
+                  f"{te['log_ratio_half_time_to_full_time']}")
 
     # ---- self-test: faults must be found ----
     for fn in ("bubble_6x6_nphi16_step.qasm", "family_8x8_nphi4_step.qasm"):
@@ -1316,6 +1589,9 @@ def main(argv=None) -> int:
         for keep in ("statevector_runs", "statevector_note", "mutations", "variants", "simulator_selfcheck"):
             if keep in prev and not out.get(keep):
                 out[keep] = prev[keep]
+        for key, te in prev.get("physics", {}).items():          # records of --trotter from an earlier run
+            if key.startswith("trotter_error_") and key not in out["physics"]:
+                out["physics"][key] = te
         with open(path, "w") as fh:
             json.dump(out, fh, indent=1, default=float)
             fh.write("\n")

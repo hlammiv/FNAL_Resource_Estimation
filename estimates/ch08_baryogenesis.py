@@ -217,6 +217,42 @@ WALL TIME AND FACTORIES
   same 10 temperatures at one Delta theta_C (ruling 2026-11-12, card RF3-ch8-M3) -> wall_campaign_s 0.85 yr (records: 3.8 yr
   with the 100-point (T, Delta theta_C) scan, 2026-11-09, 7 bins; 3.9 yr at 8 bins since eps_c = 3e-3 on 2026-10-12, 32 yr at
   100 bins, 8.6 yr at 8 bins and eps_c = 1e-3); the scan plus the first result 0.33 yr (was 3.3).
+RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (H. Lamm. Circuit: circuits/ch08_scalar_bubble, its README sections 7 and 10)
+  The 2028 shot and both 8^2 family rows now exist as explicit circuits. Five rulings followed. No headline moves:
+  174 qubits and 909,451.66 T at 6^2, 194,392.39 T and 972,343.21 T on the family rows.
+  R1 product formula (trotter_form_2028). The 2028 circuits are (K V)^(n-1) K V^(1/2): the step U_K U_V with the
+    angles of the first diagonal layer halved. This is the second-order (Strang) product without its last half
+    diagonal layer. The gate counts are those of n first-order steps, so N_gate = N_Trot V c_T stands. Was first
+    order, (K V)^n.
+  R2 the assumption, stated once. The readout is in the field basis: P_FV is a function of the measured field
+    values. A diagonal layer at the end of the circuit thus changes no outcome probability. Two layers are omitted
+    under this one assumption: the last half diagonal layer of the Strang product (R1) and the last centering layer
+    of the Fourier transform. The model never counted the last centering layer. The first-order circuit that keeps
+    it is a record: 911,117 T at 6^2 (72 rotations and 36 T gates more), 194,456 and 975,311 on the family rows
+    (last_centering_counts, with_last_centering, intermediates *t_with_last_centering_layer). A readout outside
+    the field basis needs both layers (t_second_order_any_readout, a model call, no circuit was built for it).
+  R3 workspace label (n_anc_2028). The 30 ancillas are Fourier-transform workspace: the AND ancillas of the
+    controlled phases of the QFTs. Was 'Trotter control, basin projector'. The count stays 30 and the register
+    174. The circuit does not derive the 30: it runs with 1 ancilla (145 qubits) and uses 36 with one per site
+    (180). The T-depth input t_depth_2028 is unchanged. It comes from factory.json, a file that is not in the
+    repository, and it treats the 30 as synthesis ancillas of the rotations in flight. The circuit's own depths are
+    records (t_depth_circuit_unlimited_2028, rotation_layers_circuit_2028): 16,736 with no limit on the rotations
+    in flight, 28,823 and 29,847 with at most 30 and 29 in flight, against the input's 29,700 to 38,500.
+  R4 the N_phi = 4 family row is a gate count only. Its four field values are 1.58 apart against a site width of
+    0.53 and the first oscillator gap on that grid is 61% low (family_nphi4_*). The row stays in INSTANCE_ROWS
+    with that note. Its circuit has no Toffoli and uses no ancilla (128 qubits against the row's 158).
+  R5 conventions kept. A Toffoli is 7 T. The 4 T of a measured AND is not adopted. The controlled phases of the
+    QFT are uncomputed by measurement at 0 T (qft_cost): this is the model's convention and the headline circuit
+    follows it. A unitary uncompute costs a second Toffoli per controlled phase, 939,692 T at 6^2
+    (t_unitary_uncompute).
+  Trotter error behind R1, on a toy lattice and not on the benchmark (circuits/ch08_scalar_bubble/
+    independent_check.json): 2x2 periodic, N_phi = 16, 20 steps of tau = 0.2 from a Gaussian product state at the
+    false vacuum, against second-order steps 64 times shorter. State infidelity 0.189 first order, 0.016 second
+    order. Probability that every site is below the barrier top after 20 steps: 0.240 exact, 0.184 first order,
+    0.222 second order and the headline form. Its log ratio between 10 and 20 steps is 30% high at first order
+    and 8% high at second order. On 3x2 periodic at N_phi = 8 the same log ratio is 24% high at first order and
+    14% high at second order.
+  Not ruled and unchanged: couplings, shots, the slope design, the wall-time rule, the 2033 rows.
 """
 
 from __future__ import annotations
@@ -262,7 +298,11 @@ class Assumptions:
     n_phi_small: Tagged = Stated(4, f"{TEX}:134,176", "N_phi=4 (2 qubits/site) in the family row and the interim variant")
     n_f_2033: Tagged = Stated(2, f"{TEX}:156,163", "2 Wilson-fermion flavors; 2N_f=4 fermion qubits/site")
     spinor_components: Tagged = Stated(2, f"{TEX}:95", "2^floor((D+1)/2)=2-component Dirac spinor in 2+1D")
-    n_anc_2028: Tagged = Stated(30, f"{TEX}:93,126-127", "~30 ancilla: Trotter control, basin projector")
+    n_anc_2028: Tagged = Stated(30, f"{TEX}:93,126-127", "30 ancillas: Fourier-transform workspace, the AND ancillas of the "
+                                "controlled phases of the QFTs (ruling 2026-12-19, after the explicit circuit, was '~30 "
+                                "ancilla: Trotter control, basin projector'). The count is the chapter's. The explicit "
+                                "circuit does not derive it: it runs with 1 ancilla (145 qubits) and uses 36 with one "
+                                "per site (180)")
     n_anc_2033: Tagged = Stated(40, f"{TEX}:95,164", "40 ancilla (30 bath + 10 workspace)")
     n_bath_anc_2033: Tagged = Stated(30, f"{TEX}:159,164", "Lindblad bath, 30 shared ancillas (reset each step)")
     n_anc_generic: Tagged = Stated((10, 40), f"{TEX}:86", "'N_anc ~ 10-40' in the scaling section")
@@ -271,6 +311,16 @@ class Assumptions:
     a_mphi: Tagged = Stated(0.5, f"{TEX}:157", "a m_phi = 0.5")
     v_family: Tagged = Stated(64, f"{TEX}:134", "8^2 family rows")
     v_interim: Tagged = Stated(16, f"{TEX}:176", "4^2 interim scalar+Wilson-fermion variant")
+    family_nphi4_grid_spacing: Tagged = Assumed(1.58, "RECORD behind ruling 2026-12-19 (R4): spacing of the four field values "
+                                                "of the N_phi = 4 family row, in the field units of the circuit",
+                                                "circuits/ch08_scalar_bubble/counts.json (digitization, dphi)")
+    family_nphi4_site_width: Tagged = Assumed(0.53, "RECORD (R4): free-field width of one site in the false vacuum, same units. "
+                                              "The grid spacing is 3.0 site widths",
+                                              "circuits/ch08_scalar_bubble/counts.json (digitization, sigma_phi)")
+    family_nphi4_first_gap_error: Tagged = Assumed(0.61, "RECORD (R4): the first gap of an oscillator of the site width on the "
+                                                   "four-point grid is 61% below the exact gap. The N_phi = 4 row is "
+                                                   "thus a gate count only",
+                                                   "circuits/ch08_scalar_bubble/independent_check.json (physics, oscillator)")
     workspace_interim_prior: Tagged = Stated(30, f"{TEX}:177", "'~30-qubit amplitude-estimation workspace' of a phase-register estimator, "
                                              "of which ~13 qubits are the phase register; MLAE needs no phase register")
     workspace_interim: Tagged = Stated(17, f"{TEX}:177", "'~17-qubit amplitude-estimation workspace ... a workspace budget, "
@@ -286,7 +336,8 @@ class Assumptions:
     wilson_r: Tagged = Assumed(1, "Wilson parameter r = 1: the hopping matrix (r beta - i alpha_j)/2 has rank 1", "derived here")
     eps_syn: Tagged = Cited(EPS_SYN, EPS_SYN_SRC, "report-wide: total synthesis error per circuit 1e-2; eps_rot = sqrt(eps_syn/N_rot)")
     rot_synthesis: Tagged = Cited("rus", SYNTHESIS_SRC, "report-wide: 1.15 log2(1/eps_rot) + 9.2 T per rotation")
-    toffoli_convention: Tagged = Cited("textbook", "main-overview:47 (report-wide)", "7 T per Toffoli everywhere")
+    toffoli_convention: Tagged = Cited("textbook", "main-overview:47 (report-wide)", "7 T per Toffoli everywhere. Kept by the "
+                                       "ruling of 2026-12-19: the 4 T of a measured AND is not adopted")
     # printed c_T values (echoes of the derived numbers; checked against the model in the tests)
     c_t_2028_quoted: Tagged = Stated(1.26e3, "r12 record", "c_T 1263.1 T/site/step at 20 steps (the rotations of a longer shot "
                                      "are synthesized tighter; 1239.8 at 12 steps); derived here, no longer printed since the Oct 6 cut")
@@ -312,6 +363,15 @@ class Assumptions:
     n_trot_2028: Tagged = Stated(20, f"{TEX}:59,97", "'20 steps at the same delta t', to t = 2/m_phi: both slope times "
                                  "(10 and 20 steps) inside the chapter's 1-2/m_phi exponential window (ruling "
                                  "2026-10-11, was 12 steps with the early time 0.4/m_phi in the Zeno regime)")
+    trotter_form_2028: Tagged = Stated("second_order_field_basis", "ruling 2026-12-19, after the explicit circuit",
+                                       "product formula of the 2028 circuits: (K V)^(n-1) K V^(1/2), the step U_K U_V with "
+                                       "the angles of the first diagonal layer halved. It is the second-order (Strang) "
+                                       "product without its last half diagonal layer. ASSUMPTION, stated here once: the "
+                                       "readout is in the field basis (P_FV is a function of the measured field values), "
+                                       "so a diagonal layer at the end changes no outcome probability. Under this "
+                                       "assumption the last half diagonal layer and the last centering layer of the "
+                                       "Fourier transform are both omitted. The gate counts are those of n steps U_K U_V. "
+                                       "Was first order, (K V)^n, with the same counts")
     n_trot_family: Tagged = Stated(12, "r16 record", "the 8^2 family rows and the interim 4^2 variant (no longer printed) "
                                    "were set at 12 steps to t = 1.2/m_phi; kept there as records")
     t_max_2033: Tagged = Stated(10.0, f"{TEX}:82,100", "t_max = 10/m_phi (units of 1/m_phi)")
@@ -417,6 +477,19 @@ class Assumptions:
                                    "scales it by n_trot_2028 / t_depth_2028_ref_steps", "factory.json ch08 run 1")
     t_depth_2028_ref_steps: Tagged = Assumed(12, "step count of the factory.json run behind t_depth_2028; depth is "
                                              "proportional to the step count", "factory.json ch08 run 1")
+    t_depth_circuit_unlimited_2028: Tagged = Assumed(16735.71, "RECORD, not used by any wall (ruling 2026-12-19): T-depth of "
+                                                     "the explicit 20-step headline circuit with no limit on the rotations "
+                                                     "in flight (740 rotation layers). A Toffoli and a T gate are one layer "
+                                                     "each, a rotation takes its T count in layers",
+                                                     "circuits/ch08_scalar_bubble/counts.json")
+    rotation_layers_circuit_2028: Tagged = Assumed((1322, 1369), "RECORD, not used by any wall (ruling 2026-12-19): rotation "
+                                                   "layers of the same circuit with at most 30 and at most 29 rotations in "
+                                                   "flight. Times the T per rotation they give 28,823 and 29,847, next to "
+                                                   "the lower end of the t_depth_2028 input scaled to 20 steps (29,700). "
+                                                   "That input is unchanged. It treats the 30 ancillas as synthesis "
+                                                   "ancillas of the rotations in flight, and in the explicit circuit the 30 "
+                                                   "are the AND ancillas of the Fourier transforms",
+                                                   "circuits/ch08_scalar_bubble/counts.json")
     t_depth_2033: Tagged = Assumed((7.2e5, 2.87e6), "T-depth per base circuit: A = 40 (bath ancillas borrowed during "
                                    "the closed scattering segments) to A = 10 (workspace only)", "factory.json ch08 runs 2-5")
     t_depth_2033_first: Tagged = Assumed((8.7e5, 9.6e6), "T-depth per first-result Delta-n base circuit: the 7-qubit "
@@ -561,7 +634,8 @@ def qft_cost(n_q: int, tof_t: float) -> tuple[int, float]:
 
     Controlled phase pi/2^k between qubits at distance k (n_q - k of them): k=1 controlled-S, 3 T;
     k=2 controlled-T via a Toffoli into an ancilla plus T, tof_t + 1 T; k>=3 Toffoli plus one synthesized
-    R_Z(pi/2^k). The AND ancilla is uncomputed by measurement (0 T)."""
+    R_Z(pi/2^k). The AND ancilla is uncomputed by measurement (0 T). That is the model's convention (kept by the
+    ruling of 2026-12-19) and the headline circuit follows it."""
     rot, t = 0, 0.0
     for k in range(1, n_q):
         n = n_q - k
@@ -573,6 +647,21 @@ def qft_cost(n_q: int, tof_t: float) -> tuple[int, float]:
             t += tof_t * n
             rot += n
     return rot, t
+
+
+def qft_toffolis(n_q: int) -> int:
+    """Toffolis of one exact n_q-qubit QFT under qft_cost: one per controlled phase at distance k >= 2."""
+    return sum(n_q - k for k in range(2, n_q))
+
+
+def last_centering_counts(n_q: int) -> tuple[int, int]:
+    """(synthesized rotations, T gates) per site of one centering layer written as its own gates.
+
+    The centering phase on qubit q of n_q is R_Z(pi (2^n_q - 1) 2^q / 2^n_q), which is R_Z(-pi / 2^(n_q - q)) up to a
+    Pauli Z: the top qubit takes an S, the next one a T, every lower one a synthesized rotation. The model never
+    counts this layer: between steps the layers cancel, the first merges into the on-site rotations, and the last
+    is omitted for a field-basis readout (ruling 2026-12-19). The first-order circuit of before that ruling kept it."""
+    return max(n_q - 2, 0), (1 if n_q >= 2 else 0)
 
 
 def scalar_counts(n_q: int, links: int, tof_t: float) -> dict:
@@ -657,6 +746,23 @@ def price_instance(a: Assumptions, v: int, n_steps: int, n_phi: int, n_f: int, c
         "c_t_scalar": ct_scalar, "c_t_fermion": ct_ferm, "c_t": c_t, "t_raw": c_t * site_steps,
         "primitives": tuple(prims),
     }
+
+
+def with_extra_gates(a: "Assumptions", p: dict, extra_rot: int, extra_t: float) -> dict:
+    """T of the circuit of price_instance record `p` with `extra_rot` synthesized rotations and `extra_t` exact T
+    added once per circuit. The rotations join the synthesis budget of the circuit (R-TOL)."""
+    n_rot = p["n_rot_shot"] + extra_rot
+    eps_rot = eps_rot_for(n_rot, float(a.eps_syn.lo))
+    t_rot = t_per_rotation(eps_rot, a.rot_synthesis.value)
+    t_exact = (p["t_exact_scalar"] + p["t_exact_fermion"]) * p["site_steps"] + extra_t
+    return {"n_rot": n_rot, "eps_rot": eps_rot, "t_rot": t_rot, "t_exact": t_exact, "t_total": n_rot * t_rot + t_exact}
+
+
+def with_last_centering(a: "Assumptions", p: dict, v: int) -> dict:
+    """The scalar circuit of `p` on v sites with the last centering layer kept (the first-order circuit of before
+    the ruling of 2026-12-19): last_centering_counts per site, once per circuit."""
+    rot, t = last_centering_counts(p["n_q"])
+    return with_extra_gates(a, p, v * rot, v * t)
 
 
 def slope_shots(eps: float, delta_late: float, r: float) -> float:
@@ -824,6 +930,25 @@ def _model_2028(a: Assumptions) -> Result:
     fam4_lq = vf * qubits_per_site(n_small, 0) + int(a.n_anc_2028.lo)
     fam16_lq = vf * qps + int(a.n_anc_2028.lo)
 
+    # Ruling 2026-12-19, after the explicit circuit (module docstring). Records next to the headline, none of them
+    # enters hard_ops, the register or a wall.
+    n_q = p["n_q"]
+    tof_t = toffoli_t(1, a.toffoli_convention.value)
+    n_toffoli = 2 * qft_toffolis(n_q) * site_steps                         # 4,320 with the measured uncompute
+    n_t_exact = p["t_exact_scalar"] * site_steps                            # 46,080 exact T, Toffolis included
+    n_t_gates = n_t_exact - tof_t * n_toffoli                               # 15,840 T gates outside Toffolis
+    t_unitary = raw + tof_t * n_toffoli                                     # 939,692: a second Toffoli per controlled phase
+    keep6 = with_last_centering(a, p, v)                                    # 911,117: the first-order circuit's count
+    keep4 = with_last_centering(a, fam4, vf)                                # 194,456
+    keep16 = with_last_centering(a, fam16, vf)                              # 975,311
+    # a readout outside the field basis needs the last half diagonal layer and the last centering layer
+    diag_rot = v * (p["rot_by_term"]["scalar_onsite_polynomial"] + p["rot_by_term"]["scalar_gradient_links"])   # 1,692
+    cen_rot, cen_t = last_centering_counts(n_q)
+    any_readout = with_extra_gates(a, p, diag_rot + v * cen_rot, v * cen_t)
+    layers = (float(a.rotation_layers_circuit_2028.lo), float(a.rotation_layers_circuit_2028.hi))
+    t_depth_circuit = (layers[0] * p["t_rot"], layers[1] * p["t_rot"])       # 28,823 and 29,847
+    workspace_qft_min = 1 if n_toffoli else 0                                # one AND ancilla serves every QFT in turn
+
     # the fermion arm at N_phi=16 on 6^2 (app05:91): a fact, not the reason it waits
     n_f = int(a.n_f_2033.lo)
     comp = int(a.spinor_components.lo)
@@ -878,6 +1003,32 @@ def _model_2028(a: Assumptions) -> Result:
         "wall_min": wall_s / 60.0, "wall_min_raw": wall_raw_s / 60.0, "shot_overhead_s": t0,
         "shot_overhead_fraction": t0 / (t_point * gt + t0),
         "gate_time_min": gates_only_s / 60.0, "gate_time_min_raw": gate_time_raw_s / 60.0,
+        # ruling 2026-12-19, after the explicit circuit (records)
+        "trotter_form": a.trotter_form_2028.value, "trotter_order": 2, "readout_basis_assumed": "field",
+        "n_toffoli": n_toffoli, "n_t_exact": n_t_exact, "n_t_gates": n_t_gates,
+        "t_unitary_uncompute": t_unitary, "t_unitary_uncompute_over_headline": t_unitary / t_point,
+        "last_centering_rot": v * cen_rot, "last_centering_t": v * cen_t,
+        "t_with_last_centering_layer": keep6["t_total"], "n_rot_with_last_centering_layer": keep6["n_rot"],
+        "t_with_last_centering_layer_over_headline": keep6["t_total"] / t_point,
+        "half_diagonal_layer_rot": diag_rot,
+        "t_second_order_any_readout": any_readout["t_total"],
+        "t_second_order_any_readout_over_headline": any_readout["t_total"] / t_point,
+        "lq_one_ancilla": system + workspace_qft_min, "lq_one_ancilla_per_site": system + v,
+        "t_depth_circuit_unlimited": float(a.t_depth_circuit_unlimited_2028.lo),
+        "t_depth_circuit_rotation_layers": layers, "t_depth_circuit": t_depth_circuit,
+        "t_depth_circuit_over_input_low": (t_depth_circuit[0] / t_depth[0], t_depth_circuit[1] / t_depth[0]),
+        "t_depth_circuit_unlimited_over_input": (float(a.t_depth_circuit_unlimited_2028.lo) / t_depth[0],
+                                                 float(a.t_depth_circuit_unlimited_2028.lo) / t_depth[1]),
+        "family_8x8_nphi4_gate_count_only": True,
+        "family_8x8_nphi4_grid_spacing": float(a.family_nphi4_grid_spacing.lo),
+        "family_8x8_nphi4_site_width": float(a.family_nphi4_site_width.lo),
+        "family_8x8_nphi4_grid_spacing_over_site_width": float(a.family_nphi4_grid_spacing.lo) / float(a.family_nphi4_site_width.lo),
+        "family_8x8_nphi4_first_gap_error": float(a.family_nphi4_first_gap_error.lo),
+        "family_8x8_nphi4_system_qubits": vf * qubits_per_site(n_small, 0),
+        "family_8x8_nphi4_n_toffoli": 2 * qft_toffolis(fam4["n_q"]) * fam4["site_steps"],
+        "family_8x8_nphi4_t_with_last_centering_layer": keep4["t_total"],
+        "family_8x8_nphi16_n_toffoli": 2 * qft_toffolis(fam16["n_q"]) * fam16["site_steps"],
+        "family_8x8_nphi16_t_with_last_centering_layer": keep16["t_total"],
         "family_8x8_nphi4_lq": fam4_lq, "family_8x8_nphi4_c_t": fam4["c_t"],
         "family_8x8_nphi4_t_raw": fam4["t_raw"], "family_8x8_nphi4_t_banked": fam4["t_raw"] / red,
         "family_8x8_nphi16_lq": fam16_lq, "family_8x8_nphi16_c_t": fam16["c_t"],
@@ -934,6 +1085,20 @@ def _model_2028(a: Assumptions) -> Result:
         "State prep (adiabatic ramp) and the basin projector are not priced; carried at 0 T UNSOURCED.",
         "The 2028 run drops the fermion arm for resolution: N_phi=4 cannot resolve the biased well and the fermion "
         "arm enters at N_phi=16 (288 system qubits, c_T 1973, 8.5e5 raw, 2.6e5 with 3.3x), which waits for 2033.",
+    )
+    notes = notes + (
+        f"Ruling 2026-12-19, after the explicit circuit: the 2028 circuits are the second-order field-basis product "
+        f"(K V)^(n-1) K V^(1/2), with the gate counts of {n_trot} steps U_K U_V. The readout is assumed to be in the "
+        f"field basis, so the last half diagonal layer and the last centering layer are omitted. The first-order "
+        f"circuit that keeps the centering layer has {keep6['t_total']:.6g} T. A readout outside the field basis "
+        f"needs {any_readout['t_total']:.6g} T.",
+        f"The {int(a.n_anc_2028.lo)} ancillas are Fourier-transform workspace (AND ancillas of the controlled phases). "
+        f"The explicit circuit has {n_toffoli} Toffolis, {p['n_rot_shot']} rotations and {n_t_gates:g} T gates, "
+        f"{raw:.6g} T, the model's count on every line item. It runs on {system + workspace_qft_min} to {system + v} "
+        f"qubits, {lq} at the chapter's allocation. Its T-depth is {float(a.t_depth_circuit_unlimited_2028.lo):.5g} with "
+        f"no limit on the rotations in flight and {t_depth_circuit[0]:.5g} to {t_depth_circuit[1]:.5g} with 30 and 29 "
+        f"in flight. The T-depth input is unchanged. The controlled phases are uncomputed by measurement (the model's "
+        f"convention). A unitary uncompute gives {t_unitary:.6g} T.",
     )
     notes = notes + (
         f"Slope: P_FV at {n_early} and {n_trot} steps (both in the 1-2/m_phi window), {shots_per_time:.3g} shots each "
@@ -1729,9 +1894,13 @@ def INSTANCE_ROWS(a, era, r):
             (r"scalar bubble $6^2$", r.lq, r.hard_ops,
              dict(base, reconciled=True,
                   note=f"{TEX}:128 prints 9.1e5 = 1263.1 x 36 x 20, unreduced (RV1118-8d; c_T derived here, R12; "
-                       "slope times 10 and 20 steps, ruling 2026-10-11)")),
+                       "slope times 10 and 20 steps, ruling 2026-10-11). Second-order field-basis product with the "
+                       "same counts, readout in the field basis (ruling 2026-12-19, after the explicit circuit)")),
             (r"family $8^2$, $N_\phi{=}4$", (i["family_8x8_nphi4_lq"],) * 2,
-             (i["family_8x8_nphi4_t_raw"],) * 2, dict(base, note="r16 record (not printed in the chapter): 158 LQ, 1.9e5 T at 12 steps, unreduced (AUD1121-3, 2026-11-21: the 3.3x reduction was dropped by RV1118-8d; was 5.9e4)")),
+             (i["family_8x8_nphi4_t_raw"],) * 2, dict(base, note="r16 record (not printed in the chapter): 158 LQ, 1.9e5 T at 12 steps, unreduced (AUD1121-3, 2026-11-21: the 3.3x reduction was dropped by RV1118-8d; was 5.9e4). "
+                                                      "Gate count only (ruling 2026-12-19): the four field values are 1.58 apart "
+                                                      "against a site width of 0.53 and the first oscillator gap is 61% low, so "
+                                                      "this row is not a usable field grid")),
             (r"family $8^2$, $N_\phi{=}16$", (i["family_8x8_nphi16_lq"],) * 2,
              (i["family_8x8_nphi16_t_raw"],) * 2, dict(base, note="r16 record (not printed in the chapter): 286 LQ, 9.7e5 T at 12 steps, unreduced (AUD1121-3; was 2.9e5)")),
             # the interim 4^2 scalar+Wilson variant was removed from the chapter text (2026-10-08);
