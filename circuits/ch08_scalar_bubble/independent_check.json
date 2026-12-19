@@ -1,0 +1,4499 @@
+{
+ "what": "Second-pass check of circuits/ch08_scalar_bubble by independent_check.py. Tolerance 1e-9.",
+ "model": {
+  "n_anc": 30,
+  "dt_mphi": 0.1,
+  "a_mphi": 0.5,
+  "t_depth_scaled": [
+   29700.0,
+   38500.0
+  ],
+  "slope_t_early": 443340.8305607768,
+  "slope_early_steps": 10,
+  "shots_per_time": 17999.999999999996,
+  "t_gate_s": 1e-06,
+  "shot_overhead_s": 0.0001,
+  "bounce_action_implied_2028": 8.049454363335972,
+  "instances": {
+   "bubble_6x6_nphi16": {
+    "lq": 174,
+    "t_row": 909451.6611215536,
+    "t_total": 909451.6611215536,
+    "n_rot": 39600,
+    "c_rot": 21.802314674786707,
+    "c_t_site_step": 1263.127307113269,
+    "eps_rot": 0.000502518907629606,
+    "onsite_rot": 10800,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 46080.0
+   },
+   "family_8x8_nphi4": {
+    "lq": 158,
+    "t_row": 194392.3892884973,
+    "t_total": 194392.3892884973,
+    "n_rot": 9216,
+    "c_rot": 20.592924184949794,
+    "c_t_site_step": 253.11509021939753,
+    "eps_rot": 0.0010416666666666667,
+    "onsite_rot": 2304,
+    "link_rot": 6144,
+    "pi2_rot": 768,
+    "qft_rot": 0,
+    "qft_exact_t": 4608.0
+   },
+   "family_8x8_nphi16": {
+    "lq": 286,
+    "t_row": 972343.2130768509,
+    "t_total": 972343.2130768509,
+    "n_rot": 42240,
+    "c_rot": 21.855852582311808,
+    "c_t_site_step": 1266.0718920271495,
+    "eps_rot": 0.00048656184010095185,
+    "onsite_rot": 11520,
+    "link_rot": 24576,
+    "pi2_rot": 4608,
+    "qft_rot": 1536,
+    "qft_exact_t": 49152.0
+   }
+  }
+ },
+ "files": {
+  "bubble_6x6_nphi16_step.qasm": {
+   "instance": "bubble_6x6_nphi16",
+   "cphase": "measure",
+   "sha256": "7fb1dd08c628083c81284ee4310b6d996cb9c747f30e6774c02c05bcdee9e1ee",
+   "sha256_equals_manifest": true,
+   "bytes": 175380,
+   "tally": {
+    "gates": 8532,
+    "qubits_declared": 174,
+    "ccx": 216,
+    "rz": 1980,
+    "t": 396,
+    "tdg": 396,
+    "cx": 4392,
+    "cz": 216,
+    "h": 504,
+    "x": 216,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 216,
+    "conditioned": 432,
+    "qubits_touched": 174,
+    "t_gates": 792,
+    "clifford": 5328,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "reference": {
+    "dims": [
+     6,
+     6
+    ],
+    "n_q": 4,
+    "tau": 0.2,
+    "field_scale": 0.8027016238349194,
+    "phi_true": 4.203000268049103,
+    "sigma_phi": 0.5335071312590871,
+    "sigma_pi": 0.9972638188888633,
+    "n_sigma": 5.180085230310325,
+    "dphi": 0.6081390681156226,
+    "dpi": 0.645738947368634,
+    "phi_c": 2.1015001340245516,
+    "omega_max_dt": 0.5744562646538028,
+    "links": 72
+   },
+   "reference_minus_manifest_derived": {
+    "dphi": 0.0,
+    "dpi": 0.0,
+    "n_sigma": 0.0,
+    "phi_true": 0.0,
+    "sigma_phi": 0.0,
+    "sigma_pi": 0.0,
+    "field_scale": 0.0,
+    "tau": 0.0
+   },
+   "line_items_per_site": {
+    "onsite_rot": 15.0,
+    "link_rot": 32.0,
+    "pi2_rot": 6.0,
+    "qft_rot": 2.0,
+    "qft_exact_t": 64.0,
+    "qft_toffoli": 6.0,
+    "qft_t_gates": 22.0,
+    "last_centering_rot": 0.0,
+    "last_centering_t": 0.0,
+    "diagonal_layer_t_gates": 0.0
+   },
+   "blocks_one_step": {
+    "pieces": 37,
+    "gates": 8532,
+    "diagonal_layers": 1,
+    "kinetic_blocks": 36,
+    "distinct_diagonal_layers": 1,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.127078414416858e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.570275932893727e-12,
+    "max_error_kinetic": 2.2766340650914737e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.55351295663786e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.570275932893727e-12
+   },
+   "assembled_full": {
+    "tally": {
+     "gates": 170928,
+     "qubits_declared": 174,
+     "ccx": 4320,
+     "rz": 39744,
+     "t": 7956,
+     "tdg": 7956,
+     "cx": 87840,
+     "cz": 4320,
+     "h": 10080,
+     "x": 4320,
+     "z": 0,
+     "s": 36,
+     "sdg": 36,
+     "measure": 4320,
+     "conditioned": 8640,
+     "qubits_touched": 174,
+     "t_gates": 15912,
+     "clifford": 106632,
+     "rz_smallest_angle": 0.025975157533125653,
+     "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+    },
+    "eps_rot": 0.0005016077211907051,
+    "c_rot": 21.80532574759724,
+    "t_total": 912782.8665125048,
+    "t_per_toffoli": 7,
+    "t_depth": 16779.55170471705,
+    "rotation_layers": 742,
+    "rotation_layers_capped": {
+     "10": 3975,
+     "29": 1372,
+     "30": 1326
+    },
+    "blocks": {
+     "pieces": 741,
+     "gates": 170928,
+     "diagonal_layers": 20,
+     "kinetic_blocks": 720,
+     "distinct_diagonal_layers": 2,
+     "distinct_kinetic_blocks": 1,
+     "max_error_site": 8.55033921484636e-15,
+     "max_error_link": 2.648295014812466e-15,
+     "max_error_sampled_register": 1.6732987074030185e-12,
+     "max_error_kinetic": 2.2766340650914737e-15,
+     "max_ancilla_leak": 0.0,
+     "max_record_prob_dev": 2.55351295663786e-15,
+     "max_error_last_centering": 8.819932876407297e-15,
+     "measurement_records_per_block": 64,
+     "ancillas_used": 30,
+     "sites_per_layer_ok": true,
+     "max_error": 1.6732987074030185e-12
+    }
+   }
+  },
+  "bubble_6x6_nphi16_step_toffoli.qasm": {
+   "instance": "bubble_6x6_nphi16",
+   "cphase": "toffoli",
+   "sha256": "1443f0349c4fd7244cbf65f56187acd5413947c0264526900a7838bc499a270c",
+   "sha256_equals_manifest": true,
+   "bytes": 161617,
+   "tally": {
+    "gates": 7884,
+    "qubits_declared": 174,
+    "ccx": 432,
+    "rz": 1980,
+    "t": 396,
+    "tdg": 396,
+    "cx": 4392,
+    "cz": 0,
+    "h": 288,
+    "x": 0,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 174,
+    "t_gates": 792,
+    "clifford": 4680,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "reference": {
+    "dims": [
+     6,
+     6
+    ],
+    "n_q": 4,
+    "tau": 0.2,
+    "field_scale": 0.8027016238349194,
+    "phi_true": 4.203000268049103,
+    "sigma_phi": 0.5335071312590871,
+    "sigma_pi": 0.9972638188888633,
+    "n_sigma": 5.180085230310325,
+    "dphi": 0.6081390681156226,
+    "dpi": 0.645738947368634,
+    "phi_c": 2.1015001340245516,
+    "omega_max_dt": 0.5744562646538028,
+    "links": 72
+   },
+   "reference_minus_manifest_derived": {
+    "dphi": 0.0,
+    "dpi": 0.0,
+    "n_sigma": 0.0,
+    "phi_true": 0.0,
+    "sigma_phi": 0.0,
+    "sigma_pi": 0.0,
+    "field_scale": 0.0,
+    "tau": 0.0
+   },
+   "line_items_per_site": {
+    "onsite_rot": 15.0,
+    "link_rot": 32.0,
+    "pi2_rot": 6.0,
+    "qft_rot": 2.0,
+    "qft_exact_t": 106.0,
+    "qft_toffoli": 12.0,
+    "qft_t_gates": 22.0,
+    "last_centering_rot": 0.0,
+    "last_centering_t": 0.0,
+    "diagonal_layer_t_gates": 0.0
+   },
+   "blocks_one_step": {
+    "pieces": 37,
+    "gates": 7884,
+    "diagonal_layers": 1,
+    "kinetic_blocks": 36,
+    "distinct_diagonal_layers": 1,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.127078414416858e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.570275932893727e-12,
+    "max_error_kinetic": 2.237726045655905e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.5543122344752192e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.570275932893727e-12
+   },
+   "assembled_full": {
+    "tally": {
+     "gates": 157968,
+     "qubits_declared": 174,
+     "ccx": 8640,
+     "rz": 39744,
+     "t": 7956,
+     "tdg": 7956,
+     "cx": 87840,
+     "cz": 0,
+     "h": 5760,
+     "x": 0,
+     "z": 0,
+     "s": 36,
+     "sdg": 36,
+     "measure": 0,
+     "conditioned": 0,
+     "qubits_touched": 174,
+     "t_gates": 15912,
+     "clifford": 93672,
+     "rz_smallest_angle": 0.025975157533125653,
+     "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+    },
+    "eps_rot": 0.0005016077211907051,
+    "c_rot": 21.80532574759724,
+    "t_total": 943022.8665125048,
+    "t_per_toffoli": 7,
+    "t_depth": 17019.55170471707,
+    "rotation_layers": 742,
+    "rotation_layers_capped": {
+     "10": 3975,
+     "29": 1372,
+     "30": 1326
+    },
+    "blocks": {
+     "pieces": 741,
+     "gates": 157968,
+     "diagonal_layers": 20,
+     "kinetic_blocks": 720,
+     "distinct_diagonal_layers": 2,
+     "distinct_kinetic_blocks": 1,
+     "max_error_site": 8.55033921484636e-15,
+     "max_error_link": 2.648295014812466e-15,
+     "max_error_sampled_register": 1.6732987074030185e-12,
+     "max_error_kinetic": 2.237726045655905e-15,
+     "max_ancilla_leak": 0.0,
+     "max_record_prob_dev": 1.5543122344752192e-15,
+     "max_error_last_centering": 8.819932876407297e-15,
+     "measurement_records_per_block": 1,
+     "ancillas_used": 30,
+     "sites_per_layer_ok": true,
+     "max_error": 1.6732987074030185e-12
+    }
+   }
+  },
+  "family_8x8_nphi4_step.qasm": {
+   "instance": "family_8x8_nphi4",
+   "cphase": "measure",
+   "sha256": "6a82bb76b6871237c2022c5168cdc61541a0fbc878dc7d54648f19c6e828528b",
+   "sha256_equals_manifest": true,
+   "bytes": 56678,
+   "tally": {
+    "gates": 2944,
+    "qubits_declared": 128,
+    "ccx": 0,
+    "rz": 768,
+    "t": 192,
+    "tdg": 192,
+    "cx": 1536,
+    "cz": 0,
+    "h": 256,
+    "x": 0,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 128,
+    "t_gates": 384,
+    "clifford": 1792,
+    "rz_smallest_angle": 0.0780839295580209,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.0780839295580209
+   },
+   "reference": {
+    "dims": [
+     8,
+     8
+    ],
+    "n_q": 2,
+    "tau": 0.2,
+    "field_scale": 0.8027016238349194,
+    "phi_true": 4.203000268049103,
+    "sigma_phi": 0.5311029934666027,
+    "sigma_pi": 0.997420346106079,
+    "n_sigma": 1.993374238255282,
+    "dphi": 1.5800935795305704,
+    "dpi": 0.9941160113197625,
+    "phi_c": 2.1015001340245516,
+    "omega_max_dt": 0.5744562646538028,
+    "links": 128
+   },
+   "reference_minus_manifest_derived": {
+    "dphi": 0.0,
+    "dpi": 0.0,
+    "n_sigma": 0.0,
+    "phi_true": 0.0,
+    "sigma_phi": 0.0,
+    "sigma_pi": 0.0,
+    "field_scale": 0.0,
+    "tau": 0.0
+   },
+   "line_items_per_site": {
+    "onsite_rot": 3.0,
+    "link_rot": 8.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 0.0,
+    "qft_exact_t": 6.0,
+    "qft_toffoli": 0.0,
+    "qft_t_gates": 6.0,
+    "last_centering_rot": 0.0,
+    "last_centering_t": 0.0,
+    "diagonal_layer_t_gates": 0.0
+   },
+   "blocks_one_step": {
+    "pieces": 65,
+    "gates": 2944,
+    "diagonal_layers": 1,
+    "kinetic_blocks": 64,
+    "distinct_diagonal_layers": 1,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 8.968100940422724e-16,
+    "max_error_link": 9.43689570931383e-16,
+    "max_error_sampled_register": 2.8651391717239017e-13,
+    "max_error_kinetic": 4.194195864918131e-16,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 6.661338147750939e-16,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 2.8651391717239017e-13
+   },
+   "assembled_full": {
+    "tally": {
+     "gates": 35712,
+     "qubits_declared": 128,
+     "ccx": 0,
+     "rz": 9216,
+     "t": 2432,
+     "tdg": 2304,
+     "cx": 18432,
+     "cz": 0,
+     "h": 3072,
+     "x": 0,
+     "z": 64,
+     "s": 128,
+     "sdg": 64,
+     "measure": 0,
+     "conditioned": 0,
+     "qubits_touched": 128,
+     "t_gates": 4736,
+     "clifford": 21760,
+     "rz_smallest_angle": 0.0780839295580209,
+     "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.0780839295580209
+    },
+    "eps_rot": 0.0010416666666666667,
+    "c_rot": 20.592924184949794,
+    "t_total": 194520.3892884973,
+    "t_per_toffoli": 7,
+    "t_depth": 2768.2659924133786,
+    "rotation_layers": 132,
+    "rotation_layers_capped": {
+     "10": 922,
+     "29": 318,
+     "30": 308
+    },
+    "blocks": {
+     "pieces": 781,
+     "gates": 35712,
+     "diagonal_layers": 12,
+     "kinetic_blocks": 768,
+     "distinct_diagonal_layers": 2,
+     "distinct_kinetic_blocks": 1,
+     "max_error_site": 1.1060518526157679e-15,
+     "max_error_link": 9.43689570931383e-16,
+     "max_error_sampled_register": 2.7280593112035943e-13,
+     "max_error_kinetic": 4.194195864918131e-16,
+     "max_ancilla_leak": 0.0,
+     "max_record_prob_dev": 6.661338147750939e-16,
+     "max_error_last_centering": 4.898587196589413e-16,
+     "measurement_records_per_block": 1,
+     "ancillas_used": 0,
+     "sites_per_layer_ok": true,
+     "max_error": 2.7280593112035943e-13
+    }
+   }
+  },
+  "family_8x8_nphi16_step.qasm": {
+   "instance": "family_8x8_nphi16",
+   "cphase": "measure",
+   "sha256": "f69b8654c8ce4eec7ef8629751451bbaf9d91bdacda19f52bdc2578f2c64052c",
+   "sha256_equals_manifest": true,
+   "bytes": 318172,
+   "tally": {
+    "gates": 15168,
+    "qubits_declared": 286,
+    "ccx": 384,
+    "rz": 3520,
+    "t": 704,
+    "tdg": 704,
+    "cx": 7808,
+    "cz": 384,
+    "h": 896,
+    "x": 384,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 384,
+    "conditioned": 768,
+    "qubits_touched": 286,
+    "t_gates": 1408,
+    "clifford": 9472,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "reference": {
+    "dims": [
+     8,
+     8
+    ],
+    "n_q": 4,
+    "tau": 0.2,
+    "field_scale": 0.8027016238349194,
+    "phi_true": 4.203000268049103,
+    "sigma_phi": 0.5311029934666027,
+    "sigma_pi": 0.997420346106079,
+    "n_sigma": 5.1880446937388305,
+    "dphi": 0.607110775138471,
+    "dpi": 0.6468326667553489,
+    "phi_c": 2.1015001340245516,
+    "omega_max_dt": 0.5744562646538028,
+    "links": 128
+   },
+   "reference_minus_manifest_derived": {
+    "dphi": 0.0,
+    "dpi": 0.0,
+    "n_sigma": 8.881784197001252e-16,
+    "phi_true": 0.0,
+    "sigma_phi": 0.0,
+    "sigma_pi": 0.0,
+    "field_scale": 0.0,
+    "tau": 0.0
+   },
+   "line_items_per_site": {
+    "onsite_rot": 15.0,
+    "link_rot": 32.0,
+    "pi2_rot": 6.0,
+    "qft_rot": 2.0,
+    "qft_exact_t": 64.0,
+    "qft_toffoli": 6.0,
+    "qft_t_gates": 22.0,
+    "last_centering_rot": 0.0,
+    "last_centering_t": 0.0,
+    "diagonal_layer_t_gates": 0.0
+   },
+   "blocks_one_step": {
+    "pieces": 65,
+    "gates": 15168,
+    "diagonal_layers": 1,
+    "kinetic_blocks": 64,
+    "distinct_diagonal_layers": 1,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 3.547505691130594e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.556084107108e-12,
+    "max_error_kinetic": 2.2820417545748556e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.6645352591003757e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.556084107108e-12
+   },
+   "assembled_full": {
+    "tally": {
+     "gates": 182528,
+     "qubits_declared": 286,
+     "ccx": 4608,
+     "rz": 42496,
+     "t": 8512,
+     "tdg": 8512,
+     "cx": 93696,
+     "cz": 4608,
+     "h": 10752,
+     "x": 4608,
+     "z": 0,
+     "s": 64,
+     "sdg": 64,
+     "measure": 4608,
+     "conditioned": 9216,
+     "qubits_touched": 286,
+     "t_gates": 17024,
+     "clifford": 113792,
+     "rz_smallest_angle": 0.025843617222975124,
+     "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+    },
+    "eps_rot": 0.00048509407856645807,
+    "c_rot": 21.860864982144946,
+    "t_total": 978279.3182812317,
+    "t_per_toffoli": 7,
+    "t_depth": 11589.597680965471,
+    "rotation_layers": 506,
+    "rotation_layers_capped": {
+     "10": 4250,
+     "29": 1466,
+     "30": 1417
+    },
+    "blocks": {
+     "pieces": 781,
+     "gates": 182528,
+     "diagonal_layers": 12,
+     "kinetic_blocks": 768,
+     "distinct_diagonal_layers": 2,
+     "distinct_kinetic_blocks": 1,
+     "max_error_site": 8.836043186941937e-15,
+     "max_error_link": 2.648295014812466e-15,
+     "max_error_sampled_register": 1.470819991100822e-12,
+     "max_error_kinetic": 2.2820417545748556e-15,
+     "max_ancilla_leak": 0.0,
+     "max_record_prob_dev": 2.6645352591003757e-15,
+     "max_error_last_centering": 8.819932876407297e-15,
+     "measurement_records_per_block": 64,
+     "ancillas_used": 30,
+     "sites_per_layer_ok": true,
+     "max_error": 1.470819991100822e-12
+    }
+   }
+  },
+  "family_8x8_nphi16_step_toffoli.qasm": {
+   "instance": "family_8x8_nphi16",
+   "cphase": "toffoli",
+   "sha256": "440868329fdb72a7509ae20a43424df0c1e1b911874c5d8aebb02d33c20ccab3",
+   "sha256_equals_manifest": true,
+   "bytes": 293633,
+   "tally": {
+    "gates": 14016,
+    "qubits_declared": 286,
+    "ccx": 768,
+    "rz": 3520,
+    "t": 704,
+    "tdg": 704,
+    "cx": 7808,
+    "cz": 0,
+    "h": 512,
+    "x": 0,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 286,
+    "t_gates": 1408,
+    "clifford": 8320,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "reference": {
+    "dims": [
+     8,
+     8
+    ],
+    "n_q": 4,
+    "tau": 0.2,
+    "field_scale": 0.8027016238349194,
+    "phi_true": 4.203000268049103,
+    "sigma_phi": 0.5311029934666027,
+    "sigma_pi": 0.997420346106079,
+    "n_sigma": 5.1880446937388305,
+    "dphi": 0.607110775138471,
+    "dpi": 0.6468326667553489,
+    "phi_c": 2.1015001340245516,
+    "omega_max_dt": 0.5744562646538028,
+    "links": 128
+   },
+   "reference_minus_manifest_derived": {
+    "dphi": 0.0,
+    "dpi": 0.0,
+    "n_sigma": 8.881784197001252e-16,
+    "phi_true": 0.0,
+    "sigma_phi": 0.0,
+    "sigma_pi": 0.0,
+    "field_scale": 0.0,
+    "tau": 0.0
+   },
+   "line_items_per_site": {
+    "onsite_rot": 15.0,
+    "link_rot": 32.0,
+    "pi2_rot": 6.0,
+    "qft_rot": 2.0,
+    "qft_exact_t": 106.0,
+    "qft_toffoli": 12.0,
+    "qft_t_gates": 22.0,
+    "last_centering_rot": 0.0,
+    "last_centering_t": 0.0,
+    "diagonal_layer_t_gates": 0.0
+   },
+   "blocks_one_step": {
+    "pieces": 65,
+    "gates": 14016,
+    "diagonal_layers": 1,
+    "kinetic_blocks": 64,
+    "distinct_diagonal_layers": 1,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 3.547505691130594e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.556084107108e-12,
+    "max_error_kinetic": 2.2100131988216793e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.5543122344752192e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.556084107108e-12
+   },
+   "assembled_full": {
+    "tally": {
+     "gates": 168704,
+     "qubits_declared": 286,
+     "ccx": 9216,
+     "rz": 42496,
+     "t": 8512,
+     "tdg": 8512,
+     "cx": 93696,
+     "cz": 0,
+     "h": 6144,
+     "x": 0,
+     "z": 0,
+     "s": 64,
+     "sdg": 64,
+     "measure": 0,
+     "conditioned": 0,
+     "qubits_touched": 286,
+     "t_gates": 17024,
+     "clifford": 99968,
+     "rz_smallest_angle": 0.025843617222975124,
+     "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+    },
+    "eps_rot": 0.00048509407856645807,
+    "c_rot": 21.860864982144946,
+    "t_total": 1010535.3182812317,
+    "t_per_toffoli": 7,
+    "t_depth": 11805.597680965471,
+    "rotation_layers": 506,
+    "rotation_layers_capped": {
+     "10": 4250,
+     "29": 1466,
+     "30": 1417
+    },
+    "blocks": {
+     "pieces": 781,
+     "gates": 168704,
+     "diagonal_layers": 12,
+     "kinetic_blocks": 768,
+     "distinct_diagonal_layers": 2,
+     "distinct_kinetic_blocks": 1,
+     "max_error_site": 8.836043186941937e-15,
+     "max_error_link": 2.648295014812466e-15,
+     "max_error_sampled_register": 1.470819991100822e-12,
+     "max_error_kinetic": 2.2100131988216793e-15,
+     "max_ancilla_leak": 0.0,
+     "max_record_prob_dev": 1.5543122344752192e-15,
+     "max_error_last_centering": 8.819932876407297e-15,
+     "measurement_records_per_block": 1,
+     "ancillas_used": 30,
+     "sites_per_layer_ok": true,
+     "max_error": 1.470819991100822e-12
+    }
+   }
+  }
+ },
+ "variants": {
+  "bubble_6x6_nphi16__measure__exact": {
+   "tally": {
+    "gates": 170784,
+    "qubits_declared": 174,
+    "ccx": 4320,
+    "rz": 39672,
+    "t": 7956,
+    "tdg": 7920,
+    "cx": 87840,
+    "cz": 4320,
+    "h": 10080,
+    "x": 4320,
+    "z": 0,
+    "s": 36,
+    "sdg": 0,
+    "measure": 4320,
+    "conditioned": 8640,
+    "qubits_touched": 174,
+    "t_gates": 15876,
+    "clifford": 106596,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0005020626942739816,
+   "c_rot": 21.80382157737821,
+   "t_total": 911117.2096177483,
+   "t_per_toffoli": 7,
+   "t_depth": 16756.63178883711,
+   "rotation_layers": 741,
+   "rotation_layers_capped": {
+    "10": 3968,
+    "29": 1370,
+    "30": 1323
+   },
+   "sha256": "1cbac804f7c8212203711bb6bdc3c1efa775c75f0aa3367a2c5a70d4617f8d03",
+   "line_items": {
+    "onsite_rot": 10800,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 46080,
+    "qft_toffoli": 4320,
+    "qft_t_gates": 15840,
+    "last_centering_rot": 72,
+    "last_centering_t": 36,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 741,
+    "gates": 170784,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.425433535617521e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.2766340650914737e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.55351295663786e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.0018313766057019,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.0
+   }
+  },
+  "bubble_6x6_nphi16__measure__exact__ws1": {
+   "tally": {
+    "gates": 170784,
+    "qubits_declared": 145,
+    "ccx": 4320,
+    "rz": 39672,
+    "t": 7956,
+    "tdg": 7920,
+    "cx": 87840,
+    "cz": 4320,
+    "h": 10080,
+    "x": 4320,
+    "z": 0,
+    "s": 36,
+    "sdg": 0,
+    "measure": 4320,
+    "conditioned": 8640,
+    "qubits_touched": 145,
+    "t_gates": 15876,
+    "clifford": 106596,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0005020626942739816,
+   "c_rot": 21.80382157737821,
+   "t_total": 911117.2096177483,
+   "t_per_toffoli": 7,
+   "t_depth": 100409.62515193164,
+   "rotation_layers": 4141,
+   "rotation_layers_capped": {
+    "10": 5042,
+    "29": 4171,
+    "30": 4169
+   },
+   "sha256": "1783e9322f417188da1b8eceef9835720f4d93edc494dd0dd44dc21ca8478a84",
+   "line_items": {
+    "onsite_rot": 10800,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 46080,
+    "qft_toffoli": 4320,
+    "qft_t_gates": 15840,
+    "last_centering_rot": 72,
+    "last_centering_t": 36,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 741,
+    "gates": 170784,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.425433535617521e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.2766340650914737e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.55351295663786e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 1,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.0018313766057019,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.0
+   }
+  },
+  "bubble_6x6_nphi16__measure__exact__ws10": {
+   "tally": {
+    "gates": 170784,
+    "qubits_declared": 154,
+    "ccx": 4320,
+    "rz": 39672,
+    "t": 7956,
+    "tdg": 7920,
+    "cx": 87840,
+    "cz": 4320,
+    "h": 10080,
+    "x": 4320,
+    "z": 0,
+    "s": 36,
+    "sdg": 0,
+    "measure": 4320,
+    "conditioned": 8640,
+    "qubits_touched": 154,
+    "t_gates": 15876,
+    "clifford": 106596,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0005020626942739816,
+   "c_rot": 21.80382157737821,
+   "t_total": 911117.2096177483,
+   "t_per_toffoli": 7,
+   "t_depth": 21677.39610431264,
+   "rotation_layers": 941,
+   "rotation_layers_capped": {
+    "10": 3968,
+    "29": 1389,
+    "30": 1349
+   },
+   "sha256": "15e6b406fb8cef4571cb996a31e2c24febe0555fd029cb744dc06821c4dcea77",
+   "line_items": {
+    "onsite_rot": 10800,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 46080,
+    "qft_toffoli": 4320,
+    "qft_t_gates": 15840,
+    "last_centering_rot": 72,
+    "last_centering_t": 36,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 741,
+    "gates": 170784,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.425433535617521e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.2766340650914737e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.55351295663786e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 10,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.0018313766057019,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.0
+   }
+  },
+  "bubble_6x6_nphi16__measure__exact__ws36": {
+   "tally": {
+    "gates": 170784,
+    "qubits_declared": 180,
+    "ccx": 4320,
+    "rz": 39672,
+    "t": 7956,
+    "tdg": 7920,
+    "cx": 87840,
+    "cz": 4320,
+    "h": 10080,
+    "x": 4320,
+    "z": 0,
+    "s": 36,
+    "sdg": 0,
+    "measure": 4320,
+    "conditioned": 8640,
+    "qubits_touched": 180,
+    "t_gates": 15876,
+    "clifford": 106596,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0005020626942739816,
+   "c_rot": 21.80382157737821,
+   "t_total": 911117.2096177483,
+   "t_per_toffoli": 7,
+   "t_depth": 14296.249631099345,
+   "rotation_layers": 641,
+   "rotation_layers_capped": {
+    "10": 3968,
+    "29": 1370,
+    "30": 1323
+   },
+   "sha256": "d724b785369014361a92696e8f62fda575c776b953d9eb3d225c579a6a1baf50",
+   "line_items": {
+    "onsite_rot": 10800,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 46080,
+    "qft_toffoli": 4320,
+    "qft_t_gates": 15840,
+    "last_centering_rot": 72,
+    "last_centering_t": 36,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 741,
+    "gates": 170784,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.425433535617521e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.2766340650914737e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.55351295663786e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 36,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.0018313766057019,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.0
+   }
+  },
+  "bubble_6x6_nphi16__measure__explicit": {
+   "tally": {
+    "gates": 170928,
+    "qubits_declared": 174,
+    "ccx": 4320,
+    "rz": 39744,
+    "t": 7956,
+    "tdg": 7956,
+    "cx": 87840,
+    "cz": 4320,
+    "h": 10080,
+    "x": 4320,
+    "z": 0,
+    "s": 36,
+    "sdg": 36,
+    "measure": 4320,
+    "conditioned": 8640,
+    "qubits_touched": 174,
+    "t_gates": 15912,
+    "clifford": 106632,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0005016077211907051,
+   "c_rot": 21.80532574759724,
+   "t_total": 912782.8665125048,
+   "t_per_toffoli": 7,
+   "t_depth": 16779.55170471705,
+   "rotation_layers": 742,
+   "rotation_layers_capped": {
+    "10": 3975,
+    "29": 1372,
+    "30": 1326
+   },
+   "sha256": "9266ae7cd289bf234024710494f2e74b7399cc05349c59387bfab8614832d160",
+   "line_items": {
+    "onsite_rot": 10872,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 46080,
+    "qft_toffoli": 4320,
+    "qft_t_gates": 15840,
+    "last_centering_rot": 72,
+    "last_centering_t": 36,
+    "diagonal_layer_t_gates": 36
+   },
+   "blocks": {
+    "pieces": 741,
+    "gates": 170928,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 8.55033921484636e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.2766340650914737e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.55351295663786e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.0036628724025234,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0066666666666666,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.0
+   }
+  },
+  "bubble_6x6_nphi16__measure__readout_dropped": {
+   "tally": {
+    "gates": 170640,
+    "qubits_declared": 174,
+    "ccx": 4320,
+    "rz": 39600,
+    "t": 7920,
+    "tdg": 7920,
+    "cx": 87840,
+    "cz": 4320,
+    "h": 10080,
+    "x": 4320,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 4320,
+    "conditioned": 8640,
+    "qubits_touched": 174,
+    "t_gates": 15840,
+    "clifford": 106560,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.000502518907629606,
+   "c_rot": 21.802314674786707,
+   "t_total": 909451.6611215536,
+   "t_per_toffoli": 7,
+   "t_depth": 16735.712859342362,
+   "rotation_layers": 740,
+   "rotation_layers_capped": {
+    "10": 3962,
+    "29": 1369,
+    "30": 1322
+   },
+   "sha256": "c20b34d2717df4554834227bf8fc298b8d39fd78b8f55f6a2ca9e45d2d2e7cb7",
+   "line_items": {
+    "onsite_rot": 10800,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 46080,
+    "qft_toffoli": 4320,
+    "qft_t_gates": 15840,
+    "last_centering_rot": 0,
+    "last_centering_t": 0,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 740,
+    "gates": 170640,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.425433535617521e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.2766340650914737e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.55351295663786e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.0,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.0
+   }
+  },
+  "bubble_6x6_nphi16__no_ancilla__exact": {
+   "tally": {
+    "gates": 166464,
+    "qubits_declared": 144,
+    "ccx": 0,
+    "rz": 51192,
+    "t": 6516,
+    "tdg": 6480,
+    "cx": 96480,
+    "cz": 0,
+    "h": 5760,
+    "x": 0,
+    "z": 0,
+    "s": 36,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 144,
+    "t_gates": 12996,
+    "clifford": 102276,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0004419762689865167,
+   "c_rot": 22.015304990980958,
+   "t_total": 1140003.4930982972,
+   "t_per_toffoli": 7,
+   "t_depth": 18634.87149741499,
+   "rotation_layers": 841,
+   "rotation_layers_capped": {
+    "10": 5120,
+    "29": 1771,
+    "30": 1711
+   },
+   "sha256": "e4efb529fd5855b11ed8bf48302e29f6f0d41bda1290d77c92fe84de53073db4",
+   "line_items": null,
+   "blocks": {
+    "pieces": 741,
+    "gates": 166464,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.425433535617521e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.155127062120528e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.7763568394002505e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.2535064169242625,
+   "in_counts_json": true
+  },
+  "bubble_6x6_nphi16__no_ancilla__explicit": {
+   "tally": {
+    "gates": 166608,
+    "qubits_declared": 144,
+    "ccx": 0,
+    "rz": 51264,
+    "t": 6516,
+    "tdg": 6516,
+    "cx": 96480,
+    "cz": 0,
+    "h": 5760,
+    "x": 0,
+    "z": 0,
+    "s": 36,
+    "sdg": 36,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 144,
+    "t_gates": 13032,
+    "clifford": 102312,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0004416657833359833,
+   "c_rot": 22.016470907755476,
+   "t_total": 1141684.3646151768,
+   "t_per_toffoli": 7,
+   "t_depth": 18657.86850433024,
+   "rotation_layers": 842,
+   "rotation_layers_capped": {
+    "10": 5127,
+    "29": 1772,
+    "30": 1713
+   },
+   "sha256": "4047fec41c64cd239b5919bb2c7b86e9861988b26898def5379ebeca4eb1703a",
+   "line_items": null,
+   "blocks": {
+    "pieces": 741,
+    "gates": 166608,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 8.55033921484636e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.155127062120528e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.7763568394002505e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.2553546421667197,
+   "in_counts_json": false
+  },
+  "bubble_6x6_nphi16__no_ancilla__readout_dropped": {
+   "tally": {
+    "gates": 166320,
+    "qubits_declared": 144,
+    "ccx": 0,
+    "rz": 51120,
+    "t": 6480,
+    "tdg": 6480,
+    "cx": 96480,
+    "cz": 0,
+    "h": 5760,
+    "x": 0,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 144,
+    "t_gates": 12960,
+    "clifford": 102240,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0004422874103618961,
+   "c_rot": 22.014137433225223,
+   "t_total": 1138322.7055864735,
+   "t_per_toffoli": 7,
+   "t_depth": 18613.875443909343,
+   "rotation_layers": 840,
+   "rotation_layers_capped": {
+    "10": 5119,
+    "29": 1770,
+    "30": 1710
+   },
+   "sha256": "6e5b2f398f5fa4a3c227852e126a071ff826ab4ceb7a672dfefdf2f8f4b87503",
+   "line_items": null,
+   "blocks": {
+    "pieces": 740,
+    "gates": 166320,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.425433535617521e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.155127062120528e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.7763568394002505e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.251658284050712,
+   "in_counts_json": false
+  },
+  "bubble_6x6_nphi16__toffoli__exact": {
+   "tally": {
+    "gates": 157824,
+    "qubits_declared": 174,
+    "ccx": 8640,
+    "rz": 39672,
+    "t": 7956,
+    "tdg": 7920,
+    "cx": 87840,
+    "cz": 0,
+    "h": 5760,
+    "x": 0,
+    "z": 0,
+    "s": 36,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 174,
+    "t_gates": 15876,
+    "clifford": 93636,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0005020626942739816,
+   "c_rot": 21.80382157737821,
+   "t_total": 941357.2096177483,
+   "t_per_toffoli": 7,
+   "t_depth": 16996.63178883711,
+   "rotation_layers": 741,
+   "rotation_layers_capped": {
+    "10": 3968,
+    "29": 1370,
+    "30": 1323
+   },
+   "sha256": "7c6b3f9d19d166f202dc3e0d66e06ab970c671594bc511c023e8f87d22522036",
+   "line_items": {
+    "onsite_rot": 10800,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 76320,
+    "qft_toffoli": 8640,
+    "qft_t_gates": 15840,
+    "last_centering_rot": 72,
+    "last_centering_t": 36,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 741,
+    "gates": 157824,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.425433535617521e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.237726045655905e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.5543122344752192e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.0350821817806657,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.65625
+   }
+  },
+  "bubble_6x6_nphi16__toffoli__explicit": {
+   "tally": {
+    "gates": 157968,
+    "qubits_declared": 174,
+    "ccx": 8640,
+    "rz": 39744,
+    "t": 7956,
+    "tdg": 7956,
+    "cx": 87840,
+    "cz": 0,
+    "h": 5760,
+    "x": 0,
+    "z": 0,
+    "s": 36,
+    "sdg": 36,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 174,
+    "t_gates": 15912,
+    "clifford": 93672,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.0005016077211907051,
+   "c_rot": 21.80532574759724,
+   "t_total": 943022.8665125048,
+   "t_per_toffoli": 7,
+   "t_depth": 17019.55170471707,
+   "rotation_layers": 742,
+   "rotation_layers_capped": {
+    "10": 3975,
+    "29": 1372,
+    "30": 1326
+   },
+   "sha256": "a978cfdd11bf676929e2d460f7fb9a09b2d4b60cd6dc60aff40cfc326d0993aa",
+   "line_items": {
+    "onsite_rot": 10872,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 76320,
+    "qft_toffoli": 8640,
+    "qft_t_gates": 15840,
+    "last_centering_rot": 72,
+    "last_centering_t": 36,
+    "diagonal_layer_t_gates": 36
+   },
+   "blocks": {
+    "pieces": 741,
+    "gates": 157968,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 8.55033921484636e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.237726045655905e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.5543122344752192e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.0369136775774872,
+   "in_counts_json": false,
+   "line_items_over_model": {
+    "onsite_rot": 1.0066666666666666,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.65625
+   }
+  },
+  "bubble_6x6_nphi16__toffoli__readout_dropped": {
+   "tally": {
+    "gates": 157680,
+    "qubits_declared": 174,
+    "ccx": 8640,
+    "rz": 39600,
+    "t": 7920,
+    "tdg": 7920,
+    "cx": 87840,
+    "cz": 0,
+    "h": 5760,
+    "x": 0,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 174,
+    "t_gates": 15840,
+    "clifford": 93600,
+    "rz_smallest_angle": 0.025975157533125653,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.010737517286297732
+   },
+   "eps_rot": 0.000502518907629606,
+   "c_rot": 21.802314674786707,
+   "t_total": 939691.6611215536,
+   "t_per_toffoli": 7,
+   "t_depth": 16975.712859342366,
+   "rotation_layers": 740,
+   "rotation_layers_capped": {
+    "10": 3962,
+    "29": 1369,
+    "30": 1322
+   },
+   "sha256": "b474e113e61fa3c69cb93086e6e4c2e351053ccd79079019a4d1972c89d22558",
+   "line_items": {
+    "onsite_rot": 10800,
+    "link_rot": 23040,
+    "pi2_rot": 4320,
+    "qft_rot": 1440,
+    "qft_exact_t": 76320,
+    "qft_toffoli": 8640,
+    "qft_t_gates": 15840,
+    "last_centering_rot": 0,
+    "last_centering_t": 0,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 740,
+    "gates": 157680,
+    "diagonal_layers": 20,
+    "kinetic_blocks": 720,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 7.425433535617521e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.6732987074030185e-12,
+    "max_error_kinetic": 2.237726045655905e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.5543122344752192e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.6732987074030185e-12
+   },
+   "t_total_over_model": 1.0332508051749638,
+   "in_counts_json": false,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.65625
+   }
+  },
+  "family_8x8_nphi16__measure__exact": {
+   "tally": {
+    "gates": 182272,
+    "qubits_declared": 286,
+    "ccx": 4608,
+    "rz": 42368,
+    "t": 8512,
+    "tdg": 8448,
+    "cx": 93696,
+    "cz": 4608,
+    "h": 10752,
+    "x": 4608,
+    "z": 0,
+    "s": 64,
+    "sdg": 0,
+    "measure": 4608,
+    "conditioned": 9216,
+    "qubits_touched": 286,
+    "t_gates": 16960,
+    "clifford": 113728,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "eps_rot": 0.0004858262964602948,
+   "c_rot": 21.858362568034615,
+   "t_total": 975311.1052824905,
+   "t_per_toffoli": 7,
+   "t_depth": 11566.473096857544,
+   "rotation_layers": 505,
+   "rotation_layers_capped": {
+    "10": 4237,
+    "29": 1461,
+    "30": 1413
+   },
+   "sha256": "3d873540d1add4b7c2e6d75da8e26bf0f6bf6c4cbad6f447c06a495485cea56a",
+   "line_items": {
+    "onsite_rot": 11520,
+    "link_rot": 24576,
+    "pi2_rot": 4608,
+    "qft_rot": 1536,
+    "qft_exact_t": 49152,
+    "qft_toffoli": 4608,
+    "qft_t_gates": 16896,
+    "last_centering_rot": 128,
+    "last_centering_t": 64,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 781,
+    "gates": 182272,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 5.288730071418346e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.470819991100822e-12,
+    "max_error_kinetic": 2.2820417545748556e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.6645352591003757e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.470819991100822e-12
+   },
+   "t_total_over_model": 1.0030523092728216,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.0
+   }
+  },
+  "family_8x8_nphi16__measure__explicit": {
+   "tally": {
+    "gates": 182528,
+    "qubits_declared": 286,
+    "ccx": 4608,
+    "rz": 42496,
+    "t": 8512,
+    "tdg": 8512,
+    "cx": 93696,
+    "cz": 4608,
+    "h": 10752,
+    "x": 4608,
+    "z": 0,
+    "s": 64,
+    "sdg": 64,
+    "measure": 4608,
+    "conditioned": 9216,
+    "qubits_touched": 286,
+    "t_gates": 17024,
+    "clifford": 113792,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "eps_rot": 0.00048509407856645807,
+   "c_rot": 21.860864982144946,
+   "t_total": 978279.3182812317,
+   "t_per_toffoli": 7,
+   "t_depth": 11589.597680965471,
+   "rotation_layers": 506,
+   "rotation_layers_capped": {
+    "10": 4250,
+    "29": 1466,
+    "30": 1417
+   },
+   "sha256": "8a894b875b98bfc7e49c1bb1bc166060961877dff9e5033e3d56cc35bf563dab",
+   "line_items": {
+    "onsite_rot": 11648,
+    "link_rot": 24576,
+    "pi2_rot": 4608,
+    "qft_rot": 1536,
+    "qft_exact_t": 49152,
+    "qft_toffoli": 4608,
+    "qft_t_gates": 16896,
+    "last_centering_rot": 128,
+    "last_centering_t": 64,
+    "diagonal_layer_t_gates": 64
+   },
+   "blocks": {
+    "pieces": 781,
+    "gates": 182528,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 8.836043186941937e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.470819991100822e-12,
+    "max_error_kinetic": 2.2820417545748556e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.6645352591003757e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.470819991100822e-12
+   },
+   "t_total_over_model": 1.0061049484632045,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.011111111111111,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.0
+   }
+  },
+  "family_8x8_nphi16__measure__readout_dropped": {
+   "tally": {
+    "gates": 182016,
+    "qubits_declared": 286,
+    "ccx": 4608,
+    "rz": 42240,
+    "t": 8448,
+    "tdg": 8448,
+    "cx": 93696,
+    "cz": 4608,
+    "h": 10752,
+    "x": 4608,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 4608,
+    "conditioned": 9216,
+    "qubits_touched": 286,
+    "t_gates": 16896,
+    "clifford": 113664,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "eps_rot": 0.00048656184010095185,
+   "c_rot": 21.855852582311808,
+   "t_total": 972343.2130768507,
+   "t_per_toffoli": 7,
+   "t_depth": 11545.349701485173,
+   "rotation_layers": 504,
+   "rotation_layers_capped": {
+    "10": 4226,
+    "29": 1459,
+    "30": 1410
+   },
+   "sha256": "57c8b81cd5de34c4e4c5f06b18912c9512f1c74f4db49beda7a4f424600b1599",
+   "line_items": {
+    "onsite_rot": 11520,
+    "link_rot": 24576,
+    "pi2_rot": 4608,
+    "qft_rot": 1536,
+    "qft_exact_t": 49152,
+    "qft_toffoli": 4608,
+    "qft_t_gates": 16896,
+    "last_centering_rot": 0,
+    "last_centering_t": 0,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 780,
+    "gates": 182016,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 5.288730071418346e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.470819991100822e-12,
+    "max_error_kinetic": 2.2820417545748556e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 2.6645352591003757e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 64,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.470819991100822e-12
+   },
+   "t_total_over_model": 0.9999999999999999,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.0
+   }
+  },
+  "family_8x8_nphi16__no_ancilla__exact": {
+   "tally": {
+    "gates": 177664,
+    "qubits_declared": 256,
+    "ccx": 0,
+    "rz": 54656,
+    "t": 6976,
+    "tdg": 6912,
+    "cx": 102912,
+    "cz": 0,
+    "h": 6144,
+    "x": 0,
+    "z": 0,
+    "s": 64,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 256,
+    "t_gates": 13888,
+    "clifford": 109120,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "eps_rot": 0.0004277411942682218,
+   "c_rot": 22.069620358402247,
+   "t_total": 1220125.1703088332,
+   "t_per_toffoli": 7,
+   "t_depth": 11217.158280993186,
+   "rotation_layers": 505,
+   "rotation_layers_capped": {
+    "10": 5466,
+    "29": 1889,
+    "30": 1826
+   },
+   "sha256": "ebcc9423fb36aad8bf551d79be495a06aee6fef29af9a8cf8acbb4f41b70f182",
+   "line_items": null,
+   "blocks": {
+    "pieces": 781,
+    "gates": 177664,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 5.288730071418346e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.470819991100822e-12,
+    "max_error_kinetic": 2.3203727615469363e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.9984014443252818e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 1.470819991100822e-12
+   },
+   "t_total_over_model": 1.2548297287414691,
+   "in_counts_json": true
+  },
+  "family_8x8_nphi16__no_ancilla__explicit": {
+   "tally": {
+    "gates": 177920,
+    "qubits_declared": 256,
+    "ccx": 0,
+    "rz": 54784,
+    "t": 6976,
+    "tdg": 6976,
+    "cx": 102912,
+    "cz": 0,
+    "h": 6144,
+    "x": 0,
+    "z": 0,
+    "s": 64,
+    "sdg": 64,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 256,
+    "t_gates": 13952,
+    "clifford": 109184,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "eps_rot": 0.0004272412043904145,
+   "c_rot": 22.071560826301123,
+   "t_total": 1223120.3883080808,
+   "t_per_toffoli": 7,
+   "t_depth": 11240.209778108403,
+   "rotation_layers": 506,
+   "rotation_layers_capped": {
+    "10": 5479,
+    "29": 1893,
+    "30": 1831
+   },
+   "sha256": "c5bcd40c22df50f594bb7b18d5edbaec82bf11b383f9b87ce5d73b80549f59cc",
+   "line_items": null,
+   "blocks": {
+    "pieces": 781,
+    "gates": 177920,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 8.836043186941937e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.470819991100822e-12,
+    "max_error_kinetic": 2.3203727615469363e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.9984014443252818e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 1.470819991100822e-12
+   },
+   "t_total_over_model": 1.2579101410475,
+   "in_counts_json": false
+  },
+  "family_8x8_nphi16__no_ancilla__readout_dropped": {
+   "tally": {
+    "gates": 177408,
+    "qubits_declared": 256,
+    "ccx": 0,
+    "rz": 54528,
+    "t": 6912,
+    "tdg": 6912,
+    "cx": 102912,
+    "cz": 0,
+    "h": 6144,
+    "x": 0,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 256,
+    "t_gates": 13824,
+    "clifford": 109056,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "eps_rot": 0.0004282429436422073,
+   "c_rot": 22.06767534075032,
+   "t_total": 1217130.2009804335,
+   "t_per_toffoli": 7,
+   "t_depth": 11196.108371738117,
+   "rotation_layers": 504,
+   "rotation_layers_capped": {
+    "10": 5460,
+    "29": 1888,
+    "30": 1825
+   },
+   "sha256": "d3847d78ca8436a55320be9935aa41e7981dc619b5fa631df2b9b96c61907a57",
+   "line_items": null,
+   "blocks": {
+    "pieces": 780,
+    "gates": 177408,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 5.288730071418346e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.470819991100822e-12,
+    "max_error_kinetic": 2.3203727615469363e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.9984014443252818e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 1.470819991100822e-12
+   },
+   "t_total_over_model": 1.2517495721793406,
+   "in_counts_json": false
+  },
+  "family_8x8_nphi16__toffoli__exact": {
+   "tally": {
+    "gates": 168448,
+    "qubits_declared": 286,
+    "ccx": 9216,
+    "rz": 42368,
+    "t": 8512,
+    "tdg": 8448,
+    "cx": 93696,
+    "cz": 0,
+    "h": 6144,
+    "x": 0,
+    "z": 0,
+    "s": 64,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 286,
+    "t_gates": 16960,
+    "clifford": 99904,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "eps_rot": 0.0004858262964602948,
+   "c_rot": 21.858362568034615,
+   "t_total": 1007567.1052824905,
+   "t_per_toffoli": 7,
+   "t_depth": 11782.473096857544,
+   "rotation_layers": 505,
+   "rotation_layers_capped": {
+    "10": 4237,
+    "29": 1461,
+    "30": 1413
+   },
+   "sha256": "77b02fd86c2bec180761b94eaa21370ae5f7086ca30d287bc38a75b498d36fe3",
+   "line_items": {
+    "onsite_rot": 11520,
+    "link_rot": 24576,
+    "pi2_rot": 4608,
+    "qft_rot": 1536,
+    "qft_exact_t": 81408,
+    "qft_toffoli": 9216,
+    "qft_t_gates": 16896,
+    "last_centering_rot": 128,
+    "last_centering_t": 64,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 781,
+    "gates": 168448,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 5.288730071418346e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.470819991100822e-12,
+    "max_error_kinetic": 2.2100131988216793e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.5543122344752192e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.470819991100822e-12
+   },
+   "t_total_over_model": 1.036225780909375,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.65625
+   }
+  },
+  "family_8x8_nphi16__toffoli__explicit": {
+   "tally": {
+    "gates": 168704,
+    "qubits_declared": 286,
+    "ccx": 9216,
+    "rz": 42496,
+    "t": 8512,
+    "tdg": 8512,
+    "cx": 93696,
+    "cz": 0,
+    "h": 6144,
+    "x": 0,
+    "z": 0,
+    "s": 64,
+    "sdg": 64,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 286,
+    "t_gates": 17024,
+    "clifford": 99968,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "eps_rot": 0.00048509407856645807,
+   "c_rot": 21.860864982144946,
+   "t_total": 1010535.3182812317,
+   "t_per_toffoli": 7,
+   "t_depth": 11805.597680965471,
+   "rotation_layers": 506,
+   "rotation_layers_capped": {
+    "10": 4250,
+    "29": 1466,
+    "30": 1417
+   },
+   "sha256": "616c55580652eeae51a11967aeb495f0b7f1995c1211ca36537a875a95f48eea",
+   "line_items": {
+    "onsite_rot": 11648,
+    "link_rot": 24576,
+    "pi2_rot": 4608,
+    "qft_rot": 1536,
+    "qft_exact_t": 81408,
+    "qft_toffoli": 9216,
+    "qft_t_gates": 16896,
+    "last_centering_rot": 128,
+    "last_centering_t": 64,
+    "diagonal_layer_t_gates": 64
+   },
+   "blocks": {
+    "pieces": 781,
+    "gates": 168704,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 8.836043186941937e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.470819991100822e-12,
+    "max_error_kinetic": 2.2100131988216793e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.5543122344752192e-15,
+    "max_error_last_centering": 8.819932876407297e-15,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.470819991100822e-12
+   },
+   "t_total_over_model": 1.0392784200997578,
+   "in_counts_json": false,
+   "line_items_over_model": {
+    "onsite_rot": 1.011111111111111,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.65625
+   }
+  },
+  "family_8x8_nphi16__toffoli__readout_dropped": {
+   "tally": {
+    "gates": 168192,
+    "qubits_declared": 286,
+    "ccx": 9216,
+    "rz": 42240,
+    "t": 8448,
+    "tdg": 8448,
+    "cx": 93696,
+    "cz": 0,
+    "h": 6144,
+    "x": 0,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 286,
+    "t_gates": 16896,
+    "clifford": 99840,
+    "rz_smallest_angle": 0.025843617222975124,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.002739866858760061
+   },
+   "eps_rot": 0.00048656184010095185,
+   "c_rot": 21.855852582311808,
+   "t_total": 1004599.2130768507,
+   "t_per_toffoli": 7,
+   "t_depth": 11761.349701485173,
+   "rotation_layers": 504,
+   "rotation_layers_capped": {
+    "10": 4226,
+    "29": 1459,
+    "30": 1410
+   },
+   "sha256": "15da3e851aa8678ba7d30e596721a8161746ae5f4a6da56c91407865b57d8219",
+   "line_items": {
+    "onsite_rot": 11520,
+    "link_rot": 24576,
+    "pi2_rot": 4608,
+    "qft_rot": 1536,
+    "qft_exact_t": 81408,
+    "qft_toffoli": 9216,
+    "qft_t_gates": 16896,
+    "last_centering_rot": 0,
+    "last_centering_t": 0,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 780,
+    "gates": 168192,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 5.288730071418346e-15,
+    "max_error_link": 2.648295014812466e-15,
+    "max_error_sampled_register": 1.470819991100822e-12,
+    "max_error_kinetic": 2.2100131988216793e-15,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 1.5543122344752192e-15,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 30,
+    "sites_per_layer_ok": true,
+    "max_error": 1.470819991100822e-12
+   },
+   "t_total_over_model": 1.0331734716365533,
+   "in_counts_json": false,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": 1.0,
+    "qft_exact_t": 1.65625
+   }
+  },
+  "family_8x8_nphi4__measure__exact": {
+   "tally": {
+    "gates": 35520,
+    "qubits_declared": 128,
+    "ccx": 0,
+    "rz": 9216,
+    "t": 2368,
+    "tdg": 2304,
+    "cx": 18432,
+    "cz": 0,
+    "h": 3072,
+    "x": 0,
+    "z": 64,
+    "s": 64,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 128,
+    "t_gates": 4672,
+    "clifford": 21632,
+    "rz_smallest_angle": 0.0780839295580209,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.0780839295580209
+   },
+   "eps_rot": 0.0010416666666666667,
+   "c_rot": 20.592924184949794,
+   "t_total": 194456.3892884973,
+   "t_per_toffoli": 7,
+   "t_depth": 2767.2659924133786,
+   "rotation_layers": 132,
+   "rotation_layers_capped": {
+    "10": 922,
+    "29": 318,
+    "30": 308
+   },
+   "sha256": "31d7655ae11c918dd031af214344d5a104beeb990f6960b626e700810dd3ba30",
+   "line_items": {
+    "onsite_rot": 2304,
+    "link_rot": 6144,
+    "pi2_rot": 768,
+    "qft_rot": 0,
+    "qft_exact_t": 4608,
+    "qft_toffoli": 0,
+    "qft_t_gates": 4608,
+    "last_centering_rot": 0,
+    "last_centering_t": 64,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 781,
+    "gates": 35520,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 1.5982970556924732e-15,
+    "max_error_link": 9.43689570931383e-16,
+    "max_error_sampled_register": 3.387441651692428e-13,
+    "max_error_kinetic": 4.194195864918131e-16,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 6.661338147750939e-16,
+    "max_error_last_centering": 4.898587196589413e-16,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 3.387441651692428e-13
+   },
+   "t_total_over_model": 1.0003292309963072,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": null,
+    "qft_exact_t": 1.0
+   }
+  },
+  "family_8x8_nphi4__measure__explicit": {
+   "tally": {
+    "gates": 35712,
+    "qubits_declared": 128,
+    "ccx": 0,
+    "rz": 9216,
+    "t": 2432,
+    "tdg": 2304,
+    "cx": 18432,
+    "cz": 0,
+    "h": 3072,
+    "x": 0,
+    "z": 64,
+    "s": 128,
+    "sdg": 64,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 128,
+    "t_gates": 4736,
+    "clifford": 21760,
+    "rz_smallest_angle": 0.0780839295580209,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.0780839295580209
+   },
+   "eps_rot": 0.0010416666666666667,
+   "c_rot": 20.592924184949794,
+   "t_total": 194520.3892884973,
+   "t_per_toffoli": 7,
+   "t_depth": 2768.2659924133786,
+   "rotation_layers": 132,
+   "rotation_layers_capped": {
+    "10": 922,
+    "29": 318,
+    "30": 308
+   },
+   "sha256": "810b1f2b9fe5bd383d1c33517be55e0146421bdec3709a593df3470ac96fc238",
+   "line_items": {
+    "onsite_rot": 2304,
+    "link_rot": 6144,
+    "pi2_rot": 768,
+    "qft_rot": 0,
+    "qft_exact_t": 4608,
+    "qft_toffoli": 0,
+    "qft_t_gates": 4608,
+    "last_centering_rot": 0,
+    "last_centering_t": 64,
+    "diagonal_layer_t_gates": 64
+   },
+   "blocks": {
+    "pieces": 781,
+    "gates": 35712,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 1.1060518526157679e-15,
+    "max_error_link": 9.43689570931383e-16,
+    "max_error_sampled_register": 2.7280593112035943e-13,
+    "max_error_kinetic": 4.194195864918131e-16,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 6.661338147750939e-16,
+    "max_error_last_centering": 4.898587196589413e-16,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 2.7280593112035943e-13
+   },
+   "t_total_over_model": 1.0006584619926144,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": null,
+    "qft_exact_t": 1.0
+   }
+  },
+  "family_8x8_nphi4__measure__readout_dropped": {
+   "tally": {
+    "gates": 35328,
+    "qubits_declared": 128,
+    "ccx": 0,
+    "rz": 9216,
+    "t": 2304,
+    "tdg": 2304,
+    "cx": 18432,
+    "cz": 0,
+    "h": 3072,
+    "x": 0,
+    "z": 0,
+    "s": 0,
+    "sdg": 0,
+    "measure": 0,
+    "conditioned": 0,
+    "qubits_touched": 128,
+    "t_gates": 4608,
+    "clifford": 21504,
+    "rz_smallest_angle": 0.0780839295580209,
+    "rz_smallest_distance_to_a_multiple_of_pi_over_4": 0.0780839295580209
+   },
+   "eps_rot": 0.0010416666666666667,
+   "c_rot": 20.592924184949794,
+   "t_total": 194392.3892884973,
+   "t_per_toffoli": 7,
+   "t_depth": 2766.2659924133786,
+   "rotation_layers": 132,
+   "rotation_layers_capped": {
+    "10": 922,
+    "29": 318,
+    "30": 308
+   },
+   "sha256": "482ed0c1ff9f969fef2f82b27930f7051395406894bec13e1d5a1004bbd63b73",
+   "line_items": {
+    "onsite_rot": 2304,
+    "link_rot": 6144,
+    "pi2_rot": 768,
+    "qft_rot": 0,
+    "qft_exact_t": 4608,
+    "qft_toffoli": 0,
+    "qft_t_gates": 4608,
+    "last_centering_rot": 0,
+    "last_centering_t": 0,
+    "diagonal_layer_t_gates": 0
+   },
+   "blocks": {
+    "pieces": 780,
+    "gates": 35328,
+    "diagonal_layers": 12,
+    "kinetic_blocks": 768,
+    "distinct_diagonal_layers": 2,
+    "distinct_kinetic_blocks": 1,
+    "max_error_site": 1.5982970556924732e-15,
+    "max_error_link": 9.43689570931383e-16,
+    "max_error_sampled_register": 3.387441651692428e-13,
+    "max_error_kinetic": 4.194195864918131e-16,
+    "max_ancilla_leak": 0.0,
+    "max_record_prob_dev": 6.661338147750939e-16,
+    "max_error_last_centering": 0.0,
+    "measurement_records_per_block": 1,
+    "ancillas_used": 0,
+    "sites_per_layer_ok": true,
+    "max_error": 3.387441651692428e-13
+   },
+   "t_total_over_model": 1.0,
+   "in_counts_json": true,
+   "line_items_over_model": {
+    "onsite_rot": 1.0,
+    "link_rot": 1.0,
+    "pi2_rot": 1.0,
+    "qft_rot": null,
+    "qft_exact_t": 1.0
+   }
+  }
+ },
+ "mismatches_with_counts_json": [],
+ "physics": {
+  "oscillator_bubble_6x6_nphi16": {
+   "omega": 1.7566674191296923,
+   "sigma_phi_over_dphi": 0.8772781740732597,
+   "lowest_levels": [
+    0.878335619703053,
+    2.6349412300456994,
+    4.392363569534122,
+    6.141678623296642
+   ],
+   "exact_levels": [
+    0.8783337095648461,
+    2.6350011286945385,
+    4.3916685478242306,
+    6.148335966953923
+   ],
+   "relative_error_of_first_gap": -3.5185252696523506e-05,
+   "relative_error_of_ground_energy": 2.1747294747243018e-06,
+   "virial_ratio_minus_one": -6.358097919134664e-05
+  },
+  "oscillator_family_8x8_nphi4": {
+   "omega": 1.7726071871152547,
+   "sigma_phi_over_dphi": 0.33612122746830475,
+   "lowest_levels": [
+    1.234615980968879,
+    1.9306482144893018,
+    9.110882717749618,
+    9.806914951270041
+   ],
+   "exact_levels": [
+    0.8863035935576273,
+    2.658910780672882,
+    4.431517967788137,
+    6.204125154903391
+   ],
+   "relative_error_of_first_gap": -0.6073398333371607,
+   "relative_error_of_ground_energy": 0.3929944433747854,
+   "virial_ratio_minus_one": 0.0
+  },
+  "oscillator_family_8x8_nphi16": {
+   "omega": 1.7726071871152547,
+   "sigma_phi_over_dphi": 0.8748040970702056,
+   "lowest_levels": [
+    0.8863056864297473,
+    2.6588454969634574,
+    4.432269654744762,
+    6.196963513685869
+   ],
+   "exact_levels": [
+    0.8863035935576273,
+    2.658910780672882,
+    4.431517967788137,
+    6.204125154903391
+   ],
+   "relative_error_of_first_gap": -3.8009877221800714e-05,
+   "relative_error_of_ground_energy": 2.3613490176543905e-06,
+   "virial_ratio_minus_one": -6.863279822100221e-05
+  },
+  "trotter_error_2x2_nphi16": {
+   "lattice": "2x2 periodic",
+   "n_phi": 16,
+   "steps": 20,
+   "tau": 0.2,
+   "omega_max_dt": 0.5744562646538028,
+   "reference_self_infidelity": 6.066336322163579e-10,
+   "infidelity_first_order": 0.18859654330542408,
+   "infidelity_second_order_same_step": 0.015815688947998008,
+   "p_all_sites_below_barrier": {
+    "initial": 0.6521336840939737,
+    "exact": 0.2395518543905841,
+    "first_order": 0.1841256434520876,
+    "second_order": 0.2223097310447076
+   },
+   "p_all_sites_below_barrier_at_half_time": {
+    "exact": 0.5368956578206563,
+    "first_order": 0.5252220197728931,
+    "second_order": 0.5317602419820523
+   },
+   "log_ratio_half_time_to_full_time": {
+    "exact": 0.8070338654534702,
+    "first_order": 1.0482026985775066,
+    "second_order": 0.8721211203997624
+   },
+   "note": "The projector (every site below the barrier top) and the Gaussian product state are choices of this check. The chapter's ramp and false-vacuum projector are not built. The numbers size the Trotter error of the step, they are not the benchmark observable.",
+   "initial_norm_on_grid": 0.9999999999999996
+  }
+ },
+ "selftest": {
+  "bubble_6x6_nphi16_step.qasm": {
+   "on-site or link angle + 1e-6 (first rz of the layer)": {
+    "found": true,
+    "max_error": 9.999999992509653e-07
+   },
+   "a link angle + 1e-6 (last rz of the layer)": {
+    "found": true,
+    "max_error": 1.00000000184851e-06
+   },
+   "a diagonal angle with the opposite sign": {
+    "found": true,
+    "max_error": 1.115600416968753
+   },
+   "a kinetic angle + 1e-6": {
+    "found": true,
+    "max_error": 3.609579459626664e-07
+   },
+   "one CX of a kinetic block dropped": {
+    "found": true,
+    "max_error": 0.34572639742744793
+   },
+   "one CX of the diagonal layer dropped": {
+    "found": true,
+    "raised": "the CX gates of a diagonal layer do not return every qubit to itself"
+   },
+   "t in place of tdg (or the reverse) in a kinetic block": {
+    "found": true,
+    "max_error": 0.5104716208009578
+   },
+   "one conditioned CZ dropped": {
+    "found": true,
+    "max_error": 0.7219158893432901
+   },
+   "one conditioned X dropped": {
+    "found": true,
+    "max_error": 0.27626525041278743
+   },
+   "one conditioned CZ reads another bit": {
+    "found": true,
+    "raised": "a gate is conditioned on a bit that its block did not measure"
+   }
+  },
+  "family_8x8_nphi4_step.qasm": {
+   "on-site or link angle + 1e-6 (first rz of the layer)": {
+    "found": true,
+    "max_error": 1.0000000697848454e-06
+   },
+   "a link angle + 1e-6 (last rz of the layer)": {
+    "found": true,
+    "max_error": 9.999999999298472e-07
+   },
+   "a diagonal angle with the opposite sign": {
+    "found": true,
+    "max_error": 0.4941675799354016
+   },
+   "a kinetic angle + 1e-6": {
+    "found": true,
+    "max_error": 3.5182826002475367e-07
+   },
+   "one CX of a kinetic block dropped": {
+    "found": true,
+    "max_error": 0.9951206184341281
+   },
+   "one CX of the diagonal layer dropped": {
+    "found": true,
+    "raised": "the CX gates of a diagonal layer do not return every qubit to itself"
+   },
+   "t in place of tdg (or the reverse) in a kinetic block": {
+    "found": true,
+    "max_error": 0.7036565373933232
+   }
+  }
+ },
+ "early_time_circuit": {
+  "steps": 10,
+  "model_t": 443340.8305607768,
+  "readout_dropped": {
+   "t_total": 443340.8305607768,
+   "over_model": 1.0
+  },
+  "exact": {
+   "t_total": 444965.0332562524,
+   "over_model": 1.003663553148085
+  },
+  "campaign_seconds": {
+   "circuit": 24413.08037173201,
+   "model": 24353.86485028194
+  }
+ },
+ "all_within_tolerance": true,
+ "recount_matches_counts_json": true,
+ "seconds": 93.1,
+ "statevector_runs": [
+  {
+   "dims": [
+    2,
+    2
+   ],
+   "n_q": 2,
+   "steps": 3,
+   "qubits": 8,
+   "gates": 420,
+   "seed": 5,
+   "measurements": 0,
+   "ones_in_record": 0,
+   "qasm_sha256": "e5e894f0f85dcd153c8d29325375f0a95b98a9135bb3e333b67db68e1086938a",
+   "max_error": 1.3660283756631093e-15,
+   "largest_amplitude": 0.13731249925271802,
+   "relative_error": 9.948317764932602e-15,
+   "overlap_modulus": 1.000000000000004,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 0.0,
+   "file": "r_2x2_nq2_s3_w0_measure_exact.qasm"
+  },
+  {
+   "dims": [
+    2,
+    2
+   ],
+   "n_q": 4,
+   "steps": 2,
+   "qubits": 18,
+   "gates": 1528,
+   "seed": 5,
+   "measurements": 48,
+   "ones_in_record": 24,
+   "qasm_sha256": "c3d4ed517bec63f267aa1a9a2c14a8a5aaadcdef1ff7a24dec30352f5dc68fb0",
+   "max_error": 3.5482728742252033e-16,
+   "largest_amplitude": 0.013956809539619908,
+   "relative_error": 2.542323776900831e-14,
+   "overlap_modulus": 1.0000000000000018,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 3.4,
+   "file": "r_2x2_nq4_s2_w2_measure_exact.qasm"
+  },
+  {
+   "dims": [
+    3
+   ],
+   "n_q": 4,
+   "steps": 3,
+   "qubits": 13,
+   "gates": 1713,
+   "seed": 5,
+   "measurements": 54,
+   "ones_in_record": 29,
+   "qasm_sha256": "ae1f54e1b61d898eb2fe0fd24f0793ee706d6f6565c6752cad5b6f750c512a53",
+   "max_error": 5.749456958236566e-16,
+   "largest_amplitude": 0.04252785504890447,
+   "relative_error": 1.3519273313043973e-14,
+   "overlap_modulus": 0.9999999999999992,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 0.1,
+   "file": "r_3_nq4_s3_w1_measure_exact.qasm"
+  },
+  {
+   "dims": [
+    3,
+    2
+   ],
+   "n_q": 3,
+   "steps": 2,
+   "qubits": 19,
+   "gates": 1182,
+   "seed": 5,
+   "measurements": 0,
+   "ones_in_record": 0,
+   "qasm_sha256": "6924df7069d8c010aa1575e87a352fe205daec6cb9b42b2d2288e370cdaba8f2",
+   "max_error": 8.900500844930895e-17,
+   "largest_amplitude": 0.00737563212778972,
+   "relative_error": 1.206744139447494e-14,
+   "overlap_modulus": 1.0000000000000024,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 5.7,
+   "file": "r_3x2_nq3_s2_w1_toffoli_readout_dropped.qasm"
+  },
+  {
+   "dims": [
+    3,
+    2
+   ],
+   "n_q": 3,
+   "steps": 2,
+   "qubits": 20,
+   "gates": 1272,
+   "seed": 5,
+   "measurements": 24,
+   "ones_in_record": 10,
+   "qasm_sha256": "b51d52b501bd04a73e319c505985f13485297e5fe74f04ce60ab5f01c7c01847",
+   "max_error": 9.709803772931326e-17,
+   "largest_amplitude": 0.007375632127789719,
+   "relative_error": 1.3164707247731316e-14,
+   "overlap_modulus": 0.9999999999999998,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 11.6,
+   "file": "r_3x2_nq3_s2_w2_measure_exact.qasm"
+  },
+  {
+   "dims": [
+    3,
+    2
+   ],
+   "n_q": 3,
+   "steps": 3,
+   "qubits": 18,
+   "gates": 1881,
+   "seed": 5,
+   "measurements": 0,
+   "ones_in_record": 0,
+   "qasm_sha256": "bfb110c3dac27132996ac7e5773df8d1139fdf88b0acc776b4af5221283713cb",
+   "max_error": 1.2988217109876378e-16,
+   "largest_amplitude": 0.00717652658855532,
+   "relative_error": 1.8098194090981537e-14,
+   "overlap_modulus": 1.000000000000005,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 3.7,
+   "file": "r_3x2_nq3_s3_w0_no_ancilla_explicit.qasm"
+  },
+  {
+   "dims": [
+    3,
+    3
+   ],
+   "n_q": 2,
+   "steps": 3,
+   "qubits": 18,
+   "gates": 1269,
+   "seed": 5,
+   "measurements": 0,
+   "ones_in_record": 0,
+   "qasm_sha256": "910ce2b0a52b73412dbbc408046ab44ca4251ca27b7f08e6093a5b00ff1f195b",
+   "max_error": 8.46733437661186e-17,
+   "largest_amplitude": 0.00739017963989832,
+   "relative_error": 1.145754878663323e-14,
+   "overlap_modulus": 1.0000000000000144,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 2.5,
+   "file": "r_3x3_nq2_s3_w0_measure_exact.qasm"
+  },
+  {
+   "dims": [
+    4,
+    3
+   ],
+   "n_q": 2,
+   "steps": 2,
+   "qubits": 24,
+   "gates": 1176,
+   "seed": 5,
+   "measurements": 0,
+   "ones_in_record": 0,
+   "qasm_sha256": "34c902ef761342cecb1d7f5b1ecca1bf3a88ca5af2e4c603f9d1313525b3d181",
+   "max_error": 2.6601867493439728e-17,
+   "largest_amplitude": 0.0009675057831580611,
+   "relative_error": 2.7495305926345858e-14,
+   "overlap_modulus": 0.9999999999999981,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 166.1,
+   "file": "r_4x3_nq2_s2_w0_measure_explicit.qasm"
+  },
+  {
+   "dims": [
+    5
+   ],
+   "n_q": 4,
+   "steps": 2,
+   "qubits": 22,
+   "gates": 1930,
+   "seed": 5,
+   "measurements": 60,
+   "ones_in_record": 33,
+   "qasm_sha256": "36883ac3d7bf34fd42e539b92af469a82c7a2fc49e36a2c8b3ec8070ba5e5823",
+   "max_error": 5.568462780082643e-17,
+   "largest_amplitude": 0.0035743415281710364,
+   "relative_error": 1.5578989126234905e-14,
+   "overlap_modulus": 0.9999999999999962,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 94.6,
+   "file": "r_5_nq4_s2_w2_measure_explicit.qasm"
+  },
+  {
+   "dims": [
+    3,
+    2
+   ],
+   "n_q": 4,
+   "steps": 3,
+   "qubits": 26,
+   "gates": 3882,
+   "seed": 22,
+   "measurements": 108,
+   "ones_in_record": 46,
+   "qasm_sha256": "3998445b5b49e73190b3be5018615392a387fd313c8157d4ddbeb6f6c2cfe977",
+   "max_error": 4.709676928877222e-17,
+   "largest_amplitude": 0.0010104622224904412,
+   "relative_error": 4.660913415713347e-14,
+   "overlap_modulus": 0.9999999999998812,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "threads": 2,
+   "fused_patterns": 846,
+   "gates_run_on_field_part_only": 3234,
+   "seconds": 813.5,
+   "file": "r_3x2_nq4_s3_w2_measure_explicit.qasm"
+  },
+  {
+   "dims": [
+    3,
+    3
+   ],
+   "n_q": 3,
+   "steps": 2,
+   "qubits": 28,
+   "gates": 2151,
+   "seed": 23,
+   "measurements": 36,
+   "ones_in_record": 20,
+   "qasm_sha256": "99d95649586780acb1cee537bd74e2932852d14a7be7882db035ae85a55fd3c9",
+   "max_error": 1.3271175186533892e-16,
+   "largest_amplitude": 0.00037699375741613936,
+   "relative_error": 3.5202639103343795e-13,
+   "overlap_modulus": 0.9999999999999821,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "threads": 4,
+   "fused_patterns": 522,
+   "gates_run_on_field_part_only": 1935,
+   "seconds": 1573.2,
+   "file": "r_3x3_nq3_s2_w1_measure_exact.qasm"
+  },
+  {
+   "dims": [
+    3,
+    3
+   ],
+   "n_q": 3,
+   "steps": 2,
+   "qubits": 28,
+   "gates": 2043,
+   "seed": 24,
+   "measurements": 0,
+   "ones_in_record": 0,
+   "qasm_sha256": "004ccfe1d5ab43f47027aa99ffc148701132f566cef94ad1b86e1e1317441414",
+   "max_error": 3.9498351558402874e-17,
+   "largest_amplitude": 0.0003718908524525273,
+   "relative_error": 1.0620952706397888e-13,
+   "overlap_modulus": 1.0000000000003286,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "threads": 4,
+   "fused_patterns": 522,
+   "gates_run_on_field_part_only": 1935,
+   "seconds": 1360.2,
+   "file": "r_3x3_nq3_s2_w1_toffoli_exact.qasm"
+  },
+  {
+   "dims": [
+    3,
+    2
+   ],
+   "n_q": 4,
+   "steps": 2,
+   "qubits": 25,
+   "gates": 2580,
+   "seed": 21,
+   "measurements": 72,
+   "ones_in_record": 40,
+   "qasm_sha256": "5766679cea742f029aa8577c4ad94ebffdf10f2026eb257b9b261ba7fc106bf9",
+   "max_error": 8.403051216352492e-17,
+   "largest_amplitude": 0.0009894237364263512,
+   "relative_error": 8.492874091239251e-14,
+   "overlap_modulus": 0.999999999999801,
+   "norm_outside_ancilla_zero": 0.0,
+   "max_outcome_prob_minus_half": 0.0,
+   "seconds": 1929.1,
+   "file": "r_3x2_nq4_s2_w1_measure_exact.qasm"
+  }
+ ],
+ "statevector_note": "Complete circuits of reduced lattices, written by the generator in a scratch directory (file name: dims, qubits per site, steps, workspace qubits, cphase, boundary) and run by --statevector on a random state of the field register. max_error is the largest amplitude difference after one global phase. Runs up to 24 qubits on a laptop. The runs of 25 to 28 qubits on a 32-core workstation, one process each. The 25- and 28-qubit 'exact' circuits have the hashes recorded in statevector_checks.json.",
+ "mutations": {
+  "what": "Single-fault mutants of build.py (and two of count.py), one per private copy outside the repository. Two runs of test_circuit.py per mutant: (a) with the exported files as committed, (b) after the mutant rewrote the QASM files, manifest.json and counts.json, without test_offload_statevector_records (its recorded hashes cannot follow a rewritten generator). Run (b) is the case of a fault present from the start.",
+  "machine": "a 32-core workstation, one core per run. qiskit is not installed there, so the three qiskit tests were skipped in every run.",
+  "totals": {
+   "mutants": 40,
+   "caught_with_committed_exports": 39,
+   "caught_after_rewriting_exports": 37,
+   "survivors_with_committed_exports": [
+    "M40"
+   ],
+   "survivors_after_rewriting_exports": [
+    "M14",
+    "M37",
+    "M40"
+   ]
+  },
+  "mutants": [
+   {
+    "id": "M00",
+    "category": "control",
+    "description": "unmutated copy",
+    "file": "",
+    "exports_as_committed": {
+     "failed": 0,
+     "passed": 160,
+     "skipped": 3,
+     "failing_test_functions": []
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 0,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "control: passes"
+   },
+   {
+    "id": "M01",
+    "category": "angle sign",
+    "description": "on-site angle sign flipped on the weight-3 strings only",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 62,
+     "passed": 98,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 60,
+     "passed": 99,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M02",
+    "category": "angle sign",
+    "description": "kinetic ZZ angles with the opposite sign (exp(+i tau Pi^2/2))",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 86,
+     "passed": 74,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 84,
+     "passed": 75,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M03",
+    "category": "angle sign",
+    "description": "QFT rotation at distance 3 (pi/8 on the ancilla) with the opposite sign; exists at n_q >= 4 only",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 37,
+     "passed": 123,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 35,
+     "passed": 124,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M04",
+    "category": "angle sign",
+    "description": "centering angle of qubit 1 with the opposite sign",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 77,
+     "passed": 83,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 75,
+     "passed": 84,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M05",
+    "category": "angle sign",
+    "description": "inverse QFT: the distance-2 phase (pi/4) not negated",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 69,
+     "passed": 91,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 67,
+     "passed": 92,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M06",
+    "category": "drop a gate",
+    "description": "one CX of the closing ladder dropped on weight-4 strings (n_q = 4 only)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 42,
+     "passed": 118,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 39,
+     "passed": 120,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M07",
+    "category": "drop a gate",
+    "description": "H on the last qubit of the QFT dropped when n_q = 4",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 45,
+     "passed": 115,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 42,
+     "passed": 117,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M08",
+    "category": "drop a gate",
+    "description": "H before the measurement of the AND ancilla dropped",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 36,
+     "passed": 124,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_equal_a_fresh_export",
+      "test_final_state_does_not_depend_on_the_measurement_record",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 33,
+     "passed": 126,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_block_by_block",
+      "test_final_state_does_not_depend_on_the_measurement_record",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M09",
+    "category": "drop a gate",
+    "description": "the link between sites 14 and 20 left out (a link of the 6^2 lattice only)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 11,
+     "passed": 149,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_walked_counts_and_recount_of_the_text"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 10,
+     "passed": 149,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_walked_counts_and_recount_of_the_text"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M10",
+    "category": "drop a gate",
+    "description": "the last gate of step 8 dropped (circuits of 8 or more steps only)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 8,
+     "passed": 152,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_t_totals_against_the_model_and_counts_json"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 7,
+     "passed": 152,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M11",
+    "category": "swap controls",
+    "description": "Toffoli of the AND with a control and the target exchanged",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 62,
+     "passed": 98,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_equal_a_fresh_export",
+      "test_final_state_does_not_depend_on_the_measurement_record",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 60,
+     "passed": 99,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_block_by_block",
+      "test_final_state_does_not_depend_on_the_measurement_record",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M12",
+    "category": "swap controls",
+    "description": "classically controlled CZ on (control, ancilla) in place of the two controls",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 35,
+     "passed": 125,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_equal_a_fresh_export",
+      "test_final_state_does_not_depend_on_the_measurement_record",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 33,
+     "passed": 126,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_block_by_block",
+      "test_final_state_does_not_depend_on_the_measurement_record",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M13",
+    "category": "swap controls",
+    "description": "controlled-S: both CX with control and target exchanged",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 107,
+     "passed": 53,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 105,
+     "passed": 54,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_controlled_phase_gadget",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M14",
+    "category": "swap controls (equivalent)",
+    "description": "QFT controlled phase with its two qubits exchanged: the same unitary, a different gate list. Expected to pass every physics test",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 3,
+     "passed": 157,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_exported_files_equal_a_fresh_export",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 0,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught by the export comparison only",
+    "note": "Equivalent mutant: diag(1,1,1,e^{i lam}) is symmetric in its two qubits, so the circuit is the same unitary with a different gate list. Only the text comparison can see it."
+   },
+   {
+    "id": "M15",
+    "category": "wrong index",
+    "description": "link ZZ weight 2^(q+q) in place of 2^(q+q')",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 76,
+     "passed": 84,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 74,
+     "passed": 85,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M16",
+    "category": "off by one",
+    "description": "QFT loop bound: the controlled phase at distance 3 left out (n_q = 4 only)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 50,
+     "passed": 110,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_counts_per_site_step_are_the_model_counts",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_walked_counts_and_recount_of_the_text",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 48,
+     "passed": 111,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_counts_per_site_step_are_the_model_counts",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_swapless_qft_is_the_fourier_matrix",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_walked_counts_and_recount_of_the_text",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M17",
+    "category": "off by one",
+    "description": "kinetic weight exponent (n - a) in place of (n - 1 - a)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 86,
+     "passed": 74,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 84,
+     "passed": 75,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M18",
+    "category": "off by one",
+    "description": "centering layer stops one qubit short (the top qubit has a Clifford phase at N_phi = 16: counts unchanged)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 78,
+     "passed": 82,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 75,
+     "passed": 84,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M19",
+    "category": "off by one",
+    "description": "merged first centering layer applied in steps 1 and 2",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 53,
+     "passed": 107,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 52,
+     "passed": 107,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M20",
+    "category": "wrong site ordering",
+    "description": "neighbour at distance 2 on sides of length 5 or more (6^2 and 8^2 only)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 10,
+     "passed": 150,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_links_of_the_lattice",
+      "test_manifest_assembly_is_the_explicit_circuit"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 9,
+     "passed": 150,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_links_of_the_lattice"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M21",
+    "category": "off by one",
+    "description": "link block: n_q - 1 rounds in place of n_q",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 84,
+     "passed": 76,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_counts_per_site_step_are_the_model_counts",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_walked_counts_and_recount_of_the_text",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 82,
+     "passed": 77,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_counts_per_site_step_are_the_model_counts",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_walked_counts_and_recount_of_the_text",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M22",
+    "category": "wrong site ordering",
+    "description": "bit order inside a site register reversed",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 95,
+     "passed": 65,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 93,
+     "passed": 66,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M23",
+    "category": "wrong site ordering",
+    "description": "link table built on a column-major site index (same lattice when it is square)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 25,
+     "passed": 135,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_links_of_the_lattice",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 23,
+     "passed": 136,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_links_of_the_lattice"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M24",
+    "category": "wrong index",
+    "description": "classically controlled CZ reads bit 0 in place of the bit just measured",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 13,
+     "passed": 147,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_equal_a_fresh_export",
+      "test_final_state_does_not_depend_on_the_measurement_record",
+      "test_manifest_assembly_is_the_explicit_circuit"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 11,
+     "passed": 148,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_final_state_does_not_depend_on_the_measurement_record"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M25",
+    "category": "count walker",
+    "description": "tdg classified as Clifford by the walker",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 16,
+     "passed": 144,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_controlled_phase_gadget",
+      "test_counts_per_site_step_are_the_model_counts",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_walked_counts_and_recount_of_the_text"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 16,
+     "passed": 143,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_controlled_phase_gadget",
+      "test_counts_per_site_step_are_the_model_counts",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_walked_counts_and_recount_of_the_text"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M26",
+    "category": "count convention",
+    "description": "count.py: 4 T per Toffoli in place of 7",
+    "file": "circuits/ch08_scalar_bubble/count.py",
+    "exports_as_committed": {
+     "failed": 1,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_t_totals_against_the_model_and_counts_json"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 1,
+     "passed": 158,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_t_totals_against_the_model_and_counts_json"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M27",
+    "category": "wrong value",
+    "description": "Trotter step tau = dt x a m_phi in place of dt / a m_phi",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 102,
+     "passed": 58,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_digitization_equals_the_independent_reference",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_grid_rule_and_potential",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 100,
+     "passed": 59,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_digitization_equals_the_independent_reference",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_grid_rule_and_potential",
+      "test_kinetic_block_is_exp_pi_squared",
+      "test_kinetic_block_without_centering_is_not_the_target",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M28",
+    "category": "workspace",
+    "description": "every site uses workspace qubit 0 (29 allocated workspace qubits never touched)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 8,
+     "passed": 152,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_exported_files_equal_a_fresh_export",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_t_totals_against_the_model_and_counts_json",
+      "test_walked_counts_and_recount_of_the_text",
+      "test_workspace_size_changes_depth_only"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 5,
+     "passed": 154,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_walked_counts_and_recount_of_the_text",
+      "test_workspace_size_changes_depth_only"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M29",
+    "category": "wrong value",
+    "description": "on-site layer without the factor h^2 on the potential",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 86,
+     "passed": 74,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 84,
+     "passed": 75,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_diagonal_layer_on_all_configurations",
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M30",
+    "category": "wrong value",
+    "description": "exact-phase table: 5 pi/4 written as Z, Tdg (used by the last centering layer at N_phi = 4 only)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 16,
+     "passed": 144,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 15,
+     "passed": 144,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M31",
+    "category": "drop a gate",
+    "description": "the X reset of the AND ancilla dropped on sites 30 and up (sites that reuse a workspace qubit)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 7,
+     "passed": 153,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_t_totals_against_the_model_and_counts_json"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 5,
+     "passed": 154,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_block_check_catches_single_faults_at_full_size",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M32",
+    "category": "angle sign",
+    "description": "link angle sign flipped on the links of sites 30 and up only",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 8,
+     "passed": 152,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 7,
+     "passed": 152,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_diagonal_layer_on_every_site_and_link",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M33",
+    "category": "depth walker",
+    "description": "weighted_depth: a conditioned gate does not wait for its measurement",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 1,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_depth_walkers"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 1,
+     "passed": 158,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_depth_walkers"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M34",
+    "category": "export",
+    "description": "QASM writer: rz angles written with six decimals",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 75,
+     "passed": 85,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_equal_a_fresh_export",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records",
+      "test_wrong_circuits_miss_the_reference"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 73,
+     "passed": 86,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_complete_circuit_statevector",
+      "test_complete_circuit_statevector_18_qubits",
+      "test_exported_files_block_by_block",
+      "test_full_benchmark_circuit_block_by_block",
+      "test_wrong_circuits_miss_the_reference"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M35",
+    "category": "export",
+    "description": "manifest: repetitions one short",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 1,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_exported_files_equal_a_fresh_export"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 2,
+     "passed": 157,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_exported_files_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M36",
+    "category": "export",
+    "description": "manifest: prologue and epilogue exchanged (D^dag first, D last)",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 1,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_exported_files_equal_a_fresh_export"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 2,
+     "passed": 157,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_exported_files_block_by_block",
+      "test_manifest_assembly_is_the_explicit_circuit"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M37",
+    "category": "stand-in",
+    "description": "lambda / m_phi stand-in 0.25 in place of 0.194",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 3,
+     "passed": 157,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_exported_files_equal_a_fresh_export",
+      "test_manifest_assembly_is_the_explicit_circuit",
+      "test_offload_statevector_records"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 0,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [],
+     "build_py": "exit 0",
+     "count_py": "exit 1"
+    },
+    "verdict": "caught with the committed exports; with rewritten exports the suite passes and only the assertion in count.py stops it",
+    "note": "The stand-in coupling is pinned by the text comparison and by the action assertion in count.py, not by a physics test. It is a stand-in."
+   },
+   {
+    "id": "M38",
+    "category": "depth walker",
+    "description": "weighted_depth: Toffoli layers not counted",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 1,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_depth_walkers"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 1,
+     "passed": 158,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_depth_walkers"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M39",
+    "category": "count convention",
+    "description": "count.py: synthesis tolerance from rotations plus Toffolis",
+    "file": "circuits/ch08_scalar_bubble/count.py",
+    "exports_as_committed": {
+     "failed": 1,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_t_totals_against_the_model_and_counts_json"
+     ]
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 1,
+     "passed": 158,
+     "skipped": 3,
+     "failing_test_functions": [
+      "test_t_totals_against_the_model_and_counts_json"
+     ],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "caught"
+   },
+   {
+    "id": "M40",
+    "category": "depth walker",
+    "description": "rotation_layers: a conditioned gate does not wait for its measurement",
+    "file": "circuits/ch08_scalar_bubble/build.py",
+    "exports_as_committed": {
+     "failed": 0,
+     "passed": 160,
+     "skipped": 3,
+     "failing_test_functions": []
+    },
+    "exports_rewritten_by_the_mutant": {
+     "failed": 0,
+     "passed": 159,
+     "skipped": 3,
+     "failing_test_functions": [],
+     "build_py": "exit 0",
+     "count_py": "exit 0"
+    },
+    "verdict": "SURVIVES",
+    "note": "Not equivalent in general, but counts.json rewritten by the mutant is identical to the committed file: no reported number depends on this line. test_depth_walkers has no case with a conditioned gate for rotation_layers."
+   }
+  ]
+ },
+ "simulator_selfcheck": {
+  "r_2x2_nq2_s3_w0_measure_exact.qasm": {
+   "qubits": 8,
+   "gates": 420,
+   "sha256": "e5e894f0f85dcd153c8d29325375f0a95b98a9135bb3e333b67db68e1086938a",
+   "max_amplitude_difference": 0.0
+  },
+  "r_3_nq4_s3_w1_measure_exact.qasm": {
+   "qubits": 13,
+   "gates": 1713,
+   "sha256": "ae1f54e1b61d898eb2fe0fd24f0793ee706d6f6565c6752cad5b6f750c512a53",
+   "max_amplitude_difference": 0.0
+  },
+  "r_2x2_nq4_s2_w2_measure_exact.qasm": {
+   "qubits": 18,
+   "gates": 1528,
+   "sha256": "c3d4ed517bec63f267aa1a9a2c14a8a5aaadcdef1ff7a24dec30352f5dc68fb0",
+   "max_amplitude_difference": 0.0
+  },
+  "r_3x2_nq3_s2_w2_measure_exact.qasm": {
+   "qubits": 20,
+   "gates": 1272,
+   "sha256": "b51d52b501bd04a73e319c505985f13485297e5fe74f04ce60ab5f01c7c01847",
+   "max_amplitude_difference": 0.0
+  },
+  "r_3x2_nq3_s2_w1_toffoli_readout_dropped.qasm": {
+   "qubits": 19,
+   "gates": 1182,
+   "sha256": "6924df7069d8c010aa1575e87a352fe205daec6cb9b42b2d2288e370cdaba8f2",
+   "max_amplitude_difference": 0.0
+  },
+  "r_3x2_nq3_s3_w0_no_ancilla_explicit.qasm": {
+   "qubits": 18,
+   "gates": 1881,
+   "sha256": "bfb110c3dac27132996ac7e5773df8d1139fdf88b0acc776b4af5221283713cb",
+   "max_amplitude_difference": 0.0
+  },
+  "r_3x3_nq2_s3_w0_measure_exact.qasm": {
+   "qubits": 18,
+   "gates": 1269,
+   "sha256": "910ce2b0a52b73412dbbc408046ab44ca4251ca27b7f08e6093a5b00ff1f195b",
+   "max_amplitude_difference": 0.0
+  }
+ }
+}
