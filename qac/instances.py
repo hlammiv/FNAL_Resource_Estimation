@@ -1,9 +1,19 @@
 """The instances proposed to the QAC registry, and the figures the source reports for each.
 
-Tier A only: the four 2028 benchmarks that have an explicit gate-level circuit under circuits/.
-One record per circuit file. Every reported figure is read from the chapter model or from the
-circuit's counts.json at build time, with a locator into this repository, so a record cannot
-drift from the model.
+The 2028 benchmarks that have an explicit gate-level circuit under circuits/. One record per
+circuit. Every reported figure is read from the chapter model or from the circuit's counts.json
+at build time, with a locator into this repository, so a record cannot drift from the model.
+
+The circuits of Chs. 3 and 8 exist in two variants. The record's circuit is the measured one:
+it erases each AND or controlled-phase ancilla by a mid-circuit measurement and classically
+controlled Clifford gates, which is what the chapter model counts. The unitary one erases with
+a second Toffoli. A tool that cannot take feed-forward runs the unitary variant, and its
+reproduction states that with the ratio of the two folds (`unitary_over_measured`).
+
+The Ch. 8 directory commits one Trotter step and manifest.json. The record's circuit is the
+`exact` assembly of that manifest, the text `circuits/ch08_scalar_bubble/build.py --full`
+writes. It is put together here from the committed files (`circuit_text`) and checked against
+the checksum the manifest gives. No full file is committed under circuits/.
 
 Until the white paper is posted, the source of a record is this public repository at a pinned
 commit (QAC's `source.type: repository`). `SOURCE` is the one switch to move to the preprint.
@@ -13,6 +23,7 @@ from __future__ import annotations
 
 import json
 import math
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,8 +49,8 @@ SOURCE = {
 class Instance:
     slug: str
     chapter: int
-    qasm: str                     # repository-relative path of the circuit file
-    qasm_sha256: str
+    qasm: str                     # repository-relative path of the circuit file (see `assembly`)
+    qasm_sha256: str              # checksum of the record's circuit
     walk_steps: int
     walk_steps_meaning: str
     counts_json: str              # repository-relative path of the circuit's counts.json
@@ -51,9 +62,32 @@ class Instance:
     precision_locator: str
     classical_status: str         # QAC enum
     parameters: dict              # instance parameters recorded in results.json inputs
+    # A circuit that erases by mid-circuit measurement (Chs. 3 and 8) also names its variants.
+    variant: str | None = None                 # name of the record's circuit in its circuit directory
+    unitary_qasm: str | None = None            # the unitary variant, as `qasm`
+    unitary_sha256: str | None = None          # as `qasm_sha256`
+    unitary_counts_path: tuple[str, ...] | None = None
+    unitary_variant: str | None = None         # its name in the circuit directory
+    # (manifest.json, name under full_circuits): `qasm` and `unitary_qasm` are then one step, and
+    # the record's circuit is that assembly of walk_steps steps.
+    assembly: tuple[str, str] | None = None
+    # Model intermediates holding (logical qubits, T gates per shot) when the instance is a row
+    # of the model other than its 2028 headline.
+    model_keys: tuple[str, str] | None = None
+    # (aspect, sentence) pairs added to the note of a reported figure. `{lo}` and `{hi}` are
+    # the ends of the model's hard_ops band.
+    figure_notes: tuple[tuple[str, str], ...] = ()
+    # QAC's `review.information_cutoff`. For the records of Chs. 3 and 8 it is the day of the
+    # last run and the last source read. The first four records keep the day of their first four
+    # reproductions. Their PBC reproductions were run a week later and did not move it.
+    information_cutoff: str = "2026-12-11"
 
     @property
     def qasm_path(self) -> Path:
+        """The committed file that is the record's circuit, byte for byte."""
+        if self.assembly is not None:
+            raise ValueError(f"{self.slug}: the record's circuit is assembled from {self.qasm}. "
+                             "Use circuit_text(inst) or circuit_bytes(inst)")
         return REPO / self.qasm
 
     @property
@@ -61,6 +95,10 @@ class Instance:
         from estimates import CHAPTERS
         return CHAPTERS[self.chapter]
 
+
+CH03 = "circuits/ch03_he4_dipole_hadamard"
+CH08 = "circuits/ch08_scalar_bubble"
+CH08_STAND_INS = {"alpha": 0.5, "lambda_over_m_phi": 0.194}
 
 INSTANCES: tuple[Instance, ...] = (
     Instance(
@@ -137,15 +175,204 @@ INSTANCES: tuple[Instance, ...] = (
         parameters={"operator": "free staggered fermions", "lattice": "4x4x4x4 periodic",
                     "bare_mass": 0.4, "polynomial_degree": 84, "circuit_variant": "literal"},
     ),
+    Instance(
+        slug="he4-dipole-hadamard-lamm-2026",
+        chapter=3,
+        qasm=f"{CH03}/he4_dipole_D600_measured.qasm",
+        qasm_sha256="7128af2be20206fc7c02ffc68991fafcf646647f58ede186edbd4a2f1c5897ff",
+        walk_steps=1,
+        walk_steps_meaning="controlled queries of the block encoding",
+        counts_json=f"{CH03}/counts.json",
+        counts_path=("circuit", "D600_measured"),
+        counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
+        hard_ops_end=1,
+        eps_syn_key=None,
+        precision=0.1,
+        precision_locator="estimates/ch03_mu2e_0nubb.py, Assumptions.eps_2028",
+        classical_status="solved_classically",
+        parameters={"nucleus": "4He", "single_particle_space": "0s-0p-1s0d, 40 modes",
+                    "configurations_D": 600, "operator": "proton charge monopole at q = m_mu, 24 Pauli strings",
+                    "angle_bits": 13, "block_encoding_queries": 1, "prepare_dagger": "kept"},
+        variant="measured",
+        unitary_qasm=f"{CH03}/he4_dipole_D600_toffoli.qasm",
+        unitary_sha256="7511b1051e0fb8a68dc2cdc179b9064b97fdadae91dee995293dabf3d6b77beb",
+        unitary_counts_path=("circuit", "D600_toffoli"),
+        unitary_variant="toffoli",
+        figure_notes=(
+            ("hard_operations", "The model gives {lo} to {hi} for D = 100 to 600 configurations. This is the D = 600 end"),
+            ("runtime_seconds", "At the D = 600 end of the model's range"),
+        ),
+        information_cutoff="2026-12-19",
+    ),
+    Instance(
+        slug="scalar-bubble-6x6-lamm-2026",
+        chapter=8,
+        qasm=f"{CH08}/bubble_6x6_nphi16_step.qasm",
+        qasm_sha256="1cbac804f7c8212203711bb6bdc3c1efa775c75f0aa3367a2c5a70d4617f8d03",
+        walk_steps=20,
+        walk_steps_meaning="first-order Trotter steps",
+        counts_json=f"{CH08}/counts.json",
+        counts_path=("instances", "bubble_6x6_nphi16", "variants", "measure_exact"),
+        counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
+        hard_ops_end=1,
+        eps_syn_key=None,
+        precision=0.2,
+        precision_locator="estimates/ch08_baryogenesis.py, Assumptions.accuracy",
+        classical_status="unknown",
+        parameters={"field": "real scalar, biased double well", "lattice": "6x6 periodic, 2+1D",
+                    "field_points_per_site": 16, "qubits_per_site": 4, "trotter_steps": 20, "trotter_order": 1,
+                    "dt_m_phi": 0.1, "a_m_phi": 0.5, "workspace_qubits": 30,
+                    "stand_in_couplings": CH08_STAND_INS},
+        variant="measure, exact",
+        unitary_qasm=f"{CH08}/bubble_6x6_nphi16_step_toffoli.qasm",
+        unitary_sha256="7c6b3f9d19d166f202dc3e0d66e06ab970c671594bc511c023e8f87d22522036",
+        unitary_counts_path=("instances", "bubble_6x6_nphi16", "variants", "toffoli_exact"),
+        unitary_variant="toffoli, exact",
+        assembly=(f"{CH08}/manifest.json", "exact"),
+        information_cutoff="2026-12-19",
+    ),
+    Instance(
+        slug="scalar-bubble-8x8-lamm-2026",
+        chapter=8,
+        qasm=f"{CH08}/family_8x8_nphi16_step.qasm",
+        qasm_sha256="3d873540d1add4b7c2e6d75da8e26bf0f6bf6c4cbad6f447c06a495485cea56a",
+        walk_steps=12,
+        walk_steps_meaning="first-order Trotter steps",
+        counts_json=f"{CH08}/counts.json",
+        counts_path=("instances", "family_8x8_nphi16", "variants", "measure_exact"),
+        counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
+        hard_ops_end=1,
+        eps_syn_key=None,
+        precision=0.2,
+        precision_locator="estimates/ch08_baryogenesis.py, Assumptions.accuracy",
+        classical_status="unknown",
+        parameters={"field": "real scalar, biased double well", "lattice": "8x8 periodic, 2+1D",
+                    "field_points_per_site": 16, "qubits_per_site": 4, "trotter_steps": 12, "trotter_order": 1,
+                    "dt_m_phi": 0.1, "a_m_phi": 0.5, "workspace_qubits": 30,
+                    "stand_in_couplings": CH08_STAND_INS},
+        variant="measure, exact",
+        unitary_qasm=f"{CH08}/family_8x8_nphi16_step_toffoli.qasm",
+        unitary_sha256="77b02fd86c2bec180761b94eaa21370ae5f7086ca30d287bc38a75b498d36fe3",
+        unitary_counts_path=("instances", "family_8x8_nphi16", "variants", "toffoli_exact"),
+        unitary_variant="toffoli, exact",
+        assembly=(f"{CH08}/manifest.json", "exact"),
+        model_keys=("family_8x8_nphi16_lq", "family_8x8_nphi16_t_raw"),
+        figure_notes=(
+            ("logical_qubits", "A family row of the model. The model marks it as not printed in the chapter"),
+            ("hard_operations", "A family row of the model. The model marks it as not printed in the chapter"),
+            # The model has a shot time for its 2028 benchmark only (intermediate `shot_s`).
+            ("runtime_seconds", "The model states no wall time for this family row. The value is the model's "
+                                "T rate and shot overhead applied to the T count of the row"),
+        ),
+        information_cutoff="2026-12-19",
+    ),
 )
 
 BY_SLUG = {i.slug: i for i in INSTANCES}
+VARIANTS = ("measured", "unitary")
 
 
-def circuit_counts(inst: Instance) -> dict[str, int]:
+def has_unitary_variant(inst: Instance) -> bool:
+    return inst.unitary_qasm is not None
+
+
+def _of_variant(inst: Instance, variant: str) -> tuple[str, str, tuple[str, ...], str | None]:
+    """(committed file, checksum of the circuit, counts block, name in the circuit directory)."""
+    if variant == "measured":
+        return inst.qasm, inst.qasm_sha256, inst.counts_path, inst.variant
+    if variant == "unitary" and has_unitary_variant(inst):
+        return inst.unitary_qasm, inst.unitary_sha256, inst.unitary_counts_path, inst.unitary_variant
+    raise ValueError(f"{inst.slug} has no {variant!r} variant")
+
+
+def source_path(inst: Instance, variant: str = "measured") -> str:
+    """The committed file a variant comes from: the circuit itself, or its one-step file."""
+    return _of_variant(inst, variant)[0]
+
+
+def circuit_sha256(inst: Instance, variant: str = "measured") -> str:
+    return _of_variant(inst, variant)[1]
+
+
+def variant_name(inst: Instance, variant: str = "measured") -> str | None:
+    return _of_variant(inst, variant)[3]
+
+
+def manifest_entry(inst: Instance, variant: str = "measured") -> dict:
+    """The entry of the circuit directory's manifest.json for the one-step file of a variant."""
+    manifest = json.loads((REPO / inst.assembly[0]).read_text(encoding="utf-8"))
+    unit = Path(source_path(inst, variant)).name
+    (entry,) = [e for e in manifest["files"] if e["unit_file"] == unit]
+    return entry
+
+
+def assemble(unit_text: str, entry: dict, name: str) -> str:
+    """A full circuit from a one-step file, as the manifest's `full_circuits` states it.
+
+    `exact`: the header of the step file, the step with the lines of first_step_replace
+    exchanged, repetitions - 1 further copies of the step, the epilogue. `explicit`: the
+    header, the prologue, repetitions copies, the epilogue.
+    """
+    lines = unit_text.split("\n")
+    if lines[-1] != "":
+        raise ValueError("the step file does not end with a newline")
+    lines = lines[:-1]
+    n_head = next(i for i, line in enumerate(lines) if not line.startswith(("OPENQASM", "include", "qubit", "bit")))
+    head, body = lines[:n_head], lines[n_head:]
+    if len(body) != entry["unit_gates"]:
+        raise ValueError(f"{entry['unit_file']}: {len(body)} gate lines, the manifest has {entry['unit_gates']}")
+    if name == "explicit":
+        full = head + entry["prologue"] + body * entry["repetitions"] + entry["epilogue"]
+    elif name == "exact":
+        first = list(body)
+        for index, old, new in entry["full_circuits"]["exact"]["first_step_replace"]:
+            if first[index] != old:
+                raise ValueError(f"{entry['unit_file']}: gate line {index} is not the one the manifest replaces")
+            first[index] = new
+        full = head + first + body * (entry["repetitions"] - 1) + entry["epilogue"]
+    else:
+        raise ValueError(f"unknown assembly {name!r}")
+    return "\n".join(full) + "\n"
+
+
+def circuit_bytes(inst: Instance, variant: str = "measured") -> bytes:
+    """The circuit of a variant, byte for byte what a reproduction directory holds.
+
+    Read from the committed file, or assembled from the committed one-step file. Raises if
+    the result does not have the pinned checksum, or the one the manifest gives.
+    """
+    path, pinned, _, _ = _of_variant(inst, variant)
+    data = (REPO / path).read_bytes()
+    if inst.assembly is not None:
+        entry = manifest_entry(inst, variant)
+        if entry["repetitions"] != inst.walk_steps:
+            raise ValueError(f"{inst.slug}: the manifest repeats the step {entry['repetitions']} times")
+        data = assemble(data.decode("utf-8"), entry, inst.assembly[1]).encode("utf-8")
+        if entry["full_circuits"][inst.assembly[1]]["sha256"] != pinned:
+            raise ValueError(f"{inst.slug}: the manifest's checksum of the {variant} circuit is not the pinned one")
+    if hashlib.sha256(data).hexdigest() != pinned:
+        raise ValueError(f"{inst.slug}: the {variant} circuit does not have the pinned checksum")
+    return data
+
+
+def circuit_text(inst: Instance, variant: str = "measured") -> str:
+    return circuit_bytes(inst, variant).decode("utf-8")
+
+
+def assembly_statement(inst: Instance, variant: str = "measured") -> str | None:
+    """One sentence on how an assembled circuit relates to the headline circuit of its directory."""
+    if inst.assembly is None:
+        return None
+    manifest, name = inst.assembly
+    erased = "" if variant == "measured" else " with each controlled-phase ancilla erased by a second Toffoli"
+    return (f"The circuit is the `{name}` assembly of {inst.walk_steps} steps that {manifest} states for "
+            f"{Path(source_path(inst, variant)).name}, which is the headline circuit of that directory{erased}.")
+
+
+def circuit_counts(inst: Instance, variant: str = "measured") -> dict[str, int]:
     """(Toffoli, rotations, fixed T) of this circuit as its counts.json records them."""
     node = json.loads((REPO / inst.counts_json).read_text(encoding="utf-8"))
-    for key in inst.counts_path:
+    for key in _of_variant(inst, variant)[2]:
         node = node[key]
     tof, rot, fixed = (int(node[k]) for k in inst.counts_keys)
     return {"toffoli": tof, "rotations": rot, "fixed_t": fixed}
@@ -156,6 +383,25 @@ def model_result(inst: Instance):
     module = estimates.load(inst.chapter)
     assumptions = module.Assumptions()
     return module, assumptions, module.model(assumptions, "2028")
+
+
+def model_figures(inst: Instance) -> dict:
+    """What the chapter model states for this instance, with locators.
+
+    `lq` is (low, high), `hard_ops` the T gates per shot at this instance's end of the band,
+    `hard_ops_band` both ends.
+    """
+    _, _, r = model_result(inst)
+    call = f"estimates/{inst.model_name}.py, model(Assumptions(), '2028')"
+    if inst.model_keys is None:
+        band = (float(r.hard_ops[0]), float(r.hard_ops[1]))
+        return {"lq": (int(r.lq[0]), int(r.lq[1])), "hard_ops": band[inst.hard_ops_end], "hard_ops_band": band,
+                "lq_locator": f"{call}.lq", "hard_ops_locator": f"{call}.hard_ops"}
+    lq_key, hard_key = inst.model_keys
+    lq, hard = int(r.intermediates[lq_key]), float(r.intermediates[hard_key])
+    return {"lq": (lq, lq), "hard_ops": hard, "hard_ops_band": (hard, hard),
+            "lq_locator": f"{call}.intermediates['{lq_key}']",
+            "hard_ops_locator": f"{call}.intermediates['{hard_key}']"}
 
 
 def eps_syn(inst: Instance) -> float:
@@ -175,22 +421,34 @@ def hard_operations(toffoli: int, fixed_t: int, rotations: int, eps: float) -> f
     return toffoli_t(toffoli, "textbook") + fixed_t + rotations * per_rotation
 
 
+def circuit_fold(inst: Instance, variant: str = "measured") -> float:
+    """The fold of a variant's counts.json counts into T gates."""
+    counts = circuit_counts(inst, variant)
+    return hard_operations(counts["toffoli"], counts["fixed_t"], counts["rotations"], eps_syn(inst))
+
+
+def unitary_over_measured(inst: Instance) -> float:
+    """Fold of the unitary variant over fold of the record's circuit."""
+    return circuit_fold(inst, "unitary") / circuit_fold(inst, "measured")
+
+
 def reported_figures(inst: Instance) -> dict[str, dict]:
     """Figures the source reports for this instance, in QAC's `numericFigure` shape.
 
     Keys are QAC aspects. `rotation_count` and `hard_operations` are aspects of the schema
     proposal (qac/schema_proposal/), not of QAC's schema v1.0.
     """
-    _, a, r = model_result(inst)
+    _, a, _ = model_result(inst)
+    model = model_figures(inst)
     counts = circuit_counts(inst)
-    hard = float(r.hard_ops[inst.hard_ops_end])
+    hard = model["hard_ops"]
     model_file = f"estimates/{inst.model_name}.py"
     counts_at = f"{inst.counts_json}, {'/'.join(inst.counts_path)}"
-    lq_lo, lq_hi = int(r.lq[0]), int(r.lq[1])
+    lq_lo, lq_hi = model["lq"]
     figures: dict[str, dict] = {
         "logical_qubits": {
             "value": lq_hi, "unit": "count",
-            "locator": f"{model_file}, model(Assumptions(), '2028').lq",
+            "locator": model["lq_locator"],
             **({"note": f"Stated as {lq_lo} to {lq_hi}"} if lq_lo != lq_hi else {}),
         },
         "t_count": {
@@ -204,7 +462,7 @@ def reported_figures(inst: Instance) -> dict[str, dict]:
         },
         "hard_operations": {
             "value": round(hard), "unit": "count", "qualifier": "rounded",
-            "locator": f"{model_file}, model(Assumptions(), '2028').hard_ops",
+            "locator": model["hard_ops_locator"],
             "note": "Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit per rotation",
         },
         "runtime_seconds": {
@@ -219,15 +477,16 @@ def reported_figures(inst: Instance) -> dict[str, dict]:
             "value": counts["toffoli"], "unit": "count",
             "locator": f"{counts_at}/{inst.counts_keys[0]}",
         }
+    lo, hi = (f"{round(end):,}" for end in model["hard_ops_band"])
+    for aspect, sentence in inst.figure_notes:
+        figure = figures[aspect]
+        figure["note"] = ". ".join(part for part in (figure.get("note"), sentence.format(lo=lo, hi=hi)) if part)
     return figures
 
 
 def check_counts_match_model(inst: Instance, rel_tol: float = 1e-9) -> tuple[float, float]:
-    """(fold of the circuit's counts, model hard_ops at this circuit's end)."""
-    counts = circuit_counts(inst)
-    fold = hard_operations(counts["toffoli"], counts["fixed_t"], counts["rotations"], eps_syn(inst))
-    model = float(model_result(inst)[2].hard_ops[inst.hard_ops_end])
-    return fold, model
+    """(fold of the circuit's counts, what the model states for this instance)."""
+    return circuit_fold(inst), model_figures(inst)["hard_ops"]
 
 
 assert all(math.isfinite(i.precision) for i in INSTANCES)

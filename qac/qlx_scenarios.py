@@ -43,10 +43,23 @@ from estimates.common import FACTORY_BASELINE, REACTION_TIME_S
 HEADLINE = "qlx-surface-ten-factories"
 REPRODUCTION_ID = "qlx-2026-12"
 
+# Which file of a circuit with a measured and a unitary variant this reproduction is given
+# (qac/instances.py, qac/stage.py): "measured", the record's circuit, or "unitary" for a tool
+# that cannot take mid-circuit measurement with feed-forward. QLX takes it: a `@qlx.logical`
+# kernel holds a non-destructive measurement (`mpp`) and a block on its outcome (`m.if_`),
+# and Tier 0, the lowering and the Tier 3 scheduler all accept it (see qac/reproduce_qlx.py).
+CIRCUIT_VARIANT = "measured"
+
 # The container the reproduction runs in. NVIDIA's package: the image is not in this
 # repository. The tag names a locally loaded alpha image and the id pins its content.
 IMAGE = "cudaq-qlx-alpha:latest"
 IMAGE_ID = "sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc"
+# A machine without docker runs the files of the image outside the container (qac/bin/qlx-python).
+# IMAGE_FILES_SHA256 pins them: the sha256 of the sorted `sha256sum` lines of every file under
+# /opt/qlx/python in the image, without __pycache__. results.json then records IMAGE_OUTSIDE as
+# the image name. The Python is then that machine's 3.10 and not the image's.
+IMAGE_FILES_SHA256 = "41f5f4d42bc0517d476ea02d11f0c88209024307930d98bd1bb49288e8dd2097"
+IMAGE_OUTSIDE = IMAGE + ", files copied out and run without the container"
 
 _CCZ = {"d1": 15, "d2": 27, "pipeline_depth": 4, "tiles": 8}
 _T = {"distance": 15}

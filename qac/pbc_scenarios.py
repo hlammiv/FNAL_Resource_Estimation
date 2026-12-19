@@ -14,7 +14,9 @@ What comes from where
     distance             the parameter d of the tool's surgery cost model. A batch of
                          commuting measurements takes 1, 1, 2 or 4 times d EC cycles by its
                          surgery tier. d = 8 is one of the paper's two values. d = 13 is near
-                         the distances of 13 to 15 that the QDK selects for these circuits
+                         the distances of 13 to 15 that the QDK selects for the circuits of
+                         Chs. 2 to 5 and 7. For the two circuits of Ch. 8 the QDK selects 19
+                         and 17 in its first scenario, and their records say so
     cycle_ns             OUR ASSUMPTION. The tool counts EC cycles and gives no duration. We take
                          one cycle per microsecond, as in the other reproductions
 
@@ -27,6 +29,14 @@ from __future__ import annotations
 
 HEADLINE = "pbc-f10-p10-d13"
 REPRODUCTION_ID = "pbc-2026-12"
+
+# Which file of a circuit with a measured and a unitary variant this reproduction is given
+# (qac/instances.py, qac/stage.py): "measured", the record's circuit, or "unitary" for a tool
+# that cannot take mid-circuit measurement with feed-forward. The compiler takes a unitary
+# circuit, and reproduce_pbc.py drops even the final readout. Checked at the pinned commit: its
+# lowering rejects a circuit with a classically controlled gate
+# (qasmbench_tools/grid_trans.py, load_and_validate_unitary_qasm).
+CIRCUIT_VARIANT = "unitary"
 
 # The tool. Run from its public source at this commit; the source is not in this repository.
 COMPILER_URL = "https://github.com/panand2257/ionq-qldpc-compiler"

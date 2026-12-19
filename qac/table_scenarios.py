@@ -33,9 +33,27 @@ Walking cat (trapped ions)
         The whole failure estimate. The paper states none for an algorithm. We add one term
         per pair of T gates, one per SEC and block, and one per logical measurement.
 
+    Range of the row
+        Qubits. The machine holds 204 logical qubits. A circuit with more has no row, and
+        reproduce.py stops. That is the Ch. 8 family circuit on 8^2 sites with 286 qubits.
+        Table 5 also lists 50xQ70 + 9xCH2 with 300 logical qubits and 18,279 physical qubits.
+        Table 29 compiles no circuit on that machine, so it has no time per T gate of its
+        own, and it is not a scenario here.
+        T gates. The code and the factory are fixed, so the failure estimate grows with the
+        number of T gates. It reaches the budget of 1e-2 at 115,109 T gates. A circuit above
+        that is still given its row, and its output says that the estimate is above the
+        budget. That is the Ch. 8 benchmark on 6^2 sites with 911,117 T gates.
+        Feed-forward. The circuits of Chs. 3 and 8 erase ancillas by mid-circuit measurement
+        and classically controlled Clifford gates. The row adds no time and no failure term
+        for them. Its time per T gate is that of a compiled circuit, which has measurements
+        of its own. Table 7 of the paper gives 0.0337 s for a logical measurement inside one
+        Q70 block and no time for a Clifford gate. Neither number is used. reproduce.py
+        counts the measurements and the conditioned gates and writes the two counts into
+        `tool_counts`.
+
 Not included: the lifted-product architecture of Cain et al., arXiv:2603.28627 (neutral atoms).
 That paper covers circuits of Clifford and Toffoli gates. For T gates it offers cultivated
-states at an error near 1e-6 and nothing below, which is too high for three of our four
+states at an error near 1e-6 and nothing below, which is too high for three of the first four
 circuits, and it has no rule for rotations.
 """
 
@@ -45,6 +63,12 @@ from .scenarios import QAC_BUDGET
 
 HEADLINE = "walking-cat-q70-ch2"
 REPRODUCTION_ID = "vendor-tables-2026-12"
+
+# Which file of a circuit with a measured and a unitary variant this reproduction is given
+# (qac/instances.py, qac/stage.py): "measured", the record's circuit, or "unitary" for a tool
+# that cannot take mid-circuit measurement with feed-forward. A cost table needs
+# the gate counts only, so it takes the measured file.
+CIRCUIT_VARIANT = "measured"
 
 _POC_NS = 200_000
 

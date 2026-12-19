@@ -22,10 +22,18 @@ What comes from where
     max_error            failure budget of one shot for the tool's total (instructions, idling
                          and T injections). The synthesis error is separate: every rotation is
                          synthesized to eps_syn / N_rot, so the rotations together stay
-                         within the source's eps_syn
+                         within the source's eps_syn. The code is imposed, so the tool's
+                         total can come out above the budget. reproduce.py keeps such a
+                         scenario with its failure probability and says so in `synthesis`
 
 The gross code [[144,12,12]] is left out. With the tool's presets our four circuits fail on
 it with a probability above the budget at both published error rates.
+
+The circuits of Chs. 3 and 8 were added later with the same two scenarios. The two Ch. 8
+circuits have about 40,000 synthesized rotations each, and at p = 1e-3 their failure
+probability on the two-gross code is above the budget. That scenario stays in their records,
+marked. The 8x8 circuit takes 26 modules, more than any other record. The tool sets no limit
+on the number of modules in the line.
 """
 
 from __future__ import annotations
@@ -34,6 +42,17 @@ from .scenarios import QAC_BUDGET
 
 HEADLINE = "bicycle-two-gross-p1e3"
 REPRODUCTION_ID = "tour-de-gross-2026-12"
+
+# Which file of a circuit with a measured and a unitary variant this reproduction is given
+# (qac/instances.py, qac/stage.py): "measured", the record's circuit, or "unitary" for a tool
+# that cannot take mid-circuit measurement with feed-forward. This tool cannot, for two
+# reasons. Qiskit 2.6.3 reads both forms of `if (bit) { ... }` in our files, and its
+# LitinskiTransformation then stops with "instructions not supported by the pass: if_else".
+# It does take a mid-circuit measurement that no gate is conditioned on. The compiler's input
+# (crates/bicycle_compiler/src/language.rs at the pinned commit) has two operations, a Pauli
+# rotation and a Pauli measurement, each in a fixed basis. A Clifford gate that depends on an
+# outcome changes the basis of every later rotation, and that has no place in a fixed list.
+CIRCUIT_VARIANT = "unitary"
 
 # The tool. Built from source at this commit; the binaries are not in this repository.
 COMPILER_URL = "https://github.com/qiskit-community/bicycle-architecture-compiler"

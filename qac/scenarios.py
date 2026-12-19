@@ -39,6 +39,16 @@ from __future__ import annotations
 
 HEADLINE = "litinski19-t-factories"
 
+# Which file of a circuit with a measured and a unitary variant this reproduction is given
+# (qac/instances.py, qac/stage.py): "measured", the record's circuit, or "unitary" for a tool
+# that cannot take mid-circuit measurement with feed-forward. The QDK (qdk 1.33.1) reads the
+# three measured benchmark files as they are, with both forms of the conditioned gates and
+# `cy`. It counts every measurement and hands the count to the estimator, where a measurement
+# is one logical step. Its counts equal those of qac/logical.py with one exception: on the two
+# Ch. 8 files its rotation depth is lower, because its layering does not make a conditioned
+# gate wait for the measured bit (qac/tests/test_records.py).
+CIRCUIT_VARIANT = "measured"
+
 # The report's failure convention (estimates/common.py, main-overview): 0.1 expected logical
 # faults per shot plus a synthesis error of 1e-2 per shot.
 FNAL_FAULTS_PER_SHOT = 0.1
