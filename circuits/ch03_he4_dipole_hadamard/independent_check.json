@@ -91,7 +91,22 @@
      }
     },
     "items_compared": 41,
-    "items_differing": 0
+    "items_differing": 0,
+    "without_unprepare": {
+     "ccx": 1571,
+     "rz": 29,
+     "t_tdg": 1,
+     "qubits_declared": 91,
+     "measurements": 1572,
+     "eps_rot": 0.018569533817705187,
+     "c_t": 15.813556381318818,
+     "t_total": 11456.593135058245,
+     "t_depth": 1578.813556381319,
+     "prepare_rz": 19,
+     "blocks_removed": [
+      "insertion.unprepare"
+     ]
+    }
    },
    "D600_measured": {
     "file": "he4_dipole_D600_measured.qasm",
@@ -183,7 +198,22 @@
      }
     },
     "items_compared": 41,
-    "items_differing": 0
+    "items_differing": 0,
+    "without_unprepare": {
+     "ccx": 12691,
+     "rz": 29,
+     "t_tdg": 1,
+     "qubits_declared": 106,
+     "measurements": 12692,
+     "eps_rot": 0.018569533817705187,
+     "c_t": 15.813556381318818,
+     "t_total": 89296.59313505824,
+     "t_depth": 12665.81355638132,
+     "prepare_rz": 19,
+     "blocks_removed": [
+      "insertion.unprepare"
+     ]
+    }
    },
    "D100_toffoli": {
     "file": "he4_dipole_D100_toffoli.qasm",
@@ -272,7 +302,22 @@
      }
     },
     "items_compared": 41,
-    "items_differing": 0
+    "items_differing": 0,
+    "without_unprepare": {
+     "ccx": 3142,
+     "rz": 29,
+     "t_tdg": 1,
+     "qubits_declared": 91,
+     "measurements": 1,
+     "eps_rot": 0.018569533817705187,
+     "c_t": 15.813556381318818,
+     "t_total": 22453.593135058247,
+     "t_depth": 3110.813556381319,
+     "prepare_rz": 19,
+     "blocks_removed": [
+      "insertion.unprepare"
+     ]
+    }
    },
    "D600_toffoli": {
     "file": "he4_dipole_D600_toffoli.qasm",
@@ -361,33 +406,59 @@
      }
     },
     "items_compared": 41,
-    "items_differing": 0
+    "items_differing": 0,
+    "without_unprepare": {
+     "ccx": 25382,
+     "rz": 29,
+     "t_tdg": 1,
+     "qubits_declared": 106,
+     "measurements": 1,
+     "eps_rot": 0.018569533817705187,
+     "c_t": 15.813556381318818,
+     "t_total": 178133.59313505824,
+     "t_depth": 25320.81355638132,
+     "prepare_rz": 19,
+     "blocks_removed": [
+      "insertion.unprepare"
+     ]
+    }
    }
   },
   "mismatches": [],
   "recount_matches": true
  },
  "model_and_readme": {
-  "claims_checked": 139,
-  "claims_failing": [
-   {
-    "claim": "item 4: steps 2 and 5 each differ by less than 2% (largest, as a fraction of the circuit)",
-    "readme": 0.02,
-    "recomputed": 0.02040816326530612,
-    "ok": false
-   }
-  ],
+  "claims_checked": 288,
+  "claims_failing": [],
   "rows": [
    {
-    "claim": "model hard_ops low = functions at D = 100, Gamma = 128",
-    "readme": 17020.340034297187,
-    "recomputed": 17020.340034297187,
+    "claim": "model Gamma of the 2028 benchmark",
+    "readme": 24,
+    "recomputed": 24,
     "ok": true
    },
    {
-    "claim": "model hard_ops high = functions at D = 600, Gamma = 128",
-    "readme": 100516.34003429719,
-    "recomputed": 100516.34003429719,
+    "claim": "model Gamma bound kept as a record",
+    "readme": 128,
+    "recomputed": 128,
+    "ok": true
+   },
+   {
+    "claim": "strings of the widest one-body proxy of the other five responses",
+    "readme": 52,
+    "recomputed": 52,
+    "ok": true
+   },
+   {
+    "claim": "model hard_ops low = hadamard_shot_2028 at D = 100",
+    "readme": 11658.13319818281,
+    "recomputed": 11658.13319818281,
+    "ok": true
+   },
+   {
+    "claim": "model hard_ops high = hadamard_shot_2028 at D = 600",
+    "readme": 89498.13319818281,
+    "recomputed": 89498.13319818281,
     "ok": true
    },
    {
@@ -416,38 +487,74 @@
    },
    {
     "claim": "model d_break",
-    "readme": 596,
-    "recomputed": 596,
+    "readme": 671,
+    "recomputed": 671,
     "ok": true
    },
    {
-    "claim": "D=100 measured T total",
-    "readme": 11777,
-    "recomputed": 11777.115395857687,
+    "claim": "model d_break from the shot function",
+    "readme": 671,
+    "recomputed": 671,
+    "ok": true
+   },
+   {
+    "claim": "model d_break with the PREPARE pair",
+    "readme": 667,
+    "recomputed": 667,
+    "ok": true
+   },
+   {
+    "claim": "model d_break with Toffoli erasure",
+    "readme": 368,
+    "recomputed": 368,
+    "ok": true
+   },
+   {
+    "claim": "model d_break intermediates equal the shot function",
+    "readme": 1035,
+    "recomputed": 1035,
+    "ok": true
+   },
+   {
+    "claim": "D100_measured: the only block removed is insertion.unprepare",
+    "readme": 1,
+    "recomputed": 1,
+    "ok": true
+   },
+   {
+    "claim": "D600_measured: the only block removed is insertion.unprepare",
+    "readme": 1,
+    "recomputed": 1,
+    "ok": true
+   },
+   {
+    "claim": "D100_toffoli: the only block removed is insertion.unprepare",
+    "readme": 1,
+    "recomputed": 1,
+    "ok": true
+   },
+   {
+    "claim": "D600_toffoli: the only block removed is insertion.unprepare",
+    "readme": 1,
+    "recomputed": 1,
+    "ok": true
+   },
+   {
+    "claim": "D=100 circuit T total, no PREPARE-dagger",
+    "readme": 11457,
+    "recomputed": 11456.593135058245,
     "ok": true
    },
    {
     "claim": "D=100 model T total",
-    "readme": 17020,
-    "recomputed": 17020.340034297187,
-    "ok": true
-   },
-   {
-    "claim": "D=100 model T at Gamma=24",
-    "readme": 12827,
-    "recomputed": 12827.19981348026,
+    "readme": 11658,
+    "recomputed": 11658.13319818281,
     "ok": true
    },
    {
     "claim": "D=100 circuit/model",
-    "readme": 0.692,
-    "recomputed": 0.6919436023091177,
-    "ok": true
-   },
-   {
-    "claim": "D=100 circuit/model at Gamma=24",
-    "readme": 0.918,
-    "recomputed": 0.9181361144371489,
+    "readme": 0.983,
+    "recomputed": 0.9827124926694113,
     "ok": true
    },
    {
@@ -458,104 +565,80 @@
    },
    {
     "claim": "D=100 N_Toffoli model",
-    "readme": 1767,
-    "recomputed": 1767,
-    "ok": true
-   },
-   {
-    "claim": "D=100 N_Toffoli model at Gamma=24",
-    "readme": 1663,
-    "recomputed": 1663,
-    "ok": true
-   },
-   {
-    "claim": "D=100 N_rot circuit",
-    "readme": 48,
-    "recomputed": 48,
-    "ok": true
-   },
-   {
-    "claim": "D=100 N_rot model",
-    "readme": 264,
-    "recomputed": 264,
-    "ok": true
-   },
-   {
-    "claim": "D=100 N_rot model at Gamma=24",
-    "readme": 72,
-    "recomputed": 72,
-    "ok": true
-   },
-   {
-    "claim": "D=100 c_T circuit",
-    "readme": 16.23,
-    "recomputed": 16.23157074703513,
-    "ok": true
-   },
-   {
-    "claim": "D=100 c_T model insertion",
-    "readme": 17.61,
-    "recomputed": 17.613711004014462,
-    "ok": true
-   },
-   {
-    "claim": "D=100 c_T model load",
-    "readme": 17.65,
-    "recomputed": 17.645743927751575,
-    "ok": true
-   },
-   {
-    "claim": "D=100 c_T model insertion at Gamma=24",
-    "readme": 16.44,
-    "recomputed": 16.443880187592917,
-    "ok": true
-   },
-   {
-    "claim": "D=100 c_T model load at Gamma=24",
-    "readme": 16.57,
-    "recomputed": 16.567924184949796,
-    "ok": true
-   },
-   {
-    "claim": "D=100 mid-circuit measurements",
     "readme": 1571,
     "recomputed": 1571,
     "ok": true
    },
    {
-    "claim": "D=100 fixed T",
+    "claim": "D=100 N_rot circuit",
+    "readme": 29,
+    "recomputed": 29,
+    "ok": true
+   },
+   {
+    "claim": "D=100 N_rot model",
+    "readme": 41,
+    "recomputed": 41,
+    "ok": true
+   },
+   {
+    "claim": "D=100 c_T circuit",
+    "readme": 15.81,
+    "recomputed": 15.813556381318818,
+    "ok": true
+   },
+   {
+    "claim": "D=100 c_T model",
+    "readme": 16.1,
+    "recomputed": 16.100809711775863,
+    "ok": true
+   },
+   {
+    "claim": "D=100 mid-circuit measurements circuit",
+    "readme": 1571,
+    "recomputed": 1571,
+    "ok": true
+   },
+   {
+    "claim": "D=100 mid-circuit measurements model",
+    "readme": 1571,
+    "recomputed": 1571,
+    "ok": true
+   },
+   {
+    "claim": "D=100 fixed T circuit",
     "readme": 1,
     "recomputed": 1,
     "ok": true
    },
    {
-    "claim": "D=600 measured T total",
-    "readme": 89617,
-    "recomputed": 89617.11539585769,
+    "claim": "D=100 fixed T model",
+    "readme": 1,
+    "recomputed": 1,
+    "ok": true
+   },
+   {
+    "claim": "D=100 T difference is the rotations",
+    "readme": 201.54006312456477,
+    "recomputed": 201.54006312456465,
+    "ok": true
+   },
+   {
+    "claim": "D=600 circuit T total, no PREPARE-dagger",
+    "readme": 89297,
+    "recomputed": 89296.59313505824,
     "ok": true
    },
    {
     "claim": "D=600 model T total",
-    "readme": 100516,
-    "recomputed": 100516.34003429719,
-    "ok": true
-   },
-   {
-    "claim": "D=600 model T at Gamma=24",
-    "readme": 96323,
-    "recomputed": 96323.19981348027,
+    "readme": 89498,
+    "recomputed": 89498.13319818281,
     "ok": true
    },
    {
     "claim": "D=600 circuit/model",
-    "readme": 0.892,
-    "recomputed": 0.8915676333348332,
-    "ok": true
-   },
-   {
-    "claim": "D=600 circuit/model at Gamma=24",
-    "readme": 0.93,
-    "recomputed": 0.9303793433917457,
+    "readme": 0.998,
+    "recomputed": 0.9977481087490586,
     "ok": true
    },
    {
@@ -566,122 +649,128 @@
    },
    {
     "claim": "D=600 N_Toffoli model",
-    "readme": 13695,
-    "recomputed": 13695,
-    "ok": true
-   },
-   {
-    "claim": "D=600 N_Toffoli model at Gamma=24",
-    "readme": 13591,
-    "recomputed": 13591,
-    "ok": true
-   },
-   {
-    "claim": "D=600 N_rot circuit",
-    "readme": 48,
-    "recomputed": 48,
-    "ok": true
-   },
-   {
-    "claim": "D=600 N_rot model",
-    "readme": 264,
-    "recomputed": 264,
-    "ok": true
-   },
-   {
-    "claim": "D=600 N_rot model at Gamma=24",
-    "readme": 72,
-    "recomputed": 72,
-    "ok": true
-   },
-   {
-    "claim": "D=600 c_T circuit",
-    "readme": 16.23,
-    "recomputed": 16.23157074703513,
-    "ok": true
-   },
-   {
-    "claim": "D=600 c_T model insertion",
-    "readme": 17.61,
-    "recomputed": 17.613711004014462,
-    "ok": true
-   },
-   {
-    "claim": "D=600 c_T model load",
-    "readme": 17.65,
-    "recomputed": 17.645743927751575,
-    "ok": true
-   },
-   {
-    "claim": "D=600 c_T model insertion at Gamma=24",
-    "readme": 16.44,
-    "recomputed": 16.443880187592917,
-    "ok": true
-   },
-   {
-    "claim": "D=600 c_T model load at Gamma=24",
-    "readme": 16.57,
-    "recomputed": 16.567924184949796,
-    "ok": true
-   },
-   {
-    "claim": "D=600 mid-circuit measurements",
     "readme": 12691,
     "recomputed": 12691,
     "ok": true
    },
    {
-    "claim": "D=600 fixed T",
+    "claim": "D=600 N_rot circuit",
+    "readme": 29,
+    "recomputed": 29,
+    "ok": true
+   },
+   {
+    "claim": "D=600 N_rot model",
+    "readme": 41,
+    "recomputed": 41,
+    "ok": true
+   },
+   {
+    "claim": "D=600 c_T circuit",
+    "readme": 15.81,
+    "recomputed": 15.813556381318818,
+    "ok": true
+   },
+   {
+    "claim": "D=600 c_T model",
+    "readme": 16.1,
+    "recomputed": 16.100809711775863,
+    "ok": true
+   },
+   {
+    "claim": "D=600 mid-circuit measurements circuit",
+    "readme": 12691,
+    "recomputed": 12691,
+    "ok": true
+   },
+   {
+    "claim": "D=600 mid-circuit measurements model",
+    "readme": 12691,
+    "recomputed": 12691,
+    "ok": true
+   },
+   {
+    "claim": "D=600 fixed T circuit",
     "readme": 1,
     "recomputed": 1,
     "ok": true
    },
    {
-    "claim": "D=100 T-depth circuit",
-    "readme": 1823,
-    "recomputed": 1822.7051319525635,
+    "claim": "D=600 fixed T model",
+    "readme": 1,
+    "recomputed": 1,
+    "ok": true
+   },
+   {
+    "claim": "D=600 T difference is the rotations",
+    "readme": 201.54006312457204,
+    "recomputed": 201.54006312456465,
+    "ok": true
+   },
+   {
+    "claim": "T difference, model minus circuit",
+    "readme": 201.5,
+    "recomputed": 201.54006312456477,
+    "ok": true
+   },
+   {
+    "claim": "D=100 T-depth circuit, no PREPARE-dagger",
+    "readme": 1579,
+    "recomputed": 1578.813556381319,
     "ok": true
    },
    {
     "claim": "D=100 T-depth model compiled",
-    "readme": 2382,
-    "recomputed": 2381.555008513851,
+    "readme": 795,
+    "recomputed": 795.1008097117758,
     "ok": true
    },
    {
     "claim": "D=100 T-depth model ladder",
-    "readme": 2912,
-    "recomputed": 2911.923248184677,
+    "readme": 1587,
+    "recomputed": 1587.1008097117758,
     "ok": true
    },
    {
     "claim": "D=100 T-depth model serial",
-    "readme": 6259,
-    "recomputed": 6258.528338947424,
+    "readme": 2086,
+    "recomputed": 2086.2259107768277,
     "ok": true
    },
    {
-    "claim": "D=600 T-depth circuit",
-    "readme": 12910,
-    "recomputed": 12909.705131952564,
+    "claim": "D=600 T-depth circuit, no PREPARE-dagger",
+    "readme": 12666,
+    "recomputed": 12665.81355638132,
     "ok": true
    },
    {
     "claim": "D=600 T-depth model compiled",
-    "readme": 7040,
-    "recomputed": 7039.9232481846775,
+    "readme": 4920,
+    "recomputed": 4920.100809711776,
     "ok": true
    },
    {
     "claim": "D=600 T-depth model ladder",
-    "readme": 14840,
-    "recomputed": 14839.923248184678,
+    "readme": 12707,
+    "recomputed": 12707.100809711776,
     "ok": true
    },
    {
     "claim": "D=600 T-depth model serial",
-    "readme": 18187,
-    "recomputed": 18186.528338947424,
+    "readme": 13206,
+    "recomputed": 13206.225910776828,
+    "ok": true
+   },
+   {
+    "claim": "model t_depth_per_shot low = compiled",
+    "readme": 795.1008097117758,
+    "recomputed": 795.1008097117758,
+    "ok": true
+   },
+   {
+    "claim": "model t_depth_per_shot high = compiled",
+    "readme": 4920.100809711776,
+    "recomputed": 4920.100809711776,
     "ok": true
    },
    {
@@ -692,8 +781,8 @@
    },
    {
     "claim": "D=100 step 1 lookups model",
-    "readme": 256,
-    "recomputed": 256,
+    "readme": 178,
+    "recomputed": 178,
     "ok": true
    },
    {
@@ -716,8 +805,8 @@
    },
    {
     "claim": "D=100 step 2 model",
-    "readme": 100,
-    "recomputed": 100,
+    "readme": 98,
+    "recomputed": 98,
     "ok": true
    },
    {
@@ -728,14 +817,32 @@
    },
    {
     "claim": "D=100 step 5 model",
-    "readme": 1200,
-    "recomputed": 1200,
+    "readme": 1188,
+    "recomputed": 1188,
     "ok": true
    },
    {
-    "claim": "D=100 identifier Toffolis",
+    "claim": "D=100 identifier Toffolis circuit",
     "readme": 0,
     "recomputed": 0,
+    "ok": true
+   },
+   {
+    "claim": "D=100 identifier Toffolis model",
+    "readme": 0,
+    "recomputed": 0,
+    "ok": true
+   },
+   {
+    "claim": "D=100 PREPARE rz circuit",
+    "readme": 19,
+    "recomputed": 19,
+    "ok": true
+   },
+   {
+    "claim": "D=100 PREPARE rz model",
+    "readme": 31,
+    "recomputed": 31,
     "ok": true
    },
    {
@@ -746,12 +853,6 @@
    },
    {
     "claim": "D=100 PREPARE pair rz model",
-    "readme": 254,
-    "recomputed": 254,
-    "ok": true
-   },
-   {
-    "claim": "D=100 PREPARE pair rz model at Gamma=24",
     "readme": 62,
     "recomputed": 62,
     "ok": true
@@ -764,24 +865,30 @@
    },
    {
     "claim": "D=100 SELECT model",
-    "readme": 127,
-    "recomputed": 127,
-    "ok": true
-   },
-   {
-    "claim": "D=100 SELECT model at Gamma=24",
     "readme": 23,
     "recomputed": 23,
     "ok": true
    },
    {
-    "claim": "D=100 Fourier state rz",
+    "claim": "D=100 Fourier state rz circuit",
     "readme": 10,
     "recomputed": 10,
     "ok": true
    },
    {
-    "claim": "D=100 Fourier state T",
+    "claim": "D=100 Fourier state rz model",
+    "readme": 10,
+    "recomputed": 10,
+    "ok": true
+   },
+   {
+    "claim": "D=100 Fourier state T circuit",
+    "readme": 1,
+    "recomputed": 1,
+    "ok": true
+   },
+   {
+    "claim": "D=100 Fourier state T model",
     "readme": 1,
     "recomputed": 1,
     "ok": true
@@ -800,8 +907,8 @@
    },
    {
     "claim": "D=600 step 1 lookups model",
-    "readme": 2048,
-    "recomputed": 2048,
+    "readme": 1168,
+    "recomputed": 1168,
     "ok": true
    },
    {
@@ -824,8 +931,8 @@
    },
    {
     "claim": "D=600 step 2 model",
-    "readme": 600,
-    "recomputed": 600,
+    "readme": 598,
+    "recomputed": 598,
     "ok": true
    },
    {
@@ -836,14 +943,32 @@
    },
    {
     "claim": "D=600 step 5 model",
-    "readme": 10800,
-    "recomputed": 10800,
+    "readme": 10782,
+    "recomputed": 10782,
     "ok": true
    },
    {
-    "claim": "D=600 identifier Toffolis",
+    "claim": "D=600 identifier Toffolis circuit",
     "readme": 0,
     "recomputed": 0,
+    "ok": true
+   },
+   {
+    "claim": "D=600 identifier Toffolis model",
+    "readme": 0,
+    "recomputed": 0,
+    "ok": true
+   },
+   {
+    "claim": "D=600 PREPARE rz circuit",
+    "readme": 19,
+    "recomputed": 19,
+    "ok": true
+   },
+   {
+    "claim": "D=600 PREPARE rz model",
+    "readme": 31,
+    "recomputed": 31,
     "ok": true
    },
    {
@@ -854,12 +979,6 @@
    },
    {
     "claim": "D=600 PREPARE pair rz model",
-    "readme": 254,
-    "recomputed": 254,
-    "ok": true
-   },
-   {
-    "claim": "D=600 PREPARE pair rz model at Gamma=24",
     "readme": 62,
     "recomputed": 62,
     "ok": true
@@ -872,24 +991,30 @@
    },
    {
     "claim": "D=600 SELECT model",
-    "readme": 127,
-    "recomputed": 127,
-    "ok": true
-   },
-   {
-    "claim": "D=600 SELECT model at Gamma=24",
     "readme": 23,
     "recomputed": 23,
     "ok": true
    },
    {
-    "claim": "D=600 Fourier state rz",
+    "claim": "D=600 Fourier state rz circuit",
     "readme": 10,
     "recomputed": 10,
     "ok": true
    },
    {
-    "claim": "D=600 Fourier state T",
+    "claim": "D=600 Fourier state rz model",
+    "readme": 10,
+    "recomputed": 10,
+    "ok": true
+   },
+   {
+    "claim": "D=600 Fourier state T circuit",
+    "readme": 1,
+    "recomputed": 1,
+    "ok": true
+   },
+   {
+    "claim": "D=600 Fourier state T model",
     "readme": 1,
     "recomputed": 1,
     "ok": true
@@ -908,138 +1033,594 @@
    },
    {
     "claim": "step 5 share of the D=600 shot",
-    "readme": 0.84,
-    "recomputed": 0.8421828761907302,
+    "readme": 0.85,
+    "recomputed": 0.8452058174923649,
     "ok": true
    },
    {
-    "claim": "D=100 measured logical qubits",
-    "readme": 91,
-    "recomputed": 91,
-    "ok": true
-   },
-   {
-    "claim": "D=100 measured Toffoli",
-    "readme": 1571,
-    "recomputed": 1571,
-    "ok": true
-   },
-   {
-    "claim": "D=100 measured T total",
+    "claim": "D=100 exported file T total",
     "readme": 11777,
     "recomputed": 11777.115395857687,
     "ok": true
    },
    {
-    "claim": "D=100 measured T/model",
-    "readme": 0.692,
-    "recomputed": 0.6919436023091177,
+    "claim": "D=100 model T with the PREPARE pair",
+    "readme": 12191,
+    "recomputed": 12190.890541316385,
     "ok": true
    },
    {
-    "claim": "D=100 measured T-depth",
+    "claim": "D=100 exported file / model with the pair",
+    "readme": 0.966,
+    "recomputed": 0.9660586612556019,
+    "ok": true
+   },
+   {
+    "claim": "D=100 N_rot exported file",
+    "readme": 48,
+    "recomputed": 48,
+    "ok": true
+   },
+   {
+    "claim": "D=100 N_rot model with the pair",
+    "readme": 72,
+    "recomputed": 72,
+    "ok": true
+   },
+   {
+    "claim": "D=100 c_T exported file",
+    "readme": 16.23,
+    "recomputed": 16.23157074703513,
+    "ok": true
+   },
+   {
+    "claim": "D=100 c_T model with the pair",
+    "readme": 16.57,
+    "recomputed": 16.567924184949796,
+    "ok": true
+   },
+   {
+    "claim": "D=100 T-depth exported file",
     "readme": 1823,
     "recomputed": 1822.7051319525635,
     "ok": true
    },
    {
-    "claim": "D=600 measured logical qubits",
-    "readme": 106,
-    "recomputed": 106,
+    "claim": "D=100 T-depth model with the pair, compiled",
+    "readme": 1061,
+    "recomputed": 1060.6547111441464,
     "ok": true
    },
    {
-    "claim": "D=600 measured Toffoli",
-    "readme": 12691,
-    "recomputed": 12691,
+    "claim": "D=100 T-depth model with the pair, ladder",
+    "readme": 1853,
+    "recomputed": 1852.6547111441464,
     "ok": true
    },
    {
-    "claim": "D=600 measured T total",
+    "claim": "D=600 exported file T total",
     "readme": 89617,
     "recomputed": 89617.11539585769,
     "ok": true
    },
    {
-    "claim": "D=600 measured T/model",
-    "readme": 0.892,
-    "recomputed": 0.8915676333348332,
+    "claim": "D=600 model T with the PREPARE pair",
+    "readme": 90031,
+    "recomputed": 90030.89054131639,
     "ok": true
    },
    {
-    "claim": "D=600 measured T-depth",
+    "claim": "D=600 exported file / model with the pair",
+    "readme": 0.995,
+    "recomputed": 0.9954040758347402,
+    "ok": true
+   },
+   {
+    "claim": "D=600 N_rot exported file",
+    "readme": 48,
+    "recomputed": 48,
+    "ok": true
+   },
+   {
+    "claim": "D=600 N_rot model with the pair",
+    "readme": 72,
+    "recomputed": 72,
+    "ok": true
+   },
+   {
+    "claim": "D=600 c_T exported file",
+    "readme": 16.23,
+    "recomputed": 16.23157074703513,
+    "ok": true
+   },
+   {
+    "claim": "D=600 c_T model with the pair",
+    "readme": 16.57,
+    "recomputed": 16.567924184949796,
+    "ok": true
+   },
+   {
+    "claim": "D=600 T-depth exported file",
     "readme": 12910,
     "recomputed": 12909.705131952564,
     "ok": true
    },
    {
-    "claim": "D=100 toffoli logical qubits",
+    "claim": "D=600 T-depth model with the pair, compiled",
+    "readme": 5186,
+    "recomputed": 5185.654711144147,
+    "ok": true
+   },
+   {
+    "claim": "D=600 T-depth model with the pair, ladder",
+    "readme": 12973,
+    "recomputed": 12972.654711144147,
+    "ok": true
+   },
+   {
+    "claim": "model hard_ops_block_encoding low",
+    "readme": 12190.890541316385,
+    "recomputed": 12190.890541316385,
+    "ok": true
+   },
+   {
+    "claim": "model hard_ops_block_encoding high",
+    "readme": 90030.89054131639,
+    "recomputed": 90030.89054131639,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured without PREPARE-dagger: logical qubits",
     "readme": 91,
     "recomputed": 91,
     "ok": true
    },
    {
-    "claim": "D=100 toffoli Toffoli",
-    "readme": 3142,
-    "recomputed": 3142,
+    "claim": "D=100 measured without PREPARE-dagger: Toffoli",
+    "readme": 1571,
+    "recomputed": 1571,
     "ok": true
    },
    {
-    "claim": "D=100 toffoli T total",
-    "readme": 22774,
-    "recomputed": 22774.115395857687,
+    "claim": "D=100 measured without PREPARE-dagger: Toffoli of the model, same convention",
+    "readme": 1571,
+    "recomputed": 1571,
     "ok": true
    },
    {
-    "claim": "D=100 toffoli T/model",
-    "readme": 1.338,
-    "recomputed": 1.3380529031715134,
+    "claim": "D=100 measured without PREPARE-dagger: rz",
+    "readme": 29,
+    "recomputed": 29,
     "ok": true
    },
    {
-    "claim": "D=100 toffoli T-depth",
-    "readme": 3355,
-    "recomputed": 3354.7051319525635,
+    "claim": "D=100 measured without PREPARE-dagger: T total",
+    "readme": 11457,
+    "recomputed": 11456.593135058245,
     "ok": true
    },
    {
-    "claim": "D=600 toffoli logical qubits",
+    "claim": "D=100 measured without PREPARE-dagger: T / model, same convention",
+    "readme": 0.983,
+    "recomputed": 0.9827124926694113,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured without PREPARE-dagger: T / model headline",
+    "readme": 0.983,
+    "recomputed": 0.9827124926694113,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured without PREPARE-dagger: T-depth",
+    "readme": 1579,
+    "recomputed": 1578.813556381319,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured without PREPARE-dagger: logical qubits",
     "readme": 106,
     "recomputed": 106,
     "ok": true
    },
    {
-    "claim": "D=600 toffoli Toffoli",
+    "claim": "D=600 measured without PREPARE-dagger: Toffoli",
+    "readme": 12691,
+    "recomputed": 12691,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured without PREPARE-dagger: Toffoli of the model, same convention",
+    "readme": 12691,
+    "recomputed": 12691,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured without PREPARE-dagger: rz",
+    "readme": 29,
+    "recomputed": 29,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured without PREPARE-dagger: T total",
+    "readme": 89297,
+    "recomputed": 89296.59313505824,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured without PREPARE-dagger: T / model, same convention",
+    "readme": 0.998,
+    "recomputed": 0.9977481087490586,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured without PREPARE-dagger: T / model headline",
+    "readme": 0.998,
+    "recomputed": 0.9977481087490586,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured without PREPARE-dagger: T-depth",
+    "readme": 12666,
+    "recomputed": 12665.81355638132,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli without PREPARE-dagger: logical qubits",
+    "readme": 91,
+    "recomputed": 91,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli without PREPARE-dagger: Toffoli",
+    "readme": 3142,
+    "recomputed": 3142,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli without PREPARE-dagger: Toffoli of the model, same convention",
+    "readme": 3142,
+    "recomputed": 3142,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli without PREPARE-dagger: rz",
+    "readme": 29,
+    "recomputed": 29,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli without PREPARE-dagger: T total",
+    "readme": 22454,
+    "recomputed": 22453.593135058247,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli without PREPARE-dagger: T / model, same convention",
+    "readme": 0.991,
+    "recomputed": 0.9911040000797378,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli without PREPARE-dagger: T / model headline",
+    "readme": 1.926,
+    "recomputed": 1.9260024528247937,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli without PREPARE-dagger: T-depth",
+    "readme": 3111,
+    "recomputed": 3110.813556381319,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli without PREPARE-dagger: logical qubits",
+    "readme": 106,
+    "recomputed": 106,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli without PREPARE-dagger: Toffoli",
     "readme": 25382,
     "recomputed": 25382,
     "ok": true
    },
    {
-    "claim": "D=600 toffoli T total",
+    "claim": "D=600 toffoli without PREPARE-dagger: Toffoli of the model, same convention",
+    "readme": 25382,
+    "recomputed": 25382,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli without PREPARE-dagger: rz",
+    "readme": 29,
+    "recomputed": 29,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli without PREPARE-dagger: T total",
+    "readme": 178134,
+    "recomputed": 178133.59313505824,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli without PREPARE-dagger: T / model, same convention",
+    "readme": 0.999,
+    "recomputed": 0.9988698802108691,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli without PREPARE-dagger: T / model headline",
+    "readme": 1.99,
+    "recomputed": 1.9903609915594875,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli without PREPARE-dagger: T-depth",
+    "readme": 25321,
+    "recomputed": 25320.81355638132,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured as exported: logical qubits",
+    "readme": 91,
+    "recomputed": 91,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured as exported: Toffoli",
+    "readme": 1571,
+    "recomputed": 1571,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured as exported: Toffoli of the model, same convention",
+    "readme": 1571,
+    "recomputed": 1571,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured as exported: rz",
+    "readme": 48,
+    "recomputed": 48,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured as exported: T total",
+    "readme": 11777,
+    "recomputed": 11777.115395857687,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured as exported: T / model, same convention",
+    "readme": 0.966,
+    "recomputed": 0.9660586612556019,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured as exported: T / model headline",
+    "readme": 1.01,
+    "recomputed": 1.0102059391201177,
+    "ok": true
+   },
+   {
+    "claim": "D=100 measured as exported: T-depth",
+    "readme": 1823,
+    "recomputed": 1822.7051319525635,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured as exported: logical qubits",
+    "readme": 106,
+    "recomputed": 106,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured as exported: Toffoli",
+    "readme": 12691,
+    "recomputed": 12691,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured as exported: Toffoli of the model, same convention",
+    "readme": 12691,
+    "recomputed": 12691,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured as exported: rz",
+    "readme": 48,
+    "recomputed": 48,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured as exported: T total",
+    "readme": 89617,
+    "recomputed": 89617.11539585769,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured as exported: T / model, same convention",
+    "readme": 0.995,
+    "recomputed": 0.9954040758347402,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured as exported: T / model headline",
+    "readme": 1.001,
+    "recomputed": 1.0013294377594604,
+    "ok": true
+   },
+   {
+    "claim": "D=600 measured as exported: T-depth",
+    "readme": 12910,
+    "recomputed": 12909.705131952564,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli as exported: logical qubits",
+    "readme": 91,
+    "recomputed": 91,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli as exported: Toffoli",
+    "readme": 3142,
+    "recomputed": 3142,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli as exported: Toffoli of the model, same convention",
+    "readme": 3142,
+    "recomputed": 3142,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli as exported: rz",
+    "readme": 48,
+    "recomputed": 48,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli as exported: T total",
+    "readme": 22774,
+    "recomputed": 22774.115395857687,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli as exported: T / model, same convention",
+    "readme": 0.982,
+    "recomputed": 0.9821555503411822,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli as exported: T / model headline",
+    "readme": 1.953,
+    "recomputed": 1.9534958992754998,
+    "ok": true
+   },
+   {
+    "claim": "D=100 toffoli as exported: T-depth",
+    "readme": 3355,
+    "recomputed": 3354.7051319525635,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli as exported: logical qubits",
+    "readme": 106,
+    "recomputed": 106,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli as exported: Toffoli",
+    "readme": 25382,
+    "recomputed": 25382,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli as exported: Toffoli of the model, same convention",
+    "readme": 25382,
+    "recomputed": 25382,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli as exported: rz",
+    "readme": 48,
+    "recomputed": 48,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli as exported: T total",
     "readme": 178454,
     "recomputed": 178454.1153958577,
     "ok": true
    },
    {
-    "claim": "D=600 toffoli T/model",
-    "readme": 1.775,
-    "recomputed": 1.7753741862762547,
+    "claim": "D=600 toffoli as exported: T / model, same convention",
+    "readme": 0.998,
+    "recomputed": 0.9976866996965946,
     "ok": true
    },
    {
-    "claim": "D=600 toffoli T-depth",
+    "claim": "D=600 toffoli as exported: T / model headline",
+    "readme": 1.994,
+    "recomputed": 1.9939423205698894,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli as exported: T-depth",
     "readme": 25565,
     "recomputed": 25564.705131952534,
     "ok": true
    },
    {
-    "claim": "D=600 toffoli variant over the 1e5 reference count",
+    "claim": "D=100 model T with Toffoli erasure",
+    "readme": 22655,
+    "recomputed": 22655.13319818281,
+    "ok": true
+   },
+   {
+    "claim": "D=100 model T with Toffoli erasure and the pair",
+    "readme": 23188,
+    "recomputed": 23187.890541316385,
+    "ok": true
+   },
+   {
+    "claim": "D=600 model T with Toffoli erasure",
+    "readme": 178335,
+    "recomputed": 178335.1331981828,
+    "ok": true
+   },
+   {
+    "claim": "D=600 model T with Toffoli erasure and the pair",
+    "readme": 178868,
+    "recomputed": 178867.8905413164,
+    "ok": true
+   },
+   {
+    "claim": "model hard_ops_toffoli_erasure low",
+    "readme": 22655.13319818281,
+    "recomputed": 22655.13319818281,
+    "ok": true
+   },
+   {
+    "claim": "model hard_ops_toffoli_erasure high",
+    "readme": 178335.1331981828,
+    "recomputed": 178335.1331981828,
+    "ok": true
+   },
+   {
+    "claim": "D=600 toffoli variant without PREPARE-dagger over the 1e5 reference count",
     "readme": 1.78,
-    "recomputed": 1.784541153958577,
+    "recomputed": 1.7813359313505823,
+    "ok": true
+   },
+   {
+    "claim": "D=600 model with Toffoli erasure over the 1e5 reference count",
+    "readme": 1.78,
+    "recomputed": 1.783351331981828,
+    "ok": true
+   },
+   {
+    "claim": "D=600 Hadamard-test shot over the 1e5 reference count, circuit",
+    "readme": 0.893,
+    "recomputed": 0.8929659313505824,
+    "ok": true
+   },
+   {
+    "claim": "D=600 Hadamard-test shot over the 1e5 reference count, model",
+    "readme": 0.895,
+    "recomputed": 0.8949813319818282,
     "ok": true
    },
    {
     "claim": "closed form equals the recount, D=100 measured",
+    "readme": 1571,
+    "recomputed": 1571,
+    "ok": true
+   },
+   {
+    "claim": "closed form equals the model's Toffoli count, D=100 measured",
     "readme": 1571,
     "recomputed": 1571,
     "ok": true
@@ -1051,7 +1632,19 @@
     "ok": true
    },
    {
+    "claim": "closed form equals the model's Toffoli count, D=100 toffoli",
+    "readme": 3142,
+    "recomputed": 3142,
+    "ok": true
+   },
+   {
     "claim": "closed form equals the recount, D=600 measured",
+    "readme": 12691,
+    "recomputed": 12691,
+    "ok": true
+   },
+   {
+    "claim": "closed form equals the model's Toffoli count, D=600 measured",
     "readme": 12691,
     "recomputed": 12691,
     "ok": true
@@ -1063,170 +1656,539 @@
     "ok": true
    },
    {
-    "claim": "largest D under 1e5 T, measured",
+    "claim": "closed form equals the model's Toffoli count, D=600 toffoli",
+    "readme": 25382,
+    "recomputed": 25382,
+    "ok": true
+   },
+   {
+    "claim": "largest D under 1e5 T, measured without PREPARE-dagger",
+    "readme": 672,
+    "recomputed": 672,
+    "ok": true
+   },
+   {
+    "claim": "largest D under 1e5 T, toffoli without PREPARE-dagger",
+    "readme": 369,
+    "recomputed": 369,
+    "ok": true
+   },
+   {
+    "claim": "largest D under 1e5 T, measured as exported",
     "readme": 670,
     "recomputed": 670,
     "ok": true
    },
    {
-    "claim": "largest D under 1e5 T, toffoli",
+    "claim": "largest D under 1e5 T, toffoli as exported",
     "readme": 368,
     "recomputed": 368,
     "ok": true
    },
    {
-    "claim": "item 1: model insertion T at Gamma=128",
+    "claim": "remaining 1: PREPARE T circuit",
+    "readme": 300.5,
+    "recomputed": 300.4575712450576,
+    "ok": true
+   },
+   {
+    "claim": "remaining 1: PREPARE T model",
+    "readme": 499.1,
+    "recomputed": 499.12510106505175,
+    "ok": true
+   },
+   {
+    "claim": "remaining 1: insertion T circuit",
+    "readme": 461,
+    "recomputed": 461.4575712450576,
+    "ok": true
+   },
+   {
+    "claim": "remaining 1: insertion T model",
+    "readme": 660,
+    "recomputed": 660.1251010650517,
+    "ok": true
+   },
+   {
+    "claim": "remaining 1: model t_insertion intermediate",
+    "readme": 660.1251010650517,
+    "recomputed": 660.1251010650517,
+    "ok": true
+   },
+   {
+    "claim": "remaining 3: model stage count at D=600",
+    "readme": 88,
+    "recomputed": 88,
+    "ok": true
+   },
+   {
+    "claim": "remaining 3: model insertion stage",
+    "readme": 51,
+    "recomputed": 51,
+    "ok": true
+   },
+   {
+    "claim": "remaining 3: model stage formula, D=100",
+    "readme": 85,
+    "recomputed": 85,
+    "ok": true
+   },
+   {
+    "claim": "remaining 3: tight layout, D=100",
+    "readme": 85,
+    "recomputed": 85,
+    "ok": true
+   },
+   {
+    "claim": "remaining 3: model stage formula, D=600",
+    "readme": 88,
+    "recomputed": 88,
+    "ok": true
+   },
+   {
+    "claim": "remaining 3: tight layout, D=600",
+    "readme": 88,
+    "recomputed": 88,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: T-depth ratio to compiled, D=100",
+    "readme": 1.99,
+    "recomputed": 1.9856772085965289,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: T-depth ratio to ladder, D=100",
+    "readme": 0.995,
+    "recomputed": 0.9947783699184415,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: N_T/D_T circuit, D=100",
+    "readme": 7.3,
+    "recomputed": 7.256457286392353,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: N_T/D_T model, D=100",
+    "readme": 14.7,
+    "recomputed": 14.662459219993607,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: shot time with the model's rule, circuit D=100 (s)",
+    "readme": 0.0159,
+    "recomputed": 0.015888135563813188,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: shot time, model D=100 (s)",
+    "readme": 0.0118,
+    "recomputed": 0.01175813319818281,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: model record of the built ladder's depth, D=100",
+    "readme": 1578.81,
+    "recomputed": 1578.813556381319,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: model record of the shot time with the built ladder, D=100 (s)",
+    "readme": 0.0158881,
+    "recomputed": 0.015888135563813188,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: model t_shot_s, D=100 (s)",
+    "readme": 0.01175813319818281,
+    "recomputed": 0.01175813319818281,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: T-depth ratio to compiled, D=600",
+    "readme": 2.57,
+    "recomputed": 2.57429960202854,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: T-depth ratio to ladder, D=600",
+    "readme": 0.997,
+    "recomputed": 0.9967508518308991,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: N_T/D_T circuit, D=600",
+    "readme": 7.1,
+    "recomputed": 7.050205874068675,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: N_T/D_T model, D=600",
+    "readme": 18.2,
+    "recomputed": 18.190304763984237,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: shot time with the model's rule, circuit D=600 (s)",
+    "readme": 0.1268,
+    "recomputed": 0.12675813556381318,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: shot time, model D=600 (s)",
+    "readme": 0.0896,
+    "recomputed": 0.08959813319818281,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: model record of the built ladder's depth, D=600",
+    "readme": 12665.81,
+    "recomputed": 12665.81355638132,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: model record of the shot time with the built ladder, D=600 (s)",
+    "readme": 0.12675809999999998,
+    "recomputed": 0.12675813556381318,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: model t_shot_s, D=600 (s)",
+    "readme": 0.08959813319818281,
+    "recomputed": 0.08959813319818281,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: Toffoli layers of the ladder, D=100",
+    "readme": 1563,
+    "recomputed": 1563.0,
+    "ok": true
+   },
+   {
+    "claim": "remaining 4: Toffoli layers of the ladder, D=600",
+    "readme": 12650,
+    "recomputed": 12650.0,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: T saved in the circuit, D=100",
+    "readme": 320.5,
+    "recomputed": 320.52226079944194,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: percent of the exported file, D=100",
+    "readme": 2.7,
+    "recomputed": 2.7215684828237126,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: T between the model's two shots, D=100",
+    "readme": 532.8,
+    "recomputed": 532.757343133575,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: percent of the model's shot with the pair, D=100",
+    "readme": 4.4,
+    "recomputed": 4.370126541026652,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: T saved in the circuit, D=600",
+    "readme": 320.5,
+    "recomputed": 320.52226079945103,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: percent of the exported file, D=600",
+    "readme": 0.36,
+    "recomputed": 0.35765741776404725,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: T between the model's two shots, D=600",
+    "readme": 532.8,
+    "recomputed": 532.7573431335768,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: percent of the model's shot with the pair, D=600",
+    "readme": 0.59,
+    "recomputed": 0.591749498344779,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: rz in the circuit",
+    "readme": 19,
+    "recomputed": 19,
+    "ok": true
+   },
+   {
+    "claim": "PREPARE-dagger: rotations in the model",
+    "readme": 31,
+    "recomputed": 31,
+    "ok": true
+   },
+   {
+    "claim": "before: model hard_ops low",
+    "readme": 17020.340034297187,
+    "recomputed": 17020.340034297187,
+    "ok": true
+   },
+   {
+    "claim": "before: model hard_ops high",
+    "readme": 100516.34003429719,
+    "recomputed": 100516.34003429719,
+    "ok": true
+   },
+   {
+    "claim": "before: model d_break",
+    "readme": 596,
+    "recomputed": 596,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 model T",
+    "readme": 17020,
+    "recomputed": 17020.340034297187,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 model T at Gamma=24",
+    "readme": 12827,
+    "recomputed": 12827.19981348026,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 exported file / model",
+    "readme": 0.692,
+    "recomputed": 0.6919436023091177,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 exported file / model at Gamma=24",
+    "readme": 0.918,
+    "recomputed": 0.9181361144371489,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 model N_Toffoli",
+    "readme": 1767,
+    "recomputed": 1767,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 model N_rot",
+    "readme": 264,
+    "recomputed": 264,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 model step 1 lookups",
+    "readme": 256,
+    "recomputed": 256,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 model step 2",
+    "readme": 100,
+    "recomputed": 100,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 model step 5",
+    "readme": 1200,
+    "recomputed": 1200,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 model PREPARE pair rz",
+    "readme": 254,
+    "recomputed": 254,
+    "ok": true
+   },
+   {
+    "claim": "before: D=100 model SELECT",
+    "readme": 127,
+    "recomputed": 127,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 model T",
+    "readme": 100516,
+    "recomputed": 100516.34003429719,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 model T at Gamma=24",
+    "readme": 96323,
+    "recomputed": 96323.19981348027,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 exported file / model",
+    "readme": 0.892,
+    "recomputed": 0.8915676333348332,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 exported file / model at Gamma=24",
+    "readme": 0.93,
+    "recomputed": 0.9303793433917457,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 model N_Toffoli",
+    "readme": 13695,
+    "recomputed": 13695,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 model N_rot",
+    "readme": 264,
+    "recomputed": 264,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 model step 1 lookups",
+    "readme": 2048,
+    "recomputed": 2048,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 model step 2",
+    "readme": 600,
+    "recomputed": 600,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 model step 5",
+    "readme": 10800,
+    "recomputed": 10800,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 model PREPARE pair rz",
+    "readme": 254,
+    "recomputed": 254,
+    "ok": true
+   },
+   {
+    "claim": "before: D=600 model SELECT",
+    "readme": 127,
+    "recomputed": 127,
+    "ok": true
+   },
+   {
+    "claim": "before: model insertion T at Gamma=128",
     "readme": 5363,
     "recomputed": 5362.882595019673,
     "ok": true
    },
    {
-    "claim": "item 1: circuit insertion T",
-    "readme": 778,
-    "recomputed": 777.7996883873349,
+    "claim": "steps of the ruling, before: T at D=100",
+    "readme": 17020,
+    "recomputed": 17020.340034297187,
     "ok": true
    },
    {
-    "claim": "item 1: model insertion T at Gamma=24",
-    "readme": 1181,
-    "recomputed": 1180.520571630761,
+    "claim": "steps of the ruling, before: T at D=600",
+    "readme": 100516,
+    "recomputed": 100516.34003429719,
     "ok": true
    },
    {
-    "claim": "item 1: model intermediate dipole_insertion_counts equals insertion_cost(24)",
-    "readme": 1180.520571630761,
-    "recomputed": 1180.520571630761,
+    "claim": "steps of the ruling, before: largest D",
+    "readme": 596,
+    "recomputed": 596,
     "ok": true
    },
    {
-    "claim": "summary: model insertion / circuit insertion",
-    "readme": 6.9,
-    "recomputed": 6.894940529146911,
+    "claim": "steps of the ruling, r1_dipole_strings: T at D=100",
+    "readme": 12827,
+    "recomputed": 12827.19981348026,
     "ok": true
    },
    {
-    "claim": "item 3: model step 1 lookups high by, D=100 (percent)",
-    "readme": 44,
-    "recomputed": 43.82022471910112,
+    "claim": "steps of the ruling, r1_dipole_strings: T at D=600",
+    "readme": 96323,
+    "recomputed": 96323.19981348027,
     "ok": true
    },
    {
-    "claim": "item 3: model step 1 lookups high by, D=600 (percent)",
-    "readme": 75,
-    "recomputed": 75.34246575342465,
+    "claim": "steps of the ruling, r1_dipole_strings: largest D",
+    "readme": 627,
+    "recomputed": 627,
     "ok": true
    },
    {
-    "claim": "item 4: steps 2 and 5 each differ by less than 2% (largest, as a fraction of the circuit)",
-    "readme": 0.02,
-    "recomputed": 0.02040816326530612,
-    "ok": false
-   },
-   {
-    "claim": "item 7: toffoli variant over model, D=100",
-    "readme": 1.34,
-    "recomputed": 1.3380529031715134,
+    "claim": "steps of the ruling, r1_r2_no_prepare_dagger: T at D=100",
+    "readme": 12295,
+    "recomputed": 12294.94338293314,
     "ok": true
    },
    {
-    "claim": "item 7: toffoli variant over model, D=600",
-    "readme": 1.78,
-    "recomputed": 1.7753741862762547,
+    "claim": "steps of the ruling, r1_r2_no_prepare_dagger: T at D=600",
+    "readme": 95791,
+    "recomputed": 95790.94338293314,
     "ok": true
    },
    {
-    "claim": "item 8: model stage count at D=600",
-    "readme": 88,
-    "recomputed": 88,
+    "claim": "steps of the ruling, r1_r2_no_prepare_dagger: largest D",
+    "readme": 631,
+    "recomputed": 631,
     "ok": true
    },
    {
-    "claim": "item 8: model stage formula at D=100",
-    "readme": 85,
-    "recomputed": 85,
+    "claim": "steps of the ruling, r1_r2_r3_counted_load: T at D=100",
+    "readme": 11658,
+    "recomputed": 11658.13319818281,
     "ok": true
    },
    {
-    "claim": "item 8: model stage formula at D=600",
-    "readme": 88,
-    "recomputed": 88,
+    "claim": "steps of the ruling, r1_r2_r3_counted_load: T at D=600",
+    "readme": 89498,
+    "recomputed": 89498.13319818281,
     "ok": true
    },
    {
-    "claim": "item 8: tight layout, D=100",
-    "readme": 85,
-    "recomputed": 85,
-    "ok": true
-   },
-   {
-    "claim": "item 8: tight layout, D=600",
-    "readme": 88,
-    "recomputed": 88,
-    "ok": true
-   },
-   {
-    "claim": "item 9: T-depth ratio to compiled, D=600",
-    "readme": 1.83,
-    "recomputed": 1.8337849258912695,
-    "ok": true
-   },
-   {
-    "claim": "item 9: T-depth ratio to ladder, D=600",
-    "readme": 0.87,
-    "recomputed": 0.8699307210724131,
-    "ok": true
-   },
-   {
-    "claim": "item 9: N_T/D_T circuit, D=600",
-    "readme": 6.9,
-    "recomputed": 6.941840613698301,
-    "ok": true
-   },
-   {
-    "claim": "item 9: N_T/D_T model, D=600",
-    "readme": 14.3,
-    "recomputed": 14.278044872181873,
-    "ok": true
-   },
-   {
-    "claim": "item 9: shot time with the model's rule, circuit D=600 (s)",
-    "readme": 0.129,
-    "recomputed": 0.12919705131952564,
-    "ok": true
-   },
-   {
-    "claim": "item 9: shot time, model D=600 (s)",
-    "readme": 0.101,
-    "recomputed": 0.10061634003429719,
-    "ok": true
-   },
-   {
-    "claim": "item 9: shot time with the model's rule, circuit D=100 (s)",
-    "readme": 0.018,
-    "recomputed": 0.018327051319525636,
-    "ok": true
-   },
-   {
-    "claim": "item 9: shot time, model D=100 (s)",
-    "readme": 0.024,
-    "recomputed": 0.02391555008513851,
+    "claim": "steps of the ruling, r1_r2_r3_counted_load: largest D",
+    "readme": 671,
+    "recomputed": 671,
     "ok": true
    }
   ],
   "model": {
    "hard_ops": [
-    17020.340034297187,
-    100516.34003429719
+    11658.13319818281,
+    89498.13319818281
    ],
    "lq": [
     120,
     170
    ],
-   "d_break": 596,
-   "t_at_gamma24": [
-    12827.19981348026,
-    96323.19981348027
-   ]
+   "d_break": 671,
+   "hard_ops_block_encoding": [
+    12190.890541316385,
+    90030.89054131639
+   ],
+   "hard_ops_toffoli_erasure": [
+    22655.13319818281,
+    178335.1331981828
+   ],
+   "before_ruling_2026_12_19": {
+    "hard_ops": [
+     17020.340034297187,
+     100516.34003429719
+    ],
+    "t_at_gamma24": [
+     12827.19981348026,
+     96323.19981348027
+    ],
+    "d_break": 596
+   }
   }
  },
  "blocks": {
@@ -2511,9 +3473,9 @@
  },
  "environment": {
   "count": {
-   "numpy": "1.26.4",
-   "python": "3.12.3",
-   "date": "2026-12-18"
+   "numpy": "2.2.6",
+   "python": "3.12.12",
+   "date": "2026-12-19"
   },
   "blocks": {
    "numpy": "1.26.4",

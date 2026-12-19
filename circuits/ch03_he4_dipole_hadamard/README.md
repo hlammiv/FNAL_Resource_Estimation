@@ -2,9 +2,9 @@
 
 This directory holds a gate-level circuit for the 2028 benchmark of Chapter 3 (muon conversion and 0νββ nuclear matrix elements): one shot of the Hadamard test for ⟨Ψ0|O|Ψ0⟩ on 4He in the 40-mode 0s-0p-1s0d space. The shot loads the ground state from D classical configurations, then applies one controlled query of the block encoding of the dipole operator. The generator builds it at both ends of the model's range, D = 100 and D = 600. The counts are read off the gate list by code and set next to the line items of the chapter model, `estimates/ch03_mu2e_0nubb.py`.
 
-Status 2026-12-18. Built by one author, then reviewed in a second pass by a reviewer who did not write `build.py` (`independent_check.py`). Verdict of the review: sound with caveats. Its should-fix findings inside this directory are resolved (section 4, "The second review"). No stored count changed.
+Status 2026-12-19. Built by one author, then reviewed in a second pass by a reviewer who did not write `build.py` (`independent_check.py`). Verdict of the review, 2026-12-18: sound with caveats. Its should-fix findings inside this directory are resolved (section 4, "The second review"). On 2026-12-19 the chapter model was changed by a ruling of the chapter's author, after this circuit. `count.py`, `counts.json`, section 6 of this README, the tests that hold model values, and the list of README numbers in the reviewer's checker were rewritten for the new model by the author of the model change. `build.py`, the QASM files and the two verification runs did not change. No circuit count changed.
 
-Headline: with measured AND erasure, as in the sources the model cites, the shot needs 1.18e4 T at D = 100 and 8.96e4 T at D = 600, against 1.70e4 and 1.005e5 in the model. The ratios are 0.69 and 0.89. Most of the difference at D = 100 is the insertion: the model counts a Γ = 128 bound and the dipole has 24 strings. With every AND erased by a second Toffoli, the rule of the Ch. 2, 4, 5 and 7 circuit directories, the shot needs 2.28e4 and 1.78e5 T. The circuit and the model both carry a PREPARE† that the readout does not need (section 6, item 11). Section 6 has the line items.
+Headline: the Hadamard-test shot, without PREPARE† and with measured AND erasure, needs 1.15e4 T at D = 100 and 8.93e4 T at D = 600. The model as it stands since the ruling has 1.17e4 and 8.95e4. The ratios are 0.983 and 0.998. Every Toffoli line item is equal. What remains is 12 rotation angles of PREPARE that vanish for the dipole and that the model keeps. Before the ruling the model had 1.70e4 and 1.005e5 T, and the exported files were 0.69 and 0.89 of it. The exported files keep the PREPARE pair, the unit that amplitude estimation repeats: 1.18e4 and 8.96e4 T, 0.966 and 0.995 of the model's shot with the pair. With every AND erased by a second Toffoli, the rule of the Ch. 2, 4, 5 and 7 circuit directories, the shot without PREPARE† needs 2.25e4 and 1.78e5 T. Section 6 has the line items.
 
 ## 1. Files
 
@@ -12,10 +12,10 @@ Headline: with measured AND erasure, as in the sources the model cites, the shot
 |---|---|
 | `build.py` | the generator. `benchmark_circuit(D, variant)`, `build_shot(instance, variant)` for any instance, the primitives, the walkers `count_gates`, `count_by_block`, `weighted_depth`, and `to_qasm`. `unprepare=False` builds the shot without PREPARE†. Run as a script it writes the four QASM files. |
 | `ci_data.py`, `he4_ci_b10_top600.json` | the classical input of the load: the 600 largest configurations of the stand-in 4He ground state and their amplitudes. `ci_data.py` regenerates the file by running the study script `applications/ch03_mu2e_0nubb/gaps/he4D.py` unchanged. |
-| `count.py`, `counts.json` | walked counts per block and in total, the model's line items, ratios. |
+| `count.py`, `counts.json` | walked counts per block and in total, for the exported files and for the shot without PREPARE†. The model's line items since the ruling of 2026-12-19, ratios, and the comparison with the model of before the ruling. |
 | `test_circuit.py` | pytest checks against numpy references (section 4). |
 | `verify_independent.py`, `verification.json` | a second checker by the builder that imports nothing from `build.py` or `estimates/`. It reads the QASM text with its own parser and runs the whole file as a sparse statevector. `verification.json` is its record for the four files. |
-| `independent_check.py`, `independent_check.json` | the reviewer's checker and its record. It imports nothing from `build.py`, `count.py`, `test_circuit.py` or `verify_independent.py`. It has its own parser, count and depth walkers, sparse statevector and references, and it recomputes the numbers of this README from the text and the model's functions. |
+| `independent_check.py`, `independent_check.json` | the reviewer's checker and its record. It imports nothing from `build.py`, `count.py`, `test_circuit.py` or `verify_independent.py`. It has its own parser, count and depth walkers, sparse statevector and references, and it recomputes the numbers of this README from the text and the model's functions. Its list of README numbers was rewritten on 2026-12-19 (section 4). |
 | `he4_dipole_D100_measured.qasm` | OpenQASM 3, D = 100, 91 qubits, 0.27 MB. |
 | `he4_dipole_D600_measured.qasm` | OpenQASM 3, D = 600, 106 qubits, 1.96 MB. |
 | `he4_dipole_D100_toffoli.qasm`, `he4_dipole_D600_toffoli.qasm` | the same two shots with no mid-circuit measurement, 0.19 and 1.37 MB. |
@@ -94,7 +94,7 @@ How the 91 and 106 qubit runs stay small: the state has few nonzero amplitudes i
 
 Tests that fail for a wrong circuit: eleven single-gate faults in a 32-qubit random instance (a dropped Toffoli in step 5 and in SELECT, a negated rotation in PREPARE and in the Fourier state, a retargeted configuration CNOT, a dropped sign, S for S† in the rotation, a dropped X in a lookup, a dropped identifier CNOT, X for Y in a string, a dropped CNOT in the adder), and three single-line faults in the 91-qubit text (a dropped Toffoli in step 5, one wrong angle bit, one wrong configuration bit). Each fails the whole-circuit check. A missing classically controlled CZ fails only when that outcome is 1, which is why the record has a run with all outcomes 1.
 
-Result of the last run: 122 passed in 357 s. On a second machine with other numpy and scipy versions and no qiskit: 120 passed, 2 deselected. `verification.json` is from the run of `verify_independent.py --write` on the four files in this directory.
+Result of the last run, 2026-12-19: 123 passed in 194 s. The run of 2026-12-18, before the test of the model values was added: 122 passed in 357 s, and on a second machine with other numpy and scipy versions and no qiskit 120 passed, 2 deselected. `verification.json` is from the run of `verify_independent.py --write` on the four files in this directory.
 
 ### The second review
 
@@ -108,7 +108,7 @@ Result of the last run: 122 passed in 357 s. On a second machine with other nump
 | each 13-bit addition with its CNOT layers | all 2^27 inputs | exact |
 | PREPARE with its inverse, SELECT, and the encoded operator against (O − c_0)/λ' | 5 qubits dense, 32 address values times both test values, the Pauli basis and 400 and 900 Fock states | 9e-15, exact, 4e-16 and 7e-15 |
 | the configuration file against a fresh run of the study script | 600 amplitudes | 4e-16, and they are the 600 largest |
-| the numbers of this README | 139 | 138 agree. See below |
+| the numbers of this README as of 2026-12-18 | 139 | 138 agree. See below |
 | qiskit's OpenQASM 3 importer on the four files | whole | the same counts |
 
 The review ran 29 single-fault mutants of `build.py` and `count.py` against this test suite, with the exports and `counts.json` regenerated from the mutated code. 23 failed a test and six passed. Tests were added, the six mutants were rebuilt and rerun, and each now fails:
@@ -126,15 +126,17 @@ The three D = 600 faults are also injected into the gate list inside pytest (`te
 
 The other findings of the review:
 
-- PREPARE† does not affect the measured quantity (section 6, item 11). A fault in `insertion.unprepare` thus cannot move ⟨Z⟩. It is caught by the block tests and by the PREPARE† PREPARE = 1 check of the whole-file runs, not by ⟨Z⟩.
+- PREPARE† does not affect the measured quantity (section 6, "What the ruling resolved", item 2). A fault in `insertion.unprepare` thus cannot move ⟨Z⟩. It is caught by the block tests and by the PREPARE† PREPARE = 1 check of the whole-file runs, not by ⟨Z⟩.
 - `test_counts_json_is_current` compared floats exactly and failed on a second machine in the ninth digit of `load_infidelity_from_angle_rounding`. It now compares floats to 1e-9 relative and passes there.
-- This README said "less than 2%" for steps 2 and 5, where step 2 at D = 100 is 98 against 100. That is the one of 139 numbers that differed. Item 4 of section 6 now gives the counts. The reviewer's checker still holds the old wording and reports that row.
+- The README of 2026-12-18 said "less than 2%" for steps 2 and 5, where step 2 at D = 100 was 98 against 100 in the model of that date. That was the one of 139 numbers that differed. The model now counts D − 2 and (D − 1)(2L − 2), and the two sides are equal. The row that tested the old sentence is no longer in the checker.
 
-`independent_check.json` is the reviewer's record and was not rewritten. After the fixes the checker was rerun with `--count --blocks --run --ci` on a 32-core workstation and with `--count --qiskit --ci` on the build machine. The results equal the record.
+`independent_check.json` is the reviewer's record. After the fixes of 2026-12-18 the checker was rerun with `--count --blocks --run --ci` on a 32-core workstation and with `--count --qiskit --ci` on the build machine. The results equal the record.
+
+On 2026-12-19 the list of README numbers in the checker was rewritten for the new model and the new section 6, by the author of the model change and not by the reviewer. The count of each file without the block `insertion.unprepare` was added, with the reviewer's parser and walkers. The sections `recount` and `model_and_readme` of the record were then refreshed with `--count --write`: 0 of 164 recount items differ and 288 of 288 README numbers agree. The other sections of the record are of 2026-12-18. In its section `prepare_dagger_redundancy` the entries `model_rotations_in_prepare_dagger` = 127 and `model_t_in_prepare_dagger` = 2,237 are the Γ = 128 bound of the model before the ruling.
 
 ## 5. What was not verified
 
-- Rotation synthesis. The 48 rz gates stay symbolic and c_T is the fit `common.t_per_rotation`. The synthesis error was not simulated.
+- Rotation synthesis. The 48 rz gates of the exported files stay symbolic and c_T is the fit `common.t_per_rotation`. The synthesis error was not simulated.
 - 14 of the 48 rz lie within eps_rot = 0.0144 of a multiple of π/4 in operator norm, which is half the angle difference: the 6 smallest rotations of the Fourier state (angles up to 0.0245) and 8 in the PREPARE pair. They are counted as arbitrary rotations, 227 T in all, which is 1.9% of the D = 100 shot and 0.25% at D = 600.
 - Limits of the second review. Its checker takes the register conventions from this README (`enum[0]` most significant, `sys[p]` = mode p). Its mutants ran without qiskit, so the two qiskit tests were deselected. Its checker was run on 17 of the 29 mutants.
 - The D = 600 `measured` file is not run whole inside pytest. The two checkers run it, with four outcome records each.
@@ -142,74 +144,115 @@ The other findings of the review:
 - The stand-in ground state is not the chiral one. A different state changes the angles and the configuration list, and the counts only through D.
 - Other angle widths. At b = 13 the rounding moves ⟨O⟩ by 5e-5, and the fidelity of the loaded state to the target amplitudes is 1 − 4.0e-7 at D = 100 and 1 − 6.7e-7 at D = 600. No other b was run.
 - Shots, estimator statistics and wall times of the model.
+- Amplitude estimation. No such circuit was built, and the model's amplitude-estimation figures have no counterpart here.
 - Layout, routing, a lattice-surgery schedule, factories and logical noise. The T-depth is a longest path on the circuit's own qubits.
 - Minimality. The counts are upper bounds for these constructions.
 
 ## 6. Counts
 
-From `python circuits/ch03_he4_dipole_hadamard/count.py` (`counts.json`). Convention from `estimates/common.py`: 7 T per Toffoli, rotations at c_T = `t_per_rotation(eps_rot_for(N_rot))` with eps_syn = 1e-2 per shot and N_rot from the circuit. Counts are per shot, serial, on one machine. Model values are from `model(Assumptions(), "2028")` and from the model's own functions `insertion_cost`, `sos_load_toffoli` and `load_angle_cost`. The column "model at Γ = 24" is those functions called with the dipole's 24 strings in place of the Γ = 128 bound. The model holds that value as the intermediate `dipole_insertion_counts`.
+From `python circuits/ch03_he4_dipole_hadamard/count.py` (`counts.json`). Convention from `estimates/common.py`: 7 T per Toffoli, rotations at c_T = `t_per_rotation(eps_rot_for(N_rot))` with eps_syn = 1e-2 per shot and N_rot from the circuit. Counts are per shot, serial, on one machine.
 
-Totals, `measured` variant:
+The model changed on 2026-12-19, after this circuit (ruling 2026-12-19, see "What the ruling resolved" below). Model values are from `model(Assumptions(), "2028")` and from the model's function `hadamard_shot_2028`, which returns the shot under the line-item names of `count.py`. The model's Hadamard-test shot has the dipole's 24 strings, no PREPARE†, the load counted as it is built here, and measured AND erasure. The circuit set beside it is the shot without PREPARE†, walked from `build_shot(..., unprepare=False)` (`counts.json`, section `without_prepare_dagger`). Its text is the exported file with the block `insertion.unprepare` deleted. No separate file is exported.
 
-| item | D = 100, circuit | model | model at Γ = 24 | D = 600, circuit | model | model at Γ = 24 |
-|---|---|---|---|---|---|---|
-| logical qubits | 91 | 120 to 170 | | 106 | 120 to 170 | |
-| N_Toffoli | 1,571 | 1,767 | 1,663 | 12,691 | 13,695 | 13,591 |
-| N_rot | 48 | 264 | 72 | 48 | 264 | 72 |
-| N_T fixed | 1 | 1 | 1 | 1 | 1 | 1 |
-| c_T | 16.23 | 17.61 and 17.65 | 16.44 and 16.57 | 16.23 | 17.61 and 17.65 | 16.44 and 16.57 |
-| T total | 11,777 | 17,020 | 12,827 | 89,617 | 100,516 | 96,323 |
-| circuit / model | | 0.692 | 0.918 | | 0.892 | 0.930 |
-| mid-circuit measurements | 1,571 | | | 12,691 | | |
-| T-depth | 1,823 | 2,382 (compiled), 2,912 (ladder), 6,259 (serial) | | 12,910 | 7,040, 14,840, 18,187 | |
+The Hadamard-test shot, `measured` variant, without PREPARE†:
 
-Line items, `measured` variant (Toffolis unless marked):
+| item | D = 100, circuit | model | D = 600, circuit | model |
+|---|---|---|---|---|
+| logical qubits | 91 | 120 to 170 | 106 | 120 to 170 |
+| N_Toffoli | 1,571 | 1,571 | 12,691 | 12,691 |
+| N_rot | 29 | 41 | 29 | 41 |
+| N_T fixed | 1 | 1 | 1 | 1 |
+| c_T | 15.81 | 16.10 | 15.81 | 16.10 |
+| T total | 11,457 | 11,658 | 89,297 | 89,498 |
+| circuit / model | 0.983 | | 0.998 | |
+| mid-circuit measurements | 1,571 | 1,571 | 12,691 | 12,691 |
+| T-depth | 1,579 | 795 (AND tree, the model's headline), 1,587 (ladder), 2,086 (serial) | 12,666 | 4,920, 12,707, 13,206 |
+
+Line items (Toffolis unless marked):
 
 | line item | D = 100, circuit | model | D = 600, circuit | model |
 |---|---|---|---|---|
 | Fourier state | 10 rz + 1 T | 10 rz + 1 T | 10 rz + 1 T | 10 rz + 1 T |
-| step 1, angle lookups | 178 | 256 | 1,168 | 2,048 |
+| step 1, angle lookups | 178 | 178 | 1,168 | 1,168 |
 | step 1, additions | 84 | 84 | 120 | 120 |
-| step 2, configuration lookup | 98 | 100 | 598 | 600 |
+| step 2, configuration lookup | 98 | 98 | 598 | 598 |
 | steps 3, 4, 6, identifier | 0 | 0 | 0 | 0 |
-| step 5, index erasure | 1,188 | 1,200 | 10,782 | 10,800 |
-| PREPARE and PREPARE† | 38 rz | 254 rz (62 at Γ = 24) | 38 rz | 254 rz (62) |
-| SELECT | 23 | 127 (23 at Γ = 24) | 23 | 127 (23) |
+| step 5, index erasure | 1,188 | 1,188 | 10,782 | 10,782 |
+| PREPARE | 19 rz | 31 rz | 19 rz | 31 rz |
+| SELECT | 23 | 23 | 23 | 23 |
 
-At D = 600 step 5 is 75,474 T, 84% of the shot.
+Every Toffoli line item is equal. The model is higher by 201.5 T at both sizes, all of it rotations: 29 at c_T = 15.81 against 41 at 16.10. At D = 600 step 5 is 75,474 T, 85% of the shot. The D = 600 shot is 0.893 of the 1e5 reference count in the circuit and 0.895 in the model.
 
-Variants:
+The exported files keep the PREPARE pair. That is the block encoding as a unit, which amplitude estimation repeats, and the model's amplitude-estimation count (`mlae_2028`) keeps the pair in every application. The model's shot with the pair is `hadamard_shot_2028(..., unprepare=True)`, held as the intermediate `block_encoding_shot`. No amplitude-estimation circuit was built.
 
-| variant | D | logical qubits | Toffoli | rz | T total | T / model | T-depth |
-|---|---|---|---|---|---|---|---|
-| `measured` | 100 | 91 | 1,571 | 48 | 11,777 | 0.692 | 1,823 |
-| `measured` | 600 | 106 | 12,691 | 48 | 89,617 | 0.892 | 12,910 |
-| `toffoli` | 100 | 91 | 3,142 | 48 | 22,774 | 1.338 | 3,355 |
-| `toffoli` | 600 | 106 | 25,382 | 48 | 178,454 | 1.775 | 25,565 |
-| `measured`, no PREPARE† | 100 | 91 | 1,571 | 29 | 11,457 | 0.673 | 1,579 |
-| `measured`, no PREPARE† | 600 | 106 | 12,691 | 29 | 89,297 | 0.888 | 12,666 |
-| `toffoli`, no PREPARE† | 100 | 91 | 3,142 | 29 | 22,454 | 1.319 | 3,111 |
-| `toffoli`, no PREPARE† | 600 | 106 | 25,382 | 29 | 178,134 | 1.772 | 25,321 |
+| item | D = 100, exported file | model with the pair | D = 600, exported file | model with the pair |
+|---|---|---|---|---|
+| N_rot | 48 | 72 | 48 | 72 |
+| PREPARE and PREPARE† | 38 rz | 62 rz | 38 rz | 62 rz |
+| c_T | 16.23 | 16.57 | 16.23 | 16.57 |
+| T total | 11,777 | 12,191 | 89,617 | 90,031 |
+| file / model | 0.966 | | 0.995 | |
+| T-depth | 1,823 | 1,061 (AND tree), 1,853 (ladder) | 12,910 | 5,186, 12,973 |
 
-The rows without PREPARE† are walked from `build_shot(..., unprepare=False)` (`counts.json`, section `without_prepare_dagger`), with c_T = 15.81 for 29 rotations. Their text is the exported file with the block `insertion.unprepare` deleted. No separate file is exported.
+In the circuit PREPARE† is 19 of the 48 rz and 320.5 T, 2.7% of the exported file at D = 100 and 0.36% at D = 600. In the model it is 31 rotations and 532.8 T between its two shots, 4.4% and 0.59% of the shot with the pair.
 
-Largest D under the 1e5 reference count, from the closed form of the Toffoli count (`build.toffoli_closed_form`, equal to the walked count at both sizes and at 12 other D in the tests): 670 for the `measured` variant, 368 for the `toffoli` variant. The model has 596. No circuit was built above D = 600.
+Variants. "T / model" divides by the model's shot of the same convention. "T / headline" divides by the model's Hadamard-test shot, 11,658 and 89,498 T.
 
-### Where the circuit and the model differ
+| variant | D | logical qubits | Toffoli | rz | T total | T / model | T / headline | T-depth |
+|---|---|---|---|---|---|---|---|---|
+| `measured`, no PREPARE† | 100 | 91 | 1,571 | 29 | 11,457 | 0.983 | 0.983 | 1,579 |
+| `measured`, no PREPARE† | 600 | 106 | 12,691 | 29 | 89,297 | 0.998 | 0.998 | 12,666 |
+| `toffoli`, no PREPARE† | 100 | 91 | 3,142 | 29 | 22,454 | 0.991 | 1.926 | 3,111 |
+| `toffoli`, no PREPARE† | 600 | 106 | 25,382 | 29 | 178,134 | 0.999 | 1.990 | 25,321 |
+| `measured`, exported | 100 | 91 | 1,571 | 48 | 11,777 | 0.966 | 1.010 | 1,823 |
+| `measured`, exported | 600 | 106 | 12,691 | 48 | 89,617 | 0.995 | 1.001 | 12,910 |
+| `toffoli`, exported | 100 | 91 | 3,142 | 48 | 22,774 | 0.982 | 1.953 | 3,355 |
+| `toffoli`, exported | 600 | 106 | 25,382 | 48 | 178,454 | 0.998 | 1.994 | 25,565 |
 
-1. **Insertion, Γ.** The model counts a Γ = 128 bound, 254 rotations and 127 Toffolis, 5,363 T. No 128-string operator is defined. The circuit has the dipole's 24 strings and needs 23 Toffolis and 38 rotations, 778 T. Called at Γ = 24 the model's own function gives 23 Toffolis and 62 rotations, 1,181 T.
-2. **Insertion, rotations.** 38 against 62 at the same Γ. In the string order used here (Z strings by mode, then the 0s-1s pairs), 12 of the 31 Gray-code angles of each tree vanish, because the coefficients repeat over spin and m. The count depends on the order of the strings and on the angles given to prefixes of zero weight, which are set to zero here. It was not minimized.
-3. **Step 1 lookups.** 178 and 1,168 against 2^(L+1) = 256 and 2,048. A level with n prefixes that hold an index below D needs n − 2 ANDs per lookup without a control, and D < 2^L leaves the upper subtrees empty. The model takes the source's bound.
-4. **Steps 2 and 5.** D − 2 against D, and (D − 1)(2L − 2) against D(2L − 2), since index 0 needs no erasure. The largest difference is step 2 at D = 100, 98 against 100.
-5. **Additions and Fourier state.** Equal: L(b − 1) Toffolis, b − 3 rotations, one T.
-6. **c_T.** 16.23 against 17.6, a consequence of 48 rotations in place of 264.
-7. **AND erasure.** The model's Toffoli counts are those of its sources, which erase every AND by measurement. The `measured` variant does the same and needs one mid-circuit measurement with feed-forward per Toffoli. The other four circuit directories erase with explicit Toffolis. With that rule the count doubles: 1.34 and 1.78 times the model, and the D = 600 shot is 1.78 times the 1e5 reference count.
-8. **Logical qubits.** 91 and 106 allocated, against the model's 120 to 170, which is 40 plus a stated allowance of 80 to 130. The model's own stage count is 88 at D = 600, and its formula gives 85 at D = 100. The circuit keeps the Fourier register through the shot and gives the test and address qubits their own registers. A layout that resets the 13 Fourier qubits after step 1 and puts test and address on cleared workspace needs 85 and 88. It was not built. Neither side includes a synthesis ancilla.
-9. **T-depth.** At D = 600 the circuit's longest path is 12,910 layers, 1.83 times the model's compiled value of 7,040 and 0.87 of its ladder value of 14,840. The model's compiled value takes each (2L − 1)-controlled flip as an AND tree of depth ⌈log2(2L − 1)⌉. The circuit uses the ladder of the source's count on one shared workspace. Thus N_T/D_T is 6.9 at D = 600 where the model has 14.3, below the ten-factory baseline, and under the model's wall-time rule the shot would take 0.129 s against 0.101 s. At D = 100 the circuit has 1,823 layers against 2,382, and 0.018 s against 0.024 s. These two times are arithmetic with the model's rule, not a model run.
-10. **Largest D that fits.** 670 against 596 with measured erasure, from items 1 to 4.
-11. **PREPARE†.** The block acts on the address register after the controlled SELECT, and only the test qubit is measured. Thus ⟨Z⟩ does not depend on it and the plain Hadamard-test shot does not need it. The circuit has it because the model states it. It holds 19 of the 48 rz. Without it the shot is 11,457 T at D = 100 and 89,297 T at D = 600, lower by 320.5 T (2.7% and 0.36%). In the model the same block is 127 of the 254 insertion rotations, 2,237 T, which is 13% of its 17,020 T at D = 100 and 2.2% of its 100,516 T at D = 600. The model's amplitude-estimation circuit (`mlae_2028`) reuses the block encoding and does need the pair. Found by the second review.
+The model's shots of the four conventions, at D = 100 and D = 600: 11,658 and 89,498 T (the headline), 22,655 and 178,335 T (every AND erased by a second Toffoli, the intermediate `hard_ops_toffoli_erasure`), 12,191 and 90,031 T (with the pair, `hard_ops_block_encoding`), 23,188 and 178,868 T (with the pair and Toffoli erasure).
 
-Taken together: for measured AND erasure the model's load line items are within 2.1% of the circuit except the step 1 lookups, where the model is high by 44% and 75%. The model's insertion is a bound that is 6.9 times the dipole's circuit. The circuit was not adjusted toward the model at any point.
+Largest D under the 1e5 reference count, from the closed form of the Toffoli count (`build.toffoli_closed_form`, equal to the walked count at both sizes and at 12 other D in the tests):
+
+| | `measured` | `toffoli` |
+|---|---|---|
+| circuit without PREPARE† | 672 | 369 |
+| circuit as exported | 670 | 368 |
+| model | 671 | 368 |
+
+The model with the pair has 667. Before the ruling the model had 596. No circuit was built above D = 600.
+
+### What the ruling of 2026-12-19 resolved
+
+When this circuit was built the model counted a bound of 128 strings on the insertion with the PREPARE pair, and the source's bounds on the load. The exported files against that model:
+
+| | D = 100 | D = 600 |
+|---|---|---|
+| model before the ruling, T | 17,020 | 100,516 |
+| exported file / that model | 0.692 | 0.892 |
+| the same functions called at Γ = 24, T | 12,827 | 96,323 |
+| exported file / that value | 0.918 | 0.930 |
+
+The ruling of the chapter's author changed the model in these items. The model holds the old values as named intermediates (`superseded_2026_12_19`, `ruling_2026_12_19_steps`) and `counts.json` holds the old comparison (`before_ruling_2026_12_19`).
+
+1. **Insertion, Γ.** The model counted a Γ = 128 bound: 254 rotations and 127 Toffolis, 5,363 T. No 128-string operator is defined. The bound covers one-body proxies of the other five responses of the chapter, which have at most 52 strings and are not built here. It now counts the dipole's 24 strings on 5 address qubits with its generic functions, 23 Toffolis. The bound stays in the model as a record. After this step the model has 12,827 and 96,323 T and the largest D is 627.
+2. **PREPARE†.** The block acts on the address register after the controlled SELECT, and only the test qubit is measured. Thus ⟨Z⟩ does not depend on it and the plain Hadamard-test shot does not need it. Found by the second review. The model's Hadamard-test shot no longer counts it. After this step the model has 12,295 and 95,791 T and the largest D is 631. The model's amplitude-estimation count keeps the pair.
+3. **Step 1 lookups.** The model took the source's bound 2^(L+1), 256 and 2,048. It now counts unary iteration over the prefixes that hold an index below D, 178 and 1,168. A level with n such prefixes needs n − 2 ANDs per lookup without a control, and D < 2^L leaves the upper subtrees empty.
+4. **Steps 2 and 5.** The model took D and D(2L − 2): 100 and 1,200 at D = 100, 600 and 10,800 at D = 600. It now counts D − 2 and (D − 1)(2L − 2), since index 0 needs no erasure: 98 and 1,188, 598 and 10,782. After items 3 and 4 the model has 11,658 and 89,498 T and the largest D is 671.
+5. **AND erasure.** Erasure by a mid-circuit measurement with feed-forward is now the chapter's stated convention: one measurement per Toffoli, and a Toffoli stays at 7 T. The model records the count with every AND erased by a second Toffoli as an intermediate, 22,655 and 178,335 T with a largest D of 368. The `toffoli` variant without PREPARE† is 0.991 and 0.999 of it. With that rule the D = 600 shot is 1.78 times the 1e5 reference count in the circuit and in the model.
+6. **T-depth.** The model's headline stays the AND-tree depth. It now states that the tree was not built, and it records the depth of the ladder built here and the shot time that depth gives (item 4 of the next list).
+7. **Angle addition.** The docstring of `load_angle_cost` put the subtraction CNOTs on the angle register. They go onto the Fourier register (section 7, item 3). Corrected.
+
+A model test, `test_ruling_1219_model_equals_the_circuit_counts` in `estimates/tests/test_ch03_mu2e_0nubb.py`, holds the model's Toffoli line items equal to `counts.json` at D = 100 and D = 600.
+
+### What remains
+
+1. **PREPARE rotations.** 19 against 31. In the string order used here (Z strings by mode, then the 0s-1s pairs), 12 of the 31 Gray-code angles of the tree vanish, because the coefficients repeat over spin and m. The count depends on the order of the strings and on the angles given to prefixes of zero weight, which are set to zero here. It was not minimized. The ruling keeps the generic 31 in the model. In T, PREPARE is 300.5 against 499.1 and the insertion is 461 against 660.
+2. **c_T.** 15.81 against 16.10, a consequence of 29 rotations in place of 41. Items 1 and 2 are the whole difference in T.
+3. **Logical qubits.** 91 and 106 allocated, against the model's 120 to 170, which is 40 plus a stated allowance of 80 to 130. The ruling did not change the band. The model's own stage count is 88 at D = 600, its formula gives 85 at D = 100, and its insertion stage is 51. The circuit keeps the Fourier register through the shot and gives the test and address qubits their own registers. A layout that resets the 13 Fourier qubits after step 1 and puts test and address on cleared workspace needs 85 and 88. It was not built. Neither side includes a synthesis ancilla.
+4. **T-depth.** The circuit's longest path is 1,579 layers at D = 100 and 12,666 at D = 600, of which 1,563 and 12,650 are Toffoli layers. That is 1.99 and 2.57 times the model's headline and 0.995 and 0.997 of the model's ladder formula. The model's headline takes each (2L − 1)-controlled flip as an AND tree of depth ⌈log2(2L − 1)⌉. The circuit uses the ladder of the source's count on one shared workspace. Thus N_T/D_T is 7.3 and 7.1 in the circuit, below the ten-factory baseline, where the model has 14.7 and 18.2. Under the model's wall-time rule the circuit's depth sets the shot time, 0.0159 s and 0.1268 s. The model's headline shot time is 0.0118 s and 0.0896 s, set by the T supply. The model holds both pairs (`t_shot_s`, `t_shot_built_ladder_s`) and the built depth (`t_depth_built_ladder`).
+5. **Largest D that fits.** 672 against 671 with measured erasure, from items 1 and 2.
+
+Taken together: with measured AND erasure and without PREPARE† the circuit is 0.983 and 0.998 of the model in T, with every Toffoli line item equal. The circuit was not adjusted toward the model at any point. The model was changed toward the circuit by the ruling, and the QASM files are those of 2026-12-18.
 
 ## 7. Choices the circuit forced
 
@@ -221,10 +264,10 @@ Taken together: for measured AND erasure the model's load line items are within 
 6. **Multi-controlled flips.** A ladder on 2L − 2 workspace qubits, compute and erase for each index. Consecutive indices share no ANDs.
 7. **Erasure of the angle lookup.** A second lookup, as in the source's 2^(L+1).
 8. **Workspace.** One pool: the angle register and adder carries in step 1 (25 qubits, the lookup ANDs sit on idle carries), the identifier and ladder in steps 2 to 6 (4L − 3), the SELECT ANDs in the insertion.
-9. **PREPARE.** Uncontrolled, with its inverse, as the model states. Only SELECT carries the control. The inverse can be dropped (section 6, item 11).
+9. **PREPARE.** Uncontrolled. Only SELECT carries the control. The exported files have its inverse, as the model stated when they were built. The Hadamard-test shot does not need the inverse, and since the ruling the model does not count it there (section 6).
 
 ## 8. Caveats
 
 - gridsynth, Qualtran and pyLIQTR are not installed and were not used.
-- The `measured` files need mid-circuit measurement and classical feed-forward. qiskit loads them as `if_else` operations. The circuit directories of Chs. 2, 4, 5 and 7 do not use this erasure, and the D = 600 shot is under the 1e5 reference count only with it.
+- The `measured` files need mid-circuit measurement and classical feed-forward. qiskit loads them as `if_else` operations. The circuit directories of Chs. 2, 4, 5 and 7 do not use this erasure, and the D = 600 shot is under the 1e5 reference count only with it. Since the ruling of 2026-12-19 it is the stated convention of Chapter 3.
 - All counts are for one machine, serial, one shot.

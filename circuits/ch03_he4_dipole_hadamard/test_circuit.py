@@ -1202,9 +1202,96 @@ def test_benchmark_without_unprepare_counts(bench):
         assert (rc["rz"], rc["ccx"], rc["t"], rc["qubits_declared"]) == (rot, cnt["toffoli"], 1, cut.n_qubits)
         assert abs(R.t_total(rc["rz"], rc["t"], rc["ccx"])["t_total"] - t_ref) < 0.05
         assert abs(R.t_depth(prog, c_t) - depth_ref) < 0.05
-    m = stored["model_prepare_dagger"]["gamma128"]
+    # the same block in the model. Since the ruling of 2026-12-19 the model's Hadamard-test shot has no
+    # PREPARE-dagger: the block is the 31 rotations between its shot with the PREPARE pair and its headline.
+    m = stored["model_prepare_dagger"]
+    for d in ("100", "600"):
+        assert m[d]["rot"] == 31 and abs(m[d]["t_saved"] - 532.76) < 0.05
+        assert abs(m[d]["c_t_with"] - 16.5679) < 1e-4 and abs(m[d]["c_t_without"] - 16.1008) < 1e-4
+    assert abs(m["100"]["t_saved_fraction"] - 0.0437) < 5e-4 and abs(m["600"]["t_saved_fraction"] - 0.0059) < 5e-4
+    # before the ruling the model counted the block at its Gamma = 128 bound
+    m = stored["model_prepare_dagger_before_ruling"]["gamma128"]
     assert m["rot"] == 127 and abs(m["t"] - 2236.9) < 0.05
-    assert abs(m["fraction_of_model_shot"]["100"] - 0.1314) < 5e-4
+    assert stored["model_prepare_dagger_before_ruling"]["gamma24"]["rot"] == 31
+
+
+# Model values and circuit-over-model ratios after the ruling of 2026-12-19, literal, also quoted in the
+# README. (D, variant): model T total, circuit / model, for the shot without PREPARE-dagger beside the model's
+# Hadamard-test shot and for the exported files beside the model's shot with the PREPARE pair. The toffoli
+# variant is set beside the model's record with every AND erased by a second Toffoli.
+PINNED_MODEL_HADAMARD = {(100, "measured"): (11658.1, 0.9827), (600, "measured"): (89498.1, 0.9977),
+                         (100, "toffoli"): (22655.1, 0.9911), (600, "toffoli"): (178335.1, 0.9989)}
+PINNED_MODEL_BLOCK_ENCODING = {(100, "measured"): (12190.9, 0.9661), (600, "measured"): (90030.9, 0.9954),
+                               (100, "toffoli"): (23187.9, 0.9822), (600, "toffoli"): (178867.9, 0.9977)}
+
+
+def test_model_values_and_ratios_after_the_ruling(model):
+    """counts.json against the model as it stands since the ruling of 2026-12-19, and against literal values.
+    Every Toffoli line item of the circuit equals the model's. The rotation tree and c_T are what remains."""
+    stored = json.loads((HERE / "counts.json").read_text())
+    m, a, r = model["m"], model["a"], model["r"]
+    im = r.intermediates
+    sm = stored["model"]
+    assert sm["hard_ops"] == pytest.approx(list(r.hard_ops), rel=1e-12)
+    assert sm["hard_ops"] == pytest.approx([11658.1332, 89498.1332], abs=1e-3)
+    assert sm["hard_ops_block_encoding"] == pytest.approx([12190.8905, 90030.8905], abs=1e-3)
+    assert sm["hard_ops_toffoli_erasure"] == pytest.approx([22655.1332, 178335.1332], abs=1e-3)
+    assert (sm["d_break"], sm["d_break_block_encoding"], sm["d_break_toffoli_erasure"]) == (671, 667, 368)
+    assert sm["gamma_dipole"] == 24 and sm["gamma_bound_record"] == 128 and sm["lq"] == [120, 170]
+    rat = stored["ratios_circuit_over_model"]
+    for name, pinned, section, n_rot in (
+            ("hadamard_shot", PINNED_MODEL_HADAMARD, stored["without_prepare_dagger"]["circuit"], (29, 41)),
+            ("block_encoding_shot", PINNED_MODEL_BLOCK_ENCODING, stored["circuit"], (48, 72))):
+        prep = "insertion_prepare" if name == "hadamard_shot" else "insertion_prepare_pair"
+        for (d, variant), (t_model, ratio) in pinned.items():
+            key = f"D{d}_{variant}"
+            ms = sm["by_d"][str(d)][name + ("" if variant == "measured" else "_toffoli_erasure")]
+            fresh = m.hadamard_shot_2028(a, 24, d, erasure=variant, unprepare=name == "block_encoding_shot")
+            assert abs(ms["t_total"] - fresh["t"]) < 1e-6 and abs(ms["t_total"] - t_model) < 0.05
+            w, x = section[key], rat[name][key]
+            assert abs(x["t_total"] - ratio) < 5e-5 and abs(w["t_total"] / ms["t_total"] - x["t_total"]) < 1e-12
+            # Toffolis: the circuit equals the model in total and in every line item
+            assert w["n_toffoli"] == ms["n_toffoli"] == fresh["n_toffoli"] and x["n_toffoli"] == 1.0
+            for item, it in ms["items"].items():
+                assert w["groups"][item]["toffoli"] == it["toffoli"], (key, item)
+                assert x["items"][item]["toffoli"] in (None, 1.0)
+            # rotations: the Fourier state is equal. The tree is 19 per PREPARE in the circuit and the
+            # generic 31 in the model, which the ruling keeps. c_T follows the rotation count.
+            assert (w["n_rot"], ms["n_rot"]) == n_rot
+            assert w["groups"]["fourier_state"]["rot"] == ms["items"]["fourier_state"]["rot"] == 10
+            per_tree = 1 if name == "hadamard_shot" else 2
+            assert (w["groups"][prep]["rot"], ms["items"][prep]["rot"]) == (19 * per_tree, 31 * per_tree)
+            assert abs(x["items"][prep]["rot"] - 19 / 31) < 1e-12
+            assert abs(ms["c_t"] - common.t_per_rotation(common.eps_rot_for(n_rot[1], common.EPS_SYN))) < 1e-12
+            # the whole difference in T is the rotations
+            assert abs((ms["t_total"] - w["t_total"]) - (n_rot[1] * ms["c_t"] - n_rot[0] * w["c_t"])) < 1e-6
+    # T-depth: the circuit's ladder against the model's AND-tree input, its ladder formula and its serial sum
+    for d, comp, lad, over_comp, over_lad in ((100, 795.1, 1587.1, 1.986, 0.9948), (600, 4920.1, 12707.1, 2.574, 0.9968)):
+        ms = sm["by_d"][str(d)]["hadamard_shot"]
+        x = rat["hadamard_shot"][f"D{d}_measured"]
+        assert abs(ms["t_depth"]["compiled"] - comp) < 0.05 and abs(ms["t_depth"]["ladder"] - lad) < 0.05
+        assert abs(x["t_depth_over_compiled"] - over_comp) < 5e-4 and abs(x["t_depth_over_ladder"] - over_lad) < 5e-5
+    assert sm["circuit_ladder_t_depth"] == [1578.81, 12665.81] == list(a.circuit_ladder_t_depth.value)
+    for i, d in enumerate((100, 600)):
+        assert abs(stored["without_prepare_dagger"]["circuit"][f"D{d}_measured"]["t_depth"]
+                   - sm["circuit_ladder_t_depth"][i]) < 0.01
+    assert sm["built_ladder_t_shot_s"] == pytest.approx([0.0158881, 0.1267581], abs=1e-7)
+    assert sm["t_shot_s"] == pytest.approx([0.0117581, 0.0895981], abs=1e-7)
+    # largest D under the reference count
+    ld = stored["largest_d_under_reference_count"]
+    assert (ld["model_d_break"], ld["model_d_break_before_ruling"]) == (671, 596) == (im["d_break"], 596)
+    fits = {k: {v: x["d_fit"] for v, x in sec.items()} for k, sec in ld["circuit"].items()}
+    assert fits == dict(without_prepare_dagger=dict(measured=672, toffoli=369),
+                        exported_files=dict(measured=670, toffoli=368))
+    # the record of before the ruling: the exported files over the old model
+    before = stored["before_ruling_2026_12_19"]
+    assert before["hard_ops"] == pytest.approx([17020.3400, 100516.3400], abs=1e-3) and before["d_break"] == 596
+    old = {k: (round(v["gamma128"], 3), round(v["gamma24"], 3))
+           for k, v in before["ratios_exported_files_over_model"].items()}
+    assert old == dict(D100_measured=(0.692, 0.918), D600_measured=(0.892, 0.930),
+                       D100_toffoli=(1.338, 1.775), D600_toffoli=(1.775, 1.853))
+    assert before["by_d"]["100"]["gamma128"]["items"]["load_step1_lookups"]["toffoli"] == 256
+    assert before["by_d"]["600"]["gamma128"]["items"]["insertion_prepare_pair"]["rot"] == 254
 
 
 def test_benchmark_d100_whole_file_without_unprepare():

@@ -41,8 +41,8 @@ GROUPS = [
     ("2028 benchmark: operator insertion, state load and amplitude estimation", [
         "t_be_topdown", "be_queries_2028", "gamma_trunc", "gamma_256", "gamma_512", "select_and_deficit",
         "insertion_t_per_toffoli", "qrom_t_per_amplitude", "d_amplitudes", "d_plausible", "he4_d_fid99",
-        "he4_d_fid999", "he4_d_dipole_1pct", "qrom_passes", "loads_per_shot", "load_angle_error",
-        "mlae_estimator_constant"]),
+        "he4_d_fid999", "he4_d_dipole_1pct", "li7_d_fid99", "li7_d_fid999", "li7_d_bias_fid99", "qrom_passes",
+        "loads_per_shot", "load_angle_error", "mlae_estimator_constant", "circuit_ladder_t_depth"]),
     ("2028 benchmark: the 4He dipole operator", [
         "he4_charge_radius_fm", "proton_radius_fm", "hbarc_mev_fm", "m_mu_mev", "m_nucleon_mev", "z_he4",
         "mass_number_he4"]),
@@ -53,7 +53,8 @@ GROUPS = [
     ("2033 0nubb validation stage: 48Ca/48Ti truncation ladder and resonant-drive readout", [
         "gap_0plus_f7p3_ca48_mev", "gap_0plus_f7p3_ti48_mev", "gap_0plus_f7p3p1_ca48_mev",
         "gap_0plus_f7p3p1_ti48_mev", "gap_0plus_pf_ca48_mev", "gap_0plus_pf_ti48_mev",
-        "gap_0plus_ensdf_ca48_mev", "gap_0plus_ensdf_ti48_mev", "eps_simplified", "lam_over_m_f7p3",
+        "gap_0plus_ensdf_ca48_mev", "gap_0plus_ensdf_ti48_mev", "gap_0plus_ensdf_mo100_mev",
+        "gap_0plus_ensdf_ru100_mev", "eps_simplified", "lam_over_m_f7p3",
         "p_ref_f7p3", "lam_over_m_f7p3p1", "lam_over_m_pf", "p_ref_f7p3p1_record", "p_ref_pf_record",
         "lam_over_m_toy_f7p3_record", "lam_over_m_toy_f7p3p1_record", "lam_over_m_toy_pf_record",
         "rabi_bias_kb3g_f7p3", "rabi_bias_kb3g_f7p3p1", "rabi_drive_mev", "qdrift_eps", "rabi_shots"]),

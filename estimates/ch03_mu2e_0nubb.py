@@ -18,6 +18,9 @@ Every survey cell (sd, pf, jj44, jj55, jj44 x jj55 for Mo/Ru) and the harmonic-
 oscillator ladder (e_max = 3, 4, 8-10) is eq:Ngate11 with a different N_reg, N_orb
 and gap band.  The 2028 entry is an oracle-loaded insertion-only Hadamard test whose
 Gamma <= 128 LCU insertion is counted gate by gate here (R12 item 13, insertion_cost()).
+Since the ruling of 2026-12-19 the 2028 headline counts the dipole's own 24 strings and the load
+as built. See the last section, RULING 2026-12-19. The 2028 numbers quoted in the sections before
+it are those of their dates.
 
 INPUTS AND SOURCES
   Delta = 1-2 MeV                     Stated app11:87  ("nuclear gap scales")
@@ -222,6 +225,45 @@ PAULI-STRING TROTTER STEP (author ruling 2026-11-13, "go with the Pauli-string b
   2033 T band, c_T, eps_rot, eps_l, wall and multiple in this file moves with it; the comments above that quote
   numbers predate this ruling (the tests and printed() carry the current values).
   Mo/Ru at the measured 0+ gaps (ENSDF 0.695 / 1.130 MeV, each projection at its own gap): multiple_mo_ru_measured_gaps.
+RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (author rulings R1 to R6 on the 2028 benchmark)
+  The 2028 shot was built gate by gate and reviewed (circuits/ch03_he4_dipole_hadamard, D = 100 and 600). The
+  circuit showed where this model counted too much. The rulings, and where each lives in the code:
+  R1  Insertion. The 2028 dipole benchmark counts the dipole operator's own 24 Jordan-Wigner strings, 5 address
+      qubits, by insertion_cost at Gamma = 24. The Gamma <= 128 bound is not this operator's circuit. It covers
+      the one-body proxies of the other five responses, at most 52 strings (LI7_PROXIES). Their expectation
+      values vanish in 4He. The bound stays as the record (insertion_counts_gamma128_bound), and the shot with a 52-string insertion
+      is the record hard_ops_widest_proxy. The rotation tree stays the generic 2^k - 1 = 31 angles.
+      The circuit needs 19 because 12 angles vanish for this operator. That is not adopted, thus the circuit
+      may come in under the model.
+  R2  PREPARE^dag. The plain Hadamard-test shot does not need it (insertion_cost(unprepare=False)): the test
+      qubit's statistics do not depend on a unitary on the address register after the controlled SELECT.
+      Amplitude estimation reuses the block encoding and keeps the pair (mlae_2028, hard_ops_block_encoding).
+  R3  State load. sos_load_counted: step 1 angle lookups as unary iteration over the prefixes that hold an
+      index below D (was 2^(L+1)), step 2 D - 2 (was D), step 5 (D - 1)(2L - 2) (was D (2L - 2)). The Toffoli
+      count of the shot equals the circuit's walked count at D = 100 and 600: 1571 and 12691. sos_load_toffoli
+      is the source's bound and stays for the record and for 7Li. The load_angle_cost docstring is corrected:
+      the subtraction CNOTs go onto the Fourier register.
+  R4  Erasure convention of the chapter: measurement-based AND erasure, one mid-circuit measurement with
+      Clifford feed-forward per Toffoli, as in the sources. A Toffoli stays 7 T. A measured AND at 4 T is not
+      adopted. Record with every AND erased by a second Toffoli: hard_ops_toffoli_erasure.
+  R5  T-depth. The compiled depth keeps the AND-tree erasure as its input. The tree is not built. The built
+      ladder's depth (Assumptions.circuit_ladder_t_depth, from the circuit's counts.json) and the shot time the
+      wall rule gives it are the record built_ladder.
+  R6  Everything downstream is recomputed by the functions: hadamard_shot_2028 composes the shot with one
+      R-TOL tolerance for all its rotations (the tree's 31 and the Fourier state's 10: eps_rot 1.562e-2,
+      c_T 16.10. Before, the insertion's 254 had 17.61 and the Fourier state's 10 had 17.65).
+  Values, D = 100 .. 600 (before the ruling in brackets): T per shot 11658.1-89498.1 [17020.3-100516.3],
+  0.895x the reference count at D = 600 [1.005x], largest D under 1e5 671 [596]. Toffolis 1571-12691
+  [1767-13695], rotations 41 [264]. T-depth 795-4920 [2382-7040], F* 14.7-18.2 [7.1-14.3], so the T supply
+  sets the shot at both ends: 0.0118-0.0896 s [0.0239-0.1006], run 231-1761 s = 3.9-29 min [470-1978 s].
+  eps_l 1.1e-6-8.6e-6 [9.9e-7-5.9e-6]. MLAE at D = 100: m_max 7 [5], 401 circuits [786] of 86140 T [86893],
+  35 s [68 s], m_max 7 to D = 118, 5 to 152, 3 to 256, 1 to 667 [5 to 128, 3 to 221, 1 to 596]. Registers:
+  insertion stage 51 [55], MLAE 123 [127], peak 88 and the band 120-170 unchanged. Records: Toffoli erasure
+  22655.1-178335.1 T, largest D 368. Built ladder 1579-12666 layers, 0.0159-0.1268 s per shot, 312-2492 s.
+  Not ruled and unchanged: the LQ band, the 2033 rows, the shot count rule, 7Li (li7_2028 still uses the
+  Gamma <= 128 bound and the source's load bound).
+  The values before the ruling are computed by _model_2028_before_1219 and returned as the intermediate
+  superseded_2026_12_19. ruling_2026_12_19_steps gives the change rule by rule.
 """
 
 from __future__ import annotations
@@ -571,6 +613,19 @@ class Assumptions:
                                  "Campbell_qDRIFT_2019")
     rabi_shots: Tagged = Assumed((250, 1000), "Rabi-readout shots incl. a 5-10-detuning resonance scan; 250 "
                                               "give ~5% on |M| at t_pi/2 (toy)", f"{TEX}:163")
+    # ---- ruling 2026-12-19 (R5), after the explicit circuit of the 2028 shot (circuits/ch03_he4_dipole_hadamard) ----
+    # The model's compiled T-depth takes each (2L-1)-controlled erasure flip as an AND tree of depth
+    # ceil(log2(2L-1)). That tree is an input of the model. It is not built. The explicit circuit erases with the
+    # ladder of the source's count on one shared workspace. Its longest path is held here as a constant, since
+    # the estimates package does not import from circuits/. The tests compare it with the circuit's counts.json.
+    circuit_ladder_t_depth: Tagged = Assumed((1578.81, 12665.81),
+                                             "COMPUTED: T-depth of the explicit circuit of the shot without "
+                                             "PREPARE^dag at D = 100 and D = 600, measured AND erasure: 1563 and "
+                                             "12650 Toffoli layers plus one rotation layer at the circuit's "
+                                             "c_T = 15.81. The index erasure is a Toffoli ladder. A record: the "
+                                             "headline T-depth is the AND-tree input",
+                                             "circuits/ch03_he4_dipole_hadamard/counts.json "
+                                             "without_prepare_dagger.circuit.D{100,600}_measured.t_depth")
 
     # fields the formulas use as scalars; a (lo, hi) here would silently misprice a cell
     _SCALAR_FIELDS = ("eps_synth_total", "qubits_per_orb", "dt_gev_inv", "gap_large_mev", "gap_small_mev",
@@ -757,7 +812,8 @@ def synthesis_check(a: Assumptions) -> dict:
                 c_T_coherent_over_randomized=(coh[0] / inc[0], coh[1] / inc[1]))
 
 
-def insertion_cost(a: Assumptions, gamma: int, d: int, budget_rotations: float | None = None) -> dict:
+def insertion_cost(a: Assumptions, gamma: int, d: int, budget_rotations: float | None = None,
+                   unprepare: bool = True) -> dict:
     """Gate-level T-count of one shot of the 2028 operator insertion (derived here, R12 item 13, R13; app11:124).
 
     Hadamard test on a degree-d polynomial of a Gamma-term LCU block encoding of O_X. The printed
@@ -779,10 +835,15 @@ def insertion_cost(a: Assumptions, gamma: int, d: int, budget_rotations: float |
     Rotations are priced by R-TOL at N_rot = every rotation in the shot; Toffolis at 7 T (R5).
     `budget_rotations` (R14, MLAE) overrides the R-TOL count: a query inside a depth-capped amplitude-
     estimation circuit is synthesized to the deepest circuit's budget, N_rot = m_max x (rotations per query).
+    `unprepare` (ruling 2026-12-19, R2): False drops the PREPARE^dag of the last query. That block acts on the
+    address register after the last controlled SELECT, and the plain Hadamard test measures the test qubit
+    only, thus its statistics do not depend on it (checked on the explicit circuit,
+    circuits/ch03_he4_dipole_hadamard). A circuit that reuses the block encoding (amplitude estimation, a
+    projection after the query) keeps the pair, the default.
     """
     k = math.ceil(math.log2(gamma))
     rot_prepare = 2 ** k - 1
-    n_rot_prep = 2 * d * rot_prepare
+    n_rot_prep = (2 * d if unprepare else 2 * d - 1) * rot_prepare
     n_phase = d + 1 if d >= 2 else 0
     n_rot_phase = n_phase
     n_rot = n_rot_prep + n_rot_phase
@@ -796,7 +857,7 @@ def insertion_cost(a: Assumptions, gamma: int, d: int, budget_rotations: float |
                 n_rot=n_rot, toffoli_select=tof_select, toffoli_phase=tof_phase, n_toffoli=n_tof,
                 eps_rot=eps, c_T=ct, t_rot=n_rot * ct, t_toffoli=n_tof * t_tof,
                 t=n_rot * ct + n_tof * t_tof,
-                select_and_ancillae=k, address_qubits=k)
+                select_and_ancillae=k, address_qubits=k, unprepare=unprepare)
 
 
 # --------------------------------------------------------------------------- #
@@ -978,7 +1039,8 @@ LI7_SIGMA_LAMBDA = {"Sigma'": (1.9092855637270945, 52), "Sigma''": (1.4312394807
 def li7_2028(a: Assumptions) -> dict:
     """The six Mu2e insertions on the 7Li ground state in the 4He register: shot factors (lambda'/|<O>|)^2
     (upper end over beta), Hadamard-test shots at eps = 0.3 and 0.1, T per shot at D_fid99, the wall on one
-    machine. Same insertion (Gamma <= 128 bound), load and register as the 4He benchmark."""
+    machine. The insertion is the Gamma <= 128 bound with the PREPARE pair and the load is the source's bound,
+    as the 4He benchmark was counted before the ruling of 2026-12-19. That ruling does not cover 7Li."""
     s4 = math.sqrt(4 * PI)
     exp = {k: v[2] for k, v in LI7_PROXIES.items()}
     ins = {"M_0": (LI7_PROXIES["M0"][0], LI7_PROXIES["M0"][1], exp["M0"]),
@@ -1014,7 +1076,7 @@ def li7_2028(a: Assumptions) -> dict:
 # --------------------------------------------------------------------------- #
 
 def mlae_2028(a: Assumptions, gamma: int, d_amp: float, t_load_override: float | None = None,
-              load_angles: bool = False) -> dict:
+              load_angles: bool = False, counted: bool = False) -> dict:
     """Largest depth m = 2k + 1 (applications of A) with circuit T <= the 2028 cap, rotations synthesized
     to the deepest circuit's budget (R-TOL), solved self-consistently as Ch. 8 does (app05, R13).
 
@@ -1031,6 +1093,9 @@ def mlae_2028(a: Assumptions, gamma: int, d_amp: float, t_load_override: float |
     the L (b - 1)-Toffoli phase-gradient additions in every application of A and of A^dag, and the
     phase-gradient (Fourier) state once per circuit, since it is catalytic and reused (b - 3 rotations
     synthesized with the circuit's m x 254, plus one T).
+    `counted` (ruling 2026-12-19, R3): the load is sos_load_counted. Every application keeps the PREPARE,
+    PREPARE^dag pair (R2): the circuit reuses the block encoding as a unit. No amplitude-estimation circuit
+    was built.
     """
     cap = a.rfi_t_2028.value
     system = register(a, 1, a.n_orb_he4.value)
@@ -1038,7 +1103,8 @@ def mlae_2028(a: Assumptions, gamma: int, d_amp: float, t_load_override: float |
     load_addr = math.ceil(math.log2(a.d_amplitudes.value))                  # 10 (ruling 3 rule, D <~ 600)
     n_s0 = system + load_addr + k_addr + a.test_qubits.value                # 58 at Gamma = 128
     t_s0 = (n_s0 - 2) * a.insertion_t_per_toffoli.value                     # 56 x 7 = 392
-    t_load = (a.insertion_t_per_toffoli.value * sos_load_toffoli(d_amp)
+    n_load = sos_load_counted(d_amp)["total"] if counted else sos_load_toffoli(d_amp)
+    t_load = (a.insertion_t_per_toffoli.value * n_load
               if t_load_override is None else t_load_override)
     rot_per_query = insertion_cost(a, gamma, 1)["n_rot"]
     ang = load_angle_cost(a, d_amp) if load_angles else None
@@ -1086,7 +1152,8 @@ def mlae_2028(a: Assumptions, gamma: int, d_amp: float, t_load_override: float |
                 t_application=t_app(m_max), t_load_per_application=t_load, t_query=q["t"],
                 eps_rot=q["eps_rot"], c_T=q["c_T"], n_rot_budget=m_max * rot_per_query,
                 reflection_qubits=n_s0, reflection_ands=n_s0 - 2, t_reflection=t_s0, reflection_load_address=load_addr,
-                peak_lq_reflection=n_s0 + (n_s0 - 2), gamma=gamma, d_amp=d_amp)
+                peak_lq_reflection=n_s0 + (n_s0 - 2), gamma=gamma, d_amp=d_amp,
+                rot_per_query=rot_per_query, counted_load=counted)
 
 
 def sos_load_toffoli(d_amp: float) -> int:
@@ -1095,10 +1162,39 @@ def sos_load_toffoli(d_amp: float) -> int:
     power of two). Terms (initial.tex:304-337): 2^(L+1) the QROM state preparation of sum_i alpha_i |i> on
     the enumeration register (step 1); D the configuration lookup |i> -> |nu_i>|i> (step 2); (2L - 2) D the
     index erasure, D multi-controlled flips of |i> -> |0> conditioned on the (2L-1)-bit identifier b_i
-    (step 5). The CNOT steps 3-4, 6 are Clifford. The source calls this the dominant Toffoli count."""
+    (step 5). The CNOT steps 3-4, 6 are Clifford. The source calls this the dominant Toffoli count.
+    Since the ruling of 2026-12-19 (R3) this is the source's bound, kept for the record and for the 7Li
+    instance. The 4He benchmark counts sos_load_counted."""
     d = int(round(d_amp))
     L = math.ceil(math.log2(d))
     return (2 * L - 2) * d + 2 ** (L + 1) + d
+
+
+def sos_load_counted(d_amp: float) -> dict:
+    """Toffoli count of the same load as it is built (ruling 2026-12-19, R3, after the explicit circuit
+    circuits/ch03_he4_dipole_hadamard). The three terms of sos_load_toffoli, each counted on the D indices
+    that exist, L = ceil(log2 D):
+      step 1  angle lookups. Level l = 0 .. L-1 rotates index bit l, addressed by the l bits already prepared.
+              n_l = ceil(D / 2^(L-l)) of the 2^l prefixes hold an index below D. Unary iteration without a
+              control over n items is n - 2 ANDs (arXiv:1805.03662), and each level looks its angle up twice
+              (write and erase): sum_l 2 max(n_l - 2, 0). The source's bound is 2^(L+1).
+      step 2  configuration lookup, unary iteration without a control over D items: D - 2 (bound: D).
+      step 5  index erasure, one (2L-1)-controlled flip per index as 2L - 2 ANDs. Index 0 needs none:
+              (D - 1)(2L - 2) (bound: D (2L - 2)).
+    Each AND is one Toffoli (measured erasure, the chapter's convention). The sum equals the walked Toffoli
+    count of the explicit circuit at D = 100 and 600 (the tests compare it with the circuit's counts.json),
+    and the same closed form equals the walk at 12 other sizes in the circuit's own tests. The identifier has
+    2L - 1 bits, which the 40 modes hold up to L = 20."""
+    d = int(round(d_amp))
+    L = math.ceil(math.log2(d))
+    prefixes = tuple(math.ceil(d / 2 ** (L - lev)) for lev in range(L))
+    step1 = sum(2 * max(n - 2, 0) for n in prefixes)
+    step2 = max(d - 2, 0)
+    step5 = (d - 1) * (2 * L - 2)
+    return dict(L=L, prefixes_per_level=prefixes, step1_lookups=step1, step2_configuration_lookup=step2,
+                step5_index_erasure=step5, total=step1 + step2 + step5,
+                source_bound=dict(step1_lookups=2 ** (L + 1), step2_configuration_lookup=d,
+                                  step5_index_erasure=(2 * L - 2) * d, total=sos_load_toffoli(d)))
 
 
 def sos_load_ancillae(d_amp: float) -> int:
@@ -1112,8 +1208,12 @@ def load_angle_cost(a: Assumptions, d_amp: float, n_rot_other: int = 0) -> dict:
     leaves unpriced. Step 1 is the QROM state preparation of Low, Kliuchnikov and Schaeffer (arXiv:1812.00954):
     at each of L levels a lookup writes a b-bit angle (its Toffolis are the source's 2^(L+1)) and the rotation
     is applied by adding that register into a b-qubit Fourier state, controlled by the target qubit (CAdd,
-    LowTStatePrepQuantum.tex:770-792). CAdd is a b-bit adder conjugated by CNOTs from the target, b - 1
-    Toffolis (Gidney 1709.06648). b is the smallest width with 2 pi L / 2^b <= load_angle_error (:804).
+    LowTStatePrepQuantum.tex:770-792). CAdd is a b-bit adder between two layers of CNOTs from the target onto
+    the Fourier register, which gives the exact subtraction y - x on the |1> branch, b - 1 Toffolis (Gidney
+    1709.06648). The CNOTs do not go onto the angle register: that adds -x - 1, a grid without zero, and
+    the empty subtrees of a D that is not a power of two would then receive amplitude (corrected 2026-12-19
+    after the explicit circuit. The count is the same either way).
+    b is the smallest width with 2 pi L / 2^b <= load_angle_error (:804).
     The Fourier state costs b single-qubit Z rotations by pi/2^j, j = 0..b-1: Z and S are Clifford, one T,
     b - 3 synthesized at R-TOL with the shot's other rotations (`n_rot_other`). Signs of a real CI vector are
     a Clifford Z on a lookup bit. Register: step 1 needs b + b + (b - 1) = 3b - 1 extra qubits (angle, Fourier
@@ -1543,46 +1643,61 @@ def survey(a: Assumptions) -> dict:
 # r25: T-depth, single-machine walls, and the R7 simplified 0nubb rows
 # --------------------------------------------------------------------------- #
 
-def load_depth(d_amp: float, ladder: bool = False) -> int:
+def load_depth(d_amp: float, ladder: bool = False, counted: bool = False) -> int:
     """T-depth (AND layers) of one complete Fomichev load (factory.json, Ch. 3 2028 runs): the amplitude QROM
     2^(L+1) and the lookup D as sequential unary iteration, then D erasure flips, each a (2L-1)-controlled
-    AND tree of depth ceil(log2(2L-1)) (compiled) or a 2L-2 Toffoli ladder (ladder)."""
+    AND tree of depth ceil(log2(2L-1)) (compiled) or a 2L-2 Toffoli ladder (ladder).
+    `counted` (ruling 2026-12-19): the same sum on the counted load (sos_load_counted): its step 1 and step 2
+    ANDs in sequence, then D - 1 flips. The AND tree is an input of this model. It is not built: the explicit
+    circuit uses the ladder (R5)."""
     d = int(round(d_amp))
     L = math.ceil(math.log2(d))
     per_flip = (2 * L - 2) if ladder else math.ceil(math.log2(2 * L - 1))
+    if counted:
+        c = sos_load_counted(d)
+        return c["step1_lookups"] + c["step2_configuration_lookup"] + (d - 1) * per_flip
     return 2 ** (L + 1) + d + d * per_flip
 
 
-def depth_2028_hadamard(a: Assumptions, gamma: int, d_amp: float, load_angles: bool = False) -> dict:
+def depth_2028_hadamard(a: Assumptions, gamma: int, d_amp: float, load_angles: bool = False,
+                        counted: bool = False, unprepare: bool = True) -> dict:
     """T-depth of one 2028 Hadamard-test shot (factory.json). PREPARE acts on the LCU address only and runs
     alongside the load; the rotation tree pipelines to 2^(k-1) rotations deep (RUS, T-depth c_T each); SELECT
     is Gamma - 1 sequential ANDs. compiled = max(load, P) + SELECT + P^dag (AND-tree erasure); ladder = the
     same with Toffoli-ladder erasure; serial = everything in series as listed. `load_angles` (M3 ruling,
-    2026-10-04): the load also carries its L sequential angle additions and the Fourier-state layer."""
-    q = insertion_cost(a, gamma, 1)
+    2026-10-04): the load also carries its L sequential angle additions and the Fourier-state layer.
+    Ruling 2026-12-19: `counted` takes the counted load (sos_load_counted) and one tolerance for every
+    rotation of the shot. `unprepare=False` is the shot without PREPARE^dag (R2), whose layers then drop out."""
+    q = insertion_cost(a, gamma, 1, unprepare=unprepare)
+    n_rot_load = load_angle_cost(a, d_amp)["n_rot"] if load_angles else 0
+    if counted:      # one tolerance for the shot: the insertion's rotations and the Fourier state's together
+        q = insertion_cost(a, gamma, 1, budget_rotations=q["n_rot"] + n_rot_load, unprepare=unprepare)
     k, ct = q["k"], q["c_T"]
     p_pipe = 2 ** (k - 1) * ct
+    p_dag = p_pipe if unprepare else 0.0
     sel = gamma - a.select_and_deficit.value
-    lt, ll = load_depth(d_amp), load_depth(d_amp, ladder=True)
+    lt, ll = load_depth(d_amp, counted=counted), load_depth(d_amp, ladder=True, counted=counted)
     if load_angles:
         ang = load_angle_cost(a, d_amp, q["n_rot"])
         extra = ang["t_depth_adds"] + ang["t_depth_fourier"]
         lt, ll = lt + extra, ll + extra
-    return dict(compiled=max(lt, p_pipe) + sel + p_pipe, ladder=max(ll, p_pipe) + sel + p_pipe,
-                serial=ll + 2 * (2 ** k - 1) * ct + sel, prepare_pipelined=p_pipe, load_tree=lt, load_ladder=ll)
+    return dict(compiled=max(lt, p_pipe) + sel + p_dag, ladder=max(ll, p_pipe) + sel + p_dag,
+                serial=ll + q["n_rot_prepare"] * ct + sel, prepare_pipelined=p_pipe, load_tree=lt, load_ladder=ll,
+                c_T=ct)
 
 
-def depth_2028_mlae(a: Assumptions, gamma: int, d_amp: float, load_angles: bool = False) -> dict:
+def depth_2028_mlae(a: Assumptions, gamma: int, d_amp: float, load_angles: bool = False,
+                    counted: bool = False) -> dict:
     """T-depth of the deepest MLAE circuit (factory.json): A S_chi A^dag S_0 ... A. Across each S_chi (test
     qubit only) P^dag P cancels; S_0 is a log-depth AND tree over the reflected qubits. `load_angles` (M3
     ruling, 2026-10-04): every application of A and A^dag carries the L sequential angle additions, and the
-    circuit one Fourier-state layer (the state is reused)."""
-    ae = mlae_2028(a, gamma, d_amp, load_angles=load_angles)
+    circuit one Fourier-state layer (the state is reused). `counted` (ruling 2026-12-19): the counted load."""
+    ae = mlae_2028(a, gamma, d_amp, load_angles=load_angles, counted=counted)
     m, ct = ae["m_max"], ae["c_T"]
     k = math.ceil(math.log2(gamma))
     p_pipe = 2 ** (k - 1) * ct
     sel = gamma - a.select_and_deficit.value
-    lt, ll = load_depth(d_amp), load_depth(d_amp, ladder=True)
+    lt, ll = load_depth(d_amp, counted=counted), load_depth(d_amp, ladder=True, counted=counted)
     once = 0.0
     if load_angles:
         ang = load_angle_cost(a, d_amp, m * insertion_cost(a, gamma, 1)["n_rot"])
@@ -1712,7 +1827,12 @@ def simplified_0nubb(a: Assumptions) -> dict:
 # The model
 # --------------------------------------------------------------------------- #
 
-def _model_2028(a: Assumptions) -> Result:
+@_lru_cache(maxsize=8)
+def _model_2028_before_1219(a: Assumptions) -> Result:
+    """The 2028 benchmark as it was counted until the ruling of 2026-12-19: the Gamma <= 128 insertion with the
+    PREPARE, PREPARE^dag pair, the load at the source's bound (2L-2)D + 2^(L+1) + D, and the insertion's
+    rotations at their own tolerance. Kept unchanged as the record. _model_2028 returns its values as the
+    intermediate `superseded_2026_12_19` and takes the older records (R11b to M3) from it."""
     cap = a.rfi_t_2028.value
     system = register(a, 1, a.n_orb_he4.value)                      # 40
     lq = (system + a.n_anc_2028.lo, system + a.n_anc_2028.hi)       # 120-170
@@ -1975,7 +2095,6 @@ def _model_2028(a: Assumptions) -> Result:
             wall_time_serial_supply_s=wall, wall_time_corrected_s=wall_corr,
             wall_time_ladder_erasure_s=wall_ladder, wall_time_serial_compile_s=wall_serial_compile,
             mlae_depth=dm, mlae_f_star=ae_f_star, mlae_wall_time_corrected_s=ae_wall_corr,
-            li7=li7_2028(a),
         ),
         shots=(shots, shots), wall_time_s=wall_corr, epsilon_l=eps_l(a, t_run),
         notes=("Referee G2/M3 (2026-10-04, author ruling 'do 3'): hard_ops is the executed Hadamard-test shot, the "
@@ -2003,6 +2122,421 @@ def _model_2028(a: Assumptions) -> Result:
                "load-angle rotations; phase-gradient state reused).",
                "Wall time counts the insertion plus one complete load with its angle rotations at D = 1e2 .. 600.",
                "No Toffoli->T conversion is applied: the box counts 'T/Toffoli' as one hard op."),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Ruling 2026-12-19, after the explicit circuit: the 2028 Hadamard-test shot, line item by line item
+# --------------------------------------------------------------------------- #
+
+# R4, the chapter's AND-erasure convention. Every AND is computed with one Toffoli and erased by one
+# mid-circuit measurement with Clifford feed-forward, as in the sources of the counts (arXiv:1805.03662,
+# arXiv:1709.06648, arXiv:2310.18410). A Toffoli stays 7 T. A measured AND is not counted at 4 T.
+# "toffoli" erases each AND with a second Toffoli and needs no mid-circuit measurement. It is the record.
+TOFFOLI_PER_AND = {"measured": 1, "toffoli": 2}
+
+
+def hadamard_shot_2028(a: Assumptions, gamma: int, d_amp: float, erasure: str = "measured",
+                       unprepare: bool = False) -> dict:
+    """One executed shot of the 2028 Hadamard test at `gamma` LCU strings and D = `d_amp` configurations, as
+    ruled on 2026-12-19 after the explicit circuit (circuits/ch03_he4_dipole_hadamard):
+      R1  the insertion is insertion_cost at the operator's own string count. The rotation tree is the generic
+          2^k - 1 angles. The explicit circuit needs fewer for the dipole, because some of its angles vanish.
+          That saving is not adopted, thus the circuit may come in under this count.
+      R2  no PREPARE^dag (`unprepare=False`). `unprepare=True` is the block-encoding shot that amplitude
+          estimation reuses.
+      R3  the load is sos_load_counted, plus the angle additions and the Fourier state of load_angle_cost.
+      R4  measured AND erasure (TOFFOLI_PER_AND). `erasure="toffoli"` doubles every Toffoli count.
+    R-TOL: one tolerance for every rotation of the shot, the tree's and the Fourier state's together. The line
+    items carry the names of the groups in the circuit's counts.json."""
+    n_and = TOFFOLI_PER_AND[erasure]
+    q = a.be_queries_2028.value
+    t_tof = a.insertion_t_per_toffoli.value
+    load = sos_load_counted(d_amp)
+    n_rot = insertion_cost(a, gamma, q, unprepare=unprepare)["n_rot"] + load_angle_cost(a, d_amp)["n_rot"]
+    ins = insertion_cost(a, gamma, q, budget_rotations=n_rot, unprepare=unprepare)
+    ang = load_angle_cost(a, d_amp, ins["n_rot"])
+    ct = ins["c_T"]
+    n_load = a.loads_per_shot.value
+    items = {
+        "fourier_state": dict(toffoli=0, rot=ang["n_rot"], t_fixed=1),
+        "load_step1_lookups": dict(toffoli=n_and * n_load * load["step1_lookups"], rot=0, t_fixed=0),
+        "load_step1_additions": dict(toffoli=n_and * n_load * ang["toffoli"], rot=0, t_fixed=0),
+        "load_step2_configuration_lookup": dict(toffoli=n_and * n_load * load["step2_configuration_lookup"],
+                                                rot=0, t_fixed=0),
+        "load_steps3_4_6_identifier": dict(toffoli=0, rot=0, t_fixed=0),
+        "load_step5_index_erasure": dict(toffoli=n_and * n_load * load["step5_index_erasure"], rot=0, t_fixed=0),
+        "insertion_prepare": dict(toffoli=0, rot=ins["n_rot_prepare"], t_fixed=0),
+        "insertion_select": dict(toffoli=n_and * ins["n_toffoli"], rot=ins["n_rot_phase"], t_fixed=0),
+        "hadamard_test_frame": dict(toffoli=0, rot=0, t_fixed=0),
+    }
+    for v in items.values():
+        v["t"] = v["toffoli"] * t_tof + v["rot"] * ct + v["t_fixed"]
+    n_toffoli = sum(v["toffoli"] for v in items.values())
+    t_load = sum(items[k]["t"] for k in ("load_step1_lookups", "load_step2_configuration_lookup",
+                                         "load_step5_index_erasure"))
+    t_angle = items["load_step1_additions"]["t"] + items["fourier_state"]["t"]
+    t_ins = items["insertion_prepare"]["t"] + items["insertion_select"]["t"]
+    return dict(gamma=gamma, d=int(round(d_amp)), L=load["L"], b=ang["b"], k=ins["k"], erasure=erasure,
+                unprepare=unprepare, items=items, n_toffoli=n_toffoli,
+                n_rot=sum(v["rot"] for v in items.values()), n_t_fixed=sum(v["t_fixed"] for v in items.values()),
+                n_mid_circuit_measurements=n_toffoli if erasure == "measured" else 0,
+                eps_rot=ins["eps_rot"], c_T=ct, t=sum(v["t"] for v in items.values()),
+                t_load=t_load, t_angle=t_angle, t_insertion=t_ins, insertion=ins, load=load, angle=ang)
+
+
+def largest_d_under(a: Assumptions, t_of_d, d_max: int = 5000) -> int:
+    """The largest D whose shot stays at or under the 2028 reference count, by a scan of D = 2 .. d_max."""
+    return max(d for d in range(2, d_max) if t_of_d(d) <= a.rfi_t_2028.value)
+
+
+def _model_2028(a: Assumptions) -> Result:
+    """The 2028 benchmark since the ruling of 2026-12-19 (R1 to R6, after the explicit circuit of the shot,
+    circuits/ch03_he4_dipole_hadamard). Every number is recomputed by the functions above. The values it
+    replaces are the intermediate `superseded_2026_12_19`."""
+    old = _model_2028_before_1219(a)
+    oi = old.intermediates
+    cap = a.rfi_t_2028.value
+    system = register(a, 1, a.n_orb_he4.value)                      # 40
+    lq = (system + a.n_anc_2028.lo, system + a.n_anc_2028.hi)       # 120-170 (not ruled: unchanged)
+    q = a.be_queries_2028.value                                     # 1 (R13)
+    topdown = (a.t_be_topdown.lo * q, a.t_be_topdown.hi * q)        # 1e3-1e4, the stated top-down band
+    t_tof = a.insertion_t_per_toffoli.value
+    n_load = a.loads_per_shot.value
+    # R1: the dipole's own strings. The Gamma <= 128 bound is the record (oi).
+    dip = he4_dipole(a)
+    g = dip["gamma_lcu"]                                            # 24
+    g_bound = a.gamma_trunc.value                                   # 128
+    d_pr = a.d_amplitudes.value                                     # 600 (printed, not ruled: unchanged)
+    d_range = (a.d_plausible.lo, d_pr)                              # 1e2 .. 600
+    shot = {d: hadamard_shot_2028(a, g, d) for d in (d_range[0], d_pr, a.d_plausible.hi)}
+    lo, hi = shot[d_range[0]], shot[d_pr]
+    one = lo["insertion"]                                           # 31 rotations, 23 Toffolis
+    t_ins = (lo["t_insertion"], hi["t_insertion"])                  # 660.1
+    load_at = {d: s["t_load"] for d, s in shot.items()}             # 10248, 87836, 137648
+    load_range = (lo["t_load"], hi["t_load"])
+    ang = {d: shot[d]["angle"] for d in (d_range[0], d_pr)}
+    ang_t = (lo["t_angle"], hi["t_angle"])                          # 750, 1002
+    hard = (lo["t"], hi["t"])                                       # 11658.1, 89498.1
+    d_break = largest_d_under(a, lambda d: hadamard_shot_2028(a, g, d)["t"])                    # 665
+    d_cross = d_break + 1
+    # the ruling step by step, at both ends of the D range. The first three rows use the composition of
+    # _model_2028_before_1219 (source-bound load, the insertion at its own tolerance).
+    def before(gamma, d, unprepare=True):
+        ins = insertion_cost(a, gamma, q, unprepare=unprepare)
+        return ins["t"] + n_load * t_tof * sos_load_toffoli(d) + load_angle_cost(a, d, ins["n_rot"])["t"]
+    steps = dict(
+        before=tuple(before(g_bound, d) for d in d_range),                                       # 17020, 100516
+        r1_dipole_strings=tuple(before(g, d) for d in d_range),                                  # 12827, 96323
+        r1_r2_no_prepare_dagger=tuple(before(g, d, unprepare=False) for d in d_range),
+        r1_r2_r3_counted_load=hard,
+        d_break=dict(before=oi["d_break"],
+                     r1_dipole_strings=largest_d_under(a, lambda d: before(g, d)),
+                     r1_r2_no_prepare_dagger=largest_d_under(a, lambda d: before(g, d, unprepare=False)),
+                     r1_r2_r3_counted_load=d_break))
+    assert steps["before"] == old.hard_ops
+    # R2 record: the block-encoding shot, with the PREPARE, PREPARE^dag pair (one application of A under MLAE)
+    be_shot = tuple(hadamard_shot_2028(a, g, d, unprepare=True) for d in d_range)
+    hard_be = (be_shot[0]["t"], be_shot[1]["t"])                                                 # 12191, 90031
+    d_break_be = largest_d_under(a, lambda d: hadamard_shot_2028(a, g, d, unprepare=True)["t"])
+    # R4 record: every AND erased by a second Toffoli, no mid-circuit measurement
+    tof_shot = tuple(hadamard_shot_2028(a, g, d, erasure="toffoli") for d in d_range)
+    hard_tof = (tof_shot[0]["t"], tof_shot[1]["t"])                                              # 22655, 178335
+    d_break_tof = largest_d_under(a, lambda d: hadamard_shot_2028(a, g, d, erasure="toffoli")["t"])
+    # R1 record: the widest one-body proxy of the other five responses (LI7_PROXIES, the two spin-dependent
+    # ones). The Gamma <= 128 bound was there to cover them. In 4He all but the dipole vanish.
+    li7 = li7_2028(a)
+    g_proxy = li7["gamma_max"]                                                                   # 52
+    proxy_shot = tuple(hadamard_shot_2028(a, g_proxy, d) for d in d_range)
+    hard_proxy = (proxy_shot[0]["t"], proxy_shot[1]["t"])                                        # 12404, 90244
+    d_break_proxy = largest_d_under(a, lambda d: hadamard_shot_2028(a, g_proxy, d)["t"])         # 666
+    # referee M3: the computed (schematic, Minnesota) 4He D is at or below the counted band and fits
+    d_he4 = dict(fid99=a.he4_d_fid99.value, fid999=a.he4_d_fid999.value, dipole_1pct=a.he4_d_dipole_1pct.value,
+                 at_or_below_priced_band=max(a.he4_d_fid99.hi, a.he4_d_fid999.hi) <= d_range[1],
+                 below_priced_band_low_end=a.he4_d_fid99.hi < d_range[0] and a.he4_d_fid999.lo < d_range[0],
+                 fits=a.he4_d_fid999.hi <= d_break)
+    # register, stage by stage (the LQ band is not ruled and stays 120-170)
+    addr = math.ceil(math.log2(d_pr))                                                            # 10
+    load_anc = sos_load_ancillae(d_pr)                                                           # 47
+    peak_load = system + max(load_anc, addr + ang[d_pr]["qubits_step1"])                         # 88
+    peak_ins = system + one["address_qubits"] + one["select_and_ancillae"] + a.test_qubits.value  # 40+5+5+1 = 51
+    peak = max(peak_load, peak_ins)                                                              # 88 (load)
+    # shots (not ruled: the rule is unchanged). R16: the upper end of the any-state band.
+    factor = dip["shot_factor_band"][1]                                                          # 32.76
+    factor_closed_shell = dip["shot_factor"]                                                     # 19.85
+    shots_per_op_bare = round(1 / a.eps_2028.lo ** 2)                                            # 1e2
+    shots_bare = shots_per_op_bare * a.n_op_mu2e.value                                           # 6e2
+    shots_per_op = shots_per_op_bare * factor                                                    # 3276
+    shots = shots_per_op * a.n_op_mu2e.value                                                     # 19656
+    shots_closed_shell = shots_per_op_bare * factor_closed_shell * a.n_op_mu2e.value
+    shots_r14 = shots_per_op_bare * dip["shot_factor_with_identity"] * a.n_op_mu2e.value
+    t0 = a.shot_overhead_s.value
+    t_shot_ins_s = _mul(t_ins, a.t_gate_s.value)
+    t_shot_s = (hard[0] * a.t_gate_s.value + t0, hard[1] * a.t_gate_s.value + t0)                # T supply
+    wall = _mul(t_shot_s, shots)
+    wall_no_overhead = ((t_shot_s[0] - t0) * shots, (t_shot_s[1] - t0) * shots)
+    wall_bare = _mul(t_shot_s, shots_bare)
+    wall_ins = _mul(t_shot_ins_s, shots)
+    # ---- T-depth (R5). The compiled value keeps the AND-tree erasure as its input. The tree is not built.
+    dh = tuple(depth_2028_hadamard(a, g, d, True, counted=True, unprepare=False) for d in d_range)
+    t_run = hard
+    d_run = (dh[0]["compiled"], dh[1]["compiled"])                                               # 795, 4920
+    ex = depth_exports(t_run, d_run, shots, a.t_gate_s, a.shot_overhead_s)
+    f_star_end = (t_run[0] / d_run[0], t_run[1] / d_run[1])
+    wall_corr = wall_one_machine(a, shots, t_run, d_run)
+    d_ladder = (dh[0]["ladder"], dh[1]["ladder"])                    # the model's own ladder formula
+    wall_ladder = wall_one_machine(a, shots, t_run, d_ladder)
+    wall_serial_compile = wall_one_machine(a, shots, t_run, (dh[0]["serial"], dh[1]["serial"]))
+    # the ladder that was built: the explicit circuit's longest path, and the shot time the wall rule gives it
+    d_built = a.circuit_ladder_t_depth.value                                                     # 1579, 12666
+    t_shot_built = wall_one_machine(a, 1, t_run, d_built)
+    wall_built = wall_one_machine(a, shots, t_run, d_built)
+    built = dict(t_depth=d_built, f_star_per_end=(t_run[0] / d_built[0], t_run[1] / d_built[1]),
+                 t_shot_s=t_shot_built, wall_campaign_s=wall_built,
+                 t_depth_over_compiled=(d_built[0] / d_run[0], d_built[1] / d_run[1]),
+                 t_depth_over_model_ladder=(d_built[0] / d_ladder[0], d_built[1] / d_ladder[1]),
+                 t_shot_over_headline=tuple(x / (w / shots) for x, w in zip(t_shot_built, wall_corr)))
+    # ---- depth-capped MLAE (R2: it keeps the PREPARE pair. R1: the dipole's strings. R3: the counted load).
+    # m_max = 1 is one application with the pair. It fits up to d_break_be. The plain test above that D is
+    # the Hadamard-test shot, which fits up to d_break.
+    def _ae(gm, d):
+        return mlae_2028(a, gm, d, load_angles=True, counted=True)
+    ae = (_ae(g, d_range[0]), _ae(g, d_break_be))
+    ae_steps = {}
+    prev = None
+    m_by_d = {d: _ae(g, d)["m_max"] for d in range(int(d_range[0]), d_break_be + 1)}
+    for d, m in m_by_d.items():
+        if m != prev:
+            ae_steps[m] = d
+            prev = m
+    ae_last_d = {m: max(d for d, mm in m_by_d.items() if mm >= m) for m in ae_steps}
+    c_est = a.mlae_estimator_constant.value
+    ae_circuits_per_op = tuple(c_est * shots_per_op / x["m_max"] ** 2 for x in ae)
+    ae_circuits = tuple(n * a.n_op_mu2e.value for n in ae_circuits_per_op)
+    ae_t_circuit_s = tuple(x["t_deepest"] * a.t_gate_s.value + t0 for x in ae)
+    ae_wall = (ae_circuits[0] * ae_t_circuit_s[0], ae_circuits[1] * ae_t_circuit_s[1])
+    ae_lis = tuple(mlae_lis_constant(x["m_max"]) for x in ae)
+    ae_queries_per_op = tuple(n * x["m_max"] for n, x in zip(ae_circuits_per_op, ae))
+    # the window of m theta that the state-independent band on the test's mean allows, sin^2 theta = (1 + mean)/2
+    def _mtheta(m, a_ratio):
+        return m * math.asin(math.sqrt((1 + a_ratio) / 2))
+    a_band = dip["test_mean_band"]
+
+    def _window(m):
+        w = (_mtheta(m, a_band[0]), _mtheta(m, a_band[1]))
+        one_branch = math.floor(w[0] / (PI / 2)) == math.floor(w[1] / (PI / 2))
+        margin = min(w[0] - math.floor(w[0] / (PI / 2)) * PI / 2,
+                     (math.floor(w[1] / (PI / 2)) + 1) * PI / 2 - w[1])
+        return w, one_branch, margin
+    ae_mtheta = tuple(_window(x["m_max"])[0] for x in ae)
+    ae_one_branch = tuple(_window(x["m_max"])[1] for x in ae)
+    ae_branch_margin = tuple(_window(x["m_max"])[2] for x in ae)
+    dm = depth_2028_mlae(a, g, d_range[0], load_angles=True, counted=True)
+    ae_wall_corr = wall_one_machine(a, ae_circuits[0], (dm["t_deepest"],) * 2, (dm["compiled"],) * 2)[0]
+    ae_f_star = dm["t_deepest"] / dm["compiled"]
+    mlae_peak = ae[0]["peak_lq_reflection"] + ang[d_range[0]]["b"]
+    note_eps = f"R-TOL eps_rot = sqrt(1e-2/{lo['n_rot']}) = {lo['eps_rot']:.3e} -> {lo['c_T']:.3f} T"
+    it = lo["items"]
+    d0 = int(d_range[0])
+    breakdown = (   # the executed shot at D = 1e2, line item by line item (ruling 2026-12-19)
+        Primitive("sos_load_step1_lookups", it["load_step1_lookups"]["toffoli"], t_tof, CircuitStatus.COMPILED,
+                  "arxiv_2310_18410",
+                  f"load step 1, angle lookups: unary iteration over the prefixes that hold an index below D = {d0}, "
+                  "n - 2 ANDs per lookup, two lookups per level (ruling 2026-12-19. The source's bound is 2^(L+1))"),
+        Primitive("sos_load_step2_lookup", it["load_step2_configuration_lookup"]["toffoli"], t_tof,
+                  CircuitStatus.COMPILED, "arxiv_2310_18410",
+                  "load step 2, configuration lookup: D - 2 ANDs (the source's bound is D)"),
+        Primitive("sos_load_step5_erasure", it["load_step5_index_erasure"]["toffoli"], t_tof,
+                  CircuitStatus.COMPILED, "arxiv_2310_18410",
+                  "load step 5, index erasure: (D - 1)(2L - 2) ANDs (the source's bound is D (2L - 2)). "
+                  "7 T per Toffoli, each AND erased by a mid-circuit measurement"),
+        Primitive("load_angle_cadd", it["load_step1_additions"]["toffoli"], t_tof, CircuitStatus.COMPILED,
+                  "arxiv_1812_00954",
+                  f"amplitude angles: L = {lo['L']} phase-gradient additions of b = {lo['b']} "
+                  "bits, b - 1 Toffolis each (arXiv:1709.06648), 7 T each (R5); M3 ruling: in the headline"),
+        Primitive("load_fourier_state", it["fourier_state"]["rot"], lo["c_T"], CircuitStatus.COMPILED,
+                  "arxiv_1812_00954",
+                  "b-qubit phase-gradient state: b - 3 synthesized Z rotations (R-TOL with the insertion)"),
+        Primitive("load_fourier_state_t", 1, 1.0, CircuitStatus.COMPILED, "arxiv_1812_00954",
+                  "the pi/4 rotation of the phase-gradient state: one T"),
+        Primitive("prepare_rotation_tree", it["insertion_prepare"]["rot"], lo["c_T"], CircuitStatus.COMPILED,
+                  "derived here",
+                  f"PREPARE, 2^k - 1 = {one['rot_per_prepare']} R_y (k = {one['k']}), one query, no PREPARE^dag "
+                  f"(ruling 2026-12-19). {note_eps}"),
+        Primitive("select_unary_iteration", it["insertion_select"]["toffoli"], t_tof,
+                  CircuitStatus.COMPILED, "Babbush_PRX_2018",
+                  f"controlled unary iteration, Gamma - 1 = {g - 1} Toffolis (arXiv:1805.03662 "
+                  "main_draft.tex:716), one query; 7 T each (R5)"),
+        Primitive("pauli_string_select_targets", g, 0.0, CircuitStatus.COMPILED, "derived here",
+                  "JW Pauli string (with its coefficient sign) under the unary flag: Clifford"),
+        Primitive("hadamard_test_frame", 1, 0.0, CircuitStatus.COMPILED, "derived here",
+                  "H on the test qubit and the X readout (<O> is real, no Y run): Clifford"),
+    )
+    # the values this ruling replaces, by the names they had
+    superseded = dict(
+        hard_ops=old.hard_ops, epsilon_l=old.epsilon_l, wall_time_s=old.wall_time_s,
+        **{k: oi[k] for k in (
+            "insertion_counts", "t_insertion", "load_t_at_d", "load_t_range", "load_angle", "load_angle_t",
+            "fraction_with_load_angles", "d_break", "d_cross", "peak_lq_insertion", "peak_lq_load", "peak_lq",
+            "t_shot_s", "t_depth_hadamard", "t_per_shot", "t_depth_per_shot", "f_star", "f_star_per_end",
+            "wall_campaign_s", "wall_time_serial_supply_s", "wall_time_ladder_erasure_s",
+            "wall_time_serial_compile_s", "max_subroutine_time_s", "mlae", "mlae_m_max", "mlae_m_max_first_d",
+            "mlae_m_max_last_d", "mlae_dipole_gamma", "mlae_circuits", "mlae_t_circuit_s", "mlae_wall_time_s",
+            "mlae_wall_time_corrected_s", "mlae_depth", "mlae_f_star", "mlae_peak_lq_reflection", "mlae_peak_lq",
+            "mlae_branch_margin_rad", "mlae_window_in_one_branch", "mlae_epsilon_l_deepest",
+            "dipole_insertion_counts")})
+    # older records, unchanged by this ruling (R11b to M3): the Gamma <= 128 bound and the source-bound load
+    records = {k: oi[k] for k in (
+        "gamma_trunc_fraction", "t_per_lcu_term", "gamma_256_fraction", "gamma_512_fraction",
+        "gamma_full_multiple", "gamma_full_counts", "gamma_full", "qsp_reading_degree", "qsp_reading_counts",
+        "qsp_reading_t", "qsp_reading_fraction", "qsp_reading_doubled_fraction",
+        "gamma128_fraction_at_8_queries", "pre_r12_printed_reconstruction", "d_break_no_angles",
+        "d_cross_no_angles", "hard_ops_no_angles", "mlae_no_angles", "mlae_m_max_last_d_no_angles",
+        "t_depth_hadamard_no_angles", "peak_lq_load_no_angles", "composed_fraction_range",
+        "hard_ops_with_oracle_load", "composed_fraction_at_d_hi", "sos_over_lookup_pass", "lookup_r14")}
+    return Result(
+        era="2028", lq=lq, hard_ops=hard, breakdown=breakdown,
+        intermediates=dict(
+            system_qubits=system, n_anc=_band(a.n_anc_2028), lq_sum=lq,
+            be_queries=q, qsp_phase_steps=one["n_rot_phase"], t_shot_topdown=topdown,
+            gamma_lcu=g, gamma_bound=g_bound,
+            t_insertion=t_ins, insertion_counts=one, insertion_fraction=_div(t_ins, cap),
+            # the ruling of 2026-12-19: the shot, its steps, and the records R1 to R5 ask for
+            shot=(lo, hi), shot_n_toffoli=(lo["n_toffoli"], hi["n_toffoli"]), shot_n_rot=(lo["n_rot"], hi["n_rot"]),
+            shot_eps_rot=lo["eps_rot"], shot_c_T=lo["c_T"],
+            shot_mid_circuit_measurements=(lo["n_mid_circuit_measurements"], hi["n_mid_circuit_measurements"]),
+            ruling_2026_12_19_steps=steps, superseded_2026_12_19=superseded,
+            hard_ops_gamma128_pair_source_load=old.hard_ops, d_break_gamma128_pair_source_load=oi["d_break"],
+            insertion_counts_gamma128_bound=oi["insertion_counts"], t_insertion_gamma128_bound=oi["t_insertion"],
+            load_t_at_d_source_bound=oi["load_t_at_d"], load_t_range_source_bound=oi["load_t_range"],
+            and_erasure="measured", toffoli_per_and=TOFFOLI_PER_AND["measured"],
+            block_encoding_shot=be_shot, hard_ops_block_encoding=hard_be,
+            fraction_block_encoding=_div(hard_be, cap), d_break_block_encoding=d_break_be,
+            gamma_widest_proxy=g_proxy, widest_proxy_shot=proxy_shot, hard_ops_widest_proxy=hard_proxy,
+            fraction_widest_proxy=_div(hard_proxy, cap), d_break_widest_proxy=d_break_proxy,
+            toffoli_erasure_shot=tof_shot, hard_ops_toffoli_erasure=hard_tof,
+            fraction_toffoli_erasure=_div(hard_tof, cap), d_break_toffoli_erasure=d_break_tof,
+            built_ladder=built, t_depth_built_ladder=d_built, t_shot_built_ladder_s=t_shot_built,
+            wall_time_built_ladder_s=wall_built,
+            loads_per_shot=n_load, d_priced=d_pr, d_range=d_range, d_break=d_break, d_cross=d_cross,
+            d_he4_computed=d_he4,
+            load_counts={d: s["load"] for d, s in shot.items()},
+            load_t_at_d=load_at, load_t_range=load_range,
+            load_angle=ang, load_angle_t=ang_t, hard_ops_with_load_angles=hard,
+            fraction_with_load_angles=_div(hard, cap), d_break_with_load_angles=d_break,
+            max_subroutine_time_s=(wall_corr[0] / shots, wall_corr[1] / shots),
+            load_address_qubits=addr, load_ancillae=load_anc,
+            peak_lq_load=peak_load, peak_lq_insertion=peak_ins, peak_lq=peak,
+            dipole=dip, dipole_lambda=dip["lam"], dipole_lambda_lcu=dip["lam_lcu"],
+            dipole_expectation=dip["exp_closed_shell"],
+            dipole_gamma=dip["gamma"], dipole_gamma_lcu=dip["gamma_lcu"], dipole_shot_factor=factor,
+            dipole_shot_factor_closed_shell=factor_closed_shell, shots_closed_shell=shots_closed_shell,
+            dipole_ratio=dip["ratio"], dipole_shot_factor_band=dip["shot_factor_band"],
+            dipole_shot_factor_with_identity=dip["shot_factor_with_identity"],
+            # the block-encoding query of the dipole with the PREPARE pair at its own tolerance (the name and
+            # value of the pre-ruling intermediate): 62 rotations, 23 Toffolis
+            dipole_insertion_counts=oi["dipole_insertion_counts"], dipole_insertion_t=oi["dipole_insertion_t"],
+            shots_per_operator_bare=shots_per_op_bare, shots_bare=shots_bare, wall_time_bare_s=wall_bare,
+            shot_overhead_s=t0, wall_time_no_overhead_s=wall_no_overhead,
+            shots_per_operator=shots_per_op, shots=shots, shots_r14=shots_r14, t_shot_s=t_shot_s,
+            t_shot_insertion_only_s=t_shot_ins_s, wall_time_insertion_only_s=wall_ins,
+            mlae=ae, mlae_m_max=(ae[0]["m_max"], ae[1]["m_max"]), mlae_m_max_first_d=ae_steps,
+            mlae_m_max_last_d=ae_last_d, mlae_estimator_constant=c_est,
+            mlae_circuits_per_operator=ae_circuits_per_op, mlae_circuits=ae_circuits,
+            mlae_t_circuit_s=ae_t_circuit_s, mlae_wall_time_s=ae_wall, mlae_lis_constant=ae_lis,
+            mlae_queries_per_operator=ae_queries_per_op, mlae_mtheta_window=ae_mtheta,
+            mlae_window_in_one_branch=ae_one_branch, mlae_branch_margin_rad=ae_branch_margin,
+            mlae_peak_lq_reflection=ae[0]["peak_lq_reflection"], mlae_peak_lq=mlae_peak,
+            mlae_epsilon_l_deepest=(a.fault_budget.value / ae[0]["t_deepest"],
+                                    a.fault_budget.value / ae[1]["t_deepest"]),
+            mlae_t_deepest_with_load_angles=ae[0]["t_deepest"], mlae_with_load_angles=ae[0],
+            mlae_m_max_last_d_with_load_angles=ae_last_d,
+            fq_light_nucleus_over_cap=a.fq_light_nucleus_t.value / cap,
+            rfi_lq_2028=_band(a.rfi_lq_2028),
+            # r25 (R9) exports: the Hadamard-test run at D = 1e2 .. 600; single tier (benchmark)
+            **{k: ex[k] for k in ("t_per_shot", "t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr")},
+            wall_first_result_s=None, wall_campaign_s=wall_corr,
+            depth_exports_hadamard=ex, f_star_per_end=f_star_end, t_depth_hadamard=dh,
+            wall_time_serial_supply_s=wall, wall_time_corrected_s=wall_corr,
+            wall_time_ladder_erasure_s=wall_ladder, wall_time_serial_compile_s=wall_serial_compile,
+            mlae_depth=dm, mlae_f_star=ae_f_star, mlae_wall_time_corrected_s=ae_wall_corr,
+            **records,
+            li7=li7,
+        ),
+        shots=(shots, shots), wall_time_s=wall_corr, epsilon_l=eps_l(a, t_run),
+        notes=_notes_2028(a, lo, hi, d_break, d_break_be, d_break_tof, hard_be, hard_tof, old, oi, built, d_run,
+                          wall_corr, shots, ae, ae_last_d, ae_circuits, peak_ins, mlae_peak, g, g_bound,
+                          g_proxy, hard_proxy, d_break_proxy),
+    )
+
+
+def _notes_2028(a, lo, hi, d_break, d_break_be, d_break_tof, hard_be, hard_tof, old, oi, built, d_run, wall_corr,
+                shots, ae, ae_last_d, ae_circuits, peak_ins, mlae_peak, g, g_bound, g_proxy, hard_proxy,
+                d_break_proxy) -> tuple:
+    """The notes of the 2028 Result. The numbers are formatted from the model's values."""
+    cap = a.rfi_t_2028.value
+    d0, d1 = lo["d"], hi["d"]
+    last = ", ".join(f"{m} to D = {d}" for m, d in sorted(ae_last_d.items(), reverse=True))
+    return (
+        f"Ruling 2026-12-19, after the explicit circuit (circuits/ch03_he4_dipole_hadamard): hard_ops is "
+        f"the executed Hadamard-test shot at D = {d0} .. {d1}, {lo['t']:.1f}-{hi['t']:.1f} T "
+        f"({hi['t'] / cap:.3f}x the 1e5 reference count at D = {d1}, largest D under it {d_break}). Before the "
+        f"ruling it was {old.hard_ops[0]:.1f}-{old.hard_ops[1]:.1f} T ({old.hard_ops[1] / cap:.3f}x, largest D "
+        f"{oi['d_break']}). The old values are the intermediate superseded_2026_12_19, and "
+        "ruling_2026_12_19_steps gives the change rule by rule.",
+        f"R1 (2026-12-19): the insertion counts the dipole operator's own {g} Jordan-Wigner strings, {lo['k']} "
+        f"address qubits, {lo['items']['insertion_prepare']['rot']} rotations and "
+        f"{lo['items']['insertion_select']['toffoli']} Toffolis, by insertion_cost. The Gamma <= {g_bound} bound "
+        f"is not this operator's circuit. It covers the one-body proxies of the other five responses, which "
+        f"have at most {g_proxy} strings. Their expectation values vanish in 4He. The bound stays as the record "
+        f"insertion_counts_gamma128_bound ({oi['t_insertion'][0]:.1f} T). With a {g_proxy}-string insertion the "
+        f"shot is {hard_proxy[0]:.1f}-{hard_proxy[1]:.1f} T (record hard_ops_widest_proxy, largest D "
+        f"{d_break_proxy}). The six-insertion shot count and wall time use the dipole's shot. The rotation tree is the generic 2^k - 1 angles. The explicit circuit "
+        "needs 19, because 12 angles vanish for this operator. That saving is not adopted, thus the circuit "
+        "comes in under the model.",
+        "R2 (2026-12-19): the plain Hadamard-test shot has no PREPARE^dag. The block acts on the address "
+        "register after the controlled SELECT and only the test qubit is measured, thus the statistics do not "
+        "depend on it (checked on the circuit). Amplitude estimation reuses the block encoding and keeps the "
+        f"pair: one application is {hard_be[0]:.1f}-{hard_be[1]:.1f} T (hard_ops_block_encoding, largest D "
+        f"{d_break_be}).",
+        "R3 (2026-12-19): the load is counted as built (sos_load_counted). Step 1 is unary iteration over the "
+        "prefixes that hold an index below D, steps 2 and 5 are D - 2 and (D - 1)(2L - 2) ANDs. The source's "
+        f"bound (2L-2)D + 2^(L+1) + D is the record: {lo['load']['total']} against "
+        f"{lo['load']['source_bound']['total']} Toffolis at D = {d0}, {hi['load']['total']} against "
+        f"{hi['load']['source_bound']['total']} at D = {d1}. The Toffoli count of the shot, "
+        f"{lo['n_toffoli']} and {hi['n_toffoli']}, equals the walked count of the explicit circuit.",
+        "R4 (2026-12-19), the chapter's AND-erasure convention: each AND is one Toffoli at 7 T and is erased by "
+        "one mid-circuit measurement with Clifford feed-forward, as in the sources of the counts. The shot thus "
+        f"needs {lo['n_mid_circuit_measurements']} to {hi['n_mid_circuit_measurements']} mid-circuit "
+        "measurements. A measured AND is not counted at 4 T. With every AND erased by a second Toffoli "
+        f"instead (record hard_ops_toffoli_erasure) the shot is {hard_tof[0]:.1f}-{hard_tof[1]:.1f} T, "
+        f"{hard_tof[1] / cap:.2f}x the reference count at D = {d1}, and the largest D under it is {d_break_tof}.",
+        f"R5 (2026-12-19): the T-depth {d_run[0]:.0f}-{d_run[1]:.0f} takes each index-erasure flip as an AND "
+        "tree of depth ceil(log2(2L-1)). The tree is an input. It is not built. The explicit circuit uses the "
+        f"ladder and its longest path is {built['t_depth'][0]:.0f}-{built['t_depth'][1]:.0f} layers "
+        f"(circuit_ladder_t_depth). By the wall-time rule that depth gives {built['t_shot_s'][0]:.4f}-"
+        f"{built['t_shot_s'][1]:.4f} s per shot and {built['wall_campaign_s'][0]:.0f}-"
+        f"{built['wall_campaign_s'][1]:.0f} s for the run (record built_ladder), against "
+        f"{wall_corr[0] / shots:.4f}-{wall_corr[1] / shots:.4f} s and {wall_corr[0]:.0f}-{wall_corr[1]:.0f} s "
+        "in the headline.",
+        "The shot is conditional on D (no calculation fixes D for 4He beyond the schematic stand-in, "
+        "d_he4_computed). Nothing in the shot is left out. Records of earlier rulings (R11b to M3) keep their "
+        "values at the Gamma <= 128 bound and the source's load bound: hard_ops_no_angles, lookup_r14, "
+        "qsp_reading_*, gamma_*_fraction.",
+        "State prep algorithm oracle-loaded (app11:122): the load is counted, the preparation is not.",
+        "epsilon_l is 0.1/N (app11:93, R3); the 2028 box prints no eps_l row.",
+        f"Insertion-stage register 40 + {lo['k']} address + {lo['k']} unary-iteration AND workspace + 1 test = "
+        f"{peak_ins}. Load stage 40 + 47 = 87 (L = 10 enumeration + 19 identification + 18 workspace at "
+        "D <~ 600). During the angle step 40 + 10 + 3b - 1 = 88, the peak (M3 ruling). MLAE reflection stage "
+        f"{ae[0]['reflection_qubits']} + {ae[0]['reflection_ands']} = {ae[0]['peak_lq_reflection']} (S_0 on "
+        f"system + 10 enumeration + {lo['k']} LCU address + test), plus the 13 reused phase-gradient qubits: "
+        f"{mlae_peak}. The LQ band 120-170 is not changed by the ruling.",
+        "Shots (R16, not changed by the ruling): Hadamard test (lambda'/|<O>|)^2 eps^-2 x 6 = 32.76 x 100 x 6 = "
+        "2.0e4 at the upper end of the any-state band. Depth-capped MLAE with the dipole's strings, the PREPARE "
+        f"pair and the counted load: m_max = {ae[0]['m_max']} at D = {d0}, {ae_circuits[0]:.0f} circuits of "
+        f"{ae[0]['t_deepest']:.0f} T. m_max by D: {last}.",
+        "Wall time counts the shot at D = 1e2 .. 600 on one machine, shots run one after another.",
+        "No Toffoli->T conversion is applied: the box counts 'T/Toffoli' as one hard op.",
     )
 
 
@@ -2307,11 +2841,14 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(120, 170), hard_ops=(1.7e4, 1.0e5),
-                      src="app11 2028 box ('~120-170', '1.7e4-1.0e5 T per shot: insertion + complete load with its "
-                          "angle rotations at D = 1e2-600'; M3 ruling 2026-10-04: angle rotations folded in, model "
-                          "17020.3-100516.3; referee G2 1.6e4-9.9e4 without them; the insertion alone 5.4e3 (R13) "
-                          "was the headline before)",
+    "2028": Published(lq=(120, 170), hard_ops=(1.2e4, 8.9e4),
+                      src="ruling 2026-12-19, after the explicit circuit: model 11658.1-89498.1 T per shot at "
+                          "D = 1e2-600 (the dipole's 24 strings, no PREPARE^dag, the load as built with its angle "
+                          "rotations, measured AND erasure), to be printed '1.2e4-8.9e4'. The app11 2028 box "
+                          "('~120-170', '1.7e4-1.0e5 T per shot: insertion + complete load with its angle "
+                          "rotations at D = 1e2-600') holds the count before the ruling, model 17020.3-100516.3 "
+                          "(M3 ruling 2026-10-04. Referee G2 1.6e4-9.9e4 without the angle rotations. The "
+                          "insertion alone 5.4e3 (R13) was the headline before)",
                       rel_tol=0.05),
     "2033": Published(lq=(74, 174), hard_ops=(9.6e8, 2.0e9),
                       src="app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', "
@@ -2450,7 +2987,7 @@ def printed_r25(a: Assumptions) -> dict:
     b, bp, h, apf = sim["f7p3_projection"], sim["f7p3p1_rabi"], sim["pf_rabi"], sim["pf_projection_0plus"]
     return {
         # 2028 (app11:127 and the 2028 box)
-        "t_shot_supply_2028:127": f"${i28['t_shot_s'][0]:.3f}$--${round_sig(i28['t_shot_s'][1], 2):.2f}$\\,s",
+        "t_shot_supply_2028:127": f"${i28['t_shot_s'][0]:.3f}$--${g2(i28['t_shot_s'][1])}$\\,s",
         "t_layers_2028:127": f"${g2(i28['t_depth_per_shot'][0] / 1e3)}\\times 10^{{3}}$ sequential T layers against "
                              f"${g2(i28['t_per_shot'][0] / 1e4)}\\times 10^{{4}}$ T gates",
         "f_star_d100_2028:127": f"at most ${g2(i28['f_star_per_end'][0])}$ factories",
@@ -2459,7 +2996,7 @@ def printed_r25(a: Assumptions) -> dict:
         "mlae_f_star_2028:127": f"ratio of ${g2(i28['mlae_f_star'])}$ and takes "
                                 f"${round_sig(i28['mlae_depth']['t_deepest'] * a.t_gate_s.value + a.shot_overhead_s.value, 2):.3f}$\\,s",
         "walls_2028:127": f"take ${round(w28[0] / 60)}$--${round(w28[1] / 60)}$ min and ${round(wae)}$ s on one machine",
-        "box_t_shot_2028:187": f"$\\sim {tsh[0]:.3f}$--${round_sig(tsh[1], 2):.2f}\\,$s per Hadamard-test shot",
+        "box_t_shot_2028:187": f"$\\sim {tsh[0]:.3f}$--${g2(tsh[1])}\\,$s per Hadamard-test shot",
         "box_wall_2028:189": f"$\\sim {round(w28[0] / 60)}$--${round(w28[1] / 60)}$ min (Hadamard test) or "
                              f"$\\ge {round(wae)}$ s (MLAE bound",   # SR-ch3-6 (2026-11-10): Cramer-Rao bound, not a count
         # 2033 deliverable (app11:149-151 and the box)
@@ -2506,9 +3043,13 @@ def INSTANCE_ROWS(a, era, r):
     """Rows for resources.json: one per costed instance the boxes quote."""
     env = a.rfi_t_2033.value
     if era == "2028":
+        i = r.intermediates
+        frac = i["fraction_with_load_angles"][1]
         return [(r"$^4$He dipole Hadamard", r.lq, r.hard_ops,
-                 {"note": "insertion + complete state load with its angle rotations (D = 1e2-600; 1.005x at D = 600); "
-                          "conditional on D"})]
+                 {"note": f"insertion of the dipole's {i['gamma_lcu']} strings without PREPARE^dag + complete state "
+                          f"load as built with its angle rotations (D = 1e2-600. {frac:.3f}x the 1e5 reference "
+                          f"count at D = 600, largest D under it {i['d_break']}). Conditional on D. Each AND is "
+                          "erased by a mid-circuit measurement (ruling 2026-12-19, after the explicit circuit)"})]
     s = survey(a)
     if era == "2033":
         rows = [(r"$^{27}$Al $sd$ (prep+insertion)", r.lq, r.hard_ops,
