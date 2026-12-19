@@ -1,0 +1,623 @@
+[
+ {
+  "file": "he4_dipole_D100_measured.qasm",
+  "recount": {
+   "ccx": 1571,
+   "rz": 48,
+   "t": 1,
+   "and_erasure": 1571,
+   "measure": 1,
+   "clifford": 7046,
+   "statements": 11809
+  },
+  "prepare": {
+   "first_column_max_dev": 2.498001805406602e-16,
+   "inverse_max_dev": 8.881784197001252e-15
+  },
+  "select": {
+   "address_values": 24,
+   "cases": 48,
+   "exact": true
+  },
+  "runs": [
+   {
+    "file": "he4_dipole_D100_measured.qasm",
+    "d": 100,
+    "qubits": 91,
+    "seed": 0,
+    "forced": null,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     6.38551211176325e-14,
+     6.372917133189368e-14,
+     1.2533184000308853e-13,
+     1.992960533909177e-13,
+     1.404288295536719e-13,
+     1.24834194790439e-13,
+     1.1302448667727856e-13
+    ],
+    "max_entries": 1638400,
+    "mid_measurements": 1571,
+    "max_dev_p_half": 6.661338147750939e-16,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 1.6646406475484434e-14,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 1.6646406475484434e-14,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 1.6639467581580534e-14,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 1.0444418402013024e-17,
+     "z_test_circuit": -0.7493377425068255,
+     "z_test_reference": -0.7493377425068257,
+     "z_test_dev": 2.220446049250313e-16
+    },
+    "norm_dropped": 2.4050535400398904e-30,
+    "dipole_from_circuit": 1.7610409744013484,
+    "dipole_loaded_state_reference": 1.761040974401347,
+    "dipole_target_state": 1.7610889793536137,
+    "load_fidelity_to_target": 0.9999996008221862,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 19.7,
+    "worst_deviation": 1.6646406475484434e-14,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   },
+   {
+    "file": "he4_dipole_D100_measured.qasm",
+    "d": 100,
+    "qubits": 91,
+    "seed": 1,
+    "forced": null,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     6.38551211176325e-14,
+     6.372917133189368e-14,
+     1.2533184000308853e-13,
+     1.992960533909177e-13,
+     1.404288295536719e-13,
+     1.24834194790439e-13,
+     1.1302448667727856e-13
+    ],
+    "max_entries": 1638400,
+    "mid_measurements": 1571,
+    "max_dev_p_half": 6.661338147750939e-16,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 1.6646406475484434e-14,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 1.6646406475484434e-14,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 1.6639467581580534e-14,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 1.0444418402013024e-17,
+     "z_test_circuit": -0.7493377425068255,
+     "z_test_reference": -0.7493377425068257,
+     "z_test_dev": 2.220446049250313e-16
+    },
+    "norm_dropped": 2.4050535400398904e-30,
+    "dipole_from_circuit": 1.7610409744013484,
+    "dipole_loaded_state_reference": 1.761040974401347,
+    "dipole_target_state": 1.7610889793536137,
+    "load_fidelity_to_target": 0.9999996008221862,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 18.8,
+    "worst_deviation": 1.6646406475484434e-14,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   },
+   {
+    "file": "he4_dipole_D100_measured.qasm",
+    "d": 100,
+    "qubits": 91,
+    "seed": 0,
+    "forced": 0,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     6.38551211176325e-14,
+     6.372917133189368e-14,
+     1.2533184000308853e-13,
+     1.992960533909177e-13,
+     1.404288295536719e-13,
+     1.24834194790439e-13,
+     1.1302448667727856e-13
+    ],
+    "max_entries": 1638400,
+    "mid_measurements": 1571,
+    "max_dev_p_half": 6.661338147750939e-16,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 1.6646406475484434e-14,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 1.6646406475484434e-14,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 1.6639467581580534e-14,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 1.0444418402013024e-17,
+     "z_test_circuit": -0.7493377425068255,
+     "z_test_reference": -0.7493377425068257,
+     "z_test_dev": 2.220446049250313e-16
+    },
+    "norm_dropped": 2.4050535400398904e-30,
+    "dipole_from_circuit": 1.7610409744013484,
+    "dipole_loaded_state_reference": 1.761040974401347,
+    "dipole_target_state": 1.7610889793536137,
+    "load_fidelity_to_target": 0.9999996008221862,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 17.6,
+    "worst_deviation": 1.6646406475484434e-14,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   },
+   {
+    "file": "he4_dipole_D100_measured.qasm",
+    "d": 100,
+    "qubits": 91,
+    "seed": 0,
+    "forced": 1,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     6.38551211176325e-14,
+     6.372917133189368e-14,
+     1.2533184000308853e-13,
+     1.992960533909177e-13,
+     1.404288295536719e-13,
+     1.24834194790439e-13,
+     1.1302448667727856e-13
+    ],
+    "max_entries": 1638400,
+    "mid_measurements": 1571,
+    "max_dev_p_half": 6.661338147750939e-16,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 1.6646406475484434e-14,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 1.6646406475484434e-14,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 1.6639467581580534e-14,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 1.0444418402013024e-17,
+     "z_test_circuit": -0.7493377425068255,
+     "z_test_reference": -0.7493377425068257,
+     "z_test_dev": 2.220446049250313e-16
+    },
+    "norm_dropped": 2.4050535400398904e-30,
+    "dipole_from_circuit": 1.7610409744013484,
+    "dipole_loaded_state_reference": 1.761040974401347,
+    "dipole_target_state": 1.7610889793536137,
+    "load_fidelity_to_target": 0.9999996008221862,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 17.5,
+    "worst_deviation": 1.6646406475484434e-14,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   }
+  ],
+  "passed": true
+ },
+ {
+  "file": "he4_dipole_D100_toffoli.qasm",
+  "recount": {
+   "ccx": 3142,
+   "rz": 48,
+   "t": 1,
+   "and_erasure": 0,
+   "measure": 1,
+   "clifford": 5475,
+   "statements": 8667
+  },
+  "prepare": {
+   "first_column_max_dev": 2.498001805406602e-16,
+   "inverse_max_dev": 8.881784197001252e-15
+  },
+  "select": {
+   "address_values": 24,
+   "cases": 48,
+   "exact": true
+  },
+  "runs": [
+   {
+    "file": "he4_dipole_D100_toffoli.qasm",
+    "d": 100,
+    "qubits": 91,
+    "seed": 0,
+    "forced": null,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     6.363731882417545e-14,
+     4.3159716767606455e-15,
+     1.5703278655105327e-13,
+     1.7694551407642798e-13,
+     2.180693727802307e-13,
+     9.970504085041127e-14,
+     1.1088026716146113e-13
+    ],
+    "max_entries": 819200,
+    "mid_measurements": 0,
+    "max_dev_p_half": 0.0,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 4.707345624410664e-13,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 4.707345624410664e-13,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 4.707345624410664e-13,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 9.69739903612216e-18,
+     "z_test_circuit": -0.7493377425068262,
+     "z_test_reference": -0.7493377425068257,
+     "z_test_dev": 4.440892098500626e-16
+    },
+    "norm_dropped": 2.9632003637456703e-30,
+    "dipole_from_circuit": 1.761040974401344,
+    "dipole_loaded_state_reference": 1.761040974401347,
+    "dipole_target_state": 1.7610889793536137,
+    "load_fidelity_to_target": 0.9999996008221862,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 4.7,
+    "worst_deviation": 4.707345624410664e-13,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   }
+  ],
+  "passed": true
+ },
+ {
+  "file": "he4_dipole_D600_measured.qasm",
+  "recount": {
+   "ccx": 12691,
+   "rz": 48,
+   "t": 1,
+   "and_erasure": 12691,
+   "measure": 1,
+   "clifford": 47409,
+   "statements": 85532
+  },
+  "prepare": {
+   "first_column_max_dev": 2.498001805406602e-16,
+   "inverse_max_dev": 8.881784197001252e-15
+  },
+  "select": {
+   "address_values": 24,
+   "cases": 48,
+   "exact": true
+  },
+  "runs": [
+   {
+    "file": "he4_dipole_D600_measured.qasm",
+    "d": 600,
+    "qubits": 106,
+    "seed": 0,
+    "forced": null,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     1.9921629037520568e-13,
+     1.33214255199864e-13,
+     5.776240716033828e-14,
+     9.576224571057249e-14,
+     1.1741099533184004e-13,
+     1.4155993595114464e-13,
+     1.7026185211103321e-13,
+     1.4540923860854947e-13,
+     1.3015219631582107e-13,
+     1.5383260233886898e-13
+    ],
+    "max_entries": 9830400,
+    "mid_measurements": 12691,
+    "max_dev_p_half": 1.887379141862766e-15,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 1.398881011029583e-14,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 1.398881011029583e-14,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 1.3974932322488034e-14,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 1.769077770938649e-17,
+     "z_test_circuit": -0.7493715417982305,
+     "z_test_reference": -0.7493715417982293,
+     "z_test_dev": 1.2212453270876722e-15
+    },
+    "norm_dropped": 2.302111784599214e-30,
+    "dipole_from_circuit": 1.7607776446751755,
+    "dipole_loaded_state_reference": 1.7607776446751846,
+    "dipole_target_state": 1.7608264405209562,
+    "load_fidelity_to_target": 0.9999993338899295,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 127.4,
+    "worst_deviation": 1.398881011029583e-14,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   },
+   {
+    "file": "he4_dipole_D600_measured.qasm",
+    "d": 600,
+    "qubits": 106,
+    "seed": 1,
+    "forced": null,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     1.9921629037520568e-13,
+     1.33214255199864e-13,
+     5.776240716033828e-14,
+     9.576224571057249e-14,
+     1.1741099533184004e-13,
+     1.4155993595114464e-13,
+     1.7026185211103321e-13,
+     1.4540923860854947e-13,
+     1.3015219631582107e-13,
+     1.5383260233886898e-13
+    ],
+    "max_entries": 9830400,
+    "mid_measurements": 12691,
+    "max_dev_p_half": 1.887379141862766e-15,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 1.398881011029583e-14,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 1.398881011029583e-14,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 1.3974932322488034e-14,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 1.769077770938649e-17,
+     "z_test_circuit": -0.7493715417982305,
+     "z_test_reference": -0.7493715417982293,
+     "z_test_dev": 1.2212453270876722e-15
+    },
+    "norm_dropped": 2.302111784599214e-30,
+    "dipole_from_circuit": 1.7607776446751755,
+    "dipole_loaded_state_reference": 1.7607776446751846,
+    "dipole_target_state": 1.7608264405209562,
+    "load_fidelity_to_target": 0.9999993338899295,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 162.6,
+    "worst_deviation": 1.398881011029583e-14,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   },
+   {
+    "file": "he4_dipole_D600_measured.qasm",
+    "d": 600,
+    "qubits": 106,
+    "seed": 0,
+    "forced": 0,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     1.9921629037520568e-13,
+     1.33214255199864e-13,
+     5.776240716033828e-14,
+     9.576224571057249e-14,
+     1.1741099533184004e-13,
+     1.4155993595114464e-13,
+     1.7026185211103321e-13,
+     1.4540923860854947e-13,
+     1.3015219631582107e-13,
+     1.5383260233886898e-13
+    ],
+    "max_entries": 9830400,
+    "mid_measurements": 12691,
+    "max_dev_p_half": 1.887379141862766e-15,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 1.398881011029583e-14,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 1.398881011029583e-14,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 1.3974932322488034e-14,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 1.769077770938649e-17,
+     "z_test_circuit": -0.7493715417982305,
+     "z_test_reference": -0.7493715417982293,
+     "z_test_dev": 1.2212453270876722e-15
+    },
+    "norm_dropped": 2.302111784599214e-30,
+    "dipole_from_circuit": 1.7607776446751755,
+    "dipole_loaded_state_reference": 1.7607776446751846,
+    "dipole_target_state": 1.7608264405209562,
+    "load_fidelity_to_target": 0.9999993338899295,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 144.7,
+    "worst_deviation": 1.398881011029583e-14,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   },
+   {
+    "file": "he4_dipole_D600_measured.qasm",
+    "d": 600,
+    "qubits": 106,
+    "seed": 0,
+    "forced": 1,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     1.9921629037520568e-13,
+     1.33214255199864e-13,
+     5.776240716033828e-14,
+     9.576224571057249e-14,
+     1.1741099533184004e-13,
+     1.4155993595114464e-13,
+     1.7026185211103321e-13,
+     1.4540923860854947e-13,
+     1.3015219631582107e-13,
+     1.5383260233886898e-13
+    ],
+    "max_entries": 9830400,
+    "mid_measurements": 12691,
+    "max_dev_p_half": 1.887379141862766e-15,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 1.398881011029583e-14,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 1.398881011029583e-14,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 1.3974932322488034e-14,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 1.769077770938649e-17,
+     "z_test_circuit": -0.7493715417982305,
+     "z_test_reference": -0.7493715417982293,
+     "z_test_dev": 1.2212453270876722e-15
+    },
+    "norm_dropped": 2.302111784599214e-30,
+    "dipole_from_circuit": 1.7607776446751755,
+    "dipole_loaded_state_reference": 1.7607776446751846,
+    "dipole_target_state": 1.7608264405209562,
+    "load_fidelity_to_target": 0.9999993338899295,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 151.9,
+    "worst_deviation": 1.398881011029583e-14,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   }
+  ],
+  "passed": true
+ },
+ {
+  "file": "he4_dipole_D600_toffoli.qasm",
+  "recount": {
+   "ccx": 25382,
+   "rz": 48,
+   "t": 1,
+   "and_erasure": 0,
+   "measure": 1,
+   "clifford": 34718,
+   "statements": 60150
+  },
+  "prepare": {
+   "first_column_max_dev": 2.498001805406602e-16,
+   "inverse_max_dev": 8.881784197001252e-15
+  },
+  "select": {
+   "address_values": 24,
+   "cases": 48,
+   "exact": true
+  },
+  "runs": [
+   {
+    "file": "he4_dipole_D600_toffoli.qasm",
+    "d": 600,
+    "qubits": 106,
+    "seed": 0,
+    "forced": null,
+    "factorization_residuals": [
+     1.3798999253225128e-15,
+     1.989921443473699e-13,
+     7.671557749120306e-14,
+     1.5314377338894913e-13,
+     1.0343706671844945e-14,
+     4.7279906098527256e-14,
+     1.4117290263475034e-13,
+     1.7082196724929727e-13,
+     6.627784362706556e-14,
+     1.3891462391147732e-13,
+     5.427090734612263e-14
+    ],
+    "max_entries": 4915200,
+    "mid_measurements": 0,
+    "max_dev_p_half": 0.0,
+    "checks": {
+     "gradient_state_max_dev": 9.69739903612216e-18,
+     "after_step1": {
+      "max_dev": 3.3861802251067274e-13,
+      "norm_outside": 0.0
+     },
+     "after_step2": {
+      "max_dev": 3.3861802251067274e-13,
+      "norm_outside": 0.0
+     },
+     "loaded_state": {
+      "max_dev": 3.3861802251067274e-13,
+      "norm_outside": 0.0
+     },
+     "gradient_state_after_load_max_dev": 9.69739903612216e-18,
+     "z_test_circuit": -0.7493715417982305,
+     "z_test_reference": -0.7493715417982293,
+     "z_test_dev": 1.2212453270876722e-15
+    },
+    "norm_dropped": 2.3424398935444433e-30,
+    "dipole_from_circuit": 1.7607776446751755,
+    "dipole_loaded_state_reference": 1.7607776446751846,
+    "dipole_target_state": 1.7608264405209562,
+    "load_fidelity_to_target": 0.9999993338899295,
+    "c0": 7.599119062526798,
+    "lambda_lcu": 7.790983633888255,
+    "n_strings": 24,
+    "seconds": 43.1,
+    "worst_deviation": 3.3861802251067274e-13,
+    "passed": true,
+    "dipole_full_ci": 1.7608250311246698
+   }
+  ],
+  "passed": true
+ }
+]
