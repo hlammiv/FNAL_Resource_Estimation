@@ -2,7 +2,9 @@
 
 Copied unchanged into every claims/<slug>/reproductions/<id>/ as reproduce.py. It reads only
 the files beside it and runs inside the CUDA-Q Logical (QLX) alpha container image, whose id
-is recorded in results.json. Outside the standard library it needs only `qlx`:
+is recorded in results.json. On a machine without docker the wrapper qac/bin/qlx-python of the
+source repository runs the files of that image outside the container, and the image name in
+results.json then says so. Outside the standard library it needs only `qlx`:
 
     circuit.qasm     the circuit, byte for byte the file named in instance.json
     instance.json    claim and reproduction ids, the circuit's sha256, walk steps, eps_syn
@@ -10,7 +12,7 @@ is recorded in results.json. Outside the standard library it needs only `qlx`:
 
 What it does
     1. Replays the circuit gate by gate as a `@qlx.logical` kernel on the circuit's own qubits.
-       A Toffoli is H, CCZ, H. A swap relabels two wires.
+       A Toffoli is H, CCZ, H. A swap relabels two wires. A controlled Y is S-dagger, CX, S.
     2. Tier 0 (qlx.logical.logical_profile_k) gives the logical counts with every rotation
        kept as a rotation. These go into the `logical` block.
     3. QLX does not synthesize rotations below Tier 0, so for the physical tiers every rotation
@@ -38,13 +40,41 @@ erasure-converted errors. Without it the scheduler's surface-code default applie
 
 QLX's scheduler places every production task in the one factory region that the gate's gadget
 names, with at most `pipeline_depth` attempts under way at a time. The n factories of a kind
-are therefore declared as one bank: a single region with n times the tiles and n times the
+are thus declared as one group: a single region with n times the tiles and n times the
 pipeline depth of the stock factory.
 
 QLX's scheduler stops expanding a program at 100,000 tasks and then returns a lower bound.
 That warning is an error here. A circuit above the limit is cut into consecutive pieces
 that are scheduled one after the other, and wall time and failure probability are summed.
 Identical pieces are scheduled once. The sum is an upper bound on the schedule of the whole.
+When instance.json states that the circuit is an assembly of steps (`assembly`), the circuit is
+first cut at the step boundaries, so that a step is scheduled once however many times it occurs.
+
+Measurement with feed-forward. A circuit may erase an ancilla by a mid-circuit measurement
+and apply Clifford gates on the outcome, `m = measure t; if (m) { cz a, b; x t; }`. The
+kernel holds this as written. A measurement whose outcome is read, or whose qubit is used
+again, is QLX's non-destructive `mpp` in the Z basis. Consecutive gates under the same
+outcome are one `m.if_` block whose other branch is empty. What QLX does with it:
+    Tier 0 counts the measurement and does not look inside the block. No T gate, rotation
+    or CCZ is conditioned, so the counts of the `logical` block do not depend on that.
+    Tier 3 schedules the gates of the block on every outcome. A conditioned gate is thus
+    charged its rounds and its error as if the outcome were always one. The schedule adds no
+    wait for the outcome and no reaction time.
+A cut never falls between a measurement and a gate that reads its outcome. The numbers of
+measurements with feed-forward, conditioned gates and blocks are recorded in `tool_counts`.
+
+Tasks the scheduler leaves out. QLX 0.1.0 passes a logical qubit to a gadget as a patch and
+its syndrome, and its scheduler pairs these operands with the gadget's arguments one by one.
+For a gadget on one qubit that is right. For a gadget on two or three qubits the pairing is
+off, and the scheduler no longer knows where some qubit is. In small tests that was the target
+of a CX and the second qubit of a CZ. While a qubit is lost in this way the scheduler emits no
+task for a gate on it, be it a Clifford gate, the injection of a T state or a measurement. A
+later gadget can bring the qubit back. The production of every T and CCZ state was scheduled
+in all tests. This concerns every circuit, with or without feed-forward, and the script does
+not repair it. For a circuit with feed-forward `tool_counts` thus also holds, from the
+schedule itself, the `measure_product` tasks, the state productions and the state injections,
+beside the number of T and CCZ states the kernel asks for. Wall time and failure probability
+are those of the tasks the scheduler emits.
 """
 
 from __future__ import annotations
@@ -67,27 +97,64 @@ SCHEDULER_LIMIT = 100_000            # tasks at which qlx.estimate.schedule trun
 ONE_QUBIT = ("x", "y", "z", "h", "s", "sdg", "t", "tdg")
 PINNED = ("numpy", "stim", "PyMatching")     # the pip packages of the image that QLX builds on
 
+CONDITIONED = ("x", "y", "z", "h", "s", "sdg", "cx", "cy", "cz")   # Clifford gates an `if` may hold
+
 _DECL = re.compile(r"^(qubit|bit)(?:\[(\d+)\])?\s+([A-Za-z_]\w*)$")
 _GATE = re.compile(r"^([a-z]+)\s*(?:\(([^)]*)\))?\s+(.+)$")
-_MEASURE = re.compile(r"^(?:[A-Za-z_]\w*(?:\[\d+\])?\s*=\s*)?measure\s+(.+)$")
+_MEASURE = re.compile(r"^(?:([A-Za-z_]\w*(?:\[\d+\])?)\s*=\s*)?measure\s+(.+)$")
 _OPERAND = re.compile(r"^([A-Za-z_]\w*)(?:\[(\d+)\])?$")
-_ARITY = {**{g: 1 for g in ONE_QUBIT}, "rz": 1, "cx": 2, "cz": 2, "swap": 2, "ccx": 3}
+# One `if (bit) { gates }` block, or one statement up to its semicolon.
+_CHUNK = re.compile(r"\s*(?:if\s*\(([^(){};]*)\)\s*\{([^{}]*)\}|([^;{}]*);)")
+_ARITY = {**{g: 1 for g in ONE_QUBIT}, "rz": 1, "cx": 2, "cy": 2, "cz": 2, "swap": 2, "ccx": 3}
 
 
 # ------------------------------------------------------------------ the circuit file
 
-def parse(text: str) -> tuple[int, list[tuple[str, tuple[int, ...]]]]:
-    """(declared qubits, [(gate, flat qubit indices)]) of an OpenQASM 3 file in the circuits'
-    gate set. Anything else raises."""
-    registers: dict[str, tuple[int, int]] = {}
-    n_qubits = 0
-    ops: list[tuple[str, tuple[int, ...]]] = []
+def _statements(text: str):
+    """(condition, statement) pairs in file order. The condition is None outside an `if`."""
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = "\n".join(line.split("//", 1)[0] for line in text.splitlines())
+    pos = 0
+    while True:
+        chunk = _CHUNK.match(text, pos)
+        if not chunk:
+            break
+        pos = chunk.end()
+        condition, block, plain = chunk.groups()
+        if condition is None:
+            if plain.strip():
+                yield None, plain.strip()
+            continue
+        inner = block.split(";")
+        if inner[-1].strip() or not any(part.strip() for part in inner):
+            raise ValueError(f"cannot read the block of `if ({condition.strip()})`: {block.strip()!r}")
+        for part in inner[:-1]:
+            if part.strip():
+                yield condition.strip(), part.strip()
+    rest = text[pos:].strip()
+    if rest:
+        raise ValueError(f"cannot read statement {rest.splitlines()[0][:80]!r}")
 
-    def flat(operand: str) -> int:
+
+def parse(text: str) -> tuple[int, list[tuple[str, tuple[int, ...], int | None]]]:
+    """(declared qubits, [(gate, flat qubit indices, classical bit)]) of an OpenQASM 3 file in
+    the circuits' gate set. The bit is None for a plain gate, the bit a measurement writes
+    (None when it writes none), or the bit a gate inside `if (bit) { }` reads. Anything else
+    raises: an `else`, a nested `if`, a condition that is not one declared bit, a condition on
+    a bit that no earlier measurement has written, a conditioned gate that is not a Clifford
+    gate, a conditioned swap or measurement."""
+    registers: dict[str, tuple[int, int]] = {}
+    bits: dict[str, tuple[int, int]] = {}
+    n_qubits = n_bits = 0
+    written: set[int] = set()
+    ops: list[tuple[str, tuple[int, ...], int | None]] = []
+
+    def flat(operand: str, table: dict | None = None, kind: str = "qubit") -> int:
+        table = registers if table is None else table
         m = _OPERAND.match(operand.strip())
-        if not m or m.group(1) not in registers:
-            raise ValueError(f"unknown qubit operand {operand!r}")
-        offset, size = registers[m.group(1)]
+        if not m or m.group(1) not in table:
+            raise ValueError(f"unknown {kind} operand {operand!r}")
+        offset, size = table[m.group(1)]
         if m.group(2) is None and size != 1:
             raise ValueError(f"whole-register operand {operand!r} is not supported")
         index = int(m.group(2) or 0)
@@ -95,32 +162,47 @@ def parse(text: str) -> tuple[int, list[tuple[str, tuple[int, ...]]]]:
             raise ValueError(f"index out of range in {operand!r}")
         return offset + index
 
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    for line in text.splitlines():
-        for stmt in line.split("//", 1)[0].split(";"):
-            stmt = stmt.strip()
-            if not stmt or stmt.startswith("OPENQASM") or stmt.startswith("include"):
-                continue
-            decl = _DECL.match(stmt)
-            if decl:
-                if decl.group(1) == "qubit":
-                    registers[decl.group(3)] = (n_qubits, int(decl.group(2) or 1))
-                    n_qubits += int(decl.group(2) or 1)
-                continue
-            meas = _MEASURE.match(stmt)
-            if meas:
-                ops.append(("measure", (flat(meas.group(1)),)))
-                continue
-            gate = _GATE.match(stmt)
-            if not gate or gate.group(1) not in _ARITY:
-                raise ValueError(f"cannot read statement {stmt!r}")
-            name = gate.group(1)
-            qubits = tuple(flat(o) for o in gate.group(3).split(","))
-            if len(qubits) != _ARITY[name] or len(set(qubits)) != len(qubits):
-                raise ValueError(f"bad operands in {stmt!r}")
-            if (name == "rz") != (gate.group(2) is not None):
-                raise ValueError(f"unexpected parameter in {stmt!r}")
-            ops.append((name, qubits))
+    for condition, stmt in _statements(text):
+        if condition is None and (stmt.startswith("OPENQASM") or stmt.startswith("include")):
+            continue
+        decl = _DECL.match(stmt)
+        if decl and condition is None:
+            kind, size, name = decl.group(1), int(decl.group(2) or 1), decl.group(3)
+            if name in registers or name in bits:
+                raise ValueError(f"{name!r} is declared twice")
+            if kind == "qubit":
+                registers[name] = (n_qubits, size)
+                n_qubits += size
+            else:
+                bits[name] = (n_bits, size)
+                n_bits += size
+            continue
+        meas = _MEASURE.match(stmt)
+        if meas:
+            if condition is not None:
+                raise ValueError(f"a measurement inside `if ({condition})` is not supported")
+            bit = flat(meas.group(1), bits, "bit") if meas.group(1) is not None else None
+            if bit is not None:
+                written.add(bit)
+            ops.append(("measure", (flat(meas.group(2)),), bit))
+            continue
+        gate = _GATE.match(stmt)
+        if not gate or gate.group(1) not in _ARITY:
+            raise ValueError(f"cannot read statement {stmt!r}")
+        name = gate.group(1)
+        qubits = tuple(flat(o) for o in gate.group(3).split(","))
+        if len(qubits) != _ARITY[name] or len(set(qubits)) != len(qubits):
+            raise ValueError(f"bad operands in {stmt!r}")
+        if (name == "rz") != (gate.group(2) is not None):
+            raise ValueError(f"unexpected parameter in {stmt!r}")
+        control = None
+        if condition is not None:
+            if name not in CONDITIONED:
+                raise ValueError(f"gate {name!r} inside `if ({condition})` is not supported")
+            control = flat(condition, bits, "bit")
+            if control not in written:
+                raise ValueError(f"`if ({condition})` reads a bit that no measurement has written")
+        ops.append((name, qubits, control))
     if n_qubits == 0:
         raise ValueError("no qubit declaration found")
     return n_qubits, ops
@@ -128,11 +210,23 @@ def parse(text: str) -> tuple[int, list[tuple[str, tuple[int, ...]]]]:
 
 def rotation_depth(n_qubits: int, ops: list) -> int:
     """Layers that hold a rotation, with the layering rule of the QDK's logical counter. QLX
-    reports a T depth and no rotation depth, so this one figure is counted here."""
+    reports a T depth and no rotation depth, so this one figure is counted here.
+
+    A classically controlled gate is walked on every outcome and waits for the outcome: a
+    measurement gives its bit the layer of the measured qubit, and a conditioned gate brings
+    its qubits to the latest layer among them and that bit."""
     layer = [0] * n_qubits
+    bit_layer: dict[int, int] = {}
     with_rotation: set[int] = set()
-    for name, qubits in ops:
-        if name in ("t", "tdg"):
+    for name, qubits, bit in ops:
+        if name == "measure":
+            if bit is not None:
+                bit_layer[bit] = layer[qubits[0]]
+        elif bit is not None:
+            top = max(bit_layer[bit], *(layer[q] for q in qubits))
+            for q in qubits:
+                layer[q] = top
+        elif name in ("t", "tdg"):
             layer[qubits[0]] += 1
         elif name == "rz":
             with_rotation.add(layer[qubits[0]])
@@ -141,7 +235,7 @@ def rotation_depth(n_qubits: int, ops: list) -> int:
             top = max(layer[q] for q in qubits) + 1
             for q in qubits:
                 layer[q] = top
-        elif name in ("cx", "cz", "swap"):
+        elif name in ("cx", "cy", "cz", "swap"):
             top = max(layer[q] for q in qubits)
             for q in qubits:
                 layer[q] = top
@@ -157,41 +251,133 @@ def count(ops: list, name: str) -> int:
     return sum(1 for op in ops if op[0] == name)
 
 
+def conditioned(op: tuple) -> bool:
+    """True for a gate inside an `if`."""
+    return op[0] != "measure" and op[2] is not None
+
+
+def readers(ops: list) -> dict[int, int]:
+    """{index of a measurement: index of the last gate that reads its outcome}, for the
+    measurements with feed-forward. A condition on a bit that nothing before it in `ops` has
+    written raises, so a piece of a circuit that is cut inside a feed-forward cannot be read."""
+    last_write: dict[int, int] = {}
+    read: dict[int, int] = {}
+    for index, op in enumerate(ops):
+        if op[0] == "measure":
+            if op[2] is not None:
+                last_write[op[2]] = index
+        elif op[2] is not None:
+            if op[2] not in last_write:
+                raise ValueError("a conditioned gate reads a bit that no measurement before it has written")
+            read[last_write[op[2]]] = index
+    return read
+
+
+def blocks(ops: list) -> int:
+    """Runs of consecutive gates under one outcome. Each is one `m.if_` of the kernel."""
+    return sum(1 for k, op in enumerate(ops) if conditioned(op)
+               and (k == 0 or not conditioned(ops[k - 1]) or ops[k - 1][2] != op[2]))
+
+
+def classical_control(ops: list) -> dict[str, int]:
+    """The feed-forward of a circuit as it goes into `tool_counts`. Empty without any."""
+    gates = sum(1 for op in ops if conditioned(op))
+    if not gates:
+        return {}
+    return {"feed_forward_measurement_count": len(readers(ops)), "conditioned_gate_count": gates,
+            "conditional_block_count": blocks(ops)}
+
+
+def kept_measurements(ops: list) -> set[int]:
+    """Indices of the measurements that leave their qubit in the circuit: the outcome is read,
+    or a later gate acts on the qubit. The kernel holds these as `mpp` and the others as `mz`."""
+    read = readers(ops)
+    last_use: dict[int, int] = {}
+    for index, (_, qubits, _) in enumerate(ops):
+        for qubit in qubits:
+            last_use[qubit] = index
+    return {index for index, op in enumerate(ops) if op[0] == "measure" and (index in read or last_use[op[1][0]] > index)}
+
+
 # ------------------------------------------------------------------ kernel and device
 
 def make_kernel(n_qubits: int, ops: list, ladder: int | None):
     """The circuit as a `@qlx.logical` kernel. `ladder` None keeps each rotation as one
-    rotation (Tier 0). An integer replaces it by that many T gates (Tiers 1 to 3)."""
+    rotation (Tier 0). An integer replaces it by that many T gates (Tiers 1 to 3).
+
+    A measurement is the destructive `mz` when nothing follows it on its qubit and nothing
+    reads its outcome, as for a final readout. Otherwise it is the non-destructive `mpp` in
+    the Z basis. Consecutive gates under one outcome are one `m.if_` with an empty other branch."""
     import qlx
     import qlx.logical
+
+    kept = kept_measurements(ops)
+
+    def gate(m, q, name: str, a: tuple) -> None:
+        """One gate on the wires `q`, a list or a dict from qubit index to wire."""
+        if name in ONE_QUBIT:
+            q[a[0]] = getattr(m, name)(q[a[0]])
+        elif name == "cx":
+            q[a[0]], q[a[1]] = m.cx(q[a[0]], q[a[1]])
+        elif name == "cz":
+            q[a[0]], q[a[1]] = m.cz(q[a[0]], q[a[1]])
+        elif name == "cy":
+            q[a[1]] = m.sdg(q[a[1]])
+            q[a[0]], q[a[1]] = m.cx(q[a[0]], q[a[1]])
+            q[a[1]] = m.s(q[a[1]])
+        elif name == "swap":
+            q[a[0]], q[a[1]] = q[a[1]], q[a[0]]
+        elif name == "ccx":
+            q[a[2]] = m.h(q[a[2]])
+            q[a[0]], q[a[1]], q[a[2]] = m.ccz(q[a[0]], q[a[1]], q[a[2]])
+            q[a[2]] = m.h(q[a[2]])
+        elif name == "rz":
+            if ladder is None:
+                q[a[0]] = m.rz(q[a[0]], 0.3)     # any angle that is not a multiple of pi/4
+            else:
+                for _ in range(ladder):
+                    q[a[0]] = m.t(q[a[0]])
+        else:
+            raise ValueError(name)
 
     @qlx.logical
     def circuit(m):
         q = list(m.alloc(n_qubits, region=m.compute))
+        outcome: dict[int, object] = {}
         bit = None
-        for name, a in ops:
-            if name in ONE_QUBIT:
-                q[a[0]] = getattr(m, name)(q[a[0]])
-            elif name == "cx":
-                q[a[0]], q[a[1]] = m.cx(q[a[0]], q[a[1]])
-            elif name == "cz":
-                q[a[0]], q[a[1]] = m.cz(q[a[0]], q[a[1]])
-            elif name == "swap":
-                q[a[0]], q[a[1]] = q[a[1]], q[a[0]]
-            elif name == "ccx":
-                q[a[2]] = m.h(q[a[2]])
-                q[a[0]], q[a[1]], q[a[2]] = m.ccz(q[a[0]], q[a[1]], q[a[2]])
-                q[a[2]] = m.h(q[a[2]])
-            elif name == "rz":
-                if ladder is None:
-                    q[a[0]] = m.rz(q[a[0]], 0.3)     # any angle that is not a multiple of pi/4
+        index = 0
+        while index < len(ops):
+            name, a, c = ops[index]
+            if name == "measure":
+                if index in kept:
+                    bit = m.mpp([q[a[0]]], "Z")
                 else:
-                    for _ in range(ladder):
-                        q[a[0]] = m.t(q[a[0]])
-            elif name == "measure":
-                bit = m.mz(q[a[0]])
+                    bit = m.mz(q[a[0]])
+                if c is not None:
+                    outcome[c] = bit
+                index += 1
+            elif c is not None:
+                stop = index
+                while stop < len(ops) and conditioned(ops[stop]) and ops[stop][2] == c:
+                    stop += 1
+                block = ops[index:stop]
+                wires = list(dict.fromkeys(qubit for _, qubits, _ in block for qubit in qubits))
+
+                def then(*taken, block=block, wires=wires):
+                    inner = dict(zip(wires, taken))
+                    for inner_name, inner_a, _ in block:
+                        if inner_name not in CONDITIONED:
+                            raise ValueError(inner_name)
+                        gate(m, inner, inner_name, inner_a)
+                    return tuple(inner[w] for w in wires)
+
+                out = m.if_(outcome[c], then, lambda *taken: taken, operands=tuple(q[w] for w in wires))
+                for w, wire in zip(wires, out):
+                    q[w] = wire
+                index = stop
             else:
-                raise ValueError(name)
+                gate(m, q, name, a)
+                index += 1
         return bit
 
     return circuit
@@ -335,7 +521,7 @@ def tricycle_state_error(tri: dict) -> float:
 
 
 def ccz_production(spec: dict, n_ccz: int, tag: str):
-    """(code, production spec of the bank, tiles per factory) for the scenario's CCZ factories."""
+    """(code, production spec of the group, tiles per factory) for the scenario's CCZ factories."""
     import dataclasses
     import qlx.fabric as fq
     from qlx.fabric.codes import Surface
@@ -456,7 +642,7 @@ def build_device(n_qubits: int, distance: int, spec: dict, n_ccz: int, n_t: int)
                              ports=[0, 1]),
         "decoder": fq.decoder_config(decoder="mwpm", weights="circuit-level"),
     }
-    # One bank per kind of state (see the module docstring).
+    # One region per kind of state (see the module docstring).
     port = 0
     for kind, number, code, produces, tiles in (("ccz", n_ccz, CczCode, ccz_spec, ccz_tiles),
                                                 ("t", n_t, TCode, t_spec, t_tiles)):
@@ -500,8 +686,37 @@ def rounds_per_state(spec: dict) -> tuple[float, float]:
 def tasks_estimate(ops: list, ladder: int) -> int:
     """Rough number of scheduler tasks of a list of gates. A wrong guess cannot pass
     unnoticed, because the scheduler's truncation warning is an error (see `schedule`)."""
-    weight = {"ccx": 6, "rz": 2 * ladder, "t": 2, "tdg": 2, "swap": 0}
-    return sum(weight.get(name, 1) for name, _ in ops)
+    weight = {"ccx": 6, "rz": 2 * ladder, "t": 2, "tdg": 2, "swap": 0, "cy": 3}
+    return sum(3 if conditioned(op) else weight.get(op[0], 1) for op in ops)
+
+
+def segments(text: str, ops: list, assembly: dict | None) -> list[tuple[list, int]]:
+    """[(gates of a step, how often that step occurs)] for a circuit that instance.json states
+    to be an assembly of steps, and [(ops, 1)] otherwise.
+
+    `assembly` gives the lines of the header, the number of steps, the lines of one step and
+    the lines that follow the last step. Steps that differ only in the angles of their
+    rotations are the same step here, because a rotation is scheduled as a T ladder whatever
+    its angle. Every step must read only outcomes that it has measured itself, and the steps
+    must add up to the circuit, or the run stops."""
+    if not assembly:
+        return [(ops, 1)]
+    lines = text.splitlines()
+    head, per, steps = assembly["header_lines"], assembly["lines_per_step"], assembly["steps"]
+    if len(lines) != head + steps * per + assembly["epilogue_lines"]:
+        raise SystemExit("the circuit does not have the lines that `assembly` in instance.json states")
+    bodies = [lines[head + k * per:head + (k + 1) * per] for k in range(steps)]
+    if assembly["epilogue_lines"]:
+        bodies.append(lines[head + steps * per:])
+    merged: dict[tuple, int] = {}
+    total: list = []
+    for body in bodies:
+        part = parse("\n".join(lines[:head] + body) + "\n")[1]
+        total += part
+        merged[tuple(part)] = merged.get(tuple(part), 0) + 1
+    if total != ops:
+        raise SystemExit("the steps that `assembly` in instance.json states do not add up to the circuit")
+    return [(list(part), times) for part, times in merged.items()]
 
 
 def pieces(ops: list, ladder: int, max_tasks: int) -> list[tuple[list, int]]:
@@ -509,13 +724,25 @@ def pieces(ops: list, ladder: int, max_tasks: int) -> list[tuple[list, int]]:
 
     Returns [(piece, multiplicity)] with identical pieces merged. Among the smallest few
     numbers of pieces that fit, the one with the fewest distinct pieces is taken, so a circuit
-    made of repeated steps is scheduled once per distinct step.
+    made of repeated steps is scheduled once per distinct step. A cut that would fall between
+    a measurement and a gate that reads its outcome moves forward to the first place after
+    that gate, so every piece holds its own feed-forward.
     """
     fewest = max(1, math.ceil(tasks_estimate(ops, ladder) / max_tasks))
+    inside = [False] * (len(ops) + 1)          # inside[i]: a cut before gate i splits a feed-forward
+    for measured, last_reader in readers(ops).items():
+        for i in range(measured + 1, last_reader + 1):
+            inside[i] = True
     best = None
     for k in range(fewest, fewest + 12):
         size = math.ceil(len(ops) / k)
-        cut = [ops[i:i + size] for i in range(0, len(ops), size)]
+        bounds = []
+        for i in list(range(0, len(ops), size)) + [len(ops)]:
+            while inside[i]:
+                i += 1
+            if not bounds or i > bounds[-1]:
+                bounds.append(i)
+        cut = [ops[i:j] for i, j in zip(bounds, bounds[1:])]
         merged: dict[tuple, int] = {}
         for piece in cut:
             merged[tuple(piece)] = merged.get(tuple(piece), 0) + 1
@@ -526,23 +753,33 @@ def pieces(ops: list, ladder: int, max_tasks: int) -> list[tuple[list, int]]:
     return [(list(piece), times) for piece, times in best.items()]
 
 
-def schedule(n_qubits: int, ops: list, ladder: int, distance: int, spec: dict, n_ccz: int, n_t: int) -> dict:
-    """Tier 3 on one device. Sums rounds and the failure budget over the pieces."""
+def plan(parts: list, ladder: int, max_tasks: int) -> list[tuple[list, int]]:
+    """[(piece, how often it is scheduled)] for the steps of `segments`, each cut by `pieces`."""
+    return [(piece, times * repeats) for part, repeats in parts for piece, times in pieces(part, ladder, max_tasks)]
+
+
+def schedule(n_qubits: int, parts: list, ladder: int, distance: int, spec: dict, n_ccz: int, n_t: int) -> dict:
+    """Tier 3 on one device. Sums rounds and the failure budget over the pieces of `plan`."""
     import qlx.estimate as est
     import qlx.logical
 
     device = build_device(n_qubits, distance, spec, n_ccz, n_t)
     total = {"rounds": 0, "p_gadget": 0.0, "p_idle": 0.0, "p_factory": 0.0, "p_decoder_stall": 0.0,
-             "p_transfer": 0.0, "active_volume": 0.0, "pieces": 0, "distinct_pieces": 0}
+             "p_transfer": 0.0, "active_volume": 0.0, "pieces": 0, "distinct_pieces": 0,
+             "product_measurements": 0, "productions": 0, "injections": 0}
     regions = None
-    for piece, times in pieces(ops, ladder, spec["max_tasks_per_piece"]):
+    for piece, times in plan(parts, ladder, spec["max_tasks_per_piece"]):
         lowered = qlx.logical.lower(make_kernel(n_qubits, piece, ladder), device)
         with warnings.catch_warnings():
             warnings.simplefilter("error", RuntimeWarning)      # "task count exceeded ...; truncating"
             law = scaling_of(spec)
             estimate, diagram = est.schedule(lowered.module) if law is None else est.schedule(lowered.module, scaling=law)
-        if len(list(diagram.entries)) >= SCHEDULER_LIMIT:
+        tasks = [entry.op_name for entry in diagram.entries]
+        if len(tasks) >= SCHEDULER_LIMIT:
             raise SystemExit(f"{spec['id']}: a piece reached the scheduler's {SCHEDULER_LIMIT} task limit")
+        for key, task in (("product_measurements", "fabric.measure_product"), ("productions", "fabric.produce_resource"),
+                          ("injections", "fabric.inject")):
+            total[key] += times * tasks.count(task)
         budget = estimate.failure_budget
         total["rounds"] += times * int(diagram.total_rounds)
         for key in ("p_gadget", "p_idle", "p_factory", "p_decoder_stall", "p_transfer"):
@@ -560,8 +797,9 @@ def schedule(n_qubits: int, ops: list, ladder: int, distance: int, spec: dict, n
     return total
 
 
-def physical(n_qubits: int, ops: list, ladder: int, spec: dict) -> dict:
+def physical(n_qubits: int, ops: list, ladder: int, spec: dict, parts: list | None = None) -> dict:
     """One scenario: the smallest listed compute distance that meets the failure budget.
+    `parts` is the circuit as `segments` gives it, the whole circuit as one part by default.
 
     A schedule of a large circuit takes minutes, so not every distance is scheduled. The
     circuit is scheduled at the first listed distance. The failure probability at the other
@@ -581,10 +819,11 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict) -> dict:
     distances = spec["distances"]
     scaling = scaling_of(spec) or Scaling.surface()     # the latter is the default of qlx.estimate.schedule
     scheduled: dict[int, dict] = {}
+    parts = [(ops, 1)] if parts is None else parts
 
     def at(distance: int) -> dict:
         if distance not in scheduled:
-            scheduled[distance] = schedule(n_qubits, ops, ladder, distance, spec, n_ccz, n_t)
+            scheduled[distance] = schedule(n_qubits, parts, ladder, distance, spec, n_ccz, n_t)
             found = scheduled[distance]
             print(spec["id"], "d =", distance, "failure", f"{found['failure']:.4g}", "rounds", found["rounds"], flush=True)
         return scheduled[distance]
@@ -627,6 +866,20 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict) -> dict:
     else:
         ccz_design = f"catalysed CCZ factories at distances {ccz['d1']} and {ccz['d2']}"
     cut = "" if found["pieces"] == 1 else f", scheduled in {found['pieces']} consecutive pieces"
+    if len(parts) > 1 or parts[0][1] > 1:
+        cut += f" cut at the step boundaries, {found['distinct_pieces']} of them distinct"
+    control = classical_control(ops)
+    if control:
+        cut += (f". The {control['feed_forward_measurement_count']} measurements with feed-forward are non-destructive "
+                f"Z measurements. The {control['conditioned_gate_count']} classically controlled Clifford gates are "
+                f"scheduled on every outcome, in {control['conditional_block_count']} blocks, with no wait for the "
+                f"outcome and no reaction time. The schedule holds {found['product_measurements']} of these measurements "
+                f"and {found['injections']} of the {ccz_states + t_states} injections of a T or CCZ state as tasks. "
+                "QLX's scheduler mispairs the operands of a gadget on more than one qubit and emits no task for a "
+                "gate on a qubit it has lost in this way")
+        control = {**control, "scheduled_product_measurements": found["product_measurements"],
+                   "magic_state_count": ccz_states + t_states, "scheduled_state_productions": found["productions"],
+                   "scheduled_state_injections": found["injections"]}
     return {
         "scenario_id": spec["id"],
         "architecture": {
@@ -655,6 +908,7 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict) -> dict:
         "achieved_error": found["failure"],
         "logical_qubits": n_qubits * spec["compute_tiles_per_qubit"],
         "t_states_per_rotation": ladder,
+        **({"tool_counts": control} if control else {}),
     }
 
 
@@ -670,7 +924,9 @@ def main() -> None:
     digest = hashlib.sha256(circuit.read_bytes()).hexdigest()
     if digest != instance["circuit_sha256"]:
         raise SystemExit(f"{circuit.name} does not match the sha256 in instance.json")
-    n_qubits, ops = parse(circuit.read_text(encoding="utf-8"))
+    text = circuit.read_text(encoding="utf-8")
+    n_qubits, ops = parse(text)
+    parts = segments(text, ops, instance.get("assembly"))
     eps_syn = float(instance["eps_syn"])
     n_rot = count(ops, "rz")
     per_rotation = t_per_rotation(n_rot, eps_syn)
@@ -728,7 +984,7 @@ def main() -> None:
                 "eps_rot = sqrt(eps_syn / rotation_count), applied to QLX's Tier 0 counts"),
             "eps_syn": eps_syn,
         },
-        "physical": [physical(n_qubits, ops, ladder, spec) for spec in scenarios],
+        "physical": [physical(n_qubits, ops, ladder, spec, parts) for spec in scenarios],
     }
     (HERE / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(results["logical"], indent=2))

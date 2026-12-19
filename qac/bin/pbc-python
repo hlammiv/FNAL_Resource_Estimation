@@ -8,6 +8,8 @@
 #   PBC_SRC      a clean checkout of https://github.com/panand2257/ionq-qldpc-compiler at the
 #                commit named in qac/pbc_scenarios.py
 # Optional: PBC_WORKERS, how many pieces of a cut circuit are compiled at the same time.
+# Optional: PBC_TIMINGS, a file to which the script appends the seconds and peak memory of each
+#           lowering and each compiled piece. Nothing of it enters results.json.
 : "${PBC_PYTHON:?set PBC_PYTHON to the Python of the compiler's requirements-lock.txt}"
 : "${PBC_SRC:?set PBC_SRC to a checkout of the compiler at the pinned commit}"
 export PBC_SRC
