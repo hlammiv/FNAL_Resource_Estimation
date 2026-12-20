@@ -495,7 +495,7 @@ def main():
     for s in axz.spines.values():
         s.set_linewidth(0.5)
         s.set_color(ff.GREY)
-    axz.annotate("2028 rung, zoomed", xy=(0.5, 1.02), xycoords="axes fraction",
+    axz.annotate("2028 benchmarks, zoomed", xy=(0.5, 1.02), xycoords="axes fraction",
                  ha="center", va="bottom", fontsize=FS, color=ff.DARKGREY)
     ax.indicate_inset_zoom(axz, edgecolor=ff.GREY, lw=0.5, alpha=0.9)
 
