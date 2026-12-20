@@ -3,10 +3,17 @@ line items of the chapter model (estimates/ch05_qgp_transport.py and estimates/g
 
     python circuits/ch05_bt_link_step/count.py          # prints the tables and writes counts.json
 
-Report convention (estimates/common.py, imported, not copied): 7 T per Toffoli (toffoli_t, "textbook"),
-rotations at c_T = t_per_rotation(eps_rot) with eps_rot = eps_rot_for(N_rot), eps_syn = 1e-2 per shot.
+Report convention (estimates/common.py, imported, not copied; ruling H. Lamm 2026-12-20): every Toffoli is a
+temporary AND at 4 T (toffoli_t, "and"). A ccx into a workspace qubit in |0> computes an AND; the ccx that returns
+that qubit to |0> is its uncompute, done by measurement and a classically controlled CZ at 0 T. A ccx onto a link
+qubit is in place: AND into an idle workspace qubit (the 16 electric workspace qubits are free during the magnetic
+layer), CNOT onto the link qubit, measured erase, 4 T. The QASM keeps ccx. Rotations at c_T = t_per_rotation(eps_rot)
+with eps_rot = eps_rot_for(N_rot), eps_syn = 1e-2 per shot.
 T-depth convention: the chapter model's (ch05 SCHED comment): a Toffoli is one layer, a T gate one layer,
-a synthesized rotation c_T layers, scheduled as soon as its qubits are free (build.weighted_depth).
+a synthesized rotation c_T layers, scheduled as soon as its qubits are free; a measured AND uncompute is no T layer.
+Reaction depth (ruling 2026-12-20): the same path with each measurement layer (AND uncompute, erase of an in-place
+AND, which holds the two controls for the CZ fix-up) one more layer. t_depth_unitary_uncompute is the walk before
+the ruling (every ccx one layer, build.weighted_depth), kept as the record the model scales from.
 """
 from __future__ import annotations
 
@@ -29,25 +36,89 @@ MAGNETIC_BLOCKS = ("U_inv", "U_mul", "U_Tr")
 ELECTRIC_BLOCKS = ("U_F", "U_phase")
 
 
-def report_t(n_toffoli: float, n_rot: float, n_t: float, c_t: float) -> float:
-    return toffoli_t(n_toffoli, "textbook") + n_t + n_rot * c_t
+TOFFOLI_CONVENTION = "and"
+
+
+def report_t(n_toffoli: float, n_rot: float, n_t: float, c_t: float, n_and_uncompute: float = 0.0) -> float:
+    """T of a block: the Toffolis less the measured AND uncomputes at 4 T, the fixed T, the rotations at c_T."""
+    return toffoli_t(n_toffoli - n_and_uncompute, TOFFOLI_CONVENTION) + n_t + n_rot * c_t
+
+
+def and_roles(qc) -> list:
+    """Role of each instruction: None (not a ccx), 'in_place' (target a link qubit), 'compute' (target a workspace
+    qubit in |0>) or 'uncompute' (the ccx that returns that workspace qubit to |0>). Each workspace target alternates
+    compute / uncompute, which the circuit's blocks obey (u_fourier's flag, u_phase's two flags)."""
+    n_data = B.LINK_QUBITS * qc.metadata["n_links"] if "n_links" in qc.metadata else qc.num_qubits
+    idx = {q: i for i, q in enumerate(qc.qubits)}
+    live, roles = set(), []
+    for inst in qc.data:
+        if inst.operation.name not in B.TOFFOLI_GATES:
+            roles.append(None)
+            continue
+        tgt = idx[inst.qubits[2]]
+        if tgt < n_data:
+            roles.append("in_place")
+        elif tgt in live:
+            live.discard(tgt)
+            roles.append("uncompute")
+        else:
+            live.add(tgt)
+            roles.append("compute")
+    if live:
+        raise ValueError(f"workspace qubits left computed: {sorted(live)}")
+    return roles
+
+
+def reaction_walk(qc, c_t: float, w_measure: float) -> float:
+    """Longest path, ASAP on the circuit's qubits: T and Toffoli/AND 1 layer, rotation c_T, Clifford 0; a measured
+    AND uncompute w_measure on its qubits; an in-place AND 1 layer, then its erase w_measure on the two controls."""
+    roles = and_roles(qc)
+    w = {"clifford": 0.0, "t": 1.0, "toffoli": 1.0, "rot": c_t}
+    free = [0.0] * qc.num_qubits
+    idx = {q: i for i, q in enumerate(qc.qubits)}
+    for inst, role in zip(qc.data, roles):
+        qs = [idx[q] for q in inst.qubits]
+        start = max(free[q] for q in qs)
+        if role == "uncompute":
+            end = start + w_measure
+        else:
+            end = start + w[B.classify(inst)]
+        for q in qs:
+            free[q] = end
+        if role == "in_place":
+            for q in qs[:2]:
+                free[q] = end + w_measure
+    return max(free)
+
+
+def uncompute_by_block(qc) -> dict:
+    roles = and_roles(qc)
+    out = {}
+    for name, a, b in qc.metadata["blocks"]:
+        out[name] = out.get(name, 0) + sum(1 for r in roles[a:b] if r == "uncompute")
+    return out
 
 
 def circuit_row(qc, n_links: int, steps: int) -> dict:
     """Everything counted from one circuit object."""
     tot = B.count_gates(qc)
     blocks = B.count_by_block(qc)
+    unc = uncompute_by_block(qc)
+    roles = and_roles(qc)
+    n_unc = sum(unc.values())
     eps = eps_rot_for(tot["rot"], EPS_SYN)
     c_t = t_per_rotation(eps)
     per = {}
     for name, c in blocks.items():
-        per[name] = dict(calls=c["calls"], n_toffoli=c["toffoli"], n_rot=c["rot"], n_t_fixed=c["t"],
+        per[name] = dict(calls=c["calls"], n_toffoli=c["toffoli"], n_and_uncompute=unc.get(name, 0),
+                         n_rot=c["rot"], n_t_fixed=c["t"],
                          clifford=c["clifford"],
                          per_call=dict(n_toffoli=c["toffoli"] / c["calls"], n_rot=c["rot"] / c["calls"],
-                                       n_t_fixed=c["t"] / c["calls"]),
+                                       n_t_fixed=c["t"] / c["calls"],
+                                       n_and_uncompute=unc.get(name, 0) / c["calls"]),
                          calls_per_link_step=c["calls"] / (n_links * steps),
-                         t=report_t(c["toffoli"], c["rot"], c["t"], c_t))
-    t_total = report_t(tot["toffoli"], tot["rot"], tot["t"], c_t)
+                         t=report_t(c["toffoli"], c["rot"], c["t"], c_t, unc.get(name, 0)))
+    t_total = report_t(tot["toffoli"], tot["rot"], tot["t"], c_t, n_unc)
     mag = sum(per[b]["t"] for b in MAGNETIC_BLOCKS)
     ele = sum(per[b]["t"] for b in ELECTRIC_BLOCKS)
     assert abs(mag + ele - t_total) < 1e-6 * t_total
@@ -63,7 +134,12 @@ def circuit_row(qc, n_links: int, steps: int) -> dict:
         n_toffoli_per_link_step=tot["toffoli"] / (n_links * steps),
         n_rot_per_link_step=tot["rot"] / (n_links * steps),
         n_t_fixed_per_link_step=tot["t"] / (n_links * steps),
-        t_depth=B.weighted_depth(qc, 1.0, 1.0, c_t),
+        n_and_uncompute=n_unc, n_in_place=sum(1 for r in roles if r == "in_place"),
+        n_and_compute=sum(1 for r in roles if r == "compute"),
+        t_depth=reaction_walk(qc, c_t, 0.0),
+        reaction_depth=reaction_walk(qc, c_t, 1.0),
+        measurement_layers_alone=reaction_walk(qc, 0.0, 1.0) - reaction_walk(qc, 0.0, 0.0),
+        t_depth_unitary_uncompute=B.weighted_depth(qc, 1.0, 1.0, c_t),
         non_clifford_layers_unit_rotation=B.weighted_depth(qc, 1.0, 1.0, 1.0),
         blocks=per,
     )
@@ -142,10 +218,10 @@ def main() -> dict:
     at_model_ct = {}
     for tier in ("first", "full"):
         c, ct = circuit[tier], model[tier]["c_t"]
-        mag = sum(report_t(c["blocks"][k]["n_toffoli"], c["blocks"][k]["n_rot"], c["blocks"][k]["n_t_fixed"], ct)
-                  for k in MAGNETIC_BLOCKS)
-        ele = sum(report_t(c["blocks"][k]["n_toffoli"], c["blocks"][k]["n_rot"], c["blocks"][k]["n_t_fixed"], ct)
-                  for k in ELECTRIC_BLOCKS)
+        mag = sum(report_t(c["blocks"][k]["n_toffoli"], c["blocks"][k]["n_rot"], c["blocks"][k]["n_t_fixed"], ct,
+                           c["blocks"][k]["n_and_uncompute"]) for k in MAGNETIC_BLOCKS)
+        ele = sum(report_t(c["blocks"][k]["n_toffoli"], c["blocks"][k]["n_rot"], c["blocks"][k]["n_t_fixed"], ct,
+                           c["blocks"][k]["n_and_uncompute"]) for k in ELECTRIC_BLOCKS)
         at_model_ct[tier] = dict(c_t=ct, t_total=mag + ele, t_magnetic_per_link_step=mag / (n_links * c["steps"]),
                                  t_electric_per_link_step=ele / (n_links * c["steps"]))
 
@@ -178,9 +254,14 @@ def main() -> dict:
         instance="Ch. 5 2028 benchmark: 2+1D SU(2) -> 2T, 4x4 periodic lattice, H_KS, pure gauge; "
                  "first = one step, full = six steps; order-1 step (one electric + one magnetic layer), "
                  "plaquette uncompute as arXiv:1903.08807 Fig. 1, 16 workspace qubits",
-        convention=dict(t_per_toffoli=toffoli_t(1, "textbook"), eps_syn=EPS_SYN,
+        convention=dict(t_per_toffoli=toffoli_t(1, TOFFOLI_CONVENTION), t_per_and_uncompute=0, eps_syn=EPS_SYN,
+                        toffoli="temporary AND, 4 T; uncompute by measurement, 0 T; in-place ccx as AND into an "
+                                "idle workspace qubit + CNOT + measured erase (ruling H. Lamm 2026-12-20)",
                         c_t="estimates.common.t_per_rotation(eps_rot_for(N_rot))",
-                        t_depth="Toffoli 1 layer, T 1 layer, rotation c_T layers, ASAP on the circuit's qubits"),
+                        t_depth="Toffoli 1 layer, T 1 layer, rotation c_T layers, measured uncompute 0, ASAP on the "
+                                "circuit's qubits",
+                        reaction_depth="the same path with each measurement layer one more layer (AND uncompute; "
+                                       "erase of an in-place AND, on its two controls)"),
         model=model, circuit=circuit, circuit_at_model_c_t=at_model_ct, ratios_circuit_over_model=ratios,
         primitive_ratios_circuit_over_model=prim_ratio, variants=variants, single_plaquette_step=plaq,
         g2_placeholder=B.G2_PLACEHOLDER,

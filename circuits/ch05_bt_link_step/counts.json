@@ -1,10 +1,13 @@
 {
  "instance": "Ch. 5 2028 benchmark: 2+1D SU(2) -> 2T, 4x4 periodic lattice, H_KS, pure gauge; first = one step, full = six steps; order-1 step (one electric + one magnetic layer), plaquette uncompute as arXiv:1903.08807 Fig. 1, 16 workspace qubits",
  "convention": {
-  "t_per_toffoli": 7,
+  "t_per_toffoli": 4,
+  "t_per_and_uncompute": 0,
   "eps_syn": 0.01,
+  "toffoli": "temporary AND, 4 T; uncompute by measurement, 0 T; in-place ccx as AND into an idle workspace qubit + CNOT + measured erase (ruling H. Lamm 2026-12-20)",
   "c_t": "estimates.common.t_per_rotation(eps_rot_for(N_rot))",
-  "t_depth": "Toffoli 1 layer, T 1 layer, rotation c_T layers, ASAP on the circuit's qubits"
+  "t_depth": "Toffoli 1 layer, T 1 layer, rotation c_T layers, measured uncompute 0, ASAP on the circuit's qubits",
+  "reaction_depth": "the same path with each measurement layer one more layer (AND uncompute; erase of an in-place AND, on its two controls)"
  },
  "model": {
   "source": "estimates/ch05_qgp_transport.py at counting_2028 = 'tables' (Assumptions, evolution_2028, step_depth_2028, model(a,'2028').intermediates) and estimates/groups.py (GROUPS['2T'].primitives, PRIMCOST['KS'])",
@@ -103,82 +106,98 @@
    "n_clifford": 7616,
    "eps_rot": 0.004902903378454601,
    "c_t": 18.022970147051595,
-   "t_total": 17993.555581173463,
-   "t_per_link_step": 562.2986119116707,
-   "t_magnetic_per_link_step": 324.0918805882064,
-   "t_electric_per_link_step": 238.20673132346434,
+   "t_total": 13257.555581173463,
+   "t_per_link_step": 414.2986119116707,
+   "t_magnetic_per_link_step": 216.09188058820638,
+   "t_electric_per_link_step": 198.20673132346434,
    "n_toffoli_per_link_step": 44.0,
    "n_rot_per_link_step": 13.0,
    "n_t_fixed_per_link_step": 20.0,
-   "t_depth": 936.0106864702708,
+   "n_and_uncompute": 128,
+   "n_in_place": 1152,
+   "n_and_compute": 128,
+   "t_depth": 929.0106864702708,
+   "reaction_depth": 986.0106864702708,
+   "measurement_layers_alone": 67.0,
+   "t_depth_unitary_uncompute": 936.0106864702708,
    "non_clifford_layers_unit_rotation": 187.0,
    "blocks": {
     "U_F": {
      "calls": 64,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 128,
      "n_t_fixed": 640,
      "clifford": 4928,
      "per_call": {
       "n_toffoli": 2.0,
       "n_rot": 2.0,
-      "n_t_fixed": 10.0
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
      },
      "calls_per_link_step": 2.0,
-     "t": 3842.940178822604
+     "t": 3202.940178822604
     },
     "U_phase": {
      "calls": 32,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 160,
      "n_t_fixed": 0,
      "clifford": 576,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 5.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
      },
      "calls_per_link_step": 1.0,
-     "t": 3779.675223528255
+     "t": 3139.675223528255
     },
     "U_inv": {
      "calls": 96,
      "n_toffoli": 384,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 480,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 2688.0
+     "t": 1536.0
     },
     "U_mul": {
      "calls": 96,
      "n_toffoli": 768,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 1056,
      "per_call": {
       "n_toffoli": 8.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 5376.0
+     "t": 3072.0
     },
     "U_Tr": {
      "calls": 16,
      "n_toffoli": 0,
+     "n_and_uncompute": 0,
      "n_rot": 128,
      "n_t_fixed": 0,
      "clifford": 576,
      "per_call": {
       "n_toffoli": 0.0,
       "n_rot": 8.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 0.5,
      "t": 2306.940178822604
@@ -199,82 +218,98 @@
    "n_clifford": 45696,
    "eps_rot": 0.0020016019225635893,
    "c_t": 19.509323584966257,
-   "t_total": 111671.27166807579,
-   "t_per_link_step": 581.6212066045614,
-   "t_magnetic_per_link_step": 330.037294339865,
-   "t_electric_per_link_step": 251.58391226469632,
+   "t_total": 83255.27166807579,
+   "t_per_link_step": 433.6212066045614,
+   "t_magnetic_per_link_step": 222.03729433986504,
+   "t_electric_per_link_step": 211.58391226469632,
    "n_toffoli_per_link_step": 44.0,
    "n_rot_per_link_step": 13.0,
    "n_t_fixed_per_link_step": 20.0,
-   "t_depth": 5963.4614264311,
+   "n_and_uncompute": 768,
+   "n_in_place": 6912,
+   "n_and_compute": 768,
+   "t_depth": 5916.461426431101,
+   "reaction_depth": 6223.461426431101,
+   "measurement_layers_alone": 367.0,
+   "t_depth_unitary_uncompute": 5963.4614264311,
    "non_clifford_layers_unit_rotation": 1077.0,
    "blocks": {
     "U_F": {
      "calls": 384,
      "n_toffoli": 768,
+     "n_and_uncompute": 384,
      "n_rot": 768,
      "n_t_fixed": 3840,
      "clifford": 29568,
      "per_call": {
       "n_toffoli": 2.0,
       "n_rot": 2.0,
-      "n_t_fixed": 10.0
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
      },
      "calls_per_link_step": 2.0,
-     "t": 24199.160513254086
+     "t": 20359.160513254086
     },
     "U_phase": {
      "calls": 192,
      "n_toffoli": 768,
+     "n_and_uncompute": 384,
      "n_rot": 960,
      "n_t_fixed": 0,
      "clifford": 3456,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 5.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
      },
      "calls_per_link_step": 1.0,
-     "t": 24104.950641567608
+     "t": 20264.950641567608
     },
     "U_inv": {
      "calls": 576,
      "n_toffoli": 2304,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 2880,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 16128.0
+     "t": 9216.0
     },
     "U_mul": {
      "calls": 576,
      "n_toffoli": 4608,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 6336,
      "per_call": {
       "n_toffoli": 8.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 32256.0
+     "t": 18432.0
     },
     "U_Tr": {
      "calls": 96,
      "n_toffoli": 0,
+     "n_and_uncompute": 0,
      "n_rot": 768,
      "n_t_fixed": 0,
      "clifford": 3456,
      "per_call": {
       "n_toffoli": 0.0,
       "n_rot": 8.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 0.5,
      "t": 14983.160513254086
@@ -285,42 +320,42 @@
  "circuit_at_model_c_t": {
   "first": {
    "c_t": 19.62341138104741,
-   "t_total": 18659.339134515725,
-   "t_magnetic_per_link_step": 330.4936455241897,
-   "t_electric_per_link_step": 252.6107024294267
+   "t_total": 13923.339134515723,
+   "t_magnetic_per_link_step": 222.49364552418965,
+   "t_electric_per_link_step": 212.6107024294267
   },
   "full": {
    "c_t": 21.109764818962077,
-   "t_total": 115665.97298812935,
-   "t_magnetic_per_link_step": 336.4390592758483,
-   "t_electric_per_link_step": 265.9878833706587
+   "t_total": 87249.97298812935,
+   "t_magnetic_per_link_step": 228.4390592758483,
+   "t_electric_per_link_step": 225.9878833706587
   }
  },
  "ratios_circuit_over_model": {
   "first": {
-   "t_total": 0.22507291580962105,
-   "t_per_link_step": 0.22507291580962105,
-   "t_magnetic_per_link_step": 0.49560731860413715,
-   "t_electric_per_link_step": 0.12915368181423117,
+   "t_total": 0.16583252141032528,
+   "t_per_link_step": 0.16583252141032528,
+   "t_magnetic_per_link_step": 0.3304517142363226,
+   "t_electric_per_link_step": 0.10746601898511463,
    "n_toffoli": 0.41509433962264153,
    "n_rot": 0.1452513966480447,
    "c_t": 0.9184422523220633,
-   "t_total_at_model_c_t": 0.2334008888426785,
-   "t_depth_vs_model_low": 0.5972882774835495,
-   "t_depth_vs_model_high": 0.11424661674738654,
+   "t_total_at_model_c_t": 0.17416049444338272,
+   "t_depth_vs_model_low": 0.5928214289712194,
+   "t_depth_vs_model_high": 0.11339221804362014,
    "logical_qubits_vs_model_lq_hi": 0.946236559139785
   },
   "full": {
-   "t_total": 0.22103747671123974,
-   "t_per_link_step": 0.22103747671123974,
-   "t_magnetic_per_link_step": 0.4984676737158938,
-   "t_electric_per_link_step": 0.12775813824276724,
+   "t_total": 0.16479202661109388,
+   "t_per_link_step": 0.16479202661109388,
+   "t_magnetic_per_link_step": 0.3353512329845656,
+   "t_electric_per_link_step": 0.10744552968322621,
    "n_toffoli": 0.41509433962264153,
    "n_rot": 0.1452513966480447,
    "c_t": 0.9241847908907916,
-   "t_total_at_model_c_t": 0.22894442257842934,
-   "t_depth_vs_model_low": 0.5930600733709731,
-   "t_depth_vs_model_high": 0.11348973260169191,
+   "t_total_at_model_c_t": 0.17269897247828347,
+   "t_depth_vs_model_low": 0.588385971963208,
+   "t_depth_vs_model_high": 0.11259528270911139,
    "logical_qubits_vs_model_lq_hi": 0.946236559139785
   }
  },
@@ -361,82 +396,98 @@
    "n_clifford": 7456,
    "eps_rot": 0.004902903378454601,
    "c_t": 18.022970147051595,
-   "t_total": 17097.555581173463,
-   "t_per_link_step": 534.2986119116707,
-   "t_magnetic_per_link_step": 296.0918805882064,
-   "t_electric_per_link_step": 238.20673132346434,
+   "t_total": 12745.555581173463,
+   "t_per_link_step": 398.2986119116707,
+   "t_magnetic_per_link_step": 200.09188058820638,
+   "t_electric_per_link_step": 198.20673132346434,
    "n_toffoli_per_link_step": 40.0,
    "n_rot_per_link_step": 13.0,
    "n_t_fixed_per_link_step": 20.0,
-   "t_depth": 932.0106864702708,
+   "n_and_uncompute": 128,
+   "n_in_place": 1024,
+   "n_and_compute": 128,
+   "t_depth": 925.0106864702708,
+   "reaction_depth": 984.0106864702708,
+   "measurement_layers_alone": 63.0,
+   "t_depth_unitary_uncompute": 932.0106864702708,
    "non_clifford_layers_unit_rotation": 183.0,
    "blocks": {
     "U_F": {
      "calls": 64,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 128,
      "n_t_fixed": 640,
      "clifford": 4928,
      "per_call": {
       "n_toffoli": 2.0,
       "n_rot": 2.0,
-      "n_t_fixed": 10.0
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
      },
      "calls_per_link_step": 2.0,
-     "t": 3842.940178822604
+     "t": 3202.940178822604
     },
     "U_phase": {
      "calls": 32,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 160,
      "n_t_fixed": 0,
      "clifford": 576,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 5.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
      },
      "calls_per_link_step": 1.0,
-     "t": 3779.675223528255
+     "t": 3139.675223528255
     },
     "U_inv": {
      "calls": 64,
      "n_toffoli": 256,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 320,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 2.0,
-     "t": 1792.0
+     "t": 1024.0
     },
     "U_mul": {
      "calls": 96,
      "n_toffoli": 768,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 1056,
      "per_call": {
       "n_toffoli": 8.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 5376.0
+     "t": 3072.0
     },
     "U_Tr": {
      "calls": 16,
      "n_toffoli": 0,
+     "n_and_uncompute": 0,
      "n_rot": 128,
      "n_t_fixed": 0,
      "clifford": 576,
      "per_call": {
       "n_toffoli": 0.0,
       "n_rot": 8.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 0.5,
      "t": 2306.940178822604
@@ -457,54 +508,66 @@
    "n_clifford": 9728,
    "eps_rot": 0.004287464628562721,
    "c_t": 18.24550844283941,
-   "t_total": 28485.55659290464,
-   "t_per_link_step": 890.17364352827,
-   "t_magnetic_per_link_step": 649.9640675427153,
-   "t_electric_per_link_step": 240.2095759855547,
+   "t_total": 20293.55659290464,
+   "t_per_link_step": 634.17364352827,
+   "t_magnetic_per_link_step": 433.96406754271527,
+   "t_electric_per_link_step": 200.2095759855547,
    "n_toffoli_per_link_step": 80.0,
    "n_rot_per_link_step": 17.0,
    "n_t_fixed_per_link_step": 20.0,
-   "t_depth": 1300.7305065703638,
+   "n_and_uncompute": 128,
+   "n_in_place": 2304,
+   "n_and_compute": 128,
+   "t_depth": 1292.7305065703638,
+   "reaction_depth": 1400.7305065703636,
+   "measurement_layers_alone": 128.0,
+   "t_depth_unitary_uncompute": 1300.7305065703638,
    "non_clifford_layers_unit_rotation": 266.0,
    "blocks": {
     "U_inv": {
      "calls": 192,
      "n_toffoli": 768,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 960,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 6.0,
-     "t": 5376.0
+     "t": 3072.0
     },
     "U_mul": {
      "calls": 192,
      "n_toffoli": 1536,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 2112,
      "per_call": {
       "n_toffoli": 8.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 6.0,
-     "t": 10752.0
+     "t": 6144.0
     },
     "U_Tr": {
      "calls": 32,
      "n_toffoli": 0,
+     "n_and_uncompute": 0,
      "n_rot": 256,
      "n_t_fixed": 0,
      "clifford": 1152,
      "per_call": {
       "n_toffoli": 0.0,
       "n_rot": 8.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 1.0,
      "t": 4670.850161366889
@@ -512,30 +575,34 @@
     "U_F": {
      "calls": 64,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 128,
      "n_t_fixed": 640,
      "clifford": 4928,
      "per_call": {
       "n_toffoli": 2.0,
       "n_rot": 2.0,
-      "n_t_fixed": 10.0
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
      },
      "calls_per_link_step": 2.0,
-     "t": 3871.4250806834443
+     "t": 3231.4250806834443
     },
     "U_phase": {
      "calls": 32,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 160,
      "n_t_fixed": 0,
      "clifford": 576,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 5.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
      },
      "calls_per_link_step": 1.0,
-     "t": 3815.2813508543054
+     "t": 3175.2813508543054
     }
    }
   },
@@ -553,82 +620,98 @@
    "n_clifford": 7616,
    "eps_rot": 0.004902903378454601,
    "c_t": 18.022970147051595,
-   "t_total": 17993.555581173463,
-   "t_per_link_step": 562.2986119116707,
-   "t_magnetic_per_link_step": 324.0918805882064,
-   "t_electric_per_link_step": 238.20673132346434,
+   "t_total": 13257.555581173463,
+   "t_per_link_step": 414.2986119116707,
+   "t_magnetic_per_link_step": 216.09188058820638,
+   "t_electric_per_link_step": 198.20673132346434,
    "n_toffoli_per_link_step": 44.0,
    "n_rot_per_link_step": 13.0,
    "n_t_fixed_per_link_step": 20.0,
-   "t_depth": 5027.512835292391,
+   "n_and_uncompute": 128,
+   "n_in_place": 1152,
+   "n_and_compute": 128,
+   "t_depth": 4964.512835292391,
+   "reaction_depth": 5077.512835292391,
+   "measurement_layers_alone": 123.0,
+   "t_depth_unitary_uncompute": 5027.512835292391,
    "non_clifford_layers_unit_rotation": 942.0,
    "blocks": {
     "U_F": {
      "calls": 64,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 128,
      "n_t_fixed": 640,
      "clifford": 4928,
      "per_call": {
       "n_toffoli": 2.0,
       "n_rot": 2.0,
-      "n_t_fixed": 10.0
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
      },
      "calls_per_link_step": 2.0,
-     "t": 3842.940178822604
+     "t": 3202.940178822604
     },
     "U_phase": {
      "calls": 32,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 160,
      "n_t_fixed": 0,
      "clifford": 576,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 5.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
      },
      "calls_per_link_step": 1.0,
-     "t": 3779.675223528255
+     "t": 3139.675223528255
     },
     "U_inv": {
      "calls": 96,
      "n_toffoli": 384,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 480,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 2688.0
+     "t": 1536.0
     },
     "U_mul": {
      "calls": 96,
      "n_toffoli": 768,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 1056,
      "per_call": {
       "n_toffoli": 8.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 5376.0
+     "t": 3072.0
     },
     "U_Tr": {
      "calls": 16,
      "n_toffoli": 0,
+     "n_and_uncompute": 0,
      "n_rot": 128,
      "n_t_fixed": 0,
      "clifford": 576,
      "per_call": {
       "n_toffoli": 0.0,
       "n_rot": 8.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 0.5,
      "t": 2306.940178822604
@@ -649,82 +732,98 @@
    "n_clifford": 7616,
    "eps_rot": 0.004902903378454601,
    "c_t": 18.022970147051595,
-   "t_total": 17993.555581173463,
-   "t_per_link_step": 562.2986119116707,
-   "t_magnetic_per_link_step": 324.0918805882064,
-   "t_electric_per_link_step": 238.20673132346434,
+   "t_total": 13257.555581173463,
+   "t_per_link_step": 414.2986119116707,
+   "t_magnetic_per_link_step": 216.09188058820638,
+   "t_electric_per_link_step": 198.20673132346434,
    "n_toffoli_per_link_step": 44.0,
    "n_rot_per_link_step": 13.0,
    "n_t_fixed_per_link_step": 20.0,
-   "t_depth": 497.52831338218647,
+   "n_and_uncompute": 128,
+   "n_in_place": 1152,
+   "n_and_compute": 128,
+   "t_depth": 496.52831338218647,
+   "reaction_depth": 547.5283133821865,
+   "measurement_layers_alone": 61.0,
+   "t_depth_unitary_uncompute": 497.52831338218647,
    "non_clifford_layers_unit_rotation": 106.0,
    "blocks": {
     "U_F": {
      "calls": 64,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 128,
      "n_t_fixed": 640,
      "clifford": 4928,
      "per_call": {
       "n_toffoli": 2.0,
       "n_rot": 2.0,
-      "n_t_fixed": 10.0
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
      },
      "calls_per_link_step": 2.0,
-     "t": 3842.940178822604
+     "t": 3202.940178822604
     },
     "U_phase": {
      "calls": 32,
      "n_toffoli": 128,
+     "n_and_uncompute": 64,
      "n_rot": 160,
      "n_t_fixed": 0,
      "clifford": 576,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 5.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
      },
      "calls_per_link_step": 1.0,
-     "t": 3779.675223528255
+     "t": 3139.675223528255
     },
     "U_inv": {
      "calls": 96,
      "n_toffoli": 384,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 480,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 2688.0
+     "t": 1536.0
     },
     "U_mul": {
      "calls": 96,
      "n_toffoli": 768,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 1056,
      "per_call": {
       "n_toffoli": 8.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 5376.0
+     "t": 3072.0
     },
     "U_Tr": {
      "calls": 16,
      "n_toffoli": 0,
+     "n_and_uncompute": 0,
      "n_rot": 128,
      "n_t_fixed": 0,
      "clifford": 576,
      "per_call": {
       "n_toffoli": 0.0,
       "n_rot": 8.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 0.5,
      "t": 2306.940178822604
@@ -745,82 +844,98 @@
    "n_clifford": 44736,
    "eps_rot": 0.0020016019225635893,
    "c_t": 19.509323584966257,
-   "t_total": 106295.27166807579,
-   "t_per_link_step": 553.6212066045614,
-   "t_magnetic_per_link_step": 302.037294339865,
-   "t_electric_per_link_step": 251.58391226469632,
+   "t_total": 80183.27166807579,
+   "t_per_link_step": 417.6212066045614,
+   "t_magnetic_per_link_step": 206.03729433986504,
+   "t_electric_per_link_step": 211.58391226469632,
    "n_toffoli_per_link_step": 40.0,
    "n_rot_per_link_step": 13.0,
    "n_t_fixed_per_link_step": 20.0,
-   "t_depth": 5949.4614264311,
+   "n_and_uncompute": 768,
+   "n_in_place": 6144,
+   "n_and_compute": 768,
+   "t_depth": 5907.4614264311,
+   "reaction_depth": 6221.461426431101,
+   "measurement_layers_alone": 338.0,
+   "t_depth_unitary_uncompute": 5949.4614264311,
    "non_clifford_layers_unit_rotation": 1063.0,
    "blocks": {
     "U_F": {
      "calls": 384,
      "n_toffoli": 768,
+     "n_and_uncompute": 384,
      "n_rot": 768,
      "n_t_fixed": 3840,
      "clifford": 29568,
      "per_call": {
       "n_toffoli": 2.0,
       "n_rot": 2.0,
-      "n_t_fixed": 10.0
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
      },
      "calls_per_link_step": 2.0,
-     "t": 24199.160513254086
+     "t": 20359.160513254086
     },
     "U_phase": {
      "calls": 192,
      "n_toffoli": 768,
+     "n_and_uncompute": 384,
      "n_rot": 960,
      "n_t_fixed": 0,
      "clifford": 3456,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 5.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
      },
      "calls_per_link_step": 1.0,
-     "t": 24104.950641567608
+     "t": 20264.950641567608
     },
     "U_inv": {
      "calls": 384,
      "n_toffoli": 1536,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 1920,
      "per_call": {
       "n_toffoli": 4.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 2.0,
-     "t": 10752.0
+     "t": 6144.0
     },
     "U_mul": {
      "calls": 576,
      "n_toffoli": 4608,
+     "n_and_uncompute": 0,
      "n_rot": 0,
      "n_t_fixed": 0,
      "clifford": 6336,
      "per_call": {
       "n_toffoli": 8.0,
       "n_rot": 0.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 3.0,
-     "t": 32256.0
+     "t": 18432.0
     },
     "U_Tr": {
      "calls": 96,
      "n_toffoli": 0,
+     "n_and_uncompute": 0,
      "n_rot": 768,
      "n_t_fixed": 0,
      "clifford": 3456,
      "per_call": {
       "n_toffoli": 0.0,
       "n_rot": 8.0,
-      "n_t_fixed": 0.0
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
      },
      "calls_per_link_step": 0.5,
      "t": 14983.160513254086
@@ -842,82 +957,98 @@
   "n_clifford": 820,
   "eps_rot": 0.01507556722888818,
   "c_t": 16.159390489836913,
-  "t_total": 1519.013181552824,
-  "t_per_link_step": 379.753295388206,
-  "t_magnetic_per_link_step": 158.31878097967382,
-  "t_electric_per_link_step": 221.4345144085322,
+  "t_total": 1143.013181552824,
+  "t_per_link_step": 285.753295388206,
+  "t_magnetic_per_link_step": 104.31878097967382,
+  "t_electric_per_link_step": 181.4345144085322,
   "n_toffoli_per_link_step": 26.0,
   "n_rot_per_link_step": 11.0,
   "n_t_fixed_per_link_step": 20.0,
-  "t_depth": 694.7380576341294,
+  "n_and_uncompute": 16,
+  "n_in_place": 72,
+  "n_and_compute": 16,
+  "t_depth": 687.7380576341294,
+  "reaction_depth": 721.7380576341294,
+  "measurement_layers_alone": 39.0,
+  "t_depth_unitary_uncompute": 694.7380576341294,
   "non_clifford_layers_unit_rotation": 149.0,
   "blocks": {
    "U_F": {
     "calls": 8,
     "n_toffoli": 16,
+    "n_and_uncompute": 8,
     "n_rot": 16,
     "n_t_fixed": 80,
     "clifford": 616,
     "per_call": {
      "n_toffoli": 2.0,
      "n_rot": 2.0,
-     "n_t_fixed": 10.0
+     "n_t_fixed": 10.0,
+     "n_and_uncompute": 1.0
     },
     "calls_per_link_step": 2.0,
-    "t": 450.5502478373906
+    "t": 370.5502478373906
    },
    "U_phase": {
     "calls": 4,
     "n_toffoli": 16,
+    "n_and_uncompute": 8,
     "n_rot": 20,
     "n_t_fixed": 0,
     "clifford": 72,
     "per_call": {
      "n_toffoli": 4.0,
      "n_rot": 5.0,
-     "n_t_fixed": 0.0
+     "n_t_fixed": 0.0,
+     "n_and_uncompute": 2.0
     },
     "calls_per_link_step": 1.0,
-    "t": 435.18780979673824
+    "t": 355.18780979673824
    },
    "U_inv": {
     "calls": 6,
     "n_toffoli": 24,
+    "n_and_uncompute": 0,
     "n_rot": 0,
     "n_t_fixed": 0,
     "clifford": 30,
     "per_call": {
      "n_toffoli": 4.0,
      "n_rot": 0.0,
-     "n_t_fixed": 0.0
+     "n_t_fixed": 0.0,
+     "n_and_uncompute": 0.0
     },
     "calls_per_link_step": 1.5,
-    "t": 168.0
+    "t": 96.0
    },
    "U_mul": {
     "calls": 6,
     "n_toffoli": 48,
+    "n_and_uncompute": 0,
     "n_rot": 0,
     "n_t_fixed": 0,
     "clifford": 66,
     "per_call": {
      "n_toffoli": 8.0,
      "n_rot": 0.0,
-     "n_t_fixed": 0.0
+     "n_t_fixed": 0.0,
+     "n_and_uncompute": 0.0
     },
     "calls_per_link_step": 1.5,
-    "t": 336.0
+    "t": 192.0
    },
    "U_Tr": {
     "calls": 1,
     "n_toffoli": 0,
+    "n_and_uncompute": 0,
     "n_rot": 8,
     "n_t_fixed": 0,
     "clifford": 36,
     "per_call": {
      "n_toffoli": 0.0,
      "n_rot": 8.0,
-     "n_t_fixed": 0.0
+     "n_t_fixed": 0.0,
+     "n_and_uncompute": 0.0
     },
     "calls_per_link_step": 0.25,
     "t": 129.2751239186953

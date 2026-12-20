@@ -4,7 +4,9 @@ This directory holds a gate-level circuit for the 2028 benchmark of Chapter 5 (t
 
 Status 2026-11-20. Card CIRC1118-2: the chapter model now counts its 2028 benchmark from this circuit (`CIRCUIT_2028` in the model, checked against `counts.json` by `estimates/tests/test_ch05_qgp_transport.py`). The count from the papers' gate tables is the model's record (`counting_2028 = "tables"`), and `count.py` and `counts.json` compare against that record. Card CIRC1118-1 had already halved the U_mul multiplicity in the tables, so the record is 7.99e4 and 5.05e5 T and the ratio is 0.225 at one step and 0.221 at six. Card CIRC1118-3 added 8 synthesis ancillas to the model register (185-186). The model columns of section 6 and the text below are as written on 2026-11-18, before these three cards. `counts.json` has the current values.
 
-Headline: the circuit needs 1.80e4 T for the one-step first result and 1.12e5 T for the six-step full benchmark, against 9.47e4 and 5.94e5 in the model. The ratio is 0.19 in both. The reasons are listed in section 6. The circuits here are derived from the group law. They are not transcriptions of the published 2T circuits that the model quotes.
+Ruling of 2026-12-20 (H. Lamm): a Toffoli is counted as a temporary AND at 4 T, and an AND is uncomputed by measurement at 0 T, wherever a spare qubit exists (`estimates/common.py`, `T_PER_TOFFOLI["and"]`). Here every ccx qualifies. The flags of `u_fourier` and `u_phase` are ANDs into workspace qubits in zero, so the ccx that returns each to zero (4 of the 8 Toffolis of `electric_link`) becomes a measurement and a classically controlled CZ. The 36 in-place Toffolis of the magnetic term become an AND into one of the 16 workspace qubits, which the magnetic layer leaves idle, a CNOT onto the link qubit and a measured erase. The QASM files keep ccx. `count.py` classifies each ccx (`and_roles`) and walks the circuit twice: the T-depth with the measured uncomputes at no T layer, and the reaction depth with each measurement layer one more layer (`reaction_walk`). Totals: 1.326e4 T for the first result and 8.326e4 T for the full benchmark (were 1.799e4 and 1.117e5 at 7 T per Toffoli), 433.6 T per link-step (was 581.6). T-depth 929 and 5,916 (were 936 and 5,963), reaction depth 986 and 6,223. The tables in section 6 are as written before the ruling except where marked. `counts.json` has the current values.
+
+Headline (before the ruling of 2026-12-20): the circuit needs 1.80e4 T for the one-step first result and 1.12e5 T for the six-step full benchmark, against 9.47e4 and 5.94e5 in the model. The ratio is 0.19 in both. The reasons are listed in section 6. The circuits here are derived from the group law. They are not transcriptions of the published 2T circuits that the model quotes.
 
 ## 1. Files
 
@@ -102,7 +104,7 @@ Result of the last run: 29 passed.
 
 ## 6. Counts
 
-From `python circuits/ch05_bt_link_step/count.py` (`counts.json`). Convention from `estimates/common.py`: 7 T per Toffoli (`toffoli_t`), rotations at c_T = `t_per_rotation(eps_rot_for(N_rot))` with eps_syn = 1e-2 per shot. The chapter model states no departure. T-depth: the model's convention (comment above `SCHED_2028`): a Toffoli is one layer, a T gate one layer, a rotation c_T layers. Model values are from `evolution_2028(a, steps)`, `step_depth_2028(a, t_rot)`, `model(a, "2028").intermediates` and `groups.GROUPS["2T"].primitives`. The model reports T counts, not Toffoli counts. The model N_Toffoli in the tables is derived in `count.py` as the model's calls per link-step times its Toffolis per primitive, 172 per link-step.
+From `python circuits/ch05_bt_link_step/count.py` (`counts.json`). Convention from `estimates/common.py`: 7 T per Toffoli (`toffoli_t`) until the ruling of 2026-12-20, 4 T per AND and 0 T per measured uncompute since (the rows marked "4 T"), rotations at c_T = `t_per_rotation(eps_rot_for(N_rot))` with eps_syn = 1e-2 per shot. The chapter model states no departure. T-depth: the model's convention (comment above `SCHED_2028`): a Toffoli is one layer, a T gate one layer, a rotation c_T layers. Model values are from `evolution_2028(a, steps)`, `step_depth_2028(a, t_rot)`, `model(a, "2028").intermediates` and `groups.GROUPS["2T"].primitives`. The model reports T counts, not Toffoli counts. The model N_Toffoli in the tables is derived in `count.py` as the model's calls per link-step times its Toffolis per primitive, 172 per link-step.
 
 Primitives, per call, and calls per link-step:
 
@@ -125,8 +127,10 @@ First result, one step on 32 links:
 | eps_rot | 4.90e-3 | 1.87e-3 | |
 | c_T | 18.02 | 19.62 | 0.92 |
 | T total | 1.799e4 | 9.473e4 | 0.19 |
+| T total, 4 T per AND (2026-12-20) | 1.326e4 | 7.995e4 (tables at 7 T) | 0.17 |
 | T total at the model's c_T | 1.866e4 | 9.473e4 | 0.20 |
 | T-depth | 936 | 1,626 (low) to 8,721 (high) | 0.58 to 0.11 |
+| T-depth, reaction depth, 4 T per AND | 929, 986 | | |
 
 Full benchmark, six steps:
 
@@ -141,7 +145,10 @@ Full benchmark, six steps:
 | T per link-step, electric | 251.6 | 1,969.2 | 0.13 |
 | T per link-step | 581.6 | 3,093.3 | 0.19 |
 | T total | 1.117e5 | 5.939e5 | 0.19 |
+| T per link-step, 4 T per AND (magnetic, electric) | 433.6 (222.0, 211.6) | 2,631.3 (tables at 7 T) | 0.16 |
+| T total, 4 T per AND | 8.326e4 | 5.052e5 (tables at 7 T) | 0.16 |
 | T-depth | 5,963 | 10,407 (low) to 55,714 (high) | 0.57 to 0.11 |
+| T-depth, reaction depth, 4 T per AND | 5,916, 6,223 | | |
 
 Per block, full benchmark (T at c_T = 19.51):
 
@@ -152,6 +159,8 @@ Per block, full benchmark (T at c_T = 19.51):
 | U_Tr | 96 | 0 | 768 | 0 | 14,983 |
 | U_F | 384 | 768 | 768 | 3,840 | 24,199 |
 | U_phase | 192 | 768 | 960 | 0 | 24,105 |
+
+At 4 T per AND (2026-12-20) the T totals of the same blocks are 18,432, 9,216, 14,983, 20,359 (384 of the 768 Toffolis are measured uncomputes) and 20,265 (384 of 768).
 
 Variants of the first result (same walker):
 
@@ -177,7 +186,7 @@ Every T line item differs by more than 20 percent. Which side I believe, item by
 6. **Rotation count and tolerance.** With 13 rotations per link-step in place of 89.5, eps_rot is 2.6 times larger and c_T drops from 21.1 to 19.5. This is a consequence, not a separate difference.
 7. **T-depth.** The circuit's 936 layers for one step lie below the model's low schedule (1,626). The model's schedule uses the published Toffoli and rotation counts, so this follows from items 1 to 4.
 
-Taken together: the model's 2028 line items quote the published tables correctly as far as I could check, with the U_mul multiplicity as the one place where the published table and the published figures disagree. An explicit circuit built for this Hamiltonian is about five times smaller. The six-step full benchmark is then 1.12 times the 1e5 T reference count, not 5.9 times. The circuit was not adjusted toward the model at any point.
+Taken together: the model's 2028 line items quote the published tables correctly as far as I could check, with the U_mul multiplicity as the one place where the published table and the published figures disagree. An explicit circuit built for this Hamiltonian is about five times smaller. The six-step full benchmark is then 1.12 times the 1e5 T reference count, not 5.9 times, and 0.83 times at 4 T per AND (2026-12-20). The circuit was not adjusted toward the model at any point.
 
 ## 7. Choices the circuit forced
 
@@ -188,7 +197,7 @@ Taken together: the model's 2028 line items quote the published tables correctly
 5. **Trotter order.** The model counts a step as one electric and one magnetic layer and calls the steps second order. For six steps the merged second-order sequence has seven magnetic layers. For the one-step first result the second-order step built here has two magnetic half layers, 2.85e4 T (`order=2`). Splitting the electric layer instead, two electric half layers around one magnetic layer, has fewer Toffolis and was not built. The default follows the model's count.
 6. **Workspace.** Each electric block uses 2 ancillas. With the model's 16 workspace qubits, 8 links run at once. The circuit holds no Hadamard-test ancilla, so it has 176 qubits where the model has 177-178. The magnetic term uses no ancilla.
 7. **Angles.** The chapter does not fix g^2 for the 2028 benchmark and the model reads no anisotropy for the couplings. The exported QASM uses g^2 = 1 as a stand-in (`G2_PLACEHOLDER`) with a = a_s. Counts do not depend on the angles unless one is a multiple of pi/4.
-8. **Uncomputation.** All ancilla uncomputation is done with explicit Toffolis. Measurement-based uncomputation would remove 4 of the 8 Toffolis of `electric_link`.
+8. **Uncomputation.** All ancilla uncomputation is written with explicit Toffolis. Since the ruling of 2026-12-20 the count takes each of them as a measured uncompute of an AND at 0 T, 4 of the 8 Toffolis of `electric_link`.
 9. **Diagonal phases.** U_Tr and U_phase are Z-string rotations. A flag-based U_Tr (Toffolis in place of rotations) was not built.
 
 ## 8. Caveats

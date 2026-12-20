@@ -20,11 +20,21 @@ Every primitive cost comes from groups.py (magnetic_per_link and the primitives
 table); nothing is retyped here.
 
 Card CIRC1118-2 (rev 2, 2026-11-18): the 2028 benchmark is counted from the explicit 2T link-step circuit of
-circuits/ch05_bt_link_step (CIRCUIT_2028 below: 44 Toffoli + 20 T + 13 rotations per link-step, 581.6 T at the six-step
-tolerance). First result 1.799e4 T, full benchmark 1.117e5 T, 1.1x the 1e5-T reference count. The count from the
+circuits/ch05_bt_link_step (CIRCUIT_2028 below: 44 Toffoli + 20 T + 13 rotations per link-step; since the ruling of
+2026-12-20 the 40 ANDs at 4 T and the 4 flag uncomputes by measurement at 0 T, 433.6 T at the six-step tolerance, was
+581.6 at 7 T). First result 1.326e4 T, full benchmark 8.326e4 T, 0.83x the 1e5-T reference count (was 1.799e4,
+1.117e5, 1.1x). The count from the
 papers' tables described above (7.995e4 and 5.052e5 since card CIRC1118-1) is the record: counting_2028 = "tables"
 returns it and the default result carries it as tables_* intermediates. Wall times hold the tables schedule's F* at the
-circuit's T count (tiers_2028): 18.6 s and 402 s (6.7 min). The 2033 target keeps the tables, since the circuit's
+circuit's 7-T count (tiers_2028), scaled by the circuit walk's T-depth and reaction-depth ratios (ruling 2026-12-20):
+19.6 s and 420.5 s (7.0 min); were 18.6 s and 402 s.
+
+Ruling H. Lamm 2026-12-20 (R1, R4): 4 T per AND with measured uncompute wherever a spare qubit exists
+(toffoli_convention "and"): the 2028 circuit, the 2033 FP hop, mass and HWP and the Sigma(216x3) table primitives
+(t_report). Held at 7 T: the Sigma(216x3) U_FFT, whose Toffoli split is derived here (fft_hold_convention). 2033 per
+shot 1.669e9-6.199e9 (was 2.266e9-8.381e9). Each AND layer on the 2033 schedule's longest path brings one measurement
+layer (step_meas_layers_2033, an upper bound), and every 2033 shot pays max(N_T t_gate, D_R t_r) with D_R = D_T + D_M:
+F* = N_T / D_T = 6.7, first result 2.2-6.4 yr (was 1.5-4.4), campaign 181-558 yr (was 125-388). The 2033 target keeps the tables, since the circuit's
 irrep-sorting transform is exact only for the Kogut-Susskind electric term. The 2028 numbers quoted below this
 paragraph are the tables count's.
 
@@ -193,7 +203,8 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               CircuitStatus, Result, Published, ERAS,
                               t_per_rotation, eps_per_rotation, toffoli_t,
                               EPS_SYN, EPS_SYN_SRC, eps_rot_for, hwp_synth_rotations, hwp_ancilla,
-                              depth_exports, REACTION_TIME_S, FACTORY_BASELINE, FACTORY_SRC, RUS_ANCILLA)
+                              depth_exports, REACTION_TIME_S, FACTORY_BASELINE, FACTORY_SRC, RUS_ANCILLA,
+                              MEAS_LAYER_TIME_S, MEAS_LAYER_SRC, T_PER_TOFFOLI)
 from estimates.groups import (GROUPS, PRIMCOST, MAGNETIC, magnetic_per_link, electric_per_link,
                               rhop_link, fermion_hop_counts, hop_link_cost, staggered_mass_site,
                               FP_KEY, FP_DIR, FERMION_DRAFT, FP_SQUISH_ANCILLA, PrimitiveCost)
@@ -230,6 +241,10 @@ CIRCUIT_2028 = {   # block: (cost per call, calls per link-step, term)
                               "irrep-sorting transform: 2 Toffoli + 10 T + 2 rotations", t_gates=10.0), 2.0, "electric"),
     "U_phase": (PrimitiveCost(7 * 4, 1.15 * 5, 2, _CIRC, CIRCUIT_SRC_2028, "4 Toffoli + 5 rotations"), 1.0, "electric"),
 }
+# Toffolis of each block that uncompute an AND flag (u_fourier's twiddle flag, u_phase's two flags): measured at
+# 0 T under the "and" convention (ruling H. Lamm 2026-12-20; counts.json blocks.*.n_and_uncompute per call). The
+# other circuit Toffolis are in place on link qubits and become AND into an idle workspace qubit + CNOT + erase.
+CIRCUIT_AND_UNCOMPUTE_2028 = {"U_mul": 0, "U_inv": 0, "U_Tr": 0, "U_F": 1, "U_phase": 2}
 COUNTINGS_2028 = ("circuit", "tables")
 
 
@@ -260,7 +275,31 @@ class Assumptions:
         "E20 ruling (2026-10-01, supersedes R2's papers' convention): the papers' tables with every rotation at the "
         "full fit 1.15 log2(1/eps) + 9.2 (n_rot = log coefficient / 1.15), 7 T/Toffoli. The papers' slope-only "
         "price is kept as the *_papers record")
-    toffoli_convention: Tagged = Cited("textbook", "arxiv_2208_12309,arxiv_2511_17437", "7 T per Toffoli in every cited paper")
+    toffoli_convention: Tagged = Cited("and", "arxiv_1709_06648; ruling H. Lamm 2026-12-20",
+                                       "4 T per AND, measured uncompute 0 T, wherever a spare qubit exists: 2028 the "
+                                       "explicit circuit (in-place Toffolis into the 16 electric workspace qubits, idle "
+                                       "during the magnetic layer; the U_F and U_phase flags uncomputed by measurement); "
+                                       "2033 the FP hop, mass and HWP and the Sigma(216x3) table primitives (spares inside "
+                                       "N_anc 100-200). Held at 7 T: the Sigma(216x3) U_FFT (fft_hold_convention)")
+    fft_hold_convention: Tagged = Cited("textbook", "arxiv_2611_08161; groups.py Sigma(216x3) U_FFT note",
+                                        "the Sigma(216x3) U_FFT stays at 7 T per Toffoli: its 9678 T split as "
+                                        "7 x 1382 + 4 is derived here, not stated by the source")
+    meas_layer_s: Tagged = Assumed(MEAS_LAYER_TIME_S, "time of one layer of mid-circuit measurements with Clifford "
+                                   "feed-forward (AND uncompute, erase of an in-place AND): one reaction time; "
+                                   "independent measurements in one layer count once (ruling 2026-12-20)",
+                                   MEAS_LAYER_SRC)
+    circuit_depth_ratio_first_2028: Tagged = Assumed(
+        (929.0106864702708 / 936.0106864702708, 986.0106864702708 / 936.0106864702708),
+        "COMPUTED, one-step circuit: (T-depth, reaction depth) over the walk before the ruling; see the six-step "
+        "field below", "circuits/ch05_bt_link_step/count.py")
+    circuit_depth_ratio_full_2028: Tagged = Assumed(
+        (5916.461426431101 / 5963.4614264311, 6223.461426431101 / 5963.4614264311),
+        "COMPUTED: circuits/ch05_bt_link_step/counts.json circuit.{first,full}: (t_depth, reaction_depth) over "
+        "t_depth_unitary_uncompute, the walk before the ruling of 2026-12-20. The measured AND uncomputes leave the "
+        "T-depth (0.9925, 0.9921); each measurement layer (128 / 768 AND uncomputes, the erase of 1152 / 6912 in-place "
+        "ANDs on their controls) adds one reaction layer (1.053, 1.044). The model's 2028 schedule (tables schedule at "
+        "the circuit's 7-T count, tiers_2028) is scaled by these; slices of 2-5 steps take this six-step pair",
+        "circuits/ch05_bt_link_step/count.py")
 
     # ---- 2028 box (app03:107-129) --------------------------------------------
     L_2028: Tagged = Stated(4, f"{TEX}:111", "Volume: V = 4^2 transverse (2+1D)")
@@ -576,8 +615,8 @@ class Assumptions:
             raise ValueError("trotter_dispersion_2033 must be 'KS' or 'I'")
         if self.fermion_synthesis.value not in ("rus", "watson"):
             raise ValueError("fermion_synthesis: full-fit models only (r17: never the slope-only variant)")
-        if self.toffoli_convention.value not in ("textbook", "jones"):
-            raise ValueError("toffoli_convention must be 'textbook' or 'jones'")
+        if self.toffoli_convention.value not in ("textbook", "jones", "and"):
+            raise ValueError("toffoli_convention must be 'and', 'textbook' or 'jones'")
         if not (0.0 < self.faults_per_shot.lo <= 1.0):
             raise ValueError("faults_per_shot must be in (0, 1]")
         if self.shot_overhead_s.lo < 0:
@@ -724,33 +763,37 @@ def link_step_primitives(a: Assumptions, group: str, d: int, links: int, steps: 
     g = GROUPS[group]
     ham = ham_for(a, group)
     m = PRIMCOST[ham]
+    conv = a.toffoli_convention.value
+    conv_fft = a.fft_hold_convention.value if group == "S216x3" else conv   # ruling 2026-12-20: split derived
     prims = []
     for p in MAGNETIC:
         pc = g.primitives[p]
-        prims.append(Primitive(f"{p}_{group}", m[p](d) * links * steps, pc.t(eps), pc.status, pc.src,
+        prims.append(Primitive(f"{p}_{group}", m[p](d) * links * steps, pc.t_report(eps, conv), pc.status, pc.src,
                                f"magnetic term: {m[p](d):g}/link-step (tab:primcost H_{ham}); "
                                f"{pc.t_const:g} + {pc.n_rot:g} x (1.15 log2(1/eps) + 9.2) T at eps={eps:.4g} (R-TOL, E20)"))
     fft = g.primitives["U_FFT"]
-    prims.append(Primitive(f"U_FFT_{group}", m["U_F"](d) * links * steps, fft.t(eps), fft.status, fft.src,
+    prims.append(Primitive(f"U_FFT_{group}", m["U_F"](d) * links * steps, fft.t_report(eps, conv_fft), fft.status, fft.src,
                            (f"electric term: {m['U_F'](d):g} transforms/link-step; "
                             + ("COMPILED fast transform" if g.has_fft else
                                "NOT CONSTRUCTED: the paper's stated lower bound, a floor (ruling R2)"))))
     if "U_phi" in g.primitives:
         ph = g.primitives["U_phi"]
         pm = phi_mult(group, ham)
-        prims.append(Primitive(f"U_phi_{group}", pm * links * steps, ph.t(eps), ph.status, ph.src,
+        prims.append(Primitive(f"U_phi_{group}", pm * links * steps, ph.t_report(eps, conv), ph.status, ph.src,
                                f"electric phase, {pm}/link-step at H_{ham} (paper lists it separately)"))
-    mag = magnetic_per_link(group, ham, d, eps)
-    elec = electric_lower_bound_per_link(group, ham, d, eps)
     elec_dense = electric_per_link(group, ham, d, eps, fft=False)
-    # the same pieces at the papers' slope-only price (legacy record, R2) and in the report's convention (T4, E20,
-    # equal to mag/elec at 7 T per Toffoli), so a "full fit over papers" sentence is checked, not asserted
-    conv = a.toffoli_convention.value
+    # the report's convention (ruling 2026-12-20: 4 T per AND, the U_FFT held where its split is derived); the
+    # tables' own 7-T price (magnetic_per_link, electric_lower_bound_per_link) is kept as the *_textbook record, and the
+    # papers' slope-only price (legacy record, R2), so a "full fit over papers" sentence is checked, not asserted
     mag_report = sum(m[p](d) * g.primitives[p].t_report(eps, conv) for p in MAGNETIC)
-    elec_report = m["U_F"](d) * fft.t_report(eps, conv) + (phi_mult(group, ham) * g.primitives["U_phi"].t_report(eps, conv)
-                                                          if "U_phi" in g.primitives else 0.0)
+    elec_report = m["U_F"](d) * fft.t_report(eps, conv_fft) + (phi_mult(group, ham) * g.primitives["U_phi"].t_report(eps, conv)
+                                                              if "U_phi" in g.primitives else 0.0)
+    mag, elec = mag_report, elec_report
+    mag7, elec7 = magnetic_per_link(group, ham, d, eps), electric_lower_bound_per_link(group, ham, d, eps)
+    # *_report: the full fit at the papers' own 7 T per Toffoli, set against their slope-only price (*_papers), so
+    # the ratio isolates the rotation fit (E20) from the Toffoli convention
     pieces = dict(magnetic_per_link=mag, electric_per_link=elec, per_link=mag + elec,
-                  electric_dense_per_link=elec_dense, magnetic_report=mag_report, electric_report=elec_report,
+                  electric_dense_per_link=elec_dense, magnetic_report=mag7, electric_report=elec7,
                   magnetic_papers=magnetic_per_link(group, ham, d, eps, papers=True),
                   electric_papers=electric_lower_bound_per_link(group, ham, d, eps, papers=True),
                   fft_compiled=g.has_fft)
@@ -776,12 +819,16 @@ def circuit_link_step_primitives_2028(a: Assumptions, links: int, steps: float, 
     prims, per = [], {"magnetic": 0.0, "electric": 0.0}
     for name, (pc, n, term) in CIRCUIT_2028.items():
         t_each = pc.t_report(eps, conv)
+        if conv == "and":
+            t_each -= CIRCUIT_AND_UNCOMPUTE_2028[name] * T_PER_TOFFOLI[conv]     # measured uncompute, 0 T
         prims.append(Primitive(f"{name}_circuit", n * links * steps, t_each, pc.status, pc.src,
                                f"{term} term, explicit circuit: {n:g}/link-step; {pc.note} (card CIRC1118-2)"))
         per[term] += n * t_each
     pieces = dict(magnetic_per_link=per["magnetic"], electric_per_link=per["electric"],
                   per_link=per["magnetic"] + per["electric"], fft_compiled=True,
                   n_toffoli_per_link=sum(n * pc.toffoli for pc, n, _ in CIRCUIT_2028.values()),
+                  n_and_uncompute_per_link=(sum(n * CIRCUIT_AND_UNCOMPUTE_2028[k] for k, (_, n, _) in
+                                                CIRCUIT_2028.items()) if conv == "and" else 0.0),
                   n_t_fixed_per_link=sum(n * pc.t_gates for pc, n, _ in CIRCUIT_2028.values()))
     return tuple(prims), pieces
 
@@ -806,7 +853,11 @@ def evolution_2028(a: Assumptions, steps: int, counting: str | None = None) -> d
     if counting == "circuit":
         prims, pc = circuit_link_step_primitives_2028(a, links, float(steps), eps)
     else:
-        prims, pc = link_step_primitives(a, gk, d, links, float(steps), eps)
+        # the tables record stays in the papers' own convention, 7 T per Toffoli (ruling 2026-12-20 moves the box,
+        # which is the circuit's count, not the record)
+        from dataclasses import replace as _replace
+        a7 = _replace(a, toffoli_convention=Cited("textbook", "the papers' own convention (tables record)"))
+        prims, pc = link_step_primitives(a7, gk, d, links, float(steps), eps)
     return dict(steps=steps, t=links * pc["per_link"] * steps, eps=eps, t_rot=t_per_rotation(eps), n_rot=n_rot,
                 prims=prims, pc=pc, links=links, counting=counting)
 
@@ -917,6 +968,35 @@ def step_depth_2033(a: Assumptions, t_rot: float) -> tuple[float, float]:
             elec_hi + S["classes_hi"] * plaq_hi + S["hop_rounds_hi"] * hop_hi + mass_hi)
 
 
+def step_meas_layers_2033(a: Assumptions) -> tuple[float, float]:
+    """Measurement layers D_M on the longest path of one 2033 Trotter step, (low, high), in the schedule of
+    step_depth_2033 (ruling 2026-12-20). Every Toffoli layer of that schedule except the U_FFT's (held at 7 T, a
+    unitary Toffoli) is an AND layer: an FP squish AND, an in-place Toffoli made AND + CNOT + measured erase, a table
+    primitive's Toffoli made the same way, a flag, an HWP adder. Each brings at most one layer of measurements
+    (independent erasures in one layer count once), so D_M is the count of those Toffoli layers: an upper bound,
+    since erasures off the critical path overlap later gates. The direct T of the diagonalizers and the rotations
+    bring none."""
+    gk = a.group_2033.value
+    g = GROUPS[gk].primitives
+    mul, inv, tr, phi = (g[k] for k in ("U_mul", "U_inv", "U_Tr", "U_phi"))
+    ham, d3 = ham_for(a, gk), int(a.dim_2033.lo)
+    m, mk = PRIMCOST[ham], PRIMCOST["KS"]
+    r_mul, r_inv, r_tr = (m[p](d3) / mk[p](d3) for p in ("U_mul", "U_inv", "U_Tr"))
+    n_ph = phi_mult(gk, ham)
+    it = {x["name"]: x for x in hop_link(a, gk, 1e-3)["items"]}
+    sq, fl, ph = it["colour_squish_and_parity"], it["hop_squish_and_flags"], it["hop_phasing_hwp"]
+    nf = SCHED_2033["n_fields_parallel"]
+    ms = staggered_mass_site(int(a.n_c.lo), int(a.n_stag.lo), eps=1e-3)
+    S = SCHED_2033
+    plaq_lo = r_mul * S["mul_tree"] * mul.toffoli / S["tof_width"] + r_inv * 2 * inv.toffoli / S["inv_width"] \
+        + r_tr * tr.toffoli / S["tof_width"]
+    hop_lo = (sq["toffoli"] + fl["toffoli"]) / nf + 5
+    plaq_hi = r_mul * 6 * mul.toffoli + r_inv * 6 * inv.toffoli + r_tr * tr.toffoli
+    hop_hi = sq["toffoli"] + fl["toffoli"] + ph["toffoli"]
+    return (S["classes_lo"] * plaq_lo + S["hop_rounds_lo"] * hop_lo + 4,
+            n_ph * phi.toffoli + S["classes_hi"] * plaq_hi + S["hop_rounds_hi"] * hop_hi + ms["n_toffoli"])
+
+
 def fisher_shots(cbar: float, xs, fs, target: float) -> float:
     """Shots for relative error `target` on Gamma from +/-1 outcomes with mean C(t) = cbar exp(-Gamma t), per-shot
     variance 1 - C^2, a fraction fs[i] of the shots at Gamma t = xs[i]; c0 and Gamma both free (Fisher, 2x2)."""
@@ -937,28 +1017,40 @@ def tiers_2028(a: Assumptions, counting: str | None = None) -> dict:
     from step_depth_2028 at the circuit's t_rot with `workspace_2028` qubits of primitive workspace.
     Card CIRC1118-2: with counting = 'circuit' the T count of each slice is the explicit circuit's. No schedule of
     that circuit at 8 rotations in flight exists, so each slice's T-depth is the tables schedule's scaled by the
-    slice's T ratio (circuit over tables): F* = N_T / D_T is held, and the wall time scales with the T count."""
+    slice's T ratio (circuit over tables), both at 7 T per Toffoli, the convention that schedule was built at (a Toffoli
+    is one layer whatever its T price). Ruling 2026-12-20: that depth is then scaled by the circuit walk's own ratios
+    (circuit_depth_ratio_*_2028): T-depth D_T without the measured AND uncomputes, and reaction depth D_R = D_T + D_M
+    with one layer per measurement layer. Each shot is charged max(N_T t_gate, D_R t_r) + t_0; "depth" is D_T and
+    "rdepth" D_R."""
     counting = counting or a.counting_2028.value
     tg, t0, tr = a.t_gate_s.lo, a.shot_overhead_s.lo, REACTION_TIME_S
     n_full, n_first = int(a.trotter_steps_2028.lo), int(a.first_result_steps_2028.lo)
     ns = a.shots_per_timeslice.lo
+    from dataclasses import replace as _replace
+    a7 = _replace(a, toffoli_convention=Cited("textbook", "the 7-T schedule scale (tiers_2028)"))
     slices = []
     for j in range(n_full + 1):
-        e = evolution_2028(a, j, "tables")
+        e = evolution_2028(a7, j, "tables")
         dep = tuple(j * x for x in step_depth_2028(a, e["t_rot"])) if j else (0.0, 0.0)
+        rdep = dep
         if counting == "circuit" and j:
             ec = evolution_2028(a, j, "circuit")
-            dep = tuple(x * ec["t"] / e["t"] for x in dep)
+            r_t, r_r = (a.circuit_depth_ratio_first_2028 if j == 1 else a.circuit_depth_ratio_full_2028).value
+            dep7 = tuple(x * evolution_2028(a7, j, "circuit")["t"] / e["t"] for x in dep)
+            dep, rdep = tuple(x * r_t for x in dep7), tuple(x * r_r for x in dep7)
             e = ec
-        wall = ns * (max(e["t"] * tg, dep[1] * tr) + t0)          # one machine, 10 factories, high schedule
-        slices.append(dict(steps=j, t=e["t"], eps=e["eps"], depth=dep, wall_s=wall, shots=ns))
+        elif j:
+            e = evolution_2028(a, j, "tables")
+        wall = ns * (max(e["t"] * tg, rdep[1] * tr) + t0)         # one machine, 10 factories, high schedule
+        slices.append(dict(steps=j, t=e["t"], eps=e["eps"], depth=dep, rdepth=rdep, wall_s=wall, shots=ns))
 
     def run(js):
         sl = [slices[j] for j in js]
         shots = sum(x["shots"] for x in sl)
         t_avg = sum(x["shots"] * x["t"] for x in sl) / shots
         d_avg = tuple(sum(x["shots"] * x["depth"][k] for x in sl) / shots for k in (0, 1))
-        return dict(shots=shots, t_avg=t_avg, d_avg=d_avg, wall_s=sum(x["wall_s"] for x in sl),
+        r_avg = tuple(sum(x["shots"] * x["rdepth"][k] for x in sl) / shots for k in (0, 1))
+        return dict(shots=shots, t_avg=t_avg, d_avg=d_avg, r_avg=r_avg, wall_s=sum(x["wall_s"] for x in sl),
                     t_max=max(x["t"] for x in sl))
     return dict(slices=slices, first=run(range(n_first + 1)), full=run(range(n_full + 1)))
 
@@ -1025,6 +1117,8 @@ def own_depth_2033(a: Assumptions, _nested: bool = False) -> dict:
     yr = a.seconds_per_year.lo
     n_diag = a.tc_diag_points.lo * a.tc_diag_shots_per_point.lo
 
+    dm = step_meas_layers_2033(a)                             # measurement layers per step (ruling 2026-12-20)
+
     def corner(T, kind, c):
         tau = tau_of(kind, T)
         q = quench_steps(a, dt, T, c)
@@ -1038,11 +1132,12 @@ def own_depth_2033(a: Assumptions, _nested: bool = False) -> dict:
             e = evolution_2033(a, q["prep"] + n)           # ONE circuit: prep + fit, at its own R-TOL eps
             t_prep = e["per_link"] * e["links"] * q["prep"]
             dep = tuple((q["prep"] + n) * x for x in step_depth_2033(a, e["t_rot"]))
+            rdep = tuple(x + (q["prep"] + n) * y for x, y in zip(dep, dm))      # D_R = D_T + D_M (2026-12-20)
             pts.append(dict(steps=n, prep_steps=q["prep"], frac=f, t=e["t"], t_prep=t_prep, t_fit=e["t"] - t_prep,
-                            eps=e["eps"], t_rot=e["t_rot"], depth=dep, evo=e))
+                            eps=e["eps"], t_rot=e["t_rot"], depth=dep, rdepth=rdep, evo=e))
 
         def wall(n_shots, base=False):
-            return sum(n_shots * p["frac"] * ((p["t"] * tg if base else max(p["t"] * tg, p["depth"][1] * tr)) + t0)
+            return sum(n_shots * p["frac"] * ((p["t"] * tg if base else max(p["t"] * tg, p["rdepth"][1] * tr)) + t0)
                        for p in pts)
 
         first_s = wall(n_first)
@@ -1055,7 +1150,7 @@ def own_depth_2033(a: Assumptions, _nested: bool = False) -> dict:
         last = pts[-1]
         # in-situ T_c^lat diagnostic: prep-only circuit (ramp + t_th at this corner's c and T) at its own R-TOL eps
         e_diag = evolution_2033(a, q["prep"])
-        d_diag = tuple(q["prep"] * x for x in step_depth_2033(a, e_diag["t_rot"]))
+        d_diag = tuple(q["prep"] * (x + y) for x, y in zip(step_depth_2033(a, e_diag["t_rot"]), dm))
         diag_s = n_diag * (max(e_diag["t"] * tg, d_diag[1] * tr) + t0)
         return dict(
             T=T, tau=tau, tau_kind=kind, c=c, quench=q, steps=steps, grid_steps=grid, x=xr, n_first=n_first,
@@ -1271,6 +1366,7 @@ def _model_2028(a: Assumptions, counting: str | None = None) -> Result:
         inter.update({
             "n_toffoli_per_link_step_2028": pc["n_toffoli_per_link"],       # 44 (tables: 106)
             "n_t_fixed_per_link_step_2028": pc["n_t_fixed_per_link"],       # 20 exact T, in the irrep-sorting transform
+            "n_and_uncompute_per_link_step_2028": pc["n_and_uncompute_per_link"],   # 4 measured flag uncomputes, 0 T
             "tables_hard_ops_2028": rec.hard_ops,                           # (7.995e4, 5.052e5)
             "circuit_over_tables_2028": (first["t_max"] / rec.hard_ops[0], t_shot / rec.hard_ops[1]),   # 0.225, 0.221
             "tables_over_circuit_2028": rec.hard_ops[1] / t_shot,           # 4.52: the full benchmark
@@ -1284,14 +1380,17 @@ def _model_2028(a: Assumptions, counting: str | None = None) -> Result:
         "rotations), electric 2 irrep-sorting transforms (2 Toffoli + 10 T + 2 rotations) + 1 U_phase (4 Toffoli + 5 "
         "rotations). At the six-step tolerance (2,496 rotations, eps 2.002e-3, 19.51 T each) 330.0 + 251.6 = 581.6 T; "
         "the chapter prints 3.3e2 + 2.5e2 = 5.8e2.",
-        "First result 1.799e4 T (one step at its own tolerance); full benchmark 1.117e5 T (six steps), 1.1x the 1e5-T "
-        "reference count. The tables count (tables_* intermediates) is 7.995e4 and 5.052e5; the circuit is 0.225 and "
-        "0.221 of it.",
+        "Ruling 2026-12-20: 4 T per AND; the 36 in-place Toffolis as AND into an idle workspace qubit + CNOT + measured "
+        "erase, the 4 flag uncomputes by measurement at 0 T: 222.0 + 211.6 = 433.6 T per link-step. "
+        "First result 1.326e4 T (one step at its own tolerance); full benchmark 8.326e4 T (six steps), 0.83x the 1e5-T "
+        "reference count (were 1.799e4 and 1.117e5 at 7 T). The tables count (tables_* intermediates, at the papers' 7 T) is 7.995e4 and "
+        "5.052e5; the circuit is 0.166 and 0.165 of it.",
         "Box prints 186 LQ = 32 x 5 + 1-2 Hadamard + 16 workspace + 8 synthesis ancillas (CIRC1118-3); the range is 185-186.",
-        "Walls: each timeslice's T-depth is the tables schedule's scaled by the T ratio, so F* stays 9.6 at the high "
-        "schedule and the wall scales with the T count: first result 18.6 s, full benchmark 402 s = 6.7 min, serial on "
-        "one machine. The circuit's own as-soon-as-possible T-depth (936 for one step, F* = 19) needs more than 8 "
-        "rotations in flight and is a record only.",
+        "Walls: each timeslice's T-depth is the tables schedule's scaled by the 7-T T ratio, then by the circuit walk's "
+        "T-depth (0.99) and reaction-depth (1.04-1.05) ratios (ruling 2026-12-20). F* = N_T / D_T = 7.2 at the high "
+        "schedule, so every shot pays its reaction depth: first result 19.6 s, full benchmark 420.5 s = 7.0 min, serial "
+        "on one machine. The circuit's own as-soon-as-possible T-depth (936 for one step before the ruling, F* = 14 "
+        "now) needs more than 8 rotations in flight and is a record only.",
     )
     notes = notes_circuit if counting == "circuit" else (
         "Per-link-step cost from the papers' tables at E20 (7 T/Toffoli, every rotation at the full fit 1.15 log2(1/eps) "
@@ -1354,8 +1453,7 @@ def _common_2033(a: Assumptions) -> dict:
     # 10x fewer rotations (N_rot / be_trim; flagged for the author), so its own R-TOL tolerance is looser
     n_rot_be = n_rot / a.be_trim.lo
     eps_be = eps_rot_for(n_rot_be, a.eps_syn.lo)
-    per_link_be = (magnetic_per_link(gk, ham_for(a, gk), d, eps_be)
-                   + electric_lower_bound_per_link(gk, ham_for(a, gk), d, eps_be) + hop_link(a, gk, eps_be)["t"]
+    per_link_be = (link_step_primitives(a, gk, d, links, 1.0, eps_be)[1]["per_link"] + hop_link(a, gk, eps_be)["t"]
                    + mass_site(a, eps_be)["t"] * sites / links)
     t_be = links * per_link_be * steps / a.be_trim.lo
     t_evol_dense = links * (pc["magnetic_per_link"] + pc["electric_dense_per_link"] + pc["hop_per_link"]
@@ -1439,7 +1537,8 @@ def _intermediates_2033(a: Assumptions, c: dict) -> dict:
         "eps_rot_be": c["eps_be"],                                       # 2.746e-5
         "t_per_rotation_papers_be": 1.15 * math.log2(1.0 / c["eps_be"]), # 17.43
         "t_per_link_step_be_before_trim": c["per_link_be"],              # per-link-step at eps_be, before /10
-        "magnetic_t_per_link_step_2033": pc["magnetic_per_link"],        # 1.888e4 -> "1.9e4"
+        "magnetic_t_per_link_step_2033": pc["magnetic_per_link"],        # 1.231e5 at 4 T per AND (2.145e5 at 7 T)
+        "magnetic_t_per_link_step_2033_textbook": pc["magnetic_report"],  # the same at the papers' 7 T (record)
         "electric_t_per_link_step_2033_lower_bound": pc["electric_per_link"],   # 3.394e4 -> "3.4e4" (floor)
         "electric_t_per_link_step_2033_dense": pc["electric_dense_per_link"],   # 9.25e6 (compiled U_F)
         "electric_dense_over_magnetic_2033": pc["electric_dense_per_link"] / pc["magnetic_per_link"],   # 490 -> "~490x"
@@ -1722,7 +1821,8 @@ def _referee_intermediates_2033(a: Assumptions, o: dict) -> dict:
     out["free_streaming_1e_fm"] = out["free_streaming_1e_kt"] * hb / o["kmin"]   # 0.279 -> "0.28 fm/c"
     # T1 (2026-10-05): a third (test) time at Gamma t ~ 1.2 with a fifth more shots, both spacings, all 16 points.
     # sigma of ln C(t3) minus its two-point interpolation; added campaign wall (each test shot carries the quench prep
-    # of its corner plus the evolution to t3 at the grid step count); NOT PRICED in the box.
+    # of its corner plus the evolution to t3 at the grid step count, each shot at the wall rule max(N_T t_gate, D_R t_r)
+    # since 2026-12-20; it was charged N_T t_gate); NOT PRICED in the box.
     sig, frac = [], []
     o2 = o["second"] if o.get("second") else None
     for k, r in enumerate(o["r"]):
@@ -1738,8 +1838,10 @@ def _referee_intermediates_2033(a: Assumptions, o: dict) -> dict:
         added = 0.0
         for rr, aa, oo in ((r, a, o), ) + (((o2["r"][k], second_spacing_assumptions(a), o2),) if o2 else ()):
             m3 = math.ceil(round(1.2 * rr["tau"] / oo["dt"], 9))
-            t3 = evolution_2033(aa, rr["quench"]["prep"] + m3)["t"]
-            added += 0.2 * rr["n_camp"] * o["n_pts"] * t3 * a.t_gate_s.lo
+            e3 = evolution_2033(aa, rr["quench"]["prep"] + m3)
+            n3s = rr["quench"]["prep"] + m3
+            d3 = n3s * (step_depth_2033(aa, e3["t_rot"])[1] + step_meas_layers_2033(aa)[1])   # D_R (2026-12-20)
+            added += 0.2 * rr["n_camp"] * o["n_pts"] * max(e3["t"] * a.t_gate_s.lo, d3 * REACTION_TIME_S)
         frac.append(added / r["campaign_s"])
     out["test_time_sigma_lnC"] = tuple(sig)                                # 0.295, 0.289 -> "+-0.3 in ln C"
     out["test_time_campaign_fraction"] = tuple(frac)                       # ~0.20, ~0.20 -> "a fifth"
@@ -2006,13 +2108,13 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(186, 186), hard_ops=(1.8e4, 1.1e5),   # CIRC1118-2: the explicit circuit; the tables count was (8.0e4, 5.1e5) (CIRC1118-1; (9.5e4, 5.9e5) before). CIRC1118-3: lq was (178, 178)
+    "2028": Published(lq=(186, 186), hard_ops=(1.3e4, 8.3e4),   # ruling 2026-12-20 (4 T per AND, measured flag uncompute): was (1.8e4, 1.1e5). CIRC1118-2: the explicit circuit; the tables count was (8.0e4, 5.1e5) (CIRC1118-1; (9.5e4, 5.9e5) before). CIRC1118-3: lq was (178, 178)
                       src="app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas "
-                          "(card CIRC1118-3); per-shot T 'first result 1.8e4 (one step); full benchmark 1.1e5 (six steps)', "
-                          "each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2). Exact "
-                          "1.799e4 / 1.117e5; tol 0.05 covers the rounding and 185-186.",
+                          "(card CIRC1118-3); per-shot T 'first result 1.3e4 (one step); full benchmark 8.3e4 (six steps)', "
+                          "each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T "
+                          "per AND (ruling 2026-12-20). Exact 1.326e4 / 8.326e4; tol 0.05 covers the rounding and 185-186.",
                       rel_tol=0.05),
-    "2033": Published(lq=(436, 536), hard_ops=(2.3e9, 8.4e9),   # CIRC1118-1: was (2.5e9, 9.4e9)
+    "2033": Published(lq=(436, 536), hard_ops=(1.7e9, 6.2e9),   # ruling 2026-12-20 (4 T per AND, U_FFT at 7): was (2.3e9, 8.4e9); CIRC1118-1: was (2.5e9, 9.4e9)
                       src="app03:2033 box (staggered ruling 2026-11-13: periodic staggered fields need an even side, "
                           "4^3 is 2788-2888 LQ, so the box drops to 2^3: '~490 (436-536)', '2.5e9-9.4e9', exact "
                           "(2.547e9, 9.407e9); the 3^3 box below was (1234, 1334), (9.1e9, 3.2e10). "
@@ -2025,7 +2127,7 @@ PUBLISHED = {
                           "'6.7e9-2.4e10', with the Sigma(72x3) placeholder). Was (1.051e10, 3.142e10) at T = 160 MeV. "
                           "tol 0.05: two figures.",
                       rel_tol=0.05),
-    "codesign": Published(lq=(436, 536), hard_ops=(5.5e8, 5.5e8),   # CIRC1118-1: was 6.1e8
+    "codesign": Published(lq=(436, 536), hard_ops=(4.0e8, 4.0e8),   # 2026-12-20 (4 T per AND): was 5.5e8. CIRC1118-1: was 6.1e8
                           src="NOT A BOX. 2^3 since the staggered ruling 2026-11-13 ('~6.1e8'; was 2.1e9 on 3^3). "
                               "app03 route (a) '~2.1e9 T/shot ... if it is 10x cheaper than Trotter' on the "
                               "400-step reference shot (s648: Sigma(216x3) / H_I; 1.5e9 with the Sigma(72x3) placeholder "
@@ -2044,11 +2146,12 @@ def INSTANCE_ROWS(a: Assumptions, era: str, r: Result):
              (i["t_first_result_shot_2028"], i["t_first_result_shot_2028"]),
              {"group": "2T", "lattice": "4^2", "shots": i["shots_first_result_2028"], "tier": "first result"}),
             (f"2+1D SU(2)->2T, 4^2, pure gauge, full benchmark to t_max=0.15 fm/c "
-             f"({i['t_per_shot_2028_over_rfi']:.1f}x the 1e5-T envelope)", r.lq,
+             f"({i['t_per_shot_2028_over_rfi']:.2f}x the 1e5-T reference count)", r.lq,
              (r.hard_ops[1], r.hard_ops[1]),
-             {"group": "2T", "lattice": "4^2", "shots": i["shots_2028"], "conditional": True, "tier": "full benchmark",
-              "condition": f">={i['per_step_cut_needed_2028']:.1f}x per-step cut; the named levers give 3-10x "
-                           "(app03 2028 box, gap bullet)"}),
+             {"group": "2T", "lattice": "4^2", "shots": i["shots_2028"], "tier": "full benchmark",
+              **({"conditional": True,
+                  "condition": f">={i['per_step_cut_needed_2028']:.1f}x per-step cut; the named levers give 3-10x"}
+                 if i["per_step_cut_needed_2028"] > 1 else {})}),
         ]
     if era == "2033":
         return [
