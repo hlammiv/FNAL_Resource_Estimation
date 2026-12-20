@@ -38,7 +38,7 @@ REPRO = {r["id"]: r for r in REPRODUCTIONS}
 FIRST_BATCH = [i for i in I.INSTANCES if not I.has_unitary_variant(i)]
 # Our walk makes a conditioned gate wait for its measurement and the QDK's counter does not, so
 # the rotation depth of the two Ch. 8 files differs by this much (test_records.py).
-QDK_ROTATION_DEPTH_BELOW_OURS = {"scalar-bubble-6x6-lamm-2026": 59, "scalar-bubble-8x8-lamm-2026": 47}
+QDK_ROTATION_DEPTH_BELOW_OURS = {"scalar-bubble-6x6-lamm-2026": 56, "scalar-bubble-8x8-lamm-2026": 43}
 
 # Bicycle compiler 0.3.0 at the pinned commit with Qiskit 2.6.3, in the order of B.IDS:
 # (modules, timesteps, T injections, physical qubits, failure probability).

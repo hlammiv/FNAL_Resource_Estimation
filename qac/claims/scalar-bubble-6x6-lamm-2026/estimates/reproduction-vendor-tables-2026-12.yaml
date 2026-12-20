@@ -35,21 +35,13 @@ figure_map:
   runtime_seconds: '#/physical/0/runtime_seconds'
   toffoli_count: '#/logical/toffoli_count'
 deviations_from_reported:
-- aspect: T count per shot
-  reported: >-
-    909,452 T gates, the model's count, which leaves out the last layer of centering phases of the Fourier
-    transform
-  used: The record's circuit, which has that layer and folds to 911,117 T gates
-  why: >-
-    The layer is diagonal in the field basis, so a readout of the field would not see it. The readout
-    is not built, and the circuit keeps the layer. The reported Toffoli, rotation and T counts are the
-    circuit's, so they fold to the circuit's figure and not to the reported T count.
 - aspect: Circuit file
   reported: One Trotter step as a file, and a manifest that states how 20 steps make the full circuit
   used: The full circuit, put together from the committed step file and the manifest
   why: >-
-    Step 1 differs from the other steps in the angles of 144 rotations, and one layer of phases follows
-    the last step. The checksum of the assembled text is the one the manifest gives.
+    Step 1 differs from the other steps in the angles of 1,692 rotations, every rotation of its diagonal
+    layer at half angle. No layer follows the last step. The checksum of the assembled text is the one
+    the manifest gives.
 - aspect: Feed-forward
   reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
   used: >-
@@ -65,7 +57,7 @@ deviations_from_reported:
     results.json
   why: >-
     By the script's own sum the fixed code and factories reach the budget at 115,109 T gates, and this
-    circuit has 911,117. The factory term alone is 0.033.
+    circuit has 909,452. The factory term alone is 0.033.
 - aspect: Method
   reported: A count of T gates and a rate of T gates
   used: The tables of an architecture paper applied to the gate counts

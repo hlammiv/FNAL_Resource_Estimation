@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "scalar-bubble-8x8-lamm-2026",
   "reproduction_id": "qdk-2026-12",
-  "generated_at": "2026-12-19T01:33:25+00:00",
+  "generated_at": "2026-12-20T00:14:03+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -15,7 +15,7 @@
   "inputs": {
     "kind": "openqasm_circuit",
     "file": "circuit.qasm",
-    "sha256": "3d873540d1add4b7c2e6d75da8e26bf0f6bf6c4cbad6f447c06a495485cea56a",
+    "sha256": "33dd2f6717dcbd5772f5cab2cf5e366051c99a6aacd5011dbeb7977a587dd7e5",
     "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
     "source_path": "circuits/ch08_scalar_bubble/family_8x8_nphi16_step.qasm",
     "parameters": {
@@ -24,30 +24,32 @@
       "field_points_per_site": 16,
       "qubits_per_site": 4,
       "trotter_steps": 12,
-      "trotter_order": 1,
+      "trotter_order": 2,
+      "trotter_form": "(K V)^(n-1) K V^(1/2)",
       "dt_m_phi": 0.1,
       "a_m_phi": 0.5,
       "workspace_qubits": 30,
+      "readout": "field basis, assumed",
       "stand_in_couplings": {
         "alpha": 0.5,
         "lambda_over_m_phi": 0.194
       },
-      "circuit_variant": "measure, exact"
+      "circuit_variant": "measure, second order, readout dropped"
     }
   },
   "logical": {
     "walk_steps": 12,
     "num_qubits": 286,
-    "t_count": 16960,
-    "rotation_count": 42368,
-    "rotation_depth": 939,
+    "t_count": 16896,
+    "rotation_count": 42240,
+    "rotation_depth": 935,
     "ccz_count": 4608,
     "ccix_count": 0,
     "measurement_count": 4608,
     "toffoli_count": 4608
   },
   "derived": {
-    "hard_operations": 975311,
+    "hard_operations": 972343,
     "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to the QDK's counts",
     "eps_syn": 0.01
   },
@@ -72,9 +74,9 @@
       "compute_qubits": 358317,
       "factory_qubits": 671150,
       "memory_qubits": 0,
-      "runtime_seconds": 1.593291,
+      "runtime_seconds": 1.588871,
       "error_budget": 0.01,
-      "achieved_error": 0.007243815891318555,
+      "achieved_error": 0.007222368564788891,
       "logical_qubits": 621,
       "t_states_per_rotation": 17
     },
@@ -98,9 +100,9 @@
       "compute_qubits": 775629,
       "factory_qubits": 2190928,
       "memory_qubits": 0,
-      "runtime_seconds": 2.343075,
+      "runtime_seconds": 2.336575,
       "error_budget": 0.01,
-      "achieved_error": 0.008265936277089167,
+      "achieved_error": 0.008244116666635723,
       "logical_qubits": 621,
       "t_states_per_rotation": 17
     },
@@ -124,9 +126,9 @@
       "compute_qubits": 99981,
       "factory_qubits": 19550,
       "memory_qubits": 0,
-      "runtime_seconds": 0.843507,
+      "runtime_seconds": 0.841167,
       "error_budget": 0.01,
-      "achieved_error": 0.006269324270318554,
+      "achieved_error": 0.00625046676378889,
       "logical_qubits": 621,
       "t_states_per_rotation": 17
     },
@@ -150,9 +152,9 @@
       "compute_qubits": 358317,
       "factory_qubits": 671150,
       "memory_qubits": 0,
-      "runtime_seconds": 955.9746,
+      "runtime_seconds": 953.3226,
       "error_budget": 0.01,
-      "achieved_error": 0.007243815891318555,
+      "achieved_error": 0.007222368564788891,
       "logical_qubits": 621,
       "t_states_per_rotation": 17
     },
@@ -176,9 +178,9 @@
       "compute_qubits": 278829,
       "factory_qubits": 27720,
       "memory_qubits": 0,
-      "runtime_seconds": 5.62338,
+      "runtime_seconds": 5.60778,
       "error_budget": 0.11,
-      "achieved_error": 0.10923850528131859,
+      "achieved_error": 0.10892766335478893,
       "logical_qubits": 621,
       "t_states_per_rotation": 17
     },
@@ -202,9 +204,9 @@
       "compute_qubits": 358317,
       "factory_qubits": 9260,
       "memory_qubits": 0,
-      "runtime_seconds": 1.609254,
+      "runtime_seconds": 1.604766,
       "error_budget": 0.01,
-      "achieved_error": 0.007951577081950023,
+      "achieved_error": 0.007928218246993027,
       "logical_qubits": 621,
       "t_states_per_rotation": 18
     },
@@ -229,9 +231,9 @@
       "compute_qubits": 358317,
       "factory_qubits": 10825,
       "memory_qubits": 0,
-      "runtime_seconds": 2358.32560656,
+      "runtime_seconds": 2351.78329936,
       "error_budget": 0.01,
-      "achieved_error": 0.007243815891318555,
+      "achieved_error": 0.007222368564788891,
       "logical_qubits": 621,
       "t_states_per_rotation": 17
     },
@@ -256,9 +258,9 @@
       "compute_qubits": 119853,
       "factory_qubits": 167536,
       "memory_qubits": 0,
-      "runtime_seconds": 3.655197,
+      "runtime_seconds": 3.645057,
       "error_budget": 0.01,
-      "achieved_error": 0.006546965293596355,
+      "achieved_error": 0.006527259733892693,
       "logical_qubits": 621,
       "t_states_per_rotation": 17
     },
@@ -282,9 +284,9 @@
       "compute_qubits": 99981,
       "factory_qubits": 19550,
       "memory_qubits": 0,
-      "runtime_seconds": 506.1042,
+      "runtime_seconds": 504.7002,
       "error_budget": 0.01,
-      "achieved_error": 0.006269324270318554,
+      "achieved_error": 0.00625046676378889,
       "logical_qubits": 621,
       "t_states_per_rotation": 17
     }

@@ -33,25 +33,17 @@ outcome:
     qubits and the circuit has 286. Table 5 of the paper also lists a machine of 50 code blocks with 300
     logical qubits. It is not a scenario here. The paper compiles circuits only on machines of 17 and
     34 blocks, so the time per T gate of a 50-block row would come from another machine, and a new scenario
-    would change the table of every record of this set. The circuit also has 975,311 T gates under the
-    source's fold, 8.5 times the 115,109 at which the fixed code and factories reach the failure budget
+    would change the table of every record of this set. The circuit also has 972,343 T gates under the
+    source's fold, 8.4 times the 115,109 at which the fixed code and factories reach the failure budget
     by the script's own sum. No physical figure was estimated.
 deviations_from_reported:
-- aspect: T count per shot
-  reported: >-
-    972,343 T gates, the count of the model's family row, which leaves out the last layer of centering
-    phases of the Fourier transform
-  used: The record's circuit, which has that layer and folds to 975,311 T gates
-  why: >-
-    The layer is diagonal in the field basis, so a readout of the field would not see it. The readout
-    is not built, and the circuit keeps the layer. The reported Toffoli, rotation and T counts are the
-    circuit's, so they fold to the circuit's figure and not to the reported T count.
 - aspect: Circuit file
   reported: One Trotter step as a file, and a manifest that states how 12 steps make the full circuit
   used: The full circuit, put together from the committed step file and the manifest
   why: >-
-    Step 1 differs from the other steps in the angles of 256 rotations, and one layer of phases follows
-    the last step. The checksum of the assembled text is the one the manifest gives.
+    Step 1 differs from the other steps in the angles of 3,008 rotations, every rotation of its diagonal
+    layer at half angle. No layer follows the last step. The checksum of the assembled text is the one
+    the manifest gives.
 notes:
 - >-
   The reproduction reads circuit.qasm, the record's circuit, which erases each ancilla by a mid-circuit

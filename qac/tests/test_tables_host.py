@@ -34,8 +34,8 @@ ABOVE_BUDGET = {"scalar-bubble-6x6-lamm-2026"}
 # Runs of the records of Chs. 3 and 8, all on the measured file: T gates, syndrome extraction
 # cycles, seconds per shot, failure estimate, measurements with feed-forward, conditioned gates.
 RUNS = {
-    "he4-dipole-hadamard-lamm-2026": (89617, 753302, 4173.29308, 0.0077853771767999996, 12691, 25382),
-    "scalar-bubble-6x6-lamm-2026": (911117, 7658660, 42428.9764, 0.07915193734399999, 4320, 8640),
+    "he4-dipole-hadamard-lamm-2026": (89297, 750613, 4158.39602, 0.0077575828092, 12691, 25382),
+    "scalar-bubble-6x6-lamm-2026": (909452, 7644665, 42351.4441, 0.07900726088599999, 4320, 8640),
 }
 NEW = [i for i in I.INSTANCES if I.has_unitary_variant(i)]
 LARGEST_T_COUNT_IN_BUDGET = 115109

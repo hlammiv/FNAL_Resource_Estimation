@@ -2,9 +2,9 @@
   "claim_id": "he4-dipole-hadamard-lamm-2026",
   "reproduction_id": "qdk-2026-12",
   "circuit_file": "circuit.qasm",
-  "circuit_sha256": "7128af2be20206fc7c02ffc68991fafcf646647f58ede186edbd4a2f1c5897ff",
+  "circuit_sha256": "569338b4b9a37180a4cf4bab4ccd4f76e7c2c2aff57b97aa1b484292f9107f21",
   "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
-  "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured.qasm",
+  "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured_noprepdag.qasm",
   "walk_steps": 1,
   "walk_steps_meaning": "controlled queries of the block encoding",
   "eps_syn": 0.01,
@@ -15,8 +15,8 @@
     "operator": "proton charge monopole at q = m_mu, 24 Pauli strings",
     "angle_bits": 13,
     "block_encoding_queries": 1,
-    "prepare_dagger": "kept",
-    "circuit_variant": "measured"
+    "prepare_dagger": "left out",
+    "circuit_variant": "measured, without PREPARE-dagger"
   },
   "variant": "measured"
 }

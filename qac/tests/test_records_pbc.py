@@ -33,15 +33,15 @@ PINNED = {
     "four-nucleon-correlator-lamm-2026": (1, 69394, 19117, 465563, 44),
     "scalar-de-sitter-step-lamm-2026": (8, 165696, 8315, 912907, 46),
     "logdet-staggered-lamm-2026": (1, 41056, 13019, 262613, 38),
-    "he4-dipole-hadamard-lamm-2026": (9, 173435, 21195, 442647, None),
-    "scalar-bubble-6x6-lamm-2026": (121, 2397564, 142782, 11781633, 59),
-    "scalar-bubble-8x8-lamm-2026": (133, 2580416, 153458, 13025513, 59),
+    "he4-dipole-hadamard-lamm-2026": (9, 172781, 20849, 433777, None),
+    "scalar-bubble-6x6-lamm-2026": (120, 2393280, 142720, 11772140, 59),
+    "scalar-bubble-8x8-lamm-2026": (132, 2572800, 153396, 13009980, 59),
 }
 # Assembled circuits: T-like after lowering of (the whole circuit, step 1, the generic step, the
 # epilogue), pieces per step, pieces compiled.
 PINNED_STEPS = {
-    "scalar-bubble-6x6-lamm-2026": (2397276, 119376, 119664, 4284, 6, 7),
-    "scalar-bubble-8x8-lamm-2026": (2580672, 214656, 214400, 7616, 11, 12),
+    "scalar-bubble-6x6-lamm-2026": (2393136, 119520, 119664, 0, 6, 6),
+    "scalar-bubble-8x8-lamm-2026": (2572032, 213632, 214400, 0, 11, 11),
 }
 # The script the four records of the first batch were run with.
 FIRST_BATCH = tuple(i.slug for i in I.INSTANCES if not I.has_unitary_variant(i))

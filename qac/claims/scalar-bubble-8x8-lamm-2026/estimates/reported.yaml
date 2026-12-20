@@ -9,17 +9,17 @@ figures:
       estimates/ch08_baryogenesis.py, model(Assumptions(), '2028').intermediates['family_8x8_nphi16_lq']
     note: A family row of the model. The model marks it as not printed in the chapter
   t_count:
-    value: 16960
+    value: 16896
     unit: count
     locator: >-
-      circuits/ch08_scalar_bubble/counts.json, instances/family_8x8_nphi16/variants/measure_exact/n_t_fixed
+      circuits/ch08_scalar_bubble/counts.json, instances/family_8x8_nphi16/variants/measure_second_order_readout_dropped/n_t_fixed
     note: >-
       T and T-dagger gates written in the circuit. The source's folded total is the hard_operations figure
   rotation_count:
-    value: 42368
+    value: 42240
     unit: count
     locator: >-
-      circuits/ch08_scalar_bubble/counts.json, instances/family_8x8_nphi16/variants/measure_exact/n_rot
+      circuits/ch08_scalar_bubble/counts.json, instances/family_8x8_nphi16/variants/measure_second_order_readout_dropped/n_rot
   hard_operations:
     value: 972343
     unit: count
@@ -42,7 +42,7 @@ figures:
     value: 4608
     unit: count
     locator: >-
-      circuits/ch08_scalar_bubble/counts.json, instances/family_8x8_nphi16/variants/measure_exact/n_toffoli
+      circuits/ch08_scalar_bubble/counts.json, instances/family_8x8_nphi16/variants/measure_second_order_readout_dropped/n_toffoli
 notes:
 - Read from the chapter model and from the circuit's counts.json in the source repository.
 - >-

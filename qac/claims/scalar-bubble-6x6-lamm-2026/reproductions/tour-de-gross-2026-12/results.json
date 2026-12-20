@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "scalar-bubble-6x6-lamm-2026",
   "reproduction_id": "tour-de-gross-2026-12",
-  "generated_at": "2026-12-19T01:41:27+00:00",
+  "generated_at": "2026-12-20T00:30:45+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -22,7 +22,7 @@
   "inputs": {
     "kind": "openqasm_circuit",
     "file": "circuit.qasm",
-    "sha256": "7c6b3f9d19d166f202dc3e0d66e06ab970c671594bc511c023e8f87d22522036",
+    "sha256": "946509b5a042a2c8b7fa0644821e8058218a2d44b8a1419fe1cc98f2aadf47f2",
     "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
     "source_path": "circuits/ch08_scalar_bubble/bubble_6x6_nphi16_step_toffoli.qasm",
     "parameters": {
@@ -31,30 +31,32 @@
       "field_points_per_site": 16,
       "qubits_per_site": 4,
       "trotter_steps": 20,
-      "trotter_order": 1,
+      "trotter_order": 2,
+      "trotter_form": "(K V)^(n-1) K V^(1/2)",
       "dt_m_phi": 0.1,
       "a_m_phi": 0.5,
       "workspace_qubits": 30,
+      "readout": "field basis, assumed",
       "stand_in_couplings": {
         "alpha": 0.5,
         "lambda_over_m_phi": 0.194
       },
-      "circuit_variant": "toffoli, exact"
+      "circuit_variant": "toffoli, second order, readout dropped"
     }
   },
   "logical": {
     "walk_steps": 20,
     "num_qubits": 174,
-    "t_count": 15876,
-    "rotation_count": 39672,
-    "rotation_depth": 1346,
+    "t_count": 15840,
+    "rotation_count": 39600,
+    "rotation_depth": 1341,
     "ccz_count": 8640,
     "ccix_count": 0,
     "measurement_count": 0,
     "toffoli_count": 8640
   },
   "derived": {
-    "hard_operations": 941357,
+    "hard_operations": 939692,
     "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to Qiskit's gate counts",
     "eps_syn": 0.01
   },
@@ -75,24 +77,24 @@
         "parameters": "two-gross [[288,12,18]]"
       },
       "factories": "1\u00d7T (cultivation)",
-      "synthesis": "Pauli-based computation after the Litinski transformation: 76356 rotations by pi/4 and 39672 rotations synthesized by gridsynth to 2.521e-07 each, 2772072 T injections in all; 16 modules in a line; 6696523323 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1. The failure probability of the shot is above the budget",
+      "synthesis": "Pauli-based computation after the Litinski transformation: 76320 rotations by pi/4 and 39600 rotations synthesized by gridsynth to 2.525e-07 each, 2744964 T injections in all; 16 modules in a line; 6631857246 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1. The failure probability of the shot is above the budget",
       "physical_qubits": 12746,
       "compute_qubits": 12254,
       "factory_qubits": 492,
       "memory_qubits": 0,
-      "runtime_seconds": 837.065415375,
+      "runtime_seconds": 828.98215575,
       "error_budget": 0.01,
-      "achieved_error": 0.059206463079066046,
+      "achieved_error": 0.05863620203360274,
       "logical_qubits": 176,
-      "t_states_per_rotation": 68,
+      "t_states_per_rotation": 67,
       "tool_counts": {
         "modules": 16,
-        "timesteps": 6696523323,
-        "t_injections": 2772072,
-        "in_module_measurements": 2751142,
-        "inter_module_measurements": 965432,
-        "automorphisms": 1819366,
-        "idles": 12418054604
+        "timesteps": 6631857246,
+        "t_injections": 2744964,
+        "in_module_measurements": 2749038,
+        "inter_module_measurements": 964460,
+        "automorphisms": 1818240,
+        "idles": 12300333482
       }
     },
     {
@@ -111,24 +113,24 @@
         "parameters": "two-gross [[288,12,18]]"
       },
       "factories": "1\u00d7T (distillation)",
-      "synthesis": "Pauli-based computation after the Litinski transformation: 76356 rotations by pi/4 and 39672 rotations synthesized by gridsynth to 2.521e-07 each, 2772072 T injections in all; 16 modules in a line; 1857954039 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1",
+      "synthesis": "Pauli-based computation after the Litinski transformation: 76320 rotations by pi/4 and 39600 rotations synthesized by gridsynth to 2.525e-07 each, 2744964 T injections in all; 16 modules in a line; 1841263406 timesteps at 125 ns (assumed); physical qubits from arXiv:2506.03094 Eq. (25) and Table 1",
       "physical_qubits": 30903,
       "compute_qubits": 12254,
       "factory_qubits": 18649,
       "memory_qubits": 0,
-      "runtime_seconds": 232.244254875,
+      "runtime_seconds": 230.15792575,
       "error_budget": 0.01,
-      "achieved_error": 3.765015419982577e-12,
+      "achieved_error": 3.736914379982674e-12,
       "logical_qubits": 176,
-      "t_states_per_rotation": 68,
+      "t_states_per_rotation": 67,
       "tool_counts": {
         "modules": 16,
-        "timesteps": 1857954039,
-        "t_injections": 2772072,
-        "in_module_measurements": 2751142,
-        "inter_module_measurements": 965432,
-        "automorphisms": 1819366,
-        "idles": 3363920783
+        "timesteps": 1841263406,
+        "t_injections": 2744964,
+        "in_module_measurements": 2749038,
+        "inter_module_measurements": 964460,
+        "automorphisms": 1818240,
+        "idles": 3333552157
       }
     }
   ]

@@ -474,15 +474,19 @@ def main() -> None:
             size, changed = step_layout(gates, layout)
             first = t_like(lower_at(qasm2(n_qubits, gates[:size]), epsilon, work, "first"))
             step = lower_at(qasm2(n_qubits, gates[size:2 * size]), epsilon, work, "step")
-            epilogue = lower_at(qasm2(n_qubits, gates[steps * size:]), epsilon, work, "epilogue")
+            # An assembly may have no epilogue. Nothing is then lowered for it.
+            tail = gates[steps * size:]
+            epilogue = lower_at(qasm2(n_qubits, tail), epsilon, work, "epilogue") if tail else ""
             n = math.ceil(t_like(step) / PIECE_T)
             n_tail = math.ceil(t_like(epilogue) / PIECE_T)
             pieces = split_equal_t(step, n) * steps + (split_equal_t(epilogue, n_tail) if n_tail else [])
             extra = {"t_like_whole_circuit": n_whole, "t_like_first_step": first, "t_like_generic_step": t_like(step),
                      "t_like_epilogue": t_like(epilogue), "pieces_per_step": n, "pieces_compiled": n + n_tail}
-            how = (f"{n_whole} T-like after lowering, above {MAX_WHOLE_T}: the circuit is {steps} steps and an "
-                   f"epilogue, and steps 2 to {steps} are identical. Compiled as {steps} copies of that step and the "
-                   f"epilogue, each lowered at the epsilon of the whole circuit. The step ({t_like(step)} T-like) is "
+            parts = (f"{steps} steps and an epilogue", f"{steps} copies of that step and the epilogue") if tail else \
+                    (f"{steps} steps and no epilogue", f"{steps} copies of that step")
+            how = (f"{n_whole} T-like after lowering, above {MAX_WHOLE_T}: the circuit is {parts[0]}, and steps 2 to "
+                   f"{steps} are identical. Compiled as {parts[1]}, "
+                   f"each lowered at the epsilon of the whole circuit. The step ({t_like(step)} T-like) is "
                    f"cut into {n} consecutive pieces of equal T count and compiled once. Step 1 differs from it in "
                    f"the angles of {changed} rz gates and lowers to {first} T-like. It is counted as one of the "
                    f"copies and not compiled. Clifford frame applied at each cut and not counted")

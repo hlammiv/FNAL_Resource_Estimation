@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "he4-dipole-hadamard-lamm-2026",
   "reproduction_id": "qdk-2026-12",
-  "generated_at": "2026-12-19T01:33:10+00:00",
+  "generated_at": "2026-12-20T00:13:32+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -15,9 +15,9 @@
   "inputs": {
     "kind": "openqasm_circuit",
     "file": "circuit.qasm",
-    "sha256": "7128af2be20206fc7c02ffc68991fafcf646647f58ede186edbd4a2f1c5897ff",
+    "sha256": "569338b4b9a37180a4cf4bab4ccd4f76e7c2c2aff57b97aa1b484292f9107f21",
     "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
-    "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured.qasm",
+    "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured_noprepdag.qasm",
     "parameters": {
       "nucleus": "4He",
       "single_particle_space": "0s-0p-1s0d, 40 modes",
@@ -25,23 +25,23 @@
       "operator": "proton charge monopole at q = m_mu, 24 Pauli strings",
       "angle_bits": 13,
       "block_encoding_queries": 1,
-      "prepare_dagger": "kept",
-      "circuit_variant": "measured"
+      "prepare_dagger": "left out",
+      "circuit_variant": "measured, without PREPARE-dagger"
     }
   },
   "logical": {
     "walk_steps": 1,
     "num_qubits": 106,
     "t_count": 1,
-    "rotation_count": 48,
-    "rotation_depth": 30,
+    "rotation_count": 29,
+    "rotation_depth": 15,
     "ccz_count": 12691,
     "ccix_count": 0,
     "measurement_count": 12692,
     "toffoli_count": 12691
   },
   "derived": {
-    "hard_operations": 89617,
+    "hard_operations": 89297,
     "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to the QDK's counts",
     "eps_syn": 0.01
   },
@@ -66,11 +66,11 @@
       "compute_qubits": 109107,
       "factory_qubits": 13860,
       "memory_qubits": 0,
-      "runtime_seconds": 0.76806,
+      "runtime_seconds": 0.764625,
       "error_budget": 0.01,
-      "achieved_error": 0.007187825742950356,
+      "achieved_error": 0.008568938882783473,
       "logical_qubits": 243,
-      "t_states_per_rotation": 13
+      "t_states_per_rotation": 12
     },
     {
       "scenario_id": "gsj24-ccx-factories",
@@ -92,11 +92,11 @@
       "compute_qubits": 109107,
       "factory_qubits": 59012,
       "memory_qubits": 0,
-      "runtime_seconds": 0.76806,
+      "runtime_seconds": 0.764625,
       "error_budget": 0.01,
-      "achieved_error": 0.009131449836239657,
+      "achieved_error": 0.009927442976072775,
       "logical_qubits": 243,
-      "t_states_per_rotation": 13
+      "t_states_per_rotation": 12
     },
     {
       "scenario_id": "litinski19-t-factories-p1e4",
@@ -118,11 +118,11 @@
       "compute_qubits": 23571,
       "factory_qubits": 2430,
       "memory_qubits": 0,
-      "runtime_seconds": 0.358428,
+      "runtime_seconds": 0.356825,
       "error_budget": 0.01,
-      "achieved_error": 0.0071364367429503535,
+      "achieved_error": 0.008517825882783471,
       "logical_qubits": 243,
-      "t_states_per_rotation": 13
+      "t_states_per_rotation": 12
     },
     {
       "scenario_id": "slow-clock-p1e3",
@@ -144,11 +144,11 @@
       "compute_qubits": 109107,
       "factory_qubits": 13860,
       "memory_qubits": 0,
-      "runtime_seconds": 460.836,
+      "runtime_seconds": 458.775,
       "error_budget": 0.01,
-      "achieved_error": 0.007187825742950356,
+      "achieved_error": 0.008568938882783473,
       "logical_qubits": 243,
-      "t_states_per_rotation": 13
+      "t_states_per_rotation": 12
     },
     {
       "scenario_id": "fnal-ten-factories",
@@ -170,9 +170,9 @@
       "compute_qubits": 81891,
       "factory_qubits": 18480,
       "memory_qubits": 0,
-      "runtime_seconds": 0.664482,
+      "runtime_seconds": 0.662285,
       "error_budget": 0.11,
-      "achieved_error": 0.09735354918578756,
+      "achieved_error": 0.07434840348724665,
       "logical_qubits": 243,
       "t_states_per_rotation": 10
     },
@@ -196,9 +196,9 @@
       "compute_qubits": 109107,
       "factory_qubits": 926,
       "memory_qubits": 0,
-      "runtime_seconds": 0.76761,
+      "runtime_seconds": 0.764625,
       "error_budget": 0.01,
-      "achieved_error": 0.009611217454793965,
+      "achieved_error": 0.00977996917860192,
       "logical_qubits": 243,
       "t_states_per_rotation": 12
     },
@@ -223,11 +223,11 @@
       "compute_qubits": 109107,
       "factory_qubits": 4620,
       "memory_qubits": 0,
-      "runtime_seconds": 1012.2416352,
+      "runtime_seconds": 1007.71458,
       "error_budget": 0.01,
-      "achieved_error": 0.007187825742950356,
+      "achieved_error": 0.008568938882783473,
       "logical_qubits": 243,
-      "t_states_per_rotation": 13
+      "t_states_per_rotation": 12
     },
     {
       "scenario_id": "majorana-three-aux-p1e5",
@@ -250,9 +250,9 @@
       "compute_qubits": 23571,
       "factory_qubits": 29432,
       "memory_qubits": 0,
-      "runtime_seconds": 1.484046,
+      "runtime_seconds": 1.478275,
       "error_budget": 0.01,
-      "achieved_error": 0.008988054167406348,
+      "achieved_error": 0.007296982833927188,
       "logical_qubits": 243,
       "t_states_per_rotation": 12
     },
@@ -276,11 +276,11 @@
       "compute_qubits": 23571,
       "factory_qubits": 2430,
       "memory_qubits": 0,
-      "runtime_seconds": 215.0568,
+      "runtime_seconds": 214.095,
       "error_budget": 0.01,
-      "achieved_error": 0.0071364367429503535,
+      "achieved_error": 0.008517825882783471,
       "logical_qubits": 243,
-      "t_states_per_rotation": 13
+      "t_states_per_rotation": 12
     }
   ]
 }

@@ -67,16 +67,15 @@ figure_map:
   rotation_count: '#/logical/rotation_count'
 deviations_from_reported:
 - aspect: T count per shot
-  reported: >-
-    100,516 T gates, the model at D = 600 with an insertion bound of 128 strings, 13,695 Toffoli gates
-    and 264 rotations
+  reported: 89,498 T gates, the model at D = 600 with 12,691 Toffoli gates and 41 rotations
   used: >-
-    The record's circuit, which folds to 89,617 T gates from 12,691 Toffoli gates, 48 rotations and 1
+    The record's circuit, which folds to 89,297 T gates from 12,691 Toffoli gates, 29 rotations and 1
     T gate
   why: >-
-    The circuit builds the 24 strings of the dipole, and its angle lookups skip the empty subtrees. The
-    model was not changed to match it. The reported Toffoli, rotation and T counts are the circuit's,
-    so they do not fold to the reported T count.
+    The Toffoli gates are equal line by line. The model's 41 rotations are ten of the phase-gradient state
+    and a generic tree of 31 angles for the coefficient preparation. The circuit has the same ten and
+    19 angles in the tree, because 12 vanish for this operator. The reported Toffoli, rotation and T counts
+    are the circuit's, so they fold to the circuit's figure and not to the reported T count.
 - aspect: Logical qubits
   reported: 40 system qubits and an allowance of 80 to 130 ancillas
   used: The 106 qubits of the circuit file
@@ -85,28 +84,27 @@ deviations_from_reported:
     state, one test qubit and five address qubits. The allowance is not derived from a circuit.
 - aspect: T depth and wall time
   reported: >-
-    A wall time of 0.101 s from the T count at one T gate per microsecond. The model's compiled T depth
-    at D = 600 is 7,040 layers
+    A wall time of 0.0896 s from the T count at one T gate per microsecond. The model's T depth at D =
+    600 is 4,920 layers, with each multi-controlled flip taken as a tree of AND gates
   used: >-
-    The record's circuit has a longest path of 12,910 layers, 1.83 times the model's compiled value and
-    0.87 of its ladder value of 14,840
+    The record's circuit has a longest path of 12,666 layers, 2.57 times that value. The model records
+    the depth of the ladder the circuit builds as 12,666 layers and the shot time it gives as 0.127 s
   why: >-
-    The model takes each multi-controlled flip as a tree of AND gates. The circuit uses a ladder on one
-    shared workspace, as the count of the model's source does. It has 6.9 T gates per layer, below the
-    ten that ten factories supply. The model's floor of ten microseconds per layer then gives 0.129 s
-    for the circuit's shot against the reported 0.101 s. The 0.129 s is arithmetic with the model's rule,
-    not a model run, and no tool of this record uses that rule.
+    The tree of AND gates is not built. The circuit uses a ladder on one shared workspace, as the count
+    of the model's source does. It has 7.1 T gates per layer, below the ten that ten factories supply,
+    so the model's floor of ten microseconds per layer sets its shot time. The model keeps the tree as
+    its headline and records the ladder beside it. No tool of this record uses that floor.
 - aspect: Circuit variant
   reported: Each AND ancilla erased by a measurement with feed-forward
   used: >-
-    The unitary variant, with 25,382 Toffoli gates. It folds to 178,454 T gates, 1.99 times the record's
+    The unitary variant, with 25,382 Toffoli gates. It folds to 178,134 T gates, 1.99 times the record's
     circuit
   why: >-
     The compiler takes a unitary circuit and stops at a classically controlled gate. Nothing was scaled
     back to the measured circuit.
 - aspect: T count after lowering
-  reported: 178,454 T gates for the unitary variant under the source's fold
-  used: 173,435 T-like rotations after the tool's lowering, 0.97 of that fold
+  reported: 178,134 T gates for the unitary variant under the source's fold
+  used: 172,781 T-like rotations after the tool's lowering, 0.97 of that fold
   why: >-
     The tool lowers with Qiskit at an optimization level that merges T gates of neighbouring Toffoli gates.
     That cause is from a probe outside the record. results.json has no T count per rotation for this circuit,

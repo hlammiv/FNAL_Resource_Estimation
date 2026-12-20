@@ -42,7 +42,7 @@ Walking cat (trapped ions)
         T gates. The code and the factory are fixed, so the failure estimate grows with the
         number of T gates. It reaches the budget of 1e-2 at 115,109 T gates. A circuit above
         that is still given its row, and its output says that the estimate is above the
-        budget. That is the Ch. 8 benchmark on 6^2 sites with 911,117 T gates.
+        budget. That is the Ch. 8 benchmark on 6^2 sites with 909,452 T gates.
         Feed-forward. The circuits of Chs. 3 and 8 erase ancillas by mid-circuit measurement
         and classically controlled Clifford gates. The row adds no time and no failure term
         for them. Its time per T gate is that of a compiled circuit, which has measurements

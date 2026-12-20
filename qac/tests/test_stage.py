@@ -81,7 +81,7 @@ def test_instance_json(pair):
         a = staged["assembly"]
         assert a["statement"] == I.assembly_statement(inst, variant) and (I.REPO / a["manifest"]).exists()
         lines = (committed(inst, repro) / "circuit.qasm").read_text().split("\n")
-        assert lines.pop() == "" and a["steps"] == inst.walk_steps and inst.assembly[1] == "exact"
+        assert lines.pop() == "" and a["steps"] == inst.walk_steps and inst.assembly[1] == "headline"
         assert len(lines) == a["header_lines"] + a["steps"] * a["lines_per_step"] + a["epilogue_lines"]
         assert all(line.startswith(("OPENQASM", "include", "qubit", "bit")) for line in lines[:a["header_lines"]])
         step = [lines[a["header_lines"] + k * a["lines_per_step"]:][:a["lines_per_step"]] for k in range(a["steps"])]
@@ -153,10 +153,11 @@ def test_number_slots_of_a_record_with_two_variants():
     assert sorted(old) == ["fixed_t", "hard_ops", "lq", "lq_range", "rotations", "toffoli"]
     new = BR.number_slots(I.BY_SLUG["scalar-bubble-6x6-lamm-2026"])
     assert set(old) < set(new)
-    assert (new["hard_ops_exact"], new["circuit_fold"], new["unitary_fold"]) == ("909,452", "911,117", "941,357")
+    assert (new["hard_ops_exact"], new["circuit_fold"], new["unitary_fold"]) == ("909,452", "909,452", "939,692")
     assert new["unitary_ratio"] == "1.03" and new["unitary_toffoli"] == "8,640" and new["lq_range"] == "174"
     assert new["unitary_reproductions"] == ", ".join(r["id"] for r in BR.REPRODUCTIONS if r["variant"] == "unitary")
     he4 = BR.number_slots(I.BY_SLUG["he4-dipole-hadamard-lamm-2026"])
     assert (he4["lq_range"], he4["circuit_fold"], he4["unitary_fold"], he4["unitary_ratio"]) == (
-        "120 to 170", "89,617", "178,454", "1.99")
-    assert he4["assembly_statement"] == "" and new["assembly_statement"].startswith("The circuit is the `exact` assembly")
+        "120 to 170", "89,297", "178,134", "1.99")
+    assert he4["hard_ops_exact"] == "89,498"
+    assert he4["assembly_statement"] == "" and new["assembly_statement"].startswith("The circuit is the `headline` assembly")

@@ -78,21 +78,13 @@ outcome:
     script gave a factory term of 0.033 for the whole circuit at the first listed distance, as shipped
     and corrected alike.
 deviations_from_reported:
-- aspect: T count per shot
-  reported: >-
-    972,343 T gates, the count of the model's family row, which leaves out the last layer of centering
-    phases of the Fourier transform
-  used: The record's circuit, which has that layer and folds to 975,311 T gates
-  why: >-
-    The layer is diagonal in the field basis, so a readout of the field would not see it. The readout
-    is not built, and the circuit keeps the layer. The reported Toffoli, rotation and T counts are the
-    circuit's, so they fold to the circuit's figure and not to the reported T count.
 - aspect: Circuit file
   reported: One Trotter step as a file, and a manifest that states how 12 steps make the full circuit
   used: The full circuit, put together from the committed step file and the manifest
   why: >-
-    Step 1 differs from the other steps in the angles of 256 rotations, and one layer of phases follows
-    the last step. The checksum of the assembled text is the one the manifest gives.
+    Step 1 differs from the other steps in the angles of 3,008 rotations, every rotation of its diagonal
+    layer at half angle. No layer follows the last step. The checksum of the assembled text is the one
+    the manifest gives.
 notes:
 - >-
   The reproduction reads circuit.qasm, the record's circuit, which erases each ancilla by a mid-circuit

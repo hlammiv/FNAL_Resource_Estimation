@@ -220,23 +220,22 @@ def test_a_cut_never_splits_a_feed_forward():
 
 def test_steps_of_an_assembled_circuit(inst, circuit):
     """Ch. 8: the circuit is cut at the step boundaries of instance.json. Its steps differ only
-    in rotation angles, so one step is scheduled and counted as often as it occurs, and the
-    lines after the last step are their own piece."""
+    in rotation angles, so one step is scheduled and counted as often as it occurs. The headline
+    circuit has no lines after the last step (ruling of 2026-12-19)."""
     text, (_, ops) = circuit
     parts = parts_of(inst, text, ops)
     if inst.assembly is None:
         assert parts == [(ops, 1)] and "assembly" not in staged(inst)
         return
     assembly = staged(inst)["assembly"]
-    (step, times), (epilogue, once) = parts
-    assert times == assembly["steps"] == inst.walk_steps and once == 1
-    assert len(step) == assembly["lines_per_step"] and len(epilogue) == assembly["epilogue_lines"]
-    assert step * times + epilogue == ops
-    assert all(len(op[1]) == 1 and op[2] is None for op in epilogue)       # the last layer of one-qubit phases
+    ((step, times),) = parts
+    assert times == assembly["steps"] == inst.walk_steps and assembly["epilogue_lines"] == 0
+    assert len(step) == assembly["lines_per_step"]
+    assert step * times == ops
     ladder = math.ceil(X.t_per_rotation(X.count(ops, "rz"), I.eps_syn(inst)))
     cut = X.plan(parts, ladder, Q.SCENARIOS[0]["max_tasks_per_piece"])
-    assert all(n == times for _, n in cut[:-1]) and cut[-1] == (epilogue, 1)
-    assert [op for piece, _ in cut[:-1] for op in piece] == step
+    assert all(n == times for _, n in cut)
+    assert [op for piece, _ in cut for op in piece] == step
     # a wrong statement of the steps stops the run
     for key, value in (("lines_per_step", assembly["lines_per_step"] + 1), ("steps", assembly["steps"] - 1)):
         with pytest.raises(SystemExit):

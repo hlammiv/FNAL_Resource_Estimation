@@ -10,9 +10,13 @@ controlled Clifford gates, which is what the chapter model counts. The unitary o
 a second Toffoli. A tool that cannot take feed-forward runs the unitary variant, and its
 reproduction states that with the ratio of the two folds (`unitary_over_measured`).
 
+The Ch. 3 record's circuit is the D = 600 shot without PREPARE-dagger, the model's Hadamard-test
+shot since the ruling of 2026-12-19 (the `_noprepdag` files of its circuit directory).
+
 The Ch. 8 directory commits one Trotter step and manifest.json. The record's circuit is the
-`exact` assembly of that manifest, the text `circuits/ch08_scalar_bubble/build.py --full`
-writes. It is put together here from the committed files (`circuit_text`) and checked against
+`headline` assembly of that manifest, the text `circuits/ch08_scalar_bubble/build.py --full`
+writes since the ruling of 2026-12-19: the second-order field-basis form with no last centering
+layer. It is put together here from the committed files (`circuit_text`) and checked against
 the checksum the manifest gives. No full file is committed under circuits/.
 
 Until the white paper is posted, the source of a record is this public repository at a pinned
@@ -99,6 +103,10 @@ class Instance:
 CH03 = "circuits/ch03_he4_dipole_hadamard"
 CH08 = "circuits/ch08_scalar_bubble"
 CH08_STAND_INS = {"alpha": 0.5, "lambda_over_m_phi": 0.194}
+# Ruling of 2026-12-19 (estimates/ch08_baryogenesis.py, trotter_form_2028): the step U_K U_V with the
+# angles of the first diagonal layer halved, the second-order product without its last half diagonal layer.
+CH08_FORM = "(K V)^(n-1) K V^(1/2)"
+CH08_STEPS = "Trotter steps of (K V)^(n-1) K V^(1/2), the second-order product without its last half diagonal layer"
 
 INSTANCES: tuple[Instance, ...] = (
     Instance(
@@ -178,12 +186,12 @@ INSTANCES: tuple[Instance, ...] = (
     Instance(
         slug="he4-dipole-hadamard-lamm-2026",
         chapter=3,
-        qasm=f"{CH03}/he4_dipole_D600_measured.qasm",
-        qasm_sha256="7128af2be20206fc7c02ffc68991fafcf646647f58ede186edbd4a2f1c5897ff",
+        qasm=f"{CH03}/he4_dipole_D600_measured_noprepdag.qasm",
+        qasm_sha256="569338b4b9a37180a4cf4bab4ccd4f76e7c2c2aff57b97aa1b484292f9107f21",
         walk_steps=1,
         walk_steps_meaning="controlled queries of the block encoding",
         counts_json=f"{CH03}/counts.json",
-        counts_path=("circuit", "D600_measured"),
+        counts_path=("without_prepare_dagger", "circuit", "D600_measured"),
         counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
         hard_ops_end=1,
         eps_syn_key=None,
@@ -192,27 +200,27 @@ INSTANCES: tuple[Instance, ...] = (
         classical_status="solved_classically",
         parameters={"nucleus": "4He", "single_particle_space": "0s-0p-1s0d, 40 modes",
                     "configurations_D": 600, "operator": "proton charge monopole at q = m_mu, 24 Pauli strings",
-                    "angle_bits": 13, "block_encoding_queries": 1, "prepare_dagger": "kept"},
-        variant="measured",
-        unitary_qasm=f"{CH03}/he4_dipole_D600_toffoli.qasm",
-        unitary_sha256="7511b1051e0fb8a68dc2cdc179b9064b97fdadae91dee995293dabf3d6b77beb",
-        unitary_counts_path=("circuit", "D600_toffoli"),
-        unitary_variant="toffoli",
+                    "angle_bits": 13, "block_encoding_queries": 1, "prepare_dagger": "left out"},
+        variant="measured, without PREPARE-dagger",
+        unitary_qasm=f"{CH03}/he4_dipole_D600_toffoli_noprepdag.qasm",
+        unitary_sha256="113e208a0f03b67127de3cc5ed83126aa2a72ee289c2b1bd64617bd5c3b83db9",
+        unitary_counts_path=("without_prepare_dagger", "circuit", "D600_toffoli"),
+        unitary_variant="toffoli, without PREPARE-dagger",
         figure_notes=(
             ("hard_operations", "The model gives {lo} to {hi} for D = 100 to 600 configurations. This is the D = 600 end"),
             ("runtime_seconds", "At the D = 600 end of the model's range"),
         ),
-        information_cutoff="2026-12-19",
+        information_cutoff="2026-12-20",
     ),
     Instance(
         slug="scalar-bubble-6x6-lamm-2026",
         chapter=8,
         qasm=f"{CH08}/bubble_6x6_nphi16_step.qasm",
-        qasm_sha256="1cbac804f7c8212203711bb6bdc3c1efa775c75f0aa3367a2c5a70d4617f8d03",
+        qasm_sha256="6c494084d756084348097c157369456b1490f46cc1a0c3b6495674de7b036ad7",
         walk_steps=20,
-        walk_steps_meaning="first-order Trotter steps",
+        walk_steps_meaning=CH08_STEPS,
         counts_json=f"{CH08}/counts.json",
-        counts_path=("instances", "bubble_6x6_nphi16", "variants", "measure_exact"),
+        counts_path=("instances", "bubble_6x6_nphi16", "variants", "measure_second_order_readout_dropped"),
         counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
         hard_ops_end=1,
         eps_syn_key=None,
@@ -220,26 +228,26 @@ INSTANCES: tuple[Instance, ...] = (
         precision_locator="estimates/ch08_baryogenesis.py, Assumptions.accuracy",
         classical_status="unknown",
         parameters={"field": "real scalar, biased double well", "lattice": "6x6 periodic, 2+1D",
-                    "field_points_per_site": 16, "qubits_per_site": 4, "trotter_steps": 20, "trotter_order": 1,
+                    "field_points_per_site": 16, "qubits_per_site": 4, "trotter_steps": 20, "trotter_order": 2, "trotter_form": CH08_FORM,
                     "dt_m_phi": 0.1, "a_m_phi": 0.5, "workspace_qubits": 30,
-                    "stand_in_couplings": CH08_STAND_INS},
-        variant="measure, exact",
+                    "readout": "field basis, assumed", "stand_in_couplings": CH08_STAND_INS},
+        variant="measure, second order, readout dropped",
         unitary_qasm=f"{CH08}/bubble_6x6_nphi16_step_toffoli.qasm",
-        unitary_sha256="7c6b3f9d19d166f202dc3e0d66e06ab970c671594bc511c023e8f87d22522036",
-        unitary_counts_path=("instances", "bubble_6x6_nphi16", "variants", "toffoli_exact"),
-        unitary_variant="toffoli, exact",
-        assembly=(f"{CH08}/manifest.json", "exact"),
-        information_cutoff="2026-12-19",
+        unitary_sha256="946509b5a042a2c8b7fa0644821e8058218a2d44b8a1419fe1cc98f2aadf47f2",
+        unitary_counts_path=("instances", "bubble_6x6_nphi16", "variants", "toffoli_second_order_readout_dropped"),
+        unitary_variant="toffoli, second order, readout dropped",
+        assembly=(f"{CH08}/manifest.json", "headline"),
+        information_cutoff="2026-12-20",
     ),
     Instance(
         slug="scalar-bubble-8x8-lamm-2026",
         chapter=8,
         qasm=f"{CH08}/family_8x8_nphi16_step.qasm",
-        qasm_sha256="3d873540d1add4b7c2e6d75da8e26bf0f6bf6c4cbad6f447c06a495485cea56a",
+        qasm_sha256="33dd2f6717dcbd5772f5cab2cf5e366051c99a6aacd5011dbeb7977a587dd7e5",
         walk_steps=12,
-        walk_steps_meaning="first-order Trotter steps",
+        walk_steps_meaning=CH08_STEPS,
         counts_json=f"{CH08}/counts.json",
-        counts_path=("instances", "family_8x8_nphi16", "variants", "measure_exact"),
+        counts_path=("instances", "family_8x8_nphi16", "variants", "measure_second_order_readout_dropped"),
         counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
         hard_ops_end=1,
         eps_syn_key=None,
@@ -247,15 +255,15 @@ INSTANCES: tuple[Instance, ...] = (
         precision_locator="estimates/ch08_baryogenesis.py, Assumptions.accuracy",
         classical_status="unknown",
         parameters={"field": "real scalar, biased double well", "lattice": "8x8 periodic, 2+1D",
-                    "field_points_per_site": 16, "qubits_per_site": 4, "trotter_steps": 12, "trotter_order": 1,
+                    "field_points_per_site": 16, "qubits_per_site": 4, "trotter_steps": 12, "trotter_order": 2, "trotter_form": CH08_FORM,
                     "dt_m_phi": 0.1, "a_m_phi": 0.5, "workspace_qubits": 30,
-                    "stand_in_couplings": CH08_STAND_INS},
-        variant="measure, exact",
+                    "readout": "field basis, assumed", "stand_in_couplings": CH08_STAND_INS},
+        variant="measure, second order, readout dropped",
         unitary_qasm=f"{CH08}/family_8x8_nphi16_step_toffoli.qasm",
-        unitary_sha256="77b02fd86c2bec180761b94eaa21370ae5f7086ca30d287bc38a75b498d36fe3",
-        unitary_counts_path=("instances", "family_8x8_nphi16", "variants", "toffoli_exact"),
-        unitary_variant="toffoli, exact",
-        assembly=(f"{CH08}/manifest.json", "exact"),
+        unitary_sha256="16657888360554fb1e98e8f65cead04bb9546d70c94a3e7b668da0251dfb7b55",
+        unitary_counts_path=("instances", "family_8x8_nphi16", "variants", "toffoli_second_order_readout_dropped"),
+        unitary_variant="toffoli, second order, readout dropped",
+        assembly=(f"{CH08}/manifest.json", "headline"),
         model_keys=("family_8x8_nphi16_lq", "family_8x8_nphi16_t_raw"),
         figure_notes=(
             ("logical_qubits", "A family row of the model. The model marks it as not printed in the chapter"),
@@ -264,7 +272,7 @@ INSTANCES: tuple[Instance, ...] = (
             ("runtime_seconds", "The model states no wall time for this family row. The value is the model's "
                                 "T rate and shot overhead applied to the T count of the row"),
         ),
-        information_cutoff="2026-12-19",
+        information_cutoff="2026-12-20",
     ),
 )
 
@@ -309,9 +317,10 @@ def manifest_entry(inst: Instance, variant: str = "measured") -> dict:
 def assemble(unit_text: str, entry: dict, name: str) -> str:
     """A full circuit from a one-step file, as the manifest's `full_circuits` states it.
 
-    `exact`: the header of the step file, the step with the lines of first_step_replace
-    exchanged, repetitions - 1 further copies of the step, the epilogue. `explicit`: the
-    header, the prologue, repetitions copies, the epilogue.
+    Every assembly is the header of the step file, the assembly's own prologue, the step with
+    the lines of the assembly's first_step_replace exchanged, repetitions - 1 further copies of
+    the step, and the assembly's own epilogue. Each of the three may be empty (the `headline`
+    assembly has no prologue and no epilogue).
     """
     lines = unit_text.split("\n")
     if lines[-1] != "":
@@ -321,17 +330,15 @@ def assemble(unit_text: str, entry: dict, name: str) -> str:
     head, body = lines[:n_head], lines[n_head:]
     if len(body) != entry["unit_gates"]:
         raise ValueError(f"{entry['unit_file']}: {len(body)} gate lines, the manifest has {entry['unit_gates']}")
-    if name == "explicit":
-        full = head + entry["prologue"] + body * entry["repetitions"] + entry["epilogue"]
-    elif name == "exact":
-        first = list(body)
-        for index, old, new in entry["full_circuits"]["exact"]["first_step_replace"]:
-            if first[index] != old:
-                raise ValueError(f"{entry['unit_file']}: gate line {index} is not the one the manifest replaces")
-            first[index] = new
-        full = head + first + body * (entry["repetitions"] - 1) + entry["epilogue"]
-    else:
+    if name not in entry["full_circuits"]:
         raise ValueError(f"unknown assembly {name!r}")
+    spec = entry["full_circuits"][name]
+    first = list(body)
+    for index, old, new in spec["first_step_replace"]:
+        if first[index] != old:
+            raise ValueError(f"{entry['unit_file']}: gate line {index} is not the one the manifest replaces")
+        first[index] = new
+    full = head + spec["prologue"] + first + body * (entry["repetitions"] - 1) + spec["epilogue"]
     return "\n".join(full) + "\n"
 
 
@@ -360,13 +367,13 @@ def circuit_text(inst: Instance, variant: str = "measured") -> str:
 
 
 def assembly_statement(inst: Instance, variant: str = "measured") -> str | None:
-    """One sentence on how an assembled circuit relates to the headline circuit of its directory."""
+    """Two sentences on how an assembled circuit relates to the headline circuit of its directory."""
     if inst.assembly is None:
         return None
     manifest, name = inst.assembly
     erased = "" if variant == "measured" else " with each controlled-phase ancilla erased by a second Toffoli"
     return (f"The circuit is the `{name}` assembly of {inst.walk_steps} steps that {manifest} states for "
-            f"{Path(source_path(inst, variant)).name}, which is the headline circuit of that directory{erased}.")
+            f"{Path(source_path(inst, variant)).name}. It is the headline circuit of that directory{erased}.")
 
 
 def circuit_counts(inst: Instance, variant: str = "measured") -> dict[str, int]:

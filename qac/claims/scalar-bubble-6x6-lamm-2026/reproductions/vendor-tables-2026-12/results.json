@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "claim_id": "scalar-bubble-6x6-lamm-2026",
   "reproduction_id": "vendor-tables-2026-12",
-  "generated_at": "2026-12-19T01:36:32+00:00",
+  "generated_at": "2026-12-20T00:45:26+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
   "tooling": {
-    "python": "3.12.12",
+    "python": "3.12.3",
     "packages": {},
     "published_tables": [
       "https://arxiv.org/abs/2604.19481v1"
@@ -16,7 +16,7 @@
   "inputs": {
     "kind": "openqasm_circuit",
     "file": "circuit.qasm",
-    "sha256": "1cbac804f7c8212203711bb6bdc3c1efa775c75f0aa3367a2c5a70d4617f8d03",
+    "sha256": "6c494084d756084348097c157369456b1490f46cc1a0c3b6495674de7b036ad7",
     "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
     "source_path": "circuits/ch08_scalar_bubble/bubble_6x6_nphi16_step.qasm",
     "parameters": {
@@ -25,30 +25,32 @@
       "field_points_per_site": 16,
       "qubits_per_site": 4,
       "trotter_steps": 20,
-      "trotter_order": 1,
+      "trotter_order": 2,
+      "trotter_form": "(K V)^(n-1) K V^(1/2)",
       "dt_m_phi": 0.1,
       "a_m_phi": 0.5,
       "workspace_qubits": 30,
+      "readout": "field basis, assumed",
       "stand_in_couplings": {
         "alpha": 0.5,
         "lambda_over_m_phi": 0.194
       },
-      "circuit_variant": "measure, exact"
+      "circuit_variant": "measure, second order, readout dropped"
     }
   },
   "logical": {
     "walk_steps": 20,
     "num_qubits": 174,
-    "t_count": 15876,
-    "rotation_count": 39672,
-    "rotation_depth": 1215,
+    "t_count": 15840,
+    "rotation_count": 39600,
+    "rotation_depth": 1209,
     "ccz_count": 4320,
     "ccix_count": 0,
     "measurement_count": 4320,
     "toffoli_count": 4320
   },
   "derived": {
-    "hard_operations": 911117,
+    "hard_operations": 909452,
     "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts",
     "eps_syn": 0.01
   },
@@ -69,22 +71,22 @@
         "parameters": "Q70 [[70,6,9]]"
       },
       "factories": "9\u00d7T pairs (CH2)",
-      "synthesis": "cost table, no compilation: 911117 T gates from the source's fold of the circuit; 34xQ70 + 9xCH2 of arXiv:2604.19481 Table 5; 8.41 syndrome extraction cycles per T gate, the rate of the paper's compiled circuit on this machine (Table 29); failure probability summed by this script from the paper's rates. The failure estimate is above the budget. The 4320 measurements with feed-forward and the 8640 classically controlled Clifford gates of the circuit add no time and no failure term in this table",
+      "synthesis": "cost table, no compilation: 909452 T gates from the source's fold of the circuit; 34xQ70 + 9xCH2 of arXiv:2604.19481 Table 5; 8.41 syndrome extraction cycles per T gate, the rate of the paper's compiled circuit on this machine (Table 29); failure probability summed by this script from the paper's rates. The failure estimate is above the budget. The 4320 measurements with feed-forward and the 8640 classically controlled Clifford gates of the circuit add no time and no failure term in this table",
       "physical_qubits": 13264,
       "compute_qubits": 11707,
       "factory_qubits": 1557,
       "memory_qubits": 0,
-      "runtime_seconds": 42428.9764,
+      "runtime_seconds": 42351.4441,
       "error_budget": 0.01,
-      "achieved_error": 0.07915193734399999,
+      "achieved_error": 0.07900726088599999,
       "logical_qubits": 204,
       "t_states_per_rotation": 22,
       "tool_counts": {
-        "syndrome_extraction_cycles": 7658660,
+        "syndrome_extraction_cycles": 7644665,
         "memory_blocks": 34,
-        "error_from_factories": 0.032800248,
-        "error_from_memory": 0.046169465943999996,
-        "error_from_measurements": 0.0001822234,
+        "error_from_factories": 0.032740272,
+        "error_from_memory": 0.046085098485999995,
+        "error_from_measurements": 0.0001818904,
         "feed_forward_measurement_count": 4320,
         "conditioned_gate_count": 8640
       }

@@ -15,13 +15,20 @@ a larger lattice, which the chapter does not print. Nothing here has been submit
 | `four-nucleon-correlator-lamm-2026` | 2 | `circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3` | 6 evolution steps |
 | `scalar-de-sitter-step-lamm-2026` | 7 | `circuits/ch07_scalar_ds_step/ch07_scalar_ds_step_4x4x4_K8.qasm` | 1 time step |
 | `logdet-staggered-lamm-2026` | 4 | `circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal.qasm` | polynomial of degree 84 |
-| `he4-dipole-hadamard-lamm-2026` | 3 | `circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured.qasm` | 1 shot, state loaded from 600 configurations |
+| `he4-dipole-hadamard-lamm-2026` | 3 | `circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured_noprepdag.qasm` | 1 shot, state loaded from 600 configurations |
 | `scalar-bubble-6x6-lamm-2026` | 8 | `circuits/ch08_scalar_bubble/bubble_6x6_nphi16_step.qasm` and `manifest.json` | 20 Trotter steps |
 | `scalar-bubble-8x8-lamm-2026` | 8 | `circuits/ch08_scalar_bubble/family_8x8_nphi16_step.qasm` and `manifest.json` | 12 Trotter steps, family row |
 
 The Ch. 3 record is the upper end of the range the chapter gives, 100 to 600 configurations. The
 Ch. 8 circuits are published as one Trotter step and a manifest. `instances.py` assembles the full
 circuit from the two and checks it against the checksum the manifest gives.
+
+The records of Chs. 3 and 8 follow the ruling of the chapters' author of 2026-12-19, made after
+the circuits were built. The Ch. 3 circuit is the Hadamard-test shot without the inverse of the
+coefficient preparation, which the model counts since the ruling. The two Ch. 8 circuits are the
+`headline` assembly of the manifest: the second-order product (K V)^(n-1) K V^(1/2) with no last
+centering layer, which assumes a readout in the field basis. Each equals its model on every
+Toffoli, and the Ch. 8 circuits on every line item.
 
 Each record has five reproductions. In all of them the circuit file is the only input. Three run
 a tool that counts the logical resources itself, one compiles a logical schedule, and one applies
@@ -53,8 +60,8 @@ published tables.
   the code-surgery space, is not run, so it gives T-like count, depth and makespan in code cycles
   and no physical qubits. A circuit above 70,000 T-like rotations after lowering is compiled in
   consecutive pieces. A circuit assembled from one Trotter step is compiled as that step, counted
-  once per step, and the epilogue. Its first step differs in some angles and is lowered and counted
-  but not compiled. The compiler runs from its public source, which is not in this repository.
+  once per step, and the epilogue if it has one. Its first step differs in some angles and is
+  lowered and counted but not compiled. The compiler runs from its public source, which is not in this repository.
   The commit is recorded in each `results.json`. For the circuits of Chs. 3 and 8 it runs the
   unitary file.
 - `vendor-tables-2026-12` is a cost table and no tool run. It applies the published numbers of the
@@ -89,8 +96,8 @@ file. Its `results.json` holds them, and its deviations state them.
 
 ## Information cutoff
 
-`review.information_cutoff` of a record of Chs. 3 and 8 is 2026-12-19, the day of its last run and
-of the last read of its sources. The four first records keep 2026-12-11, the day of their first
+`review.information_cutoff` of a record of Chs. 3 and 8 is 2026-12-20, the day of its last run in
+the time of `run.json` (UTC). Its sources were last read on 2026-12-19. The four first records keep 2026-12-11, the day of their first
 four reproductions. Their PBC reproductions were run on 2026-12-18 and their QLX reproductions
 again on 2026-12-19, and neither moved the date.
 
@@ -207,7 +214,7 @@ counts of QLX for the whole circuit, takes most of a run and was left out.
 | `registry.py` | runs QAC's own tools (`qacclaims validate`, `build`, `execute`) on `claims/` |
 | `schema_proposal/` | the changes to QAC's schema v1.0 that these records need |
 | `text/` | every sentence of the records |
-| `side_runs.json` | figures the sentences of the records of Chs. 3 and 8 quote from runs that are no reproduction: the stopped QLX runs, the scheduling part of the corrected QLX script on the two Ch. 8 circuits, the stage times of the PBC runs, a depth diagnostic of the QDK, and the presets of the bicycle compiler |
+| `side_runs.json` | figures the sentences of the records of Chs. 3 and 8 quote from runs that are no reproduction: the stopped QLX runs, the scheduling part of the corrected QLX script on the two Ch. 8 circuits, the stage times of the PBC runs, a depth diagnostic of the QDK, the presets of the bicycle compiler and a trace of its compiled instructions |
 | `claims/` | the records, in QAC's layout. Generated, never edited by hand |
 | `tests/` | checks of the counts, the committed results and the schemas |
 
@@ -250,11 +257,11 @@ of the compiler's `requirements-lock.txt` and in `PBC_SRC` a clean checkout of t
 commit named in `pbc_scenarios.py`. The cost table runs through `bin/tables-python` with the
 standard library.
 
-The long runs were made on a 32-core workstation. A PBC run compiles two to four pieces at a time,
+The long runs were made on a 32-core workstation. A PBC run compiles one to four pieces at a time,
 and its `run.json` holds the wall time of that run: 0.4 to 1.6 hours for each of the four first
-records, 0.7 hours for Ch. 3, 1.2 hours for the 6x6 circuit and 1.8 hours for the 8x8 circuit. The
-stage times of the three new runs add up to 2.2, 2.4 and 6.7 hours, which are the serial times on
-one machine. Those sums are from the timing logs of the runs. They are in `side_runs.json` and in
+records, 0.7 hours for Ch. 3, 2.5 hours for the 6x6 circuit and 2.5 hours for the 8x8 circuit. The
+6x6 run compiled one piece at a time. The stage times of the three new runs add up to 2.2, 2.5 and
+6.8 hours, which are the serial times on one machine. Those sums are from the timing logs of the runs. They are in `side_runs.json` and in
 the notes of the three PBC reproductions. With the corrected script, which schedules every piece
 twice, the QLX runs took 5.7 hours for Ch. 3, 1.6 hours for the SU(2) transport record, 6 minutes
 for the four-nucleon correlator, 3.6 hours for the de Sitter step and 1.5 minutes for the
@@ -285,10 +292,10 @@ log-determinant, each on one core.
 - The round that the QLX device declares for an S gate and the injection times it declares. They
   do not enter the run time of the schedule, in which an S gate has no task and an injection takes
   no code cycle. The deviations of the QLX reproductions state what the device declares.
-- The cause of the Clifford load of the Ch. 3 circuit on the bicycle architecture. The compiled
-  circuit has 58 measurements inside a module per T injection, against at most 11 in the other six
-  records, and its run time is nearly the same at the two error rates. The compiled instructions
-  were not traced.
+- A rewriting of the Ch. 3 circuit that keeps its Pauli rotations light on the bicycle
+  architecture. A trace of the compiled instructions gives the cause of the Clifford load, and no
+  order of the qubits that was tried lowered the run time at both error rates. The trace is in
+  `side_runs.json`.
 - The lifted-product architecture for neutral atoms (arXiv:2603.28627). That paper covers circuits
   of Clifford and Toffoli gates, and its T states are too noisy for three of the four circuits of
   Chs. 2, 4, 5 and 7. The circuits of Chs. 3 and 8 were not checked against it.

@@ -10,24 +10,26 @@ figures:
   t_count:
     value: 1
     unit: count
-    locator: circuits/ch03_he4_dipole_hadamard/counts.json, circuit/D600_measured/n_t_fixed
+    locator: >-
+      circuits/ch03_he4_dipole_hadamard/counts.json, without_prepare_dagger/circuit/D600_measured/n_t_fixed
     note: >-
       T and T-dagger gates written in the circuit. The source's folded total is the hard_operations figure
   rotation_count:
-    value: 48
+    value: 29
     unit: count
-    locator: circuits/ch03_he4_dipole_hadamard/counts.json, circuit/D600_measured/n_rot
+    locator: >-
+      circuits/ch03_he4_dipole_hadamard/counts.json, without_prepare_dagger/circuit/D600_measured/n_rot
   hard_operations:
-    value: 100516
+    value: 89498
     unit: count
     qualifier: rounded
     locator: estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028').hard_ops
     note: >-
       Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit
-      per rotation. The model gives 17,020 to 100,516 for D = 100 to 600 configurations. This is the D
+      per rotation. The model gives 11,658 to 89,498 for D = 100 to 600 configurations. This is the D
       = 600 end
   runtime_seconds:
-    value: 0.100616
+    value: 0.0895981
     unit: seconds
     qualifier: lower_bound
     locator: estimates/ch03_mu2e_0nubb.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s
@@ -37,7 +39,8 @@ figures:
   toffoli_count:
     value: 12691
     unit: count
-    locator: circuits/ch03_he4_dipole_hadamard/counts.json, circuit/D600_measured/n_toffoli
+    locator: >-
+      circuits/ch03_he4_dipole_hadamard/counts.json, without_prepare_dagger/circuit/D600_measured/n_toffoli
 notes:
 - Read from the chapter model and from the circuit's counts.json in the source repository.
 - >-

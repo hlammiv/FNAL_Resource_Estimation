@@ -48,36 +48,28 @@ figure_map:
   t_count: '#/logical/t_count'
   rotation_count: '#/logical/rotation_count'
 deviations_from_reported:
-- aspect: T count per shot
-  reported: >-
-    909,452 T gates, the model's count, which leaves out the last layer of centering phases of the Fourier
-    transform
-  used: The record's circuit, which has that layer and folds to 911,117 T gates
-  why: >-
-    The layer is diagonal in the field basis, so a readout of the field would not see it. The readout
-    is not built, and the circuit keeps the layer. The reported Toffoli, rotation and T counts are the
-    circuit's, so they fold to the circuit's figure and not to the reported T count.
 - aspect: Circuit file
   reported: One Trotter step as a file, and a manifest that states how 20 steps make the full circuit
   used: The full circuit, put together from the committed step file and the manifest
   why: >-
-    Step 1 differs from the other steps in the angles of 144 rotations, and one layer of phases follows
-    the last step. The checksum of the assembled text is the one the manifest gives.
+    Step 1 differs from the other steps in the angles of 1,692 rotations, every rotation of its diagonal
+    layer at half angle. No layer follows the last step. The checksum of the assembled text is the one
+    the manifest gives.
 - aspect: Circuit variant
   reported: Each AND ancilla erased by a measurement with feed-forward
   used: >-
-    The unitary variant, with 8,640 Toffoli gates and no measurement. It folds to 941,357 T gates, 1.03
+    The unitary variant, with 8,640 Toffoli gates and no measurement. It folds to 939,692 T gates, 1.03
     times the record's circuit
   why: >-
     Qiskit reads the classically controlled gates, but its rewriting into Pauli rotations stops at them,
     and the input of the compiler has no classical condition. Nothing was scaled back to the measured
     circuit.
 - aspect: T injections
-  reported: 941,357 T gates for the unitary variant under the source's fold
-  used: 2,772,072 T injections, 2.9 times that fold
+  reported: 939,692 T gates for the unitary variant under the source's fold
+  used: 2,744,964 T injections, 2.9 times that fold
   why: >-
-    The Toffoli and T gates agree exactly. Gridsynth at the tolerance of one rotation spends about 68
-    T gates on each of the 39,672 rotations, where the source's repeat-until-success rule spends about
+    The Toffoli and T gates agree exactly. Gridsynth at the tolerance of one rotation spends about 67
+    T gates on each of the 39,600 rotations, where the source's repeat-until-success rule spends about
     22.
 - aspect: Failure budget at a physical error rate of one in a thousand
   reported: Not stated

@@ -9,7 +9,7 @@
   "read_on": "2026-12-19",
   "qlx": {
     "t_state_failure": {
-      "what": "The QLX reproduction script on the last piece of the 6x6 circuit of Ch. 8, the 144 gates after the last Trotter step, in the scenario qlx-surface-ten-factories at code distance 15.",
+      "what": "The QLX reproduction script on the last piece of the 6x6 circuit of Ch. 8 as it was before the ruling of 2026-12-19, the 144 gates of the last centering layer after the last Trotter step (manifest.json, assembly exact), in the scenario qlx-surface-ten-factories at code distance 15. The circuit of the record has no such layer since the ruling. The failure per T state is that of the factory and does not depend on the circuit.",
       "record": "scalar-bubble-6x6-lamm-2026",
       "rotations": 72,
       "t_gates": 36,
@@ -19,17 +19,12 @@
       "note": "p_factory is the failure QLX assigns to the factories for this piece. Divided by the T states of the piece it is the failure per T state."
     },
     "stopped_runs": {
-      "what": "The QLX reproductions of the two Ch. 8 records, run through `python -m qac.registry execute` on one core. Each stopped on the script's own check and wrote no results.json and no run.json.",
+      "what": "The QLX reproductions of the two Ch. 8 records with the corrected script, on the circuits since the ruling of 2026-12-19, run through `python -m qac.registry execute` on one core from start to stop. Each stopped on the script's own check and wrote no results.json and no run.json. seconds is the time the tool printed when the script stopped.",
       "message": "qlx-surface-ten-factories: the factories alone exceed the failure budget",
       "seconds": {
-        "scalar-bubble-6x6-lamm-2026": 4713.74,
+        "scalar-bubble-6x6-lamm-2026": 7705.69,
         "scalar-bubble-8x8-lamm-2026": 5709.47
       }
-    },
-    "counts_of_the_stopped_circuits": {
-      "what": "The first step of the QLX reproduction script alone, which replays the whole circuit as a kernel and returns the counts of QLX.",
-      "scalar-bubble-6x6-lamm-2026": {"num_qubits": 174, "t_count": 15876, "rotation_count": 39672, "ccz_count": 4320, "measurement_count": 4320},
-      "scalar-bubble-8x8-lamm-2026": {"num_qubits": 286, "t_count": 16960, "rotation_count": 42368, "ccz_count": 4608, "measurement_count": 4608}
     },
     "corrected_script_up_to_the_stop": {
       "what": "The scheduling part of the corrected QLX reproduction script on the two Ch. 8 circuits, in the scenario qlx-surface-ten-factories at its first listed code distance, where the script stops. Every distinct piece is scheduled as shipped and corrected, and the figures are totals over the whole circuit. The first part of the script, the counts of QLX for the whole circuit, was left out. seconds is the time of this part alone on one core.",
@@ -50,16 +45,16 @@
   "pbc": {
     "stage_seconds": {
       "what": "The times of the lowering and compile stages of the PBC reproductions, from the timing log of each run. run.json holds the wall time of the same run, which compiled several pieces at a time. The sum of the stages is the serial time on one machine.",
-      "he4-dipole-hadamard-lamm-2026": {"workers": 3, "stages": 10, "sum_seconds": 7821.3},
-      "scalar-bubble-6x6-lamm-2026": {"workers": 2, "stages": 14, "sum_seconds": 8701.0},
-      "scalar-bubble-8x8-lamm-2026": {"workers": 4, "stages": 19, "sum_seconds": 24004.6}
+      "he4-dipole-hadamard-lamm-2026": {"workers": 3, "stages": 10, "sum_seconds": 7878.9},
+      "scalar-bubble-6x6-lamm-2026": {"workers": 1, "stages": 11, "sum_seconds": 8845.9},
+      "scalar-bubble-8x8-lamm-2026": {"workers": 3, "stages": 16, "sum_seconds": 24367.5}
     }
   },
   "qdk": {
     "rotation_depth_diagnostic": {
       "what": "The QDK estimator in the scenario litinski19-t-factories, once with the counts it reads from the file and once with the rotation depth of our own walk of the file in place of its own. Run time per shot in seconds.",
-      "scalar-bubble-6x6-lamm-2026": {"as_read": 1.75712, "with_our_depth": 1.776177},
-      "scalar-bubble-8x8-lamm-2026": {"as_read": 1.593291, "with_our_depth": 1.606874}
+      "scalar-bubble-6x6-lamm-2026": {"as_read": 1.754099, "with_our_depth": 1.772187},
+      "scalar-bubble-8x8-lamm-2026": {"as_read": 1.588871, "with_our_depth": 1.601298}
     }
   },
   "bicycle": {
@@ -68,6 +63,41 @@
       "locator": "crates/bicycle_numerics/src/model.rs, TWO_GROSS_1E3 and TWO_GROSS_1E4",
       "two-gross_1e-3": {"t_injection_error": 2.10e-08, "t_injection": 2383, "in_module_measurement": 216, "inter_module_measurement": 216, "shift": 12, "idle": 8},
       "two-gross_1e-4": {"t_injection": 623, "in_module_measurement": 216, "inter_module_measurement": 216, "shift": 12, "idle": 8}
+    },
+    "trace": {
+      "what": "The compiled instructions of the bicycle compiler, traced line by line on the unitary circuit of each record, at the accuracy and with the measurement table of the reproduction, in the scenario bicycle-two-gross-p1e3. The circuits of Chs. 3 and 8 are those of the records since the ruling of 2026-12-19. The four other records are those of the trace of 2026-12-19 before the ruling, whose circuits did not change. A line is one Pauli rotation or measurement of the input of the compiler.",
+      "records": {
+      "he4-dipole-hadamard-lamm-2026": {"lines": 177705, "sum_pauli_weight": 2158037, "sum_modules_touched": 700067, "in_module_on_touched": 9253068, "in_module_measurements": 10364662},
+      "su2-bt-2p1d-transport-lamm-2026": {"lines": 65472, "sum_pauli_weight": 238080, "sum_modules_touched": 145269, "in_module_on_touched": 1675801, "in_module_measurements": 2283446},
+      "four-nucleon-correlator-lamm-2026": {"lines": 17617, "sum_pauli_weight": 46013, "sum_modules_touched": 31318, "in_module_on_touched": 314064, "in_module_measurements": 362099},
+      "logdet-staggered-lamm-2026": {"lines": 28561, "sum_pauli_weight": 48889, "sum_modules_touched": 39649, "in_module_on_touched": 334329, "in_module_measurements": 350039},
+      "scalar-de-sitter-step-lamm-2026": {"lines": 5248, "sum_pauli_weight": 8704, "sum_modules_touched": 6846, "in_module_on_touched": 75778, "in_module_measurements": 128822},
+      "scalar-bubble-6x6-lamm-2026": {"lines": 115920, "sum_pauli_weight": 203040, "sum_modules_touched": 164660, "in_module_on_touched": 1699931, "in_module_measurements": 2749038},
+      "scalar-bubble-8x8-lamm-2026": {"lines": 123648, "sum_pauli_weight": 216576, "sum_modules_touched": 175704, "in_module_on_touched": 1846309, "in_module_measurements": 3504059}
+      },
+      "he4-dipole-hadamard-lamm-2026": {
+        "lines_touching_module": [95933, 64801, 62021, 82957, 50019, 71697, 75316, 145604, 51019, 700],
+        "busiest_module": 7,
+        "busiest_module_busy_timesteps": 572403768,
+        "timesteps_1e-3": 671168552,
+        "timesteps_1e-4": 656654652,
+        "timesteps_zero_injection": 655988352,
+        "timestep_ns": 125,
+        "erase_block": {"toffoli": 21564, "rotations": 150948, "share_of_in_module_measurements": 0.880},
+        "note": "erase_block is the index erasure of the load, step 5, in the unitary file, from the block labels of the circuit. timesteps_zero_injection is bicycle_numerics with the T injection of the 1e-3 preset set to zero duration. The busy timesteps of a module are its in-module measurements and inter-module measurements at 216 timesteps each and its automorphism instructions at 24."
+      },
+      "qubit_orders": {
+        "what": "The Ch. 3 input list with its qubits permuted before compilation: reversed, three random orders, the ancilla pool first, the system qubits last, the address qubits first, and the order of a local search for fewer modules per rotation, from 30 random starts and from the file order. The search found the file order best of its starts, so its two orders are the same.",
+        "reversed": {"in_module_measurements": 12460097, "timesteps_1e-3": 747557743, "timesteps_1e-4": 703915963},
+        "random1": {"in_module_measurements": 13866047, "timesteps_1e-3": 730409664, "timesteps_1e-4": 679115037},
+        "random2": {"in_module_measurements": 13679174, "timesteps_1e-3": 776797559, "timesteps_1e-4": 659976406},
+        "random3": {"in_module_measurements": 13760391, "timesteps_1e-3": 736443899, "timesteps_1e-4": 644062062},
+        "pool_first": {"in_module_measurements": 10855849, "timesteps_1e-3": 683289967, "timesteps_1e-4": 677889168},
+        "sys_last": {"in_module_measurements": 11032289, "timesteps_1e-3": 750505488, "timesteps_1e-4": 692331649},
+        "addr_first": {"in_module_measurements": 11018795, "timesteps_1e-3": 749964371, "timesteps_1e-4": 695686044},
+        "searchbest": {"in_module_measurements": 10001873, "timesteps_1e-3": 696636726, "timesteps_1e-4": 679254196},
+        "searchfile": {"in_module_measurements": 10001873, "timesteps_1e-3": 696636726, "timesteps_1e-4": 679254196}
+      }
     }
   }
 }

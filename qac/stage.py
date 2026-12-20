@@ -86,6 +86,10 @@ def staged_instance(inst: I.Instance, repro: dict) -> dict:
     instance["variant"] = variant
     if inst.assembly is not None:
         entry = I.manifest_entry(inst, variant)
+        spec = entry["full_circuits"][inst.assembly[1]]
+        if spec["prologue"]:
+            # The reproduction scripts read steps from the first line after the header.
+            raise ValueError(f"{inst.slug}: the {inst.assembly[1]} assembly has a prologue, which no script reads")
         instance["assembly"] = {
             "manifest": inst.assembly[0], "name": inst.assembly[1],
             "statement": I.assembly_statement(inst, variant),
@@ -95,8 +99,8 @@ def staged_instance(inst: I.Instance, repro: dict) -> dict:
             "header_lines": 3 + bool(entry["classical_bits"]),
             "steps": entry["repetitions"],
             "lines_per_step": entry["unit_gates"],
-            "first_step_changed_lines": len(entry["full_circuits"]["exact"]["first_step_replace"]),
-            "epilogue_lines": len(entry["epilogue"]),
+            "first_step_changed_lines": len(spec["first_step_replace"]),
+            "epilogue_lines": len(spec["epilogue"]),
         }
     if variant == "unitary":
         instance["record_circuit"] = {

@@ -78,7 +78,7 @@ def test_qasm2_core(inst):
 
 def test_identical_steps():
     """Only the Ch. 5 file is a run of identical steps, six blocks of 10,080 gates. The Ch. 8
-    circuits are not: their first step has other angles and an epilogue follows the last."""
+    circuits are not: their first step has other angles."""
     found = {}
     for inst in I.INSTANCES:
         _, ops = X.parse(staged_text(inst))
@@ -138,13 +138,14 @@ def test_step_layout_of_the_staged_circuit(inst):
     assert X.count(ops, "measure") == 0
     size, changed = X.step_layout(ops, layout)
     entry = I.manifest_entry(inst, "unitary")
-    assert (size, changed) == (entry["unit_gates"], len(entry["full_circuits"]["exact"]["first_step_replace"]))
-    assert len(ops) == inst.walk_steps * size + len(entry["epilogue"])
+    spec = entry["full_circuits"][inst.assembly[1]]
+    assert (size, changed) == (entry["unit_gates"], len(spec["first_step_replace"]))
+    # The headline assembly has no epilogue (ruling of 2026-12-19)
+    assert spec["epilogue"] == [] and layout["epilogue_lines"] == 0
+    assert len(ops) == inst.walk_steps * size
     # the generic step is the committed one-step file, gate for gate
     _, unit = X.parse((I.REPO / inst.unitary_qasm).read_text(encoding="utf-8"))
     assert ops[size:2 * size] == unit
-    _, tail = X.parse("OPENQASM 3.0;\n" + f"qubit[{n_qubits}] q;\n" + "\n".join(entry["epilogue"]))
-    assert ops[inst.walk_steps * size:] == tail
 
 
 def _toy(steps=3, first_angle="0.5", epilogue=(("s", (1,), None),)):
@@ -259,6 +260,13 @@ def test_plan_of_an_assembled_circuit(tmp_path, monkeypatch, capsys):
     plain.mkdir()
     head, pieces = _run_main(plain, monkeypatch, _toy(), {"walk_steps": 3, "assembly": LAYOUT}, max_whole=5, piece_t=4)
     assert len(pieces) == 6 and head["tool_counts"]["t_like_epilogue"] == 0 and head["tool_counts"]["pieces_compiled"] == 2
+    # no epilogue at all, as in the Ch. 8 headline circuits: nothing is lowered for it
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    head, pieces = _run_main(bare, monkeypatch, _toy(epilogue=()), {"walk_steps": 3, "assembly": {**LAYOUT, "epilogue_lines": 0}},
+                             max_whole=5, piece_t=4)
+    assert len(pieces) == 6 and head["tool_counts"]["t_like_epilogue"] == 0 and head["tool_counts"]["pieces_compiled"] == 2
+    assert "3 steps and no epilogue" in head["synthesis"] and "Compiled as 3 copies of that step, each" in head["synthesis"]
     capsys.readouterr()
 
 

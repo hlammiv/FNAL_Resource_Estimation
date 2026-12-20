@@ -120,21 +120,13 @@ figure_map:
   runtime_seconds: '#/physical/0/runtime_seconds'
   toffoli_count: '#/logical/toffoli_count'
 deviations_from_reported:
-- aspect: T count per shot
-  reported: >-
-    909,452 T gates, the model's count, which leaves out the last layer of centering phases of the Fourier
-    transform
-  used: The record's circuit, which has that layer and folds to 911,117 T gates
-  why: >-
-    The layer is diagonal in the field basis, so a readout of the field would not see it. The readout
-    is not built, and the circuit keeps the layer. The reported Toffoli, rotation and T counts are the
-    circuit's, so they fold to the circuit's figure and not to the reported T count.
 - aspect: Circuit file
   reported: One Trotter step as a file, and a manifest that states how 20 steps make the full circuit
   used: The full circuit, put together from the committed step file and the manifest
   why: >-
-    Step 1 differs from the other steps in the angles of 144 rotations, and one layer of phases follows
-    the last step. The checksum of the assembled text is the one the manifest gives.
+    Step 1 differs from the other steps in the angles of 1,692 rotations, every rotation of its diagonal
+    layer at half angle. No layer follows the last step. The checksum of the assembled text is the one
+    the manifest gives.
 - aspect: Mid-circuit measurements
   reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
   used: >-
@@ -145,10 +137,10 @@ deviations_from_reported:
     for this circuit.
 - aspect: Rotation depth
   reported: Not stated
-  used: 1,156 layers by the counter of the QDK, where our own walk of the same file gives 1,215
+  used: 1,153 layers by the counter of the QDK, where our own walk of the same file gives 1,209
   why: >-
     Our walk makes a classically controlled gate wait for the measurement it depends on, and the counter
-    of the QDK does not. A diagnostic run with our depth gave a run time 1.1 percent longer. It is in
+    of the QDK does not. A diagnostic run with our depth gave a run time 1.0 percent longer. It is in
     qac/side_runs.json of the source repository and in no record.
 - aspect: Toffoli gates
   reported: Seven T gates per Toffoli
@@ -201,11 +193,10 @@ interpretation:
   label: consistent_with_caveats
   statement: >-
     The Toffoli, T and rotation counts of the circuit file agree with the counts the source gives for
-    the circuit. They fold to a T count 0.18 percent above the model's. The rotation depth of the QDK
-    is below that of our own walk of the file, because the QDK does not make a classically controlled
-    gate wait for its measurement. The physical figures are new. They depend on the factory design, the
-    synthesis and the timing model of the estimator, and the source has no physical figures to compare
-    them with.
+    the circuit. They fold to the model's T count. The rotation depth of the QDK is below that of our
+    own walk of the file, because the QDK does not make a classically controlled gate wait for its measurement.
+    The physical figures are new. They depend on the factory design, the synthesis and the timing model
+    of the estimator, and the source has no physical figures to compare them with.
 notes:
 - Every scenario uses the same circuit file and the same logical counts.
 - >-

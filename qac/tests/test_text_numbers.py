@@ -127,7 +127,11 @@ def test_side_runs_file_is_consistent():
         # one machine, serial: the sum of the stages is above the wall time of the run with several workers
         run = json.loads((R.CLAIMS / inst.slug / "reproductions" / "pbc-2026-12" / "run.json").read_text())
         stages = SIDE["pbc"]["stage_seconds"][inst.slug]
-        assert run["duration_seconds"] < stages["sum_seconds"] < stages["workers"] * run["duration_seconds"]
+        if stages["workers"] == 1:
+            # one piece at a time: the stages are the run, less the time outside them
+            assert 0.99 * run["duration_seconds"] < stages["sum_seconds"] <= run["duration_seconds"]
+        else:
+            assert run["duration_seconds"] < stages["sum_seconds"] < stages["workers"] * run["duration_seconds"]
     slow, fast = (SIDE["bicycle"]["preset_two_gross"][k] for k in ("two-gross_1e-3", "two-gross_1e-4"))
     assert fast["t_injection"] < slow["t_injection"]
     assert all(slow[k] == fast[k] for k in ("in_module_measurement", "inter_module_measurement", "shift", "idle"))
@@ -135,20 +139,29 @@ def test_side_runs_file_is_consistent():
 
 # ------------------------------------------------------------------ Ch. 3
 
-def test_he4_model_and_circuit():
+def he4_counts():
     counts = json.loads((I.REPO / HE4.counts_json).read_text())
-    model = counts["model"]["by_d"]["600"]["gamma128"]
-    assert counts["model"]["gamma_bound"] == 128 and counts["model"]["gamma_dipole"] == 24
+    return counts, counts["model"]["by_d"]["600"]["hadamard_shot"], counts["without_prepare_dagger"]["circuit"]["D600_measured"]
+
+
+def test_he4_model_and_circuit():
+    counts, model, circuit = he4_counts()
+    assert counts["model"]["gamma_dipole"] == model["gamma"] == 24 and model["prepare_dagger"] is False
+    assert model["erasure"] == "measured" and model["n_toffoli"] == circuit["n_toffoli"]
     registers = counts["circuit"]["D600_measured"]["registers"]
-    without = counts["without_prepare_dagger"]["circuit"]["D600_measured"]["t_total"]
+    with_block = counts["circuit"]["D600_measured"]["t_total"]
     fold, hard = I.circuit_fold(HE4), I.reported_figures(HE4)["hard_operations"]["value"]
-    assert round(model["t_total"]) == hard
+    assert round(model["t_total"]) == hard and fold == pytest.approx(circuit["t_total"])
+    # the model's 41 rotations are the ten of the phase-gradient state and a tree of 31
+    assert model["n_rot"] == 41 == 10 + 31 and circuit["n_rot"] == 10 + 19
+    assert model["items"]["insertion_prepare"]["rot"] == 31 and circuit["groups"]["insertion_prepare"]["rot"] == 19
     has(HE4,
-        f"an insertion bound of 128 strings, {model['n_toffoli']:,} Toffoli gates and {model['n_rot']} rotations",
-        f"a bound of 128 Pauli strings, with {model['n_toffoli']:,} Toffoli gates and {model['n_rot']} rotations",
-        f"Without it the shot has {round(without):,} T gates",
-        f"It is {fold / hard:.2f} of the model's figure",
-        f"T gates, {fold / hard:.2f} of the model's figure",
+        f"the model at D = 600 with {model['n_toffoli']:,} Toffoli gates and {model['n_rot']} rotations",
+        f"That shot has {model['n_toffoli']:,} Toffoli gates and {model['n_rot']} rotations",
+        f"That is the whole difference between the circuit's T count and the model's, {model["t_total"] - fold:.1f} T gates",
+        f"with it the shot has {round(with_block):,} T gates",
+        f"It is {fold / hard:.3f} of the model's figure",
+        f"T gates, {fold / hard:.3f} of the model's figure",
         f"{registers['sys']} mode qubits, {registers['enum']} index qubits, {registers['pool']} workspace qubits, "
         f"{registers['fou']} qubits for the phase-gradient state, one test qubit and five",
         "The shot is under the reference count of 100,000 T gates only if")
@@ -160,34 +173,37 @@ def test_he4_model_and_circuit():
 
 def test_he4_depth_tie_and_minimality():
     from estimates.common import FACTORY_BASELINE, REACTION_TIME_S
-    counts = json.loads((I.REPO / HE4.counts_json).read_text())
-    depth = counts["circuit"]["D600_measured"]["t_depth"]
-    model = counts["model"]["by_d"]["600"]["gamma128"]["t_depth"]
+    counts, model, circuit = he4_counts()
+    depth, compiled = circuit["t_depth"], model["t_depth"]["compiled"]
+    ladder_depth, ladder_shot = counts["model"]["circuit_ladder_t_depth"][1], counts["model"]["built_ladder_t_shot_s"][1]
     reported = I.reported_figures(HE4)["runtime_seconds"]["value"]
+    assert reported == pytest.approx(counts["model"]["t_shot_s"][1], rel=1e-6)
     per_layer = I.circuit_fold(HE4) / depth
     assert per_layer < FACTORY_BASELINE == 10 and REACTION_TIME_S == 1e-5
-    floor = f"{depth * REACTION_TIME_S:.3f}"
-    readme = source_readme(HE4)
-    assert floor == "0.129" and f"the shot would take {floor} s against {reported:.3f} s" in readme
+    assert round(ladder_depth) == round(depth) and ladder_depth * REACTION_TIME_S < ladder_shot < 1.01 * ladder_depth * REACTION_TIME_S
     has(HE4,
-        f"The circuit has a T depth of {round(depth):,} layers, where the model's compiled value is {round(model['compiled']):,}",
-        f"For the circuit that is {floor} s, above the reported {reported:.3f} s",
-        f"A wall time of {reported:.3f} s from the T count at one T gate per microsecond. "
-        f"The model's compiled T depth at D = 600 is {round(model['compiled']):,} layers",
-        f"a longest path of {round(depth):,} layers, {depth / model['compiled']:.2f} times the model's compiled value "
-        f"and {depth / model['ladder']:.2f} of its ladder value of {round(model['ladder']):,}",
+        f"The model's T depth of {round(compiled):,} layers takes each multi-controlled flip as a tree of AND gates",
+        f"The circuit builds a ladder and has a T depth of {round(depth):,} layers",
+        f"its floor of ten microseconds per layer gives, {ladder_shot:.3f} s against the reported {reported:.4f} s",
+        f"A wall time of {reported:.4f} s from the T count at one T gate per microsecond. "
+        f"The model's T depth at D = 600 is {round(compiled):,} layers",
+        f"a longest path of {round(depth):,} layers, {depth / compiled:.2f} times that value",
+        f"The model records the depth of the ladder the circuit builds as {round(ladder_depth):,} layers and the shot "
+        f"time it gives as {ladder_shot:.3f} s",
         f"It has {per_layer:.1f} T gates per layer, below the ten that ten factories supply",
-        f"then gives {floor} s for the circuit's shot against the reported {reported:.3f} s",
-        f"the T depth of the circuit would give {floor} s by the model's own floor",
-        f"The circuit's T depth is {round(depth):,} layers against the model's compiled {round(model['compiled']):,}",
-        f"would give {floor} s per shot")
-    # the tie of the truncation and the rotations near a multiple of pi/4, from the README beside the circuit
+        f"For the depth of the circuit as built the model records {ladder_shot:.3f} s",
+        f"The circuit builds a ladder of {round(depth):,} layers, and the model records that depth with a shot time of {ladder_shot:.3f} s")
+    # the tie of the truncation, from the README beside the circuit
+    readme = source_readme(HE4)
     assert "24 tied at positions 590 to 613, of which 11 are kept at D = 600" in readme
-    assert "14 of the 48 rz lie within eps_rot" in readme and "227 T in all" in readme
     assert "Minimality. The counts are upper bounds for these constructions." in readme
+    # the rotations near a multiple of pi/4, by the rule of the source's test, read from the record's file
+    angles = [float(a) for a in re.findall(r"^\s*rz\(([^)]+)\)", I.circuit_text(HE4), re.M)]
+    assert len(angles) == circuit["n_rot"]
+    near = sum(abs(a / (math.pi / 4) - round(a / (math.pi / 4))) * (math.pi / 4) / 2 < circuit["eps_rot"] for a in angles)
     has(HE4, "a group of 24 configurations of equal amplitude, of which 11 are kept",
-        "Of the 48 rotations, 14 lie within the synthesis tolerance of a multiple of π/4",
-        "227 T gates in all", "The counts are upper bounds for these constructions, and nothing was minimized")
+        f"Of the {len(angles)} rotations, {near} lie within the synthesis tolerance of a multiple of π/4",
+        f"{near * circuit['c_t']:.0f} T gates in all", "The counts are upper bounds for these constructions, and nothing was minimized")
 
 
 def test_he4_tools():
@@ -263,29 +279,97 @@ def test_he4_bicycle_clifford_load():
     has(HE4, f"The run time is {slow:.1f} s at a physical error rate of one in a thousand and {fast:.1f} s at one in ten "
              f"thousand, where every other record is {min(speedups):.1f} to {max(speedups):.1f} times faster at the lower rate",
         f"where every other record of this set is {min(speedups):.1f} to {max(speedups):.1f} times faster at the lower one",
-        "The presets of the tool shorten only the T injection at the lower rate",
-        "was not traced in the compiled circuit", "was not traced.")
+        "The presets of the tool shorten only the T injection at the lower rate")
+    assert "was not traced" not in sentences(HE4)
+
+
+def test_he4_bicycle_trace():
+    """The trace of the compiled instructions, a side run, against the committed results and the text."""
+    trace = SIDE["bicycle"]["trace"]
+    records = trace["records"]
+    assert set(records) == {i.slug for i in I.INSTANCES}
+    for inst in I.INSTANCES:
+        # the trace compiled the same list as the reproduction
+        row = scenario(inst, "tour-de-gross-2026-12", "bicycle-two-gross-p1e3")
+        assert records[inst.slug]["in_module_measurements"] == row["tool_counts"]["in_module_measurements"], inst.slug
+    def per(slug):
+        r = records[slug]
+        return {"weight": r["sum_pauli_weight"] / r["lines"], "modules": r["sum_modules_touched"] / r["lines"],
+                "per_touched": r["in_module_on_touched"] / r["sum_modules_touched"]}
+    own, others = per(HE4.slug), [per(i.slug) for i in OTHERS]
+    low = {k: min(o[k] for o in others) for k in own}
+    top = {k: max(o[k] for o in others) for k in own}
+    he = trace[HE4.slug]
+    row = scenario(HE4, "tour-de-gross-2026-12", "bicycle-two-gross-p1e3")
+    fast = scenario(HE4, "tour-de-gross-2026-12", "bicycle-two-gross-p1e4")
+    assert he["timesteps_1e-3"] == row["tool_counts"]["timesteps"] and he["timesteps_1e-4"] == fast["tool_counts"]["timesteps"]
+    lines = records[HE4.slug]["lines"]
+    quarter, synthesized = map(int, re.search(r"(\d+) rotations by pi/4 and (\d+) rotations synthesized", row["synthesis"]).groups())
+    touching = he["lines_touching_module"]
+    busiest = he["busiest_module"]
+    assert touching[busiest] == max(touching) and len(touching) == row["tool_counts"]["modules"] == 10
+    erase = he["erase_block"]
+    counts = json.loads((I.REPO / HE4.counts_json).read_text())["without_prepare_dagger"]["circuit"]["D600_measured"]
+    assert erase["toffoli"] == 2 * counts["groups"]["load_step5_index_erasure"]["toffoli"]
+    orders = trace["qubit_orders"]
+    changes = [o["in_module_measurements"] / records[HE4.slug]["in_module_measurements"] - 1 for k, o in orders.items() if k != "what"]
+    assert len(changes) == 9
+    faster = [k for k, o in orders.items() if k != "what"
+              and o["timesteps_1e-3"] < he["timesteps_1e-3"] and o["timesteps_1e-4"] < he["timesteps_1e-4"]]
+    assert faster == []
+    has(HE4,
+        f"the rotations of this circuit act on {own['weight']:.1f} qubits on average, against {low['weight']:.1f} to "
+        f"{top['weight']:.1f} in the other records, and touch {own['modules']:.1f} of the 10 modules, against "
+        f"{low['modules']:.1f} to {top['modules']:.1f}",
+        f"The {erase['toffoli']:,} Toffoli gates that erase the index after the lookup give "
+        f"{100 * erase['rotations'] / lines:.0f} percent of the rotations and "
+        f"{100 * erase['share_of_in_module_measurements']:.0f} percent of the measurements inside a module",
+        f"That is {own['per_touched']:.1f} per touched module here and {low['per_touched']:.1f} to {top['per_touched']:.1f}",
+        f"{100 * touching[0] / lines:.0f} percent of the rotations touch the first module of the line",
+        f"which {touching[-1]:,} of the {quarter + synthesized:,} rotations touch",
+        f"With an injection of zero duration the tool gives {he['timesteps_zero_injection'] * he['timestep_ns'] * 1e-9:.1f} s",
+        f"is in {100 * touching[busiest] / lines:.0f} percent of the rotations. Its instructions alone take "
+        f"{100 * he['busiest_module_busy_timesteps'] / he['timesteps_1e-4']:.0f} percent of the run time at the lower rate",
+        f"They gave between {-100 * min(changes):.1f} percent fewer and {100 * max(changes):.0f} percent more measurements",
+        "and none was faster at both error rates",
+        f"They act on {own['weight']:.0f} qubits on average and touch {own['modules']:.1f} of the 10 modules",
+        f"with {own['per_touched']:.0f} measurements per module here",
+        f"is in {100 * touching[busiest] / lines:.0f} percent of the rotations, and its instructions take "
+        f"{100 * he['busiest_module_busy_timesteps'] / he['timesteps_1e-4']:.0f} percent of the run time")
 
 
 # ------------------------------------------------------------------ Ch. 8
 
-def above_model(inst):
-    return 100 * (I.circuit_fold(inst) / I.reported_figures(inst)["hard_operations"]["value"] - 1)
+def trotter_table(readme):
+    """The rows of the toy Trotter table in section 10 of the README beside the Ch. 8 circuit."""
+    rows = re.findall(r"\| (first order[^|]*|second order and headline form) \| ([0-9.]+) \| [0-9.]+ \| [0-9.]+ \(\+([0-9.]+)%\) \|", readme)
+    return [(name.split(" (")[0], float(infidelity), float(slope)) for name, infidelity, slope in rows]
 
 
 @pytest.mark.parametrize("inst", [B6, B8], ids=lambda i: i.slug)
 def test_bubble_circuit_and_qdk(inst):
     counts = I.circuit_counts(inst)
     entry = I.manifest_entry(inst)
-    changed = len(entry["full_circuits"]["exact"]["first_step_replace"])
-    pieces = {B6.slug: 741, B8.slug: 781}[inst.slug]
+    assert inst.assembly[1] == "headline"
+    spec = entry["full_circuits"]["headline"]
+    changed = len(spec["first_step_replace"])
+    assert spec["prologue"] == [] and spec["epilogue"] == []
+    assert round(I.circuit_fold(inst)) == I.reported_figures(inst)["hard_operations"]["value"]
+    pieces = {B6.slug: 740, B8.slug: 780}[inst.slug]
     readme = source_readme(inst)
-    assert f"{pieces} pieces for the 6^2 circuit" in readme or f"{pieces} for each 8^2 circuit" in readme
-    assert "7.3e-15" in readme and "0.189" in readme
-    has(inst, f"T gates, {above_model(inst):.2f} percent above the model",
-        f"differs from the other steps in the angles of {changed} rotations",
+    assert "That is 740 pieces for the 6^2 headline and 780 for each 8^2 headline" in readme
+    assert "7.3e-15" in readme and "Not done: a second independent review of the headline form" in readme
+    # the toy Trotter table: 2x2 at N_phi = 16, then 3x2 at N_phi = 8
+    (first2, inf1, s1), (second2, inf2, s2), (first3, _, s3), (second3, _, s4) = trotter_table(readme)
+    assert (first2, second2, first3, second3) == ("first order", "second order and headline form") * 2
+    has(inst, "and it equals the model on every line item",
+        f"differs from the other steps in the angles of {changed:,} rotations",
         f"in {pieces} contiguous pieces that exhaust the gate list",
-        "with errors at or below 7.3e-15", "an infidelity of 0.189", "30 percent too high")
+        "with errors at or below 7.3e-15",
+        f"the second-order product has a state infidelity of {inf2:.3f} against the exact evolution and the first-order product {inf1:.3f}",
+        f"is {s2:.0f} percent too high in that form and {s1:.0f} percent at first order",
+        f"the same slope is {s4:.0f} percent too high in that form and {s3:.0f} percent at first order",
+        "the form has had no second independent review")
     qdk = results(inst, "qdk-2026-12")["logical"]
     ours = L.logical_counts(I.circuit_text(inst), inst.walk_steps)["rotation_depth"]
     share = qdk["measurement_count"] / qdk_logical_steps(inst)
@@ -309,7 +393,7 @@ def test_bubble_circuit_and_qdk(inst):
     has(inst, f"give a decay of the false vacuum within the {inst.walk_steps} steps was not tested",
         f"give a decay within the {inst.walk_steps} steps was not tested",
         "No periodic lattice with four distinct neighbours per site was run as a statevector at 16 field points per site",
-        "The smallest such lattice, 3x3, has 36 qubits", "has an infidelity of 0.016",
+        "The smallest such lattice, 3x3, has 36 qubits",
         "The counts are upper bounds for these constructions and were not minimized")
     # with at most ten factories: the logical steps of the run over those of the circuit
     slow = scenario(inst, "qdk-2026-12", "fnal-ten-factories")
@@ -376,12 +460,17 @@ def test_bubble_pbc(inst):
     steps = inst.walk_steps
     off = counts["t_like"] - counts["t_like_whole_circuit"]
     step_off = counts["t_like_first_step"] - counts["t_like_generic_step"]
-    assert off == -step_off and counts["pieces"] == steps * counts["pieces_per_step"] + 1
-    assert counts["t_like"] == steps * counts["t_like_generic_step"] + counts["t_like_epilogue"]
+    # the headline assembly has no epilogue: the schedule is the generic step, steps times
+    assert counts["t_like_epilogue"] == 0 and counts["pieces_compiled"] == counts["pieces_per_step"]
+    assert off == -step_off and counts["pieces"] == steps * counts["pieces_per_step"]
+    assert counts["t_like"] == steps * counts["t_like_generic_step"]
+    changed = len(I.manifest_entry(inst)["full_circuits"]["headline"]["first_step_replace"])
     way = "above" if off > 0 else "below"
     has(inst, f"{counts['t_like']:,} T-like rotations after the tool's gridsynth step, {counts['t_like'] / unitary:.1f} times that fold",
         f"spends {per_rotation} T gates per rotation",
-        f"compiles the generic step once, in {WORDS[counts['pieces_per_step']]} pieces, counts it {steps} times",
+        f"This circuit is {steps} steps and no epilogue, and step 1 differs from the other steps in the angles of {changed:,} rotations",
+        f"The circuit is {steps} steps and no epilogue",
+        f"compiles the generic step once, in {WORDS[counts['pieces_per_step']]} pieces, and counts it {steps} times",
         f"It has {abs(step_off)} {'fewer' if step_off < 0 else 'more'} T-like rotations than the generic step, "
         f"so the compiled total is {abs(off)} {way} that of the whole circuit",
         f"T-like rotations, {abs(off)} {way} the whole circuit",
@@ -391,10 +480,15 @@ def test_bubble_pbc(inst):
         f"Thirty factories shorten the makespan by {100 * (1 - f30['runtime_seconds'] / d13['runtime_seconds']):.0f} percent",
         f"where the source's rule spends about {ladder(inst)}")
     stages = SIDE["pbc"]["stage_seconds"][inst.slug]
-    has(inst, f"compiled {WORDS[stages['workers']]} pieces at a time. The stage times of that run add up to "
-              f"{pbc_serial_hours(inst):.1f} hours",
-        f"compiled {WORDS[stages['workers']]} pieces at a time and took",
-        f"that run add up to {pbc_serial_hours(inst):.1f} hours, which is the serial time on one machine. The sum is from")
+    if stages["workers"] == 1:
+        has(inst, "compiled one piece at a time, so its duration is the serial time on one machine. The stage times of "
+                  f"that run add up to {pbc_serial_hours(inst):.1f} hours",
+            "compiled one piece at a time and took", "which is the\n  serial time on one machine".replace("\n  ", " "))
+    else:
+        has(inst, f"compiled {WORDS[stages['workers']]} pieces at a time. The stage times of that run add up to "
+                  f"{pbc_serial_hours(inst):.1f} hours",
+            f"compiled {WORDS[stages['workers']]} pieces at a time and took",
+            f"that run add up to {pbc_serial_hours(inst):.1f} hours, which is the serial time on one machine. The sum is from")
 
 
 def test_family_row_states_no_wall_time():
@@ -426,7 +520,7 @@ def test_information_cutoff_is_not_before_the_runs():
         runs = {run.parent.name: json.loads(run.read_text())["executed_at"][:10]
                 for run in (R.CLAIMS / inst.slug / "reproductions").glob("*/run.json")}
         if I.has_unitary_variant(inst):
-            assert max(runs.values()) <= cutoff == "2026-12-19", inst.slug
+            assert max(runs.values()) <= cutoff == "2026-12-20", inst.slug
         else:
             assert cutoff == "2026-12-11" and sorted(rid for rid, day in runs.items() if day > cutoff) == ["pbc-2026-12", "qlx-2026-12"]
 

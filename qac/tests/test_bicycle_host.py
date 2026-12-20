@@ -101,12 +101,12 @@ def test_the_tool_is_given_the_unitary_variant():
 # Bicycle compiler 0.3.0 at the pinned commit with Qiskit 2.6.3 on the unitary file, in the order
 # of B.IDS: (modules, timesteps, T injections, physical qubits, failure probability).
 UNITARY_RUNS = {
-    "he4-dipole-hadamard-lamm-2026": [(10, 673040105, 179490, 8138, 0.005110589104736262),
-                                      (10, 657190365, 179490, 26295, 1.5207473299766108e-12)],
-    "scalar-bubble-6x6-lamm-2026": [(16, 6696523323, 2772072, 12746, 0.059206463079066046),
-                                    (16, 1857954039, 2772072, 30903, 3.765015419982577e-12)],
-    "scalar-bubble-8x8-lamm-2026": [(26, 7272542656, 3007680, 20426, 0.06477327766840374),
-                                    (26, 2013111499, 3007680, 38583, 4.619669279978387e-12)],
+    "he4-dipole-hadamard-lamm-2026": [(10, 671168552, 178731, 8138, 0.005094647393561655),
+                                      (10, 656654652, 178731, 26295, 1.5199856199766139e-12)],
+    "scalar-bubble-6x6-lamm-2026": [(16, 6631857246, 2744964, 12746, 0.05863620203360274),
+                                    (16, 1841263406, 2744964, 30903, 3.736914379982674e-12)],
+    "scalar-bubble-8x8-lamm-2026": [(26, 7203185476, 2978624, 20426, 0.06416038496871226),
+                                    (26, 1995128899, 2978624, 38583, 4.587896589978501e-12)],
 }
 # The scenarios whose failure probability came out above the budget of 1e-2.
 ABOVE_BUDGET = {("scalar-bubble-6x6-lamm-2026", "bicycle-two-gross-p1e3"),

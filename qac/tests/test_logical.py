@@ -33,9 +33,9 @@ QDK_ROTATION_DEPTH = {slug: counts["rotation_depth"] for slug, counts in BEFORE_
 # 939 for the measured files: it does not make a conditioned gate wait for the measured bit
 # (test_records.py).
 OUR_ROTATION_DEPTH = {
-    "he4-dipole-hadamard-lamm-2026": (30, 30),
-    "scalar-bubble-6x6-lamm-2026": (1215, 1346),
-    "scalar-bubble-8x8-lamm-2026": (986, 1137),
+    "he4-dipole-hadamard-lamm-2026": (15, 15),
+    "scalar-bubble-6x6-lamm-2026": (1209, 1341),
+    "scalar-bubble-8x8-lamm-2026": (978, 1130),
 }
 MEASUREMENTS = {
     "su2-bt-2p1d-transport-lamm-2026": 0,
@@ -131,23 +131,22 @@ def test_fold_reproduces_the_model(inst):
         assert model == pytest.approx(counts["variants"]["in_shear_only"]["t_total"] + 30000.0, rel=1e-12)
         assert round(fold) == 72661 and round(model) == 98703
     elif inst.chapter == 3:
-        # Known and to be declared in the record: the circuit has the dipole's 24 strings and the
-        # model a bound of 128, and the circuit's lookups are below the model's bound
-        # (circuits/ch03_he4_dipole_hadamard/README.md, section 6).
-        assert fold == pytest.approx(counts["circuit"]["D600_measured"]["t_total"], rel=1e-12)
+        # Known and declared in the record: since the ruling of 2026-12-19 the circuit and the
+        # model have the same Toffolis. The circuit's rotation tree has 19 angles and the model's
+        # 31 (circuits/ch03_he4_dipole_hadamard/README.md).
+        block = counts["without_prepare_dagger"]["circuit"]["D600_measured"]
+        assert fold == pytest.approx(block["t_total"], rel=1e-12)
         assert model == pytest.approx(counts["model"]["hard_ops"][1], rel=1e-12)
-        assert fold / model == pytest.approx(counts["ratios_circuit_over_model"]["D600_measured"]["gamma128"]["t_total"], rel=1e-12)
-        assert round(fold) == 89617 and round(model) == 100516
+        assert fold / model == pytest.approx(block["t_over_model"], rel=1e-12)
+        assert round(fold) == 89297 and round(model) == 89498
     elif inst.chapter == 8:
-        # Known and to be declared in the record: the circuit keeps the last centering layer of
-        # the Fourier transform, which the model does not count.
+        # Since the ruling of 2026-12-19 the headline circuit equals the model on every line item.
         name = inst.counts_path[1]
         block = counts["instances"][name]["variants"]
-        assert fold == pytest.approx(block["measure_exact"]["t_total"], rel=1e-12)
+        assert fold == pytest.approx(block["measure_second_order_readout_dropped"]["t_total"], rel=1e-12)
         assert model == pytest.approx(counts["model"]["instances"][name]["t_total"], rel=1e-12)
-        assert model == pytest.approx(block["measure_readout_dropped"]["t_total"], rel=1e-12)
-        assert fold / model == pytest.approx(block["measure_exact"]["t_total_over_model"], rel=1e-12)
-        assert (round(fold), round(model)) == {20: (911117, 909452), 12: (975311, 972343)}[inst.walk_steps]
+        assert fold == pytest.approx(model, rel=1e-12)
+        assert round(model) == {20: 909452, 12: 972343}[inst.walk_steps]
     else:
         assert fold == pytest.approx(model, rel=1e-12)
 
@@ -271,11 +270,25 @@ def test_rotation_depth_rule_for_a_conditioned_gate():
 
 # ---------------------------------------------------------------- the new circuit directories
 
-@pytest.mark.parametrize("key", ("D100_measured", "D100_toffoli", "D600_measured", "D600_toffoli"))
-def test_ch03_files_equal_their_counts_json(key):
-    theirs = json.loads((CH03 / "counts.json").read_text())["circuit"][key]
-    path = CH03 / theirs["qasm"]["file"]
-    assert path.stat().st_size == theirs["qasm"]["bytes"]
+CH03_FILES = (("circuit", "D100_measured"), ("circuit", "D100_toffoli"), ("circuit", "D600_measured"),
+              ("circuit", "D600_toffoli"), ("without_prepare_dagger", "D600_measured"),
+              ("without_prepare_dagger", "D600_toffoli"))
+
+
+@pytest.mark.parametrize("section,key", CH03_FILES)
+def test_ch03_files_equal_their_counts_json(section, key):
+    counts = json.loads((CH03 / "counts.json").read_text())
+    if section == "circuit":
+        theirs = counts["circuit"][key]
+        path = CH03 / theirs["qasm"]["file"]
+        assert path.stat().st_size == theirs["qasm"]["bytes"]
+    else:
+        # The two files without PREPARE-dagger have no `qasm` or `n_ops` in counts.json. The
+        # block they leave out holds rotations and Clifford gates only.
+        full = counts["circuit"][key]
+        theirs = {**counts["without_prepare_dagger"]["circuit"][key], "registers": full["registers"]}
+        path = CH03 / f"he4_dipole_{key}_noprepdag.qasm"
+        theirs["n_measurements"] = full["n_measurements"]
     ours, control, n_ops = read_file(path)
     assert ours["num_qubits"] == theirs["logical_qubits"] == sum(theirs["registers"].values())
     assert ours["toffoli_count"] == theirs["n_toffoli"]
@@ -283,6 +296,8 @@ def test_ch03_files_equal_their_counts_json(key):
     assert ours["measurement_count"] == theirs["n_measurements"]
     assert control == {"feed_forward_measurement_count": theirs["n_and_erasures"],
                        "conditioned_gate_count": 2 * theirs["n_and_erasures"]}
+    if section != "circuit":
+        return
     # counts.json takes an erasure (h, measure, the two conditioned gates) as one operation
     assert n_ops - 3 * theirs["n_and_erasures"] == theirs["n_ops"]
     assert n_ops == (theirs["n_toffoli"] + theirs["n_rot"] + theirs["n_t_fixed"] + theirs["n_clifford"]
@@ -310,7 +325,7 @@ def test_ch08_has_no_file_the_tests_above_miss():
     listed = {u["file"] for b in json.loads((CH08 / "counts.json").read_text())["instances"].values()
               for u in b["one_step_unit"].values()}
     assert listed == {p.name for p in CH08.glob("*.qasm")} and len(listed) == 5
-    assert len(list(CH03.glob("*.qasm"))) == 4
+    assert len(list(CH03.glob("*.qasm"))) == len(CH03_FILES) == 6
 
 
 def test_ch08_assemblies_have_the_checksums_of_the_manifest():
@@ -342,12 +357,16 @@ def test_assembled_circuit_equals_its_counts_json(dual, variant):
     assert ours["measurement_count"] == node["n_measure"]
     assert control == {"feed_forward_measurement_count": node["n_measure"], "conditioned_gate_count": node["n_conditioned"]}
     entry = I.manifest_entry(dual, variant)
-    full = entry["full_circuits"]["exact"]
+    assert dual.assembly[1] == "headline"
+    full = entry["full_circuits"]["headline"]
     assert (full["n_toffoli"], full["n_rot"], full["n_t_fixed"]) == (node["n_toffoli"], node["n_rot"], node["n_t_fixed"])
     assert full["sha256"] == I.circuit_sha256(dual, variant) and entry["repetitions"] == dual.walk_steps
-    # The record holds the headline circuit, not the step repeated: that assembly has more rotations.
-    explicit = entry["full_circuits"]["explicit"]
-    assert explicit["n_rot"] > full["n_rot"] and explicit["sha256"] != full["sha256"]
+    assert (full["product"], full["boundary"]) == ("second_order", "readout_dropped") == (node["product"], node["boundary"])
+    # The record holds the headline circuit, not the step repeated or the first-order circuit of
+    # before the ruling: both of those have more rotations.
+    for name in ("exact", "explicit"):
+        other = entry["full_circuits"][name]
+        assert other["n_rot"] > full["n_rot"] and other["sha256"] != full["sha256"]
 
 
 # ---------------------------------------------------------------- the two variants of an instance
@@ -373,12 +392,13 @@ def test_ratio_of_the_two_folds(dual):
     seven_per_erasure = 7 * read(dual.slug)[1]["feed_forward_measurement_count"]
     assert I.circuit_fold(dual, "unitary") - I.circuit_fold(dual) == pytest.approx(seven_per_erasure, rel=1e-12)
     if dual.chapter == 3:
-        block = counts["circuit"]
+        block = counts["without_prepare_dagger"]["circuit"]
         assert ratio == pytest.approx(block["D600_toffoli"]["t_total"] / block["D600_measured"]["t_total"], rel=1e-12)
-        assert f"{ratio:.3f}" == "1.991"
+        assert f"{ratio:.3f}" == "1.995"
     else:
         block = counts["instances"][dual.counts_path[1]]["variants"]
-        assert ratio == pytest.approx(block["toffoli_exact"]["t_total"] / block["measure_exact"]["t_total"], rel=1e-12)
+        assert ratio == pytest.approx(block["toffoli_second_order_readout_dropped"]["t_total"]
+                                      / block["measure_second_order_readout_dropped"]["t_total"], rel=1e-12)
         assert f"{ratio:.3f}" == "1.033"
 
 
@@ -393,7 +413,7 @@ def test_what_the_instances_take_from_the_models():
     assert I.model_figures(he4)["hard_ops_band"] == tuple(r3.hard_ops) and he4.hard_ops_end == 1
     assert I.model_figures(he4)["lq"] == (120, 170)
     note = I.reported_figures(he4)["hard_operations"]["note"]
-    assert "17,020 to 100,516 for D = 100 to 600" in note and note.endswith("This is the D = 600 end")
+    assert "11,658 to 89,498 for D = 100 to 600" in note and note.endswith("This is the D = 600 end")
     assert he4.precision == float(a3.eps_2028.lo) and "eps_2028" in he4.precision_locator
     # Ch. 8: the benchmark is the model's headline row, the 8x8 circuit one of its family rows.
     m8 = estimates.load(8)
@@ -415,5 +435,5 @@ def test_what_the_instances_take_from_the_models():
         assert (p["dt_mphi"], p["a_mphi"]) == (q["dt_m_phi"], q["a_m_phi"]) and 2 ** p["n_q"] == q["field_points_per_site"]
         assert q["stand_in_couplings"] == {"alpha": p["alpha"], "lambda_over_m_phi": p["lam_over_mphi"]}
         assert q["lattice"].startswith("x".join(str(d) for d in p["dims"]))
-        assert I.assembly_statement(b).count(".") == 3 and "headline circuit" in I.assembly_statement(b)   # one sentence
+        assert I.assembly_statement(b).count(".") == 4 and "headline circuit" in I.assembly_statement(b)   # two sentences and two file names
     assert I.assembly_statement(he4) is None

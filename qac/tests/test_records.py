@@ -41,14 +41,14 @@ PINNED = {
         (34993, 0.222781, 13), (71141, 0.267135, 15), (7993, 0.117607, 7), (34993, 133.6686, 13), (34909, 0.181115, 11),
         (17439, 0.222781, 13), (21133, 257.46354608, 13), (34361, 0.720759, 7), (7993, 70.5642, 7)],
     "he4-dipole-hadamard-lamm-2026": [
-        (122967, 0.76806, 15), (168119, 0.76806, 15), (26001, 0.358428, 7), (122967, 460.836, 15), (100371, 0.664482, 13),
-        (110033, 0.76761, 15), (113727, 1012.2416352, 15), (53003, 1.484046, 5), (26001, 215.0568, 7)],
+        (122967, 0.764625, 15), (168119, 0.764625, 15), (26001, 0.356825, 7), (122967, 458.775, 15), (100371, 0.662285, 13),
+        (110033, 0.764625, 15), (113727, 1007.71458, 15), (53003, 1.478275, 5), (26001, 214.095, 7)],
     "scalar-bubble-6x6-lamm-2026": [
-        (852752, 1.75712, 19), (2566647, 2.312, 25), (80707, 0.83232, 9), (852752, 1054.272, 19), (201483, 5.47944, 15),
-        (230707, 1.591812, 17), (234124, 2327.0483456, 17), (235435, 3.60672, 7), (80707, 499.392, 9)],
+        (852752, 1.754099, 19), (2566647, 2.308025, 25), (80707, 0.830889, 9), (852752, 1052.4594, 19), (201483, 5.47008, 15),
+        (230707, 1.589058, 17), (234124, 2323.04747312, 17), (235435, 3.600519, 7), (80707, 498.5334, 9)],
     "scalar-bubble-8x8-lamm-2026": [
-        (1029467, 1.593291, 17), (2966557, 2.343075, 25), (119531, 0.843507, 9), (1029467, 955.9746, 17), (306549, 5.62338, 15),
-        (367577, 1.609254, 17), (369142, 2358.32560656, 17), (287389, 3.655197, 7), (119531, 506.1042, 9)],
+        (1029467, 1.588871, 17), (2966557, 2.336575, 25), (119531, 0.841167, 9), (1029467, 953.3226, 17), (306549, 5.60778, 15),
+        (367577, 1.604766, 17), (369142, 2351.78329936, 17), (287389, 3.645057, 7), (119531, 504.7002, 9)],
 }
 # Logical qubits after the QDK's layout (PSSPC and lattice surgery), against the circuit's own.
 LAID_OUT = {"su2-bt-2p1d-transport-lamm-2026": 391, "four-nucleon-correlator-lamm-2026": 90,
@@ -56,9 +56,9 @@ LAID_OUT = {"su2-bt-2p1d-transport-lamm-2026": 391, "four-nucleon-correlator-lam
             "he4-dipole-hadamard-lamm-2026": 243, "scalar-bubble-6x6-lamm-2026": 387,
             "scalar-bubble-8x8-lamm-2026": 621}
 # Rotation depth of qdk 1.33.1 where it is not that of qac/logical.py: the two measured Ch. 8
-# files, where our walk gives 1215 and 986. The QDK layers a conditioned gate without a wait
+# files, where our walk gives 1209 and 978. The QDK layers a conditioned gate without a wait
 # for the measured bit (test_qdk_rotation_depth_has_no_classical_wait).
-QDK_ROTATION_DEPTH = {"scalar-bubble-6x6-lamm-2026": 1156, "scalar-bubble-8x8-lamm-2026": 939}
+QDK_ROTATION_DEPTH = {"scalar-bubble-6x6-lamm-2026": 1153, "scalar-bubble-8x8-lamm-2026": 935}
 # Measurements of the file that are a final readout and feed no conditioned gate.
 READOUTS = {"su2-bt-2p1d-transport-lamm-2026": 0, "four-nucleon-correlator-lamm-2026": 1,
             "scalar-de-sitter-step-lamm-2026": 0, "logdet-staggered-lamm-2026": 1,
@@ -159,8 +159,8 @@ def test_qdk_rotation_depth_has_no_classical_wait(inst, results):
     left_out = [op for op in ops if op.condition is None]
     qdk = results["logical"]["rotation_depth"]
     assert L.rotation_depth(n_qubits, walked) == L.rotation_depth(n_qubits, left_out) == qdk
-    assert L.rotation_depth(n_qubits, ops) - qdk == {"scalar-bubble-6x6-lamm-2026": 59,
-                                                     "scalar-bubble-8x8-lamm-2026": 47}.get(inst.slug, 0)
+    assert L.rotation_depth(n_qubits, ops) - qdk == {"scalar-bubble-6x6-lamm-2026": 56,
+                                                     "scalar-bubble-8x8-lamm-2026": 43}.get(inst.slug, 0)
 
 
 def test_measurements_reach_the_estimate(inst, results):

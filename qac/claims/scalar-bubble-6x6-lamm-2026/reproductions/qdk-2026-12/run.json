@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "reproduction_id": "qdk-2026-12",
-  "executed_at": "2026-12-19T01:33:19+00:00",
+  "executed_at": "2026-12-20T00:13:49+00:00",
   "executed_by": {
     "name": "Henry Lamm"
   },
@@ -9,12 +9,12 @@
     "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
     "machine": "x86_64"
   },
-  "duration_seconds": 7.15,
+  "duration_seconds": 14.22,
   "python": "3.10.22",
   "lockfile": "requirements.lock.txt",
   "entrypoint": "reproduce.py",
   "entrypoint_sha256": "1c8bbb625b0c1a992b02f0005b542816474533b5aa03793a89b39b826372cea4",
-  "results_sha256": "4d0036f1d0e5b5f6d0ec3d4480dcc7023eef83bb88498896a559c2c59c181e01",
+  "results_sha256": "68bf365fb35cee236372931a8f8218426bdd45b7824db70cd3b1ee7a15c51371",
   "lockfile_sha256": "2876373d4030373b8acd3a0eee0482541cf487fd48486432da1541454c42f5c6",
   "command": "python reproduce.py"
 }
