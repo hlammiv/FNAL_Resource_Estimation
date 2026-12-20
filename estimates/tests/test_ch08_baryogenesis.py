@@ -94,9 +94,12 @@ def test_ct_is_priced_by_rtol_per_instance(a, r28, r33):
 def test_ct_range_is_the_instances(a, r28, r33):
     # app05:85: 'c_T runs from 2.5e2 to 2.5e3 across the instances below'
     i = r28.intermediates
-    instances = (i["c_t"], i["family_8x8_nphi4_c_t"], i["family_8x8_nphi16_c_t"], i["with_fermions_6x6_c_t"],
+    # the family row is N_phi = 8 since the ruling of 2026-12-19 (c_T 6.2e2). The superseded N_phi = 4 row had 2.5e2.
+    instances = (i["c_t"], i["family_8x8_nphi8_c_t"], i["family_8x8_nphi16_c_t"], i["with_fermions_6x6_c_t"],
                  i["interim_c_t"], r33.intermediates["c_t"])
-    assert sci(min(instances)) == ("2.5", 2) and sci(max(instances)) == ("2.5", 3)
+    assert sci(min(instances)) == ("6.2", 2) and sci(max(instances)) == ("2.5", 3)
+    assert min(instances) == i["family_8x8_nphi8_c_t"]
+    assert sci(i["superseded_family_8x8_nphi4_c_t"]) == ("2.5", 2)
     assert (a.c_t_range_quoted.lo, a.c_t_range_quoted.hi) == (1.3e3, 2.5e3)
 
 
@@ -231,16 +234,21 @@ def test_wilson_mass_matches_fermion_primitives():
 def test_2028_family_rows(r28):
     # r16 sweep: the family numbers moved from the 2028 box to the T-count summary prose
     i = r28.intermediates
-    assert i["family_8x8_nphi4_lq"] == 158
-    _close(i["family_8x8_nphi4_t_banked"], i["family_8x8_nphi4_t_raw"] / 3.3, 1e-12)
-    assert sci(i["family_8x8_nphi4_t_banked"]) == ("5.9", 4)    # '5.9e4 T'
+    # family-row ruling 2026-12-19: N_phi = 8 replaces N_phi = 4 (kept as superseded_family_8x8_nphi4_*)
+    assert i["family_8x8_nphi8_lq"] == 222 and i["family_8x8_nphi8_lq_within_rfi_2028"] is True
+    _close(i["family_8x8_nphi8_t_banked"], i["family_8x8_nphi8_t_raw"] / 3.3, 1e-12)
+    assert sci(i["family_8x8_nphi8_t_raw"]) == ("4.8", 5) and sci(i["family_8x8_nphi8_t_banked"]) == ("1.5", 5)
+    assert i["superseded_family_8x8_nphi4_lq"] == 158
+    _close(i["superseded_family_8x8_nphi4_t_banked"], i["superseded_family_8x8_nphi4_t_raw"] / 3.3, 1e-12)
+    assert sci(i["superseded_family_8x8_nphi4_t_banked"]) == ("5.9", 4)    # '5.9e4 T'
     assert i["family_8x8_nphi16_lq"] == 286
     _close(i["family_8x8_nphi16_t_banked"], i["family_8x8_nphi16_t_raw"] / 3.3, 1e-12)
     assert sci(i["family_8x8_nphi16_t_banked"]) == ("2.9", 5)   # '2.9e5 T'
     # AUD1121-3 (2026-11-21): Fig. 1.2 plots the two family points unreduced, as the benchmark is since RV1118-8d
-    assert sci(i["family_8x8_nphi4_t_raw"]) == ("1.9", 5) and sci(i["family_8x8_nphi16_t_raw"]) == ("9.7", 5)
+    assert sci(i["superseded_family_8x8_nphi4_t_raw"]) == ("1.9", 5) and sci(i["family_8x8_nphi16_t_raw"]) == ("9.7", 5)
     fam = {row[0]: row[2] for row in m.INSTANCE_ROWS(m.Assumptions(), "2028", r28) if "family" in row[0]}
-    assert sorted(v[0] for v in fam.values()) == [i["family_8x8_nphi4_t_raw"], i["family_8x8_nphi16_t_raw"]]
+    assert sorted(v[0] for v in fam.values()) == [i["family_8x8_nphi8_t_raw"], i["family_8x8_nphi16_t_raw"]]
+    assert set(fam) == {r"family $8^2$, $N_\phi{=}8$", r"family $8^2$, $N_\phi{=}16$"}
 
 
 def test_2028_fermion_arm_numbers_are_facts(r28):
@@ -1002,14 +1010,27 @@ def test_readout_study_supports_s_int_and_p0():
 # --- ruling 2026-12-19, after the explicit circuit (circuits/ch08_scalar_bubble, R1 to R5) ----------------------
 # No earlier pin of this file moved: the register stays 174 and the three T counts stay 909,451.66, 194,392.39 and
 # 972,343.21. The tests below pin what the ruling added, and compare the model with the explicit circuit's
-# counts.json line item by line item when the circuits folder is beside the package.
+# counts.json line item by line item when the circuits folder is beside the package. The family-row ruling of the
+# same day replaced the N_phi = 4 row (194,392.39 T, now a superseded record) by N_phi = 8 (479,448.88 T).
 
 CIRCUIT = __import__("pathlib").Path(m.__file__).resolve().parents[1] / "circuits" / "ch08_scalar_bubble"
-CIRCUIT_INSTANCES = {      # counts.json name -> (V, steps, N_phi, INSTANCE_ROWS label)
+CIRCUIT_INSTANCES = {      # counts.json name -> (V, steps, N_phi, INSTANCE_ROWS label or None for a record)
     "bubble_6x6_nphi16": ("v_2028", "n_trot_2028", "n_phi", r"scalar bubble $6^2$"),
-    "family_8x8_nphi4": ("v_family", "n_trot_family", "n_phi_small", r"family $8^2$, $N_\phi{=}4$"),
+    "family_8x8_nphi8": ("v_family", "n_trot_family", "n_phi_family", r"family $8^2$, $N_\phi{=}8$"),
+    "family_8x8_nphi4": ("v_family", "n_trot_family", "n_phi_small", None),       # superseded 2026-12-19
     "family_8x8_nphi16": ("v_family", "n_trot_family", "n_phi", r"family $8^2$, $N_\phi{=}16$"),
 }
+
+
+def _model_row(a, r28, name):
+    """(lq pair, t pair) of the model for a circuit instance: its INSTANCE_ROWS row, or for the superseded N_phi = 4
+    family row its recorded intermediates."""
+    label = CIRCUIT_INSTANCES[name][3]
+    if label is None:
+        i = r28.intermediates
+        return (i["superseded_family_8x8_nphi4_lq"],) * 2, (i["superseded_family_8x8_nphi4_t_raw"],) * 2
+    rows = {lbl: (lq, t) for lbl, lq, t, _ in m.INSTANCE_ROWS(a, "2028", r28)}
+    return rows[label]
 
 
 def _circuit_json(name):
@@ -1041,7 +1062,9 @@ def test_ruling_2026_12_19_second_order_field_basis_form(a, r28):
     t_rot = m.t_per_rotation(m.eps_rot_for(39672, 1e-2), "rus")
     _close(i["t_with_last_centering_layer"], 39672 * t_rot + 46080 + 36, 1e-12)
     assert round(i["t_with_last_centering_layer_over_headline"], 4) == 1.0018
-    _close(i["family_8x8_nphi4_t_with_last_centering_layer"], i["family_8x8_nphi4_t_raw"] + 64, 1e-12)   # 64 T gates
+    _close(i["superseded_family_8x8_nphi4_t_with_last_centering_layer"], i["superseded_family_8x8_nphi4_t_raw"] + 64,
+           1e-12)                                                                                     # 64 T gates
+    _close(i["family_8x8_nphi8_t_with_last_centering_layer"], 480928.98, 1e-8)       # 64 rotations and 64 T gates
     _close(i["family_8x8_nphi16_t_with_last_centering_layer"], 975311.11, 1e-8)
     # a readout outside the field basis needs one more diagonal layer and the last centering layer (model call only)
     assert i["half_diagonal_layer_rot"] == 36 * (15 + 32) == 1692
@@ -1099,24 +1122,27 @@ def test_ruling_2026_12_19_workspace_is_fourier_transform_workspace(a, r28):
 
 
 def test_ruling_2026_12_19_nphi4_row_is_a_gate_count_only(a, r28):
-    """R4: the N_phi = 4 family row stays, marked as a gate count only."""
+    """R4: the N_phi = 4 family row is a gate count only. Superseded the same day by N_phi = 8: its numbers are kept
+    as superseded_family_8x8_nphi4_* records and the row left INSTANCE_ROWS."""
     i = r28.intermediates
     rows = {label: (lq, t, extra) for label, lq, t, extra in m.INSTANCE_ROWS(a, "2028", r28)}
-    lq, t, extra = rows[r"family $8^2$, $N_\phi{=}4$"]
-    assert lq == (158, 158)
-    _close(t[0], 194392.3892884973, 1e-12)
-    assert "Gate count only (ruling 2026-12-19)" in extra["note"]
-    assert "1.58" in extra["note"] and "0.53" in extra["note"] and "61%" in extra["note"]
+    assert r"family $8^2$, $N_\phi{=}4$" not in rows
+    assert not [k for k in i if k.startswith("family_8x8_nphi4")]
+    assert i["superseded_family_8x8_nphi4_lq"] == 158
+    _close(i["superseded_family_8x8_nphi4_t_raw"], 194392.3892884973, 1e-12)
+    assert "superseded 2026-12-19" in i["superseded_family_8x8_nphi4_note"]
+    assert "61% first-gap error" in i["superseded_family_8x8_nphi4_note"]
     assert "Gate count only" not in rows[r"family $8^2$, $N_\phi{=}16$"][2]["note"]
-    assert i["family_8x8_nphi4_gate_count_only"] is True
-    assert (i["family_8x8_nphi4_grid_spacing"], i["family_8x8_nphi4_site_width"]) == (1.58, 0.53)
-    assert round(i["family_8x8_nphi4_grid_spacing_over_site_width"], 1) == 3.0
-    assert i["family_8x8_nphi4_first_gap_error"] == 0.61
+    assert i["superseded_family_8x8_nphi4_gate_count_only"] is True
+    assert (i["superseded_family_8x8_nphi4_grid_spacing"], i["superseded_family_8x8_nphi4_site_width"]) == (1.58, 0.53)
+    assert round(i["superseded_family_8x8_nphi4_grid_spacing_over_site_width"], 1) == 3.0
+    assert i["superseded_family_8x8_nphi4_first_gap_error"] == 0.61
     # no Toffoli at two qubits per site, so the circuit uses no ancilla: 128 qubits against the row's 158
-    assert i["family_8x8_nphi4_n_toffoli"] == 0 and i["family_8x8_nphi4_system_qubits"] == 128
-    assert i["family_8x8_nphi4_lq"] - i["family_8x8_nphi4_system_qubits"] == int(a.n_anc_2028.lo)
+    assert i["superseded_family_8x8_nphi4_n_toffoli"] == 0 and i["superseded_family_8x8_nphi4_system_qubits"] == 128
+    assert i["superseded_family_8x8_nphi4_lq"] - i["superseded_family_8x8_nphi4_system_qubits"] == int(a.n_anc_2028.lo)
     for f in (a.family_nphi4_grid_spacing, a.family_nphi4_site_width, a.family_nphi4_first_gap_error):
         assert f.prov is Provenance.ASSUMED and f.src.startswith("circuits/ch08_scalar_bubble/")
+        assert f.note.startswith("SUPERSEDED 2026-12-19")
     # against the explicit circuit and its independent check
     d = _circuit_json("counts.json")["instances"]["family_8x8_nphi4"]["digitization"]
     assert round(d["dphi"], 2) == a.family_nphi4_grid_spacing.value
@@ -1125,6 +1151,41 @@ def test_ruling_2026_12_19_nphi4_row_is_a_gate_count_only(a, r28):
     assert round(-osc["relative_error_of_first_gap"], 2) == a.family_nphi4_first_gap_error.value
     fine = _circuit_json("independent_check.json")["physics"]["oscillator_bubble_6x6_nphi16"]
     assert abs(fine["relative_error_of_first_gap"]) < 1e-4            # N_phi = 16 resolves the same oscillator
+
+
+def test_family_row_ruling_2026_12_19_nphi8(a, r28):
+    """The family row at N_phi = 8 (3 qubits per site, 12 steps): 192 field qubits + 30 = 222 LQ, inside the DOE
+    2028 range. Grid spacing 0.96 against a site width of 0.53, first oscillator gap 8.6% low."""
+    i = r28.intermediates
+    n = a.n_phi_family
+    assert n.value == 8 and n.prov is Provenance.STATED and "2026-12-19" in n.src
+    assert a.n_phi_small.value == 4 and "interim" in a.n_phi_small.note        # the interim row keeps N_phi = 4
+    rows = {label: (lq, t, extra) for label, lq, t, extra in m.INSTANCE_ROWS(a, "2028", r28)}
+    lq, t, extra = rows[r"family $8^2$, $N_\phi{=}8$"]
+    assert lq == (222, 222) and m.qubits_per_site(8, 0) == 3
+    assert i["family_8x8_nphi8_system_qubits"] == 64 * 3 == 192
+    assert i["family_8x8_nphi8_lq"] - i["family_8x8_nphi8_system_qubits"] == int(a.n_anc_2028.lo)
+    assert m.RFI_LQ_2028[0] <= i["family_8x8_nphi8_lq"] <= m.RFI_LQ_2028[1]
+    p = m.price_instance(a, 64, 12, 8, 0, 2)
+    assert (p["n_rot_site_step"], p["t_exact_scalar"]) == (28, 28.0)              # 7 + 18 + 3 rotations, 2 x 14 T
+    assert p["n_rot_shot"] == 28 * 768 == 21504
+    _close(t[0], p["t_raw"], 1e-12)
+    _close(t[0], 479448.8794845013, 1e-12)
+    _close(i["family_8x8_nphi8_c_t"], 624.28, 1e-5)
+    assert i["family_8x8_nphi8_n_toffoli"] == 2 * 1 * 768 == 1536            # one controlled-T per QFT at n_q = 3
+    assert "ruling 2026-12-19" in extra["note"] and "8.6%" in extra["note"] and "61%" in extra["note"]
+    assert (i["family_8x8_nphi8_grid_spacing"], i["family_8x8_nphi8_site_width"]) == (0.96, 0.53)
+    assert round(i["family_8x8_nphi8_grid_spacing_over_site_width"], 1) == 1.8
+    assert i["family_8x8_nphi8_first_gap_error"] == 0.086
+    for f in (a.family_nphi8_grid_spacing, a.family_nphi8_site_width, a.family_nphi8_first_gap_error):
+        assert f.prov is Provenance.ASSUMED and f.src.startswith("circuits/ch08_scalar_bubble/")
+    # against the explicit circuit and its independent check
+    d = _circuit_json("counts.json")["instances"]["family_8x8_nphi8"]["digitization"]
+    assert round(d["dphi"], 2) == a.family_nphi8_grid_spacing.value
+    assert round(d["sigma_phi"], 2) == a.family_nphi8_site_width.value
+    assert round(d["dphi"] / d["sigma_phi"], 1) == 1.8
+    osc = _circuit_json("independent_check.json")["physics"]["oscillator_family_8x8_nphi8"]
+    assert round(-osc["relative_error_of_first_gap"], 3) == a.family_nphi8_first_gap_error.value
 
 
 def test_ruling_2026_12_19_conventions_kept(a, r28):
@@ -1147,7 +1208,7 @@ def test_ruling_2026_12_19_conventions_kept(a, r28):
 def test_model_equals_the_explicit_circuit_line_item_by_line_item(a, r28, name):
     """Ruling 2026-12-19: with the last centering layer omitted the headline circuit and the model agree on every
     line item. The circuit side is the gate walk recorded in circuits/ch08_scalar_bubble/counts.json, the model
-    side is computed here. One item differs and is not forced: the N_phi = 4 circuit uses no ancilla."""
+    side is computed here. One item differs and is not forced: the superseded N_phi = 4 circuit uses no ancilla."""
     c = _circuit_json("counts.json")
     assert c["headline"]["variant"] == "measure_second_order_readout_dropped"
     assert (c["headline"]["cphase"], c["headline"]["boundary"], c["headline"]["product"]) == \
@@ -1177,19 +1238,20 @@ def test_model_equals_the_explicit_circuit_line_item_by_line_item(a, r28, name):
     _close(w["t_per_site_step"], p["c_t"], 1e-12)
     _close(w["t_total"], p["t_raw"], 1e-12)
     _close(w["t_total"], 7 * w["n_toffoli"] + w["n_t_fixed"] + w["n_rot"] * p["t_rot"], 1e-12)
-    rows = {lbl: (lq, t) for lbl, lq, t, _ in m.INSTANCE_ROWS(a, "2028", r28)}
-    _close(w["t_total"], rows[label][1][0], 1e-12)
+    row_lq, row_t = _model_row(a, r28, name)
+    _close(w["t_total"], row_t[0], 1e-12)
     assert w["data_qubits"] == v * m.qubits_per_site(n_phi, 0)
     if name == "family_8x8_nphi4":
-        assert w["logical_qubits"] == 128 and rows[label][0] == (158, 158)
+        assert w["logical_qubits"] == 128 and row_lq == (158, 158)
         assert w["line_items_differing_from_model"] == ["logical qubits"]
     else:
-        assert (w["logical_qubits"],) * 2 == rows[label][0]
+        assert (w["logical_qubits"],) * 2 == row_lq
         assert w["line_items_differing_from_model"] == []
     # the variants the ruling did not adopt, against the model's records
     i = r28.intermediates
     keep = {"bubble_6x6_nphi16": i["t_with_last_centering_layer"],
-            "family_8x8_nphi4": i["family_8x8_nphi4_t_with_last_centering_layer"],
+            "family_8x8_nphi8": i["family_8x8_nphi8_t_with_last_centering_layer"],
+            "family_8x8_nphi4": i["superseded_family_8x8_nphi4_t_with_last_centering_layer"],
             "family_8x8_nphi16": i["family_8x8_nphi16_t_with_last_centering_layer"]}[name]
     first = inst["variants"]["measure_exact"]                  # the first-order circuit of before the ruling
     assert (first["product"], first["boundary"]) == ("first_order", "exact")

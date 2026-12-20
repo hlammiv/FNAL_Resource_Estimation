@@ -50,8 +50,9 @@ Per site per Trotter step, n_q = log2 N_phi qubits on the centered field-amplitu
         k=1  controlled-S = T T CNOT T^dag CNOT        3 T exact
         k=2  controlled-T = Toffoli into ancilla + T  7 + 1 = 8 T exact (measurement uncompute)
         k>=3 Toffoli into ancilla + R_Z(pi/2^k)       7 T + 1 synthesized rotation
-      -> per QFT at n_q=4: 3x3 + 2x8 + 1x7 = 32 T + 1 rotation; at n_q=2: 3 T.
-    TOTAL scalar per site-step: n_q=4 (N_phi=16): 55 rotations + 64 T;  n_q=2 (N_phi=4): 12 rotations + 6 T.
+      -> per QFT at n_q=4: 3x3 + 2x8 + 1x7 = 32 T + 1 rotation; at n_q=3: 2x3 + 1x8 = 14 T, at n_q=2: 3 T.
+    TOTAL scalar per site-step: n_q=4 (N_phi=16): 55 rotations + 64 T,  n_q=3 (N_phi=8): 28 rotations + 28 T,
+      n_q=2 (N_phi=4): 12 rotations + 6 T.
 
   two 2-component Wilson flavors (L, R) with Yukawa, r = 1, under Jordan-Wigner (derived here; no paper
   gives a term count for this Hamiltonian). H = sum psi^dag beta (m+2r) psi
@@ -84,7 +85,8 @@ Per site per Trotter step, n_q = log2 N_phi qubits on the centered field-amplitu
 
   Instances (site-steps, N_rot, eps_rot, t_rot, c_T, raw T):
     2028 6^2 N_phi=16 scalar      432,   23760, 6.49e-4, 21.379, 1239.8, 5.356e5; /3.3 = 1.623e5
-    8^2 N_phi=4 family            768,    9216, 1.04e-3, 20.593,  253.1, 1.944e5; /3.3 = 5.89e4
+    8^2 N_phi=8 family            768,   21504, 6.82e-4, 21.296,  624.3, 4.794e5; /3.3 = 1.453e5 (ruling 2026-12-19)
+    8^2 N_phi=4 family            768,    9216, 1.04e-3, 20.593,  253.1, 1.944e5; /3.3 = 5.89e4 (superseded 2026-12-19)
     8^2 N_phi=16 family           768,   42240, 4.87e-4, 21.856, 1266.1, 9.723e5; /3.3 = 2.95e5
     6^2 N_phi=16 + fermions       432,   37584, 5.16e-4, 21.759, 1973.0, 8.523e5; /3.3 = 2.58e5
     interim 4^2 N_phi=4 + ferm.   192,    6912, 1.20e-3, 20.354,  754.8, 1.449e5; /3.3 = 4.39e4
@@ -93,7 +95,7 @@ Per site per Trotter step, n_q = log2 N_phi qubits on the centered field-amplitu
 
 INPUTS AND SOURCES
   V_2028 = 36 (6^2), N_phi = 16 -> 4 qubits/site, N_f = 0, N_anc = 30      app05:122-127
-  N_Trot(2028) = 12 steps of dt = 0.1/m_phi to t = 1.2/m_phi (box and prose) app05:82, 91, 129
+  N_Trot(2028) = 20 steps of dt = 0.1/m_phi to t = 2/m_phi (ruling 2026-10-11, was 12 to 1.2/m_phi)  app05:59, 97
   c_T reduction 3.3x: since RV1118-8d (H. Lamm 2026-11-18) NOT applied to the 2028 headline (9.1e5, unreduced); the
     reduced 2.8e5 is quoted only in the Algorithm development list. Origin (traced 2026-11-18): set 2026-08-07, when the
     benchmark moved to 6^2, N_phi = 16, as '4.3e5 raw, landing at 1.3e5 with the 3-4x kappa reduction the
@@ -219,7 +221,8 @@ WALL TIME AND FACTORIES
   100 bins, 8.6 yr at 8 bins and eps_c = 1e-3); the scan plus the first result 0.33 yr (was 3.3).
 RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (H. Lamm. Circuit: circuits/ch08_scalar_bubble, its README sections 7 and 10)
   The 2028 shot and both 8^2 family rows now exist as explicit circuits. Five rulings followed. No headline moves:
-  174 qubits and 909,451.66 T at 6^2, 194,392.39 T and 972,343.21 T on the family rows.
+  174 qubits and 909,451.66 T at 6^2, 194,392.39 T and 972,343.21 T on the family rows (the N_phi = 4 row was
+  replaced by N_phi = 8 later the same day, see FAMILY ROW below).
   R1 product formula (trotter_form_2028). The 2028 circuits are (K V)^(n-1) K V^(1/2): the step U_K U_V with the
     angles of the first diagonal layer halved. This is the second-order (Strang) product without its last half
     diagonal layer. The gate counts are those of n first-order steps, so N_gate = N_Trot V c_T stands. Was first
@@ -239,8 +242,8 @@ RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (H. Lamm. Circuit: circuits/ch08_s
     records (t_depth_circuit_unlimited_2028, rotation_layers_circuit_2028): 16,736 with no limit on the rotations
     in flight, 28,823 and 29,847 with at most 30 and 29 in flight, against the input's 29,700 to 38,500.
   R4 the N_phi = 4 family row is a gate count only. Its four field values are 1.58 apart against a site width of
-    0.53 and the first oscillator gap on that grid is 61% low (family_nphi4_*). The row stays in INSTANCE_ROWS
-    with that note. Its circuit has no Toffoli and uses no ancilla (128 qubits against the row's 158).
+    0.53 and the first oscillator gap on that grid is 61% low (family_nphi4_*). Its circuit has no Toffoli and uses
+    no ancilla (128 qubits against the row's 158). Superseded the same day by the FAMILY ROW ruling below.
   R5 conventions kept. A Toffoli is 7 T. The 4 T of a measured AND is not adopted. The controlled phases of the
     QFT are uncomputed by measurement at 0 T (qft_cost): this is the model's convention and the headline circuit
     follows it. A unitary uncompute costs a second Toffoli per controlled phase, 939,692 T at 6^2
@@ -253,6 +256,13 @@ RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (H. Lamm. Circuit: circuits/ch08_s
     and 8% high at second order. On 3x2 periodic at N_phi = 8 the same log ratio is 24% high at first order and
     14% high at second order.
   Not ruled and unchanged: couplings, shots, the slope design, the wall-time rule, the 2033 rows.
+FAMILY ROW, RULING 2026-12-19 (H. Lamm, after R4)
+  The 8^2 family row moves from N_phi = 4 to N_phi = 8 (3 qubits per site, 12 steps, n_phi_family). Its eight
+  field values are 0.96 apart against a site width of 0.53 (1.8 site widths), and the first oscillator gap on that
+  grid is 8.6% low (family_nphi8_*). The row: 192 field qubits + 30 = 222 LQ, inside the DOE 2028 range of
+  150-250. c_T 624.3, 479,448.88 T raw (480,928.98 with the last centering layer). The QFT at n_q = 3 has one
+  controlled-T, so the circuit uses the 30 workspace qubits and has 1,536 Toffolis. The N_phi = 4 numbers stay as
+  records (superseded_family_8x8_nphi4_*: gate count only, 61% first-gap error), out of INSTANCE_ROWS.
 """
 
 from __future__ import annotations
@@ -275,7 +285,7 @@ SRC_SCALAR = "arxiv_2407_13819 Eq. rzTrotter (:1756-1762); arxiv_2210_07985 Eqs.
 SRC_KIN = "arxiv_2210_07985 Eqs. fftqft, trpi2 (:350-356, :397-407)"
 
 # inputs that must be strictly positive for the model to mean anything
-_POSITIVE = ("v_2028", "n_phi", "n_phi_small", "spinor_components", "lz_sites", "lperp_sites",
+_POSITIVE = ("v_2028", "n_phi", "n_phi_small", "n_phi_family", "spinor_components", "lz_sites", "lperp_sites",
              "a_mphi", "v_family", "v_interim", "links_per_site", "lattice_dims", "eps_syn",
              "ct_reduction", "ct_reduction_banked", "n_trot_2028",
              "t_max_2033", "dt", "fault_budget_per_shot",
@@ -295,7 +305,12 @@ class Assumptions:
     # ---- lattice and registers ------------------------------------------
     v_2028: Tagged = Stated(36, f"{TEX}:49,122", "6^2 (2+1)D lattice, 36 sites")
     n_phi: Tagged = Stated(16, f"{TEX}:122,157", "N_phi=16 (4 qubits/site); resolves both minima and the barrier")
-    n_phi_small: Tagged = Stated(4, f"{TEX}:134,176", "N_phi=4 (2 qubits/site) in the family row and the interim variant")
+    n_phi_small: Tagged = Stated(4, f"{TEX}:134,176", "N_phi=4 (2 qubits/site) in the interim variant and the superseded "
+                                 "N_phi=4 family record (superseded_family_8x8_nphi4_*)")
+    n_phi_family: Tagged = Stated(8, "ruling 2026-12-19 (H. Lamm), after the explicit circuit",
+                                  "N_phi=8 (3 qubits/site) in the 8^2 family row. Was n_phi_small = 4, a gate count "
+                                  "only with a 61% first-gap error (family_nphi4_*). At N_phi = 8 the error is 8.6% "
+                                  "(family_nphi8_first_gap_error)")
     n_f_2033: Tagged = Stated(2, f"{TEX}:156,163", "2 Wilson-fermion flavors; 2N_f=4 fermion qubits/site")
     spinor_components: Tagged = Stated(2, f"{TEX}:95", "2^floor((D+1)/2)=2-component Dirac spinor in 2+1D")
     n_anc_2028: Tagged = Stated(30, f"{TEX}:93,126-127", "30 ancillas: Fourier-transform workspace, the AND ancillas of the "
@@ -311,13 +326,24 @@ class Assumptions:
     a_mphi: Tagged = Stated(0.5, f"{TEX}:157", "a m_phi = 0.5")
     v_family: Tagged = Stated(64, f"{TEX}:134", "8^2 family rows")
     v_interim: Tagged = Stated(16, f"{TEX}:176", "4^2 interim scalar+Wilson-fermion variant")
-    family_nphi4_grid_spacing: Tagged = Assumed(1.58, "RECORD behind ruling 2026-12-19 (R4): spacing of the four field values "
+    family_nphi8_grid_spacing: Tagged = Assumed(0.96, "RECORD behind the family-row ruling of 2026-12-19: spacing of the "
+                                                "eight field values of the N_phi = 8 family row, in the field units of the circuit",
+                                                "circuits/ch08_scalar_bubble/counts.json (digitization, dphi)")
+    family_nphi8_site_width: Tagged = Assumed(0.53, "RECORD (family row): free-field width of one site in the false vacuum, "
+                                              "same units. The grid spacing is 1.8 site widths",
+                                              "circuits/ch08_scalar_bubble/counts.json (digitization, sigma_phi)")
+    family_nphi8_first_gap_error: Tagged = Assumed(0.086, "RECORD (family row): the first gap of an oscillator of the site "
+                                                   "width on the eight-point grid is 8.6% below the exact gap (61% at "
+                                                   "N_phi = 4)",
+                                                   "circuits/ch08_scalar_bubble/independent_check.json (physics, oscillator)")
+    family_nphi4_grid_spacing: Tagged = Assumed(1.58, "SUPERSEDED 2026-12-19 by N_phi = 8 (family_nphi8_*). RECORD behind ruling "
+                                                "2026-12-19 (R4): spacing of the four field values "
                                                 "of the N_phi = 4 family row, in the field units of the circuit",
                                                 "circuits/ch08_scalar_bubble/counts.json (digitization, dphi)")
-    family_nphi4_site_width: Tagged = Assumed(0.53, "RECORD (R4): free-field width of one site in the false vacuum, same units. "
+    family_nphi4_site_width: Tagged = Assumed(0.53, "SUPERSEDED 2026-12-19. RECORD (R4): free-field width of one site in the false vacuum, same units. "
                                               "The grid spacing is 3.0 site widths",
                                               "circuits/ch08_scalar_bubble/counts.json (digitization, sigma_phi)")
-    family_nphi4_first_gap_error: Tagged = Assumed(0.61, "RECORD (R4): the first gap of an oscillator of the site width on the "
+    family_nphi4_first_gap_error: Tagged = Assumed(0.61, "SUPERSEDED 2026-12-19. RECORD (R4): the first gap of an oscillator of the site width on the "
                                                    "four-point grid is 61% below the exact gap. The N_phi = 4 row is "
                                                    "thus a gate count only",
                                                    "circuits/ch08_scalar_bubble/independent_check.json (physics, oscillator)")
@@ -342,7 +368,7 @@ class Assumptions:
     c_t_2028_quoted: Tagged = Stated(1.26e3, "r12 record", "c_T 1263.1 T/site/step at 20 steps (the rotations of a longer shot "
                                      "are synthesized tighter; 1239.8 at 12 steps); derived here, no longer printed since the Oct 6 cut")
     c_t_2033_quoted: Tagged = Stated(2.5e3, f"{TEX}:91,165", "'c_T ~ 2.5e3 (1.6e3 scalar, 8.9e2 fermion)' at the deepest circuit's budget")
-    c_t_range_quoted: Tagged = Stated((1.3e3, 2.5e3), f"{TEX}:82", "'c_T is 1.3e3 (2028, unreduced) and 2.5e3 (2033)'; the unprinted 8^2 N_phi=4 family row has 2.5e2 (family_8x8_nphi4_c_t)")
+    c_t_range_quoted: Tagged = Stated((1.3e3, 2.5e3), f"{TEX}:82", "'c_T is 1.3e3 (2028, unreduced) and 2.5e3 (2033)'; the unprinted 8^2 N_phi=8 family row has 6.2e2 (family_8x8_nphi8_c_t), the superseded N_phi=4 row had 2.5e2")
     ct_reduction: Tagged = Assumed((3, 4), "model-internal sanity span for the banked ~3.3x (not printed in the chapter); "
                                    "assumed development target, not derived or cited", "")
     ct_reduction_banked: Tagged = Assumed(3.3, "assumed development target, not derived or cited: "
@@ -589,7 +615,7 @@ class Assumptions:
                 raise ValueError(f"{f.name}: negative")
             if f.name in _POSITIVE and v.lo <= 0:
                 raise ValueError(f"{f.name}: must be positive")
-        for name in ("n_phi", "n_phi_small"):
+        for name in ("n_phi", "n_phi_small", "n_phi_family"):
             n = int(getattr(self, name).lo)
             if n < 2 or n & (n - 1):
                 raise ValueError(f"{name}={n} must be a power of two >= 2; log2 N_phi is the qubits per site")
@@ -921,12 +947,17 @@ def _model_2028(a: Assumptions) -> Result:
     area_2028 = v * float(a.a_mphi.lo) ** 2
     bounce_action = bounce_action_implied(delta_late / (area_2028 * t_window))   # ~8.0
 
-    # family rows at the r16 record's 12 steps (n_trot_family; no longer printed)
+    # family rows at the r16 record's 12 steps (n_trot_family; no longer printed). The low-N_phi row is N_phi = 8
+    # since the family-row ruling of 2026-12-19. The N_phi = 4 row it replaces is kept as a superseded record.
     vf = int(a.v_family.lo)
     n_small = int(a.n_phi_small.lo)
+    n_phi_fam = int(a.n_phi_family.lo)
     n_fam = int(a.n_trot_family.lo)
-    fam4 = price_instance(a, vf, n_fam, n_small, 0, 2)
+    fam8 = price_instance(a, vf, n_fam, n_phi_fam, 0, 2)
+    fam4 = price_instance(a, vf, n_fam, n_small, 0, 2)                      # superseded record
     fam16 = price_instance(a, vf, n_fam, n_phi, 0, 2)
+    fam8_system = vf * qubits_per_site(n_phi_fam, 0)                        # 192
+    fam8_lq = fam8_system + int(a.n_anc_2028.lo)                            # 222
     fam4_lq = vf * qubits_per_site(n_small, 0) + int(a.n_anc_2028.lo)
     fam16_lq = vf * qps + int(a.n_anc_2028.lo)
 
@@ -939,7 +970,8 @@ def _model_2028(a: Assumptions) -> Result:
     n_t_gates = n_t_exact - tof_t * n_toffoli                               # 15,840 T gates outside Toffolis
     t_unitary = raw + tof_t * n_toffoli                                     # 939,692: a second Toffoli per controlled phase
     keep6 = with_last_centering(a, p, v)                                    # 911,117: the first-order circuit's count
-    keep4 = with_last_centering(a, fam4, vf)                                # 194,456
+    keep8 = with_last_centering(a, fam8, vf)                                # 480,929
+    keep4 = with_last_centering(a, fam4, vf)                                # 194,456 (superseded record)
     keep16 = with_last_centering(a, fam16, vf)                              # 975,311
     # a readout outside the field basis needs the last half diagonal layer and the last centering layer
     diag_rot = v * (p["rot_by_term"]["scalar_onsite_polynomial"] + p["rot_by_term"]["scalar_gradient_links"])   # 1,692
@@ -1019,18 +1051,32 @@ def _model_2028(a: Assumptions) -> Result:
         "t_depth_circuit_over_input_low": (t_depth_circuit[0] / t_depth[0], t_depth_circuit[1] / t_depth[0]),
         "t_depth_circuit_unlimited_over_input": (float(a.t_depth_circuit_unlimited_2028.lo) / t_depth[0],
                                                  float(a.t_depth_circuit_unlimited_2028.lo) / t_depth[1]),
-        "family_8x8_nphi4_gate_count_only": True,
-        "family_8x8_nphi4_grid_spacing": float(a.family_nphi4_grid_spacing.lo),
-        "family_8x8_nphi4_site_width": float(a.family_nphi4_site_width.lo),
-        "family_8x8_nphi4_grid_spacing_over_site_width": float(a.family_nphi4_grid_spacing.lo) / float(a.family_nphi4_site_width.lo),
-        "family_8x8_nphi4_first_gap_error": float(a.family_nphi4_first_gap_error.lo),
-        "family_8x8_nphi4_system_qubits": vf * qubits_per_site(n_small, 0),
-        "family_8x8_nphi4_n_toffoli": 2 * qft_toffolis(fam4["n_q"]) * fam4["site_steps"],
-        "family_8x8_nphi4_t_with_last_centering_layer": keep4["t_total"],
+        # the family row at N_phi = 8 (ruling 2026-12-19, replaces N_phi = 4)
+        "family_8x8_nphi8_n_phi": n_phi_fam,
+        "family_8x8_nphi8_grid_spacing": float(a.family_nphi8_grid_spacing.lo),
+        "family_8x8_nphi8_site_width": float(a.family_nphi8_site_width.lo),
+        "family_8x8_nphi8_grid_spacing_over_site_width": float(a.family_nphi8_grid_spacing.lo) / float(a.family_nphi8_site_width.lo),
+        "family_8x8_nphi8_first_gap_error": float(a.family_nphi8_first_gap_error.lo),
+        "family_8x8_nphi8_system_qubits": fam8_system,
+        "family_8x8_nphi8_n_toffoli": 2 * qft_toffolis(fam8["n_q"]) * fam8["site_steps"],
+        "family_8x8_nphi8_t_with_last_centering_layer": keep8["t_total"],
+        "family_8x8_nphi8_lq": fam8_lq, "family_8x8_nphi8_lq_within_rfi_2028": RFI_LQ_2028[0] <= fam8_lq <= RFI_LQ_2028[1],
+        "family_8x8_nphi8_c_t": fam8["c_t"],
+        "family_8x8_nphi8_t_raw": fam8["t_raw"], "family_8x8_nphi8_t_banked": fam8["t_raw"] / red,
+        # superseded 2026-12-19: the N_phi = 4 family row, gate count only, 61% first-gap error (records)
+        "superseded_family_8x8_nphi4_note": "superseded 2026-12-19 by N_phi = 8, gate count only, 61% first-gap error",
+        "superseded_family_8x8_nphi4_gate_count_only": True,
+        "superseded_family_8x8_nphi4_grid_spacing": float(a.family_nphi4_grid_spacing.lo),
+        "superseded_family_8x8_nphi4_site_width": float(a.family_nphi4_site_width.lo),
+        "superseded_family_8x8_nphi4_grid_spacing_over_site_width": float(a.family_nphi4_grid_spacing.lo) / float(a.family_nphi4_site_width.lo),
+        "superseded_family_8x8_nphi4_first_gap_error": float(a.family_nphi4_first_gap_error.lo),
+        "superseded_family_8x8_nphi4_system_qubits": vf * qubits_per_site(n_small, 0),
+        "superseded_family_8x8_nphi4_n_toffoli": 2 * qft_toffolis(fam4["n_q"]) * fam4["site_steps"],
+        "superseded_family_8x8_nphi4_t_with_last_centering_layer": keep4["t_total"],
+        "superseded_family_8x8_nphi4_lq": fam4_lq, "superseded_family_8x8_nphi4_c_t": fam4["c_t"],
+        "superseded_family_8x8_nphi4_t_raw": fam4["t_raw"], "superseded_family_8x8_nphi4_t_banked": fam4["t_raw"] / red,
         "family_8x8_nphi16_n_toffoli": 2 * qft_toffolis(fam16["n_q"]) * fam16["site_steps"],
         "family_8x8_nphi16_t_with_last_centering_layer": keep16["t_total"],
-        "family_8x8_nphi4_lq": fam4_lq, "family_8x8_nphi4_c_t": fam4["c_t"],
-        "family_8x8_nphi4_t_raw": fam4["t_raw"], "family_8x8_nphi4_t_banked": fam4["t_raw"] / red,
         "family_8x8_nphi16_lq": fam16_lq, "family_8x8_nphi16_c_t": fam16["c_t"],
         "family_8x8_nphi16_t_raw": fam16["t_raw"], "family_8x8_nphi16_t_banked": fam16["t_raw"] / red,
         "with_fermions_6x6_c_t": wf["c_t"], "with_fermions_6x6_rot_per_site_step": wf["n_rot_site_step"],
@@ -1896,11 +1942,12 @@ def INSTANCE_ROWS(a, era, r):
                   note=f"{TEX}:128 prints 9.1e5 = 1263.1 x 36 x 20, unreduced (RV1118-8d; c_T derived here, R12; "
                        "slope times 10 and 20 steps, ruling 2026-10-11). Second-order field-basis product with the "
                        "same counts, readout in the field basis (ruling 2026-12-19, after the explicit circuit)")),
-            (r"family $8^2$, $N_\phi{=}4$", (i["family_8x8_nphi4_lq"],) * 2,
-             (i["family_8x8_nphi4_t_raw"],) * 2, dict(base, note="r16 record (not printed in the chapter): 158 LQ, 1.9e5 T at 12 steps, unreduced (AUD1121-3, 2026-11-21: the 3.3x reduction was dropped by RV1118-8d; was 5.9e4). "
-                                                      "Gate count only (ruling 2026-12-19): the four field values are 1.58 apart "
-                                                      "against a site width of 0.53 and the first oscillator gap is 61% low, so "
-                                                      "this row is not a usable field grid")),
+            (r"family $8^2$, $N_\phi{=}8$", (i["family_8x8_nphi8_lq"],) * 2,
+             (i["family_8x8_nphi8_t_raw"],) * 2, dict(base, note="Family row at N_phi = 8 (ruling 2026-12-19, H. Lamm, not printed "
+                                                      "in the chapter): 222 LQ, 4.8e5 T at 12 steps, unreduced. The eight field "
+                                                      "values are 0.96 apart against a site width of 0.53 and the first oscillator "
+                                                      "gap is 8.6% low. Replaces the N_phi = 4 row (158 LQ, 1.9e5 T), a gate "
+                                                      "count only with a 61% first-gap error, kept as superseded_family_8x8_nphi4_*")),
             (r"family $8^2$, $N_\phi{=}16$", (i["family_8x8_nphi16_lq"],) * 2,
              (i["family_8x8_nphi16_t_raw"],) * 2, dict(base, note="r16 record (not printed in the chapter): 286 LQ, 9.7e5 T at 12 steps, unreduced (AUD1121-3; was 2.9e5)")),
             # the interim 4^2 scalar+Wilson variant was removed from the chapter text (2026-10-08);

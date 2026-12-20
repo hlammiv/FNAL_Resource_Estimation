@@ -92,13 +92,18 @@ def model_values() -> dict:
     r = M.model(a, "2028")
     it = r.intermediates
     rows = {label: (lq, t) for label, lq, t, _ in M.INSTANCE_ROWS(a, "2028", r)}
+    # the N_phi = 4 family row left INSTANCE_ROWS on 2026-12-19. Its model values are the superseded records.
+    rows["superseded_family_8x8_nphi4"] = ((it["superseded_family_8x8_nphi4_lq"],) * 2,
+                                           (it["superseded_family_8x8_nphi4_t_raw"],) * 2)
     spec = {
         "bubble_6x6_nphi16": dict(v=int(a.v_2028.lo), n_phi=int(a.n_phi.lo), steps=int(a.n_trot_2028.lo),
                                   row=r"scalar bubble $6^2$"),
         "family_8x8_nphi4": dict(v=int(a.v_family.lo), n_phi=int(a.n_phi_small.lo), steps=int(a.n_trot_family.lo),
-                                 row=r"family $8^2$, $N_\phi{=}4$"),
+                                 row="superseded_family_8x8_nphi4"),
         "family_8x8_nphi16": dict(v=int(a.v_family.lo), n_phi=int(a.n_phi.lo), steps=int(a.n_trot_family.lo),
                                   row=r"family $8^2$, $N_\phi{=}16$"),
+        "family_8x8_nphi8": dict(v=int(a.v_family.lo), n_phi=int(a.n_phi_family.lo), steps=int(a.n_trot_family.lo),
+                                 row=r"family $8^2$, $N_\phi{=}8$"),
     }
     out = dict(source="estimates/ch08_baryogenesis.py: price_instance(Assumptions(), V, steps, N_phi, 0, 2), "
                       "model(a, '2028').intermediates, INSTANCE_ROWS(a, '2028', r)",
