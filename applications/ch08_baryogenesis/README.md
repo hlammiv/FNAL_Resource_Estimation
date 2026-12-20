@@ -19,16 +19,16 @@ From the repository root:
 
 ```
 python -m estimates --chapter ch08                  # assumptions, resources.json rows, per-era exports
-python -m estimates --chapter ch08 --intermediates  # also every named intermediate (143 for 2028, 210 for 2033)
+python -m estimates --chapter ch08 --intermediates  # also every named intermediate (157 for 2028, 210 for 2033)
 python -m pytest estimates/tests/test_ch08_baryogenesis.py -q
 python applications/ch08_baryogenesis/dump_assumptions.py   # the table in section 3
 ```
 
-`--chapter ch08` prints four things. First, the 109 assumptions with their provenance. Second, the four rows this chapter writes to `resources.json`. Third, for each era: the headline against the printed box (`[ok]` when it falls within the box's 5% tolerance), shots, wall time, ε_l, the T-depth and factory keys, and the primitive-by-primitive T breakdown, whose sum equals the headline. Fourth, the model's notes, which spell out the arithmetic.
+`--chapter ch08` prints four things. First, the 113 assumptions with their provenance. Second, the four rows this chapter writes to `resources.json`. Third, for each era: the headline against the printed box (`[ok]` when it falls within the box's 5% tolerance), shots, wall time, ε_l, the T-depth and factory keys, and the primitive-by-primitive T breakdown, whose sum equals the headline. Fourth, the model's notes, which spell out the arithmetic.
 
 `flag_contrast` diagonalizes 480×480 one-body Hamiltonians with numpy, so numpy is required. The whole chapter runs in under a second.
 
-Test status in this repository: 60 passed, 5 skipped. Five of the test cases compare the model with `circuits/ch08_scalar_bubble/counts.json` and `independent_check.json`, and they skip when the circuits folder is absent. The five skipped tests also read the chapter `.tex`, and they skip when the paper source is absent: `test_no_machine_count_anywhere`, `test_utility_box_has_no_unsourced_dollar_figure`, `test_g4_fault_bias_model`, `test_referee_text_hooks` and `test_ruling_2026_10_11_text_hooks`. In `test_no_machine_count_anywhere` and `test_g4_fault_bias_model` the numeric assertions run before the file is read, so a wrong number still fails. Only the text check ends in a skip.
+Test status in this repository: 62 passed, 5 skipped. Seven of the test cases compare the model with `circuits/ch08_scalar_bubble/counts.json` and `independent_check.json`, and they skip when the circuits folder is absent. The five skipped tests also read the chapter `.tex`, and they skip when the paper source is absent: `test_no_machine_count_anywhere`, `test_utility_box_has_no_unsourced_dollar_figure`, `test_g4_fault_bias_model`, `test_referee_text_hooks` and `test_ruling_2026_10_11_text_hooks`. In `test_no_machine_count_anywhere` and `test_g4_fault_bias_model` the numeric assertions run before the file is read, so a wrong number still fails. Only the text check ends in a skip.
 
 ## 3. Assumptions
 
