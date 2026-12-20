@@ -39,6 +39,8 @@ The circuit is the evolution only. The ramp that prepares the false vacuum and t
 | `statevector_checks.json` | record of the statevector checks at 25 and 28 qubits, run once on a 32-core workstation. Records without a `product` are first-order circuits. |
 | `independent_check.py`, `independent_check.json` | the checker of the review and its record (section 10). It imports nothing from `build.py`, `count.py` or `verify_independent.py`. The build pass extended it to the headline form on 2026-12-19 and rewrote the record. |
 | `mutation_rerun.json` | the mutation runs of section 10 on the generator of the ruling of 2026-12-19 (run on 2026-12-20): the 44 mutants of the earlier rerun and 18 new ones. All 62 fail the suite. |
+| `mutations/` | the scripts of those mutation runs: the mutant lists, the runner and the parser of the logs. |
+| `review2/` | the code and run logs of the second independent review of 2026-12-20 (section 10). |
 
 The full circuits are 0.7 to 3.8 MB each and are not committed. The steps 2 to n are identical, so each file holds one such step. `manifest.json` gives three assemblies without the generator, by one rule: the declarations of the step file, the lines of the record's `prologue`, the gate lines of the step file with the lines of the record's `first_step_replace` exchanged, repetitions - 1 further copies of the gate lines, and the lines of the record's `epilogue`.
 

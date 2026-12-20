@@ -215,6 +215,7 @@ These figures are in `side_runs.json`.
 | `schema_proposal/` | the changes to QAC's schema v1.0 that these records need |
 | `text/` | every sentence of the records |
 | `side_runs.json` | figures the sentences of the records of Chs. 3 and 8 quote from runs that are no reproduction: the stopped QLX runs, the scheduling part of the corrected QLX script on the two Ch. 8 circuits, the stage times of the PBC runs, a depth diagnostic of the QDK, the presets of the bicycle compiler and a trace of its compiled instructions |
+| `bicycle_trace/` | the scripts of that trace of the bicycle compiler |
 | `claims/` | the records, in QAC's layout. Generated, never edited by hand |
 | `tests/` | checks of the counts, the committed results and the schemas |
 

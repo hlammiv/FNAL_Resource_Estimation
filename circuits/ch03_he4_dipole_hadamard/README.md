@@ -16,6 +16,7 @@ Headline: the Hadamard-test shot, without PREPARE† and with measured AND erasu
 | `test_circuit.py` | pytest checks against numpy references (section 4). |
 | `verify_independent.py`, `verification.json` | a second checker by the builder that imports nothing from `build.py` or `estimates/`. It reads the QASM text with its own parser and runs the whole file as a sparse statevector. `verification.json` is its record for the four files. |
 | `independent_check.py`, `independent_check.json` | the reviewer's checker and its record. It imports nothing from `build.py`, `count.py`, `test_circuit.py` or `verify_independent.py`. It has its own parser, count and depth walkers, sparse statevector and references, and it recomputes the numbers of this README from the text and the model's functions. Its list of README numbers was rewritten on 2026-12-19 (section 4). |
+| `mutations/` | the scripts and the record (`mutations.json`) of the reviewer's single-fault mutants of `build.py` and `count.py` (`independent_check.json`, `mutation_testing`). |
 | `he4_dipole_D100_measured.qasm` | OpenQASM 3, D = 100, 91 qubits, 0.27 MB. |
 | `he4_dipole_D600_measured.qasm` | OpenQASM 3, D = 600, 106 qubits, 1.96 MB. |
 | `he4_dipole_D100_toffoli.qasm`, `he4_dipole_D600_toffoli.qasm` | the same two shots with no mid-circuit measurement, 0.19 and 1.37 MB. |
