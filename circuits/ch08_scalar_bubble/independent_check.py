@@ -196,8 +196,8 @@ def report_t(n_ccx: int, n_rz: int, n_t: int, eps_syn: float = 1e-2) -> dict:
     c_rot = t_per_rotation(eps) if n_rz else 0.0
     own = 1.15 * math.log2(math.sqrt(n_rz / eps_syn)) + 9.2 if n_rz else 0.0
     assert abs(own - c_rot) < 1e-9
-    return dict(eps_rot=eps, c_rot=c_rot, t_total=toffoli_t(n_ccx, "textbook") + n_t + n_rz * c_rot,
-                t_per_toffoli=toffoli_t(1, "textbook"))
+    return dict(eps_rot=eps, c_rot=c_rot, t_total=toffoli_t(n_ccx, "and") + n_t + n_rz * c_rot,
+                t_per_toffoli=toffoli_t(1, "and"))
 
 
 def asap_depth(nq: int, nc: int, gates, w_rot: float) -> float:
@@ -686,7 +686,7 @@ def line_items(gates, lat: Lattice) -> dict:
                     out["qft_toffoli"] += 1
                 elif name in ("t", "tdg"):
                     out["qft_t_gates"] += 1
-    out["qft_exact_t"] = 7 * out["qft_toffoli"] + out["qft_t_gates"]
+    out["qft_exact_t"] = 4 * out["qft_toffoli"] + out["qft_t_gates"]       # 4 T per AND (ruling 2026-12-20)
     for name, qs, par, cond in tail:
         if name == "rz":
             out["last_centering_rot"] += 1

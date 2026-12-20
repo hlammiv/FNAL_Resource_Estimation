@@ -8,9 +8,9 @@ This directory holds gate-level circuits for the three 2028 rows of Chapter 8 an
 
 | instance | lattice | N_phi | steps | logical qubits, circuit / model | Toffoli | rotations | T gates | T total, circuit / model | ratio |
 |---|---|---|---|---|---|---|---|---|---|
-| `bubble_6x6_nphi16` (the 2028 benchmark) | 6^2 | 16 | 20 | 174 / 174 | 4,320 | 39,600 | 15,840 | 909,452 / 909,452 | 1.0000 |
-| `family_8x8_nphi8` (the family row since 2026-12-19) | 8^2 | 8 | 12 | 222 / 222 | 1,536 | 21,504 | 10,752 | 479,449 / 479,449 | 1.0000 |
-| `family_8x8_nphi16` | 8^2 | 16 | 12 | 286 / 286 | 4,608 | 42,240 | 16,896 | 972,343 / 972,343 | 1.0000 |
+| `bubble_6x6_nphi16` (the 2028 benchmark) | 6^2 | 16 | 20 | 174 / 174 | 4,320 | 39,600 | 15,840 | 896,492 / 896,492 | 1.0000 |
+| `family_8x8_nphi8` (the family row since 2026-12-19) | 8^2 | 8 | 12 | 222 / 222 | 1,536 | 21,504 | 10,752 | 474,841 / 474,841 | 1.0000 |
+| `family_8x8_nphi16` | 8^2 | 16 | 12 | 286 / 286 | 4,608 | 42,240 | 16,896 | 958,519 / 958,519 | 1.0000 |
 | `family_8x8_nphi4` (superseded 2026-12-19, a gate count only, section 7) | 8^2 | 4 | 12 | 128 / 158 | 0 | 9,216 | 4,608 | 194,392 / 194,392 | 1.0000 |
 
 Every line item of the model is reproduced, the T total included (section 6). This is by construction: the circuit builds, term by term, the constructions the model names. The evidence that the circuit is right is the simulation of section 4, not the count match. The 174, 222 and 286 qubits are the model's allocation of 30 workspace qubits, not a derived count: the 6^2 circuit needs 145 and would use 180 with one ancilla per site (section 7). The committed one-step files and `manifest.json` assemble to these circuits without the generator (section 1).
@@ -190,7 +190,7 @@ Result of the last run (2026-12-19, with the N_phi = 8 family row): 280 tests pa
 
 ## 6. Counts
 
-From `python circuits/ch08_scalar_bubble/count.py` (`counts.json`). Convention from `estimates/common.py`: 7 T per Toffoli (`toffoli_t`), T per rotation = `t_per_rotation(eps_rot_for(N_rot, 1e-2))` with N_rot the rotations of the complete circuit, per shot, serial, one machine. The model's c_T is the T per site and step. Model values are from `price_instance(a, V, steps, N_phi, 0, 2)`, `scalar_counts`, `model(a, "2028").intermediates` and `INSTANCE_ROWS`.
+From `python circuits/ch08_scalar_bubble/count.py` (`counts.json`). Convention from `estimates/common.py`: 4 T per AND with measured uncompute (`toffoli_t`, "and", ruling 2026-12-20), T per rotation = `t_per_rotation(eps_rot_for(N_rot, 1e-2))` with N_rot the rotations of the complete circuit, per shot, serial, one machine. The model's c_T is the T per site and step. Model values are from `price_instance(a, V, steps, N_phi, 0, 2)`, `scalar_counts`, `model(a, "2028").intermediates` and `INSTANCE_ROWS`.
 
 The 2028 benchmark, 6^2 at N_phi = 16, 20 steps (the headline):
 
@@ -201,7 +201,7 @@ The 2028 benchmark, 6^2 at N_phi = 16, 20 steps (the headline):
 | gradient links, rotations | 23,040 | 23,040 | 1 |
 | kinetic pi^2, rotations | 4,320 | 4,320 | 1 |
 | QFT controlled phase, rotations | 1,440 | 1,440 | 1 |
-| QFT exact T (7 per Toffoli + T gates) | 46,080 | 46,080 | 1 |
+| QFT exact T (4 per AND + T gates) | 33,120 | 33,120 | 1 |
 | last centering layer, rotations | 0 | 0 | |
 | last centering layer, T gates | 0 | 0 | |
 | N_rot | 39,600 | 39,600 | 1 |
@@ -209,8 +209,8 @@ The 2028 benchmark, 6^2 at N_phi = 16, 20 steps (the headline):
 | N_T_fixed | 15,840 | 15,840 | 1 |
 | eps_rot | 5.025e-4 | 5.025e-4 | 1 |
 | T per rotation | 21.802 | 21.802 | 1 |
-| T per site and step | 1,263.1 | 1,263.1 | 1 |
-| T total | 909,452 | 909,452 | 1 |
+| T per site and step | 1,245.1 | 1,245.1 | 1 |
+| T total | 896,492 | 896,492 | 1 |
 
 The model's Toffoli and T-gate counts are its intermediates `n_toffoli` and `n_t_gates`, added with the ruling. The same holds on every line of the 8^2, N_phi = 16 row. The superseded 8^2, N_phi = 4 row is equal on every gate count and differs in qubits (128 against 158). `counts.json` lists the items that differ under `line_items_differing_from_model`: none at 6^2, `logical qubits` at N_phi = 4, none at N_phi = 16 and none at N_phi = 8.
 
@@ -223,15 +223,15 @@ The family row, 8^2 at N_phi = 8, 12 steps (headline form):
 | gradient links, rotations | 13,824 | 13,824 | 1 |
 | kinetic pi^2, rotations | 2,304 | 2,304 | 1 |
 | QFT controlled phase, rotations | 0 | 0 | |
-| QFT exact T (7 per Toffoli + T gates) | 21,504 | 21,504 | 1 |
+| QFT exact T (4 per AND + T gates) | 16,896 | 16,896 | 1 |
 | last centering layer, rotations and T gates | 0 and 0 | 0 and 0 | |
 | N_rot | 21,504 | 21,504 | 1 |
 | N_Toffoli | 1,536 | 1,536 (`family_8x8_nphi8_n_toffoli`) | 1 |
 | N_T_fixed | 10,752 | 10,752 | 1 |
 | eps_rot | 6.819e-4 | 6.819e-4 | 1 |
 | T per rotation | 21.296 | 21.296 | 1 |
-| T per site and step | 624.28 | 624.28 | 1 |
-| T total | 479,448.88 | 479,448.88 | 1 |
+| T per site and step | 618.28 | 618.28 | 1 |
+| T total | 474,840.88 | 474,840.88 | 1 |
 
 At three qubits per site the QFT has two controlled-S gates and one controlled-T, and no controlled phase at distance 3, so it has no rotation.
 
@@ -241,41 +241,41 @@ Per block (T at 21.802 per rotation):
 |---|---|---|---|---|---|
 | `onsite` | 720 | 0 | 10,800 | 0 | 235,465 |
 | `link` | 1,440 | 0 | 23,040 | 0 | 502,325 |
-| `qft_inv` | 720 | 2,160 | 720 | 7,920 | 38,738 |
+| `qft_inv` | 720 | 2,160 | 720 | 7,920 | 32,258 |
 | `pi2` | 720 | 0 | 4,320 | 0 | 94,186 |
-| `qft` | 720 | 2,160 | 720 | 7,920 | 38,738 |
+| `qft` | 720 | 2,160 | 720 | 7,920 | 32,258 |
 
 Variants of the four instances (same walker). The first row of each instance is the headline. Rows marked first order are the circuits of before the ruling of 2026-12-19, under the names they had.
 
 | instance | variant in `counts.json` | product | logical qubits | Toffoli | rotations | T gates | T total | T / model | T-depth |
 |---|---|---|---|---|---|---|---|---|---|
-| 6^2, N_phi = 16 | `measure_second_order_readout_dropped` (headline) | second order | 174 | 4,320 | 39,600 | 15,840 | 909,452 | 1.0000 | 16,736 |
-| | `toffoli_second_order_readout_dropped` (unitary headline) | second order | 174 | 8,640 | 39,600 | 15,840 | 939,692 | 1.0333 | 16,976 |
-| | `measure_second_order_exact` | second order | 174 | 4,320 | 39,672 | 15,876 | 911,117 | 1.0018 | 16,757 |
-| | `no_ancilla_second_order_readout_dropped` | second order | 144 | 0 | 51,120 | 12,960 | 1,138,323 | 1.2517 | 18,614 |
-| | `measure_exact` (headline before the ruling) | first order | 174 | 4,320 | 39,672 | 15,876 | 911,117 | 1.0018 | 16,757 |
-| | `measure_readout_dropped` | first order | 174 | 4,320 | 39,600 | 15,840 | 909,452 | 1.0000 | 16,736 |
-| | `measure_explicit` | first order | 174 | 4,320 | 39,744 | 15,912 | 912,783 | 1.0037 | 16,780 |
-| | `toffoli_exact` | first order | 174 | 8,640 | 39,672 | 15,876 | 941,357 | 1.0351 | 16,997 |
-| | `no_ancilla_exact` | first order | 144 | 0 | 51,192 | 12,996 | 1,140,003 | 1.2535 | 18,635 |
+| 6^2, N_phi = 16 | `measure_second_order_readout_dropped` (headline) | second order | 174 | 4,320 | 39,600 | 15,840 | 896,492 | 1.0000 | 16,736 |
+| | `toffoli_second_order_readout_dropped` (unitary headline) | second order | 174 | 8,640 | 39,600 | 15,840 | 913,772 | 1.0193 | 16,976 |
+| | `measure_second_order_exact` | second order | 174 | 4,320 | 39,672 | 15,876 | 898,157 | 1.0019 | 16,757 |
+| | `no_ancilla_second_order_readout_dropped` | second order | 144 | 0 | 51,120 | 12,960 | 1,138,323 | 1.2698 | 18,614 |
+| | `measure_exact` (headline before the ruling) | first order | 174 | 4,320 | 39,672 | 15,876 | 898,157 | 1.0019 | 16,757 |
+| | `measure_readout_dropped` | first order | 174 | 4,320 | 39,600 | 15,840 | 896,492 | 1.0000 | 16,736 |
+| | `measure_explicit` | first order | 174 | 4,320 | 39,744 | 15,912 | 899,823 | 1.0037 | 16,780 |
+| | `toffoli_exact` | first order | 174 | 8,640 | 39,672 | 15,876 | 915,437 | 1.0211 | 16,997 |
+| | `no_ancilla_exact` | first order | 144 | 0 | 51,192 | 12,996 | 1,140,003 | 1.2716 | 18,635 |
 | 8^2, N_phi = 4 (superseded) | `measure_second_order_readout_dropped` (headline) | second order | 128 | 0 | 9,216 | 4,608 | 194,392 | 1.0000 | 2,766 |
 | | `measure_exact` | first order | 128 | 0 | 9,216 | 4,672 | 194,456 | 1.0003 | 2,767 |
 | | `measure_explicit` | first order | 128 | 0 | 9,216 | 4,736 | 194,520 | 1.0007 | 2,768 |
-| 8^2, N_phi = 16 | `measure_second_order_readout_dropped` (headline) | second order | 286 | 4,608 | 42,240 | 16,896 | 972,343 | 1.0000 | 11,545 |
-| | `toffoli_second_order_readout_dropped` (unitary headline) | second order | 286 | 9,216 | 42,240 | 16,896 | 1,004,599 | 1.0332 | 11,761 |
-| | `no_ancilla_second_order_readout_dropped` | second order | 256 | 0 | 54,528 | 13,824 | 1,217,130 | 1.2517 | 11,196 |
-| | `measure_exact` (headline before the ruling) | first order | 286 | 4,608 | 42,368 | 16,960 | 975,311 | 1.0031 | 11,566 |
-| | `toffoli_exact` | first order | 286 | 9,216 | 42,368 | 16,960 | 1,007,567 | 1.0362 | 11,782 |
-| | `no_ancilla_exact` | first order | 256 | 0 | 54,656 | 13,888 | 1,220,125 | 1.2548 | 11,217 |
-| 8^2, N_phi = 8 | `measure_second_order_readout_dropped` (headline) | second order | 222 | 1,536 | 21,504 | 10,752 | 479,449 | 1.0000 | 6,980 |
-| | `toffoli_second_order_readout_dropped` (unitary headline) | second order | 222 | 3,072 | 21,504 | 10,752 | 490,201 | 1.0224 | 7,052 |
-| | `measure_second_order_exact` | second order | 222 | 1,536 | 21,568 | 10,816 | 480,929 | 1.0031 | 7,000 |
-| | `no_ancilla_second_order_readout_dropped` | second order | 192 | 0 | 26,112 | 9,216 | 569,498 | 1.1878 | 6,276 |
-| | `measure_exact` | first order | 222 | 1,536 | 21,568 | 10,816 | 480,929 | 1.0031 | 7,000 |
-| | `measure_readout_dropped` | first order | 222 | 1,536 | 21,504 | 10,752 | 479,449 | 1.0000 | 6,980 |
-| | `measure_explicit` | first order | 222 | 1,536 | 21,632 | 10,880 | 482,409 | 1.0062 | 7,022 |
-| | `toffoli_exact` | first order | 222 | 3,072 | 21,568 | 10,816 | 491,681 | 1.0255 | 7,072 |
-| | `no_ancilla_exact` | first order | 192 | 0 | 26,176 | 9,280 | 570,988 | 1.1909 | 6,296 |
+| 8^2, N_phi = 16 | `measure_second_order_readout_dropped` (headline) | second order | 286 | 4,608 | 42,240 | 16,896 | 958,519 | 1.0000 | 11,545 |
+| | `toffoli_second_order_readout_dropped` (unitary headline) | second order | 286 | 9,216 | 42,240 | 16,896 | 976,951 | 1.0192 | 11,761 |
+| | `no_ancilla_second_order_readout_dropped` | second order | 256 | 0 | 54,528 | 13,824 | 1,217,130 | 1.2698 | 11,196 |
+| | `measure_exact` (headline before the ruling) | first order | 286 | 4,608 | 42,368 | 16,960 | 961,487 | 1.0031 | 11,566 |
+| | `toffoli_exact` | first order | 286 | 9,216 | 42,368 | 16,960 | 979,919 | 1.0223 | 11,782 |
+| | `no_ancilla_exact` | first order | 256 | 0 | 54,656 | 13,888 | 1,220,125 | 1.2729 | 11,217 |
+| 8^2, N_phi = 8 | `measure_second_order_readout_dropped` (headline) | second order | 222 | 1,536 | 21,504 | 10,752 | 474,841 | 1.0000 | 6,980 |
+| | `toffoli_second_order_readout_dropped` (unitary headline) | second order | 222 | 3,072 | 21,504 | 10,752 | 480,985 | 1.0129 | 7,052 |
+| | `measure_second_order_exact` | second order | 222 | 1,536 | 21,568 | 10,816 | 476,321 | 1.0031 | 7,000 |
+| | `no_ancilla_second_order_readout_dropped` | second order | 192 | 0 | 26,112 | 9,216 | 569,498 | 1.1993 | 6,276 |
+| | `measure_exact` | first order | 222 | 1,536 | 21,568 | 10,816 | 476,321 | 1.0031 | 7,000 |
+| | `measure_readout_dropped` | first order | 222 | 1,536 | 21,504 | 10,752 | 474,841 | 1.0000 | 6,980 |
+| | `measure_explicit` | first order | 222 | 1,536 | 21,632 | 10,880 | 477,801 | 1.0062 | 7,022 |
+| | `toffoli_exact` | first order | 222 | 3,072 | 21,568 | 10,816 | 482,465 | 1.0161 | 7,072 |
+| | `no_ancilla_exact` | first order | 192 | 0 | 26,176 | 9,280 | 570,988 | 1.2025 | 6,296 |
 
 The counts of a second-order circuit equal those of the first-order circuit with the same boundary and uncompute. The ruling moved the headline from `measure_exact` to the first row: at 6^2 72 rotations and 36 T gates fewer, 1,665 T fewer (0.18%). At 8^2 it is 64 T gates fewer at N_phi = 4, 64 rotations, 64 T gates and 1,480 T fewer at N_phi = 8, and 128 rotations, 64 T gates and 2,968 T fewer at N_phi = 16.
 
@@ -306,14 +306,14 @@ Resolved by the ruling:
 2. **Product formula.** The model counts n steps and does not fix the product. The ruling fixes the second-order field-basis form, at the same counts, under the same assumption.
 3. **Workspace label.** The model's note called its 30 ancillas Trotter control and basin projector. A product formula has no control qubit. The note now calls them Fourier-transform workspace, the AND ancillas of the controlled phases, which is what the circuit uses them for.
 4. **N_phi = 4 row.** The model's note marks the row as a gate count only: its four field values are 1.58 apart against a site width of 0.53, and the first oscillator gap on that grid is 61% low. A second ruling of the same day replaced the row by N_phi = 8 (`family_8x8_nphi8`), which matches the model on every line item, qubits included. The N_phi = 4 numbers stay as model records and its circuit stays here.
-5. **Toffoli cost and uncompute.** The Toffoli stays at 7 T. The 4 T of a measured AND (arXiv:1709.06648) is not adopted. Measured uncompute of the controlled phases stays the model's convention and is stated as such in `qft_cost`.
+5. **Toffoli cost and uncompute.** Ruled 2026-12-19 at 7 T per Toffoli. Since the ruling of 2026-12-20 each AND is 4 T with measured uncompute at 0 T (arXiv:1709.06648). Measured uncompute of the controlled phases stays the model's convention and is stated as such in `qft_cost`.
 
 What remains:
 
 1. **The assumption.** The headline holds for a readout in the field basis. The false-vacuum projector is not built, so the assumption is a ruling and not a property the circuit checks. A readout outside the field basis needs the last half diagonal layer and the last centering layer: 1,692 + 72 rotations and 36 T gates more at 6^2, 949,442 T or 4.4% above the headline by the model's rule (`t_second_order_any_readout`). No circuit was built for that case.
 2. **Workspace count at N_phi = 16 and 8.** The circuit needs one AND ancilla for each site whose QFT is in flight, so 145 qubits at least for 6^2 and 180 with one per site. It allocates the model's 30 and uses all 30, which gives the model's 174, 222 and 286. At N_phi = 8 the range is 193 to 256. The 30 is the chapter's number. No circuit derives it.
 3. **Qubits at N_phi = 4.** The circuit has no Toffoli and uses 128 qubits and no workspace. The model record has 158. This was not ruled on, and the row is now superseded.
-4. **Measured uncompute.** The headline has 4,320 measurements with classically controlled Clifford gates in the 6^2 circuit. As a unitary gate list the 6^2 circuit is 939,692 T, 3.3% above the model (`t_unitary_uncompute`).
+4. **Measured uncompute.** The headline has 4,320 measurements with classically controlled Clifford gates in the 6^2 circuit. As a unitary gate list the 6^2 circuit is 913,772 T, 1.9% above the model (`t_unitary_uncompute`, the uncompute AND at 4 T).
 5. **T-depth.** The model's input comes from `factory.json`, a file that is not in the repository, and was not changed. It treats the 30 ancillas as 29 to 30 synthesis ancillas of the rotations in flight. While a site's QFT holds one of the 30, that qubit is not free for synthesis. With 30 workspace qubits and no limit on rotations in flight the circuit's T-depth is 0.43 to 0.56 of the input. With the limit of 29 to 30 rotations in flight it is 0.97 to 1.005 of the input's lower end.
 
 ## 8. Choices the circuit forced
@@ -322,7 +322,7 @@ What remains:
 2. **Field offset.** The grid is centered between the two vacua, not on the false vacuum. The offset moves coefficients between the strings of weight 1 to 4 and adds none.
 3. **Gradient.** (phi_x - phi_y)^2 is split into -2 x_x x_y on the link and x^2 on the two sites, with x measured from the grid center, so a link has no single-qubit terms.
 4. **Controlled-phase ancilla.** One ancilla per site in flight, taken from the workspace in turn (site x uses workspace qubit x mod 30). With 30 workspace qubits, 30 of the 36 QFTs of a layer run at once.
-5. **Toffoli cost.** Each AND is a `ccx` and is counted at 7 T, the report convention. The compute of an AND into a clean ancilla is 4 T in arXiv:1709.06648. At 4 T the 6^2 circuit would be 12,960 T lower, 1.4%. The ruling of 2026-12-19 keeps 7 T.
+5. **Toffoli cost.** Each AND is a `ccx` and is counted at 4 T, the compute of an AND into a clean ancilla in arXiv:1709.06648, by the ruling of 2026-12-20. At the 7 T of before, the 6^2 circuit was 12,960 T higher (909,452 T).
 6. **QFT.** Exact, with the textbook controlled phases. The approximate QFT of arXiv:2407.13819 is not used, as in the model.
 7. **Stand-in couplings and grid** (section 2).
 

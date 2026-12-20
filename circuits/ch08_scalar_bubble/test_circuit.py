@@ -565,15 +565,15 @@ def test_exported_files_equal_a_fresh_export():
                      "family_8x8_nphi8_step_toffoli.qasm"}
 
 
-# (Toffoli, rotations, T gates, T total) of the measured circuits
-HEADLINE_COUNTS = {"bubble_6x6_nphi16": (4320, 39600, 15840, 909452), "family_8x8_nphi4": (0, 9216, 4608, 194392),
-                   "family_8x8_nphi16": (4608, 42240, 16896, 972343),
-                   "family_8x8_nphi8": (1536, 21504, 10752, 479449)}
+# (Toffoli, rotations, T gates, T total) of the measured circuits; T total at 4 T per AND (ruling 2026-12-20)
+HEADLINE_COUNTS = {"bubble_6x6_nphi16": (4320, 39600, 15840, 896492), "family_8x8_nphi4": (0, 9216, 4608, 194392),
+                   "family_8x8_nphi16": (4608, 42240, 16896, 958519),
+                   "family_8x8_nphi8": (1536, 21504, 10752, 474841)}
 # first order with the last centering layer, the headline until the ruling of 2026-12-19
-FIRST_ORDER_EXACT_COUNTS = {"bubble_6x6_nphi16": (4320, 39672, 15876, 911117),
+FIRST_ORDER_EXACT_COUNTS = {"bubble_6x6_nphi16": (4320, 39672, 15876, 898157),
                             "family_8x8_nphi4": (0, 9216, 4672, 194456),
-                            "family_8x8_nphi16": (4608, 42368, 16960, 975311),
-                            "family_8x8_nphi8": (1536, 21568, 10816, 480929)}
+                            "family_8x8_nphi16": (4608, 42368, 16960, 961487),
+                            "family_8x8_nphi8": (1536, 21568, 10816, 476321)}
 ASSEMBLY_COUNTS = {"headline": HEADLINE_COUNTS, "exact": FIRST_ORDER_EXACT_COUNTS}
 ASSEMBLY_VARIANT = {"headline": "{}_second_order_readout_dropped", "exact": "{}_exact", "explicit": "{}_explicit"}
 
@@ -673,7 +673,7 @@ def test_early_time_circuit_is_the_headline_assembly_with_ten_steps():
         assert r["pieces"] == 10 * (inst.V + 1) and max(r[k] for k in r if k.startswith("max_")) < TOL
     assert seen == 2
     assert abs(saved["measure_second_order_readout_dropped"]["t_total"] - saved["model_t_total"]) < 1e-6
-    assert abs(saved["measure_exact"]["t_total"] - 444965) < 1
+    assert abs(saved["measure_exact"]["t_total"] - 438485) < 1
     assert abs(saved["campaign_seconds"]["circuit"] - saved["campaign_seconds"]["model"]) < 1e-6
 
 
@@ -788,11 +788,11 @@ def test_full_benchmark_circuit_block_by_block(name, mode, boundary, product):
 # Counts
 # ---------------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("n_q, rot, t_exact", [(4, 55, 64), (2, 12, 6)])
+@pytest.mark.parametrize("n_q, rot, t_exact", [(4, 55, 46), (2, 12, 6)])
 def test_counts_per_site_step_are_the_model_counts(n_q, rot, t_exact):
     from estimates import ch08_baryogenesis as M
     from estimates.common import toffoli_t
-    sc = M.scalar_counts(n_q, 2, toffoli_t(1, "textbook"))
+    sc = M.scalar_counts(n_q, 2, toffoli_t(1, "and"))
     assert sum(sc["rot"].values()) == rot and sum(sc["t_exact"].values()) == t_exact
     inst = small((4, 4), n_q, 1, 4)
     u = B.build_step_unit(inst, "measure")
@@ -802,7 +802,7 @@ def test_counts_per_site_step_are_the_model_counts(n_q, rot, t_exact):
     assert by["link"]["rot"] == sc["rot"]["gradient_links"] * V
     assert by["pi2"]["rot"] == sc["rot"]["kinetic_pi2_zz"] * V
     assert by["qft"]["rot"] + by["qft_inv"]["rot"] == sc["rot"]["qft_controlled_phase"] * V
-    exact = sum(7 * by[b]["toffoli"] + by[b]["t"] for b in ("qft", "qft_inv"))
+    exact = sum(4 * by[b]["toffoli"] + by[b]["t"] for b in ("qft", "qft_inv"))
     assert exact == sc["t_exact"]["qft_exact"] * V
     assert all(by[b]["toffoli"] == by[b]["t"] == 0 for b in ("onsite", "link", "pi2"))
 
@@ -846,8 +846,8 @@ def test_t_totals_against_the_model_and_counts_json():
     model = C.model_values()
     with open(os.path.join(HERE, "counts.json")) as fh:
         saved = json.load(fh)
-    expect = {"bubble_6x6_nphi16": (909451.66, 174), "family_8x8_nphi4": (194392.39, 158),
-              "family_8x8_nphi16": (972343.21, 286), "family_8x8_nphi8": (479448.88, 222)}
+    expect = {"bubble_6x6_nphi16": (896491.66, 174), "family_8x8_nphi4": (194392.39, 158),   # 4 T per AND (2026-12-20)
+              "family_8x8_nphi16": (958519.21, 286), "family_8x8_nphi8": (474840.88, 222)}
     for name, inst in B.BENCHMARKS.items():
         m = model["instances"][name]
         assert abs(m["t_total"] - expect[name][0]) < 0.01 and m["lq"] == expect[name][1]
@@ -879,19 +879,19 @@ def test_t_totals_against_the_model_and_counts_json():
         # the last centering layer is rotations at N_phi = 16, T gates at N_phi = 4 and both at N_phi = 8
         assert any(item.startswith("last centering layer") for item in old_head["line_items_differing_from_model"])
     s = saved["instances"]["bubble_6x6_nphi16"]["variants"]
-    assert abs(s[C.HEADLINE]["t_total"] - 909452) < 1 and abs(s["measure_exact"]["t_total"] - 911117) < 1
-    assert abs(s["measure_second_order_exact"]["t_total"] - 911117) < 1
-    assert abs(s["toffoli_second_order_readout_dropped"]["t_total"] - 939692) < 1
-    assert abs(s["toffoli_second_order_readout_dropped"]["t_total_over_model"] - 1.033) < 1e-3
-    assert abs(s["toffoli_exact"]["t_total_over_model"] - 1.035) < 1e-3
-    assert abs(s["no_ancilla_exact"]["t_total_over_model"] - 1.254) < 1e-3
-    assert abs(s["no_ancilla_second_order_readout_dropped"]["t_total_over_model"] - 1.252) < 1e-3
+    assert abs(s[C.HEADLINE]["t_total"] - 896492) < 1 and abs(s["measure_exact"]["t_total"] - 898157) < 1
+    assert abs(s["measure_second_order_exact"]["t_total"] - 898157) < 1
+    assert abs(s["toffoli_second_order_readout_dropped"]["t_total"] - 913772) < 1
+    assert abs(s["toffoli_second_order_readout_dropped"]["t_total_over_model"] - 1.019) < 1e-3
+    assert abs(s["toffoli_exact"]["t_total_over_model"] - 1.021) < 1e-3
+    assert abs(s["no_ancilla_exact"]["t_total_over_model"] - 1.272) < 1e-3
+    assert abs(s["no_ancilla_second_order_readout_dropped"]["t_total_over_model"] - 1.270) < 1e-3
     assert s["no_ancilla_exact"]["logical_qubits"] == 144
     assert saved["instances"]["family_8x8_nphi4"]["variants"][C.HEADLINE]["logical_qubits"] == 128
     # the family row at N_phi = 8 equals the model on every line item, qubits included (222 = 192 + 30, by allocation)
     s8 = saved["instances"]["family_8x8_nphi8"]["variants"]
     assert s8[C.HEADLINE]["logical_qubits"] == 222 and s8[C.HEADLINE]["data_qubits"] == 192
-    assert abs(s8[C.HEADLINE]["t_total"] - 479448.88) < 0.01 and abs(s8["measure_exact"]["t_total"] - 480928.98) < 0.01
+    assert abs(s8[C.HEADLINE]["t_total"] - 474840.88) < 0.01 and abs(s8["measure_exact"]["t_total"] - 476320.98) < 0.01
     assert s8["no_ancilla_second_order_readout_dropped"]["logical_qubits"] == 192
 
 

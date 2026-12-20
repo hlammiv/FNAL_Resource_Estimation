@@ -3,7 +3,7 @@ of the chapter model (estimates/ch08_baryogenesis.py).
 
     python circuits/ch08_scalar_bubble/count.py          # prints the tables and writes counts.json
 
-Report convention (estimates/common.py, imported, not copied): 7 T per Toffoli (toffoli_t, "textbook"),
+Report convention (estimates/common.py, imported, not copied): 4 T per AND (toffoli_t, "and"; ruling 2026-12-20),
 rotations at c_T = t_per_rotation(eps_rot_for(N_rot, EPS_SYN)) with N_rot the arbitrary rotations in one shot
 of the complete circuit (all steps), T and Tdg one T each. Counts are per shot, serial, on one machine.
 Logical qubits are the allocated register with its workspace. No synthesis ancilla is included.
@@ -80,7 +80,7 @@ MODEL_TERMS = {               # model primitive -> (blocks, what is counted)
 
 
 def report_t(n_toffoli: float, n_rot: float, n_t: float, c_t: float) -> float:
-    return toffoli_t(n_toffoli, "textbook") + n_t + n_rot * c_t
+    return toffoli_t(n_toffoli, "and") + n_t + n_rot * c_t
 
 
 def build_variant(inst: B.Instance, vname: str) -> B.Circuit:
@@ -121,7 +121,7 @@ def model_values() -> dict:
         system = s["v"] * M.qubits_per_site(s["n_phi"], 0)
         ss = p["site_steps"]
         terms = {f"scalar_{k}": v * ss for k, v in M.scalar_counts(n_q, out["links_per_site"],
-                                                                 toffoli_t(1, "textbook"))["rot"].items()}
+                                                                 toffoli_t(1, "and"))["rot"].items()}
         terms["scalar_qft_exact"] = p["t_exact_scalar"] * ss
         m = dict(v=s["v"], n_phi=s["n_phi"], n_q=n_q, steps=s["steps"], site_steps=ss, row=s["row"],
                  lq=int(lq[0]), system_qubits=system, n_anc=out["n_anc"],
@@ -175,14 +175,14 @@ def line_items(w: dict, m: dict) -> list:
     def term(blocks, what):
         if what == "rot":
             return sum(bl[b]["n_rot"] for b in blocks if b in bl)
-        return sum(toffoli_t(bl[b]["n_toffoli"], "textbook") + bl[b]["n_t_fixed"] for b in blocks if b in bl)
+        return sum(toffoli_t(bl[b]["n_toffoli"], "and") + bl[b]["n_t_fixed"] for b in blocks if b in bl)
 
     rows = [("logical qubits", w["logical_qubits"], m["lq"],
              "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's "
              "n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"),
             ("field-register qubits", w["data_qubits"], m["system_qubits"], "V x qubits_per_site")]
     for prim, (blocks, what) in MODEL_TERMS.items():
-        unit = "rotations" if what == "rot" else "T (7 per Toffoli + T gates)"
+        unit = "rotations" if what == "rot" else "T (4 per AND + T gates)"
         rows.append((f"{prim}: {unit}", term(blocks, what), m["terms"][prim], f"price_instance primitive {prim}"))
     cen = bl.get("centering_out", dict(n_rot=0, n_t_fixed=0))
     cin = bl.get("centering_in", dict(n_rot=0, n_t_fixed=0))
@@ -194,7 +194,7 @@ def line_items(w: dict, m: dict) -> list:
         ("N_rot (arbitrary rotations)", w["n_rot"], m["n_rot"], "price_instance n_rot_shot"),
         ("N_Toffoli", w["n_toffoli"], None, "the model reports T, not Toffolis"),
         ("N_T_fixed (t and tdg gates)", w["n_t_fixed"], None, "the model reports exact T including Toffolis"),
-        ("exact T (7 per Toffoli + T gates)", toffoli_t(w["n_toffoli"], "textbook") + w["n_t_fixed"],
+        ("exact T (4 per AND + T gates)", toffoli_t(w["n_toffoli"], "and") + w["n_t_fixed"],
          m["n_t_exact"], "price_instance t_exact_scalar x site-steps"),
         ("eps_rot", w["eps_rot"], m["eps_rot"], "price_instance eps_rot"),
         ("T per rotation", w["c_rot"], m["c_rot"], "price_instance t_rot"),
@@ -212,7 +212,7 @@ def main() -> dict:
                       assumption="The readout is in the field basis. Under that assumption the diagonal layer "
                                  "of step 1 has half angles, which gives second-order field probabilities, and "
                                  "the last centering layer is omitted (ruling of 2026-12-19)."),
-        convention=dict(t_per_toffoli=toffoli_t(1, "textbook"), eps_syn=EPS_SYN,
+        convention=dict(t_per_toffoli=toffoli_t(1, "and"), eps_syn=EPS_SYN,
                         c_rot="estimates.common.t_per_rotation(eps_rot_for(N_rot, EPS_SYN)), N_rot of the "
                               "complete circuit",
                         t_depth="Toffoli 1 layer, T 1 layer, rotation c_rot layers, ASAP on the circuit's qubits, "

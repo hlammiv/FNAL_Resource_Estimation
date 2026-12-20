@@ -244,7 +244,8 @@ RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (H. Lamm. Circuit: circuits/ch08_s
   R4 the N_phi = 4 family row is a gate count only. Its four field values are 1.58 apart against a site width of
     0.53 and the first oscillator gap on that grid is 61% low (family_nphi4_*). Its circuit has no Toffoli and uses
     no ancilla (128 qubits against the row's 158). Superseded the same day by the FAMILY ROW ruling below.
-  R5 conventions kept. A Toffoli is 7 T. The 4 T of a measured AND is not adopted. The controlled phases of the
+  R5 conventions kept (superseded on 2026-12-20 by the 4-T AND ruling below). A Toffoli is 7 T. The 4 T of a
+    measured AND is not adopted. The controlled phases of the
     QFT are uncomputed by measurement at 0 T (qft_cost): this is the model's convention and the headline circuit
     follows it. A unitary uncompute costs a second Toffoli per controlled phase, 939,692 T at 6^2
     (t_unitary_uncompute).
@@ -275,6 +276,21 @@ RULING 2026-12-20 (H. Lamm, after the same circuit)
   Couplings. The 2028 benchmark's couplings are stand-ins, lambda m^2 / 2 g^2 = 0.5 and lambda = 0.194 m_phi, as in
     the circuit (alpha_stand_in_2028, lambda_stand_in_2028). The counts do not depend on them.
   Boundary. The lattice is periodic (links_per_site = 2), as the circuit is. The chapter now says so.
+RULING 2026-12-20, 4-T AND (H. Lamm, R1)
+  A Toffoli is counted as a temporary AND, 4 T into a fresh ancilla, uncomputed by measurement at 0 T
+  (arxiv_1709_06648; common.T_PER_TOFFOLI["and"]), wherever the chapter has the spare qubit. The QFT controlled
+  phases already target counted workspace ancillas and are measured away, so 7 -> 4 needs no qubit. The S_chi
+  counter increments are ANDs into its ~20 counted ancillas at 4 T each; the counter is uncomputed unitarily, so
+  both halves stay counted. Held at 7 T: the 2033 S_0 reflection (s0_toffoli_convention). Its lq - 2 = 998
+  Toffolis assume ~997 clean ancillas that the 1000-qubit register does not hold. Effect: 2028 909,451.66 ->
+  896,491.66 T (c_T 1263.1 -> 1245.1), 2033 deepest MLAE circuit 9.930e8 -> 9.855e8 T. The measurement layers are
+  unchanged by the price (the reaction depth is the same circuit's). 2033 rows: the ANDs sit in the exact QFTs, one
+  measurement layer per AND layer, at most 2 n_q - 4 = 4 per site-step against a rotation path of ~2.4e3 T per
+  site-step. As in the 2028 circuit, sites that share an AND ancilla measure in turn, so a base circuit (one
+  application of A, 100 steps) has 100 x ceil(120 / A) x 6 measurement layers: 1,800-7,200 against a T-depth of
+  7.2e5-2.87e6, and 2,400-24,000 for the first-result circuits (A = 33 to 3) against 8.7e5-9.6e6
+  (meas_layers_2033). D_M adds 0.25% at most. N_T / D_R stays above 10 at the borrowed end, so the walls, set by
+  the T supply, do not move. The unborrowed first-result record takes D_R (first_result_yr_unborrowed).
 """
 
 from __future__ import annotations
@@ -374,24 +390,30 @@ class Assumptions:
     wilson_r: Tagged = Assumed(1, "Wilson parameter r = 1: the hopping matrix (r beta - i alpha_j)/2 has rank 1", "derived here")
     eps_syn: Tagged = Cited(EPS_SYN, EPS_SYN_SRC, "report-wide: total synthesis error per circuit 1e-2; eps_rot = sqrt(eps_syn/N_rot)")
     rot_synthesis: Tagged = Cited("rus", SYNTHESIS_SRC, "report-wide: 1.15 log2(1/eps_rot) + 9.2 T per rotation")
-    toffoli_convention: Tagged = Cited("textbook", "main-overview:47 (report-wide)", "7 T per Toffoli everywhere. Kept by the "
-                                       "ruling of 2026-12-19: the 4 T of a measured AND is not adopted")
+    toffoli_convention: Tagged = Cited("and", "main-overview:39 (report-wide); ruling H. Lamm 2026-12-20",
+                                       "4 T per temporary AND, measured uncompute at 0 T (arxiv_1709_06648): the QFT "
+                                       "ANDs and the S_chi counter target counted ancillas. Was 7 T (rulings R5, "
+                                       "2026-12-19)")
+    s0_toffoli_convention: Tagged = Assumed("textbook", "2033 S_0 reflection held at 7 T per Toffoli (ruling "
+                                            "2026-12-20): its lq - 2 Toffolis assume ~997 clean ancillas not in the "
+                                            "1000-qubit register, so there is no spare qubit for the AND", "ruling H. Lamm 2026-12-20")
     # printed c_T values (echoes of the derived numbers; checked against the model in the tests)
-    c_t_2028_quoted: Tagged = Stated(1.26e3, "r12 record", "c_T 1263.1 T/site/step at 20 steps (the rotations of a longer shot "
-                                     "are synthesized tighter; 1239.8 at 12 steps); derived here, no longer printed since the Oct 6 cut")
-    c_t_2033_quoted: Tagged = Stated(2.5e3, f"{TEX}:91,165", "'c_T ~ 2.5e3 (1.6e3 scalar, 8.9e2 fermion)' at the deepest circuit's budget")
-    c_t_range_quoted: Tagged = Stated((1.3e3, 2.5e3), f"{TEX}:82", "'c_T is 1.3e3 (2028, unreduced) and 2.5e3 (2033)'; the unprinted 8^2 N_phi=8 family row has 6.2e2 (family_8x8_nphi8_c_t), the superseded N_phi=4 row had 2.5e2")
+    c_t_2028_quoted: Tagged = Stated(1.25e3, "r12 record", "c_T 1245.1 T/site/step at 20 steps at 4 T per AND (1263.1 at 7 T; "
+                                     "the rotations of a longer shot are synthesized tighter; 1221.8 at 12 steps); derived here, "
+                                     "no longer printed since the Oct 6 cut")
+    c_t_2033_quoted: Tagged = Stated(2.4e3, f"{TEX}:91,165", "'c_T ~ 2.4e3 (1.6e3 scalar, 8.9e2 fermion)' at the deepest circuit's budget (2.5e3 at 7 T per Toffoli, before 2026-12-20)")
+    c_t_range_quoted: Tagged = Stated((1.2e3, 2.4e3), f"{TEX}:82", "'c_site of 1.2e3 in 2028 and 2.4e3 in 2033' (1.3e3 and 2.5e3 at 7 T per Toffoli, before 2026-12-20); the unprinted 8^2 N_phi=8 family row has 6.2e2 (family_8x8_nphi8_c_t), the superseded N_phi=4 row had 2.5e2")
     ct_reduction: Tagged = Assumed((3, 4), "model-internal sanity span for the banked ~3.3x (not printed in the chapter); "
                                    "assumed development target, not derived or cited", "")
     ct_reduction_banked: Tagged = Assumed(3.3, "assumed development target, not derived or cited: "
                                           "'divided by an assumed ~3.3x reduction that is a development target, not derived "
                                           "or cited'; carried exactly, printed results rounded once",
                                           f"{TEX}:91,126,162,163,179")
-    t_2028_box: Tagged = Stated(9.1e5, f"{TEX}:128", "2028 benchmark '>~9.1e5', the computed count (RV1118-8d, H. Lamm "
+    t_2028_box: Tagged = Stated(9.0e5, f"{TEX}:130", "2028 benchmark '>~9.0e5' at 4 T per AND (9.1e5 at 7 T before 2026-12-20), the computed count (RV1118-8d, H. Lamm "
                                 "2026-11-18: 'lead and only use 9.1e5 for the benchmark and table'; was '2.8e5 (9.1e5 before "
                                 "the assumed 3.3x step reduction)')")
-    t_2028_reduced_quoted: Tagged = Stated(2.8e5, f"{TEX}:173", "Algorithm development list: 'a 3.3x smaller c_site ... "
-                                           "2.8e5 T' = 9.095e5/3.3 (RV1118-8d)")
+    t_2028_reduced_quoted: Tagged = Stated(2.7e5, f"{TEX}:175", "Algorithm development list: 'a 3.3x smaller c_site ... "
+                                           "2.7e5 T' = 8.965e5/3.3 (RV1118-8d; 2.8e5 at 7 T)")
     t_with_fermions_6x6_raw_quoted: Tagged = Stated(8.5e5, f"{TEX}:91", "'8.5e5 T raw': 1973.0 x 36 x 12 = 8.523e5")
     t_with_fermions_6x6_quoted: Tagged = Stated(2.6e5, f"{TEX}:91", "'~2.6e5 T with the same reduction applied to every sector'")
     c_t_with_fermions_6x6_quoted: Tagged = Stated(2.0e3, f"{TEX}:91", "'c_T ~ 2.0e3'")
@@ -714,6 +736,16 @@ def qft_cost(n_q: int, tof_t: float) -> tuple[int, float]:
             t += tof_t * n
             rot += n
     return rot, t
+
+
+def meas_layers_2033(a: "Assumptions", ancillas: tuple[int, int]) -> tuple[float, float]:
+    """Measurement layers per 2033 base circuit (one application of A) for (lo, hi) AND ancilla counts (ruling
+    2026-12-20). Each site-step measures away the ANDs of its two exact QFTs, 2 qft_toffolis(n_q) layers. Sites that
+    share an ancilla measure in turn, as in the 2028 circuit (12 layers per step on 30 ancillas for 36 sites), so a
+    step has ceil(V / A) x that many layers."""
+    d = _dims_2033(a)
+    per_site = 2 * qft_toffolis(int(math.log2(d["n_phi"])))
+    return tuple(float(d["n_trot"] * math.ceil(d["v"] / A) * per_site) for A in ancillas)
 
 
 def qft_toffolis(n_q: int) -> int:
@@ -1187,9 +1219,9 @@ def _model_2028(a: Assumptions) -> Result:
     notes = (
         f"c_T derived here: 55 R_Z + 64 T per site-step for the N_phi=16 scalar; N_rot = 55 x 432 = "
         f"{p['n_rot_shot']}; eps_rot = sqrt(1e-2/N_rot) = {p['eps_rot']:.3e}; {p['t_rot']:.3f} T/rotation; "
-        f"c_T = {c_t:.1f}; headline = raw {raw:.4g}, printed '9.1e5' (RV1118-8d, 2026-11-18; was / 3.3 = {t_reduced:.4g}, '2.8e5').",
+        f"c_T = {c_t:.1f}; headline = raw {raw:.4g}, printed '9.0e5' (RV1118-8d, 2026-11-18; was / 3.3 = {t_reduced:.4g}, '2.7e5').",
         "The 3.3x is an assumed target, not derived or cited (set 2026-08-07 as 4.3e5/1.3e5, the ratio that put the then "
-        "c_T ~ 1e3 estimate at 1.3x the cap); it is quoted only in the Algorithm development list as 2.8e5.",
+        "c_T ~ 1e3 estimate at 1.3x the cap); it is quoted only in the Algorithm development list as 2.7e5.",
         f"0.1 expected faults per shot gives epsilon_l = {eps_l:.2e}; the box prints '<~4e-7'.",
         "State prep (adiabatic ramp) and the basin projector are not priced; carried at 0 T UNSOURCED.",
         "The 2028 run drops the fermion arm for resolution: N_phi=4 cannot resolve the biased well and the fermion "
@@ -1273,13 +1305,15 @@ COUNTER_TOF_PER_INPUT = 10   # controlled increment of a ceil(log2(n+1)) = 9-bit
 GIVENS_ROTATIONS = 2         # a complex Givens rotation = two synthesized rotations (the Ch. 7 convention)
 
 
-def mlae_reflection_t(n_modes: int, lq: int, tof_t: float) -> float:
+def mlae_reflection_t(n_modes: int, lq: int, tof_t: float, tof_t_s0: float | None = None) -> float:
     """T per Grover iterate for the two reflections (B2, derived here; executed in the deepest circuit).
     S_chi: incident-side charge counted into a 9-bit register by n_modes controlled increments of <= 10 Toffolis
     each (~20 ancillas, reused between applications of A), computed and uncomputed; the threshold compare is
     negligible. The adder tree of arxiv_1902_10673 App. A would need n - 1 ~ 476 ancillas, which the 40-ancilla
-    register does not have (verifier, 2026-10-04). S_0: controlled phase on the lq-qubit input, lq - 2 Toffolis."""
-    return (2 * n_modes * COUNTER_TOF_PER_INPUT + (lq - 2)) * tof_t
+    register does not have (verifier, 2026-10-04). S_0: controlled phase on the lq-qubit input, lq - 2 Toffolis,
+    priced at tof_t_s0 (7 T, s0_toffoli_convention: no spare qubits for the AND form; default tof_t)."""
+    s0 = tof_t if tof_t_s0 is None else tof_t_s0
+    return 2 * n_modes * COUNTER_TOF_PER_INPUT * tof_t + (lq - 2) * s0
 
 
 def packet_rotations(n_sector_modes: int) -> int:
@@ -1358,7 +1392,7 @@ def dn_schedule(a: "Assumptions", prep: dict, r_ramp: float = 0.0) -> dict:
         raise ValueError("r is a cost ratio, >= 0")
     d = _dims_2033(a)
     tof_t = toffoli_t(1, a.toffoli_convention.value)
-    refl = mlae_reflection_t(d["n_modes"], d["lq"], tof_t)
+    refl = mlae_reflection_t(d["n_modes"], d["lq"], tof_t, toffoli_t(1, a.s0_toffoli_convention.value))
     env = float(a.envelope_2033.lo)
     n_rot_evo = price_instance(a, d["v"], d["n_trot"], d["n_phi"], d["n_f"], d["comp"])["n_rot_shot"]
     extra = prep["rot"] + int(round(r_ramp * n_rot_evo))
@@ -1673,7 +1707,15 @@ def _model_2033(a: Assumptions) -> Result:
     # A = 3 not). The nucleation circuits in first_equiv carry no label; pricing them at this band too is conservative.
     dx_first = depth_exports(t_per_shot, a.t_depth_2033_first, first_equiv, a.t_gate_s, a.shot_overhead_s)
     # Without the borrowing (A = 3, F* ~ 3 < 10) each first-result base circuit is depth-bound at D x t_r.
-    first_base_unborrowed_s = max(t_per_shot * gt, float(a.t_depth_2033_first.hi) * REACTION_TIME_S)   # 95.7 s per evolution
+    # Ruling 2026-12-20: the measured AND uncompute adds its layers (meas_layers_2033) to the depth, D_R = D_T + D_M.
+    n_anc, lab = int(a.n_anc_2033.lo), int(a.label_register_first.lo)          # 40 = 30 bath + 10 workspace, 7
+    dm = meas_layers_2033(a, (n_anc, n_anc - 30))                                 # A = 40, 10: 1,800, 7,200
+    dm_first = meas_layers_2033(a, (n_anc - lab, n_anc - 30 - lab))               # A = 33, 3: 2,400, 24,000
+    d_react = (float(a.t_depth_2033.lo) + dm[0], float(a.t_depth_2033.hi) + dm[1])
+    d_react_first = (float(a.t_depth_2033_first.lo) + dm_first[0], float(a.t_depth_2033_first.hi) + dm_first[1])
+    f_star_react = (t_per_shot / d_react[1], t_per_shot / d_react[0])
+    f_star_react_first = (t_per_shot / d_react_first[1], t_per_shot / d_react_first[0])
+    first_base_unborrowed_s = max(t_per_shot * gt, d_react_first[1] * MEAS_LAYER_TIME_S)   # 96 s per evolution
     first_dn_unborrowed_s = (first_circuits * sched_first["deepest"] / t_per_shot * first_base_unborrowed_s
                              + first_circuits * t0)   # 2.61e7 s = 302 d
     first_unborrowed_yr = (n_first * first_dn_unborrowed_s + nucl_s + nucl_s_09) / SEC_PER_YR   # 4.4 yr
@@ -1863,6 +1905,9 @@ def _model_2033(a: Assumptions) -> Result:
         "first_t_depth_per_shot": dx_first["t_depth_per_shot"], "first_f_star": dx_first["f_star"],
         "first_baseline_ok": dx_first["baseline_ok"],
         "first_dn_point_days_unborrowed": first_dn_unborrowed_s / SEC_PER_DAY,
+        "meas_layers_2033": dm, "meas_layers_2033_first": dm_first, "reaction_depth_2033": d_react,
+        "reaction_depth_2033_first": d_react_first, "f_star_reaction_2033": f_star_react,
+        "f_star_reaction_2033_first": f_star_react_first,
         "first_result_yr_unborrowed": first_unborrowed_yr,
         "first_floor_wall_s": dx_first["floor_wall_s"], "first_factories_for_1yr": dx_first["factories_for_1yr"],
         "dn_point_floor_wall_s": dx_dn_point["floor_wall_s"],
@@ -1986,11 +2031,11 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(174, 174), hard_ops=(9.1e5, 9.1e5),
-                      src=f"{TEX}:2028 box ('174', '>~9.1e5'): c_T 1263.1 x 36 x 20 = 9.095e5, unreduced (RV1118-8d, "
+    "2028": Published(lq=(174, 174), hard_ops=(9.0e5, 9.0e5),
+                      src=f"{TEX}:2028 box ('174', '>~9.0e5'): c_T 1245.1 x 36 x 20 = 8.965e5 at 4 T per AND (9.095e5 at 7 T), unreduced (RV1118-8d, "
                           "2026-11-18; was 2.8e5 = 9.095e5 / 3.3, the assumed reduction now quoted only in the Algorithm development list)",
                       rel_tol=0.05),
-    "2033": Published(lq=(1000, 1000), hard_ops=(9.9e8, 1.3e10),
+    "2033": Published(lq=(1000, 1000), hard_ops=(9.9e8, 1.3e10),   # 9.855e8 at 4 T per AND (S_0 at 7 T)
                       src=f"{TEX}:2033 box ('1000', 'Deepest circuit >~9.9e8 T at depth 33 (MLAE), dressing ramp unpriced'). "
                           "Exact 33 x 3.0056e7 + 16 x 7.42e4 = 9.930e8 (G2 2026-10-04; B2 free preparation and reflections "
                           "priced 2026-10-05, was 9.763e8); base circuit 3.0e7. Upper end: the note under the 2033 target, "
@@ -2008,12 +2053,12 @@ def INSTANCE_ROWS(a, era, r):
         return [
             (r"scalar bubble $6^2$", r.lq, r.hard_ops,
              dict(base, reconciled=True,
-                  note=f"{TEX}:128 prints 9.1e5 = 1263.1 x 36 x 20, unreduced (RV1118-8d; c_T derived here, R12; "
+                  note=f"{TEX}:130 prints 9.0e5 = 1245.1 x 36 x 20 (4 T per AND), unreduced (RV1118-8d; c_T derived here, R12; "
                        "slope times 10 and 20 steps, ruling 2026-10-11). Second-order field-basis product with the "
                        "same counts, readout in the field basis (ruling 2026-12-19, after the explicit circuit)")),
             (r"family $8^2$, $N_\phi{=}8$", (i["family_8x8_nphi8_lq"],) * 2,
              (i["family_8x8_nphi8_t_raw"],) * 2, dict(base, note="Family row at N_phi = 8 (ruling 2026-12-19, H. Lamm, not printed "
-                                                      "in the chapter): 222 LQ, 4.8e5 T at 12 steps, unreduced. The eight field "
+                                                      "in the chapter): 222 LQ, 4.7e5 T at 12 steps, unreduced. The eight field "
                                                       "values are 0.96 apart against a site width of 0.53 and the first oscillator "
                                                       "gap is 8.6% low. Replaces the N_phi = 4 row (158 LQ, 1.9e5 T), a gate "
                                                       "count only with a 61% first-gap error, kept as superseded_family_8x8_nphi4_*")),

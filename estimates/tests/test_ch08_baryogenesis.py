@@ -68,26 +68,26 @@ def test_fermion_counts_are_derived_here():
 def test_ct_is_priced_by_rtol_per_instance(a, r28, r33):
     from estimates.common import t_per_rotation, eps_rot_for
     i = r28.intermediates
-    assert i["rot_per_site_step"] == 55 and i["t_exact_per_site_step"] == 64
+    assert i["rot_per_site_step"] == 55 and i["t_exact_per_site_step"] == 46   # 64 at 7 T per Toffoli
     assert i["n_rot_shot"] == 55 * 720 == 39600                 # 20 steps (ruling 2026-10-11; 23760 at 12)
     _close(i["eps_rot"], math.sqrt(1e-2 / 39600), 1e-12)
     _close(i["t_per_rotation"], 1.15 * math.log2(1 / i["eps_rot"]) + 9.2, 1e-12)
-    _close(i["c_t"], 55 * i["t_per_rotation"] + 64, 1e-12)
-    _close(i["c_t"], 1263.1, 1e-4)                              # 1239.8 at 12 steps (r12 record)
+    _close(i["c_t"], 55 * i["t_per_rotation"] + 46, 1e-12)
+    _close(i["c_t"], 1245.13, 1e-4)                             # 1263.1 at 7 T; 1221.8 at 12 steps
     _close(i["c_t"], i["c_t_quoted"], 0.005)
-    _close(m.price_instance(a, 36, 12, 16, 0, 2, reduction=3.3)["c_t"], 1239.82, 1e-5)
+    _close(m.price_instance(a, 36, 12, 16, 0, 2, reduction=3.3)["c_t"], 1221.82, 1e-5)
     j = r33.intermediates
-    assert j["rot_per_site_step"] == 87 and j["t_exact_per_site_step"] == 80
+    assert j["rot_per_site_step"] == 87 and j["t_exact_per_site_step"] == 62          # 80 at 7 T per Toffoli
     assert j["n_rot_shot"] == 87 * 120 * 100
     # R13: synthesized to the deepest MLAE circuit's budget, N_rot = m_max x (N_rot(base) + priced preparation, B2)
     assert j["n_rot_budget"] == 33 * (1_044_000 + 1800 + 14400 + 472)
     _close(j["t_per_rotation"], t_per_rotation(eps_rot_for(33 * (1_044_000 + 16672))), 1e-12)
-    _close(j["c_t"], 2466.43, 1e-5)
-    assert sci(j["c_t"]) == ("2.5", 3)
+    _close(j["c_t"], 2448.43, 1e-5)                                 # 2466.43 at 7 T
+    assert sci(j["c_t"]) == ("2.4", 3)                     # 2.5e3 at 7 T
     assert sci(j["c_t_scalar"]) == ("1.6", 3) and sci(j["c_t_fermion"]) == ("8.9", 2)   # '1.6e3 scalar, 8.9e2 fermion'
     _close(j["c_t"], j["c_t_quoted"], 0.02)
     # the base circuit's own budget (superseded) is recorded: c_T 2212.9, 2.656e7, m_max 37
-    _close(j["base_budget_c_t"], 2212.94, 1e-5)
+    _close(j["base_budget_c_t"], 2194.94, 1e-5)                 # 2212.94 at 7 T per Toffoli
     assert j["base_budget_m_max"] == 37
 
 
@@ -97,10 +97,10 @@ def test_ct_range_is_the_instances(a, r28, r33):
     # the family row is N_phi = 8 since the ruling of 2026-12-19 (c_T 6.2e2). The superseded N_phi = 4 row had 2.5e2.
     instances = (i["c_t"], i["family_8x8_nphi8_c_t"], i["family_8x8_nphi16_c_t"], i["with_fermions_6x6_c_t"],
                  i["interim_c_t"], r33.intermediates["c_t"])
-    assert sci(min(instances)) == ("6.2", 2) and sci(max(instances)) == ("2.5", 3)
+    assert sci(min(instances)) == ("6.2", 2) and sci(max(instances)) == ("2.4", 3)   # 2.5e3 at 7 T
     assert min(instances) == i["family_8x8_nphi8_c_t"]
     assert sci(i["superseded_family_8x8_nphi4_c_t"]) == ("2.5", 2)
-    assert (a.c_t_range_quoted.lo, a.c_t_range_quoted.hi) == (1.3e3, 2.5e3)
+    assert (a.c_t_range_quoted.lo, a.c_t_range_quoted.hi) == (1.2e3, 2.4e3)
 
 
 # --- 2028 box (app05:117-150) and T-count summary (app05:91) ---------------------
@@ -118,9 +118,9 @@ def test_2028_raw_t_is_the_derived_product(r28):
     i = r28.intermediates
     assert i["site_steps"] == 36 * 20                           # 20 steps (ruling 2026-10-11; was 12)
     _close(i["t_raw_per_shot"], i["c_t"] * 720, 1e-12)
-    _close(i["t_raw_per_shot"], 9.0945e5, 1e-4)                # box '>~9.1e5', the computed count (RV1118-8d)
-    assert sci(i["t_raw_per_shot"]) == ("9.1", 5)
-    assert sci(1.26e3 * 720) == ("9.1", 5)                     # c_T at 3 figures reproduces the printed raw
+    _close(i["t_raw_per_shot"], 8.9649e5, 1e-4)                # '>~9.0e5' (9.0945e5 at 7 T per Toffoli)
+    assert sci(i["t_raw_per_shot"]) == ("9", 5)
+    assert sci(1.245e3 * 720) == ("9", 5)                      # c_T at 4 figures reproduces the printed raw
 
 
 def test_2028_step_count_and_window(a, r28):
@@ -141,13 +141,13 @@ def test_2028_headline_is_unreduced_and_the_assumed_factor_is_a_target(a, r28):
     t = r28.hard_ops[0]
     assert r28.hard_ops == (t, t)
     _close(t, i["t_raw_per_shot"], 1e-12)                       # 9.095e5
-    assert sci(t) == ("9.1", 5) and i["t_box_quoted"] == 9.1e5   # box '>~9.1e5'
+    assert sci(t) == ("9", 5) and i["t_box_quoted"] == 9.0e5   # '>~9.0e5'
     _close(i["t_if_reduced"], i["t_raw_per_shot"] / 3.3, 1e-12)  # 2.756e5
-    assert sci(i["t_if_reduced"]) == ("2.8", 5) and i["t_if_reduced_quoted"] == 2.8e5   # Algorithm development list
+    assert sci(i["t_if_reduced"]) == ("2.7", 5) and i["t_if_reduced_quoted"] == 2.7e5   # Algorithm development list
     lo, hi = i["t_banked_range"]                                # model-internal 3-4x sanity span (not printed)
-    assert (sci(lo), sci(hi)) == (("2.3", 5), ("3", 5)) and i["t_reduced_within_banked_range"]
-    assert sci(i["t_over_cap"], 1) == ("9.1", 0)                # overview: 'by factors of 1.3 to 9.1'
-    assert round(i["rotation_share_of_c_t"], 2) == 0.95         # Algorithm development list: 'rotations ... 95% of c_site'
+    assert (sci(lo), sci(hi)) == (("2.2", 5), ("3", 5)) and i["t_reduced_within_banked_range"]
+    assert sci(i["t_over_cap"], 1) == ("9", 0)                  # overview: '... to 9.0' (9.1 at 7 T)
+    assert round(i["rotation_share_of_c_t"], 2) == 0.96         # Algorithm development list: 'rotations ... 96% of c_site'
 
 
 def test_2028_box_row_closes(a, r28):
@@ -176,9 +176,9 @@ def test_2028_shots_and_wall_time(r28):
     assert i["shot_overhead_s"] == 1e-4
     # r23 single-time record (no longer printed): 5e3 shots at one time, 13.5 min (44.6 raw)
     _close(i["wall_min"] * 60, 5e3 * (r28.hard_ops[0] * 1e-6 + 1e-4), 1e-12)   # 4548 s at 20 steps, unreduced
-    assert round(i["wall_min"]) == 76 and round(i["wall_min_raw"]) == 76
+    assert round(i["wall_min"]) == 75 and round(i["wall_min_raw"]) == 75
     assert i["shot_overhead_fraction"] < 1e-3
-    assert round(i["gate_time_min"]) == 76 and round(i["gate_time_min_raw"]) == 76
+    assert round(i["gate_time_min"]) == 75 and round(i["gate_time_min_raw"]) == 75
 
 
 def test_2028_slope_two_times(a, r28):
@@ -198,9 +198,9 @@ def test_2028_slope_two_times(a, r28):
     wall = i["slope_shots_per_time"] * ((r28.hard_ops[0] + i["slope_t_early"]) * 1e-6 + 2e-4)
     _close(i["slope_wall_min"] * 60, wall, 1e-12)
     _close(r28.wall_time_s[0], wall, 1e-12)
-    assert round(i["slope_wall_min"] / 60, 1) == 6.8            # box '~6.8 h per parameter point' (RV1118-8d)
+    assert round(i["slope_wall_min"] / 60, 1) == 6.7            # '~6.7 h per parameter point' (6.8 at 7 T)
     assert i["slope_wall_min_raw"] == i["slope_wall_min"]
-    assert round(i["slope_wall_min_if_reduced"] / 60, 1) == 2.1  # record: the printed wall before RV1118-8d
+    assert round(i["slope_wall_min_if_reduced"] / 60, 1) == 2.0  # record: the printed wall before RV1118-8d
     # the r25 schedule (t/3 and t) is the r = 1/3 case of the same formula: 3x the single-time count
     _close(m.slope_shots(0.2, 5e-3, 1 / 3), 3 * 5e3, 1e-12)
     _close(m.slope_shots(0.2, 2.5e-3, 1 / 3), 3e4, 1e-12)
@@ -216,7 +216,7 @@ def test_2028_depth_exports(a, r28):
     _close(i["t_depth_per_shot"][1], 7.0e3 * 3.3 * 20 / 12, 1e-12)   # 3.85e4, box '3.0e4-3.9e4'
     assert (sci(i["t_depth_per_shot"][0]), sci(i["t_depth_per_shot"][1])) == (("3", 4), ("3.9", 4))
     assert i["t_depth_per_shot"] == i["t_depth_scaled"]
-    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (24, 31)   # 'F* = 24-31'
+    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (23, 30)   # 'F* = 23-30' (24-31 at 7 T)
     assert i["baseline_ok"] == (True, True)
     _close(i["floor_wall_s"][0], i["slope_shots_full_equiv"] * 2.97e4 * 1e-5, 1e-12)
     assert i["wall_first_result_s"] is None
@@ -237,7 +237,7 @@ def test_2028_family_rows(r28):
     # family-row ruling 2026-12-19: N_phi = 8 replaces N_phi = 4 (kept as superseded_family_8x8_nphi4_*)
     assert i["family_8x8_nphi8_lq"] == 222 and i["family_8x8_nphi8_lq_within_rfi_2028"] is True
     _close(i["family_8x8_nphi8_t_banked"], i["family_8x8_nphi8_t_raw"] / 3.3, 1e-12)
-    assert sci(i["family_8x8_nphi8_t_raw"]) == ("4.8", 5) and sci(i["family_8x8_nphi8_t_banked"]) == ("1.5", 5)
+    assert sci(i["family_8x8_nphi8_t_raw"]) == ("4.7", 5) and sci(i["family_8x8_nphi8_t_banked"]) == ("1.4", 5)   # 1.5e5 at 7 T
     assert i["superseded_family_8x8_nphi4_lq"] == 158
     _close(i["superseded_family_8x8_nphi4_t_banked"], i["superseded_family_8x8_nphi4_t_raw"] / 3.3, 1e-12)
     assert sci(i["superseded_family_8x8_nphi4_t_banked"]) == ("5.9", 4)    # '5.9e4 T'
@@ -245,7 +245,7 @@ def test_2028_family_rows(r28):
     _close(i["family_8x8_nphi16_t_banked"], i["family_8x8_nphi16_t_raw"] / 3.3, 1e-12)
     assert sci(i["family_8x8_nphi16_t_banked"]) == ("2.9", 5)   # '2.9e5 T'
     # AUD1121-3 (2026-11-21): Fig. 1.2 plots the two family points unreduced, as the benchmark is since RV1118-8d
-    assert sci(i["superseded_family_8x8_nphi4_t_raw"]) == ("1.9", 5) and sci(i["family_8x8_nphi16_t_raw"]) == ("9.7", 5)
+    assert sci(i["superseded_family_8x8_nphi4_t_raw"]) == ("1.9", 5) and sci(i["family_8x8_nphi16_t_raw"]) == ("9.6", 5)
     fam = {row[0]: row[2] for row in m.INSTANCE_ROWS(m.Assumptions(), "2028", r28) if "family" in row[0]}
     assert sorted(v[0] for v in fam.values()) == [i["family_8x8_nphi8_t_raw"], i["family_8x8_nphi16_t_raw"]]
     assert set(fam) == {r"family $8^2$, $N_\phi{=}8$", r"family $8^2$, $N_\phi{=}16$"}
@@ -258,7 +258,7 @@ def test_2028_fermion_arm_numbers_are_facts(r28):
     assert i["with_fermions_6x6_system_qubits"] == 288
     assert i["with_fermions_6x6_rot_per_site_step"] == 87
     assert round(i["with_fermions_6x6_c_t"], -2) == 2000
-    assert sci(i["with_fermions_6x6_t_raw"]) == ("8.5", 5) and i["with_fermions_6x6_t_raw_quoted"] == 8.5e5
+    assert sci(i["with_fermions_6x6_t_raw"]) == ("8.4", 5) and i["with_fermions_6x6_t_raw_quoted"] == 8.5e5   # record quote at 7 T
     _close(i["with_fermions_6x6_t_banked_all_sectors_point"], i["with_fermions_6x6_t_raw"] / 3.3, 1e-12)
     assert sci(i["with_fermions_6x6_t_banked_all_sectors_point"]) == ("2.6", 5)
     assert i["with_fermions_6x6_t_quoted"] == 2.6e5
@@ -312,12 +312,12 @@ def test_2033_t_is_the_derived_product(r33):
     i = r33.intermediates
     assert i["n_trot"] == 100
     _close(i["t_per_step"], i["c_t"] * 120, 1e-12)
-    assert sci(i["t_per_step"]) == ("3", 5)                   # '3.0e5/step'
+    assert sci(i["t_per_step"]) == ("2.9", 5)                 # 2.9e5/step (3.0e5 at 7 T)
     t = i["t_per_shot"][0]
     assert i["t_per_shot"] == (i["base_circuit_t"], i["base_circuit_t"])
     _close(t, i["t_per_step"] * 100, 1e-12)
-    assert sci(t) == ("3", 7)                                 # 'Base circuit 3.0e7 T'
-    _close(t, 2.9597e7, 1e-4)                                 # evolution
+    assert sci(t) == ("2.9", 7)                               # evolution 2.9e7 (3.0e7 at 7 T)
+    _close(t, 2.9381e7, 1e-4)                                 # evolution (2.9597e7 at 7 T)
     assert 0.02 < i["fraction_of_envelope"] < 0.03              # base circuit / 1e9 (no longer printed)
     # B2 (2026-10-05): one application of A = evolution + priced free preparation, 'Base circuit 3.0e7'
     _close(i["t_A"], t + i["free_prep_t"], 1e-12)
@@ -332,7 +332,7 @@ def test_2033_t_is_the_derived_product(r33):
     # shots are depth-33 circuits, so shots x headline = (queries / 33) x headline
     _close(r33.shots[0] * 33, i["queries_total"], 1e-9)
     # 'Maximum circuit time ... ~17 min (2033 deepest MLAE circuit)'
-    assert round(i["deepest_circuit_s"] / 60) == 17
+    assert round(i["deepest_circuit_s"] / 60) == 16          # 17 min at 7 T
 
 
 def test_2033_breakdown_shows_the_unpriced_pieces(r33):
@@ -358,15 +358,15 @@ def test_2033_m_max_is_the_fixed_point(r33):
     i = r33.intermediates
     it = i["m_max_iterations"]
     assert [x[0] for x in it] == [37, 36, 35, 34, 33] and [x[2] for x in it] == [False] * 4 + [True]
-    _close(it[0][1] / 37 - 18 / 37 * i["mlae_reflection_t_per_iterate"], 3.0157e7, 1e-4)   # T_A(37)
+    _close(it[0][1] / 37 - 18 / 37 * i["mlae_reflection_t_per_iterate"], 2.9941e7, 1e-4)   # T_A(37) (3.0157e7 at 7 T)
     _close(it[-1][1], i["deepest_mlae_circuit_t"], 1e-12)
     t, refl = i["t_A"], i["mlae_reflection_t_per_iterate"]
-    _close(t, 3.0056e7, 1e-4)
+    _close(t, 2.9840e7, 1e-4)                                   # 3.0056e7 at 7 T
     assert math.floor((1e9 + refl / 2) / (t + refl / 2)) == i["m_max"]
     assert 34 * t + 16 * refl > 1e9 >= i["deepest_mlae_circuit_t"]
     # B3: the depth-33 circuit leaves less than one Trotter step of room per application for the dressing ramp
-    assert 0.5 < i["ramp_steps_left_at_depth33"] < 1
-    assert round(i["prep_r_depth33_exceeds_envelope"], 3) == 0.007          # 'any r > 0.007' 
+    assert 1 < i["ramp_steps_left_at_depth33"] < 2                          # 4-T AND: 1.5 steps (0.5-1 at 7 T)
+    assert round(i["prep_r_depth33_exceeds_envelope"], 3) == 0.015          # 'any r > 0.015' (0.007 at 7 T)
 
 
 def test_2033_mlae_schedule(r33):
@@ -502,7 +502,7 @@ def test_2033_wall_time_and_campaign(a, r33):
     _close(i["nucleation_scan_serial_yr"], 10 * i["nucleation_point_days"] / 365.25, 1e-12)
     assert round(i["nucleation_scan_serial_yr"], 2) == 0.33     # the nucleation scan, 10 temperatures (3.3 yr at 100 points)
     _close(i["campaign_serial_yr"], i["dn_campaign_serial_yr"] + i["nucleation_scan_serial_yr"], 1e-12)
-    assert round(i["campaign_serial_yr"], 2) == 0.85            # box: 'campaign >~0.85 yr' (3.8 with the 100-point scan)
+    assert round(i["campaign_serial_yr"], 2) == 0.84            # 'campaign >~0.84 yr' (0.85 at 7 T) (3.8 with the 100-point scan)
     assert round(i["campaign_shots_full_equiv"], -4) == 9.0e5   # full-circuit equivalents (4.06e6 with the 100-point scan)
     assert i["horizon_yr"] == 5
     _close(i["campaign_over_horizon"], i["campaign_serial_yr"] / 5, 1e-12)
@@ -513,7 +513,7 @@ def test_2033_wall_time_and_campaign(a, r33):
     assert round(i["fits_in_horizon_yr"], 2) == 0.33            # box: 'nucleation scan and first result >~0.33 yr' (was 3.3)
     assert i["nucleation_scan_serial_yr"] + 10 * i["dn_arm_yr"] < 5      # inside the window since 2026-10-12
     # LIS sensitivity (not printed): 0.78 yr per point, 11 yr serial, 2.2x the horizon
-    assert round(i["mlae_lis_dn_arm_yr"], 2) == 0.08             # 7 bins (0.09 at 8)
+    assert round(i["mlae_lis_dn_arm_yr"], 2) == 0.07             # 7 bins (0.08 at 7 T, 0.09 at 8 bins)
     assert round(i["mlae_lis_campaign_serial_yr"], 1) == 1.1     # 10-temperature scan (4.0 at 100 points)
     assert round(i["mlae_lis_campaign_over_horizon"], 1) == 0.2   # was 0.8 at 100 points
 
@@ -551,7 +551,7 @@ def test_2033_depth_exports(r33):
     _close(i["wall_campaign_s"], i["campaign_serial_yr"] * 365.25 * 86400, 1e-12)
     _close(i["campaign_serial_yr_check"][0], i["campaign_serial_yr"], 1e-4)   # full-circuit equivalents agree
     _close(i["floor_wall_s"][1], i["campaign_shots_full_equiv"] * 2.87e6 * 1e-5, 1e-12)
-    assert round(i["factories_for_1yr"][0], 1) == 8.5 < i["f_star"][0]       # a 1-yr campaign needs fewer than the 10 baseline factories at 10 temperatures (38 with the 100-point scan)
+    assert round(i["factories_for_1yr"][0], 1) == 8.4 < i["f_star"][0]       # a 1-yr campaign needs fewer than the 10 baseline factories at 10 temperatures (38 with the 100-point scan)
     # a campaign Delta-n point at 7 bins: 0.5 factories for a year (0.6 at 8 bins)
     assert round(i["dn_point_factories_for_1yr"][0], 1) == 0.5
     _close(i["dn_point_floor_wall_s"][1],
@@ -566,7 +566,7 @@ def test_2033_first_result_depth(r33):
     _close(9.6e6, 2.87e6 * 3480 / 1044, 0.01)                             # ceil(10440/3) / ceil(10440/10)
     assert round(i["first_f_star"][1]) == 34                              # 'F* ~ 34'
     assert round(i["first_f_star"][0], 1) == 3.1 and i["first_baseline_ok"] == (False, True)
-    assert round(i["first_result_yr_unborrowed"] / i["first_result_yr"], 2) == 1.11   # 'about 11% longer' without borrowing (6% at S_int 2.14e-2; was ~3x)
+    assert round(i["first_result_yr_unborrowed"] / i["first_result_yr"], 2) == 1.12   # 'about 11% longer' (1.11 before the 4-T AND and the measurement layers) without borrowing (6% at S_int 2.14e-2; was ~3x)
     import pathlib
 
 
@@ -659,7 +659,8 @@ def test_provenance_is_honest(a):
     assert a.t_2028_box.prov is Provenance.STATED
     assert a.ct_reduction.prov is Provenance.ASSUMED
     assert a.ct_reduction_banked.prov is Provenance.ASSUMED   # R17 (c): assumed development target, not derived or cited
-    assert a.toffoli_convention.prov is Provenance.CITED and a.toffoli_convention.value == "textbook"
+    assert a.toffoli_convention.prov is Provenance.CITED and a.toffoli_convention.value == "and"
+    assert a.s0_toffoli_convention.prov is Provenance.ASSUMED and a.s0_toffoli_convention.value == "textbook"
     assert a.eps_syn.prov is Provenance.CITED and a.eps_syn.value == 1e-2
     assert a.links_per_site.prov is Provenance.ASSUMED
     assert a.envelope_2033.prov is Provenance.CITED
@@ -707,9 +708,9 @@ def test_b2_construction_priced(r33):
     i = r33.intermediates
     assert i["n_fermion_modes"] == 480 == 120 * 2 * 2 and i["sector_modes"] == 60
     assert (480).bit_length() == 9 and m.COUNTER_TOF_PER_INPUT == 10
-    assert i["mlae_reflection_t_per_iterate"] == (2 * 480 * 10 + 998) * 7
-    assert sci(i["mlae_reflection_t_per_iterate"], 0) == ("7", 4)
-    assert round(100 * i["mlae_reflection_fraction"], 2) == 0.25
+    assert i["mlae_reflection_t_per_iterate"] == 2 * 480 * 10 * 4 + 998 * 7      # S_chi at 4 T per AND, S_0 held at 7 T
+    assert sci(i["mlae_reflection_t_per_iterate"], 0) == ("5", 4)
+    assert round(100 * i["mlae_reflection_fraction"], 2) == 0.15
     assert m.slater_rotations_ky(15, 8, 2, 2) == 8 * 30 * 30 * 2 == 14400
     assert m.scalar_product_rotations(120, 16) == 1800 and m.packet_rotations(60) == 472
     assert m.fft_transverse_t(8, 60) == 60 * (12 * 2 + 8) == 1920
@@ -747,7 +748,7 @@ def test_b3_preparation_sensitivity(a, r33):
     _close(s0["first_dn_point_days"], i["first_dn_point_days"], 1e-12)
     _close(s0["deepest_t"], r33.hard_ops[0], 1e-12)
     assert (i["prep_r1_m_max"], i["prep_r1_m_top"]) == (16, 15)
-    assert round(i["prep_r1_dn_point_yr"], 2) == 0.23          # 7 bins at eps_c 3e-3 (0.26 at 8 bins; was 2.3)
+    assert round(i["prep_r1_dn_point_yr"], 2) == 0.22          # 7 bins at eps_c 3e-3 (0.26 at 8 bins; was 2.3)
     # chapter: 'to a ~2.6 yr campaign at r = 1': ten dressed Delta-n points plus the 10-temperature scan (5.5 at 100 points)
     _close(i["prep_r1_campaign_serial_yr"], 10 * i["prep_r1_dn_point_yr"] + i["nucleation_scan_serial_yr"], 1e-12)
     assert round(i["prep_r1_campaign_serial_yr"], 1) == 2.6
@@ -772,7 +773,8 @@ def test_dn_schedule_depth_never_rises_with_r(a):
         assert s["m_top"] <= prev and s1["m_top"] <= prev1
         prev, prev1 = s["m_top"], s1["m_top"]
     assert m.dn_schedule(a, m.free_prep(a), 0.0065)["m_top"] == 33
-    assert [m.dn_schedule(a, m.free_prep(a), r)["m_top"] for r in (0.0072, 0.0075, 0.01)] == [31, 31, 31]
+    assert [m.dn_schedule(a, m.free_prep(a), r)["m_top"] for r in (0.0072, 0.0075, 0.01)] == [33, 33, 33]   # 4-T AND: the drop moves to r ~ 0.0147
+    assert [m.dn_schedule(a, m.free_prep(a), r)["m_top"] for r in (0.0147, 0.016, 0.02)] == [31, 31, 31]
 
 
 def test_flag_contrast_in_wall_background(a, r33):
@@ -826,15 +828,15 @@ def test_b5_filtered_bath_estimate(a, r33):
 
 def test_maximum_circuit_time(r28, r33):
     # records: 0.91 s per 2028 shot (20 steps, unreduced; 0.28 s with the assumed 3.3x); ~17 min for the 2033 deepest MLAE circuit
-    assert round(r28.intermediates["shot_s"], 2) == 0.91
-    assert round(r33.intermediates["deepest_circuit_s"] / 60) == 17
+    assert round(r28.intermediates["shot_s"], 2) == 0.9
+    assert round(r33.intermediates["deepest_circuit_s"] / 60) == 16          # 17 min at 7 T
 
 
 def test_referee_text_hooks():
     import pathlib
     tex = (pathlib.Path(__file__).resolve().parents[3] / "applications" / "app05_baryogenesis.tex").read_text()
     assert r"${\gtrsim}\,9.9\times 10^{8}$ T at depth $33$" in tex              # G2 box headline
-    assert r"Any dressing with $r>0.007$ forces a shallower schedule" in tex              # B3: bound at the priced schedule
+    assert r"Any dressing with $r>0.015$ forces a shallower schedule" in tex   # 0.007 at 7 T              # B3: bound at the priced schedule
     assert r"$p_0=0.66$" in tex                                                   # B2 flag contrast (box)
     assert "flavor-summed asymmetry vanishes" in tex                               # C'
     assert "unquantified" not in tex and "is not priced. We write $r$ for the full" not in tex
@@ -887,7 +889,7 @@ def test_critical_bubble_point(a, r33):
                     / "bubble_results.json").read_text())
     # same register: 120 sites, so the nucleation T counts and the 1000 LQ do not move
     assert a.nucl_lz_sites.lo * a.nucl_lperp_sites.lo == a.lz_sites.lo * a.lperp_sites.lo == 120
-    assert sci(i["nucleation_t_late_own_budget"]) == ("2.7", 7) and r33.lq == (1000, 1000)
+    assert sci(i["nucleation_t_late_own_budget"]) == ("2.6", 7) and r33.lq == (1000, 1000)
     assert i["nucl_lattice_matches_register"]
     assert not m.model(replace(a, nucl_lz_sites=Stated(11, "test")), "2033").intermediates["nucl_lattice_matches_register"]
     # no bubble at a m_phi = 0.5 on the cylinder or on any periodic reshaping of it, at any alpha computed
@@ -953,7 +955,7 @@ def test_bath_mixing_band_is_words_only(a, r33):
     assert not i["bath_mixing_sensitivity"]["central"]["fits_envelope"]   # 8 sweeps: 1.1e9 > 1e9
     assert i["bath_mixing_sensitivity"]["lo"]["fits_envelope"]
     s_lo, s_hi = i["nucleation_scan_yr_with_prep_band"]
-    assert round(s_lo, 1) == 7.8 and round(s_hi) == 50           # box: '7.8--50 yr' (78-500 with the 100-point scan)
+    assert round(s_lo, 1) == 7.7 and round(s_hi) == 50           # '7.7--50 yr' (7.8 at 7 T) (78-500 with the 100-point scan)
     assert s_lo > i["horizon_yr"]                                # the scan with the preparation still misses the window
     f_lo, f_hi = i["first_result_yr_with_prep_band"]
     assert round(f_lo, 1) == 2.3 and round(f_hi) == 15                           # box '2.3--15 yr' (2.35 -> 2.348 with the second nucleation point at exactly half the decrement, RV1118-8a rev 3; was '2.4')
@@ -968,18 +970,18 @@ def test_ruling_2026_10_11_text_hooks():
         pytest.skip("chapter .tex not on disk")
     tex = TEX.read_text()
     box28 = tex.split("2028 benchmark: pure-scalar")[1].split("end{benchmarkbox}")[0]
-    assert r"Per-shot T & ${\gtrsim}\,9.1\times 10^{5}$ \\" in box28 and r"($10$ and $20$ steps)" in box28   # RV1118-8d
+    assert r"Per-shot T & ${\gtrsim}\,9.0\times 10^{5}$ \\" in box28 and r"($10$ and $20$ steps)" in box28   # RV1118-8d
     assert "3.3" not in box28 and "reduction" not in box28
     assert r"$1.8\times 10^{4}$ at each of two times" in box28 and r"$\lesssim 1\times 10^{-7}$" in box28
-    assert r"$\sim 6.8$ h per parameter point \\" in box28
-    assert r"$3.0\times 10^{4}$--$3.9\times 10^{4}$ ($F^*=24$--$31$)" in box28
-    assert r"would bring the 2028 benchmark to $2.8\times 10^{5}$ T" in tex and r"$95\%$ of $c_{\rm site}$" in tex
+    assert r"$\sim 6.7$ h per parameter point \\" in box28
+    assert r"$3.0\times 10^{4}$--$3.9\times 10^{4}$ ($F^*=23$--$30$)" in box28
+    assert r"would bring the 2028 benchmark to $2.7\times 10^{5}$ T" in tex and r"$96\%$ of $c_{\rm site}$" in tex
     assert "the 2028 benchmark takes $20$ steps" in tex
     assert r"$5.4\times 10^{4}$ queries over the $N_{\rm bin}=7$ bins" in tex and r"on a $10$-temperature scan; $\Delta n$ to $\pm 3\times 10^{-3}$ in $7$ $k_z$ bins ($k_y{=}0$) at each" in tex   # RN-P2-05 2026-11-14: bins labelled k_z at k_y=0
     assert "$10$ temperatures, all at $\\Delta\\theta_C=0.1$" in tex and "100$-point" not in tex and "$(T,\\Delta\\theta_C)$ scan" not in tex   # card RF3-ch8-M3, 2026-11-12
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "to a $\sim 2.6$~yr campaign at $r=1$ ($m_{\max}=16$)"
     assert r"$\Delta n$ wall times grow roughly as $(1+r)^2$" in tex and "5.5$~yr" not in tex
-    assert r"nucleation scan and first result ${\gtrsim}\,0.33$ yr; campaign ${\gtrsim}\,0.85$ yr, all without Gibbs preparation" in tex and r"scan $7.8$--$50$ yr" in tex and "$78$--$500$" not in tex and "3.8$ yr" not in tex and "$70$ yr" not in tex and "$14$ times" not in tex
+    assert r"nucleation scan and first result ${\gtrsim}\,0.33$ yr; campaign ${\gtrsim}\,0.84$ yr, all without Gibbs preparation" in tex and r"scan $7.7$--$50$ yr" in tex and "$78$--$500$" not in tex and "3.8$ yr" not in tex and "$70$ yr" not in tex and "$14$ times" not in tex
     assert r"$S_{\rm int}=1.6\times 10^{-2}$ on the 15-site axis at $t_{\max}$" in tex and r"$2.6\times 10^{3}$ queries" in tex
     # card RV1118-8a rev 3 (2026-11-20): the nucleation circuits moved to a lattice that holds a critical bubble
     assert r"\lambda\approx 0.085\,m_\phi" in tex and r"periodic $12\times 10$ lattice at $a m_\phi=1$" in tex
@@ -1051,26 +1053,26 @@ def test_ruling_2026_12_19_second_order_field_basis_form(a, r28):
     assert i["trotter_form"] == f.value and i["trotter_order"] == 2 and i["readout_basis_assumed"] == "field"
     # the headline is the count of 20 steps U_K U_V, as before the ruling
     assert r28.lq == (174, 174)
-    _close(r28.hard_ops[0], 909451.6611215536, 1e-12)
+    _close(r28.hard_ops[0], 896491.6611215536, 1e-12)                  # 909,451.66 at 7 T per Toffoli
     _close(r28.hard_ops[0], i["c_t"] * 36 * 20, 1e-12)
     # the centering layer as its own gates: S on the top qubit, T on the next, rotations below
     assert [m.last_centering_counts(n) for n in (1, 2, 3, 4)] == [(0, 0), (0, 1), (1, 1), (2, 1)]
     assert (i["last_centering_rot"], i["last_centering_t"]) == (72, 36)
     # record: the first-order circuit of before the ruling kept the last centering layer (911,117 T)
     assert i["n_rot_with_last_centering_layer"] == 39600 + 72
-    _close(i["t_with_last_centering_layer"], 911117.21, 1e-8)
+    _close(i["t_with_last_centering_layer"], 898157.21, 1e-8)
     t_rot = m.t_per_rotation(m.eps_rot_for(39672, 1e-2), "rus")
-    _close(i["t_with_last_centering_layer"], 39672 * t_rot + 46080 + 36, 1e-12)
-    assert round(i["t_with_last_centering_layer_over_headline"], 4) == 1.0018
+    _close(i["t_with_last_centering_layer"], 39672 * t_rot + 33120 + 36, 1e-12)
+    assert round(i["t_with_last_centering_layer_over_headline"], 4) == 1.0019
     _close(i["superseded_family_8x8_nphi4_t_with_last_centering_layer"], i["superseded_family_8x8_nphi4_t_raw"] + 64,
            1e-12)                                                                                     # 64 T gates
-    _close(i["family_8x8_nphi8_t_with_last_centering_layer"], 480928.98, 1e-8)       # 64 rotations and 64 T gates
-    _close(i["family_8x8_nphi16_t_with_last_centering_layer"], 975311.11, 1e-8)
+    _close(i["family_8x8_nphi8_t_with_last_centering_layer"], 476320.98, 1e-8)       # 64 rotations and 64 T gates
+    _close(i["family_8x8_nphi16_t_with_last_centering_layer"], 961487.11, 1e-8)
     # a readout outside the field basis needs one more diagonal layer and the last centering layer (model call only)
     assert i["half_diagonal_layer_rot"] == 36 * (15 + 32) == 1692
     t_rot = m.t_per_rotation(m.eps_rot_for(39600 + 1692 + 72, 1e-2), "rus")
-    _close(i["t_second_order_any_readout"], (39600 + 1692 + 72) * t_rot + 46080 + 36, 1e-12)
-    assert round(i["t_second_order_any_readout_over_headline"], 3) == 1.044
+    _close(i["t_second_order_any_readout"], (39600 + 1692 + 72) * t_rot + 33120 + 36, 1e-12)
+    assert round(i["t_second_order_any_readout_over_headline"], 3) == 1.045
     assert any("second-order field-basis product" in n and "field basis" in n for n in r28.notes)
     row = m.INSTANCE_ROWS(a, "2028", r28)[0]
     assert "ruling 2026-12-19" in row[3]["note"] and row[2] == r28.hard_ops
@@ -1167,11 +1169,11 @@ def test_family_row_ruling_2026_12_19_nphi8(a, r28):
     assert i["family_8x8_nphi8_lq"] - i["family_8x8_nphi8_system_qubits"] == int(a.n_anc_2028.lo)
     assert m.RFI_LQ_2028[0] <= i["family_8x8_nphi8_lq"] <= m.RFI_LQ_2028[1]
     p = m.price_instance(a, 64, 12, 8, 0, 2)
-    assert (p["n_rot_site_step"], p["t_exact_scalar"]) == (28, 28.0)              # 7 + 18 + 3 rotations, 2 x 14 T
+    assert (p["n_rot_site_step"], p["t_exact_scalar"]) == (28, 22.0)              # 7 + 18 + 3 rotations, 2 x 11 T
     assert p["n_rot_shot"] == 28 * 768 == 21504
     _close(t[0], p["t_raw"], 1e-12)
-    _close(t[0], 479448.8794845013, 1e-12)
-    _close(i["family_8x8_nphi8_c_t"], 624.28, 1e-5)
+    _close(t[0], 474840.8794845013, 1e-12)                                    # 479,448.88 at 7 T
+    _close(i["family_8x8_nphi8_c_t"], 618.28, 1e-5)
     assert i["family_8x8_nphi8_n_toffoli"] == 2 * 1 * 768 == 1536            # one controlled-T per QFT at n_q = 3
     assert "ruling 2026-12-19" in extra["note"] and "8.6%" in extra["note"] and "61%" in extra["note"]
     assert (i["family_8x8_nphi8_grid_spacing"], i["family_8x8_nphi8_site_width"]) == (0.96, 0.53)
@@ -1189,19 +1191,20 @@ def test_family_row_ruling_2026_12_19_nphi8(a, r28):
 
 
 def test_ruling_2026_12_19_conventions_kept(a, r28):
-    """R5: 7 T per Toffoli (the 4 T of a measured AND is not adopted) and measured uncompute of the controlled
-    phases, stated as the model's convention."""
+    """R5 (2026-12-19) kept measured uncompute of the controlled phases as the model's convention. The 4-T AND
+    ruling of 2026-12-20 replaced its 7 T per Toffoli: each AND is 4 T, the S_0 reflection stays at 7 T."""
     i = r28.intermediates
-    assert a.toffoli_convention.value == "textbook" and m.toffoli_t(1, a.toffoli_convention.value) == 7
-    assert "4 T of a measured AND is not adopted" in a.toffoli_convention.note
+    assert a.toffoli_convention.value == "and" and m.toffoli_t(1, a.toffoli_convention.value) == 4
+    assert "2026-12-20" in a.toffoli_convention.src and "arxiv_1709_06648" in a.toffoli_convention.note
+    assert a.s0_toffoli_convention.value == "textbook" and "clean ancillas" in a.s0_toffoli_convention.note
     assert "model's convention" in m.qft_cost.__doc__ and "uncomputed by measurement (0 T)" in m.qft_cost.__doc__
     assert [m.qft_toffolis(n) for n in (1, 2, 3, 4, 5)] == [0, 0, 1, 3, 6]
-    assert m.qft_cost(4, 7.0) == (1, 3 * 3 + 2 * 8 + 1 * 7)              # one Toffoli per controlled phase at k >= 2
+    assert m.qft_cost(4, 4.0) == (1, 3 * 3 + 2 * 5 + 1 * 4)              # one AND per controlled phase at k >= 2
     assert i["n_toffoli"] == 2 * 3 * 720 == 4320
-    assert i["n_t_exact"] == 46080 and i["n_t_gates"] == 46080 - 7 * 4320 == 15840
-    # a unitary uncompute is a second Toffoli per controlled phase
-    _close(i["t_unitary_uncompute"], r28.hard_ops[0] + 7 * 4320, 1e-12)
-    assert round(i["t_unitary_uncompute"]) == 939692 and round(i["t_unitary_uncompute_over_headline"], 3) == 1.033
+    assert i["n_t_exact"] == 33120 and i["n_t_gates"] == 33120 - 4 * 4320 == 15840
+    # a unitary uncompute is a second AND per controlled phase
+    _close(i["t_unitary_uncompute"], r28.hard_ops[0] + 4 * 4320, 1e-12)
+    assert round(i["t_unitary_uncompute"]) == 913772 and round(i["t_unitary_uncompute_over_headline"], 3) == 1.019
 
 
 @pytest.mark.parametrize("name", list(CIRCUIT_INSTANCES))
@@ -1230,14 +1233,14 @@ def test_model_equals_the_explicit_circuit_line_item_by_line_item(a, r28, name):
     assert all(b[k]["n_toffoli"] == 0 and b[k]["n_t_fixed"] == 0 for k in ("onsite", "link", "pi2"))
     # Toffolis and T gates of the Fourier transforms
     assert w["n_toffoli"] == b["qft"]["n_toffoli"] + b["qft_inv"]["n_toffoli"] == 2 * m.qft_toffolis(n_q) * ss
-    assert 7 * w["n_toffoli"] + w["n_t_fixed"] == p["t_exact_scalar"] * ss
+    assert 4 * w["n_toffoli"] + w["n_t_fixed"] == p["t_exact_scalar"] * ss
     # totals
     assert w["n_rot"] == p["n_rot_shot"]
     _close(w["eps_rot"], p["eps_rot"], 1e-12)
     _close(w["c_rot"], p["t_rot"], 1e-12)
     _close(w["t_per_site_step"], p["c_t"], 1e-12)
     _close(w["t_total"], p["t_raw"], 1e-12)
-    _close(w["t_total"], 7 * w["n_toffoli"] + w["n_t_fixed"] + w["n_rot"] * p["t_rot"], 1e-12)
+    _close(w["t_total"], 4 * w["n_toffoli"] + w["n_t_fixed"] + w["n_rot"] * p["t_rot"], 1e-12)
     row_lq, row_t = _model_row(a, r28, name)
     _close(w["t_total"], row_t[0], 1e-12)
     assert w["data_qubits"] == v * m.qubits_per_site(n_phi, 0)
@@ -1264,7 +1267,7 @@ def test_model_equals_the_explicit_circuit_line_item_by_line_item(a, r28, name):
         assert name == "family_8x8_nphi4" and w["n_toffoli"] == 0
     else:
         assert unitary["n_toffoli"] == 2 * w["n_toffoli"] and unitary["n_rot"] == w["n_rot"]
-        _close(unitary["t_total"], p["t_raw"] + 7 * w["n_toffoli"], 1e-12)
+        _close(unitary["t_total"], p["t_raw"] + 4 * w["n_toffoli"], 1e-12)
     if name == "bubble_6x6_nphi16":
         _close(unitary["t_total"], i["t_unitary_uncompute"], 1e-12)
         early = inst["early_time_circuit"]
@@ -1277,7 +1280,7 @@ def test_model_equals_the_explicit_circuit_line_item_by_line_item(a, r28, name):
 def test_ruling_2026_12_20_measurement_time_couplings_boundary(a, r28):
     """Ruling of 2026-12-20. (1) The 4,320 measured uncomputes take one reaction time per layer. The circuit has
     240 layers in sequence, the reaction depth is the T-depth plus 240, N_T / D_R is still above 10, and the wall
-    stays 6.8 h. The printed F* stays N_T / D_T. (2) The couplings are stand-ins and the counts do not depend on
+    stays 6.7 h (6.8 at 7 T). The printed F* stays N_T / D_T. (2) The couplings are stand-ins and the counts do not depend on
     them. (3) The lattice is periodic. The chapter states (2) and (3) in the Setup row."""
     from estimates import common as c
     i = r28.intermediates
@@ -1288,8 +1291,8 @@ def test_ruling_2026_12_20_measurement_time_couplings_boundary(a, r28):
     assert i["meas_layers"] == 240 and i["meas_layers_early"] == 120 and i["family_8x8_nphi8_meas_layers"] == 72
     _close(i["reaction_depth_per_shot"][0], i["t_depth_per_shot"][0] + 240, 1e-12)
     _close(i["reaction_depth_per_shot"][1], i["t_depth_per_shot"][1] + 240, 1e-12)
-    assert tuple(round(x, 1) for x in i["f_star_reaction"]) == (23.5, 30.4)
-    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (24, 31)          # printed F*, N_T / D_T
+    assert tuple(round(x, 1) for x in i["f_star_reaction"]) == (23.1, 29.9)   # (23.5, 30.4) at 7 T
+    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (23, 30)          # printed F*, N_T / D_T
     assert min(i["f_star_reaction"]) > 10
     _close(i["slope_wall_min_with_measurement_layers"], i["slope_wall_min"], 1e-12)
     _close(r28.wall_time_s[0], i["slope_wall_min"] * 60, 1e-12)

@@ -34,7 +34,7 @@ Test status in this repository: 62 passed, 5 skipped. Seven of the test cases co
 
 Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass (lines 293-577). The model has a single dataclass. The rows are grouped by its section comments, and each row states which instance it serves. The provenance tags are the code's own. **Cited** means a published source or report-wide ruling gives the value. **Assumed** means a working assumption the model declares. **Stated-not-derived** means a chapter value taken without a derivation; many of these are printed values the tests compare against the model. Source tags of the form `app05:NN` name the chapter; their line numbers do not match the current file, so find the passage by the quoted phrase. Some quoted phrases (for example in `c_t_2028_quoted`, `eps_l_2033_base_quoted`, `lq_two_register_quoted`, `shots_2028`, `t_gate_s`) are not in the current chapter text; those values are model inputs the chapter uses without printing them.
 
-118 fields: Cited 9, Assumed 46, Stated-not-derived 63
+119 fields: Cited 9, Assumed 47, Stated-not-derived 63
 
 **Lattice and registers**
 
@@ -75,14 +75,15 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 | `wilson_r` | 1 | Assumed | derived here | Wilson parameter r = 1: the hopping matrix (r beta - i alpha_j)/2 has rank 1 |
 | `eps_syn` | 0.01 | Cited | TRACKED_CHANGES.md R-TOL (H. Lamm, 2026-09-29) | report-wide: total synthesis error per circuit 1e-2; eps_rot = sqrt(eps_syn/N_rot) |
 | `rot_synthesis` | rus | Cited | bocharovRoettelerSvore2015,campbell2017 | report-wide: 1.15 log2(1/eps_rot) + 9.2 T per rotation |
-| `toffoli_convention` | textbook | Cited | main-overview:47 (report-wide) | 7 T per Toffoli everywhere. Kept by the ruling of 2026-12-19: the 4 T of a measured AND is not adopted |
-| `c_t_2028_quoted` | 1260 | Stated-not-derived | r12 record | c_T 1263.1 T/site/step at 20 steps (the rotations of a longer shot are synthesized tighter; 1239.8 at 12 steps); derived here, no longer printed since the Oct 6 cut |
+| `toffoli_convention` | and | Cited | main-overview:39 (report-wide); ruling H. Lamm 2026-12-20 | 4 T per temporary AND, measured uncompute at 0 T (arxiv_1709_06648): the QFT ANDs and the S_chi counter target counted ancillas. Was 7 T (rulings R5, 2026-12-19) |
+| `s0_toffoli_convention` | textbook | Assumed | ruling H. Lamm 2026-12-20 | 2033 S_0 reflection held at 7 T per Toffoli (ruling 2026-12-20): its lq - 2 Toffolis assume ~997 clean ancillas not in the 1000-qubit register, so there is no spare qubit for the AND |
+| `c_t_2028_quoted` | 1250 | Stated-not-derived | r12 record | c_T 1245.1 T/site/step at 20 steps at 4 T per AND (1263.1 at 7 T; the rotations of a longer shot are synthesized tighter; 1221.8 at 12 steps); derived here, no longer printed since the Oct 6 cut |
 | `c_t_2033_quoted` | 2500 | Stated-not-derived | app05:91,165 | 'c_T ~ 2.5e3 (1.6e3 scalar, 8.9e2 fermion)' at the deepest circuit's budget |
-| `c_t_range_quoted` | (1300, 2500) | Stated-not-derived | app05:82 | 'c_T is 1.3e3 (2028, unreduced) and 2.5e3 (2033)'; the unprinted 8^2 N_phi=8 family row has 6.2e2 (family_8x8_nphi8_c_t), the superseded N_phi=4 row had 2.5e2 |
+| `c_t_range_quoted` | (1200, 2400) | Stated-not-derived | app05:82 | 'c_site of 1.2e3 in 2028 and 2.4e3 in 2033' (1.3e3 and 2.5e3 at 7 T per Toffoli, before 2026-12-20); the unprinted 8^2 N_phi=8 family row has 6.2e2 (family_8x8_nphi8_c_t), the superseded N_phi=4 row had 2.5e2 |
 | `ct_reduction` | (3, 4) | Assumed | - | model-internal sanity span for the banked ~3.3x (not printed in the chapter); assumed development target, not derived or cited |
 | `ct_reduction_banked` | 3.3 | Assumed | app05:91,126,162,163,179 | assumed development target, not derived or cited: 'divided by an assumed ~3.3x reduction that is a development target, not derived or cited'; carried exactly, printed results rounded once |
-| `t_2028_box` | 910000 | Stated-not-derived | app05:128 | 2028 benchmark '>~9.1e5', the computed count (RV1118-8d, H. Lamm 2026-11-18: 'lead and only use 9.1e5 for the benchmark and table'; was '2.8e5 (9.1e5 before the assumed 3.3x step reduction)') |
-| `t_2028_reduced_quoted` | 280000 | Stated-not-derived | app05:173 | Algorithm development list: 'a 3.3x smaller c_site ... 2.8e5 T' = 9.095e5/3.3 (RV1118-8d) |
+| `t_2028_box` | 900000 | Stated-not-derived | app05:130 | 2028 benchmark '>~9.0e5' at 4 T per AND (9.1e5 at 7 T before 2026-12-20), the computed count (RV1118-8d, H. Lamm 2026-11-18: 'lead and only use 9.1e5 for the benchmark and table'; was '2.8e5 (9.1e5 before the assumed 3.3x step reduction)') |
+| `t_2028_reduced_quoted` | 270000 | Stated-not-derived | app05:175 | Algorithm development list: 'a 3.3x smaller c_site ... 2.7e5 T' = 8.965e5/3.3 (RV1118-8d; 2.8e5 at 7 T) |
 | `t_with_fermions_6x6_raw_quoted` | 850000 | Stated-not-derived | app05:91 | '8.5e5 T raw': 1973.0 x 36 x 12 = 8.523e5 |
 | `t_with_fermions_6x6_quoted` | 260000 | Stated-not-derived | app05:91 | '~2.6e5 T with the same reduction applied to every sector' |
 | `c_t_with_fermions_6x6_quoted` | 2000 | Stated-not-derived | app05:91 | 'c_T ~ 2.0e3' |
@@ -353,7 +354,7 @@ The 2028 shot and both 8² family rows were written out gate by gate in `circuit
 - **R2, the assumption.** The readout is in the field basis: P_FV is a function of the measured field values. A diagonal layer at the end of the circuit thus changes no outcome probability. Two layers are omitted under this one assumption, the last half diagonal layer of the Strang product and the last centering layer of the Fourier transform. The first-order circuit that keeps the centering layer is a record at 911,117 T (`t_with_last_centering_layer`, 72 rotations and 36 T gates more). A readout outside the field basis needs both layers, 949,442 T or 4.4% more (`t_second_order_any_readout`, a model call, no circuit was built for it).
 - **R3, workspace label** (`n_anc_2028`). The 30 ancillas are Fourier-transform workspace, the AND ancillas of the controlled phases of the QFTs. The label was "Trotter control, basin projector". The count stays 30. The circuit does not derive it: it runs with 1 ancilla (145 qubits, `lq_one_ancilla`) and uses 36 with one per site (180, `lq_one_ancilla_per_site`). The T-depth input `t_depth_2028` is unchanged. It treats the 30 as synthesis ancillas of the rotations in flight. The circuit's own depths are records and no wall uses them: 16,736 with no limit on the rotations in flight (`t_depth_circuit_unlimited_2028`), 28,823 and 29,847 with at most 30 and 29 in flight (`rotation_layers_circuit_2028`, `t_depth_circuit`), against the input's 29,700 to 38,500.
 - **R4, the N_φ = 4 family row is a gate count only.** Its four field values are 1.58 apart against a site width of 0.53, and the first oscillator gap on that grid is 61% low (`family_nphi4_*`). Its circuit has no Toffoli and uses no ancilla, 128 qubits against the row's 158. A later ruling of the same day replaced the row (below).
-- **R5, conventions kept.** A Toffoli is 7 T, and the 4 T of a measured AND is not adopted. The controlled phases are uncomputed by measurement at 0 T. That is the model's convention and the headline circuit follows it. A unitary uncompute costs a second Toffoli per controlled phase, 939,692 T at 6² (`t_unitary_uncompute`).
+- **R5, conventions kept.** A Toffoli is 7 T, and the 4 T of a measured AND is not adopted (superseded by the 4-T AND ruling of 2026-12-20, below). The controlled phases are uncomputed by measurement at 0 T. That is the model's convention and the headline circuit follows it. A unitary uncompute costs a second Toffoli per controlled phase, 939,692 T at 6² (`t_unitary_uncompute`).
 
 Model against circuit, 6² headline (`counts.json`, variant `measure_second_order_readout_dropped`):
 
@@ -366,16 +367,17 @@ Model against circuit, 6² headline (`counts.json`, variant `measure_second_orde
 | QFT rotations | 1,440 | 1,440 |
 | Toffolis | 4,320 | 4,320 |
 | T gates outside Toffolis | 15,840 | 15,840 |
-| exact T (7 per Toffoli + T gates) | 46,080 | 46,080 |
+| exact T (4 per AND + T gates) | 33,120 | 33,120 |
 | N_rot | 39,600 | 39,600 |
 | T per rotation | 21.802 | 21.802 |
-| T total | 909,451.66 | 909,451.66 |
+| T total | 896,491.66 | 896,491.66 |
 
-The 8², N_φ = 16 row agrees on every item as well (286 qubits, 4,608 Toffolis, 42,240 rotations, 16,896 T gates, 972,343.21 T). So does the 8², N_φ = 8 row (222 qubits, 1,536 Toffolis, 21,504 rotations, 10,752 T gates, 479,448.88 T). The superseded 8², N_φ = 4 record agrees on every gate count (9,216 rotations, 4,608 T gates, 194,392.39 T) and differs in qubits, 128 in the circuit against 158 in the record. The 10-step early-time circuit has 443,340.83 T on both sides, so the campaign wall is the same 24,354 s. The tests are `test_ruling_2026_12_19_*` and `test_model_equals_the_explicit_circuit_line_item_by_line_item`.
+The 8², N_φ = 16 row agrees on every item as well (286 qubits, 4,608 Toffolis, 42,240 rotations, 16,896 T gates, 958,519.21 T at 4 T per AND). So does the 8², N_φ = 8 row (222 qubits, 1,536 Toffolis, 21,504 rotations, 10,752 T gates, 474,840.88 T). The superseded 8², N_φ = 4 record agrees on every gate count (9,216 rotations, 4,608 T gates, 194,392.39 T) and differs in qubits, 128 in the circuit against 158 in the record. The 10-step early-time circuit has 443,340.83 T on both sides, so the campaign wall is the same 24,354 s. The tests are `test_ruling_2026_12_19_*` and `test_model_equals_the_explicit_circuit_line_item_by_line_item`.
 
 **Ruling of 2026-12-20 (author, after the same circuit).**
 
 - **Measurement time** (`meas_layer_s`, `meas_layers_circuit_2028`). The headline shot uncomputes its 4,320 QFT AND ancillas by mid-circuit measurements with Clifford feed-forward (1,536 in the N_φ = 8 family row). A layer of them waits one reaction time, 10 μs, as a non-Clifford layer does (`estimates.common.MEAS_LAYER_TIME_S`). The circuit's walk (`counts.json`, `measurement_layers`, `reaction_depth`) has 240 measurement layers in sequence, 12 per step, and they add in full to its depth: 16,976 against 16,736 with no limit on rotations in flight. The model adds them to its T-depth input: reaction depth 29,940-38,740, N_T / D_R = 23.5-30.4. That is above 10, so the T supply sets each shot and the wall stays 6.8 h. The printed F* = 24-31 stays N_T / D_T, as Ch. 1 defines it. The family row (72 layers) has no wall. The 2033 rows are not changed.
+- **4-T AND** (ruling R1, `toffoli_convention` = "and", `s0_toffoli_convention`). Every AND is 4 T into a fresh ancilla, uncomputed by measurement at 0 T (arXiv:1709.06648). The QFT ANDs already sit on the 30 counted workspace qubits, so no qubit is added. 2028: c_T 1263.1 -> 1245.1, 909,451.66 -> 896,491.66 T, F* 23.3-30.2 (printed 23-30), N_T / D_R 23.1-29.9, wall 6.8 -> 6.7 h. 2033: the S_chi counter is at 4 T per AND (both halves counted, the counter is uncomputed unitarily). The S_0 reflection stays at 7 T: its 998 Toffolis per iterate assume ~997 clean ancillas the 1000-qubit register does not hold. Deepest MLAE circuit 9.930e8 -> 9.855e8 T, campaign 0.847 -> 0.840 yr, scan with Gibbs preparation 7.8-50 -> 7.7-50 yr, Δn estimate 0.518 -> 0.514 yr. The 2033 measurement layers (`meas_layers_2033`, 1,800-7,200 per application of A, 2,400-24,000 in the first-result circuits) add at most 0.25% to the T-depth, so N_T / D_R stays above 10 at the borrowed end and no 2033 wall moves.
 - **Couplings** (`alpha_stand_in_2028`, `lambda_stand_in_2028`). The 2028 benchmark's couplings are stand-ins, λ m_φ²/2g² = 0.5 and λ = 0.194 m_φ, as in the circuit. The counts do not depend on them. The chapter's Setup row now says so.
 - **Boundary.** The lattice is periodic (two links per site), as in the circuit. The chapter's Setup row now says so.
 
@@ -391,10 +393,10 @@ The chapter's numbers come from `PUBLISHED` (lines 1595-1605), the box values th
 
 | era | label | LQ | T | conditional | reconciled |
 |---|---|---|---|---|---|
-| 2028 | scalar bubble 6² | 174 | 909451.6611215536 | false | true |
-| 2028 | family 8², N_φ=8 | 222 | 479448.8794845013 | false | false |
-| 2028 | family 8², N_φ=16 | 286 | 972343.2130768509 | false | false |
-| 2033 | wall scattering 15×8 | 1000 | 993049073.279399 to 13304214892.419205 | true | true |
+| 2028 | scalar bubble 6² | 174 | 896491.6611215536 | false | true |
+| 2028 | family 8², N_φ=8 | 222 | 474840.8794845013 | false | false |
+| 2028 | family 8², N_φ=16 | 286 | 958519.2130768509 | false | false |
+| 2033 | wall scattering 15×8 | 1000 | 985460273.279399 to 13195998892.419205 | true | true |
 
 Table 1.1 of the paper prints the two headline rows as "174 LQ, ≳3×10⁵ T" (2028) and "1000 LQ, ≳10⁹ T" (2033). The check of Table 1.1 against `resources.json` is `paper_tools/test_table.py`; it needs the paper source and runs through `sync_paper.sh`. It checks the ≳ relation and the value for (8, "2028"); it does not check the conditional mark.
 
@@ -465,7 +467,7 @@ Taken from `docs/OPEN_ITEMS.md` and the chapter's algorithm-development gap. Non
 This chapter follows the conventions shared by every model, described in the top-level `README.md` and implemented in `estimates/common.py`.
 
 - **R-TOL.** Each circuit's synthesized rotations share a total error of 10⁻². The per-rotation tolerance is √(10⁻²/N_rot), priced at 1.15 log₂(1/ε) + 9.2 T.
-- **Toffoli** = 7 T.
+- **Toffoli** = 4 T per AND with measured uncompute (ruling 2026-12-20); the 2033 S_0 reflection stays at 7 T.
 - **Logical qubits** count the algorithmic register only, not the magic-state factories.
 - **Fault budget:** 0.1 expected faults per circuit, counted on T gates.
 - **Wall-time model:** one machine, serial, 1 µs per T plus 0.1 ms per circuit, backed by about ten factories. F* = N_T/D_T ≥ 10 is the check that the baseline can be fed.
