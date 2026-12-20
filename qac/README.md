@@ -32,15 +32,15 @@ published tables.
   change the hardware: magic state cultivation, a neutral-atom array, Majorana qubits, and a slow
   clock at a lower error rate.
 - `qlx-2026-12` uses CUDA-Q Logical (QLX), which schedules the circuit gate by gate on a surface-code
-  device with the ten factories the report assumes. It runs inside NVIDIA's alpha container image,
+  device with the ten factories the report assumes. It runs on NVIDIA's alpha container image,
   which is not in this repository. The image id is recorded in each `results.json`. Two further
   scenarios put the device on a neutral-atom array with CCZ states from tricycle-code blocks, one of
   them with erasure conversion. QLX takes a mid-circuit measurement as a non-destructive measurement
   and schedules each classically controlled gate on every outcome, with no wait for the outcome. A
   circuit assembled from one step is cut at its step boundaries, and identical steps are scheduled
-  once. The scheduler of QLX leaves some injections of a magic state without a task. This is a
-  defect of the tool, it was there for the four first records as well, and the run times are not
-  corrected for it. The Ch. 3 record states the count. The two Ch. 8 records have no QLX result.
+  once. The alpha release loses qubits after a gate on two or three qubits. The script corrects
+  that while it runs, and every `results.json` holds the corrected figures and those of the tool as
+  shipped (see "The correction of QLX" below). The two Ch. 8 records have no QLX result.
 - `tour-de-gross-2026-12` uses IBM's public
   [compiler](https://github.com/qiskit-community/bicycle-architecture-compiler) for the bicycle
   architecture of Yoder et al. (arXiv:2506.03094), after Qiskit has rewritten the circuit as Pauli
@@ -91,7 +91,8 @@ file. Its `results.json` holds them, and its deviations state them.
 
 `review.information_cutoff` of a record of Chs. 3 and 8 is 2026-12-19, the day of its last run and
 of the last read of its sources. The four first records keep 2026-12-11, the day of their first
-four reproductions. Their PBC reproductions were run on 2026-12-18 and did not move the date.
+four reproductions. Their PBC reproductions were run on 2026-12-18 and their QLX reproductions
+again on 2026-12-19, and neither moved the date.
 
 ## Reproductions without a result
 
@@ -111,6 +112,87 @@ scenario, at a physical error rate of one in a thousand, is above the budget for
 circuits, so the headline scenario of that reproduction is the second one in those two records.
 The cost table is above the budget for the 6x6 circuit.
 
+## The correction of QLX
+
+QLX 0.1.0 hands a logical qubit to a gate as two values, a patch and its syndrome record. The gates
+of its surface-code library take patches only. After a gate on two or three qubits the scheduler
+pairs the values with the arguments of the gate by position and loses the later qubits of the gate:
+the target of a CX, the second qubit of a CZ, the second and third qubit of a CCZ. A later gate on
+a lost qubit gets no task. The state of a T gate on such a qubit is still produced and is never
+injected. The run time and the idling term of the failure probability come from the tasks, so both
+can come out too low. The gate term comes from a count of gates that QLX makes in compiled code,
+and that count leaves out gates on such qubits as well. The smallest circuit that shows the defect
+is a CX and then a T gate on its target.
+
+`reproduce_qlx.py` corrects both while it runs. It holds no source of QLX and changes no file of
+the image, so `bin/qlx-python` still checks the checksum of the image as shipped.
+
+- Tasks. Before the scheduler walks a gate call, the script pairs the values of the call with the
+  arguments of the gate by type. QLX's own code then walks the gate. The script counts from the
+  circuit file the tasks that the gates require, and it stops unless the schedule holds exactly
+  those.
+- Gate term. The script checks that the gate term of QLX is its gate count times the error of one
+  gate. It then takes that error times the gates the circuit has.
+- Both sets of figures. Every piece is lowered once and scheduled twice. The figures of
+  `results.json` are the corrected ones, and its tool version says so. `tool_counts` of every
+  scenario holds, under names that begin with `as_shipped`, what the tool as shipped schedules and
+  what the script then selects.
+
+How the correction was checked. `tests/test_qlx_scheduler.py` runs on QLX itself and is skipped
+without it. In small circuits with gates on two and three qubits the schedule is written out by
+hand. In forty random circuits over the whole gate set, with swaps and feed-forward, every task of
+the corrected schedule depends on the last task of each qubit it acts on and on the production of
+its state, and on nothing else. The rule is walked from our own reading of the circuit. The same
+comparison fails for the tool as shipped on most of these circuits. For circuits with gates on one
+qubit only, as shipped and corrected give the same schedule task by task. Exchanging the two qubits
+of a CZ does not change the corrected schedule and changes the one as shipped. The same rule was
+walked on the circuits of all seven records, on each of their 33 distinct pieces at the first
+distance of the first scenario, 843,739 tasks in all. The corrected schedule follows it in every
+piece. The schedule as shipped follows it in two pieces only, the ends of the two Ch. 8 circuits,
+which hold gates on one qubit only. That check is no reproduction and is in no record. The figures
+that the new runs record for the tool as shipped equal the results the records held before, to the
+last digit.
+
+What was not checked. The durations QLX gives a task, its placement on the device and its failure
+terms are taken as they are. NVIDIA has not seen the correction. No other release of QLX was run.
+
+As shipped against corrected, for every scenario of the five records with a QLX result:
+
+| record | scenario | code cycles as shipped | corrected | distance as shipped | corrected | physical qubits as shipped | corrected | failure probability as shipped | corrected | tasks as shipped | state injections as shipped |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `su2-bt-2p1d-transport-lamm-2026` | `qlx-surface-ten-factories` | 256,506 | 256,518 | 17 | 17 | 269,520 | 269,520 | 0.00324 | 0.00324 | 160,830 of 184,512 | 56,526 of 62,208 |
+| `su2-bt-2p1d-transport-lamm-2026` | `qlx-atoms-tricycle-ccz` | 282,252 | 282,282 | 17 | 17 | 241,408 | 241,408 | 0.00337 | 0.00337 | 160,830 of 184,512 | 56,526 of 62,208 |
+| `su2-bt-2p1d-transport-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 282,252 | 282,282 | 11 | 11 | 123,136 | 123,136 | 0.00217 | 0.00217 | 160,830 of 184,512 | 56,526 of 62,208 |
+| `four-nucleon-correlator-lamm-2026` | `qlx-surface-ten-factories` | 90,891 | 90,891 | 15 | 15 | 92,476 | 92,476 | 0.0018 | 0.00181 | 62,559 of 67,247 | 25,388 of 25,632 |
+| `four-nucleon-correlator-lamm-2026` | `qlx-atoms-tricycle-ccz` | 87,962 | 87,963 | 15 | 15 | 75,824 | 75,824 | 0.00177 | 0.00177 | 62,559 of 67,247 | 25,388 of 25,632 |
+| `four-nucleon-correlator-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 87,962 | 87,963 | 9 | 9 | 55,088 | 55,088 | 0.00159 | 0.00159 | 62,559 of 67,247 | 25,388 of 25,632 |
+| `scalar-de-sitter-step-lamm-2026` | `qlx-surface-ten-factories` | 220,328 | 220,330 | 17 | 17 | 275,448 | 275,448 | 0.00334 | 0.00384 | 116,586 of 154,368 | 36,447 of 73,344 |
+| `scalar-de-sitter-step-lamm-2026` | `qlx-atoms-tricycle-ccz` | 220,328 | 220,330 | 17 | 17 | 275,448 | 275,448 | 0.00334 | 0.00384 | 116,586 of 154,368 | 36,447 of 73,344 |
+| `scalar-de-sitter-step-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 220,328 | 220,330 | 9 | 11 | 115,704 | 146,424 | 0.00881 | 0.00282 | 116,586 of 154,368 | 36,447 of 73,344 |
+| `logdet-staggered-lamm-2026` | `qlx-surface-ten-factories` | 40,838 | 40,848 | 13 | 13 | 91,084 | 91,084 | 0.0025 | 0.00251 | 34,107 of 38,475 | 11,340 of 11,424 |
+| `logdet-staggered-lamm-2026` | `qlx-atoms-tricycle-ccz` | 52,526 | 52,526 | 13 | 13 | 40,052 | 40,052 | 0.00313 | 0.00314 | 34,107 of 38,475 | 11,340 of 11,424 |
+| `logdet-staggered-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 52,526 | 52,526 | 7 | 7 | 31,412 | 31,412 | 0.00994 | 0.00998 | 34,107 of 38,475 | 11,340 of 11,424 |
+| `he4-dipole-hadamard-lamm-2026` | `qlx-surface-ten-factories` | 73,930 | 75,603 | 15 | 15 | 205,480 | 205,480 | 0.00241 | 0.00247 | 135,279 of 150,437 | 12,511 of 13,508 |
+| `he4-dipole-hadamard-lamm-2026` | `qlx-atoms-tricycle-ccz` | 100,815 | 102,479 | 15 | 15 | 102,340 | 102,340 | 0.00327 | 0.00332 | 135,279 of 150,437 | 12,511 of 13,508 |
+| `he4-dipole-hadamard-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 100,815 | 102,479 | 9 | 9 | 41,284 | 41,284 | 0.00266 | 0.00271 | 135,279 of 150,437 | 12,511 of 13,508 |
+
+The correction moves the code distance in one scenario. In the erasure row of the de Sitter
+record distance 9 is above the budget with the correction, and the script selects distance 11
+with 146,424 physical qubits, against 115,704 as shipped. Every other scenario keeps its distance
+and its physical qubits. There the code cycles grow by at most 2.3 percent, for the Ch. 3 circuit,
+and the failure probability by 0.01 to 15 percent. Every scenario still meets its budget of 0.01. As shipped the schedules leave out 0.7 to 50
+percent of the state injections and 7 to 24 percent of all tasks.
+
+The QLX runs of the two Ch. 8 circuits stopped before the correction and were not repeated in
+full. They stop on the factory term, which QLX sums over the state productions of the lowered
+circuit before it schedules. The correction acts on the tasks and on the gate term and cannot
+change that sum. The scheduling part of the corrected script was run on both circuits up to the
+stop, at distance 7 in the first scenario. The factory term is 0.031 for the 6x6 circuit and 0.033
+for the 8x8 circuit, as shipped and corrected alike, against the budget of 0.01. The corrected
+schedules hold all 1,909,800 and 2,039,424 tasks the circuits require, against 1,424,180 and
+1,627,584 as shipped. These figures are in `side_runs.json`. The first part of the script, the
+counts of QLX for the whole circuit, takes most of a run and was left out.
+
 ## What is here
 
 | path | purpose |
@@ -121,11 +203,11 @@ The cost table is above the budget for the 6x6 circuit.
 | `reproduce_qdk.py`, `reproduce_qlx.py`, `reproduce_bicycle.py`, `reproduce_pbc.py`, `reproduce_tables.py` | the reproduction scripts, copied unchanged into a record before it is run |
 | `bin/` | wrappers that start a reproduction in its own interpreter |
 | `build_records.py` | writes the record files from the models, the circuits and `text/` |
-| `stage.py` | lays out the inputs of one reproduction directory. A circuit of Chs. 3 and 8 has a measured and a unitary file, and each tool's scenario module names the one it is given. A script that `run.json` pins is left alone |
+| `stage.py` | lays out the inputs of one reproduction directory. A circuit of Chs. 3 and 8 has a measured and a unitary file, and each tool's scenario module names the one it is given. A script that `run.json` pins is left alone. The QLX directory of every record holds the script of today |
 | `registry.py` | runs QAC's own tools (`qacclaims validate`, `build`, `execute`) on `claims/` |
 | `schema_proposal/` | the changes to QAC's schema v1.0 that these records need |
 | `text/` | every sentence of the records |
-| `side_runs.json` | figures the sentences of the records of Chs. 3 and 8 quote from runs that are no reproduction: the stopped QLX runs, a patched scheduler, the stage times of the PBC runs, a depth diagnostic of the QDK, and the presets of the bicycle compiler |
+| `side_runs.json` | figures the sentences of the records of Chs. 3 and 8 quote from runs that are no reproduction: the stopped QLX runs, the scheduling part of the corrected QLX script on the two Ch. 8 circuits, the stage times of the PBC runs, a depth diagnostic of the QDK, and the presets of the bicycle compiler |
 | `claims/` | the records, in QAC's layout. Generated, never edited by hand |
 | `tests/` | checks of the counts, the committed results and the schemas |
 
@@ -144,19 +226,22 @@ python -m qac.registry execute              # rerun every reproduction and compa
 python -m pytest qac/tests -q
 ```
 
-A reproduction keeps the script it was run with. The scripts of QLX, the bicycle compiler, the PBC
+A reproduction keeps the script it was run with. The scripts of the bicycle compiler, the PBC
 compiler and the cost table were extended for the circuits of Chs. 3 and 8. The four first records
-were not rerun, and their directories hold the earlier scripts, whose checksums their `run.json`
-pins. `build_records` does not replace a script that `run.json` pins. To rerun one of the four
-with the script of today, remove its `run.json` and results and run `build_records`, which then
-copies the script of today. For a record of Chs. 3 and 8,
-`python -m qac.stage <slug> <reproduction>` lays out the inputs of one reproduction again.
+were not rerun with them, and their directories hold the earlier scripts, whose checksums their
+`run.json` pins. `build_records` does not replace a script that `run.json` pins. To rerun one of
+the four with the script of today, remove its `run.json` and results and run `build_records`, which
+then copies the script of today. For a record of Chs. 3 and 8,
+`python -m qac.stage <slug> <reproduction>` lays out the inputs of one reproduction again. The QLX
+script is the exception. It corrects a defect of the tool, so all five QLX reproductions were run
+again with it, and `python -m qac.stage <slug> qlx-2026-12` restages the QLX directory of any
+record.
 
 `execute` runs a QDK reproduction with the `python` on the path, which must be the environment of
 that reproduction's `requirements.lock.txt` (Python 3.10). It runs a QLX reproduction through
 `bin/qlx-python`, which needs `docker` and the QLX image loaded locally. On a machine without
 `docker` the wrapper runs the Python files of the image outside the container, after it has checked
-their checksum, and `results.json` then says so. The Ch. 3 run was made that way. It runs a bicycle
+their checksum, and `results.json` then says so. All five QLX runs were made that way. It runs a bicycle
 reproduction through `bin/bicycle-python`. That one needs a Python with Qiskit in `BICYCLE_PYTHON`
 and, in `BICYCLE_BIN`, the binaries `bicycle_compiler` and `bicycle_numerics` built with
 `cargo build --release --locked` at the commit named in `bicycle_scenarios.py`. It runs a PBC
@@ -170,7 +255,10 @@ and its `run.json` holds the wall time of that run: 0.4 to 1.6 hours for each of
 records, 0.7 hours for Ch. 3, 1.2 hours for the 6x6 circuit and 1.8 hours for the 8x8 circuit. The
 stage times of the three new runs add up to 2.2, 2.4 and 6.7 hours, which are the serial times on
 one machine. Those sums are from the timing logs of the runs. They are in `side_runs.json` and in
-the notes of the three PBC reproductions. The QLX run of Ch. 3 took 1.5 hours on one core.
+the notes of the three PBC reproductions. With the corrected script, which schedules every piece
+twice, the QLX runs took 5.7 hours for Ch. 3, 1.6 hours for the SU(2) transport record, 6 minutes
+for the four-nucleon correlator, 3.6 hours for the de Sitter step and 1.5 minutes for the
+log-determinant, each on one core.
 
 ## Not yet done
 
@@ -184,14 +272,19 @@ the notes of the three PBC reproductions. The QLX run of Ch. 3 took 1.5 hours on
   compiles no circuit on it.
 - The measured files on the bicycle and PBC compilers. Neither tool takes a classically controlled
   gate, so both ran the unitary files.
-- A rerun of the four first records with the scripts of today. The records keep the scripts they
-  were run with. In scratch copies the scripts of today gave the committed results for all four
-  with QLX and the cost table and for two of the four with the PBC compiler. The bicycle script
-  was not rerun on them.
+- A rerun of the four first records with the bicycle, PBC and cost-table scripts of today. The
+  records keep the scripts they were run with. In scratch copies the scripts of today gave the
+  committed results for all four with the cost table and for two of the four with the PBC
+  compiler. The bicycle script was not rerun on them.
 - The serial times of the PBC runs and the times of the stopped QLX runs in a `run.json`. They are
   in `side_runs.json` and in the sentences of the records.
-- The defect of the QLX scheduler stated in the QLX reproductions of the four first records. It is
-  stated here and in the Ch. 3 record.
+- A report of the QLX defect to NVIDIA, and a run on a release in which it is fixed. NVIDIA has
+  not reviewed the correction of the script.
+- A full run of the corrected QLX script on the two Ch. 8 circuits. Its scheduling part was run
+  up to the stop. Its first part, the counts of QLX for the whole circuit, was not repeated.
+- The round that the QLX device declares for an S gate and the injection times it declares. They
+  do not enter the run time of the schedule, in which an S gate has no task and an injection takes
+  no code cycle. The deviations of the QLX reproductions state what the device declares.
 - The cause of the Clifford load of the Ch. 3 circuit on the bicycle architecture. The compiled
   circuit has 58 measurements inside a module per T injection, against at most 11 in the other six
   records, and its run time is nearly the same at the two error rates. The compiled instructions
