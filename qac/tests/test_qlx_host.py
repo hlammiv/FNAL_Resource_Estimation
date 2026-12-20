@@ -1,10 +1,12 @@
 """The parts of the QLX reproduction script that run without QLX: its reading of the circuit
-files, the T-ladder length, the factory split and the cutting into pieces for the scheduler."""
+files, the T-ladder length, the factory split, the cutting into pieces for the scheduler, and
+the correction of lost qubits on stand-ins for QLX's objects. The correction on QLX itself is
+in test_qlx_scheduler.py."""
 
-import importlib.util
 import math
 import re
 import subprocess
+import types
 
 import pytest
 
@@ -22,8 +24,7 @@ def inst(request):
     return request.param
 
 
-# The four records that were run before the circuits with feed-forward existed. Their staged
-# reproduce.py is the script of that time (see test_records_qlx.py).
+# The four records whose circuits have no measurement with feed-forward.
 OLDER = ("su2-bt-2p1d-transport-lamm-2026", "four-nucleon-correlator-lamm-2026",
          "scalar-de-sitter-step-lamm-2026", "logdet-staggered-lamm-2026")
 HEAD = "OPENQASM 3.0;\nbit m;\nbit[2] c;\nqubit[4] q;\n"
@@ -242,25 +243,155 @@ def test_steps_of_an_assembled_circuit(inst, circuit):
             X.segments(text, ops, {**assembly, key: value})
 
 
-def test_older_circuits_are_read_and_cut_as_by_the_script_of_their_records(inst, circuit):
-    """The four older records keep the reproduce.py they were run with. The script of today
-    reads their circuits to the same gates, depth and pieces, so it would schedule the same."""
-    if inst.slug not in OLDER:
-        pytest.skip("run with the script of today")
+def test_required_tasks_of_a_small_circuit():
+    """Each gate and the tasks the device of the script gives it, counted by hand."""
+    _, ops = X.parse(HEAD + "h q[0];\nx q[1];\nz q[2];\ny q[0];\ns q[1];\nsdg q[2];\nt q[0];\ntdg q[1];\nrz(0.3) q[2];\n"
+                     "cx q[0], q[1];\ncz q[1], q[2];\ncy q[2], q[0];\nswap q[0], q[1];\nccx q[0], q[1], q[2];\n"
+                     "m = measure q[3];\nif (m) { cz q[0], q[1]; x q[3]; }\nc[0] = measure q[0];\n")
+    assert X.required_tasks(ops, 5) == {
+        "fabric.h": 1 + 2,                    # the Hadamard, and two around the CCZ of the Toffoli
+        "fabric.x": 1 + 1,                    # one plain, one conditioned
+        "fabric.z": 1,
+        "fabric.transversal_cx": 3 + 1 + 1,   # cx, cz, cy, the Toffoli, the conditioned cz
+        "fabric.produce_resource": 1 + 2 + 5, # one CCZ state, two T states, a ladder of five
+        "fabric.inject": 1 + 2 + 5,
+        "fabric.measure_product": 1,          # the measurement that is read
+        "fabric.mz": 1,                       # the final readout
+    }
+    assert X.required_gates(4, ops) == {"prep_z": 4, "measure_syndrome": 4 + 1, "h": 3, "x": 2, "z": 1,
+                                        "transversal_cx": 5, "measure_product": 1, "mz": 1, "dealloc": 1}
+    assert sum(X.required_tasks([], 3).values()) == 0 and X.required_gates(2, []) == {
+        "prep_z": 2, "measure_syndrome": 2, "h": 0, "x": 0, "z": 0, "transversal_cx": 0, "measure_product": 0,
+        "mz": 0, "dealloc": 0}
+
+
+def test_required_tasks_add_up_over_the_pieces(inst, circuit):
+    """The pieces of every circuit require the tasks of the whole circuit, and its states."""
     text, (n_qubits, ops) = circuit
-    path = R.CLAIMS / inst.slug / "reproductions" / Q.REPRODUCTION_ID / "reproduce.py"
-    spec = importlib.util.spec_from_file_location(f"staged_qlx_{inst.slug.replace('-', '_')}", path)
-    old = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(old)
-    old_n, old_ops = old.parse(text)
-    assert old_n == n_qubits and old_ops == [op[:2] for op in ops] and not any(X.conditioned(op) for op in ops)
-    assert old.rotation_depth(old_n, old_ops) == X.rotation_depth(n_qubits, ops)
     ladder = math.ceil(X.t_per_rotation(X.count(ops, "rz"), I.eps_syn(inst)))
-    assert old.t_per_rotation(X.count(ops, "rz"), I.eps_syn(inst)) == X.t_per_rotation(X.count(ops, "rz"), I.eps_syn(inst))
-    for spec_ in Q.SCENARIOS:
-        mine = X.plan(parts_of(inst, text, ops), ladder, spec_["max_tasks_per_piece"])
-        assert [([op[:2] for op in piece], times) for piece, times in mine] == old.pieces(old_ops, ladder, spec_["max_tasks_per_piece"])
-    assert X.classical_control(ops) == {}
+    whole = X.required_tasks(ops, ladder)
+    counts = L.logical_counts(text, inst.walk_steps)
+    states = counts["ccz_count"] + counts["t_count"] + ladder * counts["rotation_count"]
+    assert whole["fabric.inject"] == whole["fabric.produce_resource"] == states
+    assert whole["fabric.measure_product"] + whole["fabric.mz"] == counts["measurement_count"]
+    assert whole["fabric.measure_product"] == L.classical_control_counts(text)["feed_forward_measurement_count"]
+    summed = dict.fromkeys(whole, 0)
+    for piece, times in X.plan(parts_of(inst, text, ops), ladder, Q.SCENARIOS[0]["max_tasks_per_piece"]):
+        for task, number in X.required_tasks(piece, ladder).items():
+            summed[task] += times * number
+    # A measurement that a later piece still acts on is kept in its own piece as well, so the
+    # split between the two kinds of measurement is the only thing a cut may move.
+    for task in whole:
+        if task not in ("fabric.measure_product", "fabric.mz"):
+            assert summed[task] == whole[task], task
+    assert summed["fabric.measure_product"] + summed["fabric.mz"] == counts["measurement_count"]
+
+
+PATCH, SYNDROME, RESOURCE = "!fabric.patch<@c>", "!fabric.syndrome<@c>", "!fabric.resource<T>"
+
+
+def test_values_of_a_call_are_paired_by_type():
+    # one qubit: the patch is first, as shipped
+    assert X.paired([PATCH], [PATCH, SYNDROME]) == [0]
+    # two and three qubits: every patch argument gets a patch, the syndrome records are passed over
+    assert X.paired([PATCH, PATCH], [PATCH, SYNDROME, PATCH, SYNDROME]) == [0, 2]
+    assert X.paired([PATCH, PATCH, PATCH], [PATCH, SYNDROME] * 3) == [0, 2, 4]
+    # a gadget that takes the syndrome record gets it
+    assert X.paired([PATCH, SYNDROME], [PATCH, SYNDROME]) == [0, 1]
+    assert X.paired([PATCH, SYNDROME, PATCH], [PATCH, SYNDROME, PATCH, SYNDROME]) == [0, 1, 2]
+    assert X.paired([], []) == [] and X.paired([], [SYNDROME]) == []
+    for wanted, given in (([PATCH, PATCH], [PATCH, SYNDROME]),               # an argument without a value
+                          ([PATCH], [PATCH, SYNDROME, PATCH, SYNDROME]),     # a patch left over
+                          ([PATCH], [RESOURCE, PATCH]),                      # a value passed over that is no syndrome
+                          ([SYNDROME], [PATCH, SYNDROME]),
+                          ([PATCH], [])):
+        with pytest.raises(ValueError):
+            X.paired(wanted, given)
+
+
+def _fake_module():
+    """Stand-ins for the few attributes of QLX's objects that the correction reads: a module
+    with a CX gadget on two patches and a call that passes patch and syndrome of two qubits."""
+    def value(kind):
+        return types.SimpleNamespace(type=kind)
+
+    def op(name, **fields):
+        return types.SimpleNamespace(operation=types.SimpleNamespace(name=name), **fields)
+
+    ret = op("fabric.return", operands=[value(PATCH), value(PATCH)])
+    body = types.SimpleNamespace(arguments=[value(PATCH), value(PATCH)], operations=[op("fabric.transversal_cx"), ret])
+    gadget = op("fabric.gadget", attributes={"sym_name": '"cx_gadget"'}, regions=[types.SimpleNamespace(blocks=[body])])
+    other = op("fabric.gadget", attributes={"sym_name": '"h_gadget"'}, regions=[types.SimpleNamespace(blocks=[
+        types.SimpleNamespace(arguments=[value(PATCH)], operations=[op("fabric.h")])])])
+    module = types.SimpleNamespace(body=types.SimpleNamespace(operations=[op("fabric.code", attributes={}), other, gadget]))
+    operands = [value(PATCH), value(SYNDROME), value(PATCH), value(SYNDROME)]
+    results = [value(PATCH), value(SYNDROME), value(PATCH), value(SYNDROME)]
+    call = op("fabric.call", attributes={"callee": "@cx_gadget"}, operands=operands, results=results, marker="the call")
+    return module, call
+
+
+def test_corrected_call_hands_the_shipped_handling_the_paired_values():
+    module, call = _fake_module()
+    seen = []
+
+    def shipped(expander, op, mult):
+        seen.append((op.operands, op.results, op.attributes, op.marker, mult))
+        return "done"
+
+    expander = types.SimpleNamespace(module=module)
+    assert X.corrected_call(shipped)(expander, call, 3) == "done"
+    operands, results, attributes, marker, mult = seen[0]
+    assert [id(v) for v in operands] == [id(call.operands[0]), id(call.operands[2])]       # the two patches
+    assert [id(v) for v in results] == [id(call.results[0]), id(call.results[2])]
+    assert attributes is call.attributes and marker == "the call" and mult == 3            # all else is the call itself
+    assert len(call.operands) == 4 and len(call.results) == 4                             # and the call is not changed
+    # a callee that is not in the module, a gadget without a return, and values that cannot be paired stop the run
+    call.attributes = {"callee": "@missing"}
+    with pytest.raises(SystemExit, match="does not find the gadget 'missing'"):
+        X.corrected_call(shipped)(expander, call, 1)
+    call.attributes = {"callee": "@h_gadget"}
+    with pytest.raises(SystemExit, match="cannot read what the gadget 'h_gadget' returns"):
+        X.corrected_call(shipped)(expander, call, 1)
+    call.attributes = {"callee": "@cx_gadget"}
+    call.operands = call.operands[:2]
+    with pytest.raises(SystemExit, match="at a call of 'cx_gadget'"):
+        X.corrected_call(shipped)(types.SimpleNamespace(module=module), call, 1)
+    assert len(seen) == 1
+
+
+def test_gate_term_of_the_script():
+    """QLX's gate term must be its count times the rate. The script's is the rate times the
+    gates of the circuit. A count the script cannot account for stops the run."""
+    def counts(compute, factory=None):
+        return types.SimpleNamespace(per_region={
+            "compute": types.SimpleNamespace(role="compute", gate_counts=compute),
+            "t_factory_0": types.SimpleNamespace(role="factory", gate_counts=factory or {})})
+
+    rate = 3e-10
+    required = {"prep_z": 3, "measure_syndrome": 3, "h": 4, "transversal_cx": 2}
+    held = {"prep_z": 3, "measure_syndrome": 3, "h": 1, "transversal_cx": 2}
+    budget = types.SimpleNamespace(p_gadget=9 * rate)
+    counted, term = X.gate_term(counts(held), budget, rate, required, "test")
+    assert counted == 9 and term == pytest.approx(12 * rate, rel=1e-12)
+    # nothing lost: the script's term is QLX's
+    counted, term = X.gate_term(counts(required), types.SimpleNamespace(p_gadget=12 * rate), rate, required, "test")
+    assert counted == 12 and term == pytest.approx(12 * rate, rel=1e-12)
+    for bad_counts, bad_budget in ((counts(held), types.SimpleNamespace(p_gadget=9.1 * rate)),           # another rule
+                                   (counts({**held, "h": 5}), types.SimpleNamespace(p_gadget=13 * rate)),  # more than the circuit has
+                                   (counts({**held, "s": 1}), types.SimpleNamespace(p_gadget=10 * rate)),  # a gate the script does not know
+                                   (counts(held, {"h": 1}), budget)):                                   # gates in a factory
+        with pytest.raises(SystemExit):
+            X.gate_term(bad_counts, bad_budget, rate, required, "test")
+
+
+def test_script_says_what_it_corrects():
+    """The script names the correction in the tool version it records, and keeps no source of QLX."""
+    source = (R.HERE / "reproduce_qlx.py").read_text(encoding="utf-8")
+    assert X.MODES == ("as_shipped", "corrected") and X.CORRECTION in source
+    assert 'f"{qlx.__version__}, {CORRECTION}"' in source
+    assert "The correction of lost qubits." in X.__doc__ and "changes no file of QLX" in X.__doc__
+    for theirs in ("_copy_value_state", "_walk_block", "value_to_region", "Copyright"):
+        assert theirs not in source
 
 
 def test_scenario_mirrors_the_first_qdk_one():

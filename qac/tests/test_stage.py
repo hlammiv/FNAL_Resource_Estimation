@@ -54,8 +54,9 @@ def test_committed_layout_is_what_stage_writes(pair):
     assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, variant)
     assert (d / "instance.json").read_text() == json.dumps(stage.staged_instance(inst, repro), indent=2) + "\n"
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(list(repro["scenarios"])))
-    if I.has_unitary_variant(inst):
+    if I.has_unitary_variant(inst) or repro["id"] in stage.RESTAGED_IN_EVERY_RECORD:
         # The four older records keep the script they were run with until they are rebuilt.
+        # The QLX script is the one of today in every record.
         assert (d / "reproduce.py").read_bytes() == (R.HERE / repro["script"]).read_bytes()
 
 
@@ -120,7 +121,7 @@ def test_layout_writes_the_four_inputs_and_nothing_else(inst, tmp_path):
     assert written == sorted(f"reproductions/{r['id']}/{name}" for r in BR.REPRODUCTIONS for name in STAGED)
     for repro in BR.REPRODUCTIONS:
         for name in STAGED:
-            if name == "reproduce.py" and not I.has_unitary_variant(inst):
+            if name == "reproduce.py" and not I.has_unitary_variant(inst) and repro["id"] not in stage.RESTAGED_IN_EVERY_RECORD:
                 continue
             assert (tmp_path / inst.slug / "reproductions" / repro["id"] / name).read_bytes() == \
                    (committed(inst, repro) / name).read_bytes(), (repro["id"], name)
@@ -139,6 +140,12 @@ def test_stage_command_touches_one_directory(tmp_path, monkeypatch, capsys):
         with pytest.raises(SystemExit):
             stage.main(bad)
     assert not (tmp_path / "logdet-staggered-lamm-2026").exists()
+    # except its QLX reproduction, which holds the script of today in every record
+    assert stage.RESTAGED_IN_EVERY_RECORD == (BR.Q.REPRODUCTION_ID,)
+    assert stage.main(["logdet-staggered-lamm-2026", BR.Q.REPRODUCTION_ID]) == 0
+    staged = tmp_path / "logdet-staggered-lamm-2026" / "reproductions" / BR.Q.REPRODUCTION_ID
+    assert sorted(p.name for p in staged.iterdir()) == sorted(STAGED)
+    assert (staged / "reproduce.py").read_bytes() == (R.HERE / "reproduce_qlx.py").read_bytes()
 
 
 def test_number_slots_of_a_record_with_two_variants():

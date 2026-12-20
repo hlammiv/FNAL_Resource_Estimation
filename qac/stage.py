@@ -11,7 +11,8 @@ Writes into qac/claims/<slug>/reproductions/<reproduction id>/ and nowhere else:
 It leaves results.json, run.json and requirements.lock.txt alone, and it writes no file of the
 record outside that directory. `python -m qac.build_records` calls the same function for every
 reproduction of a record. The command is for a record whose circuit has two variants, after the
-tool's `CIRCUIT_VARIANT` or its script has changed. It refuses any other record.
+tool's `CIRCUIT_VARIANT` or its script has changed, and for the QLX reproduction of every
+record, whose directories all hold the script of today. It refuses any other pair.
 
 Which script. A reproduction that has been run keeps the script it was run with. run.json pins
 that script by checksum, so `python -m qac.build_records` leaves a reproduce.py alone when the
@@ -48,6 +49,10 @@ from . import instances as I
 from .registry import CLAIMS
 
 HERE = Path(__file__).resolve().parent
+# Reproductions that the command restages in every record, also one with a single circuit file.
+# The QLX script corrects a defect of the tool (see qac/reproduce_qlx.py), so no record keeps an
+# earlier one.
+RESTAGED_IN_EVERY_RECORD = ("qlx-2026-12",)
 
 
 def staged_variant(inst: I.Instance, repro: dict) -> str:
@@ -137,8 +142,8 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"usage: python -m qac.stage <slug> <reproduction id>\n"
                          f"slugs: {', '.join(I.BY_SLUG)}\nreproduction ids: {', '.join(by_id)}")
     inst = I.BY_SLUG[args[0]]
-    if not I.has_unitary_variant(inst):
-        raise SystemExit(f"{inst.slug} has one circuit file, so no reproduction of it has a choice to restage. "
+    if not I.has_unitary_variant(inst) and args[1] not in RESTAGED_IN_EVERY_RECORD:
+        raise SystemExit(f"{inst.slug} has one circuit file, so {args[1]} has no choice to restage. "
                          "Its inputs are written by python -m qac.build_records only")
     stage_reproduction(inst, CLAIMS / args[0] / "reproductions" / args[1], by_id[args[1]], keep_run_script=False)
     print(f"{args[0]}/reproductions/{args[1]}")
