@@ -34,7 +34,7 @@ what_this_does_not_show:
   - The couplings and the field grid in the file are stand-ins. The chapter and the model fix neither for this benchmark. The counts do not depend on the angles. Whether these couplings give a decay of the false vacuum within the 20 steps was not tested.
   - The 174 qubits match the model by allocation. The circuit needs 145 qubits and would use 180 with one ancilla per site. It allocates the model's 30 workspace qubits. The model names them the workspace of the Fourier transforms since the ruling and does not derive their number from a circuit.
   - The file is the evolution only. The ramp that prepares the false vacuum, the false-vacuum projector and the readout are not built, and the model has no construction for them.
-  - The circuit's form assumes that the readout is in the field basis. That is a ruling of the source's author, and the projector is not built, so nothing checks it. A readout in another basis needs the last half diagonal layer and the last centering layer. The model gives 949,442 T gates for that case, and no circuit was built for it.
+  - The circuit's form assumes that the readout is in the field basis. That is a ruling of the source's author, and the projector is not built, so nothing checks it. A readout in another basis needs the last half diagonal layer and the last centering layer. The model gives 936,482 T gates for that case, and no circuit was built for it.
   - The Trotter error of the step was sized on toy lattices only, with the reference of the source's checker. On a 2x2 lattice with 16 points per site and 20 steps of the same length, the second-order product has a state infidelity of 0.016 against the exact evolution and the first-order product 0.189. The circuit's form gives the field probabilities of the second-order product. The logarithmic slope of a false-vacuum probability between 10 and 20 steps is 8 percent too high in that form and 30 percent at first order. On a 3x2 lattice with 8 points per site the same slope is 14 percent too high in that form and 24 percent at first order. The state and the projector of that check are chosen for it, and it is not the benchmark observable.
   - The record does not check the circuit against the physics. The source did, block by block from the QASM text, in 740 contiguous pieces that exhaust the gate list, with errors at or below 7.3e-15. A reviewer checked the first-order circuit of before the ruling with a second parser and reference. The pass that built the circuit's form extended that checker to it and ran it again, and the form was then reviewed independently, with a third parser, simulator and Hamiltonian, and found sound. Complete circuits were run as statevectors up to 28 qubits in both forms. The 174-qubit circuit was not run as one statevector. No periodic lattice with four distinct neighbours per site was run as a statevector at 16 field points per site. The smallest such lattice, 3x3, has 36 qubits. The rotation synthesis and the digitization error on this lattice were not simulated.
   - The counts are upper bounds for these constructions and were not minimized.
@@ -43,7 +43,7 @@ what_this_does_not_show:
 finding_notes:
   logical_qubits: The circuit file holds the 174 qubits the source states. The match is by allocation of the model's 30 workspace qubits.
   hard_operations: The estimator's counts fold to the circuit's own T count, which is the reported figure. The circuit and the model agree on every line item.
-  runtime_seconds: The source assumes one T gate per microsecond and no time for a measurement. The estimator schedules lattice surgery at the code distance it selects and counts each measurement as one logical step.
+  runtime_seconds: The source takes the larger of one T gate per microsecond and ten microseconds per layer of its reaction depth, which holds the layers of erasure measurements. For this circuit the T gates set it. The estimator schedules lattice surgery at the code distance it selects and counts each measurement as one logical step.
 
 links:
   - label: Circuit directory with the manifest and the verification record
@@ -57,7 +57,7 @@ deviations:
 
 qdk_deviations:
   - aspect: Mid-circuit measurements
-    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per layer of measurements on the longest path
     used: Each of the 4,320 measurements of the file as one logical step. The classically controlled gates are Clifford gates and add no count
     why: The estimator counts every measurement of the file. They are about five percent of its logical steps for this circuit.
   - aspect: Rotation depth
@@ -83,7 +83,7 @@ qlx_attempt:
     as shipped and corrected alike.
   notes:
     - The run stopped after about 2.1 hours on one core of a 32-core workstation. No run.json exists, so that time is not in the record. The time and the failure per T state are in qac/side_runs.json of the source repository.
-    - The directory holds the script that was run, from start to stop. Its scheduling part was also run on a side in the first scenario at the first listed distance, with every piece scheduled as shipped and corrected. The figures of that run are in qac/side_runs.json of the source repository.
+    - The directory holds the script of today. It differs from the script that was run only in the fold of the counts at four T gates per Toffoli. The fold enters neither the schedule nor the check the run stopped on. The scheduling part of the script was also run on a side in the first scenario at the first listed distance, with every piece scheduled as shipped and corrected. The figures of that run are in qac/side_runs.json of the source repository.
     - QLX's own counts of the whole circuit are the first part of the script and are not written out when the script stops. The QDK and the cost-table script give the counts of this circuit.
     - Only the first scenario was reached. That the two neutral-atom scenarios stop in the same way rests on the failure per T state measured on a piece of the earlier circuit, not on a run of those scenarios.
 
@@ -95,8 +95,8 @@ bicycle_deviations:
     why: Qiskit reads the classically controlled gates, but its rewriting into Pauli rotations stops at them, and the input of the compiler has no classical condition. Nothing was scaled back to the measured circuit.
   - aspect: T injections
     reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
-    used: 2,744,964 T injections, 2.9 times that fold
-    why: The Toffoli and T gates agree exactly. Gridsynth at the tolerance of one rotation spends about 67 T gates on each of the 39,600 rotations, where the source's repeat-until-success rule spends about 22.
+    used: 2,744,964 T injections, 3.0 times that fold
+    why: Qiskit writes each Toffoli gate as seven T gates, where the fold counts four. Gridsynth at the tolerance of one rotation spends about 67 T gates on each of the 39,600 rotations, where the source's repeat-until-success rule spends about 22.
   - aspect: Failure budget at a physical error rate of one in a thousand
     reported: Not stated
     used: A failure probability of 0.059 for the first scenario, above the budget of 0.01. The row is kept and marked in results.json
@@ -109,8 +109,8 @@ pbc_deviations:
     why: The compiler takes a unitary circuit and stops at a classically controlled gate. Nothing was scaled back to the measured circuit.
   - aspect: T count after lowering
     reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
-    used: 2,393,280 T-like rotations after the tool's gridsynth step, 2.5 times that fold
-    why: Gridsynth at the tool's worst-case budget spends 59 T gates per rotation, where the source's repeat-until-success rule spends about 22.
+    used: 2,393,280 T-like rotations after the tool's gridsynth step, 2.6 times that fold
+    why: Gridsynth at the tool's worst-case budget spends 59 T gates per rotation, where the source's repeat-until-success rule spends about 22. The tool also writes each Toffoli gate as seven T gates, where the fold counts four.
 pbc_notes:
   - This circuit is 20 steps and no epilogue, and step 1 differs from the other steps in the angles of 1,692 rotations. The script compiles the generic step once, in six pieces, and counts it 20 times. Step 1 is lowered and counted but not compiled. It has 144 fewer T-like rotations than the generic step, so the compiled total is 144 above that of the whole circuit.
   - No pieces of this circuit were compiled together, so the slack of the summed depth was not measured for it.
@@ -118,13 +118,13 @@ pbc_notes:
 
 tables_deviations:
   - aspect: Feed-forward
-    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per layer of measurements on the longest path
     used: No time and no failure term for the 4,320 measurements with feed-forward and the 8,640 classically controlled gates
     why: The table has a rate per T gate from the paper's compiled factoring circuit. Whether that rate contains the time of measurement and feed-forward was not checked.
   - aspect: Failure estimate
     reported: Not stated
-    used: A failure estimate of 0.079, which is 7.9 times the budget of 0.01. The row is kept and marked in results.json
-    why: By the script's own sum the fixed code and factories reach the budget at 115,109 T gates, and this circuit has 909,452. The factory term alone is 0.033.
+    used: A failure estimate of 0.078, which is 7.8 times the budget of 0.01. The row is kept and marked in results.json
+    why: By the script's own sum the fixed code and factories reach the budget at 115,109 T gates, and this circuit has 896,492. The factory term alone is 0.032.
 tables_notes:
   - The script counts the circuit with a port of our own reader, so its counts are not independent of ours.
 
@@ -219,7 +219,7 @@ logical_paragraph: >-
 qdk_note: >-
   The estimator counts each of the {{ reproductions.1.results.logical.measurement_count | n }}
   measurements as one logical step, which is about five percent of the steps of this circuit. The
-  source counts no time for them. With at most ten factories the estimator stretches the circuit
+  source counts ten microseconds per layer of them on the longest path. With at most ten factories the estimator stretches the circuit
   fourfold.
 qlx_section: >-
   **A second tool.** We also gave the file to CUDA-Q Logical (QLX), which replays it gate by gate
@@ -240,7 +240,7 @@ bicycle_intro: >-
   rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus
   ran the unitary variant of the circuit. That file has
   {{ reproductions.[[i_bicycle]].results.logical.toffoli_count | n }} Toffoli gates and folds to
-  {{ reproductions.[[i_bicycle]].results.derived.hard_operations | n }} T gates, [[unitary_ratio]]
+  [[unitary_fold]] T gates, [[unitary_ratio]]
   times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites
   the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each
   rotation of another angle, with about
@@ -290,13 +290,13 @@ pbc_intro: >-
   {{ reproductions.0.results.physical.1.tool_counts.mean_pauli_weight }} qubits on average.
 pbc_comparison: >-
   The two tools ran different variants of the circuit. The makespan is 6.7 times the QDK's run
-  time. The compiler schedules 2.5 times the T gates of the source's fold, since gridsynth spends
+  time. The compiler schedules 2.6 times the T gates of the source's fold, since gridsynth spends
   59 T gates per rotation where the source's rule spends about 22. Of its batches, 48 percent are
   in the highest surgery tier at 4d cycles. Thirty factories shorten the makespan by 43 percent,
   so the supply of magic states limits it.
 qlx_comparison: >-
   QLX gave no schedule of this circuit under the shared scenarios, so the record has no second
-  surface-code figure. The source's rate of T gates gives
+  surface-code figure. The source's wall rule gives
   {{ reported.figures.runtime_seconds.value | g }} s, and the QDK with at most ten factories gives
   {{ reproductions.1.results.physical.4.runtime_seconds | g }} s.
 bicycle_comparison: >-

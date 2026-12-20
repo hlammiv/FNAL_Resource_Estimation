@@ -25,6 +25,8 @@ from qac import qlx_scenarios as Q
 from qac import registry as R
 from qac import reproduce_qlx as X
 
+from _ruling import check_script, t_per_toffoli
+
 QLX_VERSION = "0.1.0"
 OLDER = ("su2-bt-2p1d-transport-lamm-2026", "four-nucleon-correlator-lamm-2026",
          "scalar-de-sitter-step-lamm-2026", "logdet-staggered-lamm-2026")
@@ -110,7 +112,7 @@ def circuit(inst):
 def test_staged_inputs(inst):
     d = repro_dir(inst)
     assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, Q.CIRCUIT_VARIANT)
-    assert (d / "reproduce.py").read_bytes() == (R.HERE / "reproduce_qlx.py").read_bytes()
+    check_script(d, R.HERE / "reproduce_qlx.py")
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(Q.SCENARIOS))
     staged = json.loads((d / "instance.json").read_text())
     assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == Q.REPRODUCTION_ID
@@ -143,7 +145,8 @@ def test_tier0_counts_equal_ours_and_the_qdk(inst, results):
         skip = set() if inst.slug in OLDER else {"rotation_depth"}
         assert {k: v for k, v in results["logical"].items() if k not in skip} == \
                {k: v for k, v in other["logical"].items() if k not in skip}
-        assert results["derived"]["hard_operations"] == other["derived"]["hard_operations"]
+        if t_per_toffoli(results) == t_per_toffoli(other):
+            assert results["derived"]["hard_operations"] == other["derived"]["hard_operations"]
         assert results["inputs"] == other["inputs"]
 
 
@@ -165,7 +168,8 @@ def test_tooling_names_the_image(inst, results):
 
 def test_fold_of_the_counts(inst, results):
     logical, derived = results["logical"], results["derived"]
-    fold = I.hard_operations(logical["toffoli_count"], logical["t_count"], logical["rotation_count"], derived["eps_syn"])
+    fold = I.hard_operations(logical["toffoli_count"], logical["t_count"], logical["rotation_count"], derived["eps_syn"],
+                             t_per_toffoli(results))
     assert derived["hard_operations"] == round(fold) and derived["eps_syn"] == I.eps_syn(inst)
 
 

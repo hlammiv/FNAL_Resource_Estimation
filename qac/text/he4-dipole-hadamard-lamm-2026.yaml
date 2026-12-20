@@ -32,19 +32,19 @@ classical_status_note: >-
 what_this_does_not_show:
   - The loaded state is the study's stand-in for the 4He ground state, from a Minnesota potential with a Lawson term. It is not a chiral ground state. Another state changes the angles and the list of configurations, and the counts only through the number of configurations.
   - The model keeps a generic tree of 31 rotation angles for the coefficient preparation. The circuit needs 19, because 12 angles vanish for this operator in the order of its strings. That is the whole difference between the circuit's T count and the model's, 201.5 T gates. The 19 depend on the order of the strings and were not minimized.
-  - The circuit leaves out the inverse of the coefficient preparation, as the model's Hadamard-test shot does since the ruling. Only the test qubit is measured, so its statistics do not depend on that block. A circuit that reuses the block encoding, such as amplitude estimation, needs it. The source's exported files keep it, and with it the shot has 89,617 T gates.
+  - The circuit leaves out the inverse of the coefficient preparation, as the model's Hadamard-test shot does since the ruling. Only the test qubit is measured, so its statistics do not depend on that block. A circuit that reuses the block encoding, such as amplitude estimation, needs it. The source's exported files keep it, and with it the shot has 51,544 T gates.
   - The shot is under the reference count of 100,000 T gates only if each AND ancilla is erased by a measurement with feed-forward. That is the chapter's stated convention since the ruling. With a second Toffoli per ancilla it has [[unitary_fold]] T gates.
   - The record does not check the circuit against the physics. The source did. The builder's checker and a checker by a reviewer who did not write the generator each ran the source's 106-qubit file with the inverse of the coefficient preparation whole from the QASM text as a sparse statevector, with four records of measurement outcomes, to a deviation of 4.7e-13 or less. The record's file is that file with the block removed. It was recounted and compared with the generator, and it was not run whole. At D = 100 the file with the block removed was run whole and gave the same expectation value to 1e-12. The files were run on the one input state they are built for. The rotation synthesis, the shots and the statistics of the estimator were not simulated.
-  - The reported wall time follows from the T count alone. The model's T depth of 4,920 layers takes each multi-controlled flip as a tree of AND gates, and that tree is not built. The circuit builds a ladder and has a T depth of 12,666 layers. The model records that depth and the shot time its floor of ten microseconds per layer gives, 0.127 s against the reported 0.0896 s.
+  - The reported wall time follows from the model's reaction depth of 9,824 layers. The model's T depth of 4,920 layers takes each multi-controlled flip as a tree of AND gates, and that tree is not built. The other 4,904 layers are erasure measurements. The circuit builds a ladder and has a T depth of 12,666 layers and a reaction depth of 25,321. The model records that depth and the shot time it gives, 0.253 s against the reported 0.0983 s.
   - The counts are upper bounds for these constructions, and nothing was minimized. Of the 29 rotations, 12 lie within the synthesis tolerance of a multiple of π/4 and are still counted as arbitrary rotations, 190 T gates in all.
   - The cut at 600 configurations falls inside a group of 24 configurations of equal amplitude, of which 11 are kept. Rounding in the sort decides which. The loaded state is thus not unique, and a data file made on another machine can give another QASM text and another checksum. The counts do not change.
   - Qiskit and the PBC compiler cannot take a classically controlled gate. Their reproductions ran the unitary variant of the circuit, and no bicycle or PBC figure exists for the record's circuit.
   - QLX schedules the classically controlled gates with no wait for the measurement outcome. The QLX run time is not corrected for that.
 
 finding_notes:
-  logical_qubits: The circuit file holds 106 qubits. The source states 120 to 170, which is 40 system qubits and an allowance of 80 to 130 ancillas.
+  logical_qubits: The circuit file holds the 106 qubits that the source states for the shot at D = 600. They are 40 mode qubits, 10 index qubits, 37 workspace qubits, 13 qubits for the phase-gradient state, one test qubit and five address qubits. The model also provisions a band of 120 to 170 qubits.
   hard_operations: The reported figure is the model's. The estimator's counts fold to the circuit's own figure, which is lower because the circuit's rotation tree has 19 angles where the model counts 31.
-  runtime_seconds: The source assumes one T gate per microsecond and no time for a measurement. Its figure follows from the T count. For the depth of the circuit as built the model records 0.127 s by its own floor. The estimator schedules lattice surgery at the code distance it selects and counts each measurement as one logical step.
+  runtime_seconds: The source's figure follows from its reaction depth, at ten microseconds per layer of T gates or of erasure measurements. For the depth of the circuit as built the model records 0.253 s. The estimator schedules lattice surgery at the code distance it selects and counts each measurement as one logical step.
 
 links:
   - label: Circuit directory with the verification record
@@ -55,24 +55,20 @@ deviations:
     reported: "[[hard_ops_exact]] T gates, the model at D = 600 with 12,691 Toffoli gates and 41 rotations"
     used: "The record's circuit, which folds to [[circuit_fold]] T gates from [[toffoli]] Toffoli gates, [[rotations]] rotations and [[fixed_t]] T gate"
     why: The Toffoli gates are equal line by line. The model's 41 rotations are ten of the phase-gradient state and a generic tree of 31 angles for the coefficient preparation. The circuit has the same ten and 19 angles in the tree, because 12 vanish for this operator. The reported Toffoli, rotation and T counts are the circuit's, so they fold to the circuit's figure and not to the reported T count.
-  - aspect: Logical qubits
-    reported: 40 system qubits and an allowance of 80 to 130 ancillas
-    used: The 106 qubits of the circuit file
-    why: The circuit allocates 40 mode qubits, 10 index qubits, 37 workspace qubits, 13 qubits for the phase-gradient state, one test qubit and five address qubits. The allowance is not derived from a circuit.
   - aspect: T depth and wall time
-    reported: A wall time of 0.0896 s from the T count at one T gate per microsecond. The model's T depth at D = 600 is 4,920 layers, with each multi-controlled flip taken as a tree of AND gates
-    used: The record's circuit has a longest path of 12,666 layers, 2.57 times that value. The model records the depth of the ladder the circuit builds as 12,666 layers and the shot time it gives as 0.127 s
-    why: The tree of AND gates is not built. The circuit uses a ladder on one shared workspace, as the count of the model's source does. It has 7.1 T gates per layer, below the ten that ten factories supply, so the model's floor of ten microseconds per layer sets its shot time. The model keeps the tree as its headline and records the ladder beside it. No tool of this record uses that floor.
+    reported: A wall time of 0.0983 s from a reaction depth of 9,824 layers at ten microseconds each. The model's T depth at D = 600 is 4,920 layers, with each multi-controlled flip taken as a tree of AND gates
+    used: The record's circuit has a T depth of 12,666 layers, 2.57 times that value, and a reaction depth of 25,321 layers. The model records the depth of the ladder the circuit builds as 12,666 layers and the shot time it gives as 0.253 s
+    why: The tree of AND gates is not built. The circuit uses a ladder on one shared workspace, as the count of the model's source does. It has 2.0 T gates per layer of its reaction depth, below the ten that ten factories supply, so ten microseconds per layer sets its shot time. The model keeps the tree as its headline and records the ladder beside it. No tool of this record waits ten microseconds per layer.
 
 qdk_deviations:
   - aspect: Mid-circuit measurements
-    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per layer of measurements on the longest path
     used: Each of the 12,692 measurements of the file as one logical step. The classically controlled gates are Clifford gates and add no count
     why: The estimator counts every measurement of the file. They are about a quarter of its logical steps for this circuit.
 
 qlx_deviations:
   - aspect: Feed-forward
-    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per layer of measurements on the longest path
     used: Non-destructive Z measurements, with each classically controlled Clifford gate scheduled on every outcome and no wait for the outcome
     why: This is how the scheduler of QLX places a conditional block. The reaction time of the device does not enter the rounds of these gates, so the run time is a lower figure for a machine that must wait.
 qlx_notes:
@@ -85,8 +81,8 @@ bicycle_deviations:
     why: Qiskit reads the classically controlled gates, but its rewriting into Pauli rotations stops at them, and the input of the compiler has no classical condition. Nothing was scaled back to the measured circuit.
   - aspect: T injections
     reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
-    used: 178,731 T injections, 0.3 percent more
-    why: The Toffoli and T gates agree exactly. Gridsynth at the tolerance of one rotation spends about 36 T gates on each of the 29 rotations, where the source's repeat-until-success rule spends about 16.
+    used: 178,731 T injections, 1.75 times that fold
+    why: Qiskit writes each Toffoli gate as seven T gates, where the fold counts four. Gridsynth at the tolerance of one rotation spends about 36 T gates on each of the 29 rotations, where the source's repeat-until-success rule spends about 16.
   - aspect: Clifford instructions per T injection
     reported: Not stated
     used: 58 measurements inside a module, 60 automorphisms and 6.9 measurements between modules per T injection. The other six records of this set have at most 11, 9.1 and 2.9
@@ -99,14 +95,14 @@ pbc_deviations:
     why: The compiler takes a unitary circuit and stops at a classically controlled gate. Nothing was scaled back to the measured circuit.
   - aspect: T count after lowering
     reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
-    used: 172,781 T-like rotations after the tool's lowering, 0.97 of that fold
-    why: The tool lowers with Qiskit at an optimization level that merges T gates of neighbouring Toffoli gates. That cause is from a probe outside the record. results.json has no T count per rotation for this circuit, because the T-like count less seven per Toffoli is negative.
+    used: 172,781 T-like rotations after the tool's lowering, 1.69 times that fold
+    why: The tool writes each Toffoli gate as seven T gates, where the fold counts four, and it lowers with Qiskit at an optimization level that merges T gates of neighbouring Toffoli gates. The second cause is from a probe outside the record. results.json has no T count per rotation for this circuit, because the T-like count less seven per Toffoli is negative.
 pbc_notes:
   - The duration in run.json is the wall time of a run that compiled three pieces at a time. The stage times of that run add up to 2.2 hours, which is the serial time on one machine. The sum is in qac/side_runs.json of the source repository.
 
 tables_deviations:
   - aspect: Feed-forward
-    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per layer of measurements on the longest path
     used: No time and no failure term for the 12,691 measurements with feed-forward and the 25,382 classically controlled gates
     why: The table has a rate per T gate from the paper's compiled factoring circuit. Whether that rate contains the time of measurement and feed-forward was not checked.
 tables_notes:
@@ -115,7 +111,7 @@ tables_notes:
 overrides:
   what_this_shows:
     - The QDK, QLX and the cost-table script read the record's circuit, with its mid-circuit measurements and classically controlled gates. Each finds the Toffoli, T and rotation counts that the source gives for the circuit. The reader of the cost-table script is a port of ours.
-    - "The fold of those counts under the source's synthesis rule is the circuit's own T count per shot, [[circuit_fold]]. It is 0.998 of the model's figure, which the record reports. The Toffoli gates are equal, and the difference is in the rotation tree of the coefficient preparation."
+    - "The fold of those counts under the source's synthesis rule is the circuit's own T count per shot, [[circuit_fold]]. It is 0.996 of the model's figure, which the record reports. The Toffoli gates are equal, and the difference is in the rotation tree of the coefficient preparation."
     - The source reports no physical resources. The scenarios give physical qubits and run time for one shot of this circuit.
     - Qiskit and the PBC script read the unitary variant of the circuit and find twice the Toffoli gates. The two compilers give a schedule of that variant, with its run time for several supplies of magic states.
   interpretation: >-
@@ -159,9 +155,9 @@ claim_counts: >-
   gates and 41 rotations. The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli
   gates, {{ reported.figures.rotation_count.value | n }} rotations and
   {{ reported.figures.t_count.value | n }} T gate, which the record reports as the source's counts.
-  Under the source's conventions they fold to [[circuit_fold]] T gates, 0.998 of the model's
+  Under the source's conventions they fold to [[circuit_fold]] T gates, 0.996 of the model's
   figure. The conventions are {{ assumptions_as_reported.t_gates_per_toffoli.value }} T gates per
-  Toffoli, the T gates written in the circuit, and repeat-until-success synthesis of the rotations
+  AND gate and none for its erasure by a measurement, the T gates written in the circuit, and repeat-until-success synthesis of the rotations
   at a total synthesis error of {{ assumptions_as_reported.synthesis_error_per_shot.value | g }}
   per shot. The Toffoli gates agree line by line. The model keeps a generic tree of 31 rotation
   angles for the coefficient preparation, where the circuit has 19. The reported counts thus do
@@ -189,13 +185,13 @@ logical_paragraph: >-
   The fold is the circuit's own T count, and the reported figure is the model's. The two have the
   same Toffoli gates. The model counts 31 angles in the rotation tree of the coefficient
   preparation where the circuit has 19. The Toffoli count is
-  {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The file holds
-  {{ comparisons[aspect=logical_qubits].ratio | pctabs }} fewer qubits than the upper end of the
-  source's range, which is 40 system qubits and an allowance of 80 to 130.
+  {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The file holds the
+  {{ reported.figures.logical_qubits.value | n }} qubits that the source states for the shot at
+  this end of its range.
 qdk_note: >-
   The estimator counts each of the {{ reproductions.1.results.logical.measurement_count | n }}
   measurements as one logical step, which is about a quarter of the steps of this circuit. The
-  source counts no time for them. The classically controlled gates are Clifford gates and add no
+  source counts ten microseconds per layer of them on the longest path. The classically controlled gates are Clifford gates and add no
   count.
 qlx_note: >-
   The file has mid-circuit measurements with feed-forward. QLX takes them as non-destructive
@@ -208,7 +204,7 @@ bicycle_intro: >-
   rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus
   ran the unitary variant of the circuit. That file has
   {{ reproductions.[[i_bicycle]].results.logical.toffoli_count | n }} Toffoli gates and folds to
-  {{ reproductions.[[i_bicycle]].results.derived.hard_operations | n }} T gates, [[unitary_ratio]]
+  [[unitary_fold]] T gates, [[unitary_ratio]]
   times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites
   the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each
   rotation of another angle, with about
@@ -241,7 +237,7 @@ pbc_intro: >-
   This reproduction thus also ran the unitary variant. The compiler rewrites it as Pauli product
   measurements and schedules them on a QLDPC memory with code surgery, against a periodic supply
   of magic states. Its lowering gives
-  {{ reproductions.0.results.physical.1.tool_counts.t_like | n }} T-like rotations, 0.97 of the
+  {{ reproductions.0.results.physical.1.tool_counts.t_like | n }} T-like rotations, 1.69 times the
   source's fold of the same file. Their minimum depth is
   {{ reproductions.0.results.physical.1.tool_counts.depth | n }} layers, and a measurement acts on
   {{ reproductions.0.results.physical.1.tool_counts.mean_pauli_weight }} qubits on average. That
@@ -286,8 +282,8 @@ limits_paragraph: >-
   needs it. The shot is under 100,000 T gates only with measured erasure, the chapter's stated
   convention. With a second Toffoli per ancilla it has [[unitary_fold]] T gates, and that is the
   variant the bicycle and PBC compilers ran. The model's T depth assumes a tree of AND gates that
-  is not built. The circuit builds a ladder of 12,666 layers, and the model records that depth
-  with a shot time of 0.127 s. The record's file was not run whole as a statevector. The counts
+  is not built. The circuit builds a ladder of 12,666 layers, 25,321 with the erasure measurements,
+  and the model records that depth with a shot time of 0.253 s. The record's file was not run whole as a statevector. The counts
   are upper bounds and were not minimized. The cut at 600 configurations falls
   inside a group of equal amplitudes, so the loaded state and the checksum of the file depend on
   the data file.

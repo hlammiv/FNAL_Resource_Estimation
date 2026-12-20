@@ -30,6 +30,20 @@ coefficient preparation, which the model counts since the ruling. The two Ch. 8 
 centering layer, which assumes a readout in the field basis. Each equals its model on every
 Toffoli, and the Ch. 8 circuits on every line item.
 
+The source's conventions follow a second ruling, of 2026-12-20. An AND gate into a fresh ancilla
+costs 4 T gates and its erasure by a measurement costs none. A Toffoli gate with no spare qubit
+costs 7, and no Toffoli gate of these circuits is of that kind. A shot takes the longer of one
+microsecond per T gate and ten microseconds per layer of its reaction depth, which is the T depth
+and the layers of mid-circuit measurements on its longest path, plus 0.1 ms. The Ch. 3 register
+is the one of the circuit. The files of Chs. 2, 4 and 5 keep the ccx gates that erase an AND
+ancilla. A tool that reads them folds each at 4 T, so its fold is above the source's figure.
+
+The QDK and cost-table reproductions of all seven records were rerun on 2026-12-20 with the fold
+of that ruling. In the bicycle, PBC and QLX scripts the fold enters no physical figure, so they
+were not rerun. Their `results.json` keep a fold at 7 T per Toffoli. Where the circuit has
+Toffoli gates that fold is not mapped onto the reported T count, and a note of the reproduction
+says so.
+
 Each record has five reproductions. In all of them the circuit file is the only input. Three run
 a tool that counts the logical resources itself, one compiles a logical schedule, and one applies
 published tables.
@@ -89,17 +103,15 @@ scenario module names the file of its tool in `CIRCUIT_VARIANT`, and `stage.py` 
 | `tour-de-gross-2026-12` | unitary | Qiskit's rewriting into Pauli rotations stops at a classically controlled gate |
 | `pbc-2026-12` | unitary | The compiler takes a unitary Clifford+T circuit |
 
-The unitary file has 1.99 times the T count of the measured one for the Ch. 3 circuit and 1.03
+The unitary file has 1.99 times the T count of the measured one for the Ch. 3 circuit and 1.02
 times for each Ch. 8 circuit. A reproduction that ran the unitary file does not map its Toffoli
 count, its fold and its run time onto the reported figures, since they are figures of another
 file. Its `results.json` holds them, and its deviations state them.
 
 ## Information cutoff
 
-`review.information_cutoff` of a record of Chs. 3 and 8 is 2026-12-20, the day of its last run in
-the time of `run.json` (UTC). Its sources were last read on 2026-12-19. The four first records keep 2026-12-11, the day of their first
-four reproductions. Their PBC reproductions were run on 2026-12-18 and their QLX reproductions
-again on 2026-12-19, and neither moved the date.
+`review.information_cutoff` of every record is 2026-12-20, the day of the ruling and of the last
+runs in the time of `run.json` (UTC).
 
 ## Reproductions without a result
 
@@ -281,10 +293,10 @@ hours on one core.
   compiles no circuit on it.
 - The measured files on the bicycle and PBC compilers. Neither tool takes a classically controlled
   gate, so both ran the unitary files.
-- A rerun of the four first records with the bicycle, PBC and cost-table scripts of today. The
-  records keep the scripts they were run with. In scratch copies the scripts of today gave the
-  committed results for all four with the cost table and for two of the four with the PBC
-  compiler. The bicycle script was not rerun on them.
+- A rerun of the bicycle, PBC and QLX reproductions with the scripts of today. The records keep
+  the scripts they were run with, which fold at 7 T per Toffoli. The four first records also keep
+  bicycle and PBC scripts older than that. In scratch copies the PBC script before the ruling gave
+  the committed results for two of the four. The bicycle script was not rerun on them.
 - The serial times of the PBC runs and the times of the stopped QLX runs in a `run.json`. They are
   in `side_runs.json` and in the sentences of the records.
 - A run on a release of QLX in which the defect is fixed.

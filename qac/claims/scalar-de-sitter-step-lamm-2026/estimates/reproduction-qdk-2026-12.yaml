@@ -131,7 +131,7 @@ deviations_from_reported:
   used: The 192 system qubits of the circuit file
   why: The circuit uses no ancilla. The allowance is not derived from a circuit.
 - aspect: Toffoli gates
-  reported: Seven T gates per Toffoli
+  reported: Four T gates per AND gate, and none for its erasure by a measurement
   used: >-
     The estimator's own construction, from T states or from one CCX state per Toffoli in the CCX-factory
     scenario
@@ -165,7 +165,9 @@ deviations_from_reported:
     Factory design and number chosen by the estimator, and at most ten in the scenario fnal-ten-factories
   why: The source states a rate of T states. It does not specify a factory.
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: No separate reaction time
   why: The timing model used here has no separate reaction-time parameter.
 - aspect: Logical qubits after layout

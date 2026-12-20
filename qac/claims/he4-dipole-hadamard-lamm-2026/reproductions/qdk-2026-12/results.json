@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "he4-dipole-hadamard-lamm-2026",
   "reproduction_id": "qdk-2026-12",
-  "generated_at": "2026-12-20T00:13:32+00:00",
+  "generated_at": "2026-12-20T21:50:04+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -41,8 +41,8 @@
     "toffoli_count": 12691
   },
   "derived": {
-    "hard_operations": 89297,
-    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to the QDK's counts",
+    "hard_operations": 51224,
+    "hard_operations_convention": "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to the QDK's counts",
     "eps_syn": 0.01
   },
   "physical": [

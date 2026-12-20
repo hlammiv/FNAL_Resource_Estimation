@@ -26,6 +26,8 @@ from qac import pbc_scenarios as P
 from qac import registry as R
 from qac import reproduce_pbc as X
 
+from _ruling import check_script, t_per_toffoli
+
 # Compiler at the pinned commit: (pieces, T-like after lowering, depth, makespan in cycles of
 # the headline scenario, T gates per rotation). None: the field is left out (see reproduce_pbc.py).
 PINNED = {
@@ -76,8 +78,7 @@ def results(inst):
 def test_staged_inputs(inst):
     d = repro_dir(inst)
     assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, variant(inst))
-    scripts = {sha(R.HERE / "reproduce_pbc.py")} | ({FIRST_BATCH_SCRIPT} if inst.slug in FIRST_BATCH else set())
-    assert sha(d / "reproduce.py") in scripts
+    check_script(d, R.HERE / "reproduce_pbc.py", older=(FIRST_BATCH_SCRIPT,) if inst.slug in FIRST_BATCH else ())
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(P.SCENARIOS))
     staged = json.loads((d / "instance.json").read_text())
     assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == P.REPRODUCTION_ID
@@ -111,13 +112,15 @@ def test_counts_equal_ours_and_the_qdk(inst, results):
     assert results["logical"] == ours
     assert results["inputs"]["sha256"] == I.circuit_sha256(inst, variant(inst)) and results["claim_id"] == inst.slug
     assert results["inputs"]["source_path"] == I.source_path(inst, variant(inst))
-    fold = I.hard_operations(ours["toffoli_count"], ours["t_count"], ours["rotation_count"], I.eps_syn(inst))
+    per = t_per_toffoli(results)
+    fold = I.hard_operations(ours["toffoli_count"], ours["t_count"], ours["rotation_count"], I.eps_syn(inst), per)
     assert results["derived"]["hard_operations"] == round(fold)
     qdk_path = repro_dir(inst, R.REPRODUCTION_ID) / "results.json"
     if variant(inst) == "measured":
         qdk = json.loads(qdk_path.read_text())
         assert results["logical"] == qdk["logical"] and results["inputs"] == qdk["inputs"]
-        assert results["derived"]["hard_operations"] == qdk["derived"]["hard_operations"]
+        if per == t_per_toffoli(qdk):
+            assert results["derived"]["hard_operations"] == qdk["derived"]["hard_operations"]
         return
     # The unitary file: twice the Toffolis of the record's circuit, no erasure measurement,
     # and otherwise the same counts. The fold ratio is the one instance.json states.
@@ -129,8 +132,9 @@ def test_counts_equal_ours_and_the_qdk(inst, results):
     assert measured["measurement_count"] - ours["measurement_count"] == control["feed_forward_measurement_count"]
     assert results["inputs"]["parameters"]["circuit_variant"] == inst.unitary_variant
     staged = json.loads((repro_dir(inst) / "instance.json").read_text())
-    assert results["derived"]["hard_operations"] == round(I.circuit_fold(inst, "unitary"))
-    assert staged["fold_over_record_circuit"] == pytest.approx(fold / I.circuit_fold(inst), rel=1e-5)
+    unitary = I.hard_operations(ours["toffoli_count"], ours["t_count"], ours["rotation_count"], I.eps_syn(inst))
+    assert round(unitary) == round(I.circuit_fold(inst, "unitary"))
+    assert staged["fold_over_record_circuit"] == pytest.approx(unitary / I.circuit_fold(inst), rel=1e-5)
     assert staged["record_circuit"]["circuit_sha256"] == inst.qasm_sha256
     if qdk_path.exists():
         qdk = json.loads(qdk_path.read_text())

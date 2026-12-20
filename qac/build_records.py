@@ -236,6 +236,13 @@ def number_slots(inst: I.Instance) -> dict[str, str]:
         "rotations": f"{figures['rotation_count']['value']:,}",
         "fixed_t": f"{figures['t_count']['value']:,}",
     }
+    if I.erased_toffolis(inst):
+        slots.update(
+            erased=f"{I.erased_toffolis(inst):,}",
+            and_count=f"{figures['toffoli_count']['value'] - I.erased_toffolis(inst):,}",
+            tool_fold=f"{round(I.tool_fold(inst)):,}",
+            tool_ratio=f"{I.tool_fold(inst) / hard:.3g}",
+        )
     if I.has_unitary_variant(inst):
         slots.update(
             hard_ops_exact=f"{round(hard):,}",
@@ -269,8 +276,9 @@ def verdict(reported: float, reproduced: float) -> str:
     return "differs"
 
 
-def assumptions_as_reported(inst: I.Instance) -> dict:
-    """The source's stated conventions, each with a locator into this repository."""
+def assumptions_as_reported(inst: I.Instance, conventions: dict) -> dict:
+    """The source's stated conventions, each with a locator into this repository. `conventions`
+    holds the notes of common.yaml on the conventions that need a sentence."""
     from estimates import common
     _, a, _ = I.model_result(inst)
     model = f"estimates/{inst.model_name}.py"
@@ -283,8 +291,12 @@ def assumptions_as_reported(inst: I.Instance) -> dict:
                                   "locator": "estimates/common.py, FACTORY_BASELINE"},
         "reaction_time": {"value": common.REACTION_TIME_S, "unit": "seconds",
                           "locator": "estimates/common.py, REACTION_TIME_S"},
-        "t_gates_per_toffoli": {"value": common.T_PER_TOFFOLI["textbook"], "unit": "count",
-                                "locator": "estimates/common.py, T_PER_TOFFOLI"},
+        "t_gates_per_toffoli": {"value": common.T_PER_TOFFOLI["and"], "unit": "count",
+                                "locator": "estimates/common.py, T_PER_TOFFOLI['and']",
+                                "note": conventions["t_gates_per_toffoli"]},
+        "measurement_layer_time": {"value": common.MEAS_LAYER_TIME_S, "unit": "seconds",
+                                   "locator": "estimates/common.py, MEAS_LAYER_TIME_S",
+                                   "note": conventions["measurement_layer_time"]},
         "synthesis_error_per_shot": {"value": I.eps_syn(inst), "unit": "dimensionless",
                                      "locator": ("estimates/common.py, EPS_SYN" if inst.eps_syn_key is None else
                                                  f"{model}, model(Assumptions(), '2028').intermediates['{inst.eps_syn_key}']")},
@@ -340,7 +352,7 @@ def build_claim(inst: I.Instance, common_text: dict, text: dict, results: dict |
             "method": text["method"],
             "architecture_assumed": common_text["architecture_assumed"],
         },
-        "assumptions_as_reported": assumptions_as_reported(inst),
+        "assumptions_as_reported": assumptions_as_reported(inst, common_text["convention_notes"]),
         "assessment": {
             "reproduction_status": "logical_counts_reproduced" if results is not None else "not_attempted",
             "summary_plain": common_text["summary_plain"],
@@ -377,6 +389,15 @@ def build_reported(inst: I.Instance, common_text: dict) -> dict:
     }
 
 
+def folded_at_and(results: dict) -> bool:
+    """True if a results.json folds its counts at 4 T per Toffoli, the source's convention since
+    2026-12-20. A run made before folds at 7 T, and its fold is not compared with the reported
+    figure. Its physical figures do not use the fold. A circuit without Toffoli gates folds the
+    same way under both conventions."""
+    return (results["derived"]["hard_operations_convention"].startswith("4 T per Toffoli")
+            or results["logical"]["toffoli_count"] == 0)
+
+
 def build_figure_map(figures: dict, results: dict | None, repro: dict = REPRODUCTIONS[1],
                      unitary: bool = False) -> dict:
     """Which value of results.json answers each reported figure.
@@ -388,6 +409,8 @@ def build_figure_map(figures: dict, results: dict | None, repro: dict = REPRODUC
     else:
         headline = [p["scenario_id"] for p in results["physical"]].index(repro["headline"])
     skip = tuple(repro.get("unmapped", ())) + (VARIANT_FIGURES if unitary else ())
+    if results is not None and not folded_at_and(results):
+        skip += ("hard_operations",)
     return {aspect: FIGURE_POINTERS[aspect].format(headline=headline)
             for aspect in figures if aspect in FIGURE_POINTERS and aspect not in skip}
 
@@ -436,7 +459,8 @@ def build_reproduction(inst: I.Instance, common_text: dict, text: dict, results:
         "deviations_from_reported": _deviations(text, tool_text, repro),
         "interpretation": {"label": tool_text.get("interpretation_label", "consistent_with_caveats"),
                            "statement": tool_text["interpretation"]},
-        "notes": _notes(inst, common_text, text, tool_text, repro),
+        "notes": _notes(inst, common_text, text, tool_text, repro)
+                 + ([common_text["fold_before_ruling"]] if results is not None and not folded_at_and(results) else []),
     }
 
 

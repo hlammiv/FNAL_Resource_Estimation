@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "scalar-de-sitter-step-lamm-2026",
   "reproduction_id": "vendor-tables-2026-12",
-  "generated_at": "2026-12-11T19:36:30+00:00",
+  "generated_at": "2026-12-20T21:51:13+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -41,7 +41,7 @@
   },
   "derived": {
     "hard_operations": 72661,
-    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts",
+    "hard_operations_convention": "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts",
     "eps_syn": 0.01
   },
   "physical": [

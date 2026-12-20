@@ -47,7 +47,6 @@ figure_map:
   logical_qubits: '#/logical/num_qubits'
   t_count: '#/logical/t_count'
   rotation_count: '#/logical/rotation_count'
-  hard_operations: '#/derived/hard_operations'
   runtime_seconds: '#/physical/0/runtime_seconds'
   toffoli_count: '#/logical/toffoli_count'
 deviations_from_reported:
@@ -60,6 +59,16 @@ deviations_from_reported:
     A synthesis error per shot set to a tenth of the polynomial tolerance, below the report-wide one percent
   used: The same value, read from the chapter model
   why: The chapter departs from the report-wide value, and the fold follows the chapter.
+- aspect: Erasure of the AND ancillas
+  reported: >-
+    1,680 of the 4,032 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
+    with feed-forward, at no T gate
+  used: >-
+    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
+    four T gates per Toffoli is 23,246 T gates, 1.41 times the reported figure
+  why: >-
+    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
+    script tags each Toffoli gate by its role.
 - aspect: Rotation synthesis
   reported: >-
     Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent
@@ -89,7 +98,9 @@ deviations_from_reported:
     which the modules measure
   why: This is the Pauli-based computation that the compiler takes as input.
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: None
   why: The durations of the tool have no term for decoding or reaction.
 - aspect: Logical qubits after layout
@@ -136,3 +147,7 @@ notes:
 - >-
   The compiler is built from its public source. results.json records the repository and the commit, and
   the lockfile pins Qiskit.
+- >-
+  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
+  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
+  fold, so the run was not repeated.

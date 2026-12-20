@@ -44,7 +44,7 @@ what_this_does_not_show:
 finding_notes:
   logical_qubits: The circuit file holds the 286 qubits the source states. The match is by allocation of the model's 30 workspace qubits.
   hard_operations: The estimator's counts fold to the circuit's own T count, which is the reported figure. The circuit and the model agree on every line item.
-  runtime_seconds: The source states no wall time for this family row. The reported value is the source's rate of one T gate per microsecond and its shot overhead applied to the T count of the row. The source counts no time for a measurement. The estimator schedules lattice surgery at the code distance it selects and counts each measurement as one logical step.
+  runtime_seconds: The source states no wall time for this family row. The reported value is the source's wall rule applied to the T count of the row and the reaction depth of the circuit, which holds the layers of erasure measurements. The T gates set it. The estimator schedules lattice surgery at the code distance it selects and counts each measurement as one logical step.
 
 links:
   - label: Circuit directory with the manifest and the verification record
@@ -58,7 +58,7 @@ deviations:
 
 qdk_deviations:
   - aspect: Mid-circuit measurements
-    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+    reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per layer of measurements on the longest path
     used: Each of the 4,608 measurements of the file as one logical step. The classically controlled gates are Clifford gates and add no count
     why: The estimator counts every measurement of the file. They are about five percent of its logical steps for this circuit.
   - aspect: Rotation depth
@@ -85,7 +85,7 @@ qlx_attempt:
     as shipped and corrected alike.
   notes:
     - The run stopped after about 3.6 hours on one core of a 32-core workstation. No run.json exists, so that time is not in the record. The time and the failure per T state are in qac/side_runs.json of the source repository.
-    - The directory holds the script that was run, from start to stop. Its scheduling part was also run on a side in the first scenario at the first listed distance, with every piece scheduled as shipped and corrected. The figures of that run are in qac/side_runs.json of the source repository.
+    - The directory holds the script of today. It differs from the script that was run only in the fold of the counts at four T gates per Toffoli. The fold enters neither the schedule nor the check the run stopped on. The scheduling part of the script was also run on a side in the first scenario at the first listed distance, with every piece scheduled as shipped and corrected. The figures of that run are in qac/side_runs.json of the source repository.
     - QLX's own counts of the whole circuit are the first part of the script and are not written out when the script stops. The QDK gives the counts of this circuit.
     - Only the first scenario was reached. That the two neutral-atom scenarios stop in the same way rests on the failure per T state measured on a piece of the earlier circuit, not on a run of those scenarios.
 
@@ -98,7 +98,7 @@ bicycle_deviations:
   - aspect: T injections
     reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
     used: 2,978,624 T injections, 3.0 times that fold
-    why: The Toffoli and T gates agree exactly. Gridsynth at the tolerance of one rotation spends about 69 T gates on each of the 42,240 rotations, where the source's repeat-until-success rule spends about 22.
+    why: Qiskit writes each Toffoli gate as seven T gates, where the fold counts four. Gridsynth at the tolerance of one rotation spends about 69 T gates on each of the 42,240 rotations, where the source's repeat-until-success rule spends about 22.
   - aspect: Failure budget at a physical error rate of one in a thousand
     reported: Not stated
     used: A failure probability of 0.064 for the first scenario, above the budget of 0.01. The row is kept and marked in results.json
@@ -112,7 +112,7 @@ pbc_deviations:
   - aspect: T count after lowering
     reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
     used: 2,572,800 T-like rotations after the tool's gridsynth step, 2.6 times that fold
-    why: Gridsynth at the tool's worst-case budget spends 59 T gates per rotation, where the source's repeat-until-success rule spends about 22.
+    why: Gridsynth at the tool's worst-case budget spends 59 T gates per rotation, where the source's repeat-until-success rule spends about 22. The tool also writes each Toffoli gate as seven T gates, where the fold counts four.
 pbc_notes:
   - This circuit is 12 steps and no epilogue, and step 1 differs from the other steps in the angles of 3,008 rotations. The script compiles the generic step once, in eleven pieces, and counts it 12 times. Step 1 is lowered and counted but not compiled. It has 768 fewer T-like rotations than the generic step, so the compiled total is 768 above that of the whole circuit.
   - No pieces of this circuit were compiled together, so the slack of the summed depth was not measured for it.
@@ -126,7 +126,7 @@ tables_attempt:
     blocks with 300 logical qubits. It is not a scenario here. The paper compiles circuits only
     on machines of 17 and 34 blocks, so the time per T gate of a 50-block row would come from
     another machine, and a new scenario would change the table of every record of this set. The
-    circuit also has 972,343 T gates under the source's fold, 8.4 times the 115,109 at which the
+    circuit also has 958,519 T gates under the source's fold, 8.3 times the 115,109 at which the
     fixed code and factories reach the failure budget by the script's own sum. No physical
     figure was estimated.
   notes:
@@ -190,10 +190,13 @@ claim_counts: >-
   and the last centering layer of the Fourier transform change no outcome probability, and
   neither is built or counted.
 wall_time: >-
-  The source states no physical model and no wall time for this row. Its rate of one T gate per
-  microsecond, with about {{ assumptions_as_reported.magic_state_factories.value }} factories, and
-  its overhead of {{ assumptions_as_reported.shot_overhead.value | g }} s per shot give {{ reported.figures.runtime_seconds.value | g }} s for the
-  T count of the row. The record reports that value as the source's wall time.
+  The source states no physical model and no wall time for this row. Its wall rule takes the
+  larger of one T gate per microsecond, with about
+  {{ assumptions_as_reported.magic_state_factories.value }} factories, and ten microseconds per
+  layer of the reaction depth, and adds {{ assumptions_as_reported.shot_overhead.value | g }} s per
+  shot. For the T count of the row and the reaction depth of the circuit it gives
+  {{ reported.figures.runtime_seconds.value | g }} s, which the T gates set. The record reports
+  that value as the source's wall time.
 circuit_paragraph: >-
   The source publishes one Trotter step as an OpenQASM 3 file,
   [`[[circuit_path]]`]({{ links[label=Circuit file].url }}), and a manifest that states how 12
@@ -224,7 +227,7 @@ logical_paragraph: >-
 qdk_note: >-
   The estimator counts each of the {{ reproductions.1.results.logical.measurement_count | n }}
   measurements as one logical step, which is about five percent of the steps of this circuit. The
-  source counts no time for them. With at most ten factories the estimator stretches the circuit
+  source counts ten microseconds per layer of them on the longest path. With at most ten factories the estimator stretches the circuit
   fourfold.
 qlx_section: >-
   **A second tool.** We also gave the file to CUDA-Q Logical (QLX), which replays it gate by gate
@@ -245,7 +248,7 @@ bicycle_intro: >-
   rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus
   ran the unitary variant of the circuit. That file has
   {{ reproductions.[[i_bicycle]].results.logical.toffoli_count | n }} Toffoli gates and folds to
-  {{ reproductions.[[i_bicycle]].results.derived.hard_operations | n }} T gates, [[unitary_ratio]]
+  [[unitary_fold]] T gates, [[unitary_ratio]]
   times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites
   the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each
   rotation of another angle, with about
@@ -266,7 +269,7 @@ tables_section: >-
   paper to the gate counts. This record has no such row. The machine of the scenario holds 204
   logical qubits and the circuit has 286, so the script counts the circuit and stops. The paper
   also tabulates a machine with 300 logical qubits. It is not a scenario here, because the paper
-  compiles circuits only on its two smaller machines. The circuit's T count is also 8.4 times the
+  compiles circuits only on its two smaller machines. The circuit's T count is also 8.3 times the
   115,109 T gates at which the fixed code and factories reach the failure budget by the script's
   own sum. The record holds the script and its inputs, and no results.
 pbc_intro: >-
@@ -293,7 +296,7 @@ pbc_comparison: >-
   so the supply of magic states limits it.
 qlx_comparison: >-
   QLX gave no schedule of this circuit under the shared scenarios, so the record has no second
-  surface-code figure. The source's rate of T gates gives
+  surface-code figure. The source's wall rule gives
   {{ reported.figures.runtime_seconds.value | g }} s, and the QDK with at most ten factories gives
   {{ reproductions.1.results.physical.4.runtime_seconds | g }} s.
 bicycle_comparison: >-

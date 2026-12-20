@@ -32,20 +32,22 @@ from qdk.qre.models import (GateBased, GSJ24CCXFactory, GSJ24Factory, Litinski19
 from qdk.qsharp import logical_counts
 
 HERE = Path(__file__).resolve().parent
-T_PER_TOFFOLI = 7                    # the source's convention for a Toffoli
+T_PER_AND = 4                        # the source's fold: a Toffoli is an AND gate into a fresh ancilla
+                                     # at 4 T (ruling of 2026-12-20). A tool sees no erasure by measurement
+                                     # in a Toffoli of the file, so every Toffoli is folded at 4 T
 RUS_SLOPE, RUS_OFFSET = 1.15, 9.2    # the source's repeat-until-success fit, T per rotation
 
 
 def hard_operations(counts: dict, eps_syn: float) -> int:
     """The source's fold of a circuit into T gates, applied to the QDK's counts.
 
-    7 T per Toffoli, the explicit T gates, and 1.15 log2(1/eps_rot) + 9.2 T per rotation with
+    4 T per Toffoli, the explicit T gates, and 1.15 log2(1/eps_rot) + 9.2 T per rotation with
     eps_rot = sqrt(eps_syn / N_rot). Rounded to an integer.
     """
     n_rot = counts["rotationCount"]
     per_rotation = RUS_SLOPE * math.log2(1.0 / math.sqrt(eps_syn / n_rot)) + RUS_OFFSET if n_rot else 0.0
     toffoli = counts["cczCount"] + counts["ccixCount"]
-    return round(T_PER_TOFFOLI * toffoli + counts["tCount"] + n_rot * per_rotation)
+    return round(T_PER_AND * toffoli + counts["tCount"] + n_rot * per_rotation)
 
 
 def architecture(spec: dict):
@@ -229,7 +231,7 @@ def main() -> None:
         "derived": {
             "hard_operations": hard_operations(counts, float(instance["eps_syn"])),
             "hard_operations_convention": (
-                "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, "
+                "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, "
                 "eps_rot = sqrt(eps_syn / rotation_count), applied to the QDK's counts"),
             "eps_syn": float(instance["eps_syn"]),
         },

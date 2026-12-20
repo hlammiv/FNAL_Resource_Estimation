@@ -20,6 +20,7 @@ from qac import registry as R
 from qac import reproduce_tables as X
 from qac import scenarios as S
 from qac import table_scenarios as T
+from estimates import common
 
 CAT = T.SCENARIOS[T.IDS.index("walking-cat-q70-ch2")]
 SCRIPT = R.HERE / "reproduce_tables.py"
@@ -34,8 +35,8 @@ ABOVE_BUDGET = {"scalar-bubble-6x6-lamm-2026"}
 # Runs of the records of Chs. 3 and 8, all on the measured file: T gates, syndrome extraction
 # cycles, seconds per shot, failure estimate, measurements with feed-forward, conditioned gates.
 RUNS = {
-    "he4-dipole-hadamard-lamm-2026": (89297, 750613, 4158.39602, 0.0077575828092, 12691, 25382),
-    "scalar-bubble-6x6-lamm-2026": (909452, 7644665, 42351.4441, 0.07900726088599999, 4320, 8640),
+    "he4-dipole-hadamard-lamm-2026": (51224, 430579, 2385.40766, 0.0044500112436, 12691, 25382),
+    "scalar-bubble-6x6-lamm-2026": (896492, 7535726, 41747.92204, 0.07788138101839999, 4320, 8640),
 }
 NEW = [i for i in I.INSTANCES if I.has_unitary_variant(i)]
 LARGEST_T_COUNT_IN_BUDGET = 115109
@@ -72,9 +73,14 @@ def test_script_reads_the_file_as_logical_py_does(inst):
     assert (X.classical_control(ops)["conditioned_gate_count"] > 0) == I.has_unitary_variant(inst)
     assert X.count(ops, "measure") == counts["measurement_count"]
     n_rot = X.count(ops, "rz")
-    fold = X.T_PER_TOFFOLI * X.count(ops, "ccx") + X.count(ops, "t") + X.count(ops, "tdg") \
+    assert X.T_PER_AND == common.T_PER_TOFFOLI["and"] == 4
+    fold = X.T_PER_AND * X.count(ops, "ccx") + X.count(ops, "t") + X.count(ops, "tdg") \
         + n_rot * X.t_per_rotation(n_rot, I.eps_syn(inst))
-    assert fold == pytest.approx(I.check_counts_match_model(inst)[0], rel=1e-12)
+    # The script folds every ccx of the file at 4 T. The source counts the ccx gates that erase
+    # an AND ancilla at none, and those are still in the files of Chs. 2, 4 and 5.
+    assert fold == pytest.approx(I.tool_fold(inst), rel=1e-12)
+    erased = I.erased_toffolis(inst)
+    assert fold - X.T_PER_AND * erased == pytest.approx(I.check_counts_match_model(inst)[0], rel=1e-12)
     assert (n_qubits > CAT["logical_qubits"]) == (inst.slug in NO_ROW)
 
 
@@ -215,7 +221,7 @@ def test_script_run_equals_the_committed_results(inst, tmp_path):
     done, fresh = run_script(inst, tmp_path)
     committed = repro_dir(inst) / "results.json"
     logical = L.logical_counts(I.circuit_text(inst), inst.walk_steps)
-    assert json.dumps(logical, indent=2) in done.stdout and f"hard_operations {round(I.circuit_fold(inst))}\n" in done.stdout
+    assert json.dumps(logical, indent=2) in done.stdout and f"hard_operations {round(I.tool_fold(inst))}\n" in done.stdout
     if inst.slug in NO_ROW:
         assert done.returncode == 1 and done.stderr.strip() == NO_ROW[inst.slug]
         assert fresh is None and not committed.exists()

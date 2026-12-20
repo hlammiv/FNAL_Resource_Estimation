@@ -79,7 +79,10 @@ from multiprocessing import get_context
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-T_PER_TOFFOLI = 7                    # the source's convention for a Toffoli
+T_PER_AND = 4                        # the source's fold: a Toffoli is an AND gate into a fresh ancilla
+                                     # at 4 T (ruling of 2026-12-20). A tool sees no erasure by measurement
+                                     # in a Toffoli of the file, so every Toffoli is folded at 4 T
+QISKIT_CCX_T = 7                     # T gates of Qiskit's own decomposition of a ccx, checked below
 RUS_SLOPE, RUS_OFFSET = 1.15, 9.2    # the source's repeat-until-success fit, T per rotation
 COMPILER_URL = "https://github.com/panand2257/ionq-qldpc-compiler"
 COMPILER_COMMIT = "b88d53ff0a264fb4a90957c96b184c0d88f924bc"
@@ -177,7 +180,7 @@ def rotation_depth(n_qubits: int, ops: list) -> int:
 def hard_operations(toffoli: int, t_count: int, n_rot: int, eps_syn: float) -> int:
     """The source's fold of a circuit into T gates (estimates/common.py), rounded."""
     per_rotation = RUS_SLOPE * math.log2(1.0 / math.sqrt(eps_syn / n_rot)) + RUS_OFFSET if n_rot else 0.0
-    return round(T_PER_TOFFOLI * toffoli + t_count + n_rot * per_rotation)
+    return round(T_PER_AND * toffoli + t_count + n_rot * per_rotation)
 
 
 def count(ops: list, name: str) -> int:
@@ -497,7 +500,7 @@ def main() -> None:
                    f"T count; Clifford frame applied at each cut and not counted")
         compiled = compile_all(src, pieces, scenarios)
 
-    fixed = T_PER_TOFFOLI * toffoli + t_count
+    fixed = QISKIT_CCX_T * toffoli + t_count     # the lowering writes each ccx as seven T gates
     per_rotation = (sum(piece["t_like"] for piece in compiled) - fixed) / n_rot if n_rot else 0.0
     plan = {"epsilon": epsilon, "how": how, "counts": extra}
     results = {
@@ -538,7 +541,7 @@ def main() -> None:
         "derived": {
             "hard_operations": hard_operations(toffoli, t_count, n_rot, eps_syn),
             "hard_operations_convention": (
-                "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, "
+                "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, "
                 "eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts"),
             "eps_syn": eps_syn,
         },

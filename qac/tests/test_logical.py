@@ -138,7 +138,7 @@ def test_fold_reproduces_the_model(inst):
         assert fold == pytest.approx(block["t_total"], rel=1e-12)
         assert model == pytest.approx(counts["model"]["hard_ops"][1], rel=1e-12)
         assert fold / model == pytest.approx(block["t_over_model"], rel=1e-12)
-        assert round(fold) == 89297 and round(model) == 89498
+        assert round(fold) == 51224 and round(model) == 51425
     elif inst.chapter == 8:
         # Since the ruling of 2026-12-19 the headline circuit equals the model on every line item.
         name = inst.counts_path[1]
@@ -146,9 +146,13 @@ def test_fold_reproduces_the_model(inst):
         assert fold == pytest.approx(block["measure_second_order_readout_dropped"]["t_total"], rel=1e-12)
         assert model == pytest.approx(counts["model"]["instances"][name]["t_total"], rel=1e-12)
         assert fold == pytest.approx(model, rel=1e-12)
-        assert round(model) == {20: 909452, 12: 972343}[inst.walk_steps]
+        assert round(model) == {20: 896492, 12: 958519}[inst.walk_steps]
     else:
+        # Since the ruling of 2026-12-20 the Toffoli gates that erase an AND cost no T. The file
+        # keeps them as Toffoli gates, so a tool's fold of the file is above the model.
         assert fold == pytest.approx(model, rel=1e-12)
+        erased = I.erased_toffolis(inst)
+        assert erased > 0 and I.tool_fold(inst) - fold == pytest.approx(4 * erased, rel=1e-12)
 
 
 def test_reported_figures_have_locators(inst):
@@ -159,9 +163,12 @@ def test_reported_figures_have_locators(inst):
         assert figure["unit"] in ("count", "seconds") and len(figure["locator"]) >= 3
         assert figure["locator"].split(",")[0].strip().split(" ")[0] and (
             I.REPO / figure["locator"].split(",")[0].strip()).exists()
-    # one shot at the report's serial rate: 1 us per T plus 0.1 ms
-    assert figures["runtime_seconds"]["value"] == pytest.approx(
-        I.model_figures(inst)["hard_ops"] * 1e-6 + 1e-4, rel=1e-5)
+    # one shot by the wall rule of 2026-12-20: max(1 us per T, 10 us per layer of the reaction depth) + 0.1 ms
+    serial = I.model_figures(inst)["hard_ops"] * 1e-6
+    assert figures["runtime_seconds"]["value"] == pytest.approx(max(serial, I.reaction_depth(inst)[0] * 1e-5) + 1e-4, rel=1e-5)
+    # the reaction depth sets the shot of Chs. 2, 3 and 4, the T count that of the others
+    depth_bound = {"four-nucleon-correlator-lamm-2026", "he4-dipole-hadamard-lamm-2026", "logdet-staggered-lamm-2026"}
+    assert (I.reaction_depth(inst)[0] * 1e-5 > serial) == (inst.slug in depth_bound)
     assert figures["hard_operations"]["value"] == round(I.model_figures(inst)["hard_ops"])
 
 
@@ -389,17 +396,17 @@ def test_unitary_variant_is_the_same_circuit_with_a_second_toffoli(dual):
 def test_ratio_of_the_two_folds(dual):
     counts = json.loads((I.REPO / dual.counts_json).read_text())
     ratio = I.unitary_over_measured(dual)
-    seven_per_erasure = 7 * read(dual.slug)[1]["feed_forward_measurement_count"]
-    assert I.circuit_fold(dual, "unitary") - I.circuit_fold(dual) == pytest.approx(seven_per_erasure, rel=1e-12)
+    four_per_erasure = 4 * read(dual.slug)[1]["feed_forward_measurement_count"]
+    assert I.circuit_fold(dual, "unitary") - I.circuit_fold(dual) == pytest.approx(four_per_erasure, rel=1e-12)
     if dual.chapter == 3:
         block = counts["without_prepare_dagger"]["circuit"]
         assert ratio == pytest.approx(block["D600_toffoli"]["t_total"] / block["D600_measured"]["t_total"], rel=1e-12)
-        assert f"{ratio:.3f}" == "1.995"
+        assert f"{ratio:.3f}" == "1.991"
     else:
         block = counts["instances"][dual.counts_path[1]]["variants"]
         assert ratio == pytest.approx(block["toffoli_second_order_readout_dropped"]["t_total"]
                                       / block["measure_second_order_readout_dropped"]["t_total"], rel=1e-12)
-        assert f"{ratio:.3f}" == "1.033"
+        assert f"{ratio:.3f}" == "1.019"
 
 
 def test_what_the_instances_take_from_the_models():
@@ -411,9 +418,11 @@ def test_what_the_instances_take_from_the_models():
     r3 = m3.model(a3, "2028")
     assert tuple(r3.intermediates["d_range"]) == (100, 600) and he4.parameters["configurations_D"] == 600
     assert I.model_figures(he4)["hard_ops_band"] == tuple(r3.hard_ops) and he4.hard_ops_end == 1
-    assert I.model_figures(he4)["lq"] == (120, 170)
+    # since the ruling of 2026-12-20 the register is the circuit's, the provisioned band a record
+    assert I.model_figures(he4)["lq"] == tuple(r3.intermediates["peak_lq"]) == (91, 106) and tuple(r3.lq) == (120, 170)
+    assert "The model provisions 120 to 170" in I.reported_figures(he4)["logical_qubits"]["note"]
     note = I.reported_figures(he4)["hard_operations"]["note"]
-    assert "11,658 to 89,498 for D = 100 to 600" in note and note.endswith("This is the D = 600 end")
+    assert "6,945 to 51,425 for D = 100 to 600" in note and note.endswith("This is the D = 600 end")
     assert he4.precision == float(a3.eps_2028.lo) and "eps_2028" in he4.precision_locator
     # Ch. 8: the benchmark is the model's headline row, the 8x8 circuit one of its family rows.
     m8 = estimates.load(8)

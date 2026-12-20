@@ -58,19 +58,19 @@ deviations_from_reported:
 - aspect: Circuit variant
   reported: Each AND ancilla erased by a measurement with feed-forward
   used: >-
-    The unitary variant, with 9,216 Toffoli gates and no measurement. It folds to 1,004,599 T gates, 1.03
+    The unitary variant, with 9,216 Toffoli gates and no measurement. It folds to 976,951 T gates, 1.02
     times the record's circuit
   why: >-
     Qiskit reads the classically controlled gates, but its rewriting into Pauli rotations stops at them,
     and the input of the compiler has no classical condition. Nothing was scaled back to the measured
     circuit.
 - aspect: T injections
-  reported: 1,004,599 T gates for the unitary variant under the source's fold
+  reported: 976,951 T gates for the unitary variant under the source's fold
   used: 2,978,624 T injections, 3.0 times that fold
   why: >-
-    The Toffoli and T gates agree exactly. Gridsynth at the tolerance of one rotation spends about 69
-    T gates on each of the 42,240 rotations, where the source's repeat-until-success rule spends about
-    22.
+    Qiskit writes each Toffoli gate as seven T gates, where the fold counts four. Gridsynth at the tolerance
+    of one rotation spends about 69 T gates on each of the 42,240 rotations, where the source's repeat-until-success
+    rule spends about 22.
 - aspect: Failure budget at a physical error rate of one in a thousand
   reported: Not stated
   used: >-
@@ -109,7 +109,9 @@ deviations_from_reported:
     which the modules measure
   why: This is the Pauli-based computation that the compiler takes as input.
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: None
   why: The durations of the tool have no term for decoding or reaction.
 - aspect: Logical qubits after layout
@@ -160,3 +162,7 @@ notes:
 - >-
   The compiler is built from its public source. results.json records the repository and the commit, and
   the lockfile pins Qiskit.
+- >-
+  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
+  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
+  fold, so the run was not repeated.

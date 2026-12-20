@@ -4,7 +4,7 @@ title: >-
   Twelve Trotter steps of a scalar field with a biased double well on an 8x8 lattice (Lamm et al., 2026)
 short_title: Scalar bubble, 8x8, 12 Trotter steps (Lamm et al. 2026)
 headline: >-
-  Twelve Trotter steps of a real scalar field with a biased double well on an 8x8 lattice need about 9.7
+  Twelve Trotter steps of a real scalar field with a biased double well on an 8x8 lattice need about 9.6
   × 10⁵ T gates on 286 logical qubits.
 claim_type: literature_resource_estimate
 domain: high_energy_physics
@@ -22,11 +22,11 @@ source:
 assertion:
   what_is_claimed: >-
     Twelve Trotter steps of a real scalar field with a biased double-well potential on a periodic 8x8
-    lattice, with the field amplitude on 16 points per site, need 9.7 × 10⁵ T gates on 286 logical qubits.
+    lattice, with the field amplitude on 16 points per site, need 9.6 × 10⁵ T gates on 286 logical qubits.
     This is a family row of the chapter model, on a larger lattice than the 2028 benchmark for the decay
     of the false vacuum. The model marks the row as not printed in the chapter. The source's count leaves
     out the ramp that prepares the false vacuum and the projector of the readout. The circuit has 4,608
-    Toffoli gates, 42,240 rotations and 16,896 T gates. It folds to 972,343 T gates, the model's figure,
+    Toffoli gates, 42,240 rotations and 16,896 T gates. It folds to 958,519 T gates, the model's figure,
     and it equals the model on every line item. Since a ruling of the chapter's author on 2026-12-19 the
     steps are the product (K V)^11 K V^(1/2), with V the diagonal layer and K the kinetic layer of a step.
     That is 12 first-order steps with the angles of the first diagonal layer halved, the second-order
@@ -56,7 +56,8 @@ assertion:
     uses an AND ancilla, which is erased by a measurement with feed-forward.
   architecture_assumed: >-
     None. The source counts logical resources with all-to-all connectivity. Its wall time assumes one
-    T gate per microsecond, which corresponds to about ten magic-state factories.
+    T gate per microsecond, which corresponds to about ten magic-state factories, or ten microseconds
+    per layer of its reaction depth where that is longer.
 assumptions_as_reported:
   t_gate_time:
     value: 1.0e-06
@@ -75,9 +76,24 @@ assumptions_as_reported:
     unit: seconds
     locator: estimates/common.py, REACTION_TIME_S
   t_gates_per_toffoli:
-    value: 7
+    value: 4
     unit: count
-    locator: estimates/common.py, T_PER_TOFFOLI
+    locator: estimates/common.py, T_PER_TOFFOLI['and']
+    note: >-
+      Since a ruling of the source's author on 2026-12-20 a Toffoli gate is a temporary AND gate into
+      a fresh ancilla at four T gates, and the ancilla is erased by a measurement with feed-forward at
+      no T gate. An in-place Toffoli gate is an AND gate into a spare qubit, a CNOT and that erasure.
+      The source keeps seven T gates where it has no spare qubit. No Toffoli gate of this record's circuit
+      is of that kind.
+  measurement_layer_time:
+    value: 1.0e-05
+    unit: seconds
+    locator: estimates/common.py, MEAS_LAYER_TIME_S
+    note: >-
+      Since the same ruling a layer of mid-circuit measurements with feed-forward waits one reaction time,
+      as a layer of non-Clifford gates does. The reaction depth of a shot is its T depth plus the measurement
+      layers on its longest path. The wall time of a shot is the larger of one microsecond per T gate
+      and ten microseconds per layer of the reaction depth, plus 0.1 ms.
   synthesis_error_per_shot:
     value: 0.01
     unit: dimensionless
@@ -120,7 +136,7 @@ assessment:
     It finds the Toffoli, T and rotation counts that the source gives for the circuit.
   - >-
     The fold of those counts under the source's synthesis rule is the circuit's own T count per shot,
-    972,343. It equals the figure of the model's family row, which the record reports.
+    958,519. It equals the figure of the model's family row, which the record reports.
   - >-
     The source reports no physical resources. The scenarios of the QDK give physical qubits and run time
     for one shot of this circuit.
@@ -205,10 +221,10 @@ assessment:
   - aspect: runtime_seconds
     verdict: within_factor
     note: >-
-      The source states no wall time for this family row. The reported value is the source's rate of one
-      T gate per microsecond and its shot overhead applied to the T count of the row. The source counts
-      no time for a measurement. The estimator schedules lattice surgery at the code distance it selects
-      and counts each measurement as one logical step.
+      The source states no wall time for this family row. The reported value is the source's wall rule
+      applied to the T count of the row and the reaction depth of the circuit, which holds the layers
+      of erasure measurements. The T gates set it. The estimator schedules lattice surgery at the code
+      distance it selects and counts each measurement as one logical step.
   - aspect: physical_qubits
     verdict: not_compared
     note: The source reports no physical qubits.

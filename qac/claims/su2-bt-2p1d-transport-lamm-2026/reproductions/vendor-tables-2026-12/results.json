@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "su2-bt-2p1d-transport-lamm-2026",
   "reproduction_id": "vendor-tables-2026-12",
-  "generated_at": "2026-12-11T19:36:32+00:00",
+  "generated_at": "2026-12-20T21:51:15+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -40,8 +40,8 @@
     "toffoli_count": 8448
   },
   "derived": {
-    "hard_operations": 111671,
-    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts",
+    "hard_operations": 86327,
+    "hard_operations_convention": "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts",
     "eps_syn": 0.01
   },
   "physical": [
@@ -61,22 +61,22 @@
         "parameters": "Q70 [[70,6,9]]"
       },
       "factories": "9\u00d7T pairs (CH2)",
-      "synthesis": "cost table, no compilation: 111671 T gates from the source's fold of the circuit; 34xQ70 + 9xCH2 of arXiv:2604.19481 Table 5; 8.41 syndrome extraction cycles per T gate, the rate of the paper's compiled circuit on this machine (Table 29); failure probability summed by this script from the paper's rates",
+      "synthesis": "cost table, no compilation: 86327 T gates from the source's fold of the circuit; 34xQ70 + 9xCH2 of arXiv:2604.19481 Table 5; 8.41 syndrome extraction cycles per T gate, the rate of the paper's compiled circuit on this machine (Table 29); failure probability summed by this script from the paper's rates",
       "physical_qubits": 13264,
       "compute_qubits": 11707,
       "factory_qubits": 1557,
       "memory_qubits": 0,
-      "runtime_seconds": 5200.30936,
+      "runtime_seconds": 4020.08438,
       "error_budget": 0.01,
-      "achieved_error": 0.009701288825599999,
+      "achieved_error": 0.0074995637748,
       "logical_qubits": 204,
       "t_states_per_rotation": 20,
       "tool_counts": {
-        "syndrome_extraction_cycles": 938684,
+        "syndrome_extraction_cycles": 725647,
         "memory_blocks": 34,
-        "error_from_factories": 0.004020192,
-        "error_from_memory": 0.005658762625599999,
-        "error_from_measurements": 2.23342e-05
+        "error_from_factories": 0.0031078079999999997,
+        "error_from_memory": 0.0043744903748,
+        "error_from_measurements": 1.72654e-05
       }
     }
   ]

@@ -144,10 +144,14 @@ def test_ladder_is_the_sources_rule_rounded_up(inst, circuit):
     n_rot, eps = X.count(ops, "rz"), I.eps_syn(inst)
     per_rotation = X.t_per_rotation(n_rot, eps)
     assert per_rotation == pytest.approx(common.t_per_rotation(common.eps_rot_for(n_rot, eps)), rel=1e-12)
-    fold = X.T_PER_TOFFOLI * X.count(ops, "ccx") + X.count(ops, "t") + X.count(ops, "tdg") + n_rot * per_rotation
-    assert fold == pytest.approx(I.circuit_fold(inst, Q.CIRCUIT_VARIANT), rel=1e-12)
+    assert X.T_PER_AND == common.T_PER_TOFFOLI["and"] == 4
+    fold = X.T_PER_AND * X.count(ops, "ccx") + X.count(ops, "t") + X.count(ops, "tdg") + n_rot * per_rotation
+    # every ccx of the file at 4 T, where the source counts an erasing ccx at none
+    assert fold == pytest.approx(I.tool_fold(inst, Q.CIRCUIT_VARIANT), rel=1e-12)
+    erased = I.erased_toffolis(inst, Q.CIRCUIT_VARIANT)
+    assert fold - X.T_PER_AND * erased == pytest.approx(I.circuit_fold(inst, Q.CIRCUIT_VARIANT), rel=1e-12)
     if inst.slug in OLDER:
-        assert fold == pytest.approx(I.check_counts_match_model(inst)[0], rel=1e-12)
+        assert fold - X.T_PER_AND * erased == pytest.approx(I.check_counts_match_model(inst)[0], rel=1e-12)
     assert 0 <= math.ceil(per_rotation) - per_rotation < 1
     assert X.t_per_rotation(0, 0.01) == 0.0
 

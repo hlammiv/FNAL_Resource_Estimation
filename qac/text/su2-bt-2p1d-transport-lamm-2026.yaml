@@ -11,9 +11,11 @@ headline: >-
 what_is_claimed: >-
   Six Trotter steps of the Kogut-Susskind Hamiltonian for 2+1D pure-gauge SU(2), digitized on
   the binary tetrahedral group with five qubits per link on a periodic 4x4 lattice, need
-  [[toffoli]] Toffoli gates, [[rotations]] rotations and [[fixed_t]] T gates. With seven T gates
-  per Toffoli and repeat-until-success synthesis at a one percent synthesis error per shot, this is
-  [[hard_ops]] T gates per shot on [[lq_range]] logical qubits.
+  [[toffoli]] Toffoli gates, [[rotations]] rotations and [[fixed_t]] T gates. Of the Toffoli gates
+  [[erased]] erase an AND ancilla, and the source counts each of those as an erasure by a
+  measurement. With four T gates per AND gate, none per erasure and repeat-until-success synthesis
+  at a one percent synthesis error per shot, this is [[hard_ops]] T gates per shot on [[lq_range]]
+  logical qubits.
 system: 2+1D pure-gauge SU(2) on the binary tetrahedral group 2T, Kogut-Susskind Hamiltonian, periodic 4x4 lattice with 32 links
 target_observable: shear-channel autocorrelator of the momentum-projected stress tensor at early times
 precision_note: Trotter error of one shot. The statistical precision of the measurement is set by the shot count, which the record does not include.
@@ -33,6 +35,10 @@ deviations:
     reported: 160 link qubits, 16 workspace qubits, one or two Hadamard-test ancillas and eight synthesis ancillas
     used: The 160 link qubits and 16 workspace qubits of the circuit file
     why: The file holds the evolution steps. The Hadamard test is not built, and the synthesis ancillas are not part of the logical circuit.
+  - aspect: Erasure of the AND ancillas
+    reported: "[[erased]] of the [[toffoli]] Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement with feed-forward, at no T gate"
+    used: "The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at four T gates per Toffoli is [[tool_fold]] T gates, [[tool_ratio]] times the reported figure"
+    why: The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting script tags each Toffoli gate by its role. It counts the 6,912 Toffoli gates that act in place as an AND gate into an idle workspace qubit, a CNOT and an erasure by measurement, also at four T gates.
 
 narrative_title: Six Trotter steps of 2+1D SU(2) gauge theory on the binary tetrahedral group
 claim_paragraph: >-
@@ -46,7 +52,9 @@ counts_sentence: >-
   The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli gates and
   {{ reported.figures.t_count.value | n }} T gates.
 logical_paragraph: >-
-  The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The
+  The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The fold
+  is higher than the reported figure because the file writes the [[erased]] erasures of AND
+  ancillas as Toffoli gates, which the source counts as measurements at no T gate. The
   circuit has {{ comparisons[aspect=logical_qubits].ratio | pctabs }} fewer qubits than the source
   provisions, because the Hadamard test and the synthesis ancillas are not in the file.
 limits_paragraph: >-
@@ -57,14 +65,14 @@ limits_paragraph: >-
 pbc_deviations:
   - aspect: T count after lowering
     reported: "[[hard_ops]] T gates per shot under the source's fold"
-    used: 177,024 T-like rotations after the tool's gridsynth step, 1.6 times the source's count
-    why: Gridsynth at the tool's worst-case budget spends 46 T gates per rotation, where the source's repeat-until-success rule spends about 20.
+    used: 177,024 T-like rotations after the tool's gridsynth step, 2.1 times the source's count
+    why: "Gridsynth at the tool's worst-case budget spends 46 T gates per rotation, where the source's repeat-until-success rule spends about 20. The tool also writes each Toffoli gate as seven T gates, where the source counts four per AND gate and none for the [[erased]] erasures."
 pbc_paragraph: >-
   That is above the size at which the compiler is run on pieces. The file is six identical
   Trotter steps, so one step was lowered with a sixth of the synthesis budget and compiled. The
   depth and the makespans are six times those of the step. The six lowered steps hold
   exactly the T-like rotations of the whole file.
 pbc_comparison: >-
-  The two run times agree to about ten percent, although the compiler schedules 1.6 times as
+  The two run times agree to about ten percent, although the compiler schedules 2.1 times as
   many T gates as the source counts. Of its batches, 38 percent are in the highest surgery
   tier.

@@ -9,11 +9,12 @@ Chapter 8 of the Fermilab report *A Program for Scientific Quantum Utility at Fe
 
 > {{ headline }}
 
-The source reports {{ reported.figures.logical_qubits.value | n }} logical qubits and {{ reported.figures.hard_operations.value | sci }} T gates per shot, from the chapter model. The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli gates, {{ reported.figures.rotation_count.value | n }} rotations and {{ reported.figures.t_count.value | n }} T gates, which the record reports as the source's counts. Under the source's conventions they fold to 909,452 T gates, the model's figure. The conventions are {{ assumptions_as_reported.t_gates_per_toffoli.value }} T gates per Toffoli, the T gates written in the circuit, and repeat-until-success synthesis of the rotations at a total synthesis error of {{ assumptions_as_reported.synthesis_error_per_shot.value | g }} per shot. The circuit and the model agree on every line item since a ruling of the chapter's author on 2026-12-19, made after the circuit was built. The ruling fixed the product formula as (K V)^19 K V^(1/2), with V the diagonal layer and K the kinetic layer of a step, under the assumption that the readout is in the field basis. Under that assumption the last half diagonal layer of the second-order product and the last centering layer of the Fourier transform change no outcome probability, and neither is built or counted.
+The source reports {{ reported.figures.logical_qubits.value | n }} logical qubits and {{ reported.figures.hard_operations.value | sci }} T gates per shot, from the chapter model. The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli gates, {{ reported.figures.rotation_count.value | n }} rotations and {{ reported.figures.t_count.value | n }} T gates, which the record reports as the source's counts. Under the source's conventions they fold to 896,492 T gates, the model's figure. The conventions are {{ assumptions_as_reported.t_gates_per_toffoli.value }} T gates per Toffoli, the T gates written in the circuit, and repeat-until-success synthesis of the rotations at a total synthesis error of {{ assumptions_as_reported.synthesis_error_per_shot.value | g }} per shot. The circuit and the model agree on every line item since a ruling of the chapter's author on 2026-12-19, made after the circuit was built. The ruling fixed the product formula as (K V)^19 K V^(1/2), with V the diagonal layer and K the kinetic layer of a step, under the assumption that the readout is in the field basis. Under that assumption the last half diagonal layer of the second-order product and the last centering layer of the Fourier transform change no outcome probability, and neither is built or counted.
 
 The source states no physical model. Its only physical figure is a wall time of
-{{ reported.figures.runtime_seconds.value | g }} s per shot, from one T gate per microsecond with
-about {{ assumptions_as_reported.magic_state_factories.value }} factories.
+{{ reported.figures.runtime_seconds.value | g }} s per shot. It is the larger of one T gate per
+microsecond, with about {{ assumptions_as_reported.magic_state_factories.value }} factories, and ten
+microseconds per layer of the reaction depth, plus 0.1 ms.
 
 ## What we did
 
@@ -54,11 +55,11 @@ the hardware. Cultivation grows the T states inside surface-code patches on the 
 row. The neutral-atom and Majorana rows use the qubit models that ship with the QDK, each with its
 own form of the surface code. The last row is the slow clock at an error rate of one in ten thousand.
 
-The estimator counts each of the {{ reproductions.1.results.logical.measurement_count | n }} measurements as one logical step, which is about five percent of the steps of this circuit. The source counts no time for them. With at most ten factories the estimator stretches the circuit fourfold.
+The estimator counts each of the {{ reproductions.1.results.logical.measurement_count | n }} measurements as one logical step, which is about five percent of the steps of this circuit. The source counts ten microseconds per layer of them on the longest path. With at most ten factories the estimator stretches the circuit fourfold.
 
 **A second tool.** We also gave the file to CUDA-Q Logical (QLX), which replays it gate by gate and schedules every operation on a surface-code device with the source's {{ assumptions_as_reported.magic_state_factories.value }} factories. That run gave no result. The script scheduled the whole circuit at the first listed code distance and then stopped on its own check, with the message that the factories alone exceed the failure budget. With a ladder of 22 T gates per rotation the circuit needs 887,040 T states. QLX assigns each T state of its stock 15-to-1 factory a failure of 3.5e-8, so the factories give 0.031 against a budget of 0.01 at any code distance. The scenarios are the same in all records of this set and were not changed for this circuit. The run used the script with the correction of the qubits that QLX loses after a gate on two or three qubits. The factory term does not depend on that correction. The record holds the script and its inputs, and no results.
 
-**A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical processing unit beside each block. Its input has no classical condition, and Qiskit's rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus ran the unitary variant of the circuit. That file has {{ reproductions.2.results.logical.toffoli_count | n }} Toffoli gates and folds to {{ reproductions.2.results.derived.hard_operations | n }} T gates, 1.03 times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each rotation of another angle, with about {{ reproductions.2.results.physical.0.t_states_per_rotation }} T gates.
+**A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical processing unit beside each block. Its input has no classical condition, and Qiskit's rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus ran the unitary variant of the circuit. That file has {{ reproductions.2.results.logical.toffoli_count | n }} Toffoli gates and folds to 913,772 T gates, 1.02 times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each rotation of another angle, with about {{ reproductions.2.results.physical.0.t_states_per_rotation }} T gates.
 
 | scenario | physical error rate | modules | T injections | physical qubits | run time per shot (s) | failure probability |
 |---|---|---|---|---|---|---|
@@ -94,19 +95,19 @@ qubits. The run time assumes one cycle per microsecond.
 The logical counts are two readings of one file, so their agreement checks the counting and the
 file. It does not check the circuit against the physics, which the source does with its own
 simulations. The run time per shot is {{ comparisons[aspect=runtime_seconds].ratio | x }} the
-source's wall time. The source's figure is a rate of T gates, while the estimator schedules lattice
-surgery at distance {{ reproductions.1.results.physical.0.code.distance }} and uses
+source's wall time. The source's figure comes from a rate of T gates and of layers, while the
+estimator schedules lattice surgery at distance {{ reproductions.1.results.physical.0.code.distance }} and uses
 {{ reproductions.1.results.physical.0.t_states_per_rotation }} T states per rotation. After layout
 the {{ reproductions.1.results.logical.num_qubits | n }} qubits of the circuit become
 {{ reproductions.1.results.physical.0.logical_qubits | n }} logical qubits.
 
-QLX gave no schedule of this circuit under the shared scenarios, so the record has no second surface-code figure. The source's rate of T gates gives {{ reported.figures.runtime_seconds.value | g }} s, and the QDK with at most ten factories gives {{ reproductions.1.results.physical.4.runtime_seconds | g }} s.
+QLX gave no schedule of this circuit under the shared scenarios, so the record has no second surface-code figure. The source's wall rule gives {{ reported.figures.runtime_seconds.value | g }} s, and the QDK with at most ten factories gives {{ reproductions.1.results.physical.4.runtime_seconds | g }} s.
 
 On the two-gross code at a physical error rate of one in ten thousand the compiler needs {{ reproductions.2.results.physical.1.physical_qubits | n }} physical qubits and {{ reproductions.2.results.physical.1.runtime_seconds | g }} s per shot, for the unitary variant of the circuit. Most of those qubits are the factory that distils the T states. The architecture has one T factory, and every T gate is a measurement across the modules that takes several thousand physical operations. The surface-code estimates use many factories and far more qubits.
 
 With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
 {{ reproductions.0.results.physical.1.runtime_seconds | g }} s, against {{ reproductions.1.results.physical.0.runtime_seconds | g }} s
-from the QDK. The two tools ran different variants of the circuit. The makespan is 6.7 times the QDK's run time. The compiler schedules 2.5 times the T gates of the source's fold, since gridsynth spends 59 T gates per rotation where the source's rule spends about 22. Of its batches, 48 percent are in the highest surgery tier at 4d cycles. Thirty factories shorten the makespan by 43 percent, so the supply of magic states limits it.
+from the QDK. The two tools ran different variants of the circuit. The makespan is 6.7 times the QDK's run time. The compiler schedules 2.6 times the T gates of the source's fold, since gridsynth spends 59 T gates per rotation where the source's rule spends about 22. Of its batches, 48 percent are in the highest surgery tier at 4d cycles. Thirty factories shorten the makespan by 43 percent, so the supply of magic states limits it.
 
 ## What this does not show
 

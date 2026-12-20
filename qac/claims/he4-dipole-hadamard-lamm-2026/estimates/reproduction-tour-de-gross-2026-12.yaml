@@ -49,48 +49,44 @@ figure_map:
   rotation_count: '#/logical/rotation_count'
 deviations_from_reported:
 - aspect: T count per shot
-  reported: 89,498 T gates, the model at D = 600 with 12,691 Toffoli gates and 41 rotations
+  reported: 51,425 T gates, the model at D = 600 with 12,691 Toffoli gates and 41 rotations
   used: >-
-    The record's circuit, which folds to 89,297 T gates from 12,691 Toffoli gates, 29 rotations and 1
+    The record's circuit, which folds to 51,224 T gates from 12,691 Toffoli gates, 29 rotations and 1
     T gate
   why: >-
     The Toffoli gates are equal line by line. The model's 41 rotations are ten of the phase-gradient state
     and a generic tree of 31 angles for the coefficient preparation. The circuit has the same ten and
     19 angles in the tree, because 12 vanish for this operator. The reported Toffoli, rotation and T counts
     are the circuit's, so they fold to the circuit's figure and not to the reported T count.
-- aspect: Logical qubits
-  reported: 40 system qubits and an allowance of 80 to 130 ancillas
-  used: The 106 qubits of the circuit file
-  why: >-
-    The circuit allocates 40 mode qubits, 10 index qubits, 37 workspace qubits, 13 qubits for the phase-gradient
-    state, one test qubit and five address qubits. The allowance is not derived from a circuit.
 - aspect: T depth and wall time
   reported: >-
-    A wall time of 0.0896 s from the T count at one T gate per microsecond. The model's T depth at D =
-    600 is 4,920 layers, with each multi-controlled flip taken as a tree of AND gates
+    A wall time of 0.0983 s from a reaction depth of 9,824 layers at ten microseconds each. The model's
+    T depth at D = 600 is 4,920 layers, with each multi-controlled flip taken as a tree of AND gates
   used: >-
-    The record's circuit has a longest path of 12,666 layers, 2.57 times that value. The model records
-    the depth of the ladder the circuit builds as 12,666 layers and the shot time it gives as 0.127 s
+    The record's circuit has a T depth of 12,666 layers, 2.57 times that value, and a reaction depth of
+    25,321 layers. The model records the depth of the ladder the circuit builds as 12,666 layers and the
+    shot time it gives as 0.253 s
   why: >-
     The tree of AND gates is not built. The circuit uses a ladder on one shared workspace, as the count
-    of the model's source does. It has 7.1 T gates per layer, below the ten that ten factories supply,
-    so the model's floor of ten microseconds per layer sets its shot time. The model keeps the tree as
-    its headline and records the ladder beside it. No tool of this record uses that floor.
+    of the model's source does. It has 2.0 T gates per layer of its reaction depth, below the ten that
+    ten factories supply, so ten microseconds per layer sets its shot time. The model keeps the tree as
+    its headline and records the ladder beside it. No tool of this record waits ten microseconds per layer.
 - aspect: Circuit variant
   reported: Each AND ancilla erased by a measurement with feed-forward
   used: >-
-    The unitary variant, with 25,382 Toffoli gates and one measurement. It folds to 178,134 T gates, 1.99
+    The unitary variant, with 25,382 Toffoli gates and one measurement. It folds to 101,988 T gates, 1.99
     times the record's circuit
   why: >-
     Qiskit reads the classically controlled gates, but its rewriting into Pauli rotations stops at them,
     and the input of the compiler has no classical condition. Nothing was scaled back to the measured
     circuit.
 - aspect: T injections
-  reported: 178,134 T gates for the unitary variant under the source's fold
-  used: 178,731 T injections, 0.3 percent more
+  reported: 101,988 T gates for the unitary variant under the source's fold
+  used: 178,731 T injections, 1.75 times that fold
   why: >-
-    The Toffoli and T gates agree exactly. Gridsynth at the tolerance of one rotation spends about 36
-    T gates on each of the 29 rotations, where the source's repeat-until-success rule spends about 16.
+    Qiskit writes each Toffoli gate as seven T gates, where the fold counts four. Gridsynth at the tolerance
+    of one rotation spends about 36 T gates on each of the 29 rotations, where the source's repeat-until-success
+    rule spends about 16.
 - aspect: Clifford instructions per T injection
   reported: Not stated
   used: >-
@@ -150,7 +146,9 @@ deviations_from_reported:
     which the modules measure
   why: This is the Pauli-based computation that the compiler takes as input.
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: None
   why: The durations of the tool have no term for decoding or reaction.
 - aspect: Logical qubits after layout
@@ -199,3 +197,7 @@ notes:
 - >-
   The compiler is built from its public source. results.json records the repository and the commit, and
   the lockfile pins Qiskit.
+- >-
+  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
+  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
+  fold, so the run was not repeated.

@@ -66,7 +66,6 @@ figure_map:
   logical_qubits: '#/logical/num_qubits'
   t_count: '#/logical/t_count'
   rotation_count: '#/logical/rotation_count'
-  hard_operations: '#/derived/hard_operations'
   runtime_seconds: '#/physical/0/runtime_seconds'
   toffoli_count: '#/logical/toffoli_count'
 deviations_from_reported:
@@ -74,8 +73,18 @@ deviations_from_reported:
   reported: The 36 qubits of the circuit and one ancilla for repeat-until-success synthesis
   used: The 36 qubits of the circuit file
   why: The synthesis ancilla is not part of the logical circuit.
+- aspect: Erasure of the AND ancillas
+  reported: >-
+    1,120 of the 2,240 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
+    with feed-forward, at no T gate
+  used: >-
+    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
+    four T gates per Toffoli is 32,228 T gates, 1.16 times the reported figure
+  why: >-
+    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
+    script tags each Toffoli gate by its role.
 - aspect: Toffoli gates
-  reported: Seven T gates per Toffoli
+  reported: Four T gates per AND gate, and none for its erasure by a measurement
   used: One CCZ state per Toffoli, from a catalysed CCZ factory or from a tricycle block
   why: >-
     The reference device of QLX realizes a Toffoli this way. The source's fold is applied separately to
@@ -109,7 +118,9 @@ deviations_from_reported:
   used: The transversal gates of QLX's surface-code library, and one round for an S gate
   why: The reference device of QLX treats Clifford gates this way.
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: >-
     The device declares the same ten microseconds on the surface-code scenario and one millisecond on
     the two neutral-atom scenarios. Consuming a T state takes three code cycles and a CCZ state four
@@ -198,3 +209,7 @@ notes:
   cycles. A Hadamard, an X, a Z and the injection of a state take none, and an S gate has no task. The
   round that the device declares for an S gate and the injection times it declares thus do not enter the
   run time.
+- >-
+  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
+  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
+  fold, so the run was not repeated.

@@ -65,7 +65,6 @@ figure_map:
   logical_qubits: '#/logical/num_qubits'
   t_count: '#/logical/t_count'
   rotation_count: '#/logical/rotation_count'
-  hard_operations: '#/derived/hard_operations'
   toffoli_count: '#/logical/toffoli_count'
 deviations_from_reported:
 - aspect: Logical qubits
@@ -75,12 +74,24 @@ deviations_from_reported:
   why: >-
     The file holds the evolution steps. The Hadamard test is not built, and the synthesis ancillas are
     not part of the logical circuit.
+- aspect: Erasure of the AND ancillas
+  reported: >-
+    768 of the 8,448 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
+    with feed-forward, at no T gate
+  used: >-
+    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
+    four T gates per Toffoli is 86,327 T gates, 1.04 times the reported figure
+  why: >-
+    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
+    script tags each Toffoli gate by its role. It counts the 6,912 Toffoli gates that act in place as
+    an AND gate into an idle workspace qubit, a CNOT and an erasure by measurement, also at four T gates.
 - aspect: T count after lowering
-  reported: 1.1 × 10⁵ T gates per shot under the source's fold
-  used: 177,024 T-like rotations after the tool's gridsynth step, 1.6 times the source's count
+  reported: 8.3 × 10⁴ T gates per shot under the source's fold
+  used: 177,024 T-like rotations after the tool's gridsynth step, 2.1 times the source's count
   why: >-
     Gridsynth at the tool's worst-case budget spends 46 T gates per rotation, where the source's repeat-until-success
-    rule spends about 20.
+    rule spends about 20. The tool also writes each Toffoli gate as seven T gates, where the source counts
+    four per AND gate and none for the 768 erasures.
 - aspect: Rotation synthesis
   reported: >-
     Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent
@@ -112,7 +123,9 @@ deviations_from_reported:
   used: Moved to the end of the circuit, or of each piece of a cut circuit, and dropped
   why: This is the Pauli-based computation that the tool compiles (its Policy A).
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: None
   why: The schedule of the tool has no term for decoding or feed-forward.
 - aspect: Physical resources
@@ -171,3 +184,7 @@ notes:
   frame and their Pauli weight grows. Two SU(2) Trotter steps compiled as one have a mean weight of 24.9
   against 8.1 for one step, and their makespan at fast supply is 3.4 times that of one step. Cutting at
   the steps keeps the weight per step bounded. tool_counts records the mean weight.
+- >-
+  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
+  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
+  fold, so the run was not repeated.

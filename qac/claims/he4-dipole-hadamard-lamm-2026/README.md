@@ -9,13 +9,14 @@
 
 Chapter 3 of the Fermilab report *A Program for Scientific Quantum Utility at Fermilab* takes nuclear matrix elements for muon conversion and neutrinoless double beta decay as an application. Its 2028 benchmark is a Hadamard test for a ground-state matrix element of 4He in a space of 40 single-particle modes. One shot loads the ground state from D classical configurations and applies one controlled query of a block encoding of the operator. The source gives a range for D = 100 to 600, and this record is the D = 600 end. The [source repository](https://github.com/hlammiv/FNAL_Resource_Estimation) holds the resource model and a gate-level circuit of one shot. Read literally, the source claims:
 
-> One shot of a Hadamard test for a ground-state matrix element of 4He, with the state loaded from 600 configurations, needs about 8.9 × 10⁴ T gates on 120 to 170 logical qubits.
+> One shot of a Hadamard test for a ground-state matrix element of 4He, with the state loaded from 600 configurations, needs about 5.1 × 10⁴ T gates on 91 to 106 logical qubits.
 
-The source reports 170 logical qubits at the upper end of its range and 8.95 × 10⁴ T gates per shot. That T count is the chapter model's at 600 configurations, as it stands since a ruling of the chapter's author on 2026-12-19, made after the circuit was built. The model counts the operator's 24 Pauli strings, the load as the circuit builds it and each AND ancilla erased by a measurement, and its Hadamard-test shot has no inverse of the coefficient preparation. That shot has 12,691 Toffoli gates and 41 rotations. The circuit has 12,691 Toffoli gates, 29 rotations and 1 T gate, which the record reports as the source's counts. Under the source's conventions they fold to 89,297 T gates, 0.998 of the model's figure. The conventions are 7 T gates per Toffoli, the T gates written in the circuit, and repeat-until-success synthesis of the rotations at a total synthesis error of 0.01 per shot. The Toffoli gates agree line by line. The model keeps a generic tree of 31 rotation angles for the coefficient preparation, where the circuit has 19. The reported counts thus do not fold exactly to the reported T count.
+The source reports 106 logical qubits at the upper end of its range and 5.14 × 10⁴ T gates per shot. That T count is the chapter model's at 600 configurations, as it stands since a ruling of the chapter's author on 2026-12-19, made after the circuit was built. The model counts the operator's 24 Pauli strings, the load as the circuit builds it and each AND ancilla erased by a measurement, and its Hadamard-test shot has no inverse of the coefficient preparation. That shot has 12,691 Toffoli gates and 41 rotations. The circuit has 12,691 Toffoli gates, 29 rotations and 1 T gate, which the record reports as the source's counts. Under the source's conventions they fold to 51,224 T gates, 0.996 of the model's figure. The conventions are 4 T gates per AND gate and none for its erasure by a measurement, the T gates written in the circuit, and repeat-until-success synthesis of the rotations at a total synthesis error of 0.01 per shot. The Toffoli gates agree line by line. The model keeps a generic tree of 31 rotation angles for the coefficient preparation, where the circuit has 19. The reported counts thus do not fold exactly to the reported T count.
 
 The source states no physical model. Its only physical figure is a wall time of
-0.0895981 s per shot, from one T gate per microsecond with
-about 10 factories.
+0.098341 s per shot. It is the larger of one T gate per
+microsecond, with about 10 factories, and ten
+microseconds per layer of the reaction depth, plus 0.1 ms.
 
 ## What we did
 
@@ -27,8 +28,8 @@ The circuit is published as an OpenQASM 3 file, [`circuits/ch03_he4_dipole_hadam
 29 rotations and
 12,692 measurements over
 1 controlled query of the block encoding. The source's fold applied
-to these counts gives 89,297 T gates per shot,
-1.00× the reported figure. The fold is the circuit's own T count, and the reported figure is the model's. The two have the same Toffoli gates. The model counts 31 angles in the rotation tree of the coefficient preparation where the circuit has 19. The Toffoli count is 1.00× the reported one. The file holds 38% fewer qubits than the upper end of the source's range, which is 40 system qubits and an allowance of 80 to 130.
+to these counts gives 51,224 T gates per shot,
+1.00× the reported figure. The fold is the circuit's own T count, and the reported figure is the model's. The two have the same Toffoli gates. The model counts 31 angles in the rotation tree of the coefficient preparation where the circuit has 19. The Toffoli count is 1.00× the reported one. The file holds the 106 qubits that the source states for the shot at this end of its range.
 
 **Physical resources.** We ran the QDK resource estimator on the same file for one shot. The first
 two scenarios are those of QAC's
@@ -56,7 +57,7 @@ the hardware. Cultivation grows the T states inside surface-code patches on the 
 row. The neutral-atom and Majorana rows use the qubit models that ship with the QDK, each with its
 own form of the surface code. The last row is the slow clock at an error rate of one in ten thousand.
 
-The estimator counts each of the 12,692 measurements as one logical step, which is about a quarter of the steps of this circuit. The source counts no time for them. The classically controlled gates are Clifford gates and add no count.
+The estimator counts each of the 12,692 measurements as one logical step, which is about a quarter of the steps of this circuit. The source counts ten microseconds per layer of them on the longest path. The classically controlled gates are Clifford gates and add no count.
 
 **A second tool.** We also gave the file to CUDA-Q Logical (QLX), which replays it gate by gate and
 schedules every operation on a surface-code device. QLX finds
@@ -109,7 +110,7 @@ probabilities are 0.0021222,
 
 The file has mid-circuit measurements with feed-forward. QLX takes them as non-destructive measurements and schedules each classically controlled gate on every outcome, with no wait for the outcome. Its run time is thus a lower figure for a machine that must wait.
 
-**A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical processing unit beside each block. Its input has no classical condition, and Qiskit's rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus ran the unitary variant of the circuit. That file has 25,382 Toffoli gates and folds to 178,134 T gates, 1.99 times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each rotation of another angle, with about 36 T gates.
+**A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical processing unit beside each block. Its input has no classical condition, and Qiskit's rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus ran the unitary variant of the circuit. That file has 25,382 Toffoli gates and folds to 101,988 T gates, 1.99 times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each rotation of another angle, with about 36 T gates.
 
 | scenario | physical error rate | modules | T injections | physical qubits | run time per shot (s) | failure probability |
 |---|---|---|---|---|---|---|
@@ -118,9 +119,9 @@ The file has mid-circuit measurements with feed-forward. QLX takes them as non-d
 
 Both rows use the two-gross code, which holds twelve logical qubits in 288 data qubits at distance 18. The physical qubits are those of Table 1 of Yoder et al. (2025) for the modules and one T factory. The paper counts time in physical operations and gives no duration, so the run time assumes one syndrome cycle per microsecond. The gross code was not run on this circuit.
 
-**A cost table for trapped ions.** For the walking cat architecture of Tripier et al. (2026) we found no tool that takes a circuit, so this row applies the tables of the paper to the gate counts of the record's circuit. The machine has 34 code blocks and 204 logical qubits at a physical error rate of 0.0001. It needs 13,264 physical qubits and 4,158 s per shot, with a failure estimate of 0.00775758. The run time takes the paper's rate for its own compiled factoring circuit, and the failure estimate is our sum of the paper's error rates. The 12,691 measurements with feed-forward add no time and no failure term in the table. Whether the paper's rate already contains such time was not checked.
+**A cost table for trapped ions.** For the walking cat architecture of Tripier et al. (2026) we found no tool that takes a circuit, so this row applies the tables of the paper to the gate counts of the record's circuit. The machine has 34 code blocks and 204 logical qubits at a physical error rate of 0.0001. It needs 13,264 physical qubits and 2,385 s per shot, with a failure estimate of 0.00445001. The run time takes the paper's rate for its own compiled factoring circuit, and the failure estimate is our sum of the paper's error rates. The 12,691 measurements with feed-forward add no time and no failure term in the table. Whether the paper's rate already contains such time was not checked.
 
-**A compiler for QLDPC codes.** The PBC compiler of Anand et al. (2026), for Pauli-based computation, takes a unitary Clifford+T circuit and stops at a classically controlled gate. This reproduction thus also ran the unitary variant. The compiler rewrites it as Pauli product measurements and schedules them on a QLDPC memory with code surgery, against a periodic supply of magic states. Its lowering gives 172,781 T-like rotations, 0.97 of the source's fold of the same file. Their minimum depth is 20,849 layers, and a measurement acts on 3.827 qubits on average. That count is above the size at which the compiler is run on pieces. The file is one shot, so the lowered circuit was cut into nine consecutive pieces of equal T count, each compiled on its own. The depth and the makespans are sums over the pieces. The tool's merge of rotations about the same axis leaves 47,337 measurements, fewer than the T count of the measured circuit. The factor of 1.99 between the two variants thus does not carry into the schedule.
+**A compiler for QLDPC codes.** The PBC compiler of Anand et al. (2026), for Pauli-based computation, takes a unitary Clifford+T circuit and stops at a classically controlled gate. This reproduction thus also ran the unitary variant. The compiler rewrites it as Pauli product measurements and schedules them on a QLDPC memory with code surgery, against a periodic supply of magic states. Its lowering gives 172,781 T-like rotations, 1.69 times the source's fold of the same file. Their minimum depth is 20,849 layers, and a measurement acts on 3.827 qubits on average. That count is above the size at which the compiler is run on pieces. The file is one shot, so the lowered circuit was cut into nine consecutive pieces of equal T count, each compiled on its own. The depth and the makespans are sums over the pieces. The tool's merge of rotations about the same axis leaves 47,337 measurements, fewer than the T count of the measured circuit. The factor of 1.99 between the two variants thus does not carry into the schedule.
 
 | factories | period (cycles) | d | makespan (cycles) | run time per shot (s) | batches in the highest tier |
 |---|---|---|---|---|---|
@@ -144,16 +145,16 @@ qubits. The run time assumes one cycle per microsecond.
 
 The logical counts are two readings of one file, so their agreement checks the counting and the
 file. It does not check the circuit against the physics, which the source does with its own
-simulations. The run time per shot is 8.5× the
-source's wall time. The source's figure is a rate of T gates, while the estimator schedules lattice
-surgery at distance 15 and uses
+simulations. The run time per shot is 7.8× the
+source's wall time. The source's figure comes from a rate of T gates and of layers, while the
+estimator schedules lattice surgery at distance 15 and uses
 12 T states per rotation. After layout
 the 106 qubits of the circuit become
 243 logical qubits.
 
 With ten factories QLX schedules one shot in
-0.065023 s. The source's rate of T gates gives
-0.0895981 s, and the QDK with at most ten factories gives
+0.065023 s. The source's wall rule gives
+0.098341 s, and the QDK with at most ten factories gives
 0.662285 s. The two tools use different factory
 models. In QLX a Toffoli consumes one CCZ state from a catalysed factory, while in the first QDK
 scenario it is built from T states. QLX needs
@@ -169,7 +170,7 @@ from the QDK. The two tools ran different variants of the circuit. Tripling the 
 
 ## What this does not show
 
-The loaded state is the study's stand-in for the 4He ground state and not a chiral one. The circuit's rotation tree has 19 angles where the model counts 31, and that is the whole difference between the two T counts. The circuit leaves out the inverse of the coefficient preparation, as the model's Hadamard-test shot does. A circuit that reuses the block encoding needs it. The shot is under 100,000 T gates only with measured erasure, the chapter's stated convention. With a second Toffoli per ancilla it has 178,134 T gates, and that is the variant the bicycle and PBC compilers ran. The model's T depth assumes a tree of AND gates that is not built. The circuit builds a ladder of 12,666 layers, and the model records that depth with a shot time of 0.127 s. The record's file was not run whole as a statevector. The counts are upper bounds and were not minimized. The cut at 600 configurations falls inside a group of equal amplitudes, so the loaded state and the checksum of the file depend on the data file.
+The loaded state is the study's stand-in for the 4He ground state and not a chiral one. The circuit's rotation tree has 19 angles where the model counts 31, and that is the whole difference between the two T counts. The circuit leaves out the inverse of the coefficient preparation, as the model's Hadamard-test shot does. A circuit that reuses the block encoding needs it. The shot is under 100,000 T gates only with measured erasure, the chapter's stated convention. With a second Toffoli per ancilla it has 101,988 T gates, and that is the variant the bicycle and PBC compilers ran. The model's T depth assumes a tree of AND gates that is not built. The circuit builds a ladder of 12,666 layers, 25,321 with the erasure measurements, and the model records that depth with a shot time of 0.253 s. The record's file was not run whole as a statevector. The counts are upper bounds and were not minimized. The cut at 600 configurations falls inside a group of equal amplitudes, so the loaded state and the checksum of the file depend on the data file.
 
 The bicycle and PBC compilers alone synthesized the rotations, and the QDK compiled no layout or
 schedule of the circuit. The figures are for one shot. The source's shot counts multiply the run time and do not

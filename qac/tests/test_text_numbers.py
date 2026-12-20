@@ -65,9 +65,12 @@ def qdk_logical_steps(inst):
 
 
 def ladder(inst):
-    """T gates of one rotation under the source's rule, rounded up."""
+    """T gates of one rotation under the source's rule, rounded up. Used for circuits whose AND
+    gates are all erased by a measurement, so each Toffoli is one AND gate at 4 T."""
+    from estimates.common import T_PER_TOFFOLI
     c = I.circuit_counts(inst)
-    return math.ceil((I.circuit_fold(inst) - 7 * c["toffoli"] - c["fixed_t"]) / c["rotations"])
+    assert I.erased_toffolis(inst, "measured") == 0
+    return math.ceil((I.circuit_fold(inst) - T_PER_TOFFOLI["and"] * c["toffoli"] - c["fixed_t"]) / c["rotations"])
 
 
 def bicycle_load(inst):
@@ -171,32 +174,38 @@ def test_he4_model_and_circuit():
     has(HE4, "to a deviation of 4.7e-13 or less")
 
 
-@pytest.mark.xfail(strict=True, reason="ruling 2026-12-20: the Ch. 3 model charges one reaction time per layer of "
-                   "erasure measurements. counts.json now has t_shot_s 0.0983 s and built_ladder_t_shot_s 0.2533 s at "
-                   "D = 600. The record text still quotes 0.0896 s and 0.127 s and says the source counts no time for "
-                   "a measurement. Remove this mark when the he4 record is rebuilt")
 def test_he4_depth_tie_and_minimality():
     from estimates.common import FACTORY_BASELINE, REACTION_TIME_S
     counts, model, circuit = he4_counts()
-    depth, compiled = circuit["t_depth"], model["t_depth"]["compiled"]
+    layers = I.model_result(HE4)[2].intermediates["meas_layers_hadamard"][HE4.hard_ops_end]
+    compiled = model["t_depth"]["compiled"]
+    depth, reaction = circuit["t_depth"], circuit["reaction_depth"]
     ladder_depth, ladder_shot = counts["model"]["circuit_ladder_t_depth"][1], counts["model"]["built_ladder_t_shot_s"][1]
+    model_reaction, _ = I.reaction_depth(HE4)
     reported = I.reported_figures(HE4)["runtime_seconds"]["value"]
-    assert reported == pytest.approx(counts["model"]["t_shot_s"][1], rel=1e-6)
-    per_layer = I.circuit_fold(HE4) / depth
+    assert reported == pytest.approx(counts["model"]["t_shot_s"][1], rel=1e-6) == I.shot_seconds(HE4)
+    # the reaction depth sets the reported shot time: max(T count x 1 us, D_R x 10 us) + 0.1 ms
+    assert model_reaction == pytest.approx(compiled + layers) and model_reaction * REACTION_TIME_S > 51425e-6
+    assert reported == pytest.approx(model_reaction * REACTION_TIME_S + 1e-4, rel=1e-5)
+    assert round(ladder_depth) == round(depth)
+    assert ladder_shot == pytest.approx(reaction * REACTION_TIME_S + 1e-4, rel=1e-6)
+    per_layer = I.circuit_fold(HE4) / reaction
     assert per_layer < FACTORY_BASELINE == 10 and REACTION_TIME_S == 1e-5
-    assert round(ladder_depth) == round(depth) and ladder_depth * REACTION_TIME_S < ladder_shot < 1.01 * ladder_depth * REACTION_TIME_S
     has(HE4,
+        f"The reported wall time follows from the model's reaction depth of {round(model_reaction):,} layers",
         f"The model's T depth of {round(compiled):,} layers takes each multi-controlled flip as a tree of AND gates",
-        f"The circuit builds a ladder and has a T depth of {round(depth):,} layers",
-        f"its floor of ten microseconds per layer gives, {ladder_shot:.3f} s against the reported {reported:.4f} s",
-        f"A wall time of {reported:.4f} s from the T count at one T gate per microsecond. "
+        f"The other {round(layers):,} layers are erasure measurements",
+        f"The circuit builds a ladder and has a T depth of {round(depth):,} layers and a reaction depth of {round(reaction):,}",
+        f"the shot time it gives, {ladder_shot:.3f} s against the reported {reported:.4f} s",
+        f"A wall time of {reported:.4f} s from a reaction depth of {round(model_reaction):,} layers at ten microseconds each",
         f"The model's T depth at D = 600 is {round(compiled):,} layers",
-        f"a longest path of {round(depth):,} layers, {depth / compiled:.2f} times that value",
+        f"a T depth of {round(depth):,} layers, {depth / compiled:.2f} times that value, and a reaction depth of {round(reaction):,} layers",
         f"The model records the depth of the ladder the circuit builds as {round(ladder_depth):,} layers and the shot "
         f"time it gives as {ladder_shot:.3f} s",
-        f"It has {per_layer:.1f} T gates per layer, below the ten that ten factories supply",
+        f"It has {per_layer:.1f} T gates per layer of its reaction depth, below the ten that ten factories supply",
         f"For the depth of the circuit as built the model records {ladder_shot:.3f} s",
-        f"The circuit builds a ladder of {round(depth):,} layers, and the model records that depth with a shot time of {ladder_shot:.3f} s")
+        f"The circuit builds a ladder of {round(depth):,} layers, {round(reaction):,} with the erasure measurements")
+    has(HE4, f"and the model records that depth with a shot time of {ladder_shot:.3f} s")
     # the tie of the truncation, from the README beside the circuit
     readme = source_readme(HE4)
     assert "24 tied at positions 590 to 613, of which 11 are kept at D = 600" in readme
@@ -222,13 +231,13 @@ def test_he4_tools():
     unitary = round(I.circuit_fold(HE4, "unitary"))
     row = scenario(HE4, "tour-de-gross-2026-12", "bicycle-two-gross-p1e3")
     injections = row["tool_counts"]["t_injections"]
-    has(HE4, f"{injections:,} T injections, {100 * (injections / unitary - 1):.1f} percent more",
+    has(HE4, f"{injections:,} T injections, {injections / unitary:.2f} times that fold",
         f"about {row['t_states_per_rotation']} T gates on each of the {I.circuit_counts(HE4)['rotations']} rotations")
     d13 = scenario(HE4, "pbc-2026-12", "pbc-f10-p10-d13")["tool_counts"]
     f30 = scenario(HE4, "pbc-2026-12", "pbc-f30-p10-d13")["tool_counts"]
     change = 100 * abs(1 - f30["makespan_cycles"] / d13["makespan_cycles"])
-    has(HE4, f"{d13['t_like']:,} T-like rotations after the tool's lowering, {d13['t_like'] / unitary:.2f} of that fold",
-        f"T-like rotations, {d13['t_like'] / unitary:.2f} of the source's fold of the same file",
+    has(HE4, f"{d13['t_like']:,} T-like rotations after the tool's lowering, {d13['t_like'] / unitary:.2f} times that fold",
+        f"T-like rotations, {d13['t_like'] / unitary:.2f} times the source's fold of the same file",
         f"cut into {WORDS[d13['pieces']]} consecutive pieces",
         f"changes the makespan by {change:.1f} percent",
         f"{100 * d13['batches_tier1'] / d13['batches']:.0f} percent are in the second of the four surgery tiers")
@@ -425,7 +434,7 @@ def test_bubble_circuit_and_qdk(inst):
         f"the script gave a factory term of {SIDE['qlx']['corrected_script_up_to_the_stop'][inst.slug]['corrected']['p_factory']:.3f} "
         "for the whole circuit at the first listed distance, as shipped and corrected alike",
         "The run used the corrected script",
-        "The directory holds the script that was run, from start to stop",
+        "The directory holds the script of today. It differs from the script that was run only in the fold",
         SIDE["qlx"]["stopped_runs"]["message"])
 
 
@@ -513,9 +522,8 @@ def test_family_row_states_no_wall_time():
 
 
 def test_information_cutoff_is_not_before_the_runs():
-    """The cutoff of a record of Chs. 3 and 8 is the day of its last run. The four first records
-    keep the cutoff of their first four reproductions. Their PBC runs are a week later, and their
-    QLX runs with the corrected scheduler later still."""
+    """The cutoff of every record is the day of the ruling of 2026-12-20, which is also the day of
+    the last run of every record."""
     yaml = pytest.importorskip("yaml")
     for inst in I.INSTANCES:
         claim = yaml.safe_load((R.CLAIMS / inst.slug / "claim.yaml").read_text(encoding="utf-8"))
@@ -523,10 +531,7 @@ def test_information_cutoff_is_not_before_the_runs():
         assert cutoff == inst.information_cutoff
         runs = {run.parent.name: json.loads(run.read_text())["executed_at"][:10]
                 for run in (R.CLAIMS / inst.slug / "reproductions").glob("*/run.json")}
-        if I.has_unitary_variant(inst):
-            assert max(runs.values()) <= cutoff == "2026-12-20", inst.slug
-        else:
-            assert cutoff == "2026-12-11" and sorted(rid for rid, day in runs.items() if day > cutoff) == ["pbc-2026-12", "qlx-2026-12"]
+        assert max(runs.values()) <= cutoff == "2026-12-20", inst.slug
 
 
 def test_bubble_cost_table():

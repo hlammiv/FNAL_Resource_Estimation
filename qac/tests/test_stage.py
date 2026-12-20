@@ -17,6 +17,7 @@ from qac import instances as I
 from qac import logical as L
 from qac import registry as R
 from qac import stage
+import _ruling
 
 STAGED = ("circuit.qasm", "instance.json", "reproduce.py", "scenarios.json")
 OLD_KEYS = ["claim_id", "reproduction_id", "circuit_file", "circuit_sha256", "source_repository", "source_path",
@@ -56,8 +57,9 @@ def test_committed_layout_is_what_stage_writes(pair):
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(list(repro["scenarios"])))
     if I.has_unitary_variant(inst) or repro["id"] in stage.RESTAGED_IN_EVERY_RECORD:
         # The four older records keep the script they were run with until they are rebuilt.
-        # The QLX script is the one of today in every record.
-        assert (d / "reproduce.py").read_bytes() == (R.HERE / repro["script"]).read_bytes()
+        # A run made before the ruling of 2026-12-20 keeps its script, which differs from
+        # today's only in the fold. A directory without a run holds today's script.
+        _ruling.check_script(d, R.HERE / repro["script"])
 
 
 def test_instance_json(pair):
@@ -121,7 +123,12 @@ def test_layout_writes_the_four_inputs_and_nothing_else(inst, tmp_path):
     assert written == sorted(f"reproductions/{r['id']}/{name}" for r in BR.REPRODUCTIONS for name in STAGED)
     for repro in BR.REPRODUCTIONS:
         for name in STAGED:
-            if name == "reproduce.py" and not I.has_unitary_variant(inst) and repro["id"] not in stage.RESTAGED_IN_EVERY_RECORD:
+            if name == "reproduce.py":
+                # A fresh layout writes today's script. A committed run keeps the script it was run with.
+                if I.has_unitary_variant(inst) or repro["id"] in stage.RESTAGED_IN_EVERY_RECORD:
+                    assert (tmp_path / inst.slug / "reproductions" / repro["id"] / name).read_bytes() == \
+                           (R.HERE / repro["script"]).read_bytes()
+                    _ruling.check_script(committed(inst, repro), R.HERE / repro["script"])
                 continue
             assert (tmp_path / inst.slug / "reproductions" / repro["id"] / name).read_bytes() == \
                    (committed(inst, repro) / name).read_bytes(), (repro["id"], name)
@@ -150,14 +157,17 @@ def test_stage_command_touches_one_directory(tmp_path, monkeypatch, capsys):
 
 def test_number_slots_of_a_record_with_two_variants():
     old = BR.number_slots(I.BY_SLUG["logdet-staggered-lamm-2026"])
-    assert sorted(old) == ["fixed_t", "hard_ops", "lq", "lq_range", "rotations", "toffoli"]
+    assert sorted(old) == ["and_count", "erased", "fixed_t", "hard_ops", "lq", "lq_range", "rotations", "toffoli",
+                           "tool_fold", "tool_ratio"]
+    # Ch. 4 keeps its erasing ccx gates in the file: a tool folds them at 4 T, the model at none
+    assert (old["erased"], old["and_count"], old["tool_fold"], old["tool_ratio"]) == ("1,680", "2,352", "23,246", "1.41")
     new = BR.number_slots(I.BY_SLUG["scalar-bubble-6x6-lamm-2026"])
-    assert set(old) < set(new)
-    assert (new["hard_ops_exact"], new["circuit_fold"], new["unitary_fold"]) == ("909,452", "909,452", "939,692")
-    assert new["unitary_ratio"] == "1.03" and new["unitary_toffoli"] == "8,640" and new["lq_range"] == "174"
+    assert {"fixed_t", "hard_ops", "lq", "lq_range", "rotations", "toffoli"} < set(new)
+    assert (new["hard_ops_exact"], new["circuit_fold"], new["unitary_fold"]) == ("896,492", "896,492", "913,772")
+    assert new["unitary_ratio"] == "1.02" and new["unitary_toffoli"] == "8,640" and new["lq_range"] == "174"
     assert new["unitary_reproductions"] == ", ".join(r["id"] for r in BR.REPRODUCTIONS if r["variant"] == "unitary")
     he4 = BR.number_slots(I.BY_SLUG["he4-dipole-hadamard-lamm-2026"])
     assert (he4["lq_range"], he4["circuit_fold"], he4["unitary_fold"], he4["unitary_ratio"]) == (
-        "120 to 170", "89,297", "178,134", "1.99")
-    assert he4["hard_ops_exact"] == "89,498"
+        "91 to 106", "51,224", "101,988", "1.99")
+    assert he4["hard_ops_exact"] == "51,425"
     assert he4["assembly_statement"] == "" and new["assembly_statement"].startswith("The circuit is the `headline` assembly")

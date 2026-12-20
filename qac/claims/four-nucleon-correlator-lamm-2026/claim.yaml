@@ -4,7 +4,7 @@ title: >-
   Four-nucleon charge correlator on a 3x3x3 lattice, complete Hadamard-test circuit (Lamm et al., 2026)
 short_title: Four-nucleon charge correlator, 3^3 (Lamm et al. 2026)
 headline: >-
-  One shot of the real-time charge correlator of four nucleons on a 3x3x3 lattice needs about 3.9 × 10⁴
+  One shot of the real-time charge correlator of four nucleons on a 3x3x3 lattice needs about 2.8 × 10⁴
   T gates on 37 logical qubits.
 claim_type: literature_resource_estimate
 domain: nuclear_physics
@@ -23,9 +23,10 @@ assertion:
   what_is_claimed: >-
     A complete Hadamard-test circuit for the real-time charge correlator of four nucleons on a periodic
     3x3x3 lattice, with state preparation, current insertion and six controlled second-order evolution
-    steps, needs 2,240 Toffoli gates, 1,192 rotations and 744 T gates. With seven T gates per Toffoli
-    and repeat-until-success synthesis at a one percent synthesis error per shot, this is 3.9 × 10⁴ T
-    gates per shot on 37 logical qubits.
+    steps, needs 2,240 Toffoli gates, 1,192 rotations and 744 T gates. Half of the Toffoli gates erase
+    an AND ancilla, and the source counts each of those as an erasure by a measurement. With four T gates
+    per AND gate, none per erasure and repeat-until-success synthesis at a one percent synthesis error
+    per shot, this is 2.8 × 10⁴ T gates per shot on 37 logical qubits.
   workload:
     system: Four nucleons in first quantization on a periodic 3x3x3 lattice
     target_observable: real part of the charge correlator at one current pair and one evolution time
@@ -41,7 +42,8 @@ assertion:
     second-order Trotter steps.
   architecture_assumed: >-
     None. The source counts logical resources with all-to-all connectivity. Its wall time assumes one
-    T gate per microsecond, which corresponds to about ten magic-state factories.
+    T gate per microsecond, which corresponds to about ten magic-state factories, or ten microseconds
+    per layer of its reaction depth where that is longer.
 assumptions_as_reported:
   t_gate_time:
     value: 1.0e-06
@@ -60,9 +62,24 @@ assumptions_as_reported:
     unit: seconds
     locator: estimates/common.py, REACTION_TIME_S
   t_gates_per_toffoli:
-    value: 7
+    value: 4
     unit: count
-    locator: estimates/common.py, T_PER_TOFFOLI
+    locator: estimates/common.py, T_PER_TOFFOLI['and']
+    note: >-
+      Since a ruling of the source's author on 2026-12-20 a Toffoli gate is a temporary AND gate into
+      a fresh ancilla at four T gates, and the ancilla is erased by a measurement with feed-forward at
+      no T gate. An in-place Toffoli gate is an AND gate into a spare qubit, a CNOT and that erasure.
+      The source keeps seven T gates where it has no spare qubit. No Toffoli gate of this record's circuit
+      is of that kind.
+  measurement_layer_time:
+    value: 1.0e-05
+    unit: seconds
+    locator: estimates/common.py, MEAS_LAYER_TIME_S
+    note: >-
+      Since the same ruling a layer of mid-circuit measurements with feed-forward waits one reaction time,
+      as a layer of non-Clifford gates does. The reaction depth of a shot is its T depth plus the measurement
+      layers on its longest path. The wall time of a shot is the larger of one microsecond per T gate
+      and ten microseconds per layer of the reaction depth, plus 0.1 ms.
   synthesis_error_per_shot:
     value: 0.01
     unit: dimensionless
@@ -103,7 +120,9 @@ assessment:
   - >-
     Three further tools read the published circuit file. Each finds the Toffoli, T and rotation counts
     that the source reports for it.
-  - The source's T count per shot follows from those counts and its stated synthesis rule.
+  - >-
+    The source's T count per shot follows from those counts and its stated rules for Toffoli gates and
+    rotations.
   - >-
     The source reports no physical resources. The scenarios give physical qubits and run time for one
     shot of this circuit.
@@ -141,13 +160,13 @@ assessment:
     verdict: matches
     note: Arbitrary-angle rotations, kept as rz gates in the circuit file.
   - aspect: hard_operations
-    verdict: matches
+    verdict: within_factor
     note: The source's fold into T gates, applied to the estimator's counts.
   - aspect: runtime_seconds
     verdict: differs
     note: >-
-      The source assumes one T gate per microsecond. The estimator schedules lattice surgery at the code
-      distance it selects.
+      The source takes the larger of one T gate per microsecond and ten microseconds per layer of its
+      reaction depth. The estimator schedules lattice surgery at the code distance it selects.
   - aspect: physical_qubits
     verdict: not_compared
     note: The source reports no physical qubits.
@@ -165,7 +184,7 @@ review:
     github: hlammiv
   reviewed_by: []
   approved_by: []
-  information_cutoff: '2026-12-11'
+  information_cutoff: '2026-12-20'
 links:
 - label: Source repository
   url: https://github.com/hlammiv/FNAL_Resource_Estimation

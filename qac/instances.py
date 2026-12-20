@@ -81,10 +81,20 @@ class Instance:
     # (aspect, sentence) pairs added to the note of a reported figure. `{lo}` and `{hi}` are
     # the ends of the model's hard_ops band.
     figure_notes: tuple[tuple[str, str], ...] = ()
-    # QAC's `review.information_cutoff`. For the records of Chs. 3 and 8 it is the day of the
-    # last run and the last source read. The first four records keep the day of their first four
-    # reproductions. Their PBC reproductions were run a week later and did not move it.
-    information_cutoff: str = "2026-12-11"
+    # Toffoli gates of the circuit file that the source counts as the erasure of an AND ancilla by
+    # a measurement with feed-forward, at no T gate (ruling of 2026-12-20). A key of the counts
+    # block, "half" for a file in which every AND is erased by a second, equal Toffoli, or None.
+    # The measured files of Chs. 3 and 8 erase by a measurement and hold no such Toffoli.
+    erased_toffolis: str | None = None
+    # Where the model's reaction depth D_R of the shot is (T-depth plus the layers of mid-circuit
+    # measurements on the longest path): ("model", intermediate) or ("counts", key of the counts
+    # block). The shot time is max(N_T t_gate, D_R t_r) + t_0 (ruling of 2026-12-20).
+    reaction_depth: tuple[str, str] | None = None
+    # A model intermediate (lo, hi) that replaces the model's lq as the register of this circuit.
+    lq_key: str | None = None
+    # QAC's `review.information_cutoff`: the day of the model rulings of 2026-12-20 that every
+    # record follows, and of the last run of the records of Chs. 3 and 8.
+    information_cutoff: str = "2026-12-20"
 
     @property
     def qasm_path(self) -> Path:
@@ -127,6 +137,8 @@ INSTANCES: tuple[Instance, ...] = (
         parameters={"gauge_group": "binary tetrahedral 2T", "lattice": "4x4 periodic, 2+1D",
                     "hamiltonian": "Kogut-Susskind, pure gauge", "trotter_steps": 6,
                     "qubits_per_link": 5, "workspace_qubits": 16},
+        erased_toffolis="n_and_uncompute",
+        reaction_depth=("counts", "reaction_depth"),
     ),
     Instance(
         slug="four-nucleon-correlator-lamm-2026",
@@ -145,6 +157,8 @@ INSTANCES: tuple[Instance, ...] = (
         classical_status="solved_classically",
         parameters={"nucleons": 4, "lattice": "3x3x3 periodic", "evolution_steps": 6,
                     "current_pair": "(p0, p0), real part", "preparation_layers": 8},
+        erased_toffolis="half",
+        reaction_depth=("model", "reaction_depth_2028"),
     ),
     Instance(
         slug="scalar-de-sitter-step-lamm-2026",
@@ -164,6 +178,7 @@ INSTANCES: tuple[Instance, ...] = (
         parameters={"field": "free real scalar on de Sitter", "lattice": "4x4x4 periodic",
                     "field_grid_K": 8, "qubits_per_site": 3, "time_steps": 1,
                     "step_over_hubble_time": 0.5},
+        reaction_depth=("model", "t_depth_per_shot"),
     ),
     Instance(
         slug="logdet-staggered-lamm-2026",
@@ -182,6 +197,8 @@ INSTANCES: tuple[Instance, ...] = (
         classical_status="solved_classically",
         parameters={"operator": "free staggered fermions", "lattice": "4x4x4x4 periodic",
                     "bare_mass": 0.4, "polynomial_degree": 84, "circuit_variant": "literal"},
+        erased_toffolis="n_erase",
+        reaction_depth=("model", "reaction_depth_per_shot"),
     ),
     Instance(
         slug="he4-dipole-hadamard-lamm-2026",
@@ -207,10 +224,12 @@ INSTANCES: tuple[Instance, ...] = (
         unitary_counts_path=("without_prepare_dagger", "circuit", "D600_toffoli"),
         unitary_variant="toffoli, without PREPARE-dagger",
         figure_notes=(
+            ("logical_qubits", "The register of the shot as built. The model provisions 120 to 170"),
             ("hard_operations", "The model gives {lo} to {hi} for D = 100 to 600 configurations. This is the D = 600 end"),
             ("runtime_seconds", "At the D = 600 end of the model's range"),
         ),
-        information_cutoff="2026-12-20",
+        reaction_depth=("model", "reaction_depth_hadamard"),
+        lq_key="peak_lq",
     ),
     Instance(
         slug="scalar-bubble-6x6-lamm-2026",
@@ -237,7 +256,7 @@ INSTANCES: tuple[Instance, ...] = (
         unitary_counts_path=("instances", "bubble_6x6_nphi16", "variants", "toffoli_second_order_readout_dropped"),
         unitary_variant="toffoli, second order, readout dropped",
         assembly=(f"{CH08}/manifest.json", "headline"),
-        information_cutoff="2026-12-20",
+        reaction_depth=("model", "reaction_depth_per_shot"),
     ),
     Instance(
         slug="scalar-bubble-8x8-lamm-2026",
@@ -270,9 +289,9 @@ INSTANCES: tuple[Instance, ...] = (
             ("hard_operations", "A family row of the model. The model marks it as not printed in the chapter"),
             # The model has a shot time for its 2028 benchmark only (intermediate `shot_s`).
             ("runtime_seconds", "The model states no wall time for this family row. The value is the model's "
-                                "T rate and shot overhead applied to the T count of the row"),
+                                "wall rule applied to the T count of the row and the reaction depth of the circuit"),
         ),
-        information_cutoff="2026-12-20",
+        reaction_depth=("counts", "reaction_depth"),
     ),
 )
 
@@ -402,13 +421,38 @@ def model_figures(inst: Instance) -> dict:
     call = f"estimates/{inst.model_name}.py, model(Assumptions(), '2028')"
     if inst.model_keys is None:
         band = (float(r.hard_ops[0]), float(r.hard_ops[1]))
-        return {"lq": (int(r.lq[0]), int(r.lq[1])), "hard_ops": band[inst.hard_ops_end], "hard_ops_band": band,
-                "lq_locator": f"{call}.lq", "hard_ops_locator": f"{call}.hard_ops"}
+        lq, lq_locator = (r.lq, f"{call}.lq") if inst.lq_key is None else \
+            (r.intermediates[inst.lq_key], f"{call}.intermediates['{inst.lq_key}']")
+        return {"lq": (int(lq[0]), int(lq[1])), "hard_ops": band[inst.hard_ops_end], "hard_ops_band": band,
+                "lq_locator": lq_locator, "hard_ops_locator": f"{call}.hard_ops"}
     lq_key, hard_key = inst.model_keys
     lq, hard = int(r.intermediates[lq_key]), float(r.intermediates[hard_key])
     return {"lq": (lq, lq), "hard_ops": hard, "hard_ops_band": (hard, hard),
             "lq_locator": f"{call}.intermediates['{lq_key}']",
             "hard_ops_locator": f"{call}.intermediates['{hard_key}']"}
+
+
+def reaction_depth(inst: Instance) -> tuple[float, str]:
+    """(D_R of one shot at this instance's end, locator): the T-depth and the layers of
+    mid-circuit measurements on the longest path, as the model or the circuit's walk gives it."""
+    where, key = inst.reaction_depth
+    if where == "model":
+        value = model_result(inst)[2].intermediates[key]
+        value = value[inst.hard_ops_end] if isinstance(value, tuple) else value
+        return float(value), f"estimates/{inst.model_name}.py, model(Assumptions(), '2028').intermediates['{key}']"
+    node = json.loads((REPO / inst.counts_json).read_text(encoding="utf-8"))
+    for k in inst.counts_path:
+        node = node[k]
+    return float(node[key]), f"{inst.counts_json}, {'/'.join(inst.counts_path)}/{key}"
+
+
+def shot_seconds(inst: Instance) -> float:
+    """The source's wall rule for one shot: max(N_T t_gate, D_R t_r) + t_0 (estimates/common.py)."""
+    from estimates.common import MEAS_LAYER_TIME_S, REACTION_TIME_S
+    assert MEAS_LAYER_TIME_S == REACTION_TIME_S
+    _, a, _ = model_result(inst)
+    hard = model_figures(inst)["hard_ops"]
+    return max(hard * float(a.t_gate_s.lo), reaction_depth(inst)[0] * REACTION_TIME_S) + float(a.shot_overhead_s.lo)
 
 
 def eps_syn(inst: Instance) -> float:
@@ -420,16 +464,40 @@ def eps_syn(inst: Instance) -> float:
     return float(value[0] if isinstance(value, tuple) else value)
 
 
-def hard_operations(toffoli: int, fixed_t: int, rotations: int, eps: float) -> float:
-    """The report's fold of a circuit into T gates (estimates/common.py): 7 T per Toffoli, the
-    explicit T gates, and 1.15 log2(1/eps_rot) + 9.2 T per rotation at eps_rot = sqrt(eps/N_rot)."""
-    from estimates.common import eps_rot_for, t_per_rotation, toffoli_t
+def hard_operations(toffoli: int, fixed_t: int, rotations: int, eps: float, t_per_toffoli: int | None = None) -> float:
+    """The report's fold of a circuit file into T gates (estimates/common.py), as a tool that
+    reads the file applies it: 4 T per Toffoli, a temporary AND into a fresh ancilla
+    (T_PER_TOFFOLI["and"]), the explicit T gates, and 1.15 log2(1/eps_rot) + 9.2 T per rotation
+    at eps_rot = sqrt(eps/N_rot). `t_per_toffoli` = 7 gives the fold of before the ruling of
+    2026-12-20, which the results of the runs made before it hold."""
+    from estimates.common import T_PER_TOFFOLI, eps_rot_for, t_per_rotation
     per_rotation = t_per_rotation(eps_rot_for(rotations, eps)) if rotations else 0.0
-    return toffoli_t(toffoli, "textbook") + fixed_t + rotations * per_rotation
+    per_toffoli = T_PER_TOFFOLI["and"] if t_per_toffoli is None else t_per_toffoli
+    return per_toffoli * toffoli + fixed_t + rotations * per_rotation
+
+
+def erased_toffolis(inst: Instance, variant: str = "measured") -> int:
+    """Toffoli gates of a variant's file that the source counts as a measured erasure, at no T."""
+    if inst.erased_toffolis is None or variant != "measured":
+        return 0
+    if inst.erased_toffolis == "half":
+        return circuit_counts(inst, variant)["toffoli"] // 2
+    node = json.loads((REPO / inst.counts_json).read_text(encoding="utf-8"))
+    for key in _of_variant(inst, variant)[2]:
+        node = node[key]
+    return int(node[inst.erased_toffolis])
 
 
 def circuit_fold(inst: Instance, variant: str = "measured") -> float:
-    """The fold of a variant's counts.json counts into T gates."""
+    """The source's fold of a variant's counts.json counts into T gates. The Toffoli gates that
+    the source counts as a measured erasure (`erased_toffolis`) cost no T."""
+    counts = circuit_counts(inst, variant)
+    return hard_operations(counts["toffoli"] - erased_toffolis(inst, variant), counts["fixed_t"],
+                           counts["rotations"], eps_syn(inst))
+
+
+def tool_fold(inst: Instance, variant: str = "measured") -> float:
+    """The fold of a variant's file by a tool that reads it: 4 T for every Toffoli of the file."""
     counts = circuit_counts(inst, variant)
     return hard_operations(counts["toffoli"], counts["fixed_t"], counts["rotations"], eps_syn(inst))
 
@@ -470,13 +538,17 @@ def reported_figures(inst: Instance) -> dict[str, dict]:
         "hard_operations": {
             "value": round(hard), "unit": "count", "qualifier": "rounded",
             "locator": model["hard_ops_locator"],
-            "note": "Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit per rotation",
+            "note": "Expected T gates per shot: 4 per AND gate, none for an AND erased by a measurement, the explicit "
+                    "T gates, and the repeat-until-success fit per rotation",
         },
         "runtime_seconds": {
-            "value": float(f"{hard * float(a.t_gate_s.lo) + float(a.shot_overhead_s.lo):.6g}"),
+            "value": float(f"{shot_seconds(inst):.6g}"),
             "unit": "seconds", "qualifier": "lower_bound",
-            "locator": f"{model_file}, Assumptions.t_gate_s and Assumptions.shot_overhead_s",
-            "note": "One shot, serial on one machine: one microsecond per T gate plus 0.1 ms per shot",
+            "locator": f"{model_file}, Assumptions.t_gate_s and Assumptions.shot_overhead_s, "
+                       f"estimates/common.py, REACTION_TIME_S, and {reaction_depth(inst)[1]}",
+            "note": "One shot, serial on one machine: the larger of one microsecond per T gate and ten microseconds per "
+                    "layer of the reaction depth, which is the T depth and the layers of mid-circuit measurements on "
+                    "the longest path, plus 0.1 ms per shot",
         },
     }
     if counts["toffoli"]:

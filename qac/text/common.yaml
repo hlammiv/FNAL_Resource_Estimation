@@ -3,7 +3,28 @@
 
 architecture_assumed: >-
   None. The source counts logical resources with all-to-all connectivity. Its wall time
-  assumes one T gate per microsecond, which corresponds to about ten magic-state factories.
+  assumes one T gate per microsecond, which corresponds to about ten magic-state factories, or
+  ten microseconds per layer of its reaction depth where that is longer.
+
+# The notes of two conventions in assumptions_as_reported. The 4-T AND rule is stated here once.
+convention_notes:
+  t_gates_per_toffoli: >-
+    Since a ruling of the source's author on 2026-12-20 a Toffoli gate is a temporary AND gate
+    into a fresh ancilla at four T gates, and the ancilla is erased by a measurement with
+    feed-forward at no T gate. An in-place Toffoli gate is an AND gate into a spare qubit, a CNOT
+    and that erasure. The source keeps seven T gates where it has no spare qubit. No Toffoli gate
+    of this record's circuit is of that kind.
+  measurement_layer_time: >-
+    Since the same ruling a layer of mid-circuit measurements with feed-forward waits one reaction
+    time, as a layer of non-Clifford gates does. The reaction depth of a shot is its T depth plus
+    the measurement layers on its longest path. The wall time of a shot is the larger of one
+    microsecond per T gate and ten microseconds per layer of the reaction depth, plus 0.1 ms.
+
+# The note of a reproduction whose results.json was made before the ruling of 2026-12-20.
+fold_before_ruling: >-
+  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T
+  gates per Toffoli. That fold is not compared with the reported figure. The tool's own figures do
+  not use the fold, so the run was not repeated.
 
 summary_plain: >-
   The QDK resource estimator read the circuit file and counted
@@ -18,7 +39,7 @@ summary_plain: >-
 
 what_this_shows:
   - Three further tools read the published circuit file. Each finds the Toffoli, T and rotation counts that the source reports for it.
-  - The source's T count per shot follows from those counts and its stated synthesis rule.
+  - The source's T count per shot follows from those counts and its stated rules for Toffoli gates and rotations.
   - The source reports no physical resources. The scenarios give physical qubits and run time for one shot of this circuit.
   - A compiler for QLDPC codes gives a logical schedule of the same circuit, with its depth and makespan for several supplies of magic states.
 
@@ -34,7 +55,7 @@ finding_notes:
   t_count: T and T-dagger gates written in the circuit file.
   rotation_count: Arbitrary-angle rotations, kept as rz gates in the circuit file.
   hard_operations: The source's fold into T gates, applied to the estimator's counts.
-  runtime_seconds: The source assumes one T gate per microsecond. The estimator schedules lattice surgery at the code distance it selects.
+  runtime_seconds: The source takes the larger of one T gate per microsecond and ten microseconds per layer of its reaction depth. The estimator schedules lattice surgery at the code distance it selects.
   physical_qubits: The source reports no physical qubits.
   code_distance: The source states no code distance. The estimator selects one.
 
@@ -172,7 +193,7 @@ scenarios:
 
 deviations:
   - aspect: Toffoli gates
-    reported: Seven T gates per Toffoli
+    reported: Four T gates per AND gate, and none for its erasure by a measurement
     used: The estimator's own construction, from T states or from one CCX state per Toffoli in the CCX-factory scenario
     why: The estimator compiles Toffoli gates this way. The source's fold is applied separately to the estimator's counts.
   - aspect: Rotation synthesis
@@ -193,7 +214,7 @@ deviations:
     used: Factory design and number chosen by the estimator, and at most ten in the scenario fnal-ten-factories
     why: The source states a rate of T states. It does not specify a factory.
   - aspect: Reaction time
-    reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+    reported: Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path, which sets the wall time where it is longer than the T gates take
     used: No separate reaction time
     why: The timing model used here has no separate reaction-time parameter.
   - aspect: Logical qubits after layout
@@ -274,7 +295,7 @@ qlx:
 
   deviations:
     - aspect: Toffoli gates
-      reported: Seven T gates per Toffoli
+      reported: Four T gates per AND gate, and none for its erasure by a measurement
       used: One CCZ state per Toffoli, from a catalysed CCZ factory or from a tricycle block
       why: The reference device of QLX realizes a Toffoli this way. The source's fold is applied separately to the counts.
     - aspect: Rotation synthesis
@@ -294,7 +315,7 @@ qlx:
       used: The transversal gates of QLX's surface-code library, and one round for an S gate
       why: The reference device of QLX treats Clifford gates this way.
     - aspect: Reaction time
-      reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+      reported: Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path, which sets the wall time where it is longer than the T gates take
       used: The device declares the same ten microseconds on the surface-code scenario and one millisecond on the two neutral-atom scenarios. Consuming a T state takes three code cycles and a CCZ state four
       why: These are the injection times of QLX's reference device.
     - aspect: Logical qubits after layout
@@ -386,7 +407,7 @@ bicycle:
       used: Moved to the end of the circuit and dropped. Every remaining rotation acts on a product of Pauli operators, which the modules measure
       why: This is the Pauli-based computation that the compiler takes as input.
     - aspect: Reaction time
-      reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+      reported: Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path, which sets the wall time where it is longer than the T gates take
       used: None
       why: The durations of the tool have no term for decoding or reaction.
     - aspect: Logical qubits after layout
@@ -450,11 +471,11 @@ tables:
       used: The tables of an architecture paper applied to the gate counts
       why: We found no public tool that takes a circuit for this architecture.
     - aspect: Toffoli gates and rotations
-      reported: Seven T gates per Toffoli and repeat-until-success synthesis of the rotations
-      used: The same fold, rounded to a whole number of T gates
-      why: The paper's factories deliver T-type states, and it quotes repeat-until-success synthesis for rotations.
+      reported: Four T gates per AND gate, none for its erasure by a measurement, and repeat-until-success synthesis of the rotations
+      used: Four T gates for every Toffoli gate of the file and the same synthesis, rounded to a whole number of T gates
+      why: The paper's factories deliver T-type states, and it quotes repeat-until-success synthesis for rotations. The file does not mark a Toffoli gate that erases an AND.
     - aspect: Run time
-      reported: One T gate per logical cycle of ten microseconds from each of about ten factories
+      reported: One T gate per logical cycle of ten microseconds from each of about ten factories, or ten microseconds per layer of the reaction depth where that is longer
       used: The syndrome extraction cycles per T gate of the paper's compiled factoring circuit on the same machine
       why: The paper compiles its own circuits and gives no rule for others. Our circuits are not arithmetic circuits, so the rate is an assumption.
     - aspect: Failure budget
@@ -566,7 +587,7 @@ pbc:
       used: Moved to the end of the circuit, or of each piece of a cut circuit, and dropped
       why: This is the Pauli-based computation that the tool compiles (its Policy A).
     - aspect: Reaction time
-      reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+      reported: Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path, which sets the wall time where it is longer than the T gates take
       used: None
       why: The schedule of the tool has no term for decoding or feed-forward.
     - aspect: Physical resources

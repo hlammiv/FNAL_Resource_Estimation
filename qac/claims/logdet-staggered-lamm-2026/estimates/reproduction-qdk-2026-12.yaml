@@ -129,8 +129,18 @@ deviations_from_reported:
     A synthesis error per shot set to a tenth of the polynomial tolerance, below the report-wide one percent
   used: The same value, read from the chapter model
   why: The chapter departs from the report-wide value, and the fold follows the chapter.
+- aspect: Erasure of the AND ancillas
+  reported: >-
+    1,680 of the 4,032 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
+    with feed-forward, at no T gate
+  used: >-
+    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
+    four T gates per Toffoli is 23,246 T gates, 1.41 times the reported figure
+  why: >-
+    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
+    script tags each Toffoli gate by its role.
 - aspect: Toffoli gates
-  reported: Seven T gates per Toffoli
+  reported: Four T gates per AND gate, and none for its erasure by a measurement
   used: >-
     The estimator's own construction, from T states or from one CCX state per Toffoli in the CCX-factory
     scenario
@@ -164,7 +174,9 @@ deviations_from_reported:
     Factory design and number chosen by the estimator, and at most ten in the scenario fnal-ten-factories
   why: The source states a rate of T states. It does not specify a factory.
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: No separate reaction time
   why: The timing model used here has no separate reaction-time parameter.
 - aspect: Logical qubits after layout

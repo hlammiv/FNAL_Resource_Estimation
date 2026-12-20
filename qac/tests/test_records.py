@@ -193,8 +193,11 @@ def test_fold_of_the_qdk_counts(inst, results):
     logical, derived = results["logical"], results["derived"]
     assert derived["eps_syn"] == I.eps_syn(inst)
     fold = I.hard_operations(logical["toffoli_count"], logical["t_count"], logical["rotation_count"], derived["eps_syn"])
-    assert derived["hard_operations"] == round(fold)
-    assert fold == pytest.approx(I.check_counts_match_model(inst)[0], rel=1e-12)
+    assert derived["hard_operations"] == round(fold) and derived["hard_operations_convention"].startswith("4 T per Toffoli")
+    # The QDK counts every Toffoli of the file. The source counts the ones that erase an AND
+    # (Chs. 2, 4 and 5) at no T, so its fold of the same counts is lower by 4 T for each.
+    assert fold == pytest.approx(I.tool_fold(inst), rel=1e-12)
+    assert fold - I.check_counts_match_model(inst)[0] == pytest.approx(4 * I.erased_toffolis(inst), rel=1e-12)
 
 
 def test_physical_numbers_of_the_pinned_qdk(inst, results):

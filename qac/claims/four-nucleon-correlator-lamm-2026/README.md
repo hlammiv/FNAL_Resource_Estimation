@@ -9,18 +9,20 @@
 
 Chapter 2 of the Fermilab report *A Program for Scientific Quantum Utility at Fermilab* takes the neutrino-nucleus response as an application. Its 2028 benchmark is the real-time charge correlator of four nucleons on a periodic 3x3x3 lattice, measured by a Hadamard test. The [source repository](https://github.com/hlammiv/FNAL_Resource_Estimation) holds the resource model and a gate-level circuit of one complete shot. Read literally, the source claims:
 
-> One shot of the real-time charge correlator of four nucleons on a 3x3x3 lattice needs about 3.9 × 10⁴ T gates on 37 logical qubits.
+> One shot of the real-time charge correlator of four nucleons on a 3x3x3 lattice needs about 2.8 × 10⁴ T gates on 37 logical qubits.
 
 The source reports 37 logical qubits and
-3.89 × 10⁴ T gates per shot. The circuit has 2,240 Toffoli gates and 744 T gates.
-The T count is a fold of the circuit under the source's conventions: 7
-T gates per Toffoli, the T gates written in the circuit, and repeat-until-success synthesis of the
-1,192 rotations at a total synthesis error of
-0.01 per shot.
+2.77 × 10⁴ T gates per shot. The circuit has 2,240 Toffoli gates and 744 T gates.
+The T count is a fold of the circuit under the source's conventions: 4
+T gates per AND gate and none for its erasure by a measurement, the T gates written in the circuit,
+and repeat-until-success synthesis of the 1,192 rotations
+at a total synthesis error of 0.01 per
+shot. The record's assumptions state the ruling of 2026-12-20 behind these conventions.
 
 The source states no physical model. Its only physical figure is a wall time of
-0.0390483 s per shot, from one T gate per microsecond with
-about 10 factories.
+0.102957 s per shot. It is the larger of one T gate per
+microsecond, with about 10 factories, and ten
+microseconds per layer of the reaction depth, plus 0.1 ms.
 
 ## What we did
 
@@ -35,8 +37,8 @@ and did not use the source's own counting code.
 1,192 rotations and
 1 measurements over
 6 second-order evolution steps. The source's fold applied
-to these counts gives 38,948 T gates per shot,
-1.00× the reported figure. The Toffoli count is 1.00× the reported one. The source provisions one more qubit than the file holds, the ancilla of repeat-until-success synthesis.
+to these counts gives 32,228 T gates per shot,
+1.16× the reported figure. The Toffoli count is 1.00× the reported one. The fold is higher than the reported figure because the file writes the 1,120 erasures of AND ancillas as Toffoli gates, which the source counts as measurements at no T gate. The source provisions one more qubit than the file holds, the ancilla of repeat-until-success synthesis.
 
 **Physical resources.** We ran the QDK resource estimator on the same file for one shot. The first
 two scenarios are those of QAC's
@@ -136,8 +138,8 @@ The machine has 34 code blocks
 and 204 logical qubits at a physical error
 rate of 0.0001. It needs
 13,264 physical qubits and
-1,814 s per shot, with a failure estimate of
-0.00338355. The run time takes the paper's rate for
+1,501 s per shot, with a failure estimate of
+0.00279976. The run time takes the paper's rate for
 its own compiled factoring circuit, and the failure estimate is our sum of the paper's error rates.
 
 **A compiler for QLDPC codes.** The PBC compiler of Anand et al. (2026), for Pauli-based
@@ -171,16 +173,16 @@ qubits. The run time assumes one cycle per microsecond.
 
 The logical counts are two readings of one file, so their agreement checks the counting and the
 file. It does not check the circuit against the physics, which the source does with its own
-simulations. The run time per shot is 6.9× the
-source's wall time. The source's figure is a rate of T gates, while the estimator schedules lattice
-surgery at distance 13 and uses
+simulations. The run time per shot is 2.6× the
+source's wall time. The source's figure comes from a rate of T gates and of layers, while the
+estimator schedules lattice surgery at distance 13 and uses
 15 T states per rotation. After layout
 the 36 qubits of the circuit become
 90 logical qubits.
 
 With ten factories QLX schedules one shot in
-0.090891 s. The source's rate of T gates gives
-0.0390483 s, and the QDK with at most ten factories gives
+0.090891 s. The source's wall rule gives
+0.102957 s, and the QDK with at most ten factories gives
 0.2112 s. The two tools use different factory
 models. In QLX a Toffoli consumes one CCZ state from a catalysed factory, while in the first QDK
 scenario it is built from T states. QLX needs
@@ -196,7 +198,7 @@ physical operations. The surface-code estimates use many factories and far more 
 
 With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
 0.465563 s, against 0.270686 s
-from the QDK. The makespan is 1.7 times the QDK's run time, close to the ratio of 1.78 between the T count of the compiler and that of the source.
+from the QDK. The makespan is 1.7 times the QDK's run time. The compiler schedules 2.50 times the T count of the source, in part because it writes each Toffoli gate as seven T gates.
 
 ## What this does not show
 
@@ -210,7 +212,7 @@ change the qubit count.
 
 The reproduction is a script, `reproductions/qdk-2026-12/reproduce.py`, which reads the
 circuit file beside it and needs only the `qdk` package. It runs in about
-3 seconds in the environment pinned by
+5 seconds in the environment pinned by
 `requirements.lock.txt` (Python 3.10.22):
 
 ```bash

@@ -36,35 +36,32 @@ figure_map:
   toffoli_count: '#/logical/toffoli_count'
 deviations_from_reported:
 - aspect: T count per shot
-  reported: 89,498 T gates, the model at D = 600 with 12,691 Toffoli gates and 41 rotations
+  reported: 51,425 T gates, the model at D = 600 with 12,691 Toffoli gates and 41 rotations
   used: >-
-    The record's circuit, which folds to 89,297 T gates from 12,691 Toffoli gates, 29 rotations and 1
+    The record's circuit, which folds to 51,224 T gates from 12,691 Toffoli gates, 29 rotations and 1
     T gate
   why: >-
     The Toffoli gates are equal line by line. The model's 41 rotations are ten of the phase-gradient state
     and a generic tree of 31 angles for the coefficient preparation. The circuit has the same ten and
     19 angles in the tree, because 12 vanish for this operator. The reported Toffoli, rotation and T counts
     are the circuit's, so they fold to the circuit's figure and not to the reported T count.
-- aspect: Logical qubits
-  reported: 40 system qubits and an allowance of 80 to 130 ancillas
-  used: The 106 qubits of the circuit file
-  why: >-
-    The circuit allocates 40 mode qubits, 10 index qubits, 37 workspace qubits, 13 qubits for the phase-gradient
-    state, one test qubit and five address qubits. The allowance is not derived from a circuit.
 - aspect: T depth and wall time
   reported: >-
-    A wall time of 0.0896 s from the T count at one T gate per microsecond. The model's T depth at D =
-    600 is 4,920 layers, with each multi-controlled flip taken as a tree of AND gates
+    A wall time of 0.0983 s from a reaction depth of 9,824 layers at ten microseconds each. The model's
+    T depth at D = 600 is 4,920 layers, with each multi-controlled flip taken as a tree of AND gates
   used: >-
-    The record's circuit has a longest path of 12,666 layers, 2.57 times that value. The model records
-    the depth of the ladder the circuit builds as 12,666 layers and the shot time it gives as 0.127 s
+    The record's circuit has a T depth of 12,666 layers, 2.57 times that value, and a reaction depth of
+    25,321 layers. The model records the depth of the ladder the circuit builds as 12,666 layers and the
+    shot time it gives as 0.253 s
   why: >-
     The tree of AND gates is not built. The circuit uses a ladder on one shared workspace, as the count
-    of the model's source does. It has 7.1 T gates per layer, below the ten that ten factories supply,
-    so the model's floor of ten microseconds per layer sets its shot time. The model keeps the tree as
-    its headline and records the ladder beside it. No tool of this record uses that floor.
+    of the model's source does. It has 2.0 T gates per layer of its reaction depth, below the ten that
+    ten factories supply, so ten microseconds per layer sets its shot time. The model keeps the tree as
+    its headline and records the ladder beside it. No tool of this record waits ten microseconds per layer.
 - aspect: Feed-forward
-  reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+  reported: >-
+    Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per
+    layer of measurements on the longest path
   used: >-
     No time and no failure term for the 12,691 measurements with feed-forward and the 25,382 classically
     controlled gates
@@ -76,12 +73,19 @@ deviations_from_reported:
   used: The tables of an architecture paper applied to the gate counts
   why: We found no public tool that takes a circuit for this architecture.
 - aspect: Toffoli gates and rotations
-  reported: Seven T gates per Toffoli and repeat-until-success synthesis of the rotations
-  used: The same fold, rounded to a whole number of T gates
+  reported: >-
+    Four T gates per AND gate, none for its erasure by a measurement, and repeat-until-success synthesis
+    of the rotations
+  used: >-
+    Four T gates for every Toffoli gate of the file and the same synthesis, rounded to a whole number
+    of T gates
   why: >-
     The paper's factories deliver T-type states, and it quotes repeat-until-success synthesis for rotations.
+    The file does not mark a Toffoli gate that erases an AND.
 - aspect: Run time
-  reported: One T gate per logical cycle of ten microseconds from each of about ten factories
+  reported: >-
+    One T gate per logical cycle of ten microseconds from each of about ten factories, or ten microseconds
+    per layer of the reaction depth where that is longer
   used: >-
     The syndrome extraction cycles per T gate of the paper's compiled factoring circuit on the same machine
   why: >-

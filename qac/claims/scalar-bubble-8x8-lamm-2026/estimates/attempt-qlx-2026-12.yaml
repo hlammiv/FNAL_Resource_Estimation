@@ -96,9 +96,11 @@ notes:
   time is not in the record. The time and the failure per T state are in qac/side_runs.json of the source
   repository.
 - >-
-  The directory holds the script that was run, from start to stop. Its scheduling part was also run on
-  a side in the first scenario at the first listed distance, with every piece scheduled as shipped and
-  corrected. The figures of that run are in qac/side_runs.json of the source repository.
+  The directory holds the script of today. It differs from the script that was run only in the fold of
+  the counts at four T gates per Toffoli. The fold enters neither the schedule nor the check the run stopped
+  on. The scheduling part of the script was also run on a side in the first scenario at the first listed
+  distance, with every piece scheduled as shipped and corrected. The figures of that run are in qac/side_runs.json
+  of the source repository.
 - >-
   QLX's own counts of the whole circuit are the first part of the script and are not written out when
   the script stops. The QDK gives the counts of this circuit.

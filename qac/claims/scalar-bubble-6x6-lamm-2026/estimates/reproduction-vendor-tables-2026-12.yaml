@@ -43,7 +43,9 @@ deviations_from_reported:
     layer at half angle. No layer follows the last step. The checksum of the assembled text is the one
     the manifest gives.
 - aspect: Feed-forward
-  reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+  reported: >-
+    Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per
+    layer of measurements on the longest path
   used: >-
     No time and no failure term for the 4,320 measurements with feed-forward and the 8,640 classically
     controlled gates
@@ -53,22 +55,29 @@ deviations_from_reported:
 - aspect: Failure estimate
   reported: Not stated
   used: >-
-    A failure estimate of 0.079, which is 7.9 times the budget of 0.01. The row is kept and marked in
+    A failure estimate of 0.078, which is 7.8 times the budget of 0.01. The row is kept and marked in
     results.json
   why: >-
     By the script's own sum the fixed code and factories reach the budget at 115,109 T gates, and this
-    circuit has 909,452. The factory term alone is 0.033.
+    circuit has 896,492. The factory term alone is 0.032.
 - aspect: Method
   reported: A count of T gates and a rate of T gates
   used: The tables of an architecture paper applied to the gate counts
   why: We found no public tool that takes a circuit for this architecture.
 - aspect: Toffoli gates and rotations
-  reported: Seven T gates per Toffoli and repeat-until-success synthesis of the rotations
-  used: The same fold, rounded to a whole number of T gates
+  reported: >-
+    Four T gates per AND gate, none for its erasure by a measurement, and repeat-until-success synthesis
+    of the rotations
+  used: >-
+    Four T gates for every Toffoli gate of the file and the same synthesis, rounded to a whole number
+    of T gates
   why: >-
     The paper's factories deliver T-type states, and it quotes repeat-until-success synthesis for rotations.
+    The file does not mark a Toffoli gate that erases an AND.
 - aspect: Run time
-  reported: One T gate per logical cycle of ten microseconds from each of about ten factories
+  reported: >-
+    One T gate per logical cycle of ten microseconds from each of about ten factories, or ten microseconds
+    per layer of the reaction depth where that is longer
   used: >-
     The syndrome extraction cycles per T gate of the paper's compiled factoring circuit on the same machine
   why: >-

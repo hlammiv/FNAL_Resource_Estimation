@@ -43,6 +43,6 @@
     "circuit_sha256": "6c494084d756084348097c157369456b1490f46cc1a0c3b6495674de7b036ad7",
     "source_path": "circuits/ch08_scalar_bubble/bubble_6x6_nphi16_step.qasm"
   },
-  "fold_over_record_circuit": 1.03325,
+  "fold_over_record_circuit": 1.01928,
   "fold_locator": "circuits/ch08_scalar_bubble/counts.json, instances/bubble_6x6_nphi16/variants/toffoli_second_order_readout_dropped over instances/bubble_6x6_nphi16/variants/measure_second_order_readout_dropped, each folded as estimates/common.py does"
 }

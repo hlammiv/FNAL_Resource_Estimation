@@ -128,7 +128,9 @@ deviations_from_reported:
     layer at half angle. No layer follows the last step. The checksum of the assembled text is the one
     the manifest gives.
 - aspect: Mid-circuit measurements
-  reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
+  reported: >-
+    Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per
+    layer of measurements on the longest path
   used: >-
     Each of the 4,320 measurements of the file as one logical step. The classically controlled gates are
     Clifford gates and add no count
@@ -143,7 +145,7 @@ deviations_from_reported:
     of the QDK does not. A diagnostic run with our depth gave a run time 1.0 percent longer. It is in
     qac/side_runs.json of the source repository and in no record.
 - aspect: Toffoli gates
-  reported: Seven T gates per Toffoli
+  reported: Four T gates per AND gate, and none for its erasure by a measurement
   used: >-
     The estimator's own construction, from T states or from one CCX state per Toffoli in the CCX-factory
     scenario
@@ -177,7 +179,9 @@ deviations_from_reported:
     Factory design and number chosen by the estimator, and at most ten in the scenario fnal-ten-factories
   why: The source states a rate of T states. It does not specify a factory.
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: No separate reaction time
   why: The timing model used here has no separate reaction-time parameter.
 - aspect: Logical qubits after layout

@@ -26,6 +26,8 @@ from qac import table_scenarios as T
 from qac.build_records import REPRODUCTIONS
 from qac.stage import staged_variant
 
+from _ruling import check_script, t_per_toffoli
+
 # `older_script` is the checksum of the script the four first records were run with. Their
 # results are kept with that script (qac/stage.py), and run.json pins it.
 KINDS = {
@@ -53,11 +55,12 @@ BICYCLE = {
                                    (2, 83487197, 49542, 20151, 6.950638999914956e-14)],
 }
 # Cost table of the walking cat machine: (T gates, syndrome extraction cycles, seconds per shot).
+# Rerun at 4 T per Toffoli after the ruling of 2026-12-20. Before it (7 T): 111,671, 38,948, 72,661 and 35,342 T.
 TABLES = {
-    "su2-bt-2p1d-transport-lamm-2026": (111671, 938684, 5200.30936),
-    "four-nucleon-correlator-lamm-2026": (38948, 327389, 1813.73506),
+    "su2-bt-2p1d-transport-lamm-2026": (86327, 725647, 4020.08438),
+    "four-nucleon-correlator-lamm-2026": (32228, 270902, 1500.79708),
     "scalar-de-sitter-step-lamm-2026": (72661, 610774, 3383.68796),
-    "logdet-staggered-lamm-2026": (35342, 297078, 1645.81212),
+    "logdet-staggered-lamm-2026": (23246, 195402, 1082.52708),
 }
 
 
@@ -91,10 +94,7 @@ def test_staged_inputs(case):
     inst, rid, _ = case
     d, kind = repro_dir(inst, rid), KINDS[rid]
     assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, variant(inst, rid))
-    if inst in FIRST_BATCH:
-        assert sha(d / "reproduce.py") in (kind["older_script"], sha(R.HERE / kind["script"]))
-    else:
-        assert (d / "reproduce.py").read_bytes() == (R.HERE / kind["script"]).read_bytes()
+    check_script(d, R.HERE / kind["script"], older=(kind["older_script"],) if inst in FIRST_BATCH else ())
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(kind["module"].SCENARIOS))
     staged = json.loads((d / "instance.json").read_text())
     assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == rid
@@ -124,8 +124,11 @@ def test_counts_equal_ours_and_the_qdk(case):
     assert results["logical"] == L.logical_counts(I.circuit_text(inst, which), inst.walk_steps)
     assert results["inputs"]["sha256"] == I.circuit_sha256(inst, which) and results["claim_id"] == inst.slug
     logical, derived = results["logical"], results["derived"]
-    fold = I.hard_operations(logical["toffoli_count"], logical["t_count"], logical["rotation_count"], derived["eps_syn"])
-    assert derived["hard_operations"] == round(fold) == round(I.circuit_fold(inst, which))
+    per = t_per_toffoli(results)
+    fold = I.hard_operations(logical["toffoli_count"], logical["t_count"], logical["rotation_count"], derived["eps_syn"], per)
+    assert derived["hard_operations"] == round(fold)
+    if per == 4:
+        assert round(fold) == round(I.tool_fold(inst, which))
     assert derived["eps_syn"] == I.eps_syn(inst)
     qdk = repro_dir(inst, R.REPRODUCTION_ID) / "results.json"
     if not qdk.exists():
@@ -145,7 +148,8 @@ def test_counts_equal_ours_and_the_qdk(case):
     assert logical["rotation_depth"] - other["logical"]["rotation_depth"] == below
     assert {**logical, "rotation_depth": None} == {**other["logical"], "rotation_depth": None}
     assert results["inputs"] == other["inputs"]
-    assert derived["hard_operations"] == other["derived"]["hard_operations"]
+    if per == t_per_toffoli(other):
+        assert derived["hard_operations"] == other["derived"]["hard_operations"]
 
 
 def test_bicycle_numbers_of_the_pinned_tool(case):

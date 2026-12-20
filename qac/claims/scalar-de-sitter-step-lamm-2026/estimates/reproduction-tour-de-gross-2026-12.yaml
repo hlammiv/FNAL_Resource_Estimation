@@ -90,7 +90,9 @@ deviations_from_reported:
     which the modules measure
   why: This is the Pauli-based computation that the compiler takes as input.
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: None
   why: The durations of the tool have no term for decoding or reaction.
 - aspect: Logical qubits after layout

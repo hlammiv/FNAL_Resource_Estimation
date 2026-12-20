@@ -17,19 +17,24 @@ figures:
     unit: count
     locator: circuits/ch02_four_nucleon/counts.json, benchmark/counts/rotations
   hard_operations:
-    value: 38948
+    value: 27748
     unit: count
     qualifier: rounded
     locator: estimates/ch02_nu_nucleus.py, model(Assumptions(), '2028').hard_ops
     note: >-
-      Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit
-      per rotation
+      Expected T gates per shot: 4 per AND gate, none for an AND erased by a measurement, the explicit
+      T gates, and the repeat-until-success fit per rotation
   runtime_seconds:
-    value: 0.0390483
+    value: 0.102957
     unit: seconds
     qualifier: lower_bound
-    locator: estimates/ch02_nu_nucleus.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s
-    note: 'One shot, serial on one machine: one microsecond per T gate plus 0.1 ms per shot'
+    locator: >-
+      estimates/ch02_nu_nucleus.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s, estimates/common.py,
+      REACTION_TIME_S, and estimates/ch02_nu_nucleus.py, model(Assumptions(), '2028').intermediates['reaction_depth_2028']
+    note: >-
+      One shot, serial on one machine: the larger of one microsecond per T gate and ten microseconds per
+      layer of the reaction depth, which is the T depth and the layers of mid-circuit measurements on
+      the longest path, plus 0.1 ms per shot
   toffoli_count:
     value: 2240
     unit: count

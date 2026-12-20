@@ -25,6 +25,6 @@
     "circuit_sha256": "569338b4b9a37180a4cf4bab4ccd4f76e7c2c2aff57b97aa1b484292f9107f21",
     "source_path": "circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured_noprepdag.qasm"
   },
-  "fold_over_record_circuit": 1.99485,
+  "fold_over_record_circuit": 1.99103,
   "fold_locator": "circuits/ch03_he4_dipole_hadamard/counts.json, without_prepare_dagger/circuit/D600_toffoli over without_prepare_dagger/circuit/D600_measured, each folded as estimates/common.py does"
 }

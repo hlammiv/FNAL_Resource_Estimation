@@ -77,17 +77,18 @@ deviations_from_reported:
 - aspect: Circuit variant
   reported: Each AND ancilla erased by a measurement with feed-forward
   used: >-
-    The unitary variant, with 9,216 Toffoli gates. It folds to 1,004,599 T gates, 1.03 times the record's
+    The unitary variant, with 9,216 Toffoli gates. It folds to 976,951 T gates, 1.02 times the record's
     circuit
   why: >-
     The compiler takes a unitary circuit and stops at a classically controlled gate. Nothing was scaled
     back to the measured circuit.
 - aspect: T count after lowering
-  reported: 1,004,599 T gates for the unitary variant under the source's fold
+  reported: 976,951 T gates for the unitary variant under the source's fold
   used: 2,572,800 T-like rotations after the tool's gridsynth step, 2.6 times that fold
   why: >-
     Gridsynth at the tool's worst-case budget spends 59 T gates per rotation, where the source's repeat-until-success
-    rule spends about 22.
+    rule spends about 22. The tool also writes each Toffoli gate as seven T gates, where the fold counts
+    four.
 - aspect: Rotation synthesis
   reported: >-
     Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent
@@ -119,7 +120,9 @@ deviations_from_reported:
   used: Moved to the end of the circuit, or of each piece of a cut circuit, and dropped
   why: This is the Pauli-based computation that the tool compiles (its Policy A).
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: None
   why: The schedule of the tool has no term for decoding or feed-forward.
 - aspect: Physical resources
@@ -192,3 +195,7 @@ notes:
   The duration in run.json is the wall time of a run that compiled three pieces at a time. The stage times
   of that run add up to 6.8 hours, which is the serial time on one machine. The sum is in qac/side_runs.json
   of the source repository.
+- >-
+  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
+  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
+  fold, so the run was not repeated.

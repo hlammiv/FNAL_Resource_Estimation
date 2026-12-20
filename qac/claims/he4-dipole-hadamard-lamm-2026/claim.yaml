@@ -6,7 +6,7 @@ title: >-
 short_title: 4He dipole Hadamard test, D = 600 (Lamm et al. 2026)
 headline: >-
   One shot of a Hadamard test for a ground-state matrix element of 4He, with the state loaded from 600
-  configurations, needs about 8.9 × 10⁴ T gates on 120 to 170 logical qubits.
+  configurations, needs about 5.1 × 10⁴ T gates on 91 to 106 logical qubits.
 claim_type: literature_resource_estimate
 domain: nuclear_physics
 taxonomy: application
@@ -23,13 +23,13 @@ source:
 assertion:
   what_is_claimed: >-
     One shot of a Hadamard test for the ground-state expectation value of the chapter's dipole operator
-    on 4He, in a space of 40 single-particle modes, needs 8.9 × 10⁴ T gates on 120 to 170 logical qubits.
+    on 4He, in a space of 40 single-particle modes, needs 5.1 × 10⁴ T gates on 91 to 106 logical qubits.
     The shot loads the ground state from D classical configurations and applies one controlled query of
     a block encoding of the operator. The source gives a range for D = 100 to 600, and this record is
     the D = 600 end. Since a ruling of the chapter's author on 2026-12-19 the model counts the operator's
     own 24 Pauli strings and the load as the circuit builds it, and its Hadamard-test shot has no inverse
     of the coefficient preparation. The record's circuit is that shot. It has 12,691 Toffoli gates, 29
-    rotations and 1 T gate, and it folds to 89,297 T gates.
+    rotations and 1 T gate, and it folds to 51,224 T gates.
   workload:
     system: >-
       4He in the 0s-0p-1s0d oscillator space, 40 Jordan-Wigner modes, ground state loaded from the 600
@@ -50,7 +50,8 @@ assertion:
     lookups by unary iteration and rotations by addition into a phase-gradient register.
   architecture_assumed: >-
     None. The source counts logical resources with all-to-all connectivity. Its wall time assumes one
-    T gate per microsecond, which corresponds to about ten magic-state factories.
+    T gate per microsecond, which corresponds to about ten magic-state factories, or ten microseconds
+    per layer of its reaction depth where that is longer.
 assumptions_as_reported:
   t_gate_time:
     value: 1.0e-06
@@ -69,9 +70,24 @@ assumptions_as_reported:
     unit: seconds
     locator: estimates/common.py, REACTION_TIME_S
   t_gates_per_toffoli:
-    value: 7
+    value: 4
     unit: count
-    locator: estimates/common.py, T_PER_TOFFOLI
+    locator: estimates/common.py, T_PER_TOFFOLI['and']
+    note: >-
+      Since a ruling of the source's author on 2026-12-20 a Toffoli gate is a temporary AND gate into
+      a fresh ancilla at four T gates, and the ancilla is erased by a measurement with feed-forward at
+      no T gate. An in-place Toffoli gate is an AND gate into a spare qubit, a CNOT and that erasure.
+      The source keeps seven T gates where it has no spare qubit. No Toffoli gate of this record's circuit
+      is of that kind.
+  measurement_layer_time:
+    value: 1.0e-05
+    unit: seconds
+    locator: estimates/common.py, MEAS_LAYER_TIME_S
+    note: >-
+      Since the same ruling a layer of mid-circuit measurements with feed-forward waits one reaction time,
+      as a layer of non-Clifford gates does. The reaction depth of a shot is its T depth plus the measurement
+      layers on its longest path. The wall time of a shot is the larger of one microsecond per T gate
+      and ten microseconds per layer of the reaction depth, plus 0.1 ms.
   synthesis_error_per_shot:
     value: 0.01
     unit: dimensionless
@@ -115,7 +131,7 @@ assessment:
     for the circuit. The reader of the cost-table script is a port of ours.
   - >-
     The fold of those counts under the source's synthesis rule is the circuit's own T count per shot,
-    89,297. It is 0.998 of the model's figure, which the record reports. The Toffoli gates are equal,
+    51,224. It is 0.996 of the model's figure, which the record reports. The Toffoli gates are equal,
     and the difference is in the rotation tree of the coefficient preparation.
   - >-
     The source reports no physical resources. The scenarios give physical qubits and run time for one
@@ -138,11 +154,11 @@ assessment:
     The circuit leaves out the inverse of the coefficient preparation, as the model's Hadamard-test shot
     does since the ruling. Only the test qubit is measured, so its statistics do not depend on that block.
     A circuit that reuses the block encoding, such as amplitude estimation, needs it. The source's exported
-    files keep it, and with it the shot has 89,617 T gates.
+    files keep it, and with it the shot has 51,544 T gates.
   - >-
     The shot is under the reference count of 100,000 T gates only if each AND ancilla is erased by a measurement
     with feed-forward. That is the chapter's stated convention since the ruling. With a second Toffoli
-    per ancilla it has 178,134 T gates.
+    per ancilla it has 101,988 T gates.
   - >-
     The record does not check the circuit against the physics. The source did. The builder's checker and
     a checker by a reviewer who did not write the generator each ran the source's 106-qubit file with
@@ -153,10 +169,11 @@ assessment:
     to 1e-12. The files were run on the one input state they are built for. The rotation synthesis, the
     shots and the statistics of the estimator were not simulated.
   - >-
-    The reported wall time follows from the T count alone. The model's T depth of 4,920 layers takes each
-    multi-controlled flip as a tree of AND gates, and that tree is not built. The circuit builds a ladder
-    and has a T depth of 12,666 layers. The model records that depth and the shot time its floor of ten
-    microseconds per layer gives, 0.127 s against the reported 0.0896 s.
+    The reported wall time follows from the model's reaction depth of 9,824 layers. The model's T depth
+    of 4,920 layers takes each multi-controlled flip as a tree of AND gates, and that tree is not built.
+    The other 4,904 layers are erasure measurements. The circuit builds a ladder and has a T depth of
+    12,666 layers and a reaction depth of 25,321. The model records that depth and the shot time it gives,
+    0.253 s against the reported 0.0983 s.
   - >-
     The counts are upper bounds for these constructions, and nothing was minimized. Of the 29 rotations,
     12 lie within the synthesis tolerance of a multiple of π/4 and are still counted as arbitrary rotations,
@@ -185,10 +202,11 @@ assessment:
     group.
   findings:
   - aspect: logical_qubits
-    verdict: within_factor
+    verdict: matches
     note: >-
-      The circuit file holds 106 qubits. The source states 120 to 170, which is 40 system qubits and an
-      allowance of 80 to 130 ancillas.
+      The circuit file holds the 106 qubits that the source states for the shot at D = 600. They are 40
+      mode qubits, 10 index qubits, 37 workspace qubits, 13 qubits for the phase-gradient state, one test
+      qubit and five address qubits. The model also provisions a band of 120 to 170 qubits.
   - aspect: toffoli_count
     verdict: matches
     note: Counted from the same circuit file by a second tool.
@@ -206,10 +224,10 @@ assessment:
   - aspect: runtime_seconds
     verdict: differs
     note: >-
-      The source assumes one T gate per microsecond and no time for a measurement. Its figure follows
-      from the T count. For the depth of the circuit as built the model records 0.127 s by its own floor.
-      The estimator schedules lattice surgery at the code distance it selects and counts each measurement
-      as one logical step.
+      The source's figure follows from its reaction depth, at ten microseconds per layer of T gates or
+      of erasure measurements. For the depth of the circuit as built the model records 0.253 s. The estimator
+      schedules lattice surgery at the code distance it selects and counts each measurement as one logical
+      step.
   - aspect: physical_qubits
     verdict: not_compared
     note: The source reports no physical qubits.

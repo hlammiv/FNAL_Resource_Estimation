@@ -113,7 +113,9 @@ from importlib import metadata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-T_PER_TOFFOLI = 7                    # the source's convention for a Toffoli
+T_PER_AND = 4                        # the source's fold: a Toffoli is an AND gate into a fresh ancilla
+                                     # at 4 T (ruling of 2026-12-20). A tool sees no erasure by measurement
+                                     # in a Toffoli of the file, so every Toffoli is folded at 4 T
 RUS_SLOPE, RUS_OFFSET = 1.15, 9.2    # the source's repeat-until-success fit, T per rotation
 SCHEDULER_LIMIT = 100_000            # tasks at which qlx.estimate.schedule truncates
 ONE_QUBIT = ("x", "y", "z", "h", "s", "sdg", "t", "tdg")
@@ -1246,9 +1248,9 @@ def main() -> None:
             "toffoli_count": toffoli,
         },
         "derived": {
-            "hard_operations": round(T_PER_TOFFOLI * toffoli + profile.t_count + profile.rotation_count * per_rotation),
+            "hard_operations": round(T_PER_AND * toffoli + profile.t_count + profile.rotation_count * per_rotation),
             "hard_operations_convention": (
-                "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, "
+                "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, "
                 "eps_rot = sqrt(eps_syn / rotation_count), applied to QLX's Tier 0 counts"),
             "eps_syn": eps_syn,
         },

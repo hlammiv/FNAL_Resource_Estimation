@@ -44,17 +44,34 @@ deviations_from_reported:
     A synthesis error per shot set to a tenth of the polynomial tolerance, below the report-wide one percent
   used: The same value, read from the chapter model
   why: The chapter departs from the report-wide value, and the fold follows the chapter.
+- aspect: Erasure of the AND ancillas
+  reported: >-
+    1,680 of the 4,032 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
+    with feed-forward, at no T gate
+  used: >-
+    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
+    four T gates per Toffoli is 23,246 T gates, 1.41 times the reported figure
+  why: >-
+    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
+    script tags each Toffoli gate by its role.
 - aspect: Method
   reported: A count of T gates and a rate of T gates
   used: The tables of an architecture paper applied to the gate counts
   why: We found no public tool that takes a circuit for this architecture.
 - aspect: Toffoli gates and rotations
-  reported: Seven T gates per Toffoli and repeat-until-success synthesis of the rotations
-  used: The same fold, rounded to a whole number of T gates
+  reported: >-
+    Four T gates per AND gate, none for its erasure by a measurement, and repeat-until-success synthesis
+    of the rotations
+  used: >-
+    Four T gates for every Toffoli gate of the file and the same synthesis, rounded to a whole number
+    of T gates
   why: >-
     The paper's factories deliver T-type states, and it quotes repeat-until-success synthesis for rotations.
+    The file does not mark a Toffoli gate that erases an AND.
 - aspect: Run time
-  reported: One T gate per logical cycle of ten microseconds from each of about ten factories
+  reported: >-
+    One T gate per logical cycle of ten microseconds from each of about ten factories, or ten microseconds
+    per layer of the reaction depth where that is longer
   used: >-
     The syndrome extraction cycles per T gate of the paper's compiled factoring circuit on the same machine
   why: >-

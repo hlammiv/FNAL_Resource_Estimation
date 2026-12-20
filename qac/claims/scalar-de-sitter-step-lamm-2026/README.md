@@ -13,14 +13,16 @@ Chapter 7 of the Fermilab report *A Program for Scientific Quantum Utility at Fe
 
 The source reports 242 logical qubits and
 9.87 × 10⁴ T gates per shot. The circuit of the time step has 1,664 T gates and no Toffoli gates.
-The T count is a fold of the circuit under the source's conventions: 7
-T gates per Toffoli, the T gates written in the circuit, and repeat-until-success synthesis of the
-3,584 rotations at a total synthesis error of
-0.01 per shot.
+The T count is a fold of the circuit under the source's conventions: 4
+T gates per AND gate and none for its erasure by a measurement, the T gates written in the circuit,
+and repeat-until-success synthesis of the 3,584 rotations
+at a total synthesis error of 0.01 per
+shot. The record's assumptions state the ruling of 2026-12-20 behind these conventions.
 
 The source states no physical model. Its only physical figure is a wall time of
-0.0988027 s per shot, from one T gate per microsecond with
-about 10 factories.
+0.0988027 s per shot. It is the larger of one T gate per
+microsecond, with about 10 factories, and ten
+microseconds per layer of the reaction depth, plus 0.1 ms.
 
 ## What we did
 
@@ -172,14 +174,14 @@ qubits. The run time assumes one cycle per microsecond.
 The logical counts are two readings of one file, so their agreement checks the counting and the
 file. It does not check the circuit against the physics, which the source does with its own
 simulations. The run time per shot is 0.90× the
-source's wall time. The source's figure is a rate of T gates, while the estimator schedules lattice
-surgery at distance 15 and uses
+source's wall time. The source's figure comes from a rate of T gates and of layers, while the
+estimator schedules lattice surgery at distance 15 and uses
 15 T states per rotation. After layout
 the 192 qubits of the circuit become
 425 logical qubits.
 
 With ten factories QLX schedules one shot in
-0.22033 s. The source's rate of T gates gives
+0.22033 s. The source's wall rule gives
 0.0988027 s, and the QDK with at most ten factories gives
 0.306384 s. The two tools use different factory
 models. In QLX a Toffoli consumes one CCZ state from a catalysed factory, while in the first QDK
@@ -210,7 +212,7 @@ change the qubit count.
 
 The reproduction is a script, `reproductions/qdk-2026-12/reproduce.py`, which reads the
 circuit file beside it and needs only the `qdk` package. It runs in about
-3 seconds in the environment pinned by
+4 seconds in the environment pinned by
 `requirements.lock.txt` (Python 3.10.22):
 
 ```bash

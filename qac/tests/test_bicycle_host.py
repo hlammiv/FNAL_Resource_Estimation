@@ -20,6 +20,7 @@ from qac import logical as L
 from qac import registry as R
 from qac import reproduce_bicycle as X
 from qac import scenarios as S
+import _ruling
 
 
 def test_qubit_count_reproduces_the_papers_example():
@@ -58,7 +59,9 @@ def test_scenario_table():
 
 def test_script_constants_mirror_the_scenario_module():
     assert (X.COMPILER_URL, X.COMPILER_COMMIT, X.COMPILER_VERSION) == (B.COMPILER_URL, B.COMPILER_COMMIT, B.COMPILER_VERSION)
-    assert X.T_PER_TOFFOLI == common.T_PER_TOFFOLI["textbook"]
+    assert X.T_PER_AND == common.T_PER_TOFFOLI["and"] == 4
+    # Qiskit's own decomposition of a ccx, which the compiler is given
+    assert X.QISKIT_CCX_T == common.T_PER_TOFFOLI["textbook"] == 7
 
 
 def run_text(inst):
@@ -135,7 +138,7 @@ def test_unitary_run_inputs(record):
     inst, d, results = record
     staged = json.loads((d / "instance.json").read_text())
     assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, "unitary")
-    assert (d / "reproduce.py").read_bytes() == (R.HERE / "reproduce_bicycle.py").read_bytes()
+    _ruling.check_script(d, R.HERE / "reproduce_bicycle.py")
     assert staged["variant"] == "unitary" and staged["circuit_sha256"] == I.circuit_sha256(inst, "unitary")
     assert staged["record_circuit"]["circuit_sha256"] == inst.qasm_sha256 != staged["circuit_sha256"]
     assert staged["fold_over_record_circuit"] == pytest.approx(I.unitary_over_measured(inst), abs=5e-6)
@@ -172,8 +175,12 @@ def test_unitary_run_counts_equal_ours(record):
            {k: measured[k] for k in ("num_qubits", "t_count", "rotation_count")}
     derived = results["derived"]
     assert derived["eps_syn"] == I.eps_syn(inst)
-    assert derived["hard_operations"] == round(I.circuit_fold(inst, "unitary"))
-    assert derived["hard_operations"] / round(I.circuit_fold(inst)) == pytest.approx(I.unitary_over_measured(inst), rel=1e-5)
+    per = _ruling.t_per_toffoli(results)
+    assert derived["hard_operations"] == round(I.hard_operations(ours["toffoli_count"], ours["t_count"],
+                                                                 ours["rotation_count"], I.eps_syn(inst), per))
+    if per == 4:
+        assert derived["hard_operations"] == round(I.circuit_fold(inst, "unitary"))
+        assert derived["hard_operations"] / round(I.circuit_fold(inst)) == pytest.approx(I.unitary_over_measured(inst), rel=1e-5)
 
 
 def test_unitary_run_numbers_of_the_pinned_tool(record):
@@ -187,7 +194,7 @@ def test_unitary_run_numbers_of_the_pinned_tool(record):
         assert f"{name}=={version}" in lock
     logical, physical = results["logical"], results["physical"]
     assert [p["scenario_id"] for p in physical] == list(B.IDS)
-    fixed = 7 * logical["toffoli_count"] + logical["t_count"]
+    fixed = X.QISKIT_CCX_T * logical["toffoli_count"] + logical["t_count"]
     for p, spec, (n_modules, timesteps, t_injections, qubits, error) in zip(physical, B.SCENARIOS, UNITARY_RUNS[inst.slug]):
         counts = p["tool_counts"]
         assert (counts["modules"], counts["timesteps"], counts["t_injections"]) == (n_modules, timesteps, t_injections)

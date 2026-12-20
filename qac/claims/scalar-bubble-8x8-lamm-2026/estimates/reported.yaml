@@ -21,23 +21,27 @@ figures:
     locator: >-
       circuits/ch08_scalar_bubble/counts.json, instances/family_8x8_nphi16/variants/measure_second_order_readout_dropped/n_rot
   hard_operations:
-    value: 972343
+    value: 958519
     unit: count
     qualifier: rounded
     locator: >-
       estimates/ch08_baryogenesis.py, model(Assumptions(), '2028').intermediates['family_8x8_nphi16_t_raw']
     note: >-
-      Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit
-      per rotation. A family row of the model. The model marks it as not printed in the chapter
+      Expected T gates per shot: 4 per AND gate, none for an AND erased by a measurement, the explicit
+      T gates, and the repeat-until-success fit per rotation. A family row of the model. The model marks
+      it as not printed in the chapter
   runtime_seconds:
-    value: 0.972443
+    value: 0.958619
     unit: seconds
     qualifier: lower_bound
-    locator: estimates/ch08_baryogenesis.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s
+    locator: >-
+      estimates/ch08_baryogenesis.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s, estimates/common.py,
+      REACTION_TIME_S, and circuits/ch08_scalar_bubble/counts.json, instances/family_8x8_nphi16/variants/measure_second_order_readout_dropped/reaction_depth
     note: >-
-      One shot, serial on one machine: one microsecond per T gate plus 0.1 ms per shot. The model states
-      no wall time for this family row. The value is the model's T rate and shot overhead applied to the
-      T count of the row
+      One shot, serial on one machine: the larger of one microsecond per T gate and ten microseconds per
+      layer of the reaction depth, which is the T depth and the layers of mid-circuit measurements on
+      the longest path, plus 0.1 ms per shot. The model states no wall time for this family row. The value
+      is the model's wall rule applied to the T count of the row and the reaction depth of the circuit
   toffoli_count:
     value: 4608
     unit: count

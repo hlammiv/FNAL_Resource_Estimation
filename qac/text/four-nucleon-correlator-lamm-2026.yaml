@@ -11,9 +11,10 @@ what_is_claimed: >-
   A complete Hadamard-test circuit for the real-time charge correlator of four nucleons on a
   periodic 3x3x3 lattice, with state preparation, current insertion and six controlled
   second-order evolution steps, needs [[toffoli]] Toffoli gates, [[rotations]] rotations and
-  [[fixed_t]] T gates. With seven T gates per Toffoli and repeat-until-success synthesis at a one
-  percent synthesis error per shot, this is [[hard_ops]] T gates per shot on [[lq_range]] logical
-  qubits.
+  [[fixed_t]] T gates. Half of the Toffoli gates erase an AND ancilla, and the source counts each of
+  those as an erasure by a measurement. With four T gates per AND gate, none per erasure and
+  repeat-until-success synthesis at a one percent synthesis error per shot, this is [[hard_ops]] T
+  gates per shot on [[lq_range]] logical qubits.
 system: Four nucleons in first quantization on a periodic 3x3x3 lattice
 target_observable: real part of the charge correlator at one current pair and one evolution time
 precision_note: Statistical precision of each correlator estimate, which fixes the shots per estimate. The record is for one shot.
@@ -31,6 +32,10 @@ deviations:
     reported: The 36 qubits of the circuit and one ancilla for repeat-until-success synthesis
     used: The 36 qubits of the circuit file
     why: The synthesis ancilla is not part of the logical circuit.
+  - aspect: Erasure of the AND ancillas
+    reported: "[[erased]] of the [[toffoli]] Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement with feed-forward, at no T gate"
+    used: "The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at four T gates per Toffoli is [[tool_fold]] T gates, [[tool_ratio]] times the reported figure"
+    why: The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting script tags each Toffoli gate by its role.
 
 narrative_title: The four-nucleon charge correlator on a 3x3x3 lattice
 claim_paragraph: >-
@@ -43,7 +48,9 @@ counts_sentence: >-
   The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli gates and
   {{ reported.figures.t_count.value | n }} T gates.
 logical_paragraph: >-
-  The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The
+  The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The fold
+  is higher than the reported figure because the file writes the [[erased]] erasures of AND
+  ancillas as Toffoli gates, which the source counts as measurements at no T gate. The
   source provisions one more qubit than the file holds, the ancilla of repeat-until-success
   synthesis.
 limits_paragraph: >-
@@ -54,10 +61,10 @@ limits_paragraph: >-
 pbc_deviations:
   - aspect: T count after lowering
     reported: "[[hard_ops]] T gates per shot under the source's fold"
-    used: 69,394 T-like rotations after the tool's gridsynth step, 1.78 times the source's count
-    why: Seven T gates per Toffoli are common to both. For the rotations gridsynth at the tool's worst-case budget spends 44 T gates each, where the source's repeat-until-success rule spends about 19.
+    used: 69,394 T-like rotations after the tool's gridsynth step, 2.50 times the source's count
+    why: "The tool writes each of the [[toffoli]] Toffoli gates as seven T gates, where the source counts four per AND gate and none for the [[erased]] erasures. For the rotations gridsynth at the tool's worst-case budget spends 44 T gates each, where the source's repeat-until-success rule spends about 19."
 pbc_paragraph: >-
   The file is compiled whole, just below the size at which the compiler is run on pieces.
 pbc_comparison: >-
-  The makespan is 1.7 times the QDK's run time, close to the ratio of 1.78 between the T count of
-  the compiler and that of the source.
+  The makespan is 1.7 times the QDK's run time. The compiler schedules 2.50 times the T count of
+  the source, in part because it writes each Toffoli gate as seven T gates.

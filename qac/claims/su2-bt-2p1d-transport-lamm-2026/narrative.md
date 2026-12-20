@@ -12,13 +12,15 @@ Chapter 5 of the Fermilab report *A Program for Scientific Quantum Utility at Fe
 The source reports {{ reported.figures.logical_qubits.value | n }} logical qubits and
 {{ reported.figures.hard_operations.value | sci }} T gates per shot. The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli gates and {{ reported.figures.t_count.value | n }} T gates.
 The T count is a fold of the circuit under the source's conventions: {{ assumptions_as_reported.t_gates_per_toffoli.value }}
-T gates per Toffoli, the T gates written in the circuit, and repeat-until-success synthesis of the
-{{ reported.figures.rotation_count.value | n }} rotations at a total synthesis error of
-{{ assumptions_as_reported.synthesis_error_per_shot.value | g }} per shot.
+T gates per AND gate and none for its erasure by a measurement, the T gates written in the circuit,
+and repeat-until-success synthesis of the {{ reported.figures.rotation_count.value | n }} rotations
+at a total synthesis error of {{ assumptions_as_reported.synthesis_error_per_shot.value | g }} per
+shot. The record's assumptions state the ruling of 2026-12-20 behind these conventions.
 
 The source states no physical model. Its only physical figure is a wall time of
-{{ reported.figures.runtime_seconds.value | g }} s per shot, from one T gate per microsecond with
-about {{ assumptions_as_reported.magic_state_factories.value }} factories.
+{{ reported.figures.runtime_seconds.value | g }} s per shot. It is the larger of one T gate per
+microsecond, with about {{ assumptions_as_reported.magic_state_factories.value }} factories, and ten
+microseconds per layer of the reaction depth, plus 0.1 ms.
 
 ## What we did
 
@@ -34,7 +36,7 @@ and did not use the source's own counting code.
 {{ reproductions.1.results.logical.measurement_count | n }} measurements over
 {{ reproductions.1.results.logical.walk_steps | n }} Trotter steps. The source's fold applied
 to these counts gives {{ reproductions.1.figures.hard_operations.value | n }} T gates per shot,
-{{ comparisons[aspect=hard_operations].ratio | x }} the reported figure. The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The circuit has {{ comparisons[aspect=logical_qubits].ratio | pctabs }} fewer qubits than the source provisions, because the Hadamard test and the synthesis ancillas are not in the file.
+{{ comparisons[aspect=hard_operations].ratio | x }} the reported figure. The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The fold is higher than the reported figure because the file writes the 768 erasures of AND ancillas as Toffoli gates, which the source counts as measurements at no T gate. The circuit has {{ comparisons[aspect=logical_qubits].ratio | pctabs }} fewer qubits than the source provisions, because the Hadamard test and the synthesis ancillas are not in the file.
 
 **Physical resources.** We ran the QDK resource estimator on the same file for one shot. The first
 two scenarios are those of QAC's
@@ -170,14 +172,14 @@ qubits. The run time assumes one cycle per microsecond.
 The logical counts are two readings of one file, so their agreement checks the counting and the
 file. It does not check the circuit against the physics, which the source does with its own
 simulations. The run time per shot is {{ comparisons[aspect=runtime_seconds].ratio | x }} the
-source's wall time. The source's figure is a rate of T gates, while the estimator schedules lattice
-surgery at distance {{ reproductions.1.results.physical.0.code.distance }} and uses
+source's wall time. The source's figure comes from a rate of T gates and of layers, while the
+estimator schedules lattice surgery at distance {{ reproductions.1.results.physical.0.code.distance }} and uses
 {{ reproductions.1.results.physical.0.t_states_per_rotation }} T states per rotation. After layout
 the {{ reproductions.1.results.logical.num_qubits | n }} qubits of the circuit become
 {{ reproductions.1.results.physical.0.logical_qubits | n }} logical qubits.
 
 With ten factories QLX schedules one shot in
-{{ reproductions.2.results.physical.0.runtime_seconds | g }} s. The source's rate of T gates gives
+{{ reproductions.2.results.physical.0.runtime_seconds | g }} s. The source's wall rule gives
 {{ reported.figures.runtime_seconds.value | g }} s, and the QDK with at most ten factories gives
 {{ reproductions.1.results.physical.4.runtime_seconds | g }} s. The two tools use different factory
 models. In QLX a Toffoli consumes one CCZ state from a catalysed factory, while in the first QDK
@@ -194,7 +196,7 @@ physical operations. The surface-code estimates use many factories and far more 
 
 With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
 {{ reproductions.0.results.physical.1.runtime_seconds | g }} s, against {{ reproductions.1.results.physical.0.runtime_seconds | g }} s
-from the QDK. The two run times agree to about ten percent, although the compiler schedules 1.6 times as many T gates as the source counts. Of its batches, 38 percent are in the highest surgery tier.
+from the QDK. The two run times agree to about ten percent, although the compiler schedules 2.1 times as many T gates as the source counts. Of its batches, 38 percent are in the highest surgery tier.
 
 ## What this does not show
 

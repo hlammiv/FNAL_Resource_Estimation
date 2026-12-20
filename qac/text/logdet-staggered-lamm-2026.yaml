@@ -10,8 +10,9 @@ headline: >-
 what_is_claimed: >-
   One shot of a Hadamard test on a degree-84 eigenvalue transformation of a block encoding of
   the free staggered operator W on a periodic 4x4x4x4 lattice needs [[toffoli]] Toffoli gates and
-  [[rotations]] rotations. With seven T gates per Toffoli and repeat-until-success synthesis, this
-  is [[hard_ops]] T gates per shot on [[lq_range]] logical qubits. This count is the upper end of the
+  [[rotations]] rotations. Of the Toffoli gates [[erased]] erase an AND ancilla, and the source
+  counts each of those as an erasure by a measurement. With four T gates per AND gate, none per
+  erasure and repeat-until-success synthesis, this is [[hard_ops]] T gates per shot on [[lq_range]] logical qubits. This count is the upper end of the
   source's range, for the circuit as the block-encoding paper draws it.
 system: Free staggered fermions on a periodic 4x4x4x4 lattice at bare mass 0.4, W equal to the Hermitian square of the staggered matrix
 target_observable: log det W, from the trace of a polynomial approximation of the logarithm
@@ -35,6 +36,10 @@ deviations:
     reported: A synthesis error per shot set to a tenth of the polynomial tolerance, below the report-wide one percent
     used: The same value, read from the chapter model
     why: The chapter departs from the report-wide value, and the fold follows the chapter.
+  - aspect: Erasure of the AND ancillas
+    reported: "[[erased]] of the [[toffoli]] Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement with feed-forward, at no T gate"
+    used: "The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at four T gates per Toffoli is [[tool_fold]] T gates, [[tool_ratio]] times the reported figure"
+    why: The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting script tags each Toffoli gate by its role.
 
 narrative_title: The log-determinant of free staggered fermions on a 4x4x4x4 lattice
 claim_paragraph: >-
@@ -47,7 +52,9 @@ claim_paragraph: >-
 counts_sentence: >-
   The circuit has {{ reported.figures.toffoli_count.value | n }} Toffoli gates and no T gates.
 logical_paragraph: >-
-  The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The
+  The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The fold
+  is higher than the reported figure because the file writes the [[erased]] erasures of AND
+  ancillas as Toffoli gates, which the source counts as measurements at no T gate. The
   source provisions one more qubit than the file holds, the ancilla of repeat-until-success
   synthesis.
 limits_paragraph: >-
@@ -57,8 +64,8 @@ limits_paragraph: >-
 pbc_deviations:
   - aspect: T count after lowering
     reported: "[[hard_ops]] T gates per shot under the source's fold"
-    used: 41,056 T-like rotations after the tool's gridsynth step, 1.16 times the source's count
-    why: Seven T gates per Toffoli are common to both. For the rotations gridsynth at the tool's worst-case budget spends 38 T gates each, where the source's repeat-until-success rule spends about 21.
+    used: 41,056 T-like rotations after the tool's gridsynth step, 2.48 times the source's count
+    why: "The tool writes each of the [[toffoli]] Toffoli gates as seven T gates, where the source counts four per AND gate and none for the [[erased]] erasures. For the rotations gridsynth at the tool's worst-case budget spends 38 T gates each, where the source's repeat-until-success rule spends about 21."
 pbc_paragraph: >-
   The file is compiled whole. Merging rotations about the same Pauli axis within a layer halves
   the count to 20,832 measurements.

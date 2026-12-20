@@ -3,10 +3,10 @@ kind: reported
 claim_id: he4-dipole-hadamard-lamm-2026
 figures:
   logical_qubits:
-    value: 170
+    value: 106
     unit: count
-    locator: estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028').lq
-    note: Stated as 120 to 170
+    locator: estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028').intermediates['peak_lq']
+    note: Stated as 91 to 106. The register of the shot as built. The model provisions 120 to 170
   t_count:
     value: 1
     unit: count
@@ -20,22 +20,25 @@ figures:
     locator: >-
       circuits/ch03_he4_dipole_hadamard/counts.json, without_prepare_dagger/circuit/D600_measured/n_rot
   hard_operations:
-    value: 89498
+    value: 51425
     unit: count
     qualifier: rounded
     locator: estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028').hard_ops
     note: >-
-      Expected T gates per shot: 7 per Toffoli, the explicit T gates, and the repeat-until-success fit
-      per rotation. The model gives 11,658 to 89,498 for D = 100 to 600 configurations. This is the D
-      = 600 end
+      Expected T gates per shot: 4 per AND gate, none for an AND erased by a measurement, the explicit
+      T gates, and the repeat-until-success fit per rotation. The model gives 6,945 to 51,425 for D =
+      100 to 600 configurations. This is the D = 600 end
   runtime_seconds:
-    value: 0.0895981
+    value: 0.098341
     unit: seconds
     qualifier: lower_bound
-    locator: estimates/ch03_mu2e_0nubb.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s
+    locator: >-
+      estimates/ch03_mu2e_0nubb.py, Assumptions.t_gate_s and Assumptions.shot_overhead_s, estimates/common.py,
+      REACTION_TIME_S, and estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028').intermediates['reaction_depth_hadamard']
     note: >-
-      One shot, serial on one machine: one microsecond per T gate plus 0.1 ms per shot. At the D = 600
-      end of the model's range
+      One shot, serial on one machine: the larger of one microsecond per T gate and ten microseconds per
+      layer of the reaction depth, which is the T depth and the layers of mid-circuit measurements on
+      the longest path, plus 0.1 ms per shot. At the D = 600 end of the model's range
   toffoli_count:
     value: 12691
     unit: count

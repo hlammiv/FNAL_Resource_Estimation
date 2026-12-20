@@ -81,7 +81,7 @@ deviations_from_reported:
   used: The 192 system qubits of the circuit file
   why: The circuit uses no ancilla. The allowance is not derived from a circuit.
 - aspect: Toffoli gates
-  reported: Seven T gates per Toffoli
+  reported: Four T gates per AND gate, and none for its erasure by a measurement
   used: One CCZ state per Toffoli, from a catalysed CCZ factory or from a tricycle block
   why: >-
     The reference device of QLX realizes a Toffoli this way. The source's fold is applied separately to
@@ -115,7 +115,9 @@ deviations_from_reported:
   used: The transversal gates of QLX's surface-code library, and one round for an S gate
   why: The reference device of QLX treats Clifford gates this way.
 - aspect: Reaction time
-  reported: Ten microseconds per sequential non-Clifford layer, used for the shortest possible run
+  reported: >-
+    Ten microseconds per layer of non-Clifford gates or of mid-circuit measurements on the longest path,
+    which sets the wall time where it is longer than the T gates take
   used: >-
     The device declares the same ten microseconds on the surface-code scenario and one millisecond on
     the two neutral-atom scenarios. Consuming a T state takes three code cycles and a CCZ state four
