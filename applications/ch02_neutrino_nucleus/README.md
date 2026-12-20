@@ -239,7 +239,12 @@ circuits:
 **T per shot.** `circuit(a, era, n, convention='report')` (lines 47-66) prices each circuit with the chapter's Eq. (nu_synthesis)
 in the report convention (ruling 2026-10-12):
 
-  N_T = N_R [1.15 log2(1/ε_R) + 9.2] + 7 N_Toff + N_T^fixed,  ε_R = sqrt(ε_syn / N_R),  ε_syn = `eps_syn` = 0.01,
+  N_T = N_R [1.15 log2(1/ε_R) + 9.2] + T_Toff + N_T^fixed,  ε_R = sqrt(ε_syn / N_R),  ε_syn = `eps_syn` = 0.01,
+
+with T_Toff = `toffoli_T(era, n)` (ruling R1, H. Lamm, 2026-12-20): 2028, the N_Toff ccx are N_Toff/2 temporary
+ANDs into clean workspace at 4 T and as many measured erasures at 0 T; 2033, each C^nX ladder of 2n - 3 Toffolis is
+n - 1 ANDs (the last into a spare scratch qubit) at 4 T with measured erasure, and the label erase, sort and spin
+decode count 4 T per Toffoli (`TOFFOLI_ITEMS_2033`). Before the ruling every Toffoli was 7 T.
 
 i.e. randomized synthesis, errors adding incoherently, at the Bocharov-Roetteler-Svore fit (`t_per_rotation`,
 `eps_per_rotation` in `common.py`). The tolerance is set per circuit, so the deeper circuits pay slightly more per
@@ -248,45 +253,48 @@ rotation. `model` (lines 69-112) evaluates all three times and returns the deepe
 
 | era | steps | T per rotation | N_T |
 |---|---|---|---|
-| 2028 | 2, 4, 6 | 18.59, 18.76, 18.90 | 26,812; 32,866; 38,948 |
-| 2033 | 25, 50, 100 | 25.32, 25.72, 26.19 | 7.0441e+07; 1.1544e+08; 2.0694e+08 |
+| 2028 | 2, 4, 6 | 18.59, 18.76, 18.90 | 19,052; 23,386; 27,748 |
+| 2033 | 25, 50, 100 | 25.32, 25.72, 26.19 | 7.0170e+07; 1.1517e+08; 2.0666e+08 |
 
 The headline breakdown (`Result.breakdown`, three `Primitive` rows that sum exactly to the headline; the test checks this):
 
 | era | rotations | Toffoli | fixed T | total |
 |---|---|---|---|---|
-| 2028 | 1,192 × 18.896 = 22,524 | 2,240 × 7 = 15,680 | 744 | 38,948.32 |
-| 2033 | 7,884,133 × 26.194 = 2.0652e+08 | 60,066 × 7 = 420,462 | 0 | 2.06936e+08 |
+| 2028 | 1,192 × 18.896 = 22,524 | 1,120 ANDs × 4 = 4,480 | 744 | 27,748.32 |
+| 2033 | 7,884,133 × 26.194 = 2.0652e+08 | 37,224 ANDs × 4 = 148,896 | 0 | 2.06664e+08 |
 
 At 2033 the rotations are 99.8% of the T count. Of the 7,884,133 rotations, 6,835,104 (87%) are in the evolution term
 58,752n + 9,504(n+1) and 1,048,596 (13%) in the loader.
 
 Two sensitivities are exported next to the headline. `convention='study'` (`study_T_per_shot`, `costs_by_time_study`,
 `study_T_per_rotation`) is the chapter authors' own pricing, the coherent leading Ross-Selinger term 3 log2(N_R/δ) at
-δ = 0.005: 54,482; 67,321; 80,302 T (2028) and 2.4132e+08; 3.9930e+08; 7.2310e+08 T (2033), 2.06x and
-3.49x the headline; these are the counts the study files under this folder record, and the chapter quotes them in
-parentheses. `convention='coherent'` (`coherent_T_per_shot`) is the BRS fit with coherently adding errors, ε_R = ε_syn/N_R:
-5.051e+04 and 3.409e+08 T. Neither enters a headline.
+δ = 0.005, with the Toffolis rescaled to 4 T per AND (ruling R2, 2026-12-20): 46,722; 57,841; 69,102 T (2028) and
+2.4105e+08; 3.9903e+08; 7.2283e+08 T (2033), 2.49x and 3.50x the headline. The study files under this folder record
+the same convention at 7 T per Toffoli, 80,302 and 7.2310e+08 T (`study_T_per_shot_at_7T`, checked by the tests). The
+chapter quotes the rescaled counts. `convention='coherent'` (`coherent_T_per_shot`) is the BRS fit with coherently
+adding errors, ε_R = ε_syn/N_R: 3.931e+04 and 3.407e+08 T. Neither enters a headline.
 
 **Shots.** Eq. (Nshot) gives ⌈(2/η²) ln(2m/α)⌉ repetitions per bounded estimate, for m estimates at absolute
 tolerance η and simultaneous failure probability α. With m = 6, η = 0.02 and α = 0.05 that is 27,404 per estimate
 (`shots_per_estimate`) and 164,424 for the six (`campaign_shots`, `Result.shots`) in both eras. The 2033 first result (Re and Im
 at τ = 0.10, η = 0.05) is 2 × 3,506 = 7,012 shots (`first_result_shots`).
 
-**Campaign gate volume.** 2028: every shot is priced at the deepest circuit, 164,424 × 38,948 = 6.4040e+09 T
+**Campaign gate volume.** 2028: every shot is priced at the deepest circuit, 164,424 × 27,748 = 4.5625e+09 T
 (`campaign_T`, scope "deepest-shot upper estimate"). 2033: each time gets 2 × 27,404 shots at its own cost,
-2 × 27,404 × (7.0441e+07 + 1.1544e+08 + 2.0694e+08) = 2.1529e+13 T ("sum of time-specific costs"). First result:
-7,012 × 1.1544e+08 = 8.0945e+11 T (`first_result_T`).
+2 × 27,404 × (7.0170e+07 + 1.1517e+08 + 2.0666e+08) = 2.1485e+13 T ("sum of time-specific costs"). First result:
+7,012 × 1.1517e+08 = 8.0755e+11 T (`first_result_T`).
 
 **Logical error rate.** `epsilon_l` = `fault_budget` / N_T = 0.1 / N_T, the rate at which the deepest shot expects 0.1
-hard faults: 2.5675e-06 (2028) and 4.8324e-10 (2033). This is a fault allowance, not a total observable-error estimate.
+hard faults: 3.6038e-06 (2028) and 4.8388e-10 (2033). This is a fault allowance, not a total observable-error estimate.
 
 **Wall time.** Serial T-count bounds since the 2026-10-12 ruling (line 86): the report's 1 µs per T plus 0.1 ms per shot on one
 machine, with no T-depth, Clifford depth, routing or factory schedule derived for either benchmark. So `t_depth_per_shot`,
 `f_star`, `floor_wall_s` and `factories_for_1yr` are `None`, `depth_status = "serial_t_count_bound"`, and
-`wall_per_shot_s` = 0.0390 s (2028) / 206.9 s = 3.4 min (2033); `wall_campaign_s` (= `Result.wall_time_s`) =
-6420 s = 1.8 h (2028) / 2.1529e+07 s = 249 d = 0.68 yr (2033); `wall_first_result_s` = 8.0945e+05 s = 9.4 d (2033 only). They are lower
-bounds: a depth-bound circuit on the 44 workspace qubits could run several times longer. `test_common.py::test_model_exports_depth`
+`wall_per_shot_s` = 0.0278 s (2028) / 206.7 s = 3.4 min (2033); `wall_campaign_s` (= `Result.wall_time_s`) =
+4579 s = 1.3 h (2028) / 2.1485e+07 s = 249 d = 0.68 yr (2033); `wall_first_result_s` = 8.0755e+05 s = 9.3 d (2033 only). They are lower
+bounds. The explicit 2028 circuit (`circuits/ch02_four_nucleon`) gives the depth-bound campaign, 4.6-4.7 h, with one
+reaction time per measured AND erasure (ruling 2026-12-20; `wall_campaign_depth_s`), and the 2033 campaign at the same
+depth-to-count ratio, 3.70, is 2.5 yr (`wall_campaign_at_2028_depth_ratio_yr`). `test_common.py::test_model_exports_depth`
 allows this status for Ch. 2 alone.
 
 ### 12C scaling row (codesign): `ch02_legacy._model_codesign`
@@ -321,26 +329,26 @@ Rows in `resources.json` (`ch: 2`), with the values as stored:
 
 | era | label | lq | t | codesign |
 |---|---|---|---|---|
-| 2028 | Four-nucleon charge correlator, 3^3, complete | [36, 36] | [38948.317136396356, 38948.317136396356] | false |
-| 2033 | Mobile triton charge response, 6^3, complete | [908, 908] | [206935602.44923684, 206935602.44923684] | false |
+| 2028 | Four-nucleon charge correlator, 3^3, complete | [37, 37] | [27748.317136396356, 27748.317136396356] | false |
+| 2033 | Mobile triton charge response, 6^3, complete | [909, 909] | [206664036.44923684, 206664036.44923684] | false |
 | codesign | 12C converged-basis evolution scaling (incomplete circuit) | [800, 1000] | [1694252578823.0613, 5507408616755.647] | true |
 
 How each printed number is backed:
 
 | printed (chapter box / Table 1.1) | model value | pinned by |
 |---|---|---|
-| 2028: 36 LQ; 3.89e4 T | `lq` 36; `hard_ops` 38,948.32 | `test_common.py::test_model_reproduces_published[2]` against `PUBLISHED['2028']` = (36, 3.89e4) at rel_tol 0.005; `test_ruling_2026_10_12_report_synthesis_convention_and_serial_walls` (3.8948e4); in the report tree also `test_table.py` (box at its printed precision, both copies of Table 1.1) |
-| 2028: 8.03e4 in the study's coherent synthesis convention | `study_T_per_shot` 80,302.18 | the ruling test (8.0302e4, 2.06x) and `test_2028_matches_independent_circuit_recount` against the study files |
+| 2028: 37 LQ; 2.77e4 T | `lq` 37; `hard_ops` 27,748.32 | `test_common.py::test_model_reproduces_published[2]` against `PUBLISHED['2028']` = (37, 2.77e4) at rel_tol 0.005; `test_ruling_2026_10_12_report_synthesis_convention_and_serial_walls` (2.7748e4); in the report tree also `test_table.py` (box at its printed precision, both copies of Table 1.1) |
+| 2028: 6.91e4 in the study's coherent synthesis convention, rescaled to 4 T per AND | `study_T_per_shot` 69,102.18 | the ruling test (6.9102e4, 2.5x; 8.0302e4 at 7 T) and `test_2028_matches_independent_circuit_recount` against the study files |
 | 2028: 27,404 shots per estimate; 164,424 shots | `shots_per_estimate`, `Result.shots` | `test_complete_counts_shots_and_no_invented_schedule` (exact) |
-| 2028: at most 6.40e9 T; ≈ 1.8 h | `campaign_T` 6.4040e+09; `wall_campaign_s` 6420 s | the ruling test |
-| 2028: ε_l ≲ 2.6e-6 | `epsilon_l` 2.5675e-06 | the ruling test |
-| 2028 table: 2.68e4, 3.29e4, 3.89e4 T | `costs_by_time` | the ruling test; `test_2028_matches_independent_circuit_recount` (n = 2, 6) compares the counts and the study-convention T with the study's recount files |
-| 2033: 908 LQ; 2.07e8 T | `lq` 908; `hard_ops` 2.0694e+08 | `test_model_reproduces_published[2]` against `PUBLISHED['2033']` = (908, 2.07e8) at rel_tol 0.005; the ruling test (2.0694e8); `test_table.py` in the report tree |
-| 2033: 7.23e8 in the study's coherent synthesis convention; 3.4 min per shot | `study_T_per_shot` 7.2310e8; `wall_per_shot_s` 206.9 s | the ruling test (3.49x) and `test_2033_matches_construction_and_loader_checks` against the study files |
-| 2033: first result 7,012 shots, 8.09e11 T, ≈ 9.4 d | `first_result_shots`, `first_result_T` 8.0945e+11, `wall_first_result_s` 8.095e+05 s | `test_complete_counts_shots_and_no_invented_schedule` and the ruling test |
-| 2033: campaign 164,424 shots, 2.15e13 T, ≈ 250 d | `Result.shots`, `campaign_T` 2.1529e+13, `wall_campaign_s` 2.153e+07 s | same tests |
+| 2028: at most 4.56e9 T; ≈ 1.3 h; 4.6-4.7 h with the circuit's depth | `campaign_T` 4.5625e+09; `wall_campaign_s` 4579 s; `wall_campaign_depth_s` | the ruling test; `test_2028_depth_wall_matches_the_circuit` |
+| 2028: ε_l ≲ 3.6e-6 | `epsilon_l` 3.6038e-06 | the ruling test |
+| 2028 table: 1.91e4, 2.34e4, 2.77e4 T | `costs_by_time` | the ruling test; `test_2028_matches_independent_circuit_recount` (n = 2, 6) compares the counts and the study-convention T with the study's recount files |
+| 2033: 909 LQ; 2.07e8 T | `lq` 909; `hard_ops` 2.0666e+08 | `test_model_reproduces_published[2]` against `PUBLISHED['2033']` = (909, 2.07e8) at rel_tol 0.005; the ruling test (2.0666e8); `test_table.py` in the report tree |
+| 2033: 7.23e8 in the study's coherent synthesis convention, rescaled to 4 T per AND; 3.4 min per shot | `study_T_per_shot` 7.2283e8; `wall_per_shot_s` 206.7 s | the ruling test (3.5x) and `test_2033_matches_construction_and_loader_checks` against the study files |
+| 2033: first result 7,012 shots, 8.08e11 T, ≈ 9.3 d | `first_result_shots`, `first_result_T` 8.0755e+11, `wall_first_result_s` 8.075e+05 s | `test_complete_counts_shots_and_no_invented_schedule` and the ruling test |
+| 2033: campaign 164,424 shots, 2.15e13 T, ≈ 250 d (about 2.5 yr at the 2028 depth ratio) | `Result.shots`, `campaign_T` 2.1485e+13, `wall_campaign_s` 2.148e+07 s, `wall_campaign_at_2028_depth_ratio_yr` | same tests; `test_2033_campaign_at_the_2028_depth_ratio` |
 | 2033: ε_l ≲ 4.8e-10 | `epsilon_l` 4.8324e-10 | the ruling test |
-| 2033 table: 7.04e7, 1.15e8, 2.07e8 T; 1,048,596 rotations; 60,066 Toffolis | `costs_by_time`, `counts` | the ruling test; `test_2033_matches_construction_and_loader_checks` (counts and study-convention T against the study files) |
+| 2033 table: 7.02e7, 1.15e8, 2.07e8 T; 1,048,596 rotations; 60,066 Toffolis (37,224 ANDs) | `costs_by_time`, `counts` | the ruling test; `test_2033_matches_construction_and_loader_checks` (counts and study-convention T against the study files) |
 | 12C: 800-1000 LQ; 1.7-5.5e12 T | `lq` (800, 1000); `hard_ops` (1.6943e12, 5.5074e12) | `test_model_reproduces_published[2]` against `PUBLISHED['codesign']` at rel_tol 0.1; the second-instance check in `test_table.py` |
 
 Other tests. `test_fermionic_reference_and_observable_checks` checks the 2033 study's classical
@@ -357,10 +365,10 @@ From `docs/CIRCUIT_STATUS.md` (generated by `python -m estimates --status`):
 | era | primitive | count | T each | T total | status | source |
 |---|---|---|---|---|---|---|
 | 2028 | rotations | 1.19e+03 | 18.9 | 2.25e+04 | COMPILED | editorial_review/neutrino_feasibility/LARGER_BOX.md |
-| 2028 | Toffoli | 2.24e+03 | 7 | 1.57e+04 | COMPILED | same |
+| 2028 | Toffoli | 2.24e+03 | 2 | 4.48e+03 | COMPILED | same |
 | 2028 | fixed_T | 744 | 1 | 744 | COMPILED | same |
 | 2033 | rotations | 7.88e+06 | 26.2 | 2.07e+08 | SCALING | editorial_review/2033_model_study/TRITON.md |
-| 2033 | Toffoli | 6.01e+04 | 7 | 4.2e+05 | SCALING | same |
+| 2033 | Toffoli | 6.01e+04 | 2.48 | 1.49e+05 | SCALING | same |
 | 2033 | fixed_T | 0 | 1 | 0 | SCALING | same |
 | codesign | rot_synth | 5.06e+10 | 33.5 | 1.69e+12 | SCALING | arxiv_2312_05344; bocharovRoettelerSvore2015, campbell2017 |
 
@@ -375,13 +383,13 @@ circuit. The benchmark statuses are set in `model` (line 104); the 12C status is
 From `docs/OPEN_ITEMS.md`:
 
 - No T-depth or device schedule is derived for either benchmark: the depth and factory exports are `None`
-  (`depth_status = "serial_t_count_bound"`), and the printed walls (1.8 h; 9.4 d and 250 d) are serial T-count lower
+  (`depth_status = "serial_t_count_bound"`), and the printed serial walls (1.3 h; 9.3 d and 250 d) are T-count lower
   bounds that a depth-bound circuit on 44 workspace qubits could exceed several times.
 - The 2033 primitive counts are constructive allowances, not a compiled full-register circuit.
 - Rotation synthesis follows the report convention since 2026-10-12 (randomized BRS fit at ε_syn = 1e-2,
   `exact_synthesis = False`); the chapter authors' study files price the same rotations coherently at the leading
-  Ross-Selinger term (`convention='study'`, 2.06x and 3.49x the headline), and coherent accumulation under the BRS fit
-  would give 5.1e4 and 3.4e8 T (`coherent_T_per_shot`).
+  Ross-Selinger term (`convention='study'`, 2.5x and 3.5x the headline at 4 T per AND), and coherent accumulation
+  under the BRS fit would give 3.9e4 and 3.4e8 T (`coherent_T_per_shot`).
 - Physical accuracy of the finite-volume correlators and the logical-noise behavior of the circuits are not derived.
 - The 12C row is an evolution-scaling estimate on the legacy assumptions, not a complete response shot, with no
   step-error validation.
@@ -413,7 +421,7 @@ Code-level points a reader should know:
 The report-wide conventions are described in the top-level `README.md`:
 
 - the per-circuit rotation tolerance rule (ε_R = sqrt(10^-2 / N_R), randomized synthesis);
-- 7 T per Toffoli;
+- 4 T per AND with measured uncompute where the register has the clean qubit (ruling R1, 2026-12-20; was 7 T per Toffoli);
 - the logical-qubit count as the algorithmic register, excluding magic-state factories;
 - the wall-time model (1 µs per T gate plus 0.1 ms per shot, serial on one machine).
 

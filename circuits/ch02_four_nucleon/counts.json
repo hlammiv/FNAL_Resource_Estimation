@@ -1,15 +1,16 @@
 {
  "conventions": {
-  "t_per_toffoli": 7,
+  "t_per_and": 4,
+  "t_per_and_erasure": 0,
   "eps_synth": 0.01,
   "rotation_cost": "estimates.common.t_per_rotation(eps_rot_for(N_rot), 'rus')",
   "fixed_T": "t, tdg and rz at odd multiples of pi/4",
   "angle_tolerance": 1e-09,
-  "depth": "non_clifford_layers: each T, Toffoli or arbitrary rz is one layer. t_depth_report: T layers with each arbitrary rz counted as c_T sequential T and each Toffoli replaced by Qiskit's 7-T circuit. The chapter model defines no T-depth (depth_status = serial_t_count_bound)."
+  "depth": "non_clifford_layers: each T, Toffoli or arbitrary rz is one layer. t_depth_report: T layers with each arbitrary rz counted as c_T sequential T and each AND as Gidney's 4-T gadget; t_depth_toffoli_one_layer: each AND one layer. reaction_depth_*: the same with each measured erasure one layer (ruling 2026-12-20). Walls: shots x (max(N_T t_gate, D_R t_r) + t_0)."
  },
  "model": {
   "lq": 37,
-  "hard_ops": 38948.317136396356,
+  "hard_ops": 27748.317136396356,
   "breakdown": [
    {
     "name": "rotations",
@@ -20,8 +21,8 @@
    {
     "name": "Toffoli",
     "count": 2240,
-    "t_each": 7,
-    "t_total": 15680
+    "t_each": 2.0,
+    "t_total": 4480.0
    },
    {
     "name": "fixed_T",
@@ -45,7 +46,7 @@
     "toffoli": 1552,
     "fixed_T": 552,
     "clifford": 8342,
-    "t_total": 26811.809072417174,
+    "t_total": 19051.809072417174,
     "t_per_rotation": 18.593972309682577,
     "qubits": 36
    },
@@ -53,7 +54,7 @@
     "rotations": 828,
     "toffoli": 1552,
     "fixed_T": 552,
-    "t_total": 26811.809072417174,
+    "t_total": 19051.809072417174,
     "t_per_rotation": 18.593972309682577,
     "source": "estimates/ch02_nu_nucleus.py counts('2028', steps) and circuit(a, '2028', steps)"
    },
@@ -71,7 +72,7 @@
     "toffoli": 1896,
     "fixed_T": 648,
     "clifford": 9918,
-    "t_total": 32866.38554192561,
+    "t_total": 23386.385541925607,
     "t_per_rotation": 18.758797566262977,
     "qubits": 36
    },
@@ -79,7 +80,7 @@
     "rotations": 1010,
     "toffoli": 1896,
     "fixed_T": 648,
-    "t_total": 32866.38554192561,
+    "t_total": 23386.385541925607,
     "t_per_rotation": 18.758797566262977,
     "source": "estimates/ch02_nu_nucleus.py counts('2028', steps) and circuit(a, '2028', steps)"
    },
@@ -97,7 +98,7 @@
     "toffoli": 2240,
     "fixed_T": 744,
     "clifford": 11494,
-    "t_total": 38948.317136396356,
+    "t_total": 27748.317136396356,
     "t_per_rotation": 18.896239208386206,
     "qubits": 36
    },
@@ -105,7 +106,7 @@
     "rotations": 1192,
     "toffoli": 2240,
     "fixed_T": 744,
-    "t_total": 38948.317136396356,
+    "t_total": 27748.317136396356,
     "t_per_rotation": 18.896239208386206,
     "source": "estimates/ch02_nu_nucleus.py counts('2028', steps) and circuit(a, '2028', steps)"
    },
@@ -132,14 +133,17 @@
    "fixed_T": 744,
    "clifford": 11494
   },
-  "t_total_report": 38948.317136396356,
+  "t_total_report": 27748.317136396356,
   "t_per_rotation": 18.896239208386206,
   "eps_rot": 0.0028964222318174616,
   "depth": {
-   "non_clifford_layers": 2657.0,
-   "t_depth_report": 15757.35431464683,
-   "t_depth_toffoli_one_layer": 10077.73174989704,
-   "toffoli_t_depth_used": 4.0
+   "non_clifford_layers": 1538.0,
+   "t_depth_report": 9183.731749897019,
+   "t_depth_toffoli_one_layer": 8975.731749897011,
+   "reaction_depth_report": 10285.731749897046,
+   "reaction_depth_toffoli_one_layer": 10077.73174989704,
+   "measurement_layers_alone": 1120.0,
+   "and_t_depth_used": 2.0
   },
   "rus_workspace": {
    "rus_ancilla": 1,
@@ -164,7 +168,7 @@
     "toffoli": 1184,
     "fixed_T": 0,
     "clifford": 2688,
-    "t_report": 9799.699136670897
+    "t_report": 3879.699136670896
    },
    "prep/kinetic": {
     "blocks": 8,
@@ -196,7 +200,7 @@
     "toffoli": 168,
     "fixed_T": 336,
     "clifford": 3024,
-    "t_report": 9580.69414198091
+    "t_report": 8740.69414198091
    },
    "evolve/potential": {
     "blocks": 6,
@@ -204,7 +208,7 @@
     "toffoli": 888,
     "fixed_T": 0,
     "clifford": 2136,
-    "t_report": 9617.323057509517
+    "t_report": 5177.323057509517
    },
    "current/out": {
     "blocks": 1,
@@ -532,14 +536,17 @@
    "fixed_T": 744,
    "clifford": 11494
   },
-  "t_total_report": 35899.56766117978,
+  "t_total_report": 24699.56766117978,
   "t_per_rotation": 18.78068241193807,
   "eps_rot": 0.0031053504702226844,
   "depth": {
-   "non_clifford_layers": 2654.0,
-   "t_depth_report": 15634.737741658751,
-   "t_depth_toffoli_one_layer": 9877.737741658755,
-   "toffoli_t_depth_used": 4.0
+   "non_clifford_layers": 1535.0,
+   "t_depth_report": 8983.737741658755,
+   "t_depth_toffoli_one_layer": 8769.737741658755,
+   "reaction_depth_report": 10091.737741658753,
+   "reaction_depth_toffoli_one_layer": 9877.737741658755,
+   "measurement_layers_alone": 1120.0,
+   "and_t_depth_used": 2.0
   },
   "qubits": 36,
   "rus_workspace": {
@@ -565,7 +572,7 @@
     "toffoli": 1184,
     "fixed_T": 0,
     "clifford": 2688,
-    "t_report": 9790.454592955046
+    "t_report": 3870.454592955046
    },
    "prep/kinetic": {
     "blocks": 8,
@@ -597,7 +604,7 @@
     "toffoli": 168,
     "fixed_T": 336,
     "clifford": 3024,
-    "t_report": 7822.309290411192
+    "t_report": 6982.309290411192
    },
    "evolve/potential": {
     "blocks": 6,
@@ -605,7 +612,7 @@
     "toffoli": 888,
     "fixed_T": 0,
     "clifford": 2136,
-    "t_report": 8469.681889432568
+    "t_report": 4029.6818894325684
    },
    "current/out": {
     "blocks": 1,
@@ -636,25 +643,30 @@
    "rotations": 0.8699664429530202,
    "toffoli": 1.0,
    "fixed_T": 1.0,
-   "t_total": 0.9217232039951841
+   "t_total": 0.890128491027744
   }
  },
  "depth_exports": {
-  "source": "estimates.common.depth_exports(t_total_report, T-depth, campaign shots, t_gate_s, shot_overhead_s); campaign shots and the two times from estimates/ch02_nu_nucleus.py; every shot at the deepest circuit",
+  "source": "estimates.common.depth_exports(t_total_report, T-depth, campaign shots, t_gate_s, shot_overhead_s); campaign shots and the two times from estimates/ch02_nu_nucleus.py; every shot at the deepest circuit; wall_s = shots x (max(N_T t_gate, D_R t_r) + t_0) with D_R the reaction depth",
   "shots": 164424,
-  "model_wall_campaign_s": 6420.4804968348335,
+  "model_wall_campaign_s": 4578.931696834834,
   "t_depth_report": {
-   "t_depth": 15757.35431464683,
-   "f_star": 2.4717548618039884,
-   "floor_wall_s": 25908.872258314903,
-   "wall_serial_s": 6420.480496834834,
-   "baseline_ok": false
+   "t_depth": 9183.731749897019,
+   "reaction_depth": 10285.731749897046,
+   "f_star": 3.021464247004766,
+   "floor_wall_s": 15100.259092450675,
+   "wall_serial_s": 4578.931696834834,
+   "baseline_ok": false,
+   "wall_s": 16928.65397245072
   },
   "t_depth_toffoli_one_layer": {
-   "t_depth": 10077.73174989704,
-   "f_star": 3.864790024480883,
-   "floor_wall_s": 16570.20965245071,
-   "baseline_ok": false
+   "t_depth": 8975.731749897011,
+   "reaction_depth": 10077.73174989704,
+   "f_star": 3.091482445062459,
+   "floor_wall_s": 14758.257172450663,
+   "wall_serial_s": 4578.931696834834,
+   "baseline_ok": false,
+   "wall_s": 16586.65205245071
   }
  }
 }

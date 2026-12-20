@@ -26,11 +26,13 @@
    "clifford": 11494,
    "eps_rot": 0.0028964222318174616,
    "t_per_rotation": 18.896239208386206,
-   "t_total_report": 38948.317136396356,
+   "t_total_report": 27748.317136396356,
    "depth": {
-    "non_clifford_layers": 2657.0,
-    "t_layers_rz_cT_toffoli_7T": 15757.35431464683,
-    "t_layers_rz_cT_toffoli_one_layer": 10077.73174989704
+    "non_clifford_layers": 1538.0,
+    "t_layers_rz_cT_and_4T": 9183.731749897019,
+    "t_layers_rz_cT_toffoli_one_layer": 8975.731749897011,
+    "reaction_layers_rz_cT_and_4T": 10285.731749897046,
+    "reaction_layers_rz_cT_toffoli_one_layer": 10077.73174989704
    },
    "rotations_with_no_idle_workspace": {
     "total": 104,
@@ -63,11 +65,13 @@
    "clifford": 11494,
    "eps_rot": 0.0031053504702226844,
    "t_per_rotation": 18.78068241193807,
-   "t_total_report": 35899.56766117978,
+   "t_total_report": 24699.56766117978,
    "depth": {
-    "non_clifford_layers": 2654.0,
-    "t_layers_rz_cT_toffoli_7T": 15634.737741658751,
-    "t_layers_rz_cT_toffoli_one_layer": 9877.737741658755
+    "non_clifford_layers": 1535.0,
+    "t_layers_rz_cT_and_4T": 8983.737741658755,
+    "t_layers_rz_cT_toffoli_one_layer": 8769.737741658755,
+    "reaction_layers_rz_cT_and_4T": 10091.737741658753,
+    "reaction_layers_rz_cT_toffoli_one_layer": 9877.737741658755
    },
    "rotations_with_no_idle_workspace": {
     "total": 80,
@@ -80,10 +84,10 @@
    "rotations": 1192,
    "toffoli": 2240,
    "fixed_T": 744,
-   "t_total": 38948.317136396356,
-   "lq": 36,
+   "t_total": 27748.317136396356,
+   "lq": 37,
    "shots": 164424,
-   "wall_campaign_s": 6420.4804968348335,
+   "wall_campaign_s": 4578.931696834834,
    "depth_status": "serial_t_count_bound",
    "source": "estimates/ch02_nu_nucleus.py: counts('2028', 6), circuit(Assumptions(), '2028', 6), model(a, '2028')"
   },
@@ -92,21 +96,33 @@
    "toffoli": 1.0,
    "fixed_T": 1.0,
    "t_total": 1.0,
-   "qubits": 1.0
+   "qubits": 0.972972972972973
   },
   "depth_floor_every_shot_at_the_deepest_circuit": {
    "source": "estimates.common.depth_exports, reaction time 1e-05 s per layer, one machine",
-   "t_layers_rz_cT_toffoli_7T": {
-    "t_depth": 15757.35431464683,
-    "f_star": 2.4717548618039884,
-    "floor_wall_s": 25908.872258314903,
-    "floor_over_model_wall": 4.035347863931282
+   "t_layers_rz_cT_and_4T": {
+    "t_depth": 9183.731749897019,
+    "f_star": 3.021464247004766,
+    "floor_wall_s": 15100.259092450675,
+    "floor_over_model_wall": 3.297769019548525
    },
    "t_layers_rz_cT_toffoli_one_layer": {
+    "t_depth": 8975.731749897011,
+    "f_star": 3.091482445062459,
+    "floor_wall_s": 14758.257172450663,
+    "floor_over_model_wall": 3.2230786894358445
+   },
+   "reaction_layers_rz_cT_and_4T": {
+    "t_depth": 10285.731749897046,
+    "f_star": 2.6977484744023292,
+    "floor_wall_s": 16912.21157245072,
+    "floor_over_model_wall": 3.6934841338955136
+   },
+   "reaction_layers_rz_cT_toffoli_one_layer": {
     "t_depth": 10077.73174989704,
-    "f_star": 3.864790024480883,
+    "f_star": 2.7534288295260336,
     "floor_wall_s": 16570.20965245071,
-    "floor_over_model_wall": 2.580836381423398
+    "floor_over_model_wall": 3.618793803782833
    }
   }
  },

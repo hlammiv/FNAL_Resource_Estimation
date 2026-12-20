@@ -127,15 +127,18 @@ def classify(name, ang, tol=1e-9):
     raise ValueError("gate outside the logical set: " + name)
 
 
-def toffoli_7t(a, b, t):
-    """The textbook 7-T Toffoli, typed out here (controls a, b, target t)."""
-    return [("h", [t]), ("cx", [b, t]), ("tdg", [t]), ("cx", [a, t]), ("t", [t]), ("cx", [b, t]), ("tdg", [t]),
-            ("cx", [a, t]), ("t", [b]), ("t", [t]), ("h", [t]), ("cx", [a, b]), ("t", [a]), ("tdg", [b]), ("cx", [a, b])]
+def and_4t(a, b, t):
+    """Gidney's temporary AND (arxiv_1709_06648), 4 T, typed out here (controls a, b, clean target t)."""
+    return [("h", [t]), ("t", [t]), ("cx", [a, t]), ("cx", [b, t]), ("cx", [t, a]), ("cx", [t, b]), ("tdg", [a]),
+            ("tdg", [b]), ("t", [t]), ("cx", [t, a]), ("cx", [t, b]), ("h", [t]), ("s", [t])]
 
 
-def depth(gates, n, w_rot, toffoli):
-    """Longest path counting non-Clifford weight. toffoli = 'layer' (weight 1) or '7t' (the circuit above)."""
+def depth(gates, n, w_rot, toffoli, w_measure=0.0):
+    """Longest path counting non-Clifford weight. A ccx onto a clean qubit is an AND: toffoli = 'layer' (weight 1)
+    or 'and' (the 4-T circuit above). A ccx onto a qubit holding an AND is its erasure by measurement and a CZ on
+    the controls (ruling 2026-12-20): weight w_measure (1 for the reaction depth), synchronizing the three qubits."""
     d = [0.0] * n
+    live = set()
 
     def put(qs, w):
         if w == 0.0 and len(qs) == 1:
@@ -148,11 +151,20 @@ def depth(gates, n, w_rot, toffoli):
         kind = classify(name, ang)
         if kind == "skip":
             continue
-        if kind == "toffoli" and toffoli == "7t":
-            for nm, q2 in toffoli_7t(*qs):
+        if kind == "toffoli" and qs[2] in live:
+            live.discard(qs[2])
+            new = max(d[qs[2]] + w_measure, d[qs[0]], d[qs[1]])
+            for x in qs:
+                d[x] = new
+        elif kind == "toffoli" and toffoli == "and":
+            live.add(qs[2])
+            for nm, q2 in and_4t(*qs):
                 put(q2, 1.0 if nm in ("t", "tdg") else 0.0)
         else:
+            if kind == "toffoli":
+                live.add(qs[2])
             put(qs, {"clifford": 0.0, "fixed_T": 1.0, "toffoli": 1.0, "rotations": w_rot}[kind])
+    assert not live
     return max(d)
 
 
@@ -164,7 +176,8 @@ def recount(gates, n):
             c[kind] += 1
     eps = eps_rot_for(c["rotations"], EPS_SYN)
     c_t = t_per_rotation(eps, "rus")
-    t_total = c["rotations"] * c_t + toffoli_t(c["toffoli"], "textbook") + c["fixed_T"]
+    assert all(qs[2] in WORK for name, qs, _ in gates if name == "ccx")    # every ccx writes or erases workspace
+    t_total = c["rotations"] * c_t + toffoli_t(c["toffoli"] / 2, "and") + c["fixed_T"]   # AND 4 T, erasure 0 T
     busy, full, where = set(), 0, {"workspace": 0, "ancilla": 0, "position": 0}
     for name, qs, ang in gates:                         # rotations applied while every workspace qubit is in use
         if name == "ccx" and qs[2] in WORK:
@@ -179,8 +192,10 @@ def recount(gates, n):
         largest_gate_arity=max(len(g[1]) for g in gates), **c,
         eps_rot=eps, t_per_rotation=c_t, t_total_report=t_total,
         depth=dict(non_clifford_layers=depth(gates, n, 1.0, "layer"),
-                   t_layers_rz_cT_toffoli_7T=depth(gates, n, c_t, "7t"),
-                   t_layers_rz_cT_toffoli_one_layer=depth(gates, n, c_t, "layer")),
+                   t_layers_rz_cT_and_4T=depth(gates, n, c_t, "and"),
+                   t_layers_rz_cT_toffoli_one_layer=depth(gates, n, c_t, "layer"),
+                   reaction_layers_rz_cT_and_4T=depth(gates, n, c_t, "and", 1.0),
+                   reaction_layers_rz_cT_toffoli_one_layer=depth(gates, n, c_t, "layer", 1.0)),
         rotations_with_no_idle_workspace=dict(total=full, **where))
 
 

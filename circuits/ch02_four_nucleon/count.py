@@ -7,7 +7,10 @@ Classification of every instruction (anything else raises):
     fixed T        t, tdg, and rz with an angle that is an odd multiple of pi/4
     Toffoli        ccx
     rotation       rz with any other angle (kept in the circuit with its angle)
-T totals use estimates/common.py: 7 T per Toffoli (toffoli_t, "textbook") and t_per_rotation(eps_rot_for(N_rot)).
+Every ccx writes into a clean workspace qubit and the same ccx later erases it (contact chains, kinetic flag). By
+the ruling of 2026-12-20 (H. Lamm) the first is a temporary AND at 4 T [arxiv_1709_06648] and the second its
+uncompute by measurement and Clifford feed-forward, 0 T (toffoli_t(n_AND, "and")). Rotations at
+t_per_rotation(eps_rot_for(N_rot)). Reaction depth: each measured erasure is one layer (MEAS_LAYER_TIME_S).
 """
 from __future__ import annotations
 
@@ -25,8 +28,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from estimates import ch02_nu_nucleus as model                      # noqa: E402
-from estimates.common import (EPS_SYN, RUS_ANCILLA, depth_exports,   # noqa: E402
-                              eps_rot_for, t_per_rotation, toffoli_t)
+from estimates.common import (EPS_SYN, RUS_ANCILLA, REACTION_TIME_S,  # noqa: E402
+                              depth_exports, eps_rot_for, t_per_rotation, toffoli_t)
 from build import LOGICAL_GATES, benchmark_instance, build_circuit   # noqa: E402
 
 ANGLE_TOL = 1e-9
@@ -68,7 +71,7 @@ def t_total(c, n_rot_for_eps=None):
     n_rot = c["rotations"] if n_rot_for_eps is None else n_rot_for_eps
     eps = eps_rot_for(n_rot, EPS_SYN) if n_rot else None
     c_t = t_per_rotation(eps, "rus") if n_rot else 0.0
-    return c["rotations"] * c_t + toffoli_t(c["toffoli"], "textbook") + c["fixed_T"], c_t, eps
+    return c["rotations"] * c_t + toffoli_t(c["toffoli"] / 2, "and") + c["fixed_T"], c_t, eps
 
 
 def block_family(label):
@@ -107,39 +110,46 @@ def per_block(built):
 # Depth
 # --------------------------------------------------------------------------- #
 
-_CCX_DEF = None
+def _and_gadget():
+    """Gidney's temporary AND (arxiv_1709_06648, Fig. 3) as [(name, local qubit indices)] on (a, b, target): the
+    target starts in |0>, is prepared in T|+>, and three T gates act in parallel after the CNOT fan-out. 4 T, used
+    only for the weighted depth."""
+    return [("h", [2]), ("t", [2]), ("cx", [0, 2]), ("cx", [1, 2]), ("cx", [2, 0]), ("cx", [2, 1]),
+            ("tdg", [0]), ("tdg", [1]), ("t", [2]), ("cx", [2, 0]), ("cx", [2, 1]), ("h", [2]), ("s", [2])]
 
 
-def _ccx_definition():
-    """Qiskit's 7-T decomposition of ccx as [(name, local qubit indices)], used only for the weighted depth."""
-    global _CCX_DEF
-    if _CCX_DEF is None:
-        from qiskit.circuit.library import CCXGate
-        d = CCXGate().definition
-        _CCX_DEF = [(ci.operation.name, [d.find_bit(q).index for q in ci.qubits]) for ci in d.data]
-        assert sum(n in ("t", "tdg") for n, _ in _CCX_DEF) == 7
-        assert all(n in ("h", "cx", "t", "tdg") for n, _ in _CCX_DEF)
-    return _CCX_DEF
+def depth(circuit, rotation_weight=1.0, decompose_toffoli=False, w_measure=0.0, w_t=1.0):
+    """Longest path through the circuit counting only non-Clifford gates (and, if w_measure > 0, measurements).
 
-
-def depth(circuit, rotation_weight=1.0, decompose_toffoli=False):
-    """Longest path through the circuit counting only non-Clifford gates.
-
-    Each T counts 1 and each arbitrary rotation counts `rotation_weight`. A Toffoli counts 1 layer when
-    decompose_toffoli is False, and is replaced by Qiskit's 7-T decomposition when True. Clifford gates are free
-    but a two-qubit Clifford synchronizes its qubits, as in any DAG longest-path depth.
+    Each T counts `w_t` (1; 0 to count measurement layers alone) and each arbitrary rotation counts `rotation_weight`. A ccx onto a clean target is a temporary
+    AND: one layer when decompose_toffoli is False, Gidney's 4-T gadget when True. A ccx onto a target that holds
+    an AND is its erasure: a measurement of the target whose outcome selects a CZ on the two controls. It takes
+    `w_measure` layers (0 for the T-depth, 1 for the reaction depth of the ruling of 2026-12-20) and synchronizes
+    the three qubits. Clifford gates are free but a two-qubit Clifford synchronizes its qubits, as in any DAG
+    longest-path depth. Independent measurements in one layer count once, because the walk takes the longest path.
     """
     d = [0.0] * circuit.num_qubits
+    live = set()
 
     def apply(name, params, qs):
         kind = classify(name, params)
         if kind == "skip":
             return
-        if kind == "toffoli" and decompose_toffoli:
-            for n, loc in _ccx_definition():
-                apply(n, (), [qs[i] for i in loc])
-            return
-        w = {"clifford": 0.0, "fixed_T": 1.0, "toffoli": 1.0, "rotation": rotation_weight}[kind]
+        if kind == "toffoli":
+            if qs[2] in live:                      # measured erasure
+                live.discard(qs[2])
+                m = d[qs[2]] + w_measure
+                new = max(m, d[qs[0]], d[qs[1]])
+                for q in qs:
+                    d[q] = new
+                return
+            live.add(qs[2])
+            if decompose_toffoli:
+                for n, loc in _and_gadget():
+                    apply(n, (), [qs[i] for i in loc])
+                live.add(qs[2])
+                return
+        w = {"clifford": 0.0, "fixed_T": w_t, "toffoli": w_t, "rotation": rotation_weight}[kind]
         if len(qs) == 1 and w == 0.0:
             return
         new = max(d[q] for q in qs) + w
@@ -148,16 +158,21 @@ def depth(circuit, rotation_weight=1.0, decompose_toffoli=False):
 
     for ci in circuit.data:
         apply(ci.operation.name, ci.operation.params, [circuit.find_bit(q).index for q in ci.qubits])
+    assert not live, "an AND was not erased"
     return max(d)
 
 
 def depths(circuit, c_t):
-    """The two depths reported: non-Clifford gate layers, and T layers at the report's synthesis cost."""
+    """The depths reported: non-Clifford gate layers, T layers at the report's synthesis cost (AND as Gidney's
+    gadget or as one layer), and the reaction depths with each measured erasure one more layer."""
     return dict(
         non_clifford_layers=depth(circuit, 1.0, False),
         t_depth_report=depth(circuit, c_t, True),
         t_depth_toffoli_one_layer=depth(circuit, c_t, False),
-        toffoli_t_depth_used=depth_of_one_toffoli(),
+        reaction_depth_report=depth(circuit, c_t, True, 1.0),
+        reaction_depth_toffoli_one_layer=depth(circuit, c_t, False, 1.0),
+        measurement_layers_alone=depth(circuit, 0.0, False, 1.0, 0.0),
+        and_t_depth_used=depth_of_one_and(),
     )
 
 
@@ -191,9 +206,10 @@ def workspace_at_rotations(built):
                 qubits_if_rus_needs_its_own_ancilla=qc.num_qubits + (RUS_ANCILLA if none_free else 0))
 
 
-def depth_of_one_toffoli():
+def depth_of_one_and():
     from qiskit import QuantumCircuit
     qc = QuantumCircuit(3)
+    qc.ccx(0, 1, 2)
     qc.ccx(0, 1, 2)
     return depth(qc, 1.0, True)
 
@@ -221,7 +237,7 @@ def summarize(inst):
     t, c_t, eps = t_total(total)
     qc = built.circuit
     for f in fam.values():       # T of each family at the whole circuit's per-rotation cost
-        f["t_report"] = f["rotations"] * c_t + toffoli_t(f["toffoli"], "textbook") + f["fixed_T"]
+        f["t_report"] = f["rotations"] * c_t + toffoli_t(f["toffoli"] / 2, "and") + f["fixed_T"]
     used = sorted({qc.find_bit(q).index for ci in qc.data for q in ci.qubits})
     out = dict(
         qubits=dict(total=qc.num_qubits, used=len(used), position=inst.n_pos, workspace=inst.n_work, ancilla=1),
@@ -237,12 +253,13 @@ def main():
     res = model.model(a, "2028")
     out = OrderedDict()
     out["conventions"] = dict(
-        t_per_toffoli=toffoli_t(1, "textbook"), eps_synth=EPS_SYN,
+        t_per_and=toffoli_t(1, "and"), t_per_and_erasure=0, eps_synth=EPS_SYN,
         rotation_cost="estimates.common.t_per_rotation(eps_rot_for(N_rot), 'rus')",
         fixed_T="t, tdg and rz at odd multiples of pi/4", angle_tolerance=ANGLE_TOL,
         depth="non_clifford_layers: each T, Toffoli or arbitrary rz is one layer. t_depth_report: T layers with "
-              "each arbitrary rz counted as c_T sequential T and each Toffoli replaced by Qiskit's 7-T circuit. "
-              "The chapter model defines no T-depth (depth_status = serial_t_count_bound).")
+              "each arbitrary rz counted as c_T sequential T and each AND as Gidney's 4-T gadget; "
+              "t_depth_toffoli_one_layer: each AND one layer. reaction_depth_*: the same with each measured "
+              "erasure one layer (ruling 2026-12-20). Walls: shots x (max(N_T t_gate, D_R t_r) + t_0).")
     out["model"] = dict(
         lq=res.lq[0], hard_ops=res.hard_ops[0],
         breakdown=[dict(name=p.name, count=p.count, t_each=p.t_each, t_total=p.t_total) for p in res.breakdown],
@@ -309,20 +326,23 @@ def main():
         ratio_to_model={k: ratio(merged["counts"][k], model_items(6)[k]) for k in ("rotations", "toffoli", "fixed_T")}
         | {"t_total": ratio(merged["t_total_report"], model_items(6)["t_total"])})
 
-    # Depth and wall-time exports from estimates/common.py, one machine, serial.
+    # Depth and wall-time exports from estimates/common.py, one machine, serial. The wall takes the reaction depth
+    # D_R = D_T + D_M (ruling 2026-12-20): shots x (max(N_T t_gate, D_R t_r) + t_0). F* stays N_T / D_T.
     shots = res.shots[0]
-    dx = depth_exports(deep["t_total_report"], deep["depth"]["t_depth_report"], shots, a.t_gate_s.lo, a.shot_overhead_s.lo)
-    dx1 = depth_exports(deep["t_total_report"], deep["depth"]["t_depth_toffoli_one_layer"], shots, a.t_gate_s.lo,
-                        a.shot_overhead_s.lo)
+    tg, t0 = a.t_gate_s.lo, a.shot_overhead_s.lo
+    nt = deep["t_total_report"]
     out["depth_exports"] = dict(
         source="estimates.common.depth_exports(t_total_report, T-depth, campaign shots, t_gate_s, shot_overhead_s); "
-               "campaign shots and the two times from estimates/ch02_nu_nucleus.py; every shot at the deepest circuit",
-        shots=shots, model_wall_campaign_s=res.wall_time_s[0],
-        t_depth_report=dict(t_depth=deep["depth"]["t_depth_report"], f_star=dx["f_star"][0],
-                            floor_wall_s=dx["floor_wall_s"][0], wall_serial_s=dx["wall_serial_s"][0],
-                            baseline_ok=dx["baseline_ok"][0]),
-        t_depth_toffoli_one_layer=dict(t_depth=deep["depth"]["t_depth_toffoli_one_layer"], f_star=dx1["f_star"][0],
-                                       floor_wall_s=dx1["floor_wall_s"][0], baseline_ok=dx1["baseline_ok"][0]))
+               "campaign shots and the two times from estimates/ch02_nu_nucleus.py; every shot at the deepest "
+               "circuit; wall_s = shots x (max(N_T t_gate, D_R t_r) + t_0) with D_R the reaction depth",
+        shots=shots, model_wall_campaign_s=res.wall_time_s[0])
+    for key in ("report", "toffoli_one_layer"):
+        dt, dr = deep["depth"][f"t_depth_{key}"], deep["depth"][f"reaction_depth_{key}"]
+        dx = depth_exports(nt, dt, shots, tg, t0)
+        out["depth_exports"][f"t_depth_{key}"] = dict(
+            t_depth=dt, reaction_depth=dr, f_star=dx["f_star"][0], floor_wall_s=dx["floor_wall_s"][0],
+            wall_serial_s=dx["wall_serial_s"][0], baseline_ok=dx["baseline_ok"][0],
+            wall_s=shots * (max(nt * tg, dr * REACTION_TIME_S) + t0))
 
     (HERE / "counts.json").write_text(json.dumps(out, indent=1) + "\n")
 

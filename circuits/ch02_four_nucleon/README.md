@@ -6,8 +6,13 @@ The chapter model is `estimates/ch02_nu_nucleus.py`. The physics instance is def
 `applications/app01_neutrino_nucleus.tex` of the paper ("Concrete instantiations").
 
 Result in one line: the walked counts equal the model's three line items exactly at 2, 4 and 6 steps
-(1,192 rotations, 2,240 Toffolis, 744 other T, 36 qubits, 38,948 T at 6 steps). The circuit also gives two things the
+(1,192 rotations, 2,240 Toffolis, 744 other T, 36 qubits, 27,748 T at 6 steps). The circuit also gives two things the
 model does not have: a T-depth, and the number of qubits once the rotations are synthesized by repeat-until-success.
+
+Toffoli convention (ruling R1, H. Lamm, 2026-12-20). Every ccx in the circuit either writes into a clean workspace
+qubit or erases what an earlier ccx wrote there. The first is a temporary AND at 4 T (arXiv:1709.06648), the second
+its uncompute by measurement and a CZ on the controls, 0 T. So the 2,240 ccx are 1,120 ANDs at 4,480 T. The QASM keeps
+the ccx gates. Before this ruling every ccx counted 7 T (38,948 T at 6 steps).
 
 ## Files
 
@@ -83,7 +88,7 @@ second-order evolution K/2, (V, K) x (n-1), V, K/2.
 
 ## Count comparison
 
-Counts are from `count.py`, which walks `circuit.data`. T totals use `estimates/common.py`: `toffoli_t` (7 T) and
+Counts are from `count.py`, which walks `circuit.data`. T totals use `estimates/common.py`: `toffoli_t(N_Toff / 2, "and")` and
 `t_per_rotation(eps_rot_for(N_rot))` with eps_synth = 1e-2. Model values are `counts('2028', n)` and
 `circuit(Assumptions(), '2028', n)` in `estimates/ch02_nu_nucleus.py`.
 
@@ -93,25 +98,25 @@ Counts are from `count.py`, which walks `circuit.data`. T totals use `estimates/
 | 6 | N_rot | 1,192 | 1,192 | 1.000 |
 | 6 | N_Toff | 2,240 | 2,240 | 1.000 |
 | 6 | N_T fixed | 744 | 744 | 1.000 |
-| 6 | T total, c_T = 18.896 | 38,948.3 | 38,948.3 | 1.0000 |
+| 6 | T total, c_T = 18.896 | 27,748.3 | 27,748.3 | 1.0000 |
 | 4 | N_rot / N_Toff / N_T fixed | 1,010 / 1,896 / 648 | 1,010 / 1,896 / 648 | 1.000 |
-| 4 | T total | 32,866.4 | 32,866.4 | 1.0000 |
+| 4 | T total | 23,386.4 | 23,386.4 | 1.0000 |
 | 2 | N_rot / N_Toff / N_T fixed | 828 / 1,552 / 552 | 828 / 1,552 / 552 | 1.000 |
-| 2 | T total | 26,811.8 | 26,811.8 | 1.0000 |
+| 2 | T total | 19,051.8 | 19,051.8 | 1.0000 |
 | per step | N_rot / N_Toff / N_T fixed | 91 / 172 / 48 | 91 / 172 / 48 | 1.000 |
 
 Per block family at 6 steps (T at the whole circuit's c_T):
 
 | family | blocks | N_rot | N_Toff | N_T fixed | Clifford | T | share |
 |---|---|---|---|---|---|---|---|
-| uniform initial state | 1 | 12 | 0 | 24 | 180 | 250.8 | 0.6% |
-| preparation, potential | 8 | 80 | 1,184 | 0 | 2,688 | 9,799.7 | 25.2% |
-| preparation, kinetic | 8 | 480 | 0 | 384 | 3,456 | 9,454.2 | 24.3% |
-| current in and out | 2 | 12 | 0 | 0 | 8 | 226.8 | 0.6% |
-| controlled kinetic | 7 | 427 | 168 | 336 | 3,024 | 9,580.7 | 24.6% |
-| controlled potential | 6 | 180 | 888 | 0 | 2,136 | 9,617.3 | 24.7% |
-| energy phase, H, measurement | 3 | 1 | 0 | 0 | 2 | 18.9 | 0.0% |
-| total | | 1,192 | 2,240 | 744 | 11,494 | 38,948.3 | |
+| uniform initial state | 1 | 12 | 0 | 24 | 180 | 250.8 | 0.9% |
+| preparation, potential | 8 | 80 | 1,184 | 0 | 2,688 | 3,879.7 | 14.0% |
+| preparation, kinetic | 8 | 480 | 0 | 384 | 3,456 | 9,454.2 | 34.1% |
+| current in and out | 2 | 12 | 0 | 0 | 8 | 226.8 | 0.8% |
+| controlled kinetic | 7 | 427 | 168 | 336 | 3,024 | 8,740.7 | 31.5% |
+| controlled potential | 6 | 180 | 888 | 0 | 2,136 | 5,177.3 | 18.7% |
+| energy phase, H, measurement | 3 | 1 | 0 | 0 | 2 | 18.9 | 0.1% |
+| total | | 1,192 | 2,240 | 744 | 11,494 | 27,748.3 | |
 
 The study's own recount file (`neutrino_feasibility/larger_circuit_counts_steps6.json`) lists the same numbers after
 the initial state (12 / 0 / 24), after preparation (572 / 1,184 / 408) and for the complete circuit.
@@ -124,88 +129,25 @@ It is not an independent derivation of the construction. The circuit was not adj
 ## T-depth
 
 The chapter model defines no T-depth (`depth_status = serial_t_count_bound`). `count.py` computes the longest path
-through the circuit counting non-Clifford gates only, under three weightings.
+through the circuit counting non-Clifford gates only. A ccx onto a clean qubit is an AND, a ccx onto a qubit holding an
+AND is its measured erasure (ruling 2026-12-20). The reaction depth adds one layer per measured erasure on the path;
+independent erasures in one layer count once.
 
-| convention | depth |
-|---|---|
-| non-Clifford layers: each T, Toffoli or arbitrary rz is one layer | 2,657 |
-| T layers: rz = c_T sequential T, Toffoli = Qiskit's 7-T circuit (T-depth 4) | 15,757 |
-| T layers: rz = c_T sequential T, Toffoli = one layer | 10,078 |
+| convention | T-depth | reaction depth |
+|---|---|---|
+| non-Clifford layers: each T, AND or arbitrary rz is one layer | 1,538 | |
+| rz = c_T sequential T, AND = Gidney's 4-T circuit (T-depth 2 with the T\|+> preparation) | 9,184 | 10,286 |
+| rz = c_T sequential T, AND = one layer | 8,976 | 10,078 |
 
-The second row is the one comparable to the other chapters, which count a rotation as c_T sequential T
-(`estimates/ch04_hybrid_lqcd.py`). With it, `estimates.common.depth_exports` gives F* = N_T / D_T = 2.47, below the
-10 factories the 1 us per T convention assumes, and a shortest campaign of 164,424 x 15,757 x 10 us = 25,909 s, or
-7.2 h on one machine. The model's serial bound is 6,420 s, or 1.8 h. With the Toffoli as one layer the floor is
-16,570 s, or 4.6 h. The model file calls its wall times lower bounds (module docstring). The paper says that the wall
-times are serial T-counts with no T-depth derived, and it calls the 2033 ones lower bounds. It does not say this of the
-2028 figure of 1.8 h. This puts a number on it for this layout: 2.6 to 4.0 times longer.
+The path holds 1,120 measurement layers (`measurement_layers_alone`): every erasure lies on it. With the report's
+wall rule, shots x (max(N_T x 1 us, D_R x 10 us) + 0.1 ms), the campaign takes 16,587-16,929 s, or 4.6-4.7 h, on one
+machine. F* = N_T / D_T = 3.0-3.1 is below the 10 factories the 1 us per T convention assumes. The model's serial bound
+is 4,579 s, or 1.3 h. The model carries the two walls as `CIRCUIT_DEPTH_WALL_2028_S` and the chapter prints them. At
+7 T per Toffoli with no measurement layers (before 2026-12-20) the T-depth was 15,757 with Qiskit's 7-T Toffoli and
+10,078 with the Toffoli as one layer, walls 4.6-7.2 h.
 
-The depth is that of the exported (p0, p0) circuit. It depends slightly on which proton carries the incoming current:
-15,757 for proton 0 and 15,831 for proton 1, with the same counts (`independent_check.json`).
-
-The depth is high because every evolution gate is controlled on the one ancilla and every contact reuses the same
-workspace, so little runs side by side. Only the uncontrolled kinetic layers of the preparation are parallel.
-
-## What was verified
-
-The reference is in `test_circuit.py` and never calls the circuit code. It holds the state as a tensor over the
-coordinates, builds the 3 x 3 hopping matrix and the contact potential from their definitions, and applies the
-chapter's sequence of exponentials. Tolerance: 1e-9 on the largest difference of any amplitude or matrix element.
-Observed errors are below 2e-14 (`verification.json`).
-
-Every block type at the full-instance size:
-
-- uniform-state block and its inverse, 2 qubits, dense unitary
-- kinetic block of one coordinate against expm of the hopping matrix, uncontrolled (2 qubits) and controlled
-  (4 qubits, control off is the identity, workspace returns to zero), three values of dt including a negative one
-- a kinetic layer on two coordinates with the exact global phase, uncontrolled and controlled
-- current insertion, 3 active qubits, both signs
-- pair contact, 18 qubits, uncontrolled and controlled, all 2^13 basis inputs including the unused pattern 11
-- triple contact, 30 qubits, uncontrolled and controlled, all 2^19 basis inputs. These blocks contain only x, cx,
-  ccx and rz, so they are a permutation times a diagonal and a basis-state propagation checks them completely. The
-  propagator is itself checked against a dense unitary on a 6-qubit contact.
-- a full potential layer (6 pairs, 4 triples, both couplings) for 4 nucleons on 3^2, every legal basis state
-
-Complete Hadamard-test circuits, all eight preparation layers and six steps with the benchmark's angles, the full
-final statevector compared with the reference including the global phase, and the ancilla expectation value compared
-with Re or Im of C_ab:
-
-| instance | qubits | gates | max amplitude error | error of <Z> |
-|---|---|---|---|---|
-| 4 nucleons on 3^1, all four pairs, Re and Im | 12 | 5,310 | 6.7e-15 | 2.2e-14 |
-| 2 nucleons on 3^3 | 18 | 4,787 | 5.0e-15 | 4.2e-15 |
-| 3 nucleons on 3^2 | 20 | 5,992 | 1.4e-14 | 1.2e-14 |
-| 4 nucleons on 3^2, the largest that fits in 24 qubits | 24 | 10,491 | 4.4e-15 | 9.1e-15 |
-
-The 24-qubit run takes about 50 s with 4 threads on one machine.
-
-Tests that fail when something is wrong:
-
-- a reference with the triple term dropped, the pair sign flipped, q flipped, t flipped, 5 steps instead of 6, the
-  wrong current pair or a shifted E0 differs from the circuit by more than 1e-3 in 2-norm (the smallest is 2.9e-3,
-  for the step count)
-- a circuit with one Toffoli removed, one rz sign flipped or one T removed fails the same comparison
-- the 30-qubit triple contact with the opposite angle fails the basis-state check
-
-The reference on the full instance (27^4 = 531,441 coordinate states, numpy only) reproduces the chapter's numbers:
-E0 = -52.67220 MeV by Lanczos, prepared energy -52.45933 MeV, overlap squared 0.997943, and the study's
-product-formula correlators at 2, 4 and 6 steps to 1e-7. The reference's product formula converges at second order
-to exp(-i H tau) from a matrix of explicit elements (4 nucleons on 3^1).
-
-The exported QASM 3 file reloads to the same 15,671 gates, qubits and angles as the generator's circuit.
-
-### The full 36-qubit circuit (`independent_check.py`, added in the verification pass)
-
-The exported file is simulated exactly, gate for gate, from its QASM text. No 2^36 vector is needed, for two reasons
-that the script checks on the gate list and does not assume. Between its two Hadamards the ancilla is touched only by
-rz and by cx with the ancilla as control, so the run splits into an ancilla = 0 and an ancilla = 1 branch. In each
-branch every workspace qubit is back in |0> at the end of every group of consecutive gates, so the state kept is that
-of the 24 position qubits (2^24 amplitudes). A group is a run without h, evaluated on every basis state of its support,
-or a run on at most four position qubits, multiplied out as a dense matrix.
-
-The reference is a second one, separate from `test_circuit.py`: the kinetic term by FFT in momentum space, the ground
-state by Lanczos on the nearest-neighbour stencil, the exact correlator by a Chebyshev expansion of exp(-i H tau).
-It reads the eight preparation angles from the study file and types everything else from the chapter.
+The depth depends slightly on which proton carries the incoming current: at 7 T per Toffoli it was 15,757 for proton 0
+and 15,831 for proton 1, with the same counts (`independent_check.json`, recorded before the ruling).
 
 | check on the 6-step circuits | result |
 |---|---|
@@ -222,7 +164,7 @@ The other three pairs are written by `build.py` and read back as QASM text. The 
 circuits (`--steps 2`, `--steps 4`, all generated) gives 0.637891 - 0.129481i and 0.584156 - 0.240493i with biases
 0.00609 and 0.01098, the chapter's table. The reference also recomputes the preparation-only bias 0.00414 and the
 static strength 0.65942. The recount in the same script reads the QASM text with its own parser and its own typed-out
-7-T Toffoli, and gives the same counts and depths as `count.py`.
+4-T AND, and gives the same counts and depths as `count.py`.
 
 A mutation pass on a scratch copy of `build.py` changed one sign, angle, term or ordering at a time (22 cases).
 Twenty were caught by the tests against the reference. A wrong tau in `benchmark_instance` was caught only by the
@@ -258,7 +200,8 @@ now pins the benchmark's parameters to the chapter's values.
    the circuit evolves the hopping part without the constant 6 t per nucleon.
 10. The preparation angles are read at full double precision from `unitary_prep_results.json`.
 11. Only the ancilla is measured. The study's QASM 2 files measure all 36 qubits.
-12. Toffolis stay as ccx and count 7 T each. The weighted depth uses Qiskit's 7-T circuit, which has T-depth 4.
+12. Toffolis stay as ccx. Each compute ccx counts as a 4-T AND and each erasing ccx as a measurement at 0 T (ruling
+    2026-12-20). The weighted depth uses Gidney's AND, T-depth 2, and the erasure is one measurement layer.
 13. eps_rot is set from this circuit's own N_rot: 2.90e-3 at 6 steps, c_T = 18.896.
 
 ## Where the circuit and the model differ
@@ -274,10 +217,8 @@ need ancilla-free synthesis at a higher T cost. The circuit is the side to belie
 unsynthesized circuit, and the chapter should say 37 if it keeps the report's synthesis convention, or state that
 those rotations use ancilla-free synthesis.
 
-Wall time. See the T-depth section. The printed 1.8 h assumes ten factories are kept busy. With F* = 2.47 they are
-not, and the campaign takes 7.2 h on one machine under the depth convention above. The depth-limited number is the
-one to believe for this layout. The model file states that its walls are lower bounds. The paper prints 1.8 h for
-2028 without that qualifier, so the chapter should either add it or quote the depth-limited time.
+Wall time. See the T-depth section. The serial 1.3 h assumes ten factories are kept busy. With F* = 3.0 they are
+not, and the campaign takes 4.6-4.7 h on one machine with the measurement layers. The chapter prints both.
 
 ## Variant built here: merged ancilla phases
 
@@ -287,16 +228,14 @@ reference on 12 and 20 qubits.
 
 | | N_rot | N_Toff | N_T fixed | c_T | T total | T / model | T-depth (report weighting) |
 |---|---|---|---|---|---|---|---|
-| baseline | 1,192 | 2,240 | 744 | 18.896 | 38,948.3 | 1.000 | 15,757 |
-| merged | 1,037 | 2,240 | 744 | 18.781 | 35,899.6 | 0.922 | 15,635 |
+| baseline | 1,192 | 2,240 | 744 | 18.896 | 27,748.3 | 1.000 | 9,184 |
+| merged | 1,037 | 2,240 | 744 | 18.781 | 24,699.6 | 0.890 | 8,984 |
 
-This is 13% fewer rotations and 8% fewer T. It also removes the 24 ancilla rotations from the triple contacts. The
+This is 13% fewer rotations and 11% fewer T. It also removes the 24 ancilla rotations from the triple contacts. The
 baseline is kept as the comparison circuit because it is what the model counts.
 
 ## Other recompilations to try (not built, no numbers claimed)
 
-- Every Toffoli targets a clean workspace qubit and is later undone by the same Toffoli. Measurement-based
-  uncomputation (arXiv:1709.06648) applies to all of these pairs.
 - The controlled phase on a comparison flag could be one more Toffoli pair with the ancilla and a single rz. The
   triple contact would then need a twelfth workspace qubit.
 - The last basis change of the final kinetic layer is outside the ancilla's backward light cone on 11 of the 12

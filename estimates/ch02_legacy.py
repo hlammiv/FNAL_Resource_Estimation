@@ -358,7 +358,8 @@ class Assumptions:
     fq_dw_extrap_MeV: Tagged = Stated(10, f"{TEX}:156,249", "'Delta omega ~ 10 MeV': our extrapolation with the source's "
                                       "formulas; the source costs only 100 MeV")
     fq_t_src_per_toffoli: Tagged = Cited(4, "arxiv_2507_22814", "Thm. A.4 proof and :443 'implement each Toffoli with 4 T "
-                                         "gates' (Gidney temporary AND); repriced at T_PER_TOFFOLI['textbook'] = 7 (R5)")
+                                         "gates' (Gidney temporary AND); repriced at T_PER_TOFFOLI['textbook'] = 7 (R5). Record only: since ruling "
+                                         "R1 (2026-12-20) the report counts an AND at 4 T, the source's own price")
     # Tab. 5 (main_final.tex:1404-1425), eta = 40 unless named; T-counts in the source's 4-T convention
     tab5_gqsp_t_dw: Tagged = Cited(3.38e7, "arxiv_2507_22814", "Tab. 5 GQSP eta=40 T-count [t_dw]")
     tab5_gqsp_q_dw: Tagged = Cited(498, "arxiv_2507_22814", "Tab. 5 GQSP eta=40 qubits [t_dw]")
@@ -569,7 +570,8 @@ def _gqsp_2507(a: Assumptions, eta: int, m: int, t: float, eps: float) -> dict:
 
 
 def _gqsp_repriced(a: Assumptions, eta: int, m: int, t: float, eps: float) -> dict:
-    """R5 reprice of _gqsp_2507 (derived here): every Toffoli at 7 T (T_PER_TOFFOLI['textbook']); the QFT's
+    """R5 reprice of _gqsp_2507 (derived here; a record since ruling R1 of 2026-12-20 restored 4 T per AND, the
+    source's convention): every Toffoli at 7 T (T_PER_TOFFOLI['textbook']); the QFT's
     2d T_QFT, built on 4-T phase-gradient adders (Nam et al.), scaled by 7/4 (an upper bound: at m = 3 it is
     60 T of 8272 per SELECT); the 11(Q+1) rotations (4 per PREPARE x 2(Q+1), 3 per GQSP SU(2) x (Q+1))
     synthesized under R-TOL at eps_rot = sqrt(1e-2 / N_rot) with the RUS fit. The source's eps still sets Q,

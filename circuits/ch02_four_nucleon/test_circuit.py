@@ -601,7 +601,11 @@ def test_depth_walker_on_known_circuits():
     qc.t(0); qc.t(1); qc.cx(0, 1); qc.t(1); qc.rz(0.3, 2)
     assert CNT.depth(qc, 1.0) == 2.0
     assert CNT.depth(qc, 5.0) == 5.0
-    assert CNT.depth_of_one_toffoli() in (3.0, 4.0)
+    assert CNT.depth_of_one_and() == 2.0                          # Gidney's AND: T|+> prep, then one T layer
+    qc = QuantumCircuit(3)                                         # AND, then its measured erasure (ruling 2026-12-20)
+    qc.ccx(0, 1, 2); qc.ccx(0, 1, 2)
+    assert CNT.depth(qc, 1.0, False) == 1.0 and CNT.depth(qc, 1.0, False, 1.0) == 2.0
+    assert CNT.depth(qc, 1.0, False, 1.0, 0.0) == 1.0              # the measurement layer alone
 
 
 def test_qasm3_export_reloads_to_the_same_gates():
