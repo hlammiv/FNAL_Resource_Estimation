@@ -1,0 +1,857 @@
+{
+ "protocol": "Each mutant is one edit of build.py (or count.py for the last group) in a copy of the directory outside the repository. The copy's exports and counts.json were regenerated with the mutated code (build.py, count.py), then the builder's test_circuit.py was run (the two qiskit tests deselected, qiskit is not installed on the 32-core workstation where the mutants ran). With the files regenerated, the two tests that compare the files on disk with a fresh export and count pass by construction, so a mutant is caught only by a physics or count test. Mutants that pass were then given to verify_independent.py at D = 600 and to independent_check.py.",
+ "baseline": "unmutated copy: 96 passed, 2 deselected. The four QASM files regenerate byte for byte on the second machine.",
+ "mutants": 29,
+ "caught_by_builder_pytest": 23,
+ "pass_builder_pytest": [
+  "M19_erase_low_bits_large_L",
+  "M21_depth_walker_min",
+  "M25_count_4T_per_toffoli",
+  "M26_count_group_t",
+  "M18b_sign_large_index",
+  "M27_angle_bit_level9"
+ ],
+ "pass_builder_pytest_circuit_faults_at_d600_only": [
+  "M19_erase_low_bits_large_L",
+  "M18b_sign_large_index",
+  "M27_angle_bit_level9"
+ ],
+ "pass_builder_pytest_count_side": [
+  "M21_depth_walker_min",
+  "M25_count_4T_per_toffoli",
+  "M26_count_group_t"
+ ],
+ "rows": [
+  {
+   "name": "M01_fourier_sign_lsb",
+   "kind": "angle sign",
+   "fault": "Fourier state: sign of the rotation on the least significant qubit flipped",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "38 failed, 58 passed, 2 deselected in 174.02s (0:02:54)",
+   "pytest_tests_failing": {
+    "test_fourier_state_13_qubits": 1,
+    "test_rotation_with_gradient_all_angles": 2,
+    "test_rotation_has_no_branch_dependent_phase": 1,
+    "test_load_small_dense": 10,
+    "test_full_shot_small_dense": 2,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": true,
+    "runs_passed": false,
+    "failed_checks": [
+     "fourier register not a factor after level 1",
+     "fourier_state_definition"
+    ]
+   }
+  },
+  {
+   "name": "M02_mux_ry_sign",
+   "kind": "angle sign",
+   "fault": "uniformly controlled R_y: sign of the last Gray-code angle flipped",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "39 failed, 57 passed, 2 deselected in 216.76s (0:03:36)",
+   "pytest_tests_failing": {
+    "test_multiplexed_ry": 4,
+    "test_prepare_benchmark_dense": 1,
+    "test_block_encoding_small": 6,
+    "test_full_shot_small_dense": 6,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M03_prepare_children_swapped",
+   "kind": "site ordering",
+   "fault": "PREPARE tree: left and right child weights swapped",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "35 failed, 61 passed, 2 deselected in 172.04s (0:02:52)",
+   "pytest_tests_failing": {
+    "test_prepare_benchmark_dense": 1,
+    "test_block_encoding_small": 6,
+    "test_full_shot_small_dense": 6,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M04_sdg_to_s",
+   "kind": "angle sign",
+   "fault": "rotation with the phase gradient: S in place of S-dagger",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "37 failed, 59 passed, 2 deselected in 283.10s (0:04:43)",
+   "pytest_tests_failing": {
+    "test_rotation_with_gradient_all_angles": 2,
+    "test_rotation_has_no_branch_dependent_phase": 1,
+    "test_load_small_dense": 10,
+    "test_full_shot_small_dense": 2,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M05_adder_drop_last_cx",
+   "kind": "dropped gate",
+   "fault": "adder: last CNOT a[0] -> b[0] dropped",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "48 failed, 48 passed, 2 deselected in 173.16s (0:02:53)",
+   "pytest_tests_failing": {
+    "test_adder_all_inputs": 8,
+    "test_adder_13_bits": 2,
+    "test_adder_measured_erasure_keeps_phases": 3,
+    "test_rotation_with_gradient_all_angles": 2,
+    "test_rotation_has_no_branch_dependent_phase": 1,
+    "test_load_small_dense": 8,
+    "test_full_shot_small_dense": 2,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": false,
+    "runs_passed": false,
+    "failed_checks": [
+     "fourier register not a factor after level 1"
+    ]
+   }
+  },
+  {
+   "name": "M06_unary_drop_x",
+   "kind": "dropped gate",
+   "fault": "unary iteration: the X that restores the address bit after the first AND dropped",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "50 failed, 46 passed, 2 deselected, 16 warnings in 166.31s (0:02:46)",
+   "pytest_tests_failing": {
+    "test_unary_iteration": 4,
+    "test_block_encoding_small": 6,
+    "test_select_benchmark_every_address": 1,
+    "test_load_small_dense": 10,
+    "test_full_shot_small_dense": 7,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M07_ladder_wrong_control",
+   "kind": "swapped controls",
+   "fault": "step 5 ladder: AND takes identifier bit m in place of m + 1 (compute only)",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "32 failed, 64 passed, 2 deselected, 6 warnings in 271.33s (0:04:31)",
+   "pytest_tests_failing": {
+    "test_load_small_dense": 8,
+    "test_full_shot_small_dense": 2,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": true,
+    "runs_passed": false,
+    "failed_checks": [
+     "loaded_state_all_workspace_zero",
+     "step5_index_erased",
+     "test0_branch_is_the_loaded_state",
+     "test1_address0_branch_is_(O-c0)/lambda_on_the_loaded_state",
+     "workspace not restored",
+     "z_test"
+    ]
+   }
+  },
+  {
+   "name": "M08_adder_cx_reversed",
+   "kind": "swapped controls",
+   "fault": "adder: control and target of the carry CNOT onto a[k] exchanged (compute loop)",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "54 failed, 42 passed, 2 deselected, 4 warnings in 146.47s (0:02:26)",
+   "pytest_tests_failing": {
+    "test_adder_all_inputs": 6,
+    "test_adder_13_bits": 2,
+    "test_adder_measured_erasure_keeps_phases": 3,
+    "test_rotation_with_gradient_all_angles": 2,
+    "test_rotation_has_no_branch_dependent_phase": 1,
+    "test_load_small_dense": 10,
+    "test_full_shot_small_dense": 8,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M09_mux_control_order",
+   "kind": "swapped controls",
+   "fault": "uniformly controlled R_y: Gray-code CNOT controls taken in reversed order",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "38 failed, 58 passed, 2 deselected in 214.89s (0:03:34)",
+   "pytest_tests_failing": {
+    "test_multiplexed_ry": 3,
+    "test_prepare_benchmark_dense": 1,
+    "test_block_encoding_small": 6,
+    "test_full_shot_small_dense": 6,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 8,
+    "blocks_passed": false,
+    "runs_passed": false,
+    "failed_checks": [
+     "test1_address0_branch_is_(O-c0)/lambda_on_the_loaded_state",
+     "z_test"
+    ]
+   }
+  },
+  {
+   "name": "M10_erase_loop_bound",
+   "kind": "loop bound",
+   "fault": "step 5: last index not erased (range(1, D - 1))",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": true,
+   "pytest_summary": "32 failed, 64 passed, 2 deselected in 259.60s (0:04:19)",
+   "pytest_tests_failing": {
+    "test_load_small_dense": 4,
+    "test_full_shot_small_dense": 2,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_counts_closed_form": 1,
+    "test_toffoli_closed_form_equals_walk": 2,
+    "test_counts_json_is_current": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": false,
+    "readme_claims_failing": 38,
+    "blocks_passed": true,
+    "runs_passed": false,
+    "failed_checks": [
+     "loaded_state_all_workspace_zero",
+     "step5_index_erased",
+     "test0_branch_is_the_loaded_state",
+     "workspace not restored"
+    ]
+   }
+  },
+  {
+   "name": "M11_ladder_uncompute_bound",
+   "kind": "loop bound",
+   "fault": "step 5 ladder: uncompute stops one AND early",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": true,
+   "pytest_summary": "39 failed, 57 passed, 2 deselected, 8 warnings in 275.63s (0:04:35)",
+   "pytest_tests_failing": {
+    "test_load_small_dense": 10,
+    "test_full_shot_small_dense": 4,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_counts_closed_form": 1,
+    "test_toffoli_closed_form_equals_walk": 1,
+    "test_counts_json_is_current": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M12_enum_bit_order_erase",
+   "kind": "site ordering",
+   "fault": "step 5: index bits taken least significant first",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "30 failed, 66 passed, 2 deselected, 8 warnings in 324.00s (0:05:23)",
+   "pytest_tests_failing": {
+    "test_load_small_dense": 8,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M13_jw_string_short",
+   "kind": "loop bound",
+   "fault": "Jordan-Wigner string: last Z of each X Z..Z X and Y Z..Z Y dropped",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "15 failed, 81 passed, 2 deselected in 230.02s (0:03:50)",
+   "pytest_tests_failing": {
+    "test_lcu_terms_equal_model_strings": 1,
+    "test_block_encoding_small": 6,
+    "test_full_shot_midsize_from_qasm": 6,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": false,
+    "runs_passed": false,
+    "failed_checks": [
+     "test1_address0_branch_is_(O-c0)/lambda_on_the_loaded_state",
+     "z_test"
+    ]
+   }
+  },
+  {
+   "name": "M14_select_spin_order",
+   "kind": "site ordering",
+   "fault": "SELECT: Paulis applied to the spin partner mode (q ^ 1)",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "33 failed, 63 passed, 2 deselected in 186.59s (0:03:06)",
+   "pytest_tests_failing": {
+    "test_block_encoding_small": 6,
+    "test_select_benchmark_every_address": 1,
+    "test_full_shot_small_dense": 4,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": false,
+    "runs_passed": false,
+    "failed_checks": [
+     "test1_address0_branch_is_(O-c0)/lambda_on_the_loaded_state",
+     "z_test"
+    ]
+   }
+  },
+  {
+   "name": "M15_fourier_bit_order",
+   "kind": "site ordering",
+   "fault": "Fourier state: qubit weights reversed",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "42 failed, 54 passed, 2 deselected in 186.66s (0:03:06)",
+   "pytest_tests_failing": {
+    "test_fourier_state_13_qubits": 1,
+    "test_rotation_with_gradient_all_angles": 2,
+    "test_rotation_has_no_branch_dependent_phase": 1,
+    "test_load_small_dense": 10,
+    "test_full_shot_small_dense": 6,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M16_angle_floor",
+   "kind": "loop bound",
+   "fault": "angle integer truncated in place of rounded",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "38 failed, 58 passed, 2 deselected in 334.37s (0:05:34)",
+   "pytest_tests_failing": {
+    "test_load_small_dense": 8,
+    "test_full_shot_small_dense": 8,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M17_export_feedforward_qubit",
+   "kind": "swapped controls",
+   "fault": "QASM export of the AND erasure: CZ on (a, t) in place of (a, b)",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D600_measured"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "6 failed, 90 passed, 2 deselected in 232.10s (0:03:52)",
+   "pytest_tests_failing": {
+    "test_full_shot_midsize_from_qasm": 4,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": false,
+    "readme_claims_failing": 1,
+    "blocks_passed": false,
+    "runs_passed": false,
+    "failed_checks": [
+     "fourier register not a factor after level 0"
+    ]
+   }
+  },
+  {
+   "name": "M18_sign_index_450",
+   "kind": "dropped gate",
+   "fault": "step 2: the sign Z of configuration 450 dropped (exists only at D = 600)",
+   "file": "build.py",
+   "exports_changed": [],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "96 passed, 2 deselected in 290.73s (0:04:50)",
+   "pytest_tests_failing": {},
+   "caught_by_builder_pytest": false,
+   "note": "no-op: configuration 450 has a positive amplitude, the generator output is unchanged. Not counted."
+  },
+  {
+   "name": "M19_erase_low_bits_large_L",
+   "kind": "loop bound",
+   "fault": "step 5: only the first 7 index bits are flipped (differs only for L > 7, i.e. D = 600)",
+   "file": "build.py",
+   "exports_changed": [
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "96 passed, 2 deselected in 285.95s (0:04:45)",
+   "pytest_tests_failing": {},
+   "caught_by_builder_pytest": false,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": true,
+    "runs_passed": false,
+    "failed_checks": [
+     "loaded_state_all_workspace_zero",
+     "step5_index_erased",
+     "test0_branch_is_the_loaded_state",
+     "test1_address0_branch_is_(O-c0)/lambda_on_the_loaded_state",
+     "workspace not restored",
+     "z_test"
+    ]
+   },
+   "builder_verify_independent_at_600": "fails"
+  },
+  {
+   "name": "M20_quarter_tolerance",
+   "kind": "dropped gate",
+   "fault": "rz_any: tolerance for 'multiple of pi/4' raised to 1e-3, which drops the smallest Fourier rotation",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "6 failed, 90 passed, 2 deselected in 152.46s (0:02:32)",
+   "pytest_tests_failing": {
+    "test_fourier_state_13_qubits": 1,
+    "test_full_shot_small_dense": 2,
+    "test_counts_closed_form": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 26,
+    "blocks_passed": true,
+    "runs_passed": false,
+    "failed_checks": [
+     "fourier register not a factor after level 1",
+     "fourier_state_definition"
+    ]
+   }
+  },
+  {
+   "name": "M21_depth_walker_min",
+   "kind": "count walker",
+   "fault": "weighted_depth: min in place of max over the gate's qubits",
+   "file": "build.py",
+   "exports_changed": [],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "96 passed, 2 deselected in 243.20s (0:04:03)",
+   "pytest_tests_failing": {},
+   "caught_by_builder_pytest": false,
+   "reviewer_checker": {
+    "recount_matches": false,
+    "readme_claims_failing": 1
+   }
+  },
+  {
+   "name": "M22_sign_index_3",
+   "kind": "dropped gate",
+   "fault": "step 2: the sign Z of configuration 3 dropped",
+   "file": "build.py",
+   "exports_changed": [],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "12 failed, 84 passed, 2 deselected in 207.36s (0:03:27)",
+   "pytest_tests_failing": {
+    "test_load_small_dense": 4,
+    "test_full_shot_small_dense": 2,
+    "test_full_shot_midsize_from_qasm": 6
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": true,
+    "runs_passed": true,
+    "failed_checks": []
+   },
+   "note": "configuration 3 of the benchmark has a positive amplitude, so the four exports are unchanged. The fault shows on the random instances of the tests."
+  },
+  {
+   "name": "M23_identifier_cnot_dropped",
+   "kind": "dropped gate",
+   "fault": "identifier: the CNOTs of row 0 are skipped in steps 3-4 and 6",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "32 failed, 64 passed, 2 deselected in 213.23s (0:03:33)",
+   "pytest_tests_failing": {
+    "test_load_small_dense": 6,
+    "test_full_shot_small_dense": 4,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M24_unary_drop_cx",
+   "kind": "dropped gate",
+   "fault": "unary iteration: the CNOT that turns the AND to the upper half dropped",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "50 failed, 46 passed, 2 deselected, 18 warnings in 136.44s (0:02:16)",
+   "pytest_tests_failing": {
+    "test_unary_iteration": 4,
+    "test_block_encoding_small": 6,
+    "test_select_benchmark_every_address": 1,
+    "test_load_small_dense": 10,
+    "test_full_shot_small_dense": 7,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true
+  },
+  {
+   "name": "M25_count_4T_per_toffoli",
+   "kind": "count walker",
+   "fault": "count.py: every Toffoli counted at 4 T (the 'jones' key) where the convention is 7 T",
+   "file": "count.py",
+   "exports_changed": [],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "96 passed, 2 deselected in 179.67s (0:02:59)",
+   "pytest_tests_failing": {},
+   "caught_by_builder_pytest": false,
+   "reviewer_checker": {
+    "recount_matches": false,
+    "readme_claims_failing": 1
+   }
+  },
+  {
+   "name": "M26_count_group_t",
+   "kind": "count walker",
+   "fault": "count.py: c_T from N_rot + 1",
+   "file": "count.py",
+   "exports_changed": [],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "96 passed, 2 deselected in 140.87s (0:02:20)",
+   "pytest_tests_failing": {},
+   "caught_by_builder_pytest": false,
+   "reviewer_checker": {
+    "recount_matches": false,
+    "readme_claims_failing": 1
+   }
+  },
+  {
+   "name": "M18b_sign_large_index",
+   "kind": "dropped gate",
+   "fault": "step 2: the sign Z of configuration 455 (negative amplitude) dropped. It exists only at D = 600",
+   "file": "build.py",
+   "exports_changed": [
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "96 passed, 2 deselected in 306.00s (0:05:05)",
+   "pytest_tests_failing": {},
+   "caught_by_builder_pytest": false,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": true,
+    "runs_passed": false,
+    "failed_checks": [
+     "loaded_state_all_workspace_zero",
+     "step2",
+     "step5_index_erased",
+     "test0_branch_is_the_loaded_state",
+     "test1_address0_branch_is_(O-c0)/lambda_on_the_loaded_state"
+    ]
+   },
+   "builder_verify_independent_at_600": "fails"
+  },
+  {
+   "name": "M27_angle_bit_level9",
+   "kind": "angle sign",
+   "fault": "step 1: lowest bit of one angle at level 9 flipped (exists only at D = 600)",
+   "file": "build.py",
+   "exports_changed": [
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "96 passed, 2 deselected in 304.54s (0:05:04)",
+   "pytest_tests_failing": {},
+   "caught_by_builder_pytest": false,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": true,
+    "runs_passed": false,
+    "failed_checks": [
+     "loaded_state_all_workspace_zero",
+     "step1.level9",
+     "step2",
+     "step5_index_erased",
+     "test0_branch_is_the_loaded_state",
+     "test1_address0_branch_is_(O-c0)/lambda_on_the_loaded_state"
+    ]
+   },
+   "builder_verify_independent_at_600": "fails"
+  },
+  {
+   "name": "M29_unprepare_rz_not_negated",
+   "kind": "angle sign",
+   "fault": "inverse of PREPARE: rz angles not negated",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "9 failed, 87 passed, 2 deselected in 193.61s (0:03:13)",
+   "pytest_tests_failing": {
+    "test_prepare_benchmark_dense": 1,
+    "test_block_encoding_small": 6,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": false,
+    "runs_passed": false,
+    "failed_checks": [
+     "test0_branch_is_the_loaded_state",
+     "test1_address0_branch_is_(O-c0)/lambda_on_the_loaded_state"
+    ]
+   }
+  },
+  {
+   "name": "M33_select_signs",
+   "kind": "angle sign",
+   "fault": "SELECT: sign Z applied to the strings with positive coefficient",
+   "file": "build.py",
+   "exports_changed": [
+    "D100_measured",
+    "D100_toffoli",
+    "D600_measured",
+    "D600_toffoli"
+   ],
+   "generator_or_count_script_failed": false,
+   "pytest_summary": "35 failed, 61 passed, 2 deselected in 261.76s (0:04:21)",
+   "pytest_tests_failing": {
+    "test_block_encoding_small": 6,
+    "test_select_benchmark_every_address": 1,
+    "test_full_shot_small_dense": 6,
+    "test_full_shot_midsize_from_qasm": 8,
+    "test_single_faults_are_caught": 11,
+    "test_missing_feed_forward_is_caught_only_on_outcome_one": 1,
+    "test_benchmark_d100_whole_file_toffoli": 1,
+    "test_benchmark_d100_whole_file_measured": 1
+   },
+   "caught_by_builder_pytest": true,
+   "reviewer_checker": {
+    "recount_matches": true,
+    "readme_claims_failing": 1,
+    "blocks_passed": false,
+    "runs_passed": false,
+    "failed_checks": [
+     "test1_address0_branch_is_(O-c0)/lambda_on_the_loaded_state",
+     "z_test"
+    ]
+   }
+  }
+ ]
+}

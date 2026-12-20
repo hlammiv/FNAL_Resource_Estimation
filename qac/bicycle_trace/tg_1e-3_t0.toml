@@ -1,0 +1,13 @@
+[timing]
+idle = 8
+shift = 12
+inmodule = 216
+intermodule = 216
+t_inj = 0
+
+[error]
+idle = "8.20e-21"
+shift = "3.25e-15"
+inmodule = "1e-11"
+intermodule = "1e-9"
+t_inj = "2.10e-8"
