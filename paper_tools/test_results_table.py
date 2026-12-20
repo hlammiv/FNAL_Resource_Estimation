@@ -215,14 +215,18 @@ def test_registers_bullet():
 # RV1118-3d (2026-11-18): Ch. 3 at the USDB gap is 2.0x, still above 1e9, so six, from 2 to 44
 # CH91121 (2026-11-21): Ch. 9's ladder is 0.93x, so six 2033 instances exceed 1e9, from 2 to 25 (was seven, 2 to 44);
 # its 2028 slab is 1.08x (1.1 at two digits), still one of the five, and the 2028 ends stay 1.1 and 9.1
-@pytest.mark.parametrize("era,target,lo_end,count", [("2028", r"$10^{5}$", 1, "Five"), ("2033", r"$10^{9}$", 1, "Six")])
-def test_hard_operations_bullet(era, target, lo_end, count):
+# Ruling R1 (H. Lamm, 2026-12-20), 4 T per AND: Ch. 5 (0.83x) and Ch. 9 (0.84x) fall under 1e5, and Ch. 6 (1.035x)
+# rounds to 1.0 at the table's two digits, so two 2028 benchmarks exceed it (Chs. 8, 10), from 3.3 (Ch. 10) to 9.0
+# (Ch. 8). 2033: six, from 2 to 23 (Ch. 6's upper end, was 25).
+@pytest.mark.parametrize("era,target,lo_end,count,fmt", [("2028", r"$10^{5}$", 1, "Two", ("{:.2g}", "{:.1f}")),
+                                                         ("2033", r"$10^{9}$", 1, "Six", ("{:.2g}", "{:.2g}"))])
+def test_hard_operations_bullet(era, target, lo_end, count, fmt):
     above = [ch for ch in DIGITAL if float(f"{over(ch, era):.2g}") > 1.0]
-    assert len(above) == {"Five": 5, "Six": 6, "Seven": 7}[count]   # RV1118-8b-mark: Ch. 8's nucleation circuit with the dissipator (13x)
+    assert len(above) == {"Two": 2, "Three": 3, "Five": 5, "Six": 6, "Seven": 7}[count]   # RV1118-8b-mark: Ch. 8's nucleation circuit with the dissipator (13x)
     lo = min(over(ch, era, lo_end) for ch in above)
     hi = max(over(ch, era) for ch in above)
     assert (f"{count} of the nine {era} " in top_line()
-            and f"exceed {target}, by factors of {lo:.2g} to {hi:.2g}" in top_line())
+            and f"exceed {target}, by factors of {fmt[0].format(lo)} to {fmt[1].format(hi)}" in top_line())
 
 
 def test_co_design_band_in_bullet():
@@ -283,10 +287,12 @@ def test_wall_time_sentence():
     lo = {ch: min(walls_2028(ch)) for ch in DIGITAL}
     hi = {ch: max(walls_2028(ch)) for ch in DIGITAL}
     # CH91121 (2026-11-21): the shortest is now Ch. 9's slab first result, 4.9 s (49 shots of 94.5-108 ms), below Ch. 5's 19 s
-    assert min(lo, key=lo.get) == 9 and max(hi, key=hi.get) == 2
+    # Ruling R1/R4 (2026-12-20): Ch. 2's depth wall falls to 4.7 h and Ch. 4's measurement layers raise it to 7.1 h,
+    # the longest; Ch. 9's first result is 3.9-5.4 s, its low end still the shortest.
+    assert min(lo, key=lo.get) == 9 and max(hi, key=hi.get) == 4
     assert x(8, "2028", "slope_wall_min") * 60 == pytest.approx(hi[8])
     assert (f"from ${lo[9]:.2g}$~s (the first result of Ch.~\\ref{{ch:chiral}}) to "
-            f"${hi[2] / 3600:.1f}$~h (Ch.~\\ref{{ch:nu_nucleus}} at its T-depth)") in text
+            f"${hi[4] / 3600:.1f}$~h (Ch.~\\ref{{ch:hybrid_lqcd}})") in text
 
 
 REACTION_MEASURED_OVER_ASSUMED = 6.3    # 63 us measured against the 10 us assumed (Overview, T-depth paragraph)
