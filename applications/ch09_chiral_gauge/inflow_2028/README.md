@@ -1,7 +1,10 @@
 # Ch. 9, 2028 benchmark: anomaly inflow on the 4 x 16 Wilson slab
 
 Scripts and outputs of the independent check of the 2028 benchmark (verifyS, 2026-11-21), copied unchanged except
-for the repository path in `v6_count.py`. `SUMMARY.md` is the check's summary as written.
+for the repository path in `v6_count.py` and the ruling of 2026-12-20: `v6_count.py` counts 4 T per Toffoli (an AND
+erased by measurement, was 7) and adds the measurement layers D_M to the T-depth (`meas_layers`), and `v7_walls.py`
+takes the walls at D_R = D_T + D_M. `v6.out` and `v7.out` are the reruns. `SUMMARY.md` is the check's summary as
+written, at 7 T (9.4e4 T, 94.5 ms).
 
 | file | what it computes |
 |---|---|

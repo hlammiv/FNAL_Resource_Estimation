@@ -1,13 +1,15 @@
 """Recount of instance S in the repo conventions (read-only import of estimates/common.py).
-R-TOL eps_rot = sqrt(1e-2 / N_rot), RUS fit 1.15 log2(1/eps) + 9.2, 7 T per Toffoli, HWP groups <= chunk,
+R-TOL eps_rot = sqrt(1e-2 / N_rot), RUS fit 1.15 log2(1/eps) + 9.2, 4 T per Toffoli (an AND into a counted carry,
+erased by measurement; ruling 2026-12-20, was 7), HWP groups <= chunk,
 T-depth rule of ch09 hwp_step_depth_2028 (Toffoli = one layer, RUS rotation depth = its T count),
-wall per shot = max(N_T x 1 us, D_T x 10 us) + 0.1 ms, one machine."""
+measurement layers D_M: the carries of a slot are erased in reverse through the adder tree, one layer per adder layer,
+wall per shot = max(N_T x 1 us, (D_T + D_M) x 10 us) + 0.1 ms, one machine."""
 import sys, math
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[3]))   # the repository root
 from estimates.common import (t_per_rotation, eps_rot_for, hwp_synth_rotations, hwp_toffolis, hwp_ancilla, RUS_ANCILLA,
                               RFI_T_2028, REACTION_TIME_S)
-TOF = 7
+TOF = 4          # T per AND (ruling 2026-12-20; 7 before)
 L, W = 16, 4
 SITES = L * W
 
@@ -98,6 +100,19 @@ def depth(c, groups_per_slot, rus):
     return lo, hi, peak, pl
 
 
+def meas_layers(c, groups_per_slot):
+    """Measurement layers (lo, hi) of one shot: each slot's carries are erased after its rotations, in reverse
+    through the adder tree, so a slot adds as many measurement layers as it has adder layers (same lo/hi rule as
+    depth()). Independent measurements in one layer count once. Preparation and frames have none."""
+    lo = hi = 0
+    for _, g in c["lg"]:
+        for i in range(0, len(g), groups_per_slot):
+            slot = g[i:i + groups_per_slot]
+            lo += max(min(math.ceil(2 * math.log2(k)), hwp_toffolis(k)) for k in slot)
+            hi += max(hwp_toffolis(k) for k in slot)
+    return lo, hi
+
+
 def wall(T, D):
     return max(T * 1e-6, D * REACTION_TIME_S) + 1e-4
 
@@ -134,7 +149,7 @@ if __name__ == "__main__":
     c_dw = cost(16, merged=True, frame="ch8", dressed_rows=4, label="R1, DW control arm (link phases on all four rows), 16 sweeps"); show(c_dw)
     c_dw24 = cost(24, merged=True, frame="ch8", dressed_rows=4, label="R1, DW control arm, 24 sweeps"); show(c_dw24)
 
-    print("\n== D. T-depth, F*, wall per shot (max(N_T x 1 us, D_T x 10 us) + 0.1 ms)")
+    print("\n== D. T-depth, F*, wall per shot (max(N_T x 1 us, D_R x 10 us) + 0.1 ms, D_R = D_T + D_M)")
     print("   schedule: (groups per slot, RUS ancilla) -> ancilla = adders + RUS; LQ = 128 + ancilla")
     for key in [(16, "R0"), (16, "R1"), (20, "R1"), (24, "R1"), (24, "R2"), (24, "R3")]:
         c = table[key]
@@ -142,9 +157,11 @@ if __name__ == "__main__":
         scheds = [(1, 1), (1, 6), (2, 12), (4, 24)] if c["chunk"] == 32 else [(1, 1), (1, 7), (2, 14)]
         for gps, rus in scheds:
             lo, hi, peak, pl = depth(c, gps, rus)
+            mlo, mhi = meas_layers(c, gps)
             lq = 2 * SITES + peak
             print(f"      {gps} group(s)/slot, {rus:2d} RUS: ancilla {peak:3d}, LQ {lq}: D_T {lo:8.0f} - {hi:8.0f} (prep {pl:.0f}); "
-                  f"F* {c['T']/hi:5.1f} - {c['T']/lo:5.1f}; wall/shot {wall(c['T'], lo)*1e3:6.1f} - {wall(c['T'], hi)*1e3:6.1f} ms "
+                  f"D_M {mlo:5d} - {mhi:5d}; D_R {lo+mlo:8.0f} - {hi+mhi:8.0f}; "
+                  f"F* {c['T']/hi:5.1f} - {c['T']/lo:5.1f}; wall/shot {wall(c['T'], lo+mlo)*1e3:6.1f} - {wall(c['T'], hi+mhi)*1e3:6.1f} ms "
                   f"(count-limited {(c['T']*1e-6+1e-4)*1e3:.1f} ms)")
     # the designer's own circuit on the designer's 160-LQ register
     cd = cost(16, merged=False, frame="FP16", givens_rot=3)

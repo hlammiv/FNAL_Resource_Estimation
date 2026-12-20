@@ -9,7 +9,8 @@ INPUTS AND SOURCES
         set of equal-angle commuting rotations through Hamming-weight phasing in groups of at most 32 (common.hwp_*),
         identical boundary layers merged; frame changes 4 T per site per direction (the Ch. 8 rule); momentum-space
         Slater determinants (2 rotations per real Givens) and the fermionic Fourier transform with antiperiodic phases.
-        Register 128 fermion + 2 groups x 31 adders + 12 RUS = 202. T-depth from the same script's schedule.
+        Register 128 fermion + 2 groups x 31 adders + 12 RUS = 202. T-depth and measurement layers from the same
+        script's schedule.
         Emulated row changes and variances: INFLOW_EMULATION (slabv.py, v2-v9 .out), rerun in the tests
         (estimates/ch09_emulation.py). Shots ceil(var / (eps |dN_wall|)^2), first result 30%, campaign 10% (v3_var.py).
   2033  four spinless flavors of charge 3, 4, 5, 0 on a 48 x 4 ladder (NEWREF arXiv:2202.12355, arxiv_2610_42103),
@@ -20,7 +21,10 @@ INPUTS AND SOURCES
         8 + 25 + 32 = 833. Sweeps: ramp 6.25 L / t1 (ASSUMED) and evolution 47.5 / t1 (1.5 periods) at dt = 0.05.
         Emulated stiffness counts R: LADDER_EMULATION (ehrenfest.py, calib_mass.py, emu_free.py, ed_table.py,
         trotter_test.py); the static calibration and the 32 x 4 Ehrenfest run are rerun in the tests.
-  shared  7 T per Toffoli (R5), R-TOL eps_rot = sqrt(1e-2 / N_rot) with the full RUS fit, eps_l = 0.1 / N_T.
+  shared  4 T per Toffoli (ruling H. Lamm 2026-12-20, R1; headline_toffoli_convention = 'and'): every headline Toffoli
+        is a temporary AND into a fresh, counted ancilla (HWP carries, the six-fermion ladder, the gauge adders), erased
+        by measurement at 0 T [arxiv_1709_06648]. It was 7 T (R5) until then; the records keep toffoli_convention
+        ('textbook', 7 T), which Ch. 6 reads. R-TOL eps_rot = sqrt(1e-2 / N_rot) with the full RUS fit, eps_l = 0.1 / N_T.
 
 WHAT IS NOT DERIVED HERE
   2028: the 5% quantization caveat (4% ramp time, 2% Trotter) and the ramp-time x level-spacing 1.6 (INFLOW_STATED,
@@ -32,12 +36,18 @@ WHAT IS NOT DERIVED HERE
 
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial.
-  2028: T-depth 4.2-7.0e3 per signal shot from the v6_count.py schedule (two groups per slot, 12 RUS ancilla);
-  F* = 13.5-22.4 >= 10, so each shot is count-limited, max(N_T x 1 us, D_T x 10 us) + 0.1 ms = 94.5 ms (signal) and
-  108 ms (domain-wall control). First result 49 shots at 30% (signal, domain-wall, trivial arms) -> wall_first_result_s
-  4.9 s; campaign 759 shots at 10% (adds charges 3, 4 and opposite-chirality 5) -> wall_campaign_s 74 s.
+  2028: T-depth 4.2-7.0e3 per signal shot from the v6_count.py schedule (two groups per slot, 12 RUS ancilla),
+  F* = N_T / D_T = 10.7-17.7. Measurement layers (ruling 2026-12-20, meas_layer_s = common.MEAS_LAYER_TIME_S): each
+  slot erases its carries by measurement in reverse through the adder tree, one layer per adder layer, D_M = 1320
+  (carry-save) to 4092 (ripple); the reaction depth D_R = D_T + D_M = 5.5-11.1e3. Shot max(N_T x 1 us, D_R x 10 us)
+  + 0.1 ms = 74.6 ms (count-limited) to 110.8 ms (reaction-limited) for the signal circuit, the walls at both ends.
+  First result 49 shots at 30% (signal, domain-wall, trivial arms) -> wall_first_result_s 3.9-5.4 s; campaign 759
+  shots at 10% (adds charges 3, 4 and opposite-chirality 5) -> wall_campaign_s 58-84 s. Before 2026-12-20 (7 T, no
+  D_M): 94.5 ms, 4.9 s, 74 s.
   2033: no T-depth (nothing compiled), depth_status 'serial_t_count_bound' as Ch. 2: depth exports None, walls the
-  serial T-count bound. First result 40 shots -> 10.3 h; campaign 1900 shots -> 20.4 d.
+  serial T-count bound. The ANDs are erased by measurement here too, but with no schedule there is no D_R to set
+  against the bound, so the walls stay the serial T-count bound. First result 40 shots -> 8.5 h; campaign 1900
+  shots -> 16.9 d (10.3 h and 20.4 d at 7 T).
 
 RECORDS
   instance_2028 = 'domain_wall' and instance_2033 = 'su2_higgs' return the retired instances (1+1D Z3 domain wall,
@@ -389,7 +399,8 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               CircuitStatus, Result, Published, ERAS, T_PER_TOFFOLI,
                               SYNTHESIS_SRC, t_per_rotation, eps_per_rotation, toffoli_t,
                               EPS_SYN, EPS_SYN_SRC, eps_rot_for, RUS_ANCILLA, depth_exports,
-                              REACTION_TIME_S, FACTORY_BASELINE, DEPTH_EXPORTS)
+                              REACTION_TIME_S, FACTORY_BASELINE, DEPTH_EXPORTS,
+                              MEAS_LAYER_TIME_S, MEAS_LAYER_SRC)
 from estimates.groups import (GROUPS, PRIMCOST, RHOP_SRC, RHOP_N_PAULI_DIAGONAL, rhop_link, hop_link_cost,
                               wilson_mass_rotations, FERMION_DRAFT, FP_KEY, FP_DIR)
 
@@ -1847,6 +1858,14 @@ class Assumptions:
                                               "on the mirror gap; 'su2_higgs' returns the retired 3^3 SU(2)-Higgs record")
     phasing_chunk: Tagged = Stated(32, f"{TEX}: Per-system resource scaling", "'Hamming-weight phasing ... in groups of "
                                                                              "at most 32' (k - w(k) = 31 ancilla per group)")
+    headline_toffoli_convention: Tagged = Cited("and", "arxiv_1709_06648; ruling H. Lamm 2026-12-20 (R1)",
+                                                "the headline instances (inflow, ladder): every Toffoli is a temporary "
+                                                "AND into a fresh, counted ancilla (HWP carries, the six-fermion ladder, "
+                                                "the gauge adders) uncomputed by measurement, 4 T each. The records keep "
+                                                "toffoli_convention ('textbook', 7 T)")
+    meas_layer_s: Tagged = Assumed(MEAS_LAYER_TIME_S, "one reaction time per layer of mid-circuit measurements with "
+                                   "Clifford feed-forward on the longest path; independent measurements in one layer "
+                                   "count once (ruling 2026-12-20)", MEAS_LAYER_SRC)
 
     # ---- 2028: anomaly inflow on the 4 x 16 Wilson slab (verifyS, 2026-11-21) -----------------------------
     inflow_L: Tagged = Stated(16, f"{TEX}: 2028 benchmark Setup", "'antiperiodic ring of 16 sites'")
@@ -1945,6 +1964,8 @@ class Assumptions:
             raise ValueError(f"spatial_hop_grouping must be one of {_GROUPINGS}")
         if self.toffoli_convention.value not in T_PER_TOFFOLI:
             raise ValueError(f"unknown Toffoli convention {self.toffoli_convention.value!r}")
+        if self.headline_toffoli_convention.value not in T_PER_TOFFOLI:
+            raise ValueError(f"unknown Toffoli convention {self.headline_toffoli_convention.value!r}")
         if self.n_umult_per_higgs_site.value < 1:
             raise ValueError("U_x per Higgs site: need >= 1")
         if self.onsite_term_2028.value not in ("wilson", "none"):
@@ -3716,7 +3737,7 @@ def inflow_cost(a: Assumptions, n: int | None = None, dressed_rows: int | None =
     t_rot = t_per_rotation(eps, a.rot_synthesis.value)
     sites = int(a.inflow_L.value) * int(a.inflow_W.value)
     frames = n * int(a.inflow_frame_t.value) * sites * 2          # 4 T per site per direction, two directions
-    tc = T_PER_TOFFOLI[a.toffoli_convention.value]
+    tc = T_PER_TOFFOLI[a.headline_toffoli_convention.value]
     t_prep = pr["rot"] * t_rot + pr["t_exact"]
     t_ramp = rot * t_rot + tof * tc + frames
     return {"n": n, "dressed_rows": dressed, "lg": lg, "rot_ramp": rot, "tof_ramp": tof, "frames": frames, "prep": pr,
@@ -3728,26 +3749,39 @@ def inflow_depth(a: Assumptions, c: dict, groups_per_slot: int, rus: int) -> dic
     """T-depth (lo, hi) of one shot (v6_count.py depth). A slot holds up to `groups_per_slot` phasing groups of one
     layer; its weight-bit rotations run ceil(n_rot / rus) at a time, each at its T count; the adders take
     min(ceil(2 log2 k), k - w(k)) layers (carry-save) to k - w(k) (ripple). A frame change is one T layer; the
-    preparation's rotation layers run on the whole workspace. Peak ancilla = adders of a slot + RUS in flight."""
+    preparation's rotation layers run on the whole workspace. Peak ancilla = adders of a slot + RUS in flight.
+    Measurement layers (ruling 2026-12-20): the carries of a slot are erased by measurement after its rotations, in
+    reverse through the adder tree, one layer per adder layer (meas_lo, meas_hi); the preparation and the frames
+    have none. The reaction depth is D_R = D_T + D_M."""
     lo = hi = 0.0
+    m_lo = m_hi = 0.0
     peak = 0
     for _, g in c["lg"]:
         for i in range(0, len(g), groups_per_slot):
             slot = g[i:i + groups_per_slot]
             nrot = sum(hwp_synth_rotations(k) for k in slot)
             rounds = math.ceil(nrot / rus)
-            lo += rounds * c["t_rot"] + max(min(math.ceil(2 * math.log2(k)), hwp_toffolis(k)) for k in slot)
-            hi += rounds * c["t_rot"] + max(hwp_toffolis(k) for k in slot)
+            add_lo = max(min(math.ceil(2 * math.log2(k)), hwp_toffolis(k)) for k in slot)
+            add_hi = max(hwp_toffolis(k) for k in slot)
+            lo += rounds * c["t_rot"] + add_lo
+            hi += rounds * c["t_rot"] + add_hi
+            m_lo += add_lo
+            m_hi += add_hi
             peak = max(peak, sum(hwp_ancilla(k) for k in slot) + min(rus, nrot))
     sites = int(a.inflow_L.value) * int(a.inflow_W.value)
     frame_layers = c["frames"] / (2 * sites)
     prep_layers = sum(math.ceil(r / peak) for r in c["prep"]["layers"]) * c["t_rot"] + c["prep"]["t_layers"]
-    return {"lo": lo + frame_layers + prep_layers, "hi": hi + frame_layers + prep_layers, "peak_ancilla": peak,
-            "prep_layers": prep_layers}
+    d_lo, d_hi = lo + frame_layers + prep_layers, hi + frame_layers + prep_layers
+    return {"lo": d_lo, "hi": d_hi, "peak_ancilla": peak, "prep_layers": prep_layers,
+            "meas_lo": m_lo, "meas_hi": m_hi,
+            # in units of t_r: a measurement layer waits meas_layer_s (= t_r by the ruling)
+            "react_lo": d_lo + m_lo * float(a.meas_layer_s.value) / REACTION_TIME_S,
+            "react_hi": d_hi + m_hi * float(a.meas_layer_s.value) / REACTION_TIME_S}
 
 
 def _shot_wall(a: Assumptions, t: float, d: float) -> float:
-    """max(N_T x t_gate, D_T x t_r) + t_0: the report's per-shot rule where a circuit cannot feed ten factories."""
+    """max(N_T x t_gate, D x t_r) + t_0: the report's per-shot rule. The headline passes the reaction depth
+    D_R = D_T + D_M (ruling 2026-12-20; a measurement layer waits meas_layer_s = t_r)."""
     return max(t * float(a.t_gate_s.value), d * REACTION_TIME_S) + float(a.shot_overhead_s.value)
 
 
@@ -3808,10 +3842,16 @@ def _model_2028_inflow(a: Assumptions) -> Result:
     lq_synth = d_sig["peak_ancilla"] - lq_adder
     lq = n_modes + d_sig["peak_ancilla"]
     sh = inflow_shots(a)
-    w_sig = _shot_wall(a, sig["T"], d_sig["hi"])
-    w_dw = _shot_wall(a, dwc["T"], d_dw["hi"])
-    first = (sh["first"]["signal"] + sh["first"]["trivial"]) * w_sig + sh["first"]["dw_control"] * w_dw
-    camp = (sh["n_campaign"] - sh["campaign"]["dw_control"]) * w_sig + sh["campaign"]["dw_control"] * w_dw
+    # walls at both ends of the reaction depth D_R = D_T + D_M (ruling 2026-12-20): the low end is count-limited,
+    # the high end (ripple adders, their carries erased one layer at a time) is reaction-limited
+    w_sig_b = tuple(_shot_wall(a, sig["T"], d_sig[k]) for k in ("react_lo", "react_hi"))
+    w_dw_b = tuple(_shot_wall(a, dwc["T"], d_dw[k]) for k in ("react_lo", "react_hi"))
+    w_sig, w_dw = w_sig_b[1], w_dw_b[1]
+    first_b = tuple((sh["first"]["signal"] + sh["first"]["trivial"]) * ws + sh["first"]["dw_control"] * wd
+                    for ws, wd in zip(w_sig_b, w_dw_b))
+    camp_b = tuple((sh["n_campaign"] - sh["campaign"]["dw_control"]) * ws + sh["campaign"]["dw_control"] * wd
+                   for ws, wd in zip(w_sig_b, w_dw_b))
+    camp = camp_b[1]
     x = depth_exports(sig["T"], (d_sig["lo"], d_sig["hi"]), sh["n_campaign"], a.t_gate_s, a.shot_overhead_s)
     # the register at which the circuit is depth-limited (verifyS v6.out D): one group per slot with 1 or 6 RUS
     variants = {}
@@ -3819,9 +3859,10 @@ def _model_2028_inflow(a: Assumptions) -> Result:
         dv = inflow_depth(a, sig, g_, r_)
         variants[n_modes + dv["peak_ancilla"]] = {
             "groups_per_slot": g_, "rus": r_, "t_depth": (dv["lo"], dv["hi"]),
+            "reaction_depth": (dv["react_lo"], dv["react_hi"]),
             "f_star": (sig["T"] / dv["hi"], sig["T"] / dv["lo"]),
-            "shot_s": (_shot_wall(a, sig["T"], dv["lo"]), _shot_wall(a, sig["T"], dv["hi"]))}
-    tc = T_PER_TOFFOLI[a.toffoli_convention.value]
+            "shot_s": (_shot_wall(a, sig["T"], dv["react_lo"]), _shot_wall(a, sig["T"], dv["react_hi"]))}
+    tc = T_PER_TOFFOLI[a.headline_toffoli_convention.value]
     src = f"{INFLOW_SRC}/v6_count.py, v6.out C (R1, 20 sweeps)"
     breakdown = (
         Primitive("prep_rotations", sig["prep"]["rot"], sig["t_rot"], CircuitStatus.SCALING, src,
@@ -3830,7 +3871,8 @@ def _model_2028_inflow(a: Assumptions) -> Result:
         Primitive("prep_exact_T", sig["prep"]["t_exact"], 1.0, CircuitStatus.SCALING, src, "F_2 and exact twiddles"),
         Primitive("ramp_hwp_rotations", sig["rot_ramp"], sig["t_rot"], CircuitStatus.SCALING, src,
                   "floor(log2 k) + 1 weight-bit rotations per phasing group, groups of at most 32"),
-        Primitive("ramp_hwp_toffolis", sig["tof_ramp"], tc, CircuitStatus.SCALING, src, "k - w(k) adder Toffolis per group"),
+        Primitive("ramp_hwp_toffolis", sig["tof_ramp"], tc, CircuitStatus.SCALING, src,
+                  "k - w(k) adder Toffolis per group: ANDs into the counted carries, erased by measurement"),
         Primitive("ramp_frame_T", sig["frames"], 1.0, CircuitStatus.SCALING, src, "4 T per site per direction per sweep"),
     )
     phys = inflow_physics()
@@ -3850,9 +3892,15 @@ def _model_2028_inflow(a: Assumptions) -> Result:
         "t_per_shot_dw_control": dwc["T"], "dw_control_over_target": dwc["T"] / float(a.envelope_2028.value),
         "t_per_shot_over_target": sig["T"] / float(a.envelope_2028.value),
         "t_depth_dw_control": (d_dw["lo"], d_dw["hi"]),
+        "meas_layers_per_shot": (d_sig["meas_lo"], d_sig["meas_hi"]),
+        "reaction_depth_per_shot": (d_sig["react_lo"], d_sig["react_hi"]),
+        "reaction_depth_dw_control": (d_dw["react_lo"], d_dw["react_hi"]),
+        "f_star_reaction": (sig["T"] / d_sig["react_hi"], sig["T"] / d_sig["react_lo"]),
+        "meas_layer_s": float(a.meas_layer_s.value),
         "shots_first_result": sh["n_first"], "shots_campaign": sh["n_campaign"], "shots_split": sh,
         "eps_first": float(a.inflow_eps_first.value), "eps_campaign": float(a.inflow_eps_campaign.value),
         "shot_time_s": w_sig, "shot_time_dw_control_s": w_dw,
+        "shot_time_band_s": w_sig_b, "shot_time_dw_control_band_s": w_dw_b,
         "epsilon_l_signal": float(a.faults_per_shot.value) / sig["T"],
         "epsilon_l_longest": float(a.faults_per_shot.value) / dwc["T"],
         "depth_limited_variant": variants,
@@ -3860,11 +3908,11 @@ def _model_2028_inflow(a: Assumptions) -> Result:
     }
     for k in ("t_per_shot", "t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr"):
         inter[k] = x[k]
-    inter["wall_first_result_s"] = (first, first)
-    inter["wall_campaign_s"] = (camp, camp)
+    inter["wall_first_result_s"] = first_b
+    inter["wall_campaign_s"] = camp_b
     eps_l = (float(a.faults_per_shot.value) / dwc["T"], float(a.faults_per_shot.value) / sig["T"])
     return Result(era="2028", lq=(lq, lq), hard_ops=(sig["T"], dwc["T"]), breakdown=breakdown, intermediates=inter,
-                  shots=(sh["n_campaign"], sh["n_campaign"]), wall_time_s=(camp, camp), epsilon_l=eps_l,
+                  shots=(sh["n_campaign"], sh["n_campaign"]), wall_time_s=camp_b, epsilon_l=eps_l,
                   notes=("Free fermions in a classical field: classically exact at any size; a verification benchmark.",
                          "hard_ops = (signal circuit, domain-wall control, the longest circuit)."))
 
@@ -3922,7 +3970,7 @@ def ladder_instance(a: Assumptions, Lx: int | None = None) -> dict:
     n_rot = prep_rot + n_sw * (f["rot"] + g["rot"])
     eps = eps_rot_for(n_rot, float(a.eps_syn.value))
     t_rot = t_per_rotation(eps, a.rot_synthesis.value)
-    tc = T_PER_TOFFOLI[a.toffoli_convention.value]
+    tc = T_PER_TOFFOLI[a.headline_toffoli_convention.value]
     parts = {"prep": prep_rot * t_rot,
              "hops": n_sw * (f["rot_hop"] * t_rot + f["tof_hop"] * tc),
              "hop_phases": n_sw * f["t_direct"],
@@ -3983,9 +4031,12 @@ LADDER_STATED = {
 # Alternatives and the 3+1D paragraph: counts from other studies, carried with their provenance (no model behind them)
 CH09_ALTERNATIVES = {
     "zn_chain_lq": Stated((113, 147), EDGE_SRC, "item 5: Lootens-Singh chain (arxiv_2611_06880), theta ramp on 8 sites"),
-    "zn_chain_t": Stated((7.6e5, 1.15e6), EDGE_SRC, "item 5: 'about 1e6 T'"),
+    "zn_chain_t": Stated((7.6e5, 1.15e6), EDGE_SRC, "item 5: 'about 1e6 T'; counted at 7 T per Toffoli by the survey, "
+                         "whose script is not kept, so not rerun at 4 T (ruling 2026-12-20)"),
     "slab_4x8_dyn_lq": Stated(234, EDGE_SRC, "item 2: 4 x 8 slab, L3 L4 R5, one dynamical Z_32 holonomy"),
-    "slab_4x8_dyn_t": Stated((1.1e5, 2.0e5), EDGE_SRC, "item 2: 8 to 16 sweeps"),
+    "slab_4x8_dyn_t": Stated((9.825e4, 1.715e5), f"{EDGE_SRC}/count_strip.out",
+                             "item 2: 8 to 16 sweeps, rerun at 4 T per AND (ruling 2026-12-20); the survey's SUMMARY.md "
+                             "printed 1.1e5-2.0e5 at 7 T"),
     "lq_3p1d_slab": Stated((12544 + 1182, 27648 + 3897), "CH91121 design study, slab/review.md sec. 5 (not in this repository)",
                            "level crossing with chiral anomaly-free content on the slab, 6^3 or 7 x 7 x 2 boundary"),
     "lq_3p1d_mirror": Stated((1.31e5, 2.21e5), "CH91121 design study, smg/review.md sec. 4 (not in this repository)", "8^3 x 4 and 12^3 x 2: mirror decoupling"),
@@ -4017,7 +4068,7 @@ def ladder_physics(a: Assumptions) -> dict:
 def _model_2033_ladder(a: Assumptions) -> Result:
     li = ladder_instance(a)
     variants = {f"{Lx}x{li['Ly']}": ladder_instance(a, Lx) for Lx in (16, 64)}
-    tc = T_PER_TOFFOLI[a.toffoli_convention.value]
+    tc = T_PER_TOFFOLI[a.headline_toffoli_convention.value]
     n = li["n_sweeps"]
     f, g = li["fermion"], li["gauge"]
     src = f"{LADDER_SRC}/count2033.py, count_final.out (48 x 4); nothing compiled"
@@ -4143,16 +4194,17 @@ ERROR_LEDGER_2033: dict[str, tuple] = {
 }
 
 PUBLISHED = {
-    "2028": Published(lq=(202, 202), hard_ops=(9.4e4, 1.08e5),
+    "2028": Published(lq=(202, 202), hard_ops=(7.4e4, 8.4e4),
                       src="app06 2028 benchmark (CH91121 redraft): 'Logical qubits & 202 = 128 fermion + 62 adder + 12 "
-                          "synthesis', 'Per-shot T & 9.4e4 (1.08e5 for the domain-wall control)'; the band runs from the signal "
-                          "circuit (94,375) to the longest circuit (107,896). Before the redraft: the 1+1D Z3 domain wall, "
+                          "synthesis', 'Per-shot T & 7.4e4 (8.4e4 for the domain-wall control)'; the band runs from the signal "
+                          "circuit (74,473) to the longest circuit (84,274), at 4 T per AND (ruling 2026-12-20; at 7 T: "
+                          "9.4e4 / 1.08e5, 94,375 / 107,896). Before the redraft: the 1+1D Z3 domain wall, "
                           "'250', '2.7-2.9e5' (PUBLISHED_RECORD)",
                       rel_tol=0.01),
-    "2033": Published(lq=(833, 833), hard_ops=(9.3e8, 9.3e8),
+    "2033": Published(lq=(833, 833), hard_ops=(7.7e8, 7.7e8),
                       src="app06 2033 target (CH91121 redraft): 'Logical qubits & 833 = 768 fermion + 8 holonomy + 25 "
-                          "arithmetic + 32 ancilla', 'Per-shot T & 9.3e8 (6000 ramp and 950 evolution sweeps of 1.33e5 T)' "
-                          "(928,090,176). Before the redraft: the 3^3 SU(2)-Higgs overlap, '1235', '4.4e10' (PUBLISHED_RECORD)",
+                          "arithmetic + 32 ancilla', 'Per-shot T & 7.7e8 (6000 ramp and 950 evolution sweeps of 1.10e5 T)' "
+                          "(769,004,676 at 4 T per AND; 9.3e8 = 928,090,176 at 7 T before 2026-12-20). Before the redraft: the 3^3 SU(2)-Higgs overlap, '1235', '4.4e10' (PUBLISHED_RECORD)",
                       rel_tol=0.01),
 }
 

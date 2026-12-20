@@ -2,15 +2,15 @@
 
 ### designer conventions, 16 sweeps
    preparation: 896 rotations + 576 exact T -> 1.794e+04 T
-   pump 16 sweeps: 1248 synthesized rotations, 6448 Toffolis, 28672 frame T -> 9.800e+04 T (6125 per sweep: 78.0 rot, 403.0 Tof, 1792 frame T)
+   pump 16 sweeps: 1248 synthesized rotations, 6448 Toffolis, 28672 frame T -> 7.865e+04 T (4916 per sweep: 78.0 rot, 403.0 Tof, 1792 frame T)
    rotations/shot 2144, eps_rot 2.16e-03, T/rotation 19.38
-   T per shot 1.1594e+05 = 1.16 x 1e5;  eps_l = 0.1/N_T = 8.63e-07
+   T per shot 9.6598e+04 = 0.97 x 1e5;  eps_l = 0.1/N_T = 1.04e-06
 
 ### designer conventions, 24 sweeps
    preparation: 896 rotations + 576 exact T -> 1.813e+04 T
-   pump 24 sweeps: 1872 synthesized rotations, 9672 Toffolis, 43008 frame T -> 1.474e+05 T (6141 per sweep: 78.0 rot, 403.0 Tof, 1792 frame T)
+   pump 24 sweeps: 1872 synthesized rotations, 9672 Toffolis, 43008 frame T -> 1.184e+05 T (4932 per sweep: 78.0 rot, 403.0 Tof, 1792 frame T)
    rotations/shot 2768, eps_rot 1.90e-03, T/rotation 19.60
-   T per shot 1.6553e+05 = 1.66 x 1e5;  eps_l = 0.1/N_T = 6.04e-07
+   T per shot 1.3651e+05 = 1.37 x 1e5;  eps_l = 0.1/N_T = 7.33e-07
 
 == B. term-by-term recount, per sweep (unmerged), chunk 32
    on-site 2 Z per site               k = 128 equal-angle rotations -> groups [32, 32, 32, 32]: 24 rot, 124 Tof
@@ -25,121 +25,121 @@
 
 ### R0: repo Ch.8 frames (4 T/site/direction), 2-rotation Givens, no merging; 16 sweeps
    preparation: 640 rotations + 576 exact T -> 1.291e+04 T
-   pump 16 sweeps: 1248 synthesized rotations, 6448 Toffolis, 8192 frame T -> 7.739e+04 T (4837 per sweep: 78.0 rot, 403.0 Tof, 512 frame T)
+   pump 16 sweeps: 1248 synthesized rotations, 6448 Toffolis, 8192 frame T -> 5.804e+04 T (3628 per sweep: 78.0 rot, 403.0 Tof, 512 frame T)
    rotations/shot 1888, eps_rot 2.30e-03, T/rotation 19.28
-   T per shot 9.0300e+04 = 0.90 x 1e5;  eps_l = 0.1/N_T = 1.11e-06
+   T per shot 7.0956e+04 = 0.71 x 1e5;  eps_l = 0.1/N_T = 1.41e-06
 
 ### R1: R0 + merged boundary layers (on.on, yo.yo; same unitary); 16 sweeps
    preparation: 640 rotations + 576 exact T -> 1.285e+04 T
-   pump 16 sweeps: 1032 synthesized rotations, 5332 Toffolis, 8192 frame T -> 6.531e+04 T (4082 per sweep: 64.5 rot, 333.2 Tof, 512 frame T)
+   pump 16 sweeps: 1032 synthesized rotations, 5332 Toffolis, 8192 frame T -> 4.931e+04 T (3082 per sweep: 64.5 rot, 333.2 Tof, 512 frame T)
    rotations/shot 1672, eps_rot 2.45e-03, T/rotation 19.18
-   T per shot 7.8156e+04 = 0.78 x 1e5;  eps_l = 0.1/N_T = 1.28e-06
+   T per shot 6.2160e+04 = 0.62 x 1e5;  eps_l = 0.1/N_T = 1.61e-06
 
 ### R2: R1 + chained frames (2 changes per sweep) + final on-site layer dropped; 16 sweeps
    preparation: 640 rotations + 576 exact T -> 1.284e+04 T
-   pump 16 sweeps: 1008 synthesized rotations, 5208 Toffolis, 4096 frame T -> 5.987e+04 T (3742 per sweep: 63.0 rot, 325.5 Tof, 256 frame T)
+   pump 16 sweeps: 1008 synthesized rotations, 5208 Toffolis, 4096 frame T -> 4.425e+04 T (2765 per sweep: 63.0 rot, 325.5 Tof, 256 frame T)
    rotations/shot 1648, eps_rot 2.46e-03, T/rotation 19.16
-   T per shot 7.2712e+04 = 0.73 x 1e5;  eps_l = 0.1/N_T = 1.38e-06
+   T per shot 5.7088e+04 = 0.57 x 1e5;  eps_l = 0.1/N_T = 1.75e-06
 
 ### R3: R2 with phasing groups of 64 (63 ancilla); 16 sweeps
    preparation: 640 rotations + 576 exact T -> 1.273e+04 T
-   pump 16 sweeps: 688 synthesized rotations, 5272 Toffolis, 4096 frame T -> 5.406e+04 T (3379 per sweep: 43.0 rot, 329.5 Tof, 256 frame T)
+   pump 16 sweeps: 688 synthesized rotations, 5272 Toffolis, 4096 frame T -> 3.825e+04 T (2390 per sweep: 43.0 rot, 329.5 Tof, 256 frame T)
    rotations/shot 1328, eps_rot 2.74e-03, T/rotation 18.99
-   T per shot 6.6789e+04 = 0.67 x 1e5;  eps_l = 0.1/N_T = 1.50e-06
+   T per shot 5.0973e+04 = 0.51 x 1e5;  eps_l = 0.1/N_T = 1.96e-06
 
 ### R0: repo Ch.8 frames (4 T/site/direction), 2-rotation Givens, no merging; 20 sweeps
    preparation: 640 rotations + 576 exact T -> 1.299e+04 T
-   pump 20 sweeps: 1560 synthesized rotations, 8060 Toffolis, 10240 frame T -> 9.693e+04 T (4847 per sweep: 78.0 rot, 403.0 Tof, 512 frame T)
+   pump 20 sweeps: 1560 synthesized rotations, 8060 Toffolis, 10240 frame T -> 7.275e+04 T (3638 per sweep: 78.0 rot, 403.0 Tof, 512 frame T)
    rotations/shot 2200, eps_rot 2.13e-03, T/rotation 19.40
-   T per shot 1.0993e+05 = 1.10 x 1e5;  eps_l = 0.1/N_T = 9.10e-07
+   T per shot 8.5746e+04 = 0.86 x 1e5;  eps_l = 0.1/N_T = 1.17e-06
 
 ### R1: R0 + merged boundary layers (on.on, yo.yo; same unitary); 20 sweeps
    preparation: 640 rotations + 576 exact T -> 1.292e+04 T
-   pump 20 sweeps: 1284 synthesized rotations, 6634 Toffolis, 10240 frame T -> 8.145e+04 T (4073 per sweep: 64.2 rot, 331.7 Tof, 512 frame T)
+   pump 20 sweeps: 1284 synthesized rotations, 6634 Toffolis, 10240 frame T -> 6.155e+04 T (3077 per sweep: 64.2 rot, 331.7 Tof, 512 frame T)
    rotations/shot 1924, eps_rot 2.28e-03, T/rotation 19.29
-   T per shot 9.4375e+04 = 0.94 x 1e5;  eps_l = 0.1/N_T = 1.06e-06
+   T per shot 7.4473e+04 = 0.74 x 1e5;  eps_l = 0.1/N_T = 1.34e-06
 
 ### R2: R1 + chained frames (2 changes per sweep) + final on-site layer dropped; 20 sweeps
    preparation: 640 rotations + 576 exact T -> 1.292e+04 T
-   pump 20 sweeps: 1260 synthesized rotations, 6510 Toffolis, 5120 frame T -> 7.499e+04 T (3749 per sweep: 63.0 rot, 325.5 Tof, 256 frame T)
+   pump 20 sweeps: 1260 synthesized rotations, 6510 Toffolis, 5120 frame T -> 5.546e+04 T (2773 per sweep: 63.0 rot, 325.5 Tof, 256 frame T)
    rotations/shot 1900, eps_rot 2.29e-03, T/rotation 19.28
-   T per shot 8.7904e+04 = 0.88 x 1e5;  eps_l = 0.1/N_T = 1.14e-06
+   T per shot 6.8374e+04 = 0.68 x 1e5;  eps_l = 0.1/N_T = 1.46e-06
 
 ### R3: R2 with phasing groups of 64 (63 ancilla); 20 sweeps
    preparation: 640 rotations + 576 exact T -> 1.279e+04 T
-   pump 20 sweeps: 860 synthesized rotations, 6590 Toffolis, 5120 frame T -> 6.766e+04 T (3383 per sweep: 43.0 rot, 329.5 Tof, 256 frame T)
+   pump 20 sweeps: 860 synthesized rotations, 6590 Toffolis, 5120 frame T -> 4.789e+04 T (2395 per sweep: 43.0 rot, 329.5 Tof, 256 frame T)
    rotations/shot 1500, eps_rot 2.58e-03, T/rotation 19.09
-   T per shot 8.0456e+04 = 0.80 x 1e5;  eps_l = 0.1/N_T = 1.24e-06
+   T per shot 6.0686e+04 = 0.61 x 1e5;  eps_l = 0.1/N_T = 1.65e-06
 
 ### R0: repo Ch.8 frames (4 T/site/direction), 2-rotation Givens, no merging; 24 sweeps
    preparation: 640 rotations + 576 exact T -> 1.307e+04 T
-   pump 24 sweeps: 1872 synthesized rotations, 9672 Toffolis, 12288 frame T -> 1.165e+05 T (4855 per sweep: 78.0 rot, 403.0 Tof, 512 frame T)
+   pump 24 sweeps: 1872 synthesized rotations, 9672 Toffolis, 12288 frame T -> 8.751e+04 T (3646 per sweep: 78.0 rot, 403.0 Tof, 512 frame T)
    rotations/shot 2512, eps_rot 2.00e-03, T/rotation 19.51
-   T per shot 1.2959e+05 = 1.30 x 1e5;  eps_l = 0.1/N_T = 7.72e-07
+   T per shot 1.0057e+05 = 1.01 x 1e5;  eps_l = 0.1/N_T = 9.94e-07
 
 ### R1: R0 + merged boundary layers (on.on, yo.yo; same unitary); 24 sweeps
    preparation: 640 rotations + 576 exact T -> 1.299e+04 T
-   pump 24 sweeps: 1536 synthesized rotations, 7936 Toffolis, 12288 frame T -> 9.763e+04 T (4068 per sweep: 64.0 rot, 330.7 Tof, 512 frame T)
+   pump 24 sweeps: 1536 synthesized rotations, 7936 Toffolis, 12288 frame T -> 7.382e+04 T (3076 per sweep: 64.0 rot, 330.7 Tof, 512 frame T)
    rotations/shot 2176, eps_rot 2.14e-03, T/rotation 19.40
-   T per shot 1.1062e+05 = 1.11 x 1e5;  eps_l = 0.1/N_T = 9.04e-07
+   T per shot 8.6813e+04 = 0.87 x 1e5;  eps_l = 0.1/N_T = 1.15e-06
 
 ### R2: R1 + chained frames (2 changes per sweep) + final on-site layer dropped; 24 sweeps
    preparation: 640 rotations + 576 exact T -> 1.298e+04 T
-   pump 24 sweeps: 1512 synthesized rotations, 7812 Toffolis, 6144 frame T -> 9.014e+04 T (3756 per sweep: 63.0 rot, 325.5 Tof, 256 frame T)
+   pump 24 sweeps: 1512 synthesized rotations, 7812 Toffolis, 6144 frame T -> 6.670e+04 T (2779 per sweep: 63.0 rot, 325.5 Tof, 256 frame T)
    rotations/shot 2152, eps_rot 2.16e-03, T/rotation 19.39
-   T per shot 1.0312e+05 = 1.03 x 1e5;  eps_l = 0.1/N_T = 9.70e-07
+   T per shot 7.9687e+04 = 0.80 x 1e5;  eps_l = 0.1/N_T = 1.25e-06
 
 ### R3: R2 with phasing groups of 64 (63 ancilla); 24 sweeps
    preparation: 640 rotations + 576 exact T -> 1.285e+04 T
-   pump 24 sweeps: 1032 synthesized rotations, 7908 Toffolis, 6144 frame T -> 8.129e+04 T (3387 per sweep: 43.0 rot, 329.5 Tof, 256 frame T)
+   pump 24 sweeps: 1032 synthesized rotations, 7908 Toffolis, 6144 frame T -> 5.757e+04 T (2399 per sweep: 43.0 rot, 329.5 Tof, 256 frame T)
    rotations/shot 1672, eps_rot 2.45e-03, T/rotation 19.18
-   T per shot 9.4140e+04 = 0.94 x 1e5;  eps_l = 0.1/N_T = 1.06e-06
+   T per shot 7.0416e+04 = 0.70 x 1e5;  eps_l = 0.1/N_T = 1.42e-06
 
 ### R1, DW control arm (link phases on all four rows), 16 sweeps
    preparation: 640 rotations + 576 exact T -> 1.291e+04 T
-   pump 16 sweeps: 1224 synthesized rotations, 6324 Toffolis, 8192 frame T -> 7.604e+04 T (4753 per sweep: 76.5 rot, 395.2 Tof, 512 frame T)
+   pump 16 sweeps: 1224 synthesized rotations, 6324 Toffolis, 8192 frame T -> 5.707e+04 T (3567 per sweep: 76.5 rot, 395.2 Tof, 512 frame T)
    rotations/shot 1864, eps_rot 2.32e-03, T/rotation 19.27
-   T per shot 8.8950e+04 = 0.89 x 1e5;  eps_l = 0.1/N_T = 1.12e-06
+   T per shot 6.9978e+04 = 0.70 x 1e5;  eps_l = 0.1/N_T = 1.43e-06
 
 ### R1, DW control arm, 24 sweeps
    preparation: 640 rotations + 576 exact T -> 1.306e+04 T
-   pump 24 sweeps: 1824 synthesized rotations, 9424 Toffolis, 12288 frame T -> 1.138e+05 T (4743 per sweep: 76.0 rot, 392.7 Tof, 512 frame T)
+   pump 24 sweeps: 1824 synthesized rotations, 9424 Toffolis, 12288 frame T -> 8.555e+04 T (3565 per sweep: 76.0 rot, 392.7 Tof, 512 frame T)
    rotations/shot 2464, eps_rot 2.01e-03, T/rotation 19.50
-   T per shot 1.2688e+05 = 1.27 x 1e5;  eps_l = 0.1/N_T = 7.88e-07
+   T per shot 9.8605e+04 = 0.99 x 1e5;  eps_l = 0.1/N_T = 1.01e-06
 
-== D. T-depth, F*, wall per shot (max(N_T x 1 us, D_T x 10 us) + 0.1 ms)
+== D. T-depth, F*, wall per shot (max(N_T x 1 us, D_R x 10 us) + 0.1 ms, D_R = D_T + D_M)
    schedule: (groups per slot, RUS ancilla) -> ancilla = adders + RUS; LQ = 128 + ancilla
-   -- R0 16 sweeps, N_T = 9.030e+04
-      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    26596 -    30964 (prep 394); F*   2.9 -   3.4; wall/shot  266.1 -  309.7 ms (count-limited 90.4 ms)
-      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     6547 -    10915 (prep 394); F*   8.3 -  13.8; wall/shot   90.4 -  109.3 ms (count-limited 90.4 ms)
-      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     4070 -     6758 (prep 259); F*  13.4 -  22.2; wall/shot   90.4 -   90.4 ms (count-limited 90.4 ms)
-      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     3525 -     5877 (prep 181); F*  15.4 -  25.6; wall/shot   90.4 -   90.4 ms (count-limited 90.4 ms)
-   -- R1 16 sweeps, N_T = 7.816e+04
-      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    21966 -    25578 (prep 392); F*   3.1 -   3.6; wall/shot  219.8 -  255.9 ms (count-limited 78.3 ms)
-      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     5474 -     9086 (prep 392); F*   8.6 -  14.3; wall/shot   78.3 -   91.0 ms (count-limited 78.3 ms)
-      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     3414 -     5640 (prep 257); F*  13.9 -  22.9; wall/shot   78.3 -   78.3 ms (count-limited 78.3 ms)
-      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     3075 -     5112 (prep 181); F*  15.3 -  25.4; wall/shot   78.3 -   78.3 ms (count-limited 78.3 ms)
-   -- R1 20 sweeps, N_T = 9.437e+04
-      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    27387 -    31881 (prep 394); F*   3.0 -   3.4; wall/shot  274.0 -  318.9 ms (count-limited 94.5 ms)
-      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     6743 -    11237 (prep 394); F*   8.4 -  14.0; wall/shot   94.5 -  112.5 ms (count-limited 94.5 ms)
-      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     4206 -     6978 (prep 259); F*  13.5 -  22.4; wall/shot   94.5 -   94.5 ms (count-limited 94.5 ms)
-      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     3806 -     6347 (prep 182); F*  14.9 -  24.8; wall/shot   94.5 -   94.5 ms (count-limited 94.5 ms)
-   -- R1 24 sweeps, N_T = 1.106e+05
-      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    32843 -    38219 (prep 396); F*   2.9 -   3.4; wall/shot  328.5 -  382.3 ms (count-limited 110.7 ms)
-      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     8017 -    13393 (prep 396); F*   8.3 -  13.8; wall/shot  110.7 -  134.0 ms (count-limited 110.7 ms)
-      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     5001 -     8319 (prep 260); F*  13.3 -  22.1; wall/shot  110.7 -  110.7 ms (count-limited 110.7 ms)
-      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     4541 -     7586 (prep 183); F*  14.6 -  24.4; wall/shot  110.7 -  110.7 ms (count-limited 110.7 ms)
-   -- R2 24 sweeps, N_T = 1.031e+05
-      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    32276 -    37568 (prep 396); F*   2.7 -   3.2; wall/shot  322.9 -  375.8 ms (count-limited 103.2 ms)
-      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     7849 -    13141 (prep 396); F*   7.8 -  13.1; wall/shot  103.2 -  131.5 ms (count-limited 103.2 ms)
-      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     4892 -     8168 (prep 260); F*  12.6 -  21.1; wall/shot  103.2 -  103.2 ms (count-limited 103.2 ms)
-      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     4462 -     7486 (prep 182); F*  13.8 -  23.1; wall/shot  103.2 -  103.2 ms (count-limited 103.2 ms)
-   -- R3 24 sweeps, N_T = 9.414e+04
-      1 group(s)/slot,  1 RUS: ancilla  64, LQ 192: D_T    21848 -    28004 (prep 257); F*   3.4 -   4.3; wall/shot  218.6 -  280.1 ms (count-limited 94.2 ms)
-      1 group(s)/slot,  7 RUS: ancilla  70, LQ 198: D_T     5049 -    11205 (prep 257); F*   8.4 -  18.6; wall/shot   94.2 -  112.1 ms (count-limited 94.2 ms)
-      2 group(s)/slot, 14 RUS: ancilla 140, LQ 268: D_T     4598 -    10142 (prep 181); F*   9.3 -  20.5; wall/shot   94.2 -  101.5 ms (count-limited 94.2 ms)
+   -- R0 16 sweeps, N_T = 7.096e+04
+      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    26596 -    30964 (prep 394); D_M  2080 -  6448; D_R    28676 -    37412; F*   2.3 -   2.7; wall/shot  286.9 -  374.2 ms (count-limited 71.1 ms)
+      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     6547 -    10915 (prep 394); D_M  2080 -  6448; D_R     8627 -    17363; F*   6.5 -  10.8; wall/shot   86.4 -  173.7 ms (count-limited 71.1 ms)
+      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     4070 -     6758 (prep 259); D_M  1280 -  3968; D_R     5350 -    10726; F*  10.5 -  17.4; wall/shot   71.1 -  107.4 ms (count-limited 71.1 ms)
+      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     3525 -     5877 (prep 181); D_M  1120 -  3472; D_R     4645 -     9349; F*  12.1 -  20.1; wall/shot   71.1 -   93.6 ms (count-limited 71.1 ms)
+   -- R1 16 sweeps, N_T = 6.216e+04
+      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    21966 -    25578 (prep 392); D_M  1720 -  5332; D_R    23686 -    30910; F*   2.4 -   2.8; wall/shot  237.0 -  309.2 ms (count-limited 62.3 ms)
+      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     5474 -     9086 (prep 392); D_M  1720 -  5332; D_R     7194 -    14418; F*   6.8 -  11.4; wall/shot   72.0 -  144.3 ms (count-limited 62.3 ms)
+      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     3414 -     5640 (prep 257); D_M  1060 -  3286; D_R     4474 -     8926; F*  11.0 -  18.2; wall/shot   62.3 -   89.4 ms (count-limited 62.3 ms)
+      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     3075 -     5112 (prep 181); D_M   970 -  3007; D_R     4045 -     8119; F*  12.2 -  20.2; wall/shot   62.3 -   81.3 ms (count-limited 62.3 ms)
+   -- R1 20 sweeps, N_T = 7.447e+04
+      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    27387 -    31881 (prep 394); D_M  2140 -  6634; D_R    29527 -    38515; F*   2.3 -   2.7; wall/shot  295.4 -  385.2 ms (count-limited 74.6 ms)
+      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     6743 -    11237 (prep 394); D_M  2140 -  6634; D_R     8883 -    17871; F*   6.6 -  11.0; wall/shot   88.9 -  178.8 ms (count-limited 74.6 ms)
+      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     4206 -     6978 (prep 259); D_M  1320 -  4092; D_R     5526 -    11070; F*  10.7 -  17.7; wall/shot   74.6 -  110.8 ms (count-limited 74.6 ms)
+      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     3806 -     6347 (prep 182); D_M  1210 -  3751; D_R     5016 -    10098; F*  11.7 -  19.6; wall/shot   74.6 -  101.1 ms (count-limited 74.6 ms)
+   -- R1 24 sweeps, N_T = 8.681e+04
+      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    32843 -    38219 (prep 396); D_M  2560 -  7936; D_R    35403 -    46155; F*   2.3 -   2.6; wall/shot  354.1 -  461.7 ms (count-limited 86.9 ms)
+      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     8017 -    13393 (prep 396); D_M  2560 -  7936; D_R    10577 -    21329; F*   6.5 -  10.8; wall/shot  105.9 -  213.4 ms (count-limited 86.9 ms)
+      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     5001 -     8319 (prep 260); D_M  1580 -  4898; D_R     6581 -    13217; F*  10.4 -  17.4; wall/shot   86.9 -  132.3 ms (count-limited 86.9 ms)
+      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     4541 -     7586 (prep 183); D_M  1450 -  4495; D_R     5991 -    12081; F*  11.4 -  19.1; wall/shot   86.9 -  120.9 ms (count-limited 86.9 ms)
+   -- R2 24 sweeps, N_T = 7.969e+04
+      1 group(s)/slot,  1 RUS: ancilla  32, LQ 160: D_T    32276 -    37568 (prep 396); D_M  2520 -  7812; D_R    34796 -    45380; F*   2.1 -   2.5; wall/shot  348.1 -  453.9 ms (count-limited 79.8 ms)
+      1 group(s)/slot,  6 RUS: ancilla  37, LQ 165: D_T     7849 -    13141 (prep 396); D_M  2520 -  7812; D_R    10369 -    20953; F*   6.1 -  10.2; wall/shot  103.8 -  209.6 ms (count-limited 79.8 ms)
+      2 group(s)/slot, 12 RUS: ancilla  74, LQ 202: D_T     4892 -     8168 (prep 260); D_M  1560 -  4836; D_R     6452 -    13004; F*   9.8 -  16.3; wall/shot   79.8 -  130.1 ms (count-limited 79.8 ms)
+      4 group(s)/slot, 24 RUS: ancilla 148, LQ 276: D_T     4462 -     7486 (prep 182); D_M  1440 -  4464; D_R     5902 -    11950; F*  10.6 -  17.9; wall/shot   79.8 -  119.6 ms (count-limited 79.8 ms)
+   -- R3 24 sweeps, N_T = 7.042e+04
+      1 group(s)/slot,  1 RUS: ancilla  64, LQ 192: D_T    21848 -    28004 (prep 257); D_M  1752 -  7908; D_R    23600 -    35912; F*   2.5 -   3.2; wall/shot  236.1 -  359.2 ms (count-limited 70.5 ms)
+      1 group(s)/slot,  7 RUS: ancilla  70, LQ 198: D_T     5049 -    11205 (prep 257); D_M  1752 -  7908; D_R     6801 -    19113; F*   6.3 -  13.9; wall/shot   70.5 -  191.2 ms (count-limited 70.5 ms)
+      2 group(s)/slot, 14 RUS: ancilla 140, LQ 268: D_T     4598 -    10142 (prep 181); D_M  1608 -  7152; D_R     6206 -    17294; F*   6.9 -  15.3; wall/shot   70.5 -  173.0 ms (count-limited 70.5 ms)
 
-   designer circuit (1.159e5 T) on 160 LQ with ONE synthesis ancilla throughout (preparation serial): D_T 43870 - 48238, F* 2.4 - 2.6, wall/shot 439 - 482 ms (claimed 116 ms)
-   same, if the 31 idle adder ancilla serve as synthesis ancilla during preparation: D_T 27084 - 31452, F* 3.7 - 4.3, wall/shot 271 - 315 ms
+   designer circuit (1.159e5 T) on 160 LQ with ONE synthesis ancilla throughout (preparation serial): D_T 43870 - 48238, F* 2.0 - 2.2, wall/shot 439 - 482 ms (claimed 97 ms)
+   same, if the 31 idle adder ancilla serve as synthesis ancilla during preparation: D_T 27084 - 31452, F* 3.1 - 3.6, wall/shot 271 - 315 ms
       designer first result (181 shots implied by 21 s): 79 - 87 s  (one RUS ancilla);  49 - 57 s (adder ancilla reused in preparation)
       designer campaign (4800 shots implied by 9.3 min): 2106 - 2316 s  (one RUS ancilla);  1301 - 1510 s (adder ancilla reused in preparation)

@@ -1,6 +1,6 @@
 """Rough resource counts for the edge250 instances, with the conventions and helpers of
 FNAL_Resource_Estimation/estimates/common.py (read-only import): RUS fit 1.15 log2(1/eps)+9.2, eps = sqrt(1e-2/N_rot),
-7 T per Toffoli, Hamming-weight phasing in groups of at most 32 (floor(log2 k)+1 rotations, k-w(k) Toffolis and ancilla),
+4 T per Toffoli (an AND erased by measurement, ruling 2026-12-20; was 7), Hamming-weight phasing in groups of at most 32 (floor(log2 k)+1 rotations, k-w(k) Toffolis and ancilla),
 one RUS ancilla, 0.1 faults per shot, 1 us per T + 0.1 ms per shot, one machine.  Nothing here is compiled."""
 import sys, math
 sys.dont_write_bytecode = True
@@ -8,7 +8,7 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[3]
 from estimates.common import (t_per_rotation, eps_rot_for, hwp_synth_rotations, hwp_toffolis, hwp_ancilla,
                               RUS_ANCILLA, RFI_T_2028, RFI_T_2033)
 from estimates.groups import spinor_counts
-TOF = 7
+TOF = 4          # T per AND (ruling 2026-12-20; 7 before)
 CHUNK = 32
 
 

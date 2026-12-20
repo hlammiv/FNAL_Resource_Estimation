@@ -84,8 +84,8 @@ def out(path):
 # =========================================================================================================== #
 
 def test_published_is_the_box_as_printed():
-    assert m.PUBLISHED["2028"].lq == (202, 202) and m.PUBLISHED["2028"].hard_ops == (9.4e4, 1.08e5)
-    assert m.PUBLISHED["2033"].lq == (833, 833) and m.PUBLISHED["2033"].hard_ops == (9.3e8, 9.3e8)
+    assert m.PUBLISHED["2028"].lq == (202, 202) and m.PUBLISHED["2028"].hard_ops == (7.4e4, 8.4e4)
+    assert m.PUBLISHED["2033"].lq == (833, 833) and m.PUBLISHED["2033"].hard_ops == (7.7e8, 7.7e8)
     assert set(m.PUBLISHED) == {"2028", "2033"} and m.DISPUTED == {}
     assert m.PUBLISHED_RECORD["2028"].lq == (250, 250) and m.PUBLISHED_RECORD["2033"].lq == (1235, 1235)
 
@@ -127,7 +127,9 @@ def test_provenance_of_the_new_constants():
         assert v.src.startswith(m.LADDER_SRC), k
     a = m.Assumptions()
     assert a.ladder_ramp_per_column.prov is c.Provenance.ASSUMED       # 'which we have not emulated'
-    assert a.toffoli_convention.value == "textbook" and a.rot_synthesis.value == "rus"
+    assert a.toffoli_convention.value == "textbook" and a.rot_synthesis.value == "rus"      # the records (Ch. 6 reads it)
+    assert a.headline_toffoli_convention.value == "and" and c.T_PER_TOFFOLI["and"] == 4    # ruling 2026-12-20 (R1)
+    assert a.meas_layer_s.value == c.MEAS_LAYER_TIME_S
 
 
 def test_breakdowns_sum_to_the_headline(r28, r33):
@@ -141,7 +143,9 @@ def test_breakdowns_sum_to_the_headline(r28, r33):
 def test_depth_exports(r28, r33, i28, i33):
     assert i28["f_star"] == pytest.approx((i28["t_per_shot"][0] / i28["t_depth_per_shot"][1],
                                            i28["t_per_shot"][1] / i28["t_depth_per_shot"][0]))
-    assert min(i28["f_star"]) >= 10                       # count-limited at 202 LQ
+    assert min(i28["f_star"]) >= 10                       # the printed F* = N_T / D_T at 202 LQ
+    d, m_, dr = i28["t_depth_per_shot"], i28["meas_layers_per_shot"], i28["reaction_depth_per_shot"]
+    assert dr == pytest.approx((d[0] + m_[0], d[1] + m_[1]))   # D_R = D_T + D_M (ruling 2026-12-20)
     assert i33["depth_status"] == "serial_t_count_bound"
     assert all(i33[k] is None for k in ("t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr"))
     assert r33.wall_time_s == i33["wall_campaign_s"]
@@ -180,33 +184,37 @@ def test_2028_term_counts_by_hand(a):
     assert (pr["givens"], pr["rot"], pr["t_exact"]) == (256, 640, 576)
     assert c20["n_rot"] == 1924 and c20["eps_rot"] == pytest.approx(math.sqrt(1e-2 / 1924))
     assert c20["t_rot"] == pytest.approx(1.15 * math.log2(1 / c20["eps_rot"]) + 9.2)
-    assert c20["T"] == pytest.approx(1284 * c20["t_rot"] + 7 * 6634 + 10240 + 640 * c20["t_rot"] + 576)
+    assert c20["T"] == pytest.approx(1284 * c20["t_rot"] + 4 * 6634 + 10240 + 640 * c20["t_rot"] + 576)
     assert round(c20["t_prep"], -2) == 12900                       # 'Preparation 640 rotations + 576 T = 1.29e4 T'
 
 
 def test_2028_t_per_shot(r28, i28, a):
-    assert round(i28["t_per_shot"][0]) == 94375 and round(i28["t_per_shot_dw_control"]) == 107896
+    # 4 T per AND (ruling 2026-12-20); at 7 T these were 94,375 and 107,896
+    assert round(i28["t_per_shot"][0]) == 74473 and round(i28["t_per_shot_dw_control"]) == 84274
     assert r28.hard_ops == (i28["t_per_shot"][0], i28["t_per_shot_dw_control"])
-    assert sci(r28.hard_ops[0]) == r"9.4\times 10^{4}" and sci(r28.hard_ops[1], 2) == r"1.08\times 10^{5}"
-    assert r(i28["dw_control_over_target"], 2) == "1.08" and a.envelope_2028.value == 1e5
+    assert sci(r28.hard_ops[0]) == r"7.4\times 10^{4}" and sci(r28.hard_ops[1]) == r"8.4\times 10^{4}"
+    assert r(i28["dw_control_over_target"], 2) == "0.84" and a.envelope_2028.value == 1e5   # the longest circuit fits
     # the v6.out lines
     v6 = out("inflow_2028/v6.out")
-    assert "T per shot 9.4375e+04" in v6 and "T per shot 9.0300e+04" in v6
-    assert "1.079e+05" in out("inflow_2028/v7.out")
+    assert "T per shot 7.4473e+04" in v6 and "T per shot 7.0956e+04" in v6
+    assert "8.427e+04" in out("inflow_2028/v7.out")
 
 
 def test_2028_depth_and_variant(i28):
     lo, hi = i28["t_depth_per_shot"]
     assert (round(lo), round(hi)) == (4206, 6978)
     assert (r(lo / 1e3, 1), r(hi / 1e3, 1)) == ("4.2", "7.0")
-    assert (round(i28["f_star"][0]), round(i28["f_star"][1])) == (14, 22)
+    assert (round(i28["f_star"][0]), round(i28["f_star"][1])) == (11, 18)
+    assert i28["meas_layers_per_shot"] == (1320, 4092)               # one erasure layer per adder layer
+    assert tuple(r(x / 1e3, 1) for x in i28["reaction_depth_per_shot"]) == ("5.5", "11.1")
     # printed '14--22' (13.5 to 22.4, rounded; the draft truncated to 13, corrected on card CH9R-5 2026-11-21)
     v = i28["depth_limited_variant"]
     assert sorted(v) == [160, 165]
-    assert (r(v[160]["f_star"][0], 1), r(v[160]["f_star"][1], 1)) == ("3.0", "3.4")
-    assert (r(v[160]["shot_s"][0], 2), r(v[160]["shot_s"][1], 2)) == ("0.27", "0.32")
-    assert (r(v[165]["f_star"][0], 1), r(v[165]["f_star"][1], 1)) == ("8.4", "14.0")
-    assert "D_T     4206 -     6978" in out("inflow_2028/v6.out")
+    assert (r(v[160]["f_star"][0], 1), r(v[160]["f_star"][1], 1)) == ("2.3", "2.7")
+    assert (r(v[160]["shot_s"][0], 2), r(v[160]["shot_s"][1], 2)) == ("0.30", "0.39")
+    assert (r(v[165]["f_star"][0], 1), r(v[165]["f_star"][1], 1)) == ("6.6", "11.0")
+    v6 = out("inflow_2028/v6.out")
+    assert "D_T     4206 -     6978" in v6 and "D_M  1320 -  4092; D_R     5526 -    11070" in v6
 
 
 def test_2028_shots_and_walls(i28, r28, a):
@@ -215,13 +223,16 @@ def test_2028_shots_and_walls(i28, r28, a):
     assert sh["campaign"] == {"signal": 181, "dw_control": 180, "trivial": 65, "L3": 65, "L4": 87, "R5": 181}
     assert i28["shots_campaign"] == 759 and sci(759) == r"7.6\times 10^{2}"
     assert sh["sum_allocation_10pct"] == (65, 87, 109)          # the optimal L5 share; the campaign runs R5 at its own 10%
-    assert r(i28["shot_time_s"] * 1e3, 1) == "94.5"
-    assert r(i28["wall_first_result_s"][0], 1) == "4.9"
-    assert r(i28["wall_campaign_s"][0] / 60, 1) == "1.2" and round(i28["wall_campaign_s"][0]) == 74
+    # walls at both ends of D_R (ruling 2026-12-20): count-limited low end, reaction-limited high end
+    assert tuple(round(x * 1e3) for x in i28["shot_time_band_s"]) == (75, 111)
+    assert i28["shot_time_s"] == i28["shot_time_band_s"][1]
+    assert tuple(r(x, 1) for x in i28["wall_first_result_s"]) == ("3.9", "5.4")
+    assert tuple(r(x / 60, 1) for x in i28["wall_campaign_s"]) == ("1.0", "1.4")
+    assert tuple(round(x) for x in i28["wall_campaign_s"]) == (58, 84) and r28.wall_time_s == i28["wall_campaign_s"]
     assert (i28["eps_first"], i28["eps_campaign"]) == (0.30, 0.10)
     assert r28.epsilon_l[0] == pytest.approx(0.1 / i28["t_per_shot_dw_control"])
-    assert sci(r28.epsilon_l[0]) == r"9.3\times 10^{-7}" and sci(r28.epsilon_l[1]) == r"1.1\times 10^{-6}"
-    assert "first result 49 shots 4.9-4.9 s; campaign 759 shots 74-74 s" in out("inflow_2028/v7.out")
+    assert sci(r28.epsilon_l[0]) == r"1.2\times 10^{-6}" and sci(r28.epsilon_l[1]) == r"1.3\times 10^{-6}"
+    assert "first result 49 shots 3.9-5.4 s; campaign 759 shots 58-84 s" in out("inflow_2028/v7.out")
 
 
 # =========================================================================================================== #
@@ -324,26 +335,26 @@ def test_2033_register(r33, i33):
 def test_2033_sweep_and_shot(r33, i33, a):
     assert (i33["n_ramp_sweeps"], i33["n_evol_sweeps"]) == (6000, 950)
     assert (i33["rot_per_sweep"], i33["tof_per_sweep"], i33["t_direct_per_sweep"]) == (2856, 7630, 2688)
-    assert sci(i33["t_per_sweep"], 2) == r"1.33\times 10^{5}"
-    assert round(r33.hard_ops[0], -4) == 928090000 and sci(r33.hard_ops[0]) == r"9.3\times 10^{8}"
+    assert sci(i33["t_per_sweep"], 2) == r"1.10\times 10^{5}"
+    assert round(r33.hard_ops[0], -4) == 769000000 and sci(r33.hard_ops[0]) == r"7.7\times 10^{8}"   # 4 T per AND
     p = i33["parts"]
     assert (sci(p["hops"], 2), sci(p["coulomb"], 2), sci(p["six_fermion"], 1)) == (
-        r"4.11\times 10^{8}", r"4.41\times 10^{8}", r"5.5\times 10^{7}")
-    assert 0.4 < i33["share_hops"] < 0.5 and 0.4 < i33["share_coulomb"] < 0.5       # 'each make up nearly half'
+        r"3.10\times 10^{8}", r"3.91\times 10^{8}", r"4.7\times 10^{7}")
+    assert (round(100 * i33["share_hops"]), round(100 * i33["share_coulomb"])) == (40, 51)   # '40% and 51%'
     assert round(100 * i33["share_six_fermion"]) == 6 and i33["share_ramp"] > 0.8   # '6%', 'most of the 2033 shot'
-    assert sci(r33.epsilon_l[0]) == r"1.1\times 10^{-10}"
+    assert sci(r33.epsilon_l[0]) == r"1.3\times 10^{-10}"
     assert i33["ramp_time"] == pytest.approx(6.25 * 48) and i33["dt"] == 0.05
     assert i33["evolution_period_check"] == pytest.approx(1.0, abs=0.01)     # 47.5 = 1.5 periods at omega = 0.20
     co = out("ladder_2033/count_final.out")
-    assert "T per shot 9.281e+08 = 0.93 x 1e9;  eps_l = 0.1/T = 1.1e-10" in co
+    assert "T per shot 7.690e+08 = 0.77 x 1e9;  eps_l = 0.1/T = 1.3e-10" in co
     assert "768 fermion + 33 gauge and arithmetic + 32 phasing/synthesis = 833" in co
 
 
 def test_2033_shots_and_walls(r33, i33):
     assert (i33["shots_first_result"], i33["shots_campaign"]) == (40, 1900)
     assert i33["shots_campaign_split"] == (960, 480, 240, 220)
-    assert r(i33["wall_first_result_s"][0] / 3600, 1) == "10.3"
-    assert r(i33["wall_campaign_s"][0] / 86400, 1) == "20.4"
+    assert r(i33["wall_first_result_s"][0] / 3600, 1) == "8.5"
+    assert r(i33["wall_campaign_s"][0] / 86400, 1) == "16.9"
     assert (i33["eps_omega_first"], i33["eps_R_first"]) == (0.06, 0.12)
     assert i33["eps_R_first"] == pytest.approx(2 * i33["eps_omega_first"])   # R ~ omega^2 (CH9R-5)
     assert i33["eps_R_from_omega"] == pytest.approx(0.12)   # R ~ omega^2; the printed 11% is the study's
@@ -353,12 +364,12 @@ def test_2033_shots_and_walls(r33, i33):
 
 def test_2033_variants(i33):
     v16, v64 = i33["variants"]["16x4"], i33["variants"]["64x4"]
-    assert (v16["lq"], sci(v16["t_per_shot"]), r(v16["mirror_gap_needed"], 2)) == (321, r"1.3\times 10^{8}", "0.79")
-    assert (v64["lq"], sci(v64["t_per_shot"]), r(v64["mirror_gap_needed"], 2)) == (1089, r"1.6\times 10^{9}", "0.20")
-    assert r(v64["over_target"], 1) == "1.6"
+    assert (v16["lq"], sci(v16["t_per_shot"]), r(v16["mirror_gap_needed"], 2)) == (321, r"1.1\times 10^{8}", "0.79")
+    assert (v64["lq"], sci(v64["t_per_shot"]), r(v64["mirror_gap_needed"], 2)) == (1089, r"1.3\times 10^{9}", "0.20")
+    assert r(v64["over_target"], 1) == "1.3"
     assert r(i33["mirror_gap_needed"], 2) == "0.26"
     co = out("ladder_2033/count_final.out")
-    assert "T per shot 1.308e+08" in co and "T per shot 1.603e+09 = 1.60 x 1e9" in co
+    assert "T per shot 1.065e+08" in co and "T per shot 1.332e+09 = 1.33 x 1e9" in co
 
 
 # =========================================================================================================== #
@@ -431,7 +442,10 @@ def test_2033_ehrenfest_rerun(slab):
 def test_alternatives(i33):
     alt = i33["alternatives"]
     assert alt["zn_chain_lq"] == (113, 147) and round(math.log10(math.sqrt(alt["zn_chain_t"][0] * alt["zn_chain_t"][1]))) == 6
-    assert alt["slab_4x8_dyn_lq"] == 234 and alt["slab_4x8_dyn_t"] == (1.1e5, 2.0e5)
+    assert alt["slab_4x8_dyn_lq"] == 234 and alt["slab_4x8_dyn_t"] == (9.825e4, 1.715e5)   # rerun at 4 T per AND
+    cs = out("alternatives_edge250/count_strip.out")
+    assert "TOTAL T per shot 9.825e+04 = 0.98 x target 1e+05;  logical qubits 234" in cs
+    assert "TOTAL T per shot 1.715e+05 = 1.71 x target 1e+05;  logical qubits 234" in cs
     lo, hi = alt["lq_3p1d_slab"]
     assert (r(lo / 1e4, 1), r(hi / 1e4, 1)) == ("1.4", "3.2") and round(math.log10(lo)) == 4
     assert tuple(r(x / 1e5, 1) for x in alt["lq_3p1d_mirror"]) == ("1.3", "2.2")
@@ -461,13 +475,15 @@ def _box28(r28, i28):
         rf"ramp time ${i28['ramp_time_error'] * 100:.0f}\%$, Trotter ${i28['trotter_error_frac'] * 100:.0f}\%$, schedule "
         rf"spread ${i28['schedule_spread_rms'][20] * 100:.0f}\%$ rms",
         rf"Logical qubits & ${r28.lq[0]} = {i28['lq_fermion']}$ fermion $+\,{i28['lq_adder']}$ adder $+\,{i28['lq_synthesis']}$ synthesis",
-        rf"Per-shot T & ${sci(r28.hard_ops[0])}$ (${sci(r28.hard_ops[1], 2)}$ for the domain-wall control)",
+        rf"Per-shot T & ${sci(r28.hard_ops[0])}$ (${sci(r28.hard_ops[1])}$ for the domain-wall control)",
         rf"T-depth & ${r(lo / 1e3, 1)}$--${r(hi / 1e3, 1)}\times 10^{{3}}$ ($F^*={round(i28['f_star'][0])}$--"
-        rf"${round(i28['f_star'][1])}$)",
+        rf"${round(i28['f_star'][1])}$), ${r(i28['reaction_depth_per_shot'][0] / 1e3, 1)}$--"
+        rf"${r(i28['reaction_depth_per_shot'][1] / 1e3, 0)}\times 10^{{3}}$ with measurements",
         rf"Required $\epsilon_l$ & $\lesssim {sci(r28.epsilon_l[0])}$ at the longest circuit",
         rf"Shots & first result ${i28['shots_first_result']}$, campaign ${sci(i28['shots_campaign'])}$",
-        rf"shot ${r(i28['shot_time_s'] * 1e3, 1)}$~ms, first result ${r(i28['wall_first_result_s'][0], 1)}$~s, campaign "
-        rf"${r(i28['wall_campaign_s'][0] / 60, 1)}$~min",
+        rf"shot ${i28['shot_time_band_s'][0] * 1e3:.0f}$--${i28['shot_time_band_s'][1] * 1e3:.0f}$~ms, first result "
+        rf"${r(i28['wall_first_result_s'][0], 1)}$--${r(i28['wall_first_result_s'][1], 1)}$~s, campaign "
+        rf"${r(i28['wall_campaign_s'][0] / 60, 1)}$--${r(i28['wall_campaign_s'][1] / 60, 1)}$~min",
     ]
 
 
@@ -477,8 +493,8 @@ def test_text_2028_box(tex, r28, i28):
 
 def test_text_2028_prose(tex, i28):
     _all_in(tex, [
-        r"the longest circuit, the domain-wall control, is "
-        rf"${r(i28['dw_control_over_target'], 2)}$ times the 2028 target of $10^{{5}}$ T",
+        r"the longest circuit, the domain-wall control, fits the 2028 target.",          # 0.84 (4 T per AND)
+        r"the measurements that erase their carries set the longer shot",
         rf"We take ${i28['n_sweeps']}$ sweeps, since at $16$ the spread over ramp shape, step and hold time is "
         rf"${i28['schedule_spread_rms'][16] * 100:.0f}\%$ rms",   # CUT9-3 2026-11-22: the 5% at 20 sweeps is the box's Systematics row
         r"The register runs two phasing groups at once",
@@ -511,7 +527,7 @@ def test_text_2028_depth_limited_variant(tex, i28):
     # CH9R-5 (2026-11-21): the chapter quotes the 160-LQ variant only (one group, one RUS ancilla); the draft's
     # '160--165 LQ, F* 2.4--3.4, 0.27--0.48 s' mixed in the designer's 16-sweep circuit.
     v = i28["depth_limited_variant"][160]
-    assert (rf"on $160$ LQ the circuit is limited by its T-depth, at $F^*={r(v['f_star'][0], 1)}$--"
+    assert (rf"On $160$ LQ the circuit is limited by its T-depth, at $F^*={r(v['f_star'][0], 1)}$--"
             rf"${r(v['f_star'][1], 1)}$ and ${r(v['shot_s'][0], 2)}$--${r(v['shot_s'][1], 2)}$ s per shot") in tex
 
 
@@ -568,7 +584,8 @@ def test_text_2033_prose(tex, i33):
         r"while the ladder has $n_c=4$ flavors and a $\mathbb{Z}_{256}$ holonomy on $N_\theta=8$ qubits",
         rf"We assume a ramp time of ${i33['ramp_time_per_column']}\,L/t_1$, which we have not emulated",
         r"in groups of at most $32$",
-        rf"each make up nearly half of the sweep, and the six-fermion terms ${i33['share_six_fermion'] * 100:.0f}\%$",
+        rf"make up ${i33['share_hops'] * 100:.0f}\%$ and ${i33['share_coulomb'] * 100:.0f}\%$ of the sweep, and the "
+        rf"six-fermion terms ${i33['share_six_fermion'] * 100:.0f}\%$",
         rf"With a two-row rule we find the same frequency with and without the anomaly, $R={r(i33['R_slab_copy_rule'], 1)}$",
         r"Link registers on all $48$ columns",
         rf"The ladder uses first-order sweeps at $\Delta t={i33['dt']}/t_1$, which shift the lowest gaps of a $2\times 2$ "
@@ -598,7 +615,7 @@ def test_text_alternatives_and_3p1d(tex, i33):
         rf"A $\theta$ ramp on eight of its sites would need ${alt['zn_chain_lq'][0]}$--${alt['zn_chain_lq'][1]}$ LQ and about "
         r"$10^{6}$ T",
         rf"A $4\times 8$ slab with three species and a dynamical $\mathbb{{Z}}_{{32}}$ holonomy fits ${alt['slab_4x8_dyn_lq']}$ LQ "
-        rf"at ${r(alt['slab_4x8_dyn_t'][0] / 1e5, 1)}$--${r(alt['slab_4x8_dyn_t'][1] / 1e5, 1)}\times 10^{{5}}$ T",
+        rf"at ${sci(alt['slab_4x8_dyn_t'][0])}$--${sci(alt['slab_4x8_dyn_t'][1])}$ T",
         r"begins near $10^{4}$ logical qubits.",   # voice pass 2026-11-21 split the sentence
         rf"on the slab needs ${r(lo / 1e4, 1)}$--${r(hi / 1e4, 1)}\times 10^{{4}}$",
         rf"a test of mirror decoupling needs ${r(alt['lq_3p1d_mirror'][0] / 1e5, 1)}$--"

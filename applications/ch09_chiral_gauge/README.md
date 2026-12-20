@@ -4,6 +4,10 @@
 Wilson slab (2028, `inflow_2028/`) and the gauged 3-4-5-0 ladder at 48 x 4 (2033, conditional, `ladder_2033/`), with
 the survey of alternatives in `alternatives_edge250/`. The rest of this file documents the retired instances, which
 the model keeps as records (`instance_2028 = "domain_wall"`, `instance_2033 = "su2_higgs"`, `PUBLISHED_RECORD`).
+Since the ruling of 2026-12-20 the two headline instances count every Toffoli at 4 T, a temporary AND into a counted
+ancilla erased by measurement (`headline_toffoli_convention = "and"`), and the 2028 walls add one measurement layer
+per adder layer (`meas_layer_s`): 7.4e4 / 8.4e4 T, shot 75-111 ms at 2028, 7.7e8 T at 2033. The records below keep
+7 T per Toffoli (`toffoli_convention = "textbook"`) and their own numbers.
 
 Model: `estimates/ch09_chiral_gauge.py`. Tests: `estimates/tests/test_ch09_chiral_gauge.py`. Chapter text: `applications/app06_chiral_gauge.tex` in the paper source (not in this repository).
 

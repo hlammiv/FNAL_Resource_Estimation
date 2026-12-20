@@ -1,6 +1,6 @@
 """Resource counts for the gauged 3-4-5-0 ladder (2033 target), in the conventions of
 FNAL_Resource_Estimation/estimates/common.py (read-only import) and of edge250/count.py:
-RUS fit 1.15 log2(1/eps)+9.2 per synthesized rotation, eps = sqrt(1e-2/N_rot) (R-TOL), 7 T per Toffoli,
+RUS fit 1.15 log2(1/eps)+9.2 per synthesized rotation, eps = sqrt(1e-2/N_rot) (R-TOL), 4 T per Toffoli (an AND erased by measurement, ruling 2026-12-20; was 7),
 Hamming-weight phasing (HWP) in groups of <= 32 equal-angle commuting rotations, one RUS ancilla, 0.1 faults per shot
 (eps_l = 0.1/T), 1 us per T + 0.1 ms per shot, one machine, serial.  A 'sweep' applies every term once.
 Nothing here is compiled; every line is a count of a circuit sketched in the docstring of its function."""
@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[3]))   # the repository root
 from estimates.common import (t_per_rotation, eps_rot_for, hwp_synth_rotations, hwp_toffolis, hwp_ancilla,
                               RUS_ANCILLA, RFI_T_2033)
-TOF = 7; CHUNK = 32
+TOF = 4; CHUNK = 32          # T per AND (ruling 2026-12-20; 7 before)
 
 
 def hwp(k):

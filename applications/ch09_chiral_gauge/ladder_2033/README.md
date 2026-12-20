@@ -14,7 +14,7 @@ of the 4 x 2 ladder with six-fermion terms (3.5e7 states), made on a 32-core hos
 | `calib_dyn.py`, `calib_dyn.out`, `calib_ramp*.py`, `calib_ramp.out` | dynamic count and the ramp surrogate |
 | `ed_smg.py`, `ed_check*.py`, `single.py`, `ed_table.py`, `ed_table.out` | exact diagonalization with six-fermion terms |
 | `trotter_test.py`, `trotter_test.out` | first- and second-order sweeps on 2 x 2 at g = 5.5 |
-| `count2033.py`, `count_final.py`, `count_final.out` | register and T count in the repository conventions |
+| `count2033.py`, `count_final.py`, `count_final.out` | register and T count in the repository conventions (4 T per Toffoli since the ruling of 2026-12-20, was 7; `count_final.out` is the rerun) |
 
 The model (`_model_2033_ladder`) ports `count2033.py` and carries the emulated numbers as `LADDER_EMULATION`. The tests
 rerun the 48 x 4 static calibration and the 32 x 4 Ehrenfest run (`estimates/ch09_emulation.py`) and parse the other
