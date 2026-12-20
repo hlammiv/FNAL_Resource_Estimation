@@ -602,11 +602,14 @@ def count_by_block(c: Circuit) -> dict:
     return out
 
 
-def weighted_depth(c: Circuit, w_toffoli: float = 1.0, w_t: float = 1.0, w_rot: float = 1.0) -> float:
+def weighted_depth(c: Circuit, w_toffoli: float = 1.0, w_t: float = 1.0, w_rot: float = 1.0,
+                   w_measure: float = 0.0) -> float:
     """Non-Clifford depth by as-soon-as-possible scheduling on the circuit's own qubits. A gate starts when
-    all its qubits are free and lasts its weight (Clifford and measurement 0). A conditioned gate also waits
-    for the qubit whose measurement it reads. No limit on rotations in flight."""
-    w = {"clifford": 0.0, "measure": 0.0, "t": w_t, "toffoli": w_toffoli, "rot": w_rot}
+    all its qubits are free and lasts its weight (Clifford 0, a mid-circuit measurement `w_measure`). A
+    conditioned gate also waits for the qubit whose measurement it reads. No limit on rotations in flight.
+    w_measure = 0 gives the T-depth, 1 the reaction depth of the ruling of 2026-12-20 (one reaction time per
+    layer of measurements with feed-forward, independent measurements in one layer counted once)."""
+    w = {"clifford": 0.0, "measure": w_measure, "t": w_t, "toffoli": w_toffoli, "rot": w_rot}
     free = [0.0] * c.n_qubits
     cl_free = [0.0] * max(c.n_clbits, 1)
     for op, kind in zip(c.ops, c.kinds()):

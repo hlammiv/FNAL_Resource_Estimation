@@ -6,6 +6,7 @@
   "fixed_t": "t and tdg gates in the circuit",
   "and_erasure": "measured variant: H, measurement, classically controlled CZ and X, no T. toffoli variant: a second ccx",
   "t_depth": "longest path, Toffoli = 1 layer, T = 1 layer, rz = c_T layers, AND erasures and Clifford gates 0",
+  "reaction_depth": "the same path with each AND erasure (measurement with Clifford feed-forward) one layer, the reaction depth of the ruling of 2026-12-20",
   "logical_qubits": "allocated registers, no synthesis ancilla",
   "counts": "per shot, one machine, serial"
  },
@@ -36,12 +37,12 @@
    12665.81
   ],
   "built_ladder_t_shot_s": [
-   0.0158881,
-   0.12675809999999998
+   0.031208100000000003,
+   0.25330810000000004
   ],
   "t_shot_s": [
-   0.01175813319818281,
-   0.08959813319818281
+   0.01584100809711776,
+   0.09834100809711777
   ],
   "system_qubits": 40,
   "n_anc": [
@@ -691,6 +692,8 @@
    "t_total": 11777.115395857687,
    "n_rot_within_eps_rot_of_quarter_pi": 14,
    "t_depth": 1822.7051319525635,
+   "reaction_depth": 3354.7051319525635,
+   "measurement_layers_alone": 1569.0,
    "t_depth_toffoli_layers_only": 1563.0,
    "groups": {
     "fourier_state": {
@@ -1006,6 +1009,8 @@
    "t_total": 22774.115395857687,
    "n_rot_within_eps_rot_of_quarter_pi": 14,
    "t_depth": 3354.7051319525635,
+   "reaction_depth": 3354.7051319525635,
+   "measurement_layers_alone": 0.0,
    "t_depth_toffoli_layers_only": 3095.0,
    "groups": {
     "fourier_state": {
@@ -1301,6 +1306,8 @@
    "t_total": 89617.11539585769,
    "n_rot_within_eps_rot_of_quarter_pi": 14,
    "t_depth": 12909.705131952564,
+   "reaction_depth": 25564.705131952534,
+   "measurement_layers_alone": 12675.0,
    "t_depth_toffoli_layers_only": 12650.0,
    "groups": {
     "fourier_state": {
@@ -1673,6 +1680,8 @@
    "t_total": 178454.1153958577,
    "n_rot_within_eps_rot_of_quarter_pi": 14,
    "t_depth": 25564.705131952534,
+   "reaction_depth": 25564.705131952534,
+   "measurement_layers_alone": 0.0,
    "t_depth_toffoli_layers_only": 25305.0,
    "groups": {
     "fourier_state": {
@@ -2000,6 +2009,8 @@
     "t_fixed": 1,
     "t_total": 11456.593135058245,
     "t_depth": 1578.813556381319,
+    "reaction_depth": 3110.813556381319,
+    "measurement_layers_alone": 1569.0,
     "t_depth_toffoli_layers_only": 1563.0,
     "t_saved": 320.52226079944194,
     "t_saved_fraction": 0.02721568482823713,
@@ -2110,6 +2121,8 @@
     "t_fixed": 1,
     "t_total": 22453.593135058247,
     "t_depth": 3110.813556381319,
+    "reaction_depth": 3110.813556381319,
+    "measurement_layers_alone": 0.0,
     "t_depth_toffoli_layers_only": 3095.0,
     "t_saved": 320.5222607994401,
     "t_saved_fraction": 0.014073971929453687,
@@ -2220,6 +2233,8 @@
     "t_fixed": 1,
     "t_total": 89296.59313505824,
     "t_depth": 12665.81355638132,
+    "reaction_depth": 25320.81355638132,
+    "measurement_layers_alone": 12675.0,
     "t_depth_toffoli_layers_only": 12650.0,
     "t_saved": 320.52226079945103,
     "t_saved_fraction": 0.0035765741776404725,
@@ -2330,6 +2345,8 @@
     "t_fixed": 1,
     "t_total": 178133.59313505824,
     "t_depth": 25320.81355638132,
+    "reaction_depth": 25320.81355638132,
+    "measurement_layers_alone": 0.0,
     "t_depth_toffoli_layers_only": 25305.0,
     "t_saved": 320.52226079945103,
     "t_saved_fraction": 0.0017961046182008702,

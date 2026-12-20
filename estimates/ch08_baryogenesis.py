@@ -255,7 +255,8 @@ RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (H. Lamm. Circuit: circuits/ch08_s
     0.222 second order and the headline form. Its log ratio between 10 and 20 steps is 30% high at first order
     and 8% high at second order. On 3x2 periodic at N_phi = 8 the same log ratio is 24% high at first order and
     14% high at second order.
-  Not ruled and unchanged: couplings, shots, the slope design, the wall-time rule, the 2033 rows.
+  Not ruled and unchanged: couplings (stand-ins since 2026-12-20), shots, the slope design, the wall-time rule, the
+  2033 rows.
 FAMILY ROW, RULING 2026-12-19 (H. Lamm, after R4)
   The 8^2 family row moves from N_phi = 4 to N_phi = 8 (3 qubits per site, 12 steps, n_phi_family). Its eight
   field values are 0.96 apart against a site width of 0.53 (1.8 site widths), and the first oscillator gap on that
@@ -263,6 +264,17 @@ FAMILY ROW, RULING 2026-12-19 (H. Lamm, after R4)
   150-250. c_T 624.3, 479,448.88 T raw (480,928.98 with the last centering layer). The QFT at n_q = 3 has one
   controlled-T, so the circuit uses the 30 workspace qubits and has 1,536 Toffolis. The N_phi = 4 numbers stay as
   records (superseded_family_8x8_nphi4_*: gate count only, 61% first-gap error), out of INSTANCE_ROWS.
+RULING 2026-12-20 (H. Lamm, after the same circuit)
+  Measurement time. The headline shot uncomputes its 4,320 QFT AND ancillas by mid-circuit measurements with
+    Clifford feed-forward (1,536 in the N_phi = 8 family row). A layer of them waits one reaction time
+    (meas_layer_s, common.MEAS_LAYER_TIME_S). The circuit's walk has 240 measurement layers in sequence (12 per
+    step) and they add in full to its T-depth (meas_layers_circuit_2028). The reaction depth is 29,940-38,740
+    against the T-depth 29,700-38,500, N_T / D_R 23.5-30.4 against F* 23.6-30.6. Both are above 10, so the T
+    supply sets each shot and the wall stays 6.8 h. The printed F* stays N_T / D_T as Ch. 1 defines it. The
+    family row (72 layers, record meas_layers_family_2028) has no wall. The 2033 rows are not changed.
+  Couplings. The 2028 benchmark's couplings are stand-ins, lambda m^2 / 2 g^2 = 0.5 and lambda = 0.194 m_phi, as in
+    the circuit (alpha_stand_in_2028, lambda_stand_in_2028). The counts do not depend on them.
+  Boundary. The lattice is periodic (links_per_site = 2), as the circuit is. The chapter now says so.
 """
 
 from __future__ import annotations
@@ -275,7 +287,7 @@ from estimates.common import (RFI_SRC, RFI_LQ_2028, RFI_T_2028, RFI_LQ_2033, RFI
 from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive,
                               CircuitStatus, Result, Published, ERAS,
                               EPS_SYN, EPS_SYN_SRC, SYNTHESIS_SRC, eps_rot_for, t_per_rotation, toffoli_t,
-                              depth_exports, REACTION_TIME_S)
+                              depth_exports, REACTION_TIME_S, MEAS_LAYER_TIME_S, MEAS_LAYER_SRC)
 
 TEX = "app05"          # applications/app05_baryogenesis.tex
 SEC_PER_YR = 365.25 * 86400.0
@@ -523,6 +535,35 @@ class Assumptions:
                                          "t_depth_2033 by the rotation-layer count per step, ceil(10440/A): "
                                          "7.2e5 x 317/261 = 8.74e5 and 2.87e6 x 3480/1044 = 9.57e6",
                                          "factory.json ch08 runs 2-5, rescaled")
+
+    # ---- ruling 2026-12-20 (H. Lamm), after the explicit circuit ---------------------------------------------------
+    # Mid-circuit measurements take time. The headline shot uncomputes each of its 4,320 QFT AND ancillas by a
+    # measurement with Clifford feed-forward (1,536 in the N_phi = 8 family row). A layer of them waits one reaction
+    # time, as a non-Clifford layer does. The layers on the longest path add to the T-depth (the reaction depth).
+    meas_layer_s: Tagged = Assumed(MEAS_LAYER_TIME_S, "time of one layer of mid-circuit measurements with Clifford "
+                                   "feed-forward: one reaction time, as for a non-Clifford layer. Independent "
+                                   "measurements in one layer count once (ruling 2026-12-20)", MEAS_LAYER_SRC)
+    meas_layers_circuit_2028: Tagged = Assumed(240, "COMPUTED: measurement layers in sequence in the explicit 20-step "
+                                               "headline circuit, 12 per step (6 per site per step, two sites on each "
+                                               "of 6 of the 30 shared ancillas). Its walk with each measurement one "
+                                               "layer is 240 above its T-depth with no limit on rotations in flight "
+                                               "(16,976 against 16,736), thus the layers add in full",
+                                               "circuits/ch08_scalar_bubble/counts.json instances.bubble_6x6_nphi16."
+                                               "variants.measure_second_order_readout_dropped.measurement_layers")
+    meas_layers_family_2028: Tagged = Assumed(72, "COMPUTED, record: measurement layers in sequence in the 12-step "
+                                              "N_phi = 8 family circuit (1,536 measurements, 6 layers per step). The "
+                                              "family row has no wall", "circuits/ch08_scalar_bubble/counts.json "
+                                              "instances.family_8x8_nphi8.variants."
+                                              "measure_second_order_readout_dropped.measurement_layers")
+    # ---- ruling 2026-12-20: the couplings of the 2028 benchmark are stand-ins --------------------------------------
+    alpha_stand_in_2028: Tagged = Assumed(0.5, "stand-in lambda m_phi^2 / 2 g^2 of the 2028 benchmark circuit. The gate "
+                                          "counts do not depend on it (no angle is a multiple of pi/4). Whether it "
+                                          "gives a decay in the time window is not checked",
+                                          "circuits/ch08_scalar_bubble/build.py ALPHA_STAND_IN")
+    lambda_stand_in_2028: Tagged = Assumed(0.194, "stand-in lambda / m_phi of the 2028 benchmark circuit, the value at "
+                                           "which the uniform-path action on the 6^2 lattice equals the action the "
+                                           "assumed decrement implies (8.06 against 8.05). The counts do not depend on it",
+                                           "circuits/ch08_scalar_bubble/build.py LAMBDA_STAND_IN")
 
     # ---- state preparation, flag contrast, bath and fault model --------------------
     am_f: Tagged = Assumed(0.5, "fermion Wilson mass a m_f in the symmetric phase: not fixed by the chapter, taken equal to "
@@ -943,6 +984,20 @@ def _model_2028(a: Assumptions) -> Result:
     # factory.json's depth is banked (/3.3); the unreduced circuit has 3.3x the rotation layers (RV1118-8d)
     t_depth = (float(a.t_depth_2028.lo) * red * depth_scale, float(a.t_depth_2028.hi) * red * depth_scale)   # 2.97e4-3.85e4
     dx = depth_exports(t_point, t_depth, shots_equiv, a.t_gate_s, a.shot_overhead_s)
+    # ruling 2026-12-20: the measured uncomputes take one reaction time per layer. The circuit's 240 layers (12 per
+    # step) add to the T-depth, and each circuit's shot is the wall rule on the sum. F* = N_T / D_T stays the
+    # overview's. The reaction-depth F* is 23.5-30.4, above 10, so the T supply still sets both shots.
+    m_layer = float(a.meas_layer_s.lo) / REACTION_TIME_S
+    meas_late = float(a.meas_layers_circuit_2028.lo) * m_layer                     # 240
+    meas_early = meas_late * n_early / n_trot                                      # 120
+    d_react = (t_depth[0] + meas_late, t_depth[1] + meas_late)                     # 29,940-38,740
+    d_react_early = tuple(x * n_early / n_trot for x in t_depth)
+    d_react_early = (d_react_early[0] + meas_early, d_react_early[1] + meas_early)
+    dx_react = depth_exports(t_point, d_react, shots_equiv, a.t_gate_s, a.shot_overhead_s)
+
+    def _shot(t, d):     # wall rule, worst end of the depth band
+        return max(t * gt, d * REACTION_TIME_S) + t0
+    slope_wall_react_s = shots_per_time * (_shot(t_point, d_react[1]) + _shot(t_early, d_react_early[1]))
     # record: the vacuum bounce action the decrement implies on 6^2 (A = 36 a^2 = 9/m^2): Gamma/A = delta/(A t)
     area_2028 = v * float(a.a_mphi.lo) ** 2
     bounce_action = bounce_action_implied(delta_late / (area_2028 * t_window))   # ~8.0
@@ -1112,6 +1167,14 @@ def _model_2028(a: Assumptions) -> Result:
         "n_trot_family_record": n_fam, "t_depth_scaled": t_depth,
         "bounce_action_implied_2028": bounce_action, "area_2028_over_mphi2": area_2028,
         "slope_shots_full_equiv": shots_equiv,
+        # ruling 2026-12-20: the measured uncomputes at one reaction time per layer (records and the wall check)
+        "n_mid_circuit_measurements": n_toffoli, "meas_layers": meas_late, "meas_layers_early": meas_early,
+        "reaction_depth_per_shot": d_react, "reaction_depth_early": d_react_early,
+        "f_star_reaction": dx_react["f_star"], "depth_exports_reaction": dx_react,
+        "slope_wall_min_with_measurement_layers": slope_wall_react_s / 60.0,
+        "family_8x8_nphi8_n_mid_circuit_measurements": 2 * qft_toffolis(fam8["n_q"]) * fam8["site_steps"],
+        "family_8x8_nphi8_meas_layers": float(a.meas_layers_family_2028.lo),
+        "alpha_stand_in": float(a.alpha_stand_in_2028.lo), "lambda_over_mphi_stand_in": float(a.lambda_stand_in_2028.lo),
         "slope_wall_min": slope_wall_s / 60.0, "slope_wall_min_raw": slope_wall_raw_s / 60.0,
         "slope_wall_min_if_reduced": slope_wall_reduced_s / 60.0,
         "slope_wall_over_single_time": slope_wall_s / wall_s,
@@ -1119,7 +1182,7 @@ def _model_2028(a: Assumptions) -> Result:
         "baseline_ok": dx["baseline_ok"],
         "shot_s": t_point * gt + t0,                         # 'Maximum circuit time 0.16 s'
         "wall_first_result_s": None,                         # one tier: the benchmark point is the first result
-        "wall_campaign_s": slope_wall_s,
+        "wall_campaign_s": slope_wall_react_s,              # = slope_wall_s: F* > 10 with the measurement layers
     }
     notes = (
         f"c_T derived here: 55 R_Z + 64 T per site-step for the N_phi=16 scalar; N_rot = 55 x 432 = "
@@ -1151,10 +1214,16 @@ def _model_2028(a: Assumptions) -> Result:
         f"({t_early:.4g} and {t_point:.4g} T; decrement {delta_late:.3g} at the late time, {slope_shot_factor:.1f}x the "
         f"single-time count); {slope_wall_s / 3600:.1f} h per point ({slope_wall_reduced_s / 3600:.1f} h with the 3.3x). "
         f"T-depth {t_depth[0]:.3g}-{t_depth[1]:.3g} (factory.json x 3.3 x 20/12, unreduced), F* {dx['f_star'][0]:.1f}-{dx['f_star'][1]:.1f}.",
+        f"Ruling 2026-12-20: the {n_toffoli} measured uncomputes take one reaction time per layer. The circuit has "
+        f"{meas_late:.0f} layers in sequence, so the reaction depth is {d_react[0]:.5g}-{d_react[1]:.5g} and "
+        f"N_T / D_R is {dx_react['f_star'][0]:.1f}-{dx_react['f_star'][1]:.1f}. The T supply still sets each shot, "
+        f"and the wall stays {slope_wall_react_s / 3600:.1f} h. The couplings of the circuit are stand-ins, "
+        f"lambda m^2 / 2 g^2 = {float(a.alpha_stand_in_2028.lo)} and lambda = {float(a.lambda_stand_in_2028.lo)} m_phi. "
+        "The counts do not depend on them. The lattice is periodic (two links per site).",
     )
     return Result(era="2028", lq=(lq, lq), hard_ops=(t_point, t_point), breakdown=breakdown,
                   intermediates=inter, shots=(2 * shots_per_time, 2 * shots_per_time),
-                  wall_time_s=(slope_wall_s, slope_wall_s),
+                  wall_time_s=(slope_wall_react_s, slope_wall_react_s),
                   epsilon_l=(eps_l, eps_l), notes=notes)
 
 

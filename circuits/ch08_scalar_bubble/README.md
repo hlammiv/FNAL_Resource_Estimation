@@ -184,7 +184,7 @@ Result of the last run (2026-12-19, with the N_phi = 8 family row): 280 tests pa
 - The assumption of the headline. That the readout is in the field basis is a ruling. The false-vacuum projector is not built, so no test can check it.
 - The physics of the instance: the Trotter error at omega_max dt = 0.57, the digitization error, and whether the stand-in couplings give a decay in the window. No test covers them on the benchmark lattice. The first two were sized on toy problems, for the first-order and for the headline product (section 10).
 - The second independent review did not cover the 8^2 circuit at N_phi = 16 (section 10).
-- The T-depth is a schedule on the circuit's own qubits with no routing and no limit from magic-state supply. The time of a measurement and its classical feed-forward is taken as zero. It is not a compiled lattice-surgery depth.
+- The T-depth is a schedule on the circuit's own qubits with no routing and no limit from magic-state supply. The time of a measurement and its classical feed-forward is taken as zero in the T-depth. The reaction depth of the ruling of 2026-12-20 counts each measurement layer as one more layer (`reaction_depth`, `measurement_layers` in `counts.json`). Neither is a compiled lattice-surgery depth.
 - Minimality. The counts are upper bounds for these constructions. The CNOT ladders were not optimized.
 - The suite checks the `no_ancilla` variant and the variants with other workspace sizes on reduced lattices only. `independent_check.py` checks them block by block at full size (section 10).
 
@@ -284,6 +284,8 @@ At N_phi = 4 the QFT is one controlled-S and uses no ancilla, so the three `cpha
 The early-time circuit of the slope measurement, 6^2 at 10 steps: 443,341 T, the model's `slope_t_early`. With the circuit counts at both times, the model's 1.8e4 shots per time and its 1e-6 s per T gate, the campaign is 24,354 s in the circuit and in the model, 6.8 h. The first-order circuit with the last centering layer had 444,965 T and 24,413 s.
 
 T-depth. Convention: a Toffoli is one layer, a T gate one layer, a rotation 21.8 layers, each gate as soon as its qubits are free, no limit on rotations in flight. The 6^2 headline has 16,736 with 30 workspace qubits. The model's input is 29,700 to 38,500 (`t_depth_scaled`), formed with at most 29 to 30 rotations in flight. A greedy schedule of this circuit with that limit has 1,369 and 1,322 rotation layers, 29,847 and 28,823 at 21.8 per layer, at the model's lower end. With 10 rotations in flight it is 86,381. The model records the three numbers (`t_depth_circuit_unlimited_2028`, `rotation_layers_circuit_2028`) and no wall uses them. The 8^2, N_phi = 16 headline has 11,545, and 30,817 and 31,888 with 30 and 29 rotations in flight. The 8^2, N_phi = 8 headline has 6,980, and 15,290 and 15,801 with 30 and 29 rotations in flight. Its workspace sweep is in `counts.json`: 193 qubits and a T-depth of 59,602 with one workspace qubit, 256 and 5,255 with one per site.
+
+Reaction depth (ruling 2026-12-20). The same walk with each mid-circuit measurement one layer: the 6^2 headline's 4,320 measurements form 240 layers in sequence (12 per step), and its reaction depth is 16,976, 240 above its T-depth. The 8^2, N_phi = 8 headline's 1,536 form 72 layers, reaction depth 7,052. The model adds the 240 layers to its T-depth input (`meas_layers_circuit_2028`). The T supply still sets the shot, so no wall moves.
 
 Workspace of the 6^2 headline (T total unchanged):
 

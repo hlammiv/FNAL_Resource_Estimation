@@ -1275,8 +1275,16 @@ def test_model_values_and_ratios_after_the_ruling(model):
     for i, d in enumerate((100, 600)):
         assert abs(stored["without_prepare_dagger"]["circuit"][f"D{d}_measured"]["t_depth"]
                    - sm["circuit_ladder_t_depth"][i]) < 0.01
-    assert sm["built_ladder_t_shot_s"] == pytest.approx([0.0158881, 0.1267581], abs=1e-7)
-    assert sm["t_shot_s"] == pytest.approx([0.0117581, 0.0895981], abs=1e-7)
+    # ruling 2026-12-20: the walls charge one reaction time per layer of erasure measurements. The built ladder's
+    # reaction depth is the walk with each measured erasure one layer (0.0159 and 0.1268 s before), and the
+    # headline takes the AND tree's reaction depth (0.0118 and 0.0896 s before)
+    assert sm["built_ladder_t_shot_s"] == pytest.approx([0.0312081, 0.2533081], abs=1e-7)
+    assert sm["t_shot_s"] == pytest.approx([0.0158410, 0.0983410], abs=1e-7)
+    for i, d in enumerate((100, 600)):
+        w = stored["without_prepare_dagger"]["circuit"][f"D{d}_measured"]
+        assert abs(w["reaction_depth"] - a.circuit_ladder_reaction_depth.value[i]) < 0.01
+        assert w["reaction_depth"] == stored["without_prepare_dagger"]["circuit"][f"D{d}_toffoli"]["t_depth"]
+        assert w["measurement_layers_alone"] == (1569, 12675)[i]
     # largest D under the reference count
     ld = stored["largest_d_under_reference_count"]
     assert (ld["model_d_break"], ld["model_d_break_before_ruling"]) == (671, 596) == (im["d_break"], 596)

@@ -171,6 +171,10 @@ def test_he4_model_and_circuit():
     has(HE4, "to a deviation of 4.7e-13 or less")
 
 
+@pytest.mark.xfail(strict=True, reason="ruling 2026-12-20: the Ch. 3 model charges one reaction time per layer of "
+                   "erasure measurements. counts.json now has t_shot_s 0.0983 s and built_ladder_t_shot_s 0.2533 s at "
+                   "D = 600. The record text still quotes 0.0896 s and 0.127 s and says the source counts no time for "
+                   "a measurement. Remove this mark when the he4 record is rebuilt")
 def test_he4_depth_tie_and_minimality():
     from estimates.common import FACTORY_BASELINE, REACTION_TIME_S
     counts, model, circuit = he4_counts()

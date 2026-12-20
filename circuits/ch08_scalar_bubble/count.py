@@ -16,6 +16,8 @@ T-depth: a Toffoli is one layer, a T gate one layer, a rotation c_T layers, each
 free (build.weighted_depth), with no limit on rotations in flight. A second figure caps the rotations in
 flight (build.rotation_layers with a cap) and multiplies the layers by c_T, which is how the model's 2028
 T-depth input was formed. Measurements and classically conditioned Clifford gates take no time in either.
+Reaction depth (ruling 2026-12-20): the uncapped path with each mid-circuit measurement one layer.
+`measurement_layers` is the number of measurement layers in sequence alone.
 """
 from __future__ import annotations
 
@@ -157,6 +159,8 @@ def walk(c: B.Circuit, inst: B.Instance, with_depth: bool = True) -> dict:
     if with_depth:
         layers = B.rotation_layers(c)
         out["t_depth"] = B.weighted_depth(c, 1.0, 1.0, c_rot)
+        out["reaction_depth"] = B.weighted_depth(c, 1.0, 1.0, c_rot, w_measure=1.0)
+        out["measurement_layers"] = B.weighted_depth(c, 0.0, 0.0, 0.0, w_measure=1.0)
         out["rotation_layers"] = layers
         out["rotation_layers_width_capped"] = {str(k): B.rotation_layers(c, k) for k in DEPTH_CAPS}
         out["t_depth_width_capped_estimate"] = {k: v * c_rot for k, v in
@@ -291,6 +295,7 @@ def main() -> dict:
                 w = walk(c, inst)
                 rec["workspace_sweep"][str(nw)] = dict(
                     logical_qubits=w["logical_qubits"], t_total=w["t_total"], t_depth=w["t_depth"],
+                    reaction_depth=w["reaction_depth"], measurement_layers=w["measurement_layers"],
                     rotation_layers=w["rotation_layers"],
                     rotation_layers_width_capped=w["rotation_layers_width_capped"],
                     t_depth_width_capped_estimate=w["t_depth_width_capped_estimate"])

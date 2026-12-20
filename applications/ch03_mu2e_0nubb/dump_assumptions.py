@@ -42,7 +42,8 @@ GROUPS = [
         "t_be_topdown", "be_queries_2028", "gamma_trunc", "gamma_256", "gamma_512", "select_and_deficit",
         "insertion_t_per_toffoli", "qrom_t_per_amplitude", "d_amplitudes", "d_plausible", "he4_d_fid99",
         "he4_d_fid999", "he4_d_dipole_1pct", "li7_d_fid99", "li7_d_fid999", "li7_d_bias_fid99", "qrom_passes",
-        "loads_per_shot", "load_angle_error", "mlae_estimator_constant", "circuit_ladder_t_depth"]),
+        "loads_per_shot", "load_angle_error", "mlae_estimator_constant", "circuit_ladder_t_depth",
+        "circuit_logical_qubits", "meas_layer_s", "circuit_ladder_reaction_depth"]),
     ("2028 benchmark: the 4He dipole operator", [
         "he4_charge_radius_fm", "proton_radius_fm", "hbarc_mev_fm", "m_mu_mev", "m_nucleon_mev", "z_he4",
         "mass_number_he4"]),

@@ -680,11 +680,14 @@ def used_qubits(c: Circuit) -> int:
     return len({q for op in c.ops for q in op_qubits(op)})
 
 
-def weighted_depth(c: Circuit, w_toffoli: float = 1.0, w_t: float = 1.0, w_rot: float = 1.0) -> float:
-    """Longest path with Toffoli, T and rotation weights. Clifford gates, AND erasures and the measurement
-    take no time but keep the order on their qubits."""
+def weighted_depth(c: Circuit, w_toffoli: float = 1.0, w_t: float = 1.0, w_rot: float = 1.0,
+                   w_measure: float = 0.0) -> float:
+    """Longest path with Toffoli, T and rotation weights. Clifford gates and the final measurement take no time
+    but keep the order on their qubits. An AND erasure (mid-circuit measurement with Clifford feed-forward) takes
+    `w_measure`: 0 gives the T-depth, 1 the reaction depth of the ruling of 2026-12-20 (one reaction time per
+    layer of measurements, independent measurements in one layer counted once)."""
     ready = [0.0] * c.n_qubits
-    weight = {"toffoli": w_toffoli, "t": w_t, "rot": w_rot}
+    weight = {"toffoli": w_toffoli, "t": w_t, "rot": w_rot, "and_erasure": w_measure}
     for op in c.ops:
         qs = op_qubits(op)
         t = max(ready[q] for q in qs) + weight.get(classify(op), 0.0)

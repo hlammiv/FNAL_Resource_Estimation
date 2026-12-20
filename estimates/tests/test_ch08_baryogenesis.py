@@ -1272,3 +1272,43 @@ def test_model_equals_the_explicit_circuit_line_item_by_line_item(a, r28, name):
         _close(early[c["headline"]["variant"]]["t_total"], i["slope_t_early"], 1e-12)
         _close(early["campaign_seconds"]["circuit"], r28.wall_time_s[0], 1e-12)
 
+
+
+def test_ruling_2026_12_20_measurement_time_couplings_boundary(a, r28):
+    """Ruling of 2026-12-20. (1) The 4,320 measured uncomputes take one reaction time per layer. The circuit has
+    240 layers in sequence, the reaction depth is the T-depth plus 240, N_T / D_R is still above 10, and the wall
+    stays 6.8 h. The printed F* stays N_T / D_T. (2) The couplings are stand-ins and the counts do not depend on
+    them. (3) The lattice is periodic. The chapter states (2) and (3) in the Setup row."""
+    from estimates import common as c
+    i = r28.intermediates
+    assert a.meas_layer_s.value == c.MEAS_LAYER_TIME_S == c.REACTION_TIME_S
+    assert a.meas_layer_s.prov is Provenance.ASSUMED and "2026-12-20" in a.meas_layer_s.src
+    assert i["n_mid_circuit_measurements"] == i["n_toffoli"] == 4320
+    assert i["family_8x8_nphi8_n_mid_circuit_measurements"] == 1536
+    assert i["meas_layers"] == 240 and i["meas_layers_early"] == 120 and i["family_8x8_nphi8_meas_layers"] == 72
+    _close(i["reaction_depth_per_shot"][0], i["t_depth_per_shot"][0] + 240, 1e-12)
+    _close(i["reaction_depth_per_shot"][1], i["t_depth_per_shot"][1] + 240, 1e-12)
+    assert tuple(round(x, 1) for x in i["f_star_reaction"]) == (23.5, 30.4)
+    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (24, 31)          # printed F*, N_T / D_T
+    assert min(i["f_star_reaction"]) > 10
+    _close(i["slope_wall_min_with_measurement_layers"], i["slope_wall_min"], 1e-12)
+    _close(r28.wall_time_s[0], i["slope_wall_min"] * 60, 1e-12)
+    assert i["alpha_stand_in"] == 0.5 and i["lambda_over_mphi_stand_in"] == 0.194
+    assert a.links_per_site.lo == 2
+    cj = _circuit_json("counts.json")
+    head = cj["instances"]["bubble_6x6_nphi16"]["variants"]["measure_second_order_readout_dropped"]
+    assert head["n_measure"] == 4320 and head["measurement_layers"] == a.meas_layers_circuit_2028.value
+    assert abs(head["reaction_depth"] - head["t_depth"] - 240) < 1e-6
+    fam = cj["instances"]["family_8x8_nphi8"]["variants"]["measure_second_order_readout_dropped"]
+    assert fam["n_measure"] == 1536 and fam["measurement_layers"] == a.meas_layers_family_2028.value
+    assert (cj["stand_ins"]["alpha"], cj["stand_ins"]["lam_over_mphi"]) == (a.alpha_stand_in_2028.value,
+                                                                          a.lambda_stand_in_2028.value)
+
+
+def test_ruling_2026_12_20_text():
+    if not TEX.exists():
+        pytest.skip("chapter .tex not on disk")
+    box28 = TEX.read_text().split("2028 benchmark: pure-scalar")[1].split("end{benchmarkbox}")[0]
+    assert (r"periodic $6^2$ 2+1D lattice, $am_\phi{=}0.5$, stand-in couplings $\lambda m_\phi^2/2g^2{=}0.5$, "
+            r"$\lambda{=}0.194\,m_\phi$ (counts independent of them)") in box28
+    assert "uniform-path Euclidean action and the explicit circuit" in box28

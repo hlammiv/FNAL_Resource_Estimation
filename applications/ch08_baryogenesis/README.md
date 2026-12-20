@@ -34,7 +34,7 @@ Test status in this repository: 62 passed, 5 skipped. Seven of the test cases co
 
 Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass (lines 293-577). The model has a single dataclass. The rows are grouped by its section comments, and each row states which instance it serves. The provenance tags are the code's own. **Cited** means a published source or report-wide ruling gives the value. **Assumed** means a working assumption the model declares. **Stated-not-derived** means a chapter value taken without a derivation; many of these are printed values the tests compare against the model. Source tags of the form `app05:NN` name the chapter; their line numbers do not match the current file, so find the passage by the quoted phrase. Some quoted phrases (for example in `c_t_2028_quoted`, `eps_l_2033_base_quoted`, `lq_two_register_quoted`, `shots_2028`, `t_gate_s`) are not in the current chapter text; those values are model inputs the chapter uses without printing them.
 
-113 fields: Cited 9, Assumed 41, Stated-not-derived 63
+118 fields: Cited 9, Assumed 46, Stated-not-derived 63
 
 **Lattice and registers**
 
@@ -155,6 +155,21 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 | `rotation_layers_circuit_2028` | (1322, 1369) | Assumed | circuits/ch08_scalar_bubble/counts.json | RECORD, not used by any wall (ruling 2026-12-19): rotation layers of the same circuit with at most 30 and at most 29 rotations in flight. Times the T per rotation they give 28,823 and 29,847, next to the lower end of the t_depth_2028 input scaled to 20 steps (29,700). That input is unchanged. It treats the 30 ancillas as synthesis ancillas of the rotations in flight, and in the explicit circuit the 30 are the AND ancillas of the Fourier transforms |
 | `t_depth_2033` | (720000, 2870000) | Assumed | factory.json ch08 runs 2-5 | T-depth per base circuit: A = 40 (bath ancillas borrowed during the closed scattering segments) to A = 10 (workspace only) |
 | `t_depth_2033_first` | (870000, 9600000) | Assumed | factory.json ch08 runs 2-5, rescaled | T-depth per first-result Delta-n base circuit: the 7-qubit label leaves A = 33 (bath borrowed) to A = 3 (workspace only). Scaled from t_depth_2033 by the rotation-layer count per step, ceil(10440/A): 7.2e5 x 317/261 = 8.74e5 and 2.87e6 x 3480/1044 = 9.57e6 |
+
+**ruling 2026-12-20 (H. Lamm), after the explicit circuit**
+
+| field | value | provenance | source | note |
+|---|---|---|---|---|
+| `meas_layer_s` | 1e-05 | Assumed | arxiv_1905_09749; ruling H. Lamm 2026-12-20 | time of one layer of mid-circuit measurements with Clifford feed-forward: one reaction time, as for a non-Clifford layer. Independent measurements in one layer count once (ruling 2026-12-20) |
+| `meas_layers_circuit_2028` | 240 | Assumed | circuits/ch08_scalar_bubble/counts.json instances.bubble_6x6_nphi16.variants.measure_second_order_readout_dropped.measurement_layers | COMPUTED: measurement layers in sequence in the explicit 20-step headline circuit, 12 per step (6 per site per step, two sites on each of 6 of the 30 shared ancillas). Its walk with each measurement one layer is 240 above its T-depth with no limit on rotations in flight (16,976 against 16,736), thus the layers add in full |
+| `meas_layers_family_2028` | 72 | Assumed | circuits/ch08_scalar_bubble/counts.json instances.family_8x8_nphi8.variants.measure_second_order_readout_dropped.measurement_layers | COMPUTED, record: measurement layers in sequence in the 12-step N_phi = 8 family circuit (1,536 measurements, 6 layers per step). The family row has no wall |
+
+**ruling 2026-12-20: the couplings of the 2028 benchmark are stand-ins**
+
+| field | value | provenance | source | note |
+|---|---|---|---|---|
+| `alpha_stand_in_2028` | 0.5 | Assumed | circuits/ch08_scalar_bubble/build.py ALPHA_STAND_IN | stand-in lambda m_phi^2 / 2 g^2 of the 2028 benchmark circuit. The gate counts do not depend on it (no angle is a multiple of pi/4). Whether it gives a decay in the time window is not checked |
+| `lambda_stand_in_2028` | 0.194 | Assumed | circuits/ch08_scalar_bubble/build.py LAMBDA_STAND_IN | stand-in lambda / m_phi of the 2028 benchmark circuit, the value at which the uniform-path action on the 6^2 lattice equals the action the assumed decrement implies (8.06 against 8.05). The counts do not depend on it |
 
 **State preparation, flag contrast, bath and fault model**
 
@@ -357,6 +372,12 @@ Model against circuit, 6² headline (`counts.json`, variant `measure_second_orde
 | T total | 909,451.66 | 909,451.66 |
 
 The 8², N_φ = 16 row agrees on every item as well (286 qubits, 4,608 Toffolis, 42,240 rotations, 16,896 T gates, 972,343.21 T). So does the 8², N_φ = 8 row (222 qubits, 1,536 Toffolis, 21,504 rotations, 10,752 T gates, 479,448.88 T). The superseded 8², N_φ = 4 record agrees on every gate count (9,216 rotations, 4,608 T gates, 194,392.39 T) and differs in qubits, 128 in the circuit against 158 in the record. The 10-step early-time circuit has 443,340.83 T on both sides, so the campaign wall is the same 24,354 s. The tests are `test_ruling_2026_12_19_*` and `test_model_equals_the_explicit_circuit_line_item_by_line_item`.
+
+**Ruling of 2026-12-20 (author, after the same circuit).**
+
+- **Measurement time** (`meas_layer_s`, `meas_layers_circuit_2028`). The headline shot uncomputes its 4,320 QFT AND ancillas by mid-circuit measurements with Clifford feed-forward (1,536 in the N_φ = 8 family row). A layer of them waits one reaction time, 10 μs, as a non-Clifford layer does (`estimates.common.MEAS_LAYER_TIME_S`). The circuit's walk (`counts.json`, `measurement_layers`, `reaction_depth`) has 240 measurement layers in sequence, 12 per step, and they add in full to its depth: 16,976 against 16,736 with no limit on rotations in flight. The model adds them to its T-depth input: reaction depth 29,940-38,740, N_T / D_R = 23.5-30.4. That is above 10, so the T supply sets each shot and the wall stays 6.8 h. The printed F* = 24-31 stays N_T / D_T, as Ch. 1 defines it. The family row (72 layers) has no wall. The 2033 rows are not changed.
+- **Couplings** (`alpha_stand_in_2028`, `lambda_stand_in_2028`). The 2028 benchmark's couplings are stand-ins, λ m_φ²/2g² = 0.5 and λ = 0.194 m_φ, as in the circuit. The counts do not depend on them. The chapter's Setup row now says so.
+- **Boundary.** The lattice is periodic (two links per site), as in the circuit. The chapter's Setup row now says so.
 
 The Trotter error behind R1 was sized on a toy lattice, not on the benchmark: 2×2 periodic, N_φ = 16, 20 steps of the benchmark's τ from a Gaussian product state at the false vacuum. The probability that every site is below the barrier top after 20 steps is 0.240 exact, 0.184 at first order and 0.222 at second order and in the headline form. Its log ratio between 10 and 20 steps is 30% high at first order and 8% high at second order. On a 3×2 periodic lattice at N_φ = 8 it is 24% and 14% high (`circuits/ch08_scalar_bubble/README.md`, section 10).
 

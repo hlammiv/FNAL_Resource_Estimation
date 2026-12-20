@@ -292,6 +292,14 @@ def hwp_group(k: int, eps: float, synthesis: str = "rus",
 # Assumptions and passes them in. These helpers only fix the arithmetic and the names.
 
 REACTION_TIME_S = 10e-6        # t_r: one reaction time per sequential non-Clifford layer, arxiv_1905_09749
+# Mid-circuit measurement with feed-forward (ruling H. Lamm, 2026-12-20). A layer of mid-circuit measurements whose
+# outcomes select a Clifford correction (measured AND erasure, measured uncompute of an ancilla) waits for decoding
+# and feed-forward before the gates after the correction, as a non-Clifford layer does: one reaction time per
+# sequential layer. Independent measurements in one layer count once. A chapter adds the measurement layers on the
+# longest path of its shot to the T-depth and applies the wall rule to the sum D_R = D_T + D_M:
+# max(N_T t_gate, D_R t_r) + t_0. Chapters that use it: Ch. 3 and Ch. 8 (2028 benchmarks).
+MEAS_LAYER_TIME_S = REACTION_TIME_S
+MEAS_LAYER_SRC = "arxiv_1905_09749; ruling H. Lamm 2026-12-20"
 FACTORY_BASELINE = 10          # factories behind the report's 1 us per T convention (10 x one T per 10 us)
 FACTORY_SRC = "arxiv_1905_09749"
 SECONDS_PER_YEAR = 365.25 * 86400.0   # Julian year; every chapter model aliases this (2026-10-09; ch05/ch06 used 3.156e7)

@@ -270,6 +270,22 @@ RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (author rulings R1 to R6 on the 20
   superseded_2026_12_19. The paper chapter (app11) still prints 3--5 h and changes to 3--4 h.
   The values before the ruling are computed by _model_2028_before_1219 and returned as the intermediate
   superseded_2026_12_19. ruling_2026_12_19_steps gives the change rule by rule.
+
+RULING 2026-12-20 (H. Lamm), after the same circuit:
+  Register. The 2028 peak is the circuit's allocation, 91 LQ at D = 100 and 106 at D = 600
+      (Assumptions.circuit_logical_qubits). The layout 40 + 10 + 3b - 1 = 85-88 was described and not built. It is
+      the record peak_lq_layout_superseded. MLAE 123 and the provisioned band 120-170 do not change.
+  Measurement time. The shot has 1571-12691 mid-circuit measurements with Clifford feed-forward (one per AND).
+      A layer of them waits one reaction time, as a non-Clifford layer does (meas_layer_s,
+      common.MEAS_LAYER_TIME_S). Each AND layer on the longest path brings one measurement layer, and the walls
+      take the reaction depth D_R = D_T + D_M by the wall rule max(N_T t_gate, D_R t_r) + t_0. Values (before in
+      brackets): AND tree D_R 1574-9824 [795-4920], F* = N_T / D_R 7.4-9.1 [14.7-18.2], shot 0.0158-0.0983 s
+      [0.0118-0.0896 s], run 311-1933 s = 5.2-32 min [3.9-29 min]. MLAE at D = 100: 0.113 s per circuit
+      [0.086 s], 45 s [35 s]. Built ladder (the circuit's own walk, circuit_ladder_reaction_depth 3111-25321):
+      0.0312-0.2533 s per shot, 613-4979 s = 10-83 min [312-2492 s]. 7Li at eps = 0.3: 3.2-5.1 h [2.7-4.2 h].
+      T counts, shots and eps_l do not change. The 2033 shot is not changed: its Gamma - 1 = 12899-49139 SELECT
+      erasure layers are 1.6e-4 to 3.0e-4 of its T-depth and F* stays above 10. The old values are
+      superseded_2026_12_20.
 """
 
 from __future__ import annotations
@@ -284,7 +300,8 @@ from estimates.common import (RFI_SRC, RFI_LQ_2028, RFI_T_2028, RFI_LQ_2033, RFI
 from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive,
                               CircuitStatus, Result, Published, ERAS, SYNTHESIS_SRC,
                               t_per_rotation, eps_per_rotation, eps_rot_for, EPS_SYN, EPS_SYN_SRC,
-                              T_PER_TOFFOLI, depth_exports, REACTION_TIME_S, FACTORY_BASELINE)
+                              T_PER_TOFFOLI, depth_exports, REACTION_TIME_S, FACTORY_BASELINE,
+                              MEAS_LAYER_TIME_S, MEAS_LAYER_SRC)
 
 TEX = "app11"
 RFI = RFI_SRC
@@ -632,6 +649,33 @@ class Assumptions:
                                              "headline T-depth is the AND-tree input",
                                              "circuits/ch03_he4_dipole_hadamard/counts.json "
                                              "without_prepare_dagger.circuit.D{100,600}_measured.t_depth")
+    # ---- ruling 2026-12-20, after the explicit circuit ----------------------------------------------------------
+    # (1) Register. The shot as built allocates 91 qubits at D = 100 and 106 at D = 600 (40 system, L enumeration,
+    # the load's pool, 13 phase-gradient, 1 test, 5 address). The layout of load_angle_cost (40 + 10 + 3b - 1 = 88 at
+    # D = 600, 85 at D = 100) was described and not built. It is superseded and kept as peak_lq_layout_superseded.
+    circuit_logical_qubits: Tagged = Assumed((91, 106),
+                                             "COMPUTED: logical qubits the explicit circuit of the shot without "
+                                             "PREPARE^dag allocates at D = 100 and D = 600, no synthesis ancilla. "
+                                             "Replaces the unbuilt layout's 85 and 88 (ruling 2026-12-20)",
+                                             "circuits/ch03_he4_dipole_hadamard/counts.json "
+                                             "without_prepare_dagger.circuit.D{100,600}_measured.logical_qubits")
+    # (3) Mid-circuit measurements. Each measured AND erasure is a measurement with Clifford feed-forward. One layer
+    # of them waits one reaction time, as a non-Clifford layer does (common.MEAS_LAYER_TIME_S). The measurement
+    # layers on the longest path add to the T-depth, and the wall rule takes the sum (reaction depth).
+    meas_layer_s: Tagged = Assumed(MEAS_LAYER_TIME_S,
+                                   "time of one layer of mid-circuit measurements with Clifford feed-forward: one "
+                                   "reaction time (decode and feed forward), as for a non-Clifford layer. "
+                                   "Independent measurements in one layer count once (ruling 2026-12-20)",
+                                   MEAS_LAYER_SRC)
+    circuit_ladder_reaction_depth: Tagged = Assumed((3110.81, 25320.81),
+                                                    "COMPUTED: longest path of the explicit circuit of the shot "
+                                                    "without PREPARE^dag at D = 100 and 600 with each measured "
+                                                    "AND erasure one layer (meas_layer_s) on top of the T-depth "
+                                                    "circuit_ladder_t_depth: 1532 and 12655 measurement layers. "
+                                                    "The built ladder's reaction depth (ruling 2026-12-20)",
+                                                    "circuits/ch03_he4_dipole_hadamard/counts.json "
+                                                    "without_prepare_dagger.circuit.D{100,600}_measured."
+                                                    "reaction_depth")
 
     # fields the formulas use as scalars; a (lo, hi) here would silently misprice a cell
     _SCALAR_FIELDS = ("eps_synth_total", "qubits_per_orb", "dt_gev_inv", "gap_large_mev", "gap_small_mev",
@@ -652,7 +696,7 @@ class Assumptions:
                       "gap_0plus_ensdf_mo100_mev", "gap_0plus_ensdf_ru100_mev",
                       "gap_al27_usdb_mev", "gap_al27_usdb_same_j_mev",
                       "eps_simplified", "lam_over_m_f7p3", "p_ref_f7p3", "lam_over_m_f7p3p1", "qdrift_eps",
-                      "load_angle_error")
+                      "load_angle_error", "meas_layer_s")
 
     def __post_init__(self):
         for f in fields(self):
@@ -1068,15 +1112,19 @@ def li7_2028(a: Assumptions) -> dict:
     shot = tuple(hadamard_shot_2028(a, gamma_max, x) for x in d)
     t_shot = tuple(s["t"] for s in shot)                                                      # 3.1e4, 5.0e4
     dh = tuple(depth_2028_hadamard(a, gamma_max, x, True, counted=True, unprepare=False) for x in d)
-    depth = tuple(x["compiled"] for x in dh)                                                  # AND tree (R5)
+    t_depth = tuple(x["compiled"] for x in dh)                                                # AND tree (R5)
+    # ruling 2026-12-20: the wall charges the erasure measurements, one reaction time per layer on the path
+    depth = tuple(x["compiled_reaction"] for x in dh)
     wall = tuple(wall_one_machine(a, (n, n), t_shot, depth) for n in shots)                   # per eps, per D
+    wall_no_meas = tuple(wall_one_machine(a, (n, n), t_shot, t_depth) for n in shots)        # before 2026-12-20
     d_break = largest_d_under(a, lambda x: hadamard_shot_2028(a, gamma_max, x)["t"])          # 666
     # R5 record: the ladder the explicit circuit builds. The model's ladder formula comes within 0.6% of the
     # circuit's longest path at D = 100 and 600 (circuit_ladder_t_depth). No 7Li circuit was built.
     depth_ladder = tuple(x["ladder"] for x in dh)
-    wall_ladder = tuple(wall_one_machine(a, (n, n), t_shot, depth_ladder) for n in shots)
-    ladder = dict(t_depth=depth_ladder, wall_s=wall_ladder,
-                  t_shot_s=wall_one_machine(a, 1, t_shot, depth_ladder))
+    react_ladder = tuple(x["ladder_reaction"] for x in dh)
+    wall_ladder = tuple(wall_one_machine(a, (n, n), t_shot, react_ladder) for n in shots)
+    ladder = dict(t_depth=depth_ladder, reaction_depth=react_ladder, wall_s=wall_ladder,
+                  t_shot_s=wall_one_machine(a, 1, t_shot, react_ladder))
     # the values before the ruling was extended to 7Li: the Gamma <= 128 bound with the PREPARE pair and the
     # source's load bound
     g_old = a.gamma_trunc.value
@@ -1090,10 +1138,16 @@ def li7_2028(a: Assumptions) -> dict:
     superseded = dict(gamma=g_old, unprepare=True, load="source bound", t_shot=t_shot_old, depth=depth_old,
                       wall_s=tuple(wall_one_machine(a, (n, n), t_shot_old, depth_old) for n in shots),
                       d_break=largest_d_under(a, t_old))                                      # 596
-    h = tuple(w / 3600 for w in wall[0])                                                      # eps = 0.3: 2.7, 4.2
+    h = tuple(w / 3600 for w in wall[0])                                                      # eps = 0.3: 3.6, 5.6
+    h_no_meas = tuple(w / 3600 for w in wall_no_meas[0])                                     # 2.7, 4.2
+    superseded_1220 = dict(note="before the ruling of 2026-12-20: measurement layers at zero time",
+                           depth=t_depth, wall_s=wall_no_meas,
+                           wall_hours_printed=f"${round(h_no_meas[0])}$--${round(h_no_meas[1])}$ h",
+                           ladder_wall_s=tuple(wall_one_machine(a, (n, n), t_shot, depth_ladder) for n in shots))
     return dict(insertions=ins, shot_factor=factor, gamma_max=gamma_max, gamma_covered=gamma_max <= g_old,
                 gamma_shot=gamma_max, shot=shot, shots=shots, eps=eps, d=d, d_fid999=a.li7_d_fid999.value,
-                d_bias=a.li7_d_bias_fid99.value, t_shot=t_shot, depth=depth, wall_s=wall, d_break=d_break,
+                d_bias=a.li7_d_bias_fid99.value, t_shot=t_shot, t_depth=t_depth, depth=depth, wall_s=wall,
+                d_break=d_break, superseded_2026_12_20=superseded_1220,
                 fits=d[1] <= d_break and max(t_shot) <= a.rfi_t_2028.value,
                 fid999_fits=a.li7_d_fid999.lo <= d_break, smallest_response="Phi''_0",
                 largest_factor=max(factor.values()), ladder=ladder,
@@ -1706,13 +1760,24 @@ def depth_2028_hadamard(a: Assumptions, gamma: int, d_amp: float, load_angles: b
     p_dag = p_pipe if unprepare else 0.0
     sel = gamma - a.select_and_deficit.value
     lt, ll = load_depth(d_amp, counted=counted), load_depth(d_amp, ladder=True, counted=counted)
+    lt_and, ll_and = lt, ll                         # AND layers on the load's path (each erased by a measurement)
     if load_angles:
         ang = load_angle_cost(a, d_amp, q["n_rot"])
         extra = ang["t_depth_adds"] + ang["t_depth_fourier"]
         lt, ll = lt + extra, ll + extra
+        lt_and, ll_and = lt_and + ang["t_depth_adds"], ll_and + ang["t_depth_adds"]
+    # ruling 2026-12-20: each AND layer on the path is followed by the layer of measurements that erases it, one
+    # meas_layer_s each. The reaction depth (in reaction times) adds them. The circuit's walk checks the ladder.
+    m = a.meas_layer_s.value / REACTION_TIME_S
+    compiled_r = max(lt + m * lt_and, p_pipe) + sel * (1 + m) + p_dag
+    ladder_r = max(ll + m * ll_and, p_pipe) + sel * (1 + m) + p_dag
+    serial = ll + q["n_rot_prepare"] * ct + sel
     return dict(compiled=max(lt, p_pipe) + sel + p_dag, ladder=max(ll, p_pipe) + sel + p_dag,
-                serial=ll + q["n_rot_prepare"] * ct + sel, prepare_pipelined=p_pipe, load_tree=lt, load_ladder=ll,
-                c_T=ct)
+                serial=serial, prepare_pipelined=p_pipe, load_tree=lt, load_ladder=ll,
+                c_T=ct, compiled_reaction=compiled_r, ladder_reaction=ladder_r,
+                serial_reaction=serial + m * (ll_and + sel),
+                measurement_layers=dict(compiled=compiled_r - (max(lt, p_pipe) + sel + p_dag),
+                                        ladder=ladder_r - (max(ll, p_pipe) + sel + p_dag)))
 
 
 def depth_2028_mlae(a: Assumptions, gamma: int, d_amp: float, load_angles: bool = False,
@@ -1737,7 +1802,14 @@ def depth_2028_mlae(a: Assumptions, gamma: int, d_amp: float, load_angles: bool 
     compiled = pairs * (2 * max(lt, p_pipe) + 2 * sel) + pairs * s0 + (max(lt, p_pipe) + sel + p_pipe) + once
     no_cancel = m * (max(lt, p_pipe) + sel + p_pipe) + pairs * s0 + once
     serial = m * (ll + 2 * (2 ** k - 1) * ct + sel) + pairs * ae["reflection_ands"] + once
-    return dict(compiled=compiled, no_cancellation=no_cancel, serial=serial, m_max=m, t_deepest=ae["t_deepest"])
+    # ruling 2026-12-20: every AND layer (load, SELECT, the S_0 tree) is followed by its erasure measurements
+    w = a.meas_layer_s.value / REACTION_TIME_S
+    lt_r = lt + w * lt                              # lt holds AND layers only (the Fourier layer is `once`)
+    sel_r, s0_r = sel * (1 + w), s0 * (1 + w)
+    compiled_r = (pairs * (2 * max(lt_r, p_pipe) + 2 * sel_r) + pairs * s0_r + (max(lt_r, p_pipe) + sel_r + p_pipe)
+                  + once)
+    return dict(compiled=compiled, no_cancellation=no_cancel, serial=serial, m_max=m, t_deepest=ae["t_deepest"],
+                compiled_reaction=compiled_r, measurement_layers=compiled_r - compiled)
 
 
 def depth_2033(a: Assumptions, cnt: dict, gamma: int, conc: float) -> float:
@@ -2289,7 +2361,11 @@ def _model_2028(a: Assumptions) -> Result:
     load_anc = sos_load_ancillae(d_pr)                                                           # 47
     peak_load = system + max(load_anc, addr + ang[d_pr]["qubits_step1"])                         # 88
     peak_ins = system + one["address_qubits"] + one["select_and_ancillae"] + a.test_qubits.value  # 40+5+5+1 = 51
-    peak = max(peak_load, peak_ins)                                                              # 88 (load)
+    # ruling 2026-12-20: the register is the explicit circuit's allocation, 91 at D = 1e2 and 106 at D = 600. The
+    # layout above (85 and 88) was described and not built. It is the record peak_lq_layout_superseded.
+    peak_layout = (system + max(sos_load_ancillae(d_range[0]),
+                                math.ceil(math.log2(d_range[0])) + ang[d_range[0]]["qubits_step1"]), peak_load)  # 85, 88
+    peak = tuple(int(x) for x in a.circuit_logical_qubits.value)                                 # 91, 106
     # shots (not ruled: the rule is unchanged). R16: the upper end of the any-state band.
     factor = dip["shot_factor_band"][1]                                                          # 32.76
     factor_closed_shell = dip["shot_factor"]                                                     # 19.85
@@ -2310,20 +2386,36 @@ def _model_2028(a: Assumptions) -> Result:
     dh = tuple(depth_2028_hadamard(a, g, d, True, counted=True, unprepare=False) for d in d_range)
     t_run = hard
     d_run = (dh[0]["compiled"], dh[1]["compiled"])                                               # 795, 4920
+    # ruling 2026-12-20: the 1571-12691 erasure measurements take time. Each AND layer on the path brings one layer
+    # of measurements with feed-forward, one reaction time each (meas_layer_s). The wall rule takes the reaction
+    # depth D_R = D_T + D_M. The R9 exports stay on the T-depth, F* = N_T / D_T as the overview defines it. The
+    # same exports on D_R are depth_exports_reaction.
+    d_react = (dh[0]["compiled_reaction"], dh[1]["compiled_reaction"])                           # 1574, 9824
     ex = depth_exports(t_run, d_run, shots, a.t_gate_s, a.shot_overhead_s)
+    ex_react = depth_exports(t_run, d_react, shots, a.t_gate_s, a.shot_overhead_s)
     f_star_end = (t_run[0] / d_run[0], t_run[1] / d_run[1])
-    wall_corr = wall_one_machine(a, shots, t_run, d_run)
+    f_star_react_end = (t_run[0] / d_react[0], t_run[1] / d_react[1])                            # 7.4, 9.1
+    wall_corr = wall_one_machine(a, shots, t_run, d_react)
+    wall_corr_no_meas = wall_one_machine(a, shots, t_run, d_run)                                 # before 2026-12-20
     d_ladder = (dh[0]["ladder"], dh[1]["ladder"])                    # the model's own ladder formula
-    wall_ladder = wall_one_machine(a, shots, t_run, d_ladder)
-    wall_serial_compile = wall_one_machine(a, shots, t_run, (dh[0]["serial"], dh[1]["serial"]))
-    # the ladder that was built: the explicit circuit's longest path, and the shot time the wall rule gives it
+    d_ladder_r = (dh[0]["ladder_reaction"], dh[1]["ladder_reaction"])
+    wall_ladder = wall_one_machine(a, shots, t_run, d_ladder_r)
+    wall_serial_compile = wall_one_machine(a, shots, t_run, (dh[0]["serial_reaction"], dh[1]["serial_reaction"]))
+    # the ladder that was built: the explicit circuit's longest path, and the shot time the wall rule gives it.
+    # Since 2026-12-20 the wall takes the circuit's reaction depth (its walk with each measured erasure a layer).
     d_built = a.circuit_ladder_t_depth.value                                                     # 1579, 12666
-    t_shot_built = wall_one_machine(a, 1, t_run, d_built)
-    wall_built = wall_one_machine(a, shots, t_run, d_built)
-    built = dict(t_depth=d_built, f_star_per_end=(t_run[0] / d_built[0], t_run[1] / d_built[1]),
+    d_built_r = a.circuit_ladder_reaction_depth.value                                            # 3111, 25321
+    t_shot_built = wall_one_machine(a, 1, t_run, d_built_r)
+    wall_built = wall_one_machine(a, shots, t_run, d_built_r)
+    built = dict(t_depth=d_built, reaction_depth=d_built_r,
+                 f_star_per_end=(t_run[0] / d_built[0], t_run[1] / d_built[1]),
+                 f_star_reaction_per_end=(t_run[0] / d_built_r[0], t_run[1] / d_built_r[1]),
                  t_shot_s=t_shot_built, wall_campaign_s=wall_built,
+                 t_shot_s_no_measurement_layers=wall_one_machine(a, 1, t_run, d_built),
+                 wall_campaign_s_no_measurement_layers=wall_one_machine(a, shots, t_run, d_built),
                  t_depth_over_compiled=(d_built[0] / d_run[0], d_built[1] / d_run[1]),
                  t_depth_over_model_ladder=(d_built[0] / d_ladder[0], d_built[1] / d_ladder[1]),
+                 reaction_depth_over_model_ladder=(d_built_r[0] / d_ladder_r[0], d_built_r[1] / d_ladder_r[1]),
                  t_shot_over_headline=tuple(x / (w / shots) for x, w in zip(t_shot_built, wall_corr)))
     # ---- depth-capped MLAE (R2: it keeps the PREPARE pair. R1: the dipole's strings. R3: the counted load).
     # m_max = 1 is one application with the pair. It fits up to d_break_be. The plain test above that D is
@@ -2361,8 +2453,20 @@ def _model_2028(a: Assumptions) -> Result:
     ae_one_branch = tuple(_window(x["m_max"])[1] for x in ae)
     ae_branch_margin = tuple(_window(x["m_max"])[2] for x in ae)
     dm = depth_2028_mlae(a, g, d_range[0], load_angles=True, counted=True)
-    ae_wall_corr = wall_one_machine(a, ae_circuits[0], (dm["t_deepest"],) * 2, (dm["compiled"],) * 2)[0]
+    ae_wall_corr = wall_one_machine(a, ae_circuits[0], (dm["t_deepest"],) * 2, (dm["compiled_reaction"],) * 2)[0]
+    ae_wall_corr_no_meas = wall_one_machine(a, ae_circuits[0], (dm["t_deepest"],) * 2, (dm["compiled"],) * 2)[0]
+    ae_t_circuit_corr_s = wall_one_machine(a, 1, (dm["t_deepest"],) * 2, (dm["compiled_reaction"],) * 2)[0]
     ae_f_star = dm["t_deepest"] / dm["compiled"]
+    ae_f_star_react = dm["t_deepest"] / dm["compiled_reaction"]
+    superseded_1220 = dict(
+        note="before the ruling of 2026-12-20: the erasure measurements at zero time, the walls on the T-depth",
+        wall_time_s=wall_corr_no_meas, t_shot_s=tuple(w / shots for w in wall_corr_no_meas),
+        peak_lq=peak_load, peak_lq_layout=peak_layout,
+        wall_time_ladder_erasure_s=wall_one_machine(a, shots, t_run, d_ladder),
+        wall_time_serial_compile_s=wall_one_machine(a, shots, t_run, (dh[0]["serial"], dh[1]["serial"])),
+        built_ladder_t_shot_s=built["t_shot_s_no_measurement_layers"],
+        built_ladder_wall_campaign_s=built["wall_campaign_s_no_measurement_layers"],
+        mlae_wall_time_corrected_s=ae_wall_corr_no_meas, mlae_t_circuit_s=ae_t_circuit_s[0])
     mlae_peak = ae[0]["peak_lq_reflection"] + ang[d_range[0]]["b"]
     note_eps = f"R-TOL eps_rot = sqrt(1e-2/{lo['n_rot']}) = {lo['eps_rot']:.3e} -> {lo['c_T']:.3f} T"
     it = lo["items"]
@@ -2455,7 +2559,8 @@ def _model_2028(a: Assumptions) -> Result:
             fraction_with_load_angles=_div(hard, cap), d_break_with_load_angles=d_break,
             max_subroutine_time_s=(wall_corr[0] / shots, wall_corr[1] / shots),
             load_address_qubits=addr, load_ancillae=load_anc,
-            peak_lq_load=peak_load, peak_lq_insertion=peak_ins, peak_lq=peak,
+            peak_lq_load=peak_load, peak_lq_insertion=peak_ins, peak_lq=peak, peak_lq_circuit=peak,
+            peak_lq_layout_superseded=peak_layout, superseded_2026_12_20=superseded_1220,
             dipole=dip, dipole_lambda=dip["lam"], dipole_lambda_lcu=dip["lam_lcu"],
             dipole_expectation=dip["exp_closed_shell"],
             dipole_gamma=dip["gamma"], dipole_gamma_lcu=dip["gamma_lcu"], dipole_shot_factor=factor,
@@ -2486,9 +2591,14 @@ def _model_2028(a: Assumptions) -> Result:
             **{k: ex[k] for k in ("t_per_shot", "t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr")},
             wall_first_result_s=None, wall_campaign_s=wall_corr,
             depth_exports_hadamard=ex, f_star_per_end=f_star_end, t_depth_hadamard=dh,
+            reaction_depth_hadamard=d_react, f_star_reaction_per_end=f_star_react_end,
+            depth_exports_reaction=ex_react,
+            meas_layers_hadamard=(dh[0]["measurement_layers"]["compiled"], dh[1]["measurement_layers"]["compiled"]),
+            t_shot_corrected_s=(wall_corr[0] / shots, wall_corr[1] / shots),
             wall_time_serial_supply_s=wall, wall_time_corrected_s=wall_corr,
             wall_time_ladder_erasure_s=wall_ladder, wall_time_serial_compile_s=wall_serial_compile,
-            mlae_depth=dm, mlae_f_star=ae_f_star, mlae_wall_time_corrected_s=ae_wall_corr,
+            mlae_depth=dm, mlae_f_star=ae_f_star, mlae_f_star_reaction=ae_f_star_react,
+            mlae_t_circuit_corrected_s=ae_t_circuit_corr_s, mlae_wall_time_corrected_s=ae_wall_corr,
             **records,
             li7=li7,
         ),
@@ -2543,11 +2653,19 @@ def _notes_2028(a, lo, hi, d_break, d_break_be, d_break_tof, hard_be, hard_tof, 
         f"R5 (2026-12-19): the T-depth {d_run[0]:.0f}-{d_run[1]:.0f} takes each index-erasure flip as an AND "
         "tree of depth ceil(log2(2L-1)). The tree is an input. It is not built. The explicit circuit uses the "
         f"ladder and its longest path is {built['t_depth'][0]:.0f}-{built['t_depth'][1]:.0f} layers "
-        f"(circuit_ladder_t_depth). By the wall-time rule that depth gives {built['t_shot_s'][0]:.4f}-"
-        f"{built['t_shot_s'][1]:.4f} s per shot and {built['wall_campaign_s'][0]:.0f}-"
+        f"(circuit_ladder_t_depth), {built['reaction_depth'][0]:.0f}-{built['reaction_depth'][1]:.0f} with its "
+        f"measurement layers (circuit_ladder_reaction_depth). By the wall-time rule that gives "
+        f"{built['t_shot_s'][0]:.4f}-{built['t_shot_s'][1]:.4f} s per shot and {built['wall_campaign_s'][0]:.0f}-"
         f"{built['wall_campaign_s'][1]:.0f} s for the run (record built_ladder), against "
         f"{wall_corr[0] / shots:.4f}-{wall_corr[1] / shots:.4f} s and {wall_corr[0]:.0f}-{wall_corr[1]:.0f} s "
         "in the headline.",
+        "Ruling 2026-12-20, measurement time: each AND erasure is a mid-circuit measurement with Clifford "
+        "feed-forward, and a layer of them waits one reaction time (meas_layer_s, common.MEAS_LAYER_TIME_S). Each "
+        "AND layer on the longest path brings one such layer, so the reaction depth is the T-depth plus the AND "
+        "layers on the path (depth_2028_hadamard compiled_reaction). On the built ladder the circuit's own walk "
+        "gives the same sum to 1.5% (reaction_depth_over_model_ladder). The AND tree then has F* = N_T / D_R "
+        "7.4-9.1, below 10, so the depth sets the shot at both ends. The values without the measurement "
+        "layers are superseded_2026_12_20.",
         "The shot is conditional on D (no calculation fixes D for 4He beyond the schematic stand-in, "
         "d_he4_computed). Nothing in the shot is left out. Records of earlier rulings (R11b to M3) keep their "
         "values at the Gamma <= 128 bound and the source's load bound: hard_ops_no_angles, lookup_r14, "
@@ -2555,8 +2673,9 @@ def _notes_2028(a, lo, hi, d_break, d_break_be, d_break_tof, hard_be, hard_tof, 
         "State prep algorithm oracle-loaded (app11:122): the load is counted, the preparation is not.",
         "epsilon_l is 0.1/N (app11:93, R3); the 2028 box prints no eps_l row.",
         f"Insertion-stage register 40 + {lo['k']} address + {lo['k']} unary-iteration AND workspace + 1 test = "
-        f"{peak_ins}. Load stage 40 + 47 = 87 (L = 10 enumeration + 19 identification + 18 workspace at "
-        "D <~ 600). During the angle step 40 + 10 + 3b - 1 = 88, the peak (M3 ruling). MLAE reflection stage "
+        f"{peak_ins}. The explicit circuit allocates 91 qubits at D = 1e2 and 106 at D = 600, the peak since the "
+        "ruling of 2026-12-20 (circuit_logical_qubits). The layout it replaces, load stage 40 + 47 = 87 and the "
+        "angle step 40 + 10 + 3b - 1 = 85-88 (M3 ruling), was not built (peak_lq_layout_superseded). MLAE reflection stage "
         f"{ae[0]['reflection_qubits']} + {ae[0]['reflection_ands']} = {ae[0]['peak_lq_reflection']} (S_0 on "
         f"system + 10 enumeration + {lo['k']} LCU address + test), plus the 13 reused phase-gradient qubits: "
         f"{mlae_peak}. The LQ band 120-170 is not changed by the ruling.",

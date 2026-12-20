@@ -309,7 +309,12 @@ def test_2028_register(r28):
     one = i["insertion_counts"]
     assert one["address_qubits"] == 5 and one["select_and_ancillae"] == 5
     assert i["peak_lq_insertion"] == 40 + 5 + 5 + 1 == 51
-    assert i["peak_lq"] == 88                     # "a peak of 88 LQ at the load stage" (unchanged by the ruling)
+    # ruling 2026-12-20: the peak is the explicit circuit's allocation, 91 and 106 at D = 1e2 and 600. The layout
+    # above (85 and 88) was not built and is the record peak_lq_layout_superseded
+    assert i["peak_lq"] == i["peak_lq_circuit"] == a_default().circuit_logical_qubits.value == (91, 106)
+    assert i["peak_lq_layout_superseded"] == (85, 88) == i["superseded_2026_12_20"]["peak_lq_layout"]
+    assert i["superseded_2026_12_20"]["peak_lq"] == 88
+    assert max(i["peak_lq"]) < i["mlae_peak_lq"]          # the 123 under amplitude estimation stays the larger
     # MLAE: S_0 on 40 system + 10 enumeration + 5 LCU address + 1 test = 56 (the identification register is
     # CNOT-computed and CNOT-uncomputed from the unchanged system, clean for any input), 54 AND ancillae
     assert i["mlae_peak_lq_reflection"] == 56 + 54 == 110        # ruling 2026-12-19 (R1): was 58 + 56 = 114
@@ -319,7 +324,7 @@ def test_2028_register(r28):
     assert old["mlae_peak_lq_reflection"] == 58 + 56 == 114 and old["mlae_peak_lq"] == 127 and old["peak_lq"] == 88
     assert i["rfi_lq_2028"] == (150, 250)
     assert r28.lq[1] <= i["rfi_lq_2028"][1]     # "sits far inside a [150,250]-LQ machine"  app11:130
-    assert i["peak_lq"] < i["rfi_lq_2028"][0]   # "the envelope sets the machine size, not a floor"
+    assert max(i["peak_lq"]) < i["rfi_lq_2028"][0]   # "the envelope sets the machine size, not a floor"
 
 # ------------------------------------------------------------ 2028 hard ops
 
@@ -475,7 +480,8 @@ def test_2028_oracle_load_is_printed_separately(r28, tex):
             "$7.5\\times 10^{2}$--$1.0\\times 10^{3}$ (amplitude rotations)") in tex
     # cut pass 2026-10-06: the requirements rows that restated the boxes are gone; one row points at the boxes
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
-    assert "peak $88$ LQ, $123$ under amplitude estimation" in tex
+    assert "$91$--$106$ LQ as built, $123$ under amplitude estimation" in tex   # ruling 2026-12-20: was 'peak $88$ LQ'
+    assert "peak $88$ LQ" not in tex
     assert "lower bound" not in tex.split("Concrete instantiations}")[1].split("The 2033 target (1000+")[0]   # restructure 2026-10-22
     assert "$61$ LQ" not in tex and "$65$ LQ" not in tex
     assert "$63$ LQ" not in tex and "QROM address" not in tex
@@ -541,15 +547,26 @@ def test_2028_shots_and_wall_time(r28, tex):
     old = i["superseded_2026_12_19"]
     assert tuple(round(x) for x in old["wall_time_serial_supply_s"]) == (337, 1978)
     # r25 (R9/R10) with the ruling of 2026-12-19: the compiled T-depth is 795 at D = 1e2 and 4920 at D = 600,
-    # F* = 14.7 and 18.2, both above 10, so the T supply sets the shot at both ends (0.0118 and 0.0896 s) and
-    # the wall is 231-1761 s = 3.9-29 min. Before the ruling: F* = 7.1 < 10 at D = 1e2, so the T-depth set the
-    # shot (2382 x 10 us + 0.1 ms = 0.024 s), F* = 14.3 at D = 600 (0.1006 s), wall 470-1978 s = 7.8-33 min.
+    # F* = 14.7 and 18.2. Ruling 2026-12-20: each AND layer on the path brings one layer of erasure measurements
+    # at one reaction time, the reaction depth is 1574 and 9824, N_T / D_R = 7.4 and 9.1 < 10, so the depth sets
+    # the shot at both ends (0.0158 and 0.0983 s) and the wall is 311-1933 s = 5.2-32 min. Before: the T supply
+    # set it, 0.0118 and 0.0896 s, 231-1761 s = 3.9-29 min. Before the ruling of 2026-12-19: F* = 7.1 < 10 at
+    # D = 1e2 (0.024 s), F* = 14.3 at D = 600 (0.1006 s), wall 470-1978 s = 7.8-33 min.
     lo, hi = r28.wall_time_s
-    assert r28.wall_time_s == i["wall_campaign_s"] == i["wall_time_corrected_s"] == i["wall_time_serial_supply_s"]
-    assert round(lo) == 231 and round(hi) == 1761 and round(lo / 60) == 4 and round(hi / 60) == 29, (lo, hi)
+    assert r28.wall_time_s == i["wall_campaign_s"] == i["wall_time_corrected_s"]
+    assert round(lo) == 311 and round(hi) == 1933 and round(lo / 60) == 5 and round(hi / 60) == 32, (lo, hi)
     assert (round(i["f_star_per_end"][0], 1), round(i["f_star_per_end"][1], 1)) == (14.7, 18.2)
     assert tuple(round(x, 1) for x in i["t_depth_per_shot"]) == (795.1, 4920.1)
-    assert (round(i["max_subroutine_time_s"][0], 4), round(i["max_subroutine_time_s"][1], 4)) == (0.0118, 0.0896)
+    assert tuple(round(x, 1) for x in i["reaction_depth_hadamard"]) == (1574.1, 9824.1)
+    assert i["meas_layers_hadamard"] == (779, 4904)
+    assert tuple(round(x, 1) for x in i["f_star_reaction_per_end"]) == (7.4, 9.1)
+    for end in (0, 1):
+        _is(i["t_shot_corrected_s"][end], i["reaction_depth_hadamard"][end] * 1e-5 + 1e-4)
+    assert (round(i["max_subroutine_time_s"][0], 4), round(i["max_subroutine_time_s"][1], 4)) == (0.0158, 0.0983)
+    s20 = i["superseded_2026_12_20"]
+    assert s20["wall_time_s"] == i["wall_time_serial_supply_s"]
+    assert tuple(round(x) for x in s20["wall_time_s"]) == (231, 1761)
+    assert tuple(round(x, 4) for x in s20["t_shot_s"]) == (0.0118, 0.0896)
     assert tuple(round(x) for x in old["wall_campaign_s"]) == (470, 1978)
     assert tuple(round(x, 1) for x in old["f_star_per_end"]) == (7.1, 14.3)
     assert tuple(round(x) for x in old["t_depth_per_shot"]) == (2382, 7040)
@@ -557,8 +574,11 @@ def test_2028_shots_and_wall_time(r28, tex):
     assert round(nlo / 60) == 4 and round(nhi / 60) == 29
     if tex is not None:
         # re-pinned 2026-12-19 with the chapter
-        assert "$\\sim 0.012$--$0.090\\,$s per Hadamard-test shot" in tex
-        assert "$\\sim 4$--$29$ min (Hadamard test) or $\\ge 35$ s (MLAE bound, $D=10^{2}$);" in tex   # MD1117-20 2026-11-17: was '... $D=10^{2}$) on one machine' (stated once in Ch. 1)
+        assert "$\\sim 0.016$--$0.098\\,$s per Hadamard-test shot" in tex      # 2026-12-20: was 0.012--0.090
+        assert "$\\sim 5$--$32$ min (Hadamard test) or $\\ge 45$ s (MLAE bound, $D=10^{2}$);" in tex   # 2026-12-20: was 4--29 min, 35 s
+        assert "$\\sim 0.11\\,$s per MLAE circuit" in tex                     # 2026-12-20: was 0.086
+        assert ("Wall times assume AND trees, with $10\\,\\mu$s per layer of uncomputation measurements. "
+                "The explicit circuit's ladders give $10$--$83$ min.") in tex    # 2026-12-20: was F^*=7 and 5--42 min   # MD1117-20 2026-11-17: was '... $D=10^{2}$) on one machine' (stated once in Ch. 1)
         # restructure 2026-10-22: the timing convention parenthetical left the box row; the sentence after the box carries it
         # the 0.1 ms is sourced in the chapter (r17 verifier); the 1 ms bound is retired (r25)
         # CUT-pinned (H. Lamm 2026-11-11): the wall-time sentence restating the overview schedule was cut (anchor retired)
@@ -753,7 +773,13 @@ def test_mlae_circuits_and_wall(a, r28):
     assert round(old["mlae_t_circuit_s"][0], 3) == 0.087
     # r25: F* = 14.9 >= 10 (compiled depth 5778. It was 10.9 at 7942), so the T supply sets the circuit time and
     # the wall stands
-    assert round(i["mlae_f_star"], 1) == 14.9 and i["mlae_wall_time_corrected_s"] == w[0]
+    assert round(i["mlae_f_star"], 1) == 14.9
+    # ruling 2026-12-20: with the erasure measurements the reaction depth is 11249, N_T / D_R = 7.7, so the depth
+    # sets the circuit: 0.1126 s, 45 s for the 401 circuits (35 s at the T supply)
+    assert round(i["mlae_depth"]["compiled_reaction"]) == 11249 and round(i["mlae_f_star_reaction"], 1) == 7.7
+    assert round(i["mlae_t_circuit_corrected_s"], 4) == 0.1126 and round(i["mlae_wall_time_corrected_s"]) == 45
+    _is(i["mlae_wall_time_corrected_s"], lo * i["mlae_t_circuit_corrected_s"])
+    assert i["superseded_2026_12_20"]["mlae_wall_time_corrected_s"] == w[0]
     assert round(i["mlae_depth"]["compiled"]) == 5778 and round(old["mlae_f_star"], 1) == 10.9
     # the aliasing window stays in one monotone branch of sin^2(m theta), so no shallow circuits
     assert i["mlae_window_in_one_branch"] == (True, True)
@@ -1620,8 +1646,9 @@ def test_referee_g2_m3_load_angle_rotations(a, r28, tex):
     # Before the ruling of 2026-12-19 it took the D = 600 shot over the reference count. Now the shot is under it.
     assert r28.hard_ops == i["hard_ops_with_load_angles"]
     assert i["hard_ops_no_angles"][1] < 1e5 < old["hard_ops"][1] and r28.hard_ops[1] < 1e5
-    # maximum subroutine time: 0.090 s per 2028 shot at D = 600 (ruling 2026-12-19: was 0.10 s)
-    assert round(i["max_subroutine_time_s"][1], 3) == 0.090 and round(old["max_subroutine_time_s"][1], 2) == 0.10
+    # maximum subroutine time: 0.098 s per 2028 shot at D = 600 with the erasure measurements (ruling 2026-12-20:
+    # was 0.090 s, and 0.10 s before the ruling of 2026-12-19)
+    assert round(i["max_subroutine_time_s"][1], 3) == 0.098 and round(old["max_subroutine_time_s"][1], 2) == 0.10
     if tex is None:
         pytest.skip("chapter .tex not on disk")
     # re-pinned 2026-12-19 with the chapter
@@ -1791,15 +1818,24 @@ def test_rn_p1_01_li7_second_instance(a, r28, tex):
     assert li["d_break"] == 666 == r28.intermediates["d_break_widest_proxy"]
     assert ch3.round_sig(li["shots"][0]) == 3.1e5 and ch3.round_sig(li["shots"][1]) == 2.8e6
     h = tuple(w / 3600 for w in li["wall_s"][0])                                       # eps = 0.3, D = 248 .. 359
-    assert 2.6 <= h[0] < 2.8 and 4.2 <= h[1] < 4.3
-    assert li["wall_hours_printed"] == "$3$--$4$ h"
-    # R5 record: the ladder in place of the AND tree, 3.7-5.9 h. The model's ladder formula is within 0.6% of
-    # the explicit circuit's longest path at D = 100 and 600.
+    # ruling 2026-12-20: the erasure measurements at one reaction time per layer, 3.2-5.1 h (was 2.7-4.2 h)
+    assert 3.1 <= h[0] < 3.2 and 5.1 <= h[1] < 5.2
+    assert li["wall_hours_printed"] == "$3$--$5$ h"
+    s20 = li["superseded_2026_12_20"]
+    ho20 = tuple(w / 3600 for w in s20["wall_s"][0])
+    assert 2.6 <= ho20[0] < 2.8 and 4.2 <= ho20[1] < 4.3 and s20["wall_hours_printed"] == "$3$--$4$ h"
+    assert li["t_depth"] == s20["depth"] and all(r > t for r, t in zip(li["depth"], li["t_depth"]))
+    # R5 record: the ladder in place of the AND tree, 7.4-12 h with its measurement layers (3.7-5.9 h without).
+    # The model's ladder formula is within 0.6% of the explicit circuit's longest path at D = 100 and 600, and
+    # its reaction depth within 1.6% of the circuit's.
     hl = tuple(w / 3600 for w in li["ladder"]["wall_s"][0])
-    assert (ch3.round_sig(hl[0]), ch3.round_sig(hl[1])) == (3.7, 5.9)
-    for x, built in zip((100, 600), a.circuit_ladder_t_depth.value):
-        lad = ch3.depth_2028_hadamard(a, 24, x, True, counted=True, unprepare=False)["ladder"]
-        assert 1 <= lad / built < 1.006
+    assert (ch3.round_sig(hl[0]), ch3.round_sig(hl[1])) == (7.4, 12)
+    hl0 = tuple(w / 3600 for w in s20["ladder_wall_s"][0])
+    assert (ch3.round_sig(hl0[0]), ch3.round_sig(hl0[1])) == (3.7, 5.9)
+    for x, built, built_r in zip((100, 600), a.circuit_ladder_t_depth.value, a.circuit_ladder_reaction_depth.value):
+        dd = ch3.depth_2028_hadamard(a, 24, x, True, counted=True, unprepare=False)
+        assert 1 <= dd["ladder"] / built < 1.006
+        assert 1 <= dd["ladder_reaction"] / built_r < 1.016
     # the superseded values (Gamma <= 128 bound, the PREPARE pair, the source's load bound)
     old = li["superseded_2026_12_19"]
     assert old["t_shot"] == pytest.approx((35836.34, 56185.34), abs=0.01) and old["d_break"] == 596
@@ -1989,10 +2025,14 @@ def test_ruling_1219_model_equals_the_circuit_counts(a, r28):
         _is(w["t_over_model"], w["t_total"] / r28.hard_ops[end])
         # mid-circuit measurements: one per Toffoli on both sides (R4)
         assert shot["n_mid_circuit_measurements"] == w["n_and_erasures"] == shot["n_toffoli"]
-        # remaining difference 3, logical qubits: the circuit allocates 91 and 106, the model's stage count is
-        # 85 and 88 and its band is 120 to 170, which holds a stated workspace allowance (not ruled, unchanged)
+        # logical qubits: the circuit allocates 91 and 106, the model's peak since the ruling of 2026-12-20. The
+        # unbuilt layout's 85 and 88 are the record. The band 120 to 170 holds a stated workspace allowance
         peak = i["system_qubits"] + max(ch3.sos_load_ancillae(d), shot["L"] + shot["angle"]["qubits_step1"])
         assert (w["logical_qubits"], peak) == ((91, 85), (106, 88))[end] and w["logical_qubits"] < r28.lq[0]
+        assert w["logical_qubits"] == i["peak_lq"][end] and peak == i["peak_lq_layout_superseded"][end]
+        # reaction depth (ruling 2026-12-20): the walk with each measured erasure one layer
+        assert abs(w["reaction_depth"] - a.circuit_ladder_reaction_depth.value[end]) < 0.01
+        assert w["reaction_depth"] == cj["without_prepare_dagger"]["circuit"][f"D{d}_toffoli"]["t_depth"]
         # remaining difference 4, T-depth: the circuit's ladder against the model's AND-tree input (R5)
         assert abs(w["t_depth"] - a.circuit_ladder_t_depth.value[end]) < 0.01
         assert round(w["t_depth"] / i["t_depth_per_shot"][end], 2) == (1.99, 2.57)[end]
@@ -2056,17 +2096,25 @@ def test_ruling_1219_r5_t_depth_headline_and_built_ladder(a, r28):
     # the model's own ladder formula puts every Toffoli of the shot in series. The built circuit is within 1%.
     assert tuple(round(x, 4) for x in b["t_depth_over_model_ladder"]) == (0.9948, 0.9968)
     assert tuple(round(x, 2) for x in b["t_depth_over_compiled"]) == (1.99, 2.57)
-    # the wall rule on the built depth: N_T / D_T = 7.4 and 7.1, below the ten-factory baseline, so the depth
-    # sets the shot: D_T x 10 us + 0.1 ms
+    # the wall rule on the built depth: N_T / D_T = 7.4 and 7.1, below the ten-factory baseline. Since the ruling
+    # of 2026-12-20 the wall takes the circuit's reaction depth 3111 and 25321 (N_T / D_R = 3.7 and 3.5):
+    # D_R x 10 us + 0.1 ms
     assert tuple(round(x, 1) for x in b["f_star_per_end"]) == (7.4, 7.1)
+    assert tuple(round(x, 1) for x in b["f_star_reaction_per_end"]) == (3.7, 3.5)
+    assert b["reaction_depth"] == a.circuit_ladder_reaction_depth.value == (3110.81, 25320.81)
+    assert a.circuit_ladder_reaction_depth.prov is c.Provenance.ASSUMED and "COMPUTED" in a.circuit_ladder_reaction_depth.note
+    assert a.meas_layer_s.value == c.MEAS_LAYER_TIME_S == c.REACTION_TIME_S and a.meas_layer_s.prov is c.Provenance.ASSUMED
     for end in (0, 1):
-        _is(b["t_shot_s"][end], max(r28.hard_ops[end] * 1e-6, b["t_depth"][end] * 1e-5) + 1e-4)
-        _is(b["t_shot_s"][end], b["t_depth"][end] * 1e-5 + 1e-4)
+        _is(b["t_shot_s"][end], max(r28.hard_ops[end] * 1e-6, b["reaction_depth"][end] * 1e-5) + 1e-4)
+        _is(b["t_shot_s"][end], b["reaction_depth"][end] * 1e-5 + 1e-4)
         _is(b["wall_campaign_s"][end], i["shots"] * b["t_shot_s"][end])
-    assert tuple(round(x, 4) for x in b["t_shot_s"]) == (0.0159, 0.1268) == tuple(round(x, 4) for x in i["t_shot_built_ladder_s"])
-    assert tuple(round(x) for x in b["wall_campaign_s"]) == (312, 2492) and b["wall_campaign_s"] == i["wall_time_built_ladder_s"]
-    assert tuple(round(x, 2) for x in b["t_shot_over_headline"]) == (1.35, 1.41)
-    # the headline stays the compiled depth
+        _is(b["t_shot_s_no_measurement_layers"][end], b["t_depth"][end] * 1e-5 + 1e-4)
+    assert tuple(round(x, 4) for x in b["t_shot_s"]) == (0.0312, 0.2533) == tuple(round(x, 4) for x in i["t_shot_built_ladder_s"])
+    assert tuple(round(x) for x in b["wall_campaign_s"]) == (613, 4979) and b["wall_campaign_s"] == i["wall_time_built_ladder_s"]
+    assert (round(b["wall_campaign_s"][0] / 60), round(b["wall_campaign_s"][1] / 60)) == (10, 83)   # '$10$--$83$ min'
+    assert tuple(round(x) for x in b["wall_campaign_s_no_measurement_layers"]) == (312, 2492)
+    assert tuple(round(x, 2) for x in b["t_shot_over_headline"]) == (1.97, 2.58)
+    # the headline stays the compiled (AND-tree) depth
     assert r28.wall_time_s[1] < b["wall_campaign_s"][1] and i["f_star_per_end"][0] > 10 > b["f_star_per_end"][0]
     assert any("The tree is an input. It is not built." in n for n in r28.notes)
     cj = _circuit_counts()

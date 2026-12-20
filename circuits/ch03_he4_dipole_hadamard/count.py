@@ -10,6 +10,7 @@ Counting rules (estimates/common.py, imported):
   t, tdg               one T each ("fixed T")
   AND erasure          in the `measured` variant: H, measurement, classically controlled CZ and X. No T.
 T-depth: longest path with a Toffoli as one layer, a T gate as one layer and a rotation as c_T layers.
+Reaction depth (ruling 2026-12-20): the same path with each measured AND erasure one more layer.
 Logical qubits: the allocated registers. No synthesis ancilla.
 An rz whose angle is within eps_rot of a multiple of pi/4 is still counted as an arbitrary rotation at c_T.
 The number of such gates is stored as `n_rot_within_eps_rot_of_quarter_pi`.
@@ -109,6 +110,8 @@ def walk(built: B.Built) -> dict:
         **tt,
         n_rot_within_eps_rot_of_quarter_pi=near_quarter_multiples(c, tt["eps_rot"]),
         t_depth=B.weighted_depth(c, 1.0, 1.0, tt["c_t"]),
+        reaction_depth=B.weighted_depth(c, 1.0, 1.0, tt["c_t"], w_measure=1.0),
+        measurement_layers_alone=B.weighted_depth(c, 0.0, 0.0, 0.0, w_measure=1.0),
         t_depth_toffoli_layers_only=B.weighted_depth(c, 1.0, 0.0, 0.0),
         groups=groups,
         blocks={k: {kk: vv for kk, vv in v.items() if vv} for k, v in blocks.items()},
@@ -240,6 +243,8 @@ def compute() -> dict:
         and_erasure="measured variant: H, measurement, classically controlled CZ and X, no T. "
                     "toffoli variant: a second ccx",
         t_depth="longest path, Toffoli = 1 layer, T = 1 layer, rz = c_T layers, AND erasures and Clifford gates 0",
+        reaction_depth="the same path with each AND erasure (measurement with Clifford feed-forward) one layer, "
+                       "the reaction depth of the ruling of 2026-12-20",
         logical_qubits="allocated registers, no synthesis ancilla", counts="per shot, one machine, serial")
     hard = r.hard_ops
     by_d = OrderedDict()
@@ -359,6 +364,8 @@ def without_prepare_dagger(res: dict, r, a) -> dict:
                 logical_qubits=c.n_qubits, n_toffoli=tot["toffoli"], n_rot=tot["rot"], n_t_fixed=tot["t"],
                 n_and_erasures=tot["and_erasure"], **tt,
                 t_depth=B.weighted_depth(c, 1.0, 1.0, tt["c_t"]),
+                reaction_depth=B.weighted_depth(c, 1.0, 1.0, tt["c_t"], w_measure=1.0),
+                measurement_layers_alone=B.weighted_depth(c, 0.0, 0.0, 0.0, w_measure=1.0),
                 t_depth_toffoli_layers_only=B.weighted_depth(c, 1.0, 0.0, 0.0),
                 t_saved=full["t_total"] - tt["t_total"],
                 t_saved_fraction=(full["t_total"] - tt["t_total"]) / full["t_total"],
