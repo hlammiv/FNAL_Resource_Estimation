@@ -5,7 +5,8 @@ Usage (from the repository root):  python circuits/ch03_he4_dipole_hadamard/coun
 Writes counts.json next to this file and prints the tables.
 
 Counting rules (estimates/common.py, imported):
-  Toffoli (ccx)        7 T (`toffoli_t(n, "textbook")`)
+  Toffoli (ccx)        4 T per temporary AND, measured uncompute at 0 T (`toffoli_t(n, "and")`, ruling
+                       2026-12-20. It was 7 T, "textbook")
   arbitrary rz         c_T = t_per_rotation(eps_rot_for(N_rot, EPS_SYN)), N_rot the rz gates in the circuit
   t, tdg               one T each ("fixed T")
   AND erasure          in the `measured` variant: H, measurement, classically controlled CZ and X. No T.
@@ -50,8 +51,8 @@ import build as B                                                               
 def t_total(n_rot: int, n_t_fixed: int, n_toffoli: int) -> dict:
     eps = eps_rot_for(n_rot, EPS_SYN)
     ct = t_per_rotation(eps)
-    return dict(eps_rot=eps, c_t=ct, t_rotations=n_rot * ct, t_toffoli=toffoli_t(n_toffoli, "textbook"),
-                t_fixed=n_t_fixed, t_total=n_rot * ct + n_t_fixed + toffoli_t(n_toffoli, "textbook"))
+    return dict(eps_rot=eps, c_t=ct, t_rotations=n_rot * ct, t_toffoli=toffoli_t(n_toffoli, "and"),
+                t_fixed=n_t_fixed, t_total=n_rot * ct + n_t_fixed + toffoli_t(n_toffoli, "and"))
 
 
 def near_quarter_multiples(c: B.Circuit, eps_rot: float) -> int:
@@ -93,7 +94,7 @@ def walk(built: B.Built) -> dict:
                 seen.add(lab)
                 for k in g:
                     g[k] += cnt[k]
-        g["t_total"] = g["rot"] * tt["c_t"] + g["t"] + toffoli_t(g["toffoli"], "textbook")
+        g["t_total"] = g["rot"] * tt["c_t"] + g["t"] + toffoli_t(g["toffoli"], "and")
         groups[name] = g
     assert seen == set(blocks), set(blocks) - seen
     assert abs(sum(g["t_total"] for g in groups.values()) - tt["t_total"]) < 1e-6
@@ -224,7 +225,7 @@ def group_counts(c: B.Circuit, c_t: float, unprepare: bool) -> dict:
             if pred(lab):
                 for k in g:
                     g[k] += cnt[k]
-        g["t_total"] = g["rot"] * c_t + g["t"] + toffoli_t(g["toffoli"], "textbook")
+        g["t_total"] = g["rot"] * c_t + g["t"] + toffoli_t(g["toffoli"], "and")
         groups[PREPARE_GROUP[unprepare] if name == "insertion_prepare_pair" else name] = g
     return groups
 
@@ -237,7 +238,7 @@ def compute() -> dict:
     assert (B.D_LO, B.D_HI) == (int(a.d_plausible.lo), int(a.d_amplitudes.value)) == tuple(int(x) for x in im["d_range"])
     res = OrderedDict()
     res["conventions"] = dict(
-        t_per_toffoli=T_PER_TOFFOLI["textbook"], eps_syn=EPS_SYN,
+        t_per_toffoli=T_PER_TOFFOLI["and"], eps_syn=EPS_SYN,
         rotation_cost="c_T = 1.15 log2(1/eps_rot) + 9.2, eps_rot = sqrt(eps_syn / N_rot), N_rot from the circuit",
         fixed_t="t and tdg gates in the circuit",
         and_erasure="measured variant: H, measurement, classically controlled CZ and X, no T. "
@@ -327,11 +328,11 @@ def compute() -> dict:
     # the model before the ruling of 2026-12-19 and the ratios of the exported files to it, for the record
     before = OrderedDict()
     before["note"] = ("the model as it counted until 2026-12-19: Gamma = 128 bound with the PREPARE pair, the "
-                      "load at the source's bound (2L-2)D + 2^(L+1) + D. gamma24 is the same count at the "
-                      "dipole's 24 strings")
+                      "load at the source's bound (2L-2)D + 2^(L+1) + D, 7 T per Toffoli. gamma24 is the same "
+                      "count at the dipole's 24 strings. The ratios set the exported files at 7 T beside it")
     before["hard_ops"] = list(old["hard_ops"])
     before["d_break"] = old["d_break"]
-    before["by_d"] = {str(d): model_side_before_ruling(d, r, a) for d in (B.D_LO, B.D_HI)}
+    before["by_d"] = {str(d): model_side_before_ruling(d, r, model.at_7t(a)) for d in (B.D_LO, B.D_HI)}   # 7 T, as then
     assert abs(before["by_d"][str(B.D_LO)]["gamma128"]["t_total"] - old["hard_ops"][0]) < 1e-6
     assert abs(before["by_d"][str(B.D_HI)]["gamma128"]["t_total"] - old["hard_ops"][1]) < 1e-6
     before["ratios_exported_files_over_model"] = OrderedDict()
@@ -339,8 +340,9 @@ def compute() -> dict:
         for variant in B.VARIANTS:
             key = f"D{d}_{variant}"
             w = res["circuit"][key]
+            w7 = w["t_total"] + (T_PER_TOFFOLI["textbook"] - T_PER_TOFFOLI["and"]) * w["n_toffoli"]   # at 7 T, as then
             before["ratios_exported_files_over_model"][key] = {
-                tag: w["t_total"] / before["by_d"][str(d)][tag]["t_total"] for tag in ("gamma128", "gamma24")}
+                tag: w7 / before["by_d"][str(d)][tag]["t_total"] for tag in ("gamma128", "gamma24")}
     res["before_ruling_2026_12_19"] = before
     return json.loads(json.dumps(res))
 

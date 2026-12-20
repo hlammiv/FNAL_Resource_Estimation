@@ -2,9 +2,9 @@
 
 This directory holds a gate-level circuit for the 2028 benchmark of Chapter 3 (muon conversion and 0νββ nuclear matrix elements): one shot of the Hadamard test for ⟨Ψ0|O|Ψ0⟩ on 4He in the 40-mode 0s-0p-1s0d space. The shot loads the ground state from D classical configurations, then applies one controlled query of the block encoding of the dipole operator. The generator builds it at both ends of the model's range, D = 100 and D = 600. The counts are read off the gate list by code and set next to the line items of the chapter model, `estimates/ch03_mu2e_0nubb.py`.
 
-Status 2026-12-19. Built by one author, then reviewed in a second pass by a reviewer who did not write `build.py` (`independent_check.py`). Verdict of the review, 2026-12-18: sound with caveats. Its should-fix findings inside this directory are resolved (section 4, "The second review"). On 2026-12-19 the chapter model was changed by a ruling of the chapter's author, after this circuit. `count.py`, `counts.json`, section 6 of this README, the tests that hold model values, and the list of README numbers in the reviewer's checker were rewritten for the new model by the author of the model change. `build.py`, the QASM files and the two verification runs did not change. No circuit count changed.
+Status 2026-12-19. Built by one author, then reviewed in a second pass by a reviewer who did not write `build.py` (`independent_check.py`). Verdict of the review, 2026-12-18: sound with caveats. Its should-fix findings inside this directory are resolved (section 4, "The second review"). On 2026-12-19 the chapter model was changed by a ruling of the chapter's author, after this circuit. `count.py`, `counts.json`, section 6 of this README, the tests that hold model values, and the list of README numbers in the reviewer's checker were rewritten for the new model by the author of the model change. `build.py`, the QASM files and the two verification runs did not change. No circuit count changed. On 2026-12-20 a second ruling (H. Lamm, R1) priced every AND at 4 T with its measured uncompute at 0 T (arXiv:1709.06648), in place of 7 T per Toffoli. `count.py` now takes `toffoli_t(n, "and")`. Gate counts and depths did not change. The T totals below are at 4 T. The 7-T values are in the history of section 6.
 
-Headline: the Hadamard-test shot, without PREPARE† and with measured AND erasure, needs 1.15e4 T at D = 100 and 8.93e4 T at D = 600. The model as it stands since the ruling has 1.17e4 and 8.95e4. The ratios are 0.983 and 0.998. Every Toffoli line item is equal. What remains is 12 rotation angles of PREPARE that vanish for the dipole and that the model keeps. Before the ruling the model had 1.70e4 and 1.005e5 T, and the exported files were 0.69 and 0.89 of it. The exported files keep the PREPARE pair, the unit that amplitude estimation repeats: 1.18e4 and 8.96e4 T, 0.966 and 0.995 of the model's shot with the pair. With every AND erased by a second Toffoli, the rule of the Ch. 2, 4, 5 and 7 circuit directories, the shot without PREPARE† needs 2.25e4 and 1.78e5 T. Section 6 has the line items.
+Headline: the Hadamard-test shot, without PREPARE† and with measured AND erasure, needs 6.74e3 T at D = 100 and 5.12e4 T at D = 600. The model has 6.95e3 and 5.14e4. The ratios are 0.971 and 0.996. Every Toffoli line item is equal. What remains is 12 rotation angles of PREPARE that vanish for the dipole and that the model keeps. At 7 T per Toffoli the shot was 1.15e4 and 8.93e4 T against the model's 1.17e4 and 8.95e4, and before the ruling of 2026-12-19 the model had 1.70e4 and 1.005e5 T. The exported files keep the PREPARE pair, the unit that amplitude estimation repeats: 7.06e3 and 5.15e4 T, 0.945 and 0.992 of the model's shot with the pair. With every AND erased by a second Toffoli, the rule of the Ch. 2, 4, 5 and 7 circuit directories, the shot without PREPARE† needs 1.30e4 and 1.02e5 T. Section 6 has the line items.
 
 ## 1. Files
 
@@ -121,7 +121,7 @@ The review ran 29 single-fault mutants of `build.py` and `count.py` against this
 | index erasure flips only the first 7 index bits (D = 600 only) | the same two |
 | one wrong angle bit at level 9 (D = 600 only) | `test_benchmark_d600_whole_file_toffoli`, `test_step1_angle_lookups_full_size` |
 | min for max in `weighted_depth` | `test_weighted_depth_hand_example`, `test_t_totals_c_t_and_depths_are_pinned`, `test_reviewer_recount_equals_counts_json` |
-| 4 T per Toffoli in `count.py` | `test_t_totals_c_t_and_depths_are_pinned`, `test_reviewer_recount_equals_counts_json` |
+| 7 T per Toffoli in `count.py` (the fault since the ruling of 2026-12-20; the mutant of 2026-12-18 was 4 T, then the fault) | `test_t_totals_c_t_and_depths_are_pinned`, `test_reviewer_recount_equals_counts_json` |
 | c_T from N_rot + 1 in `count.py` | the same two |
 
 The three D = 600 faults are also injected into the gate list inside pytest (`test_d600_load_faults_are_caught`, `test_d600_angle_bit_fault_is_caught`).
@@ -139,7 +139,7 @@ On 2026-12-19 the list of README numbers in the checker was rewritten for the ne
 ## 5. What was not verified
 
 - Rotation synthesis. The 48 rz gates of the exported files stay symbolic and c_T is the fit `common.t_per_rotation`. The synthesis error was not simulated.
-- 14 of the 48 rz lie within eps_rot = 0.0144 of a multiple of π/4 in operator norm, which is half the angle difference: the 6 smallest rotations of the Fourier state (angles up to 0.0245) and 8 in the PREPARE pair. They are counted as arbitrary rotations, 227 T in all, which is 1.9% of the D = 100 shot and 0.25% at D = 600.
+- 14 of the 48 rz lie within eps_rot = 0.0144 of a multiple of π/4 in operator norm, which is half the angle difference: the 6 smallest rotations of the Fourier state (angles up to 0.0245) and 8 in the PREPARE pair. They are counted as arbitrary rotations, 227 T in all, which is 3.2% of the D = 100 shot and 0.44% at D = 600 (1.9% and 0.25% at 7 T per Toffoli).
 - Limits of the second review. Its checker takes the register conventions from this README (`enum[0]` most significant, `sys[p]` = mode p). Its mutants ran without qiskit, so the two qiskit tests were deselected. Its checker was run on 17 of the 29 mutants.
 - The D = 600 `measured` file is not run whole inside pytest. The two checkers run it, with four outcome records each.
 - The exported files were run on the one input state they are built for. The action of the load on other inputs, and of SELECT on the 8 unused address values, is not specified and not checked.
@@ -152,7 +152,7 @@ On 2026-12-19 the list of README numbers in the checker was rewritten for the ne
 
 ## 6. Counts
 
-From `python circuits/ch03_he4_dipole_hadamard/count.py` (`counts.json`). Convention from `estimates/common.py`: 7 T per Toffoli, rotations at c_T = `t_per_rotation(eps_rot_for(N_rot))` with eps_syn = 1e-2 per shot and N_rot from the circuit. Counts are per shot, serial, on one machine.
+From `python circuits/ch03_he4_dipole_hadamard/count.py` (`counts.json`). Convention from `estimates/common.py`: 4 T per AND with measured uncompute at 0 T (ruling 2026-12-20, `toffoli_t(n, "and")`. It was 7 T per Toffoli), rotations at c_T = `t_per_rotation(eps_rot_for(N_rot))` with eps_syn = 1e-2 per shot and N_rot from the circuit. Counts are per shot, serial, on one machine.
 
 The model changed on 2026-12-19, after this circuit (ruling 2026-12-19, see "What the ruling resolved" below). Model values are from `model(Assumptions(), "2028")` and from the model's function `hadamard_shot_2028`, which returns the shot under the line-item names of `count.py`. The model's Hadamard-test shot has the dipole's 24 strings, no PREPARE†, the load counted as it is built here, and measured AND erasure. The circuit set beside it is the shot without PREPARE†, walked from `build_shot(..., unprepare=False)` (`counts.json`, section `without_prepare_dagger`). Its text is the exported file with the block `insertion.unprepare` deleted. At D = 600 that text is exported in both variants as `he4_dipole_D600_measured_noprepdag.qasm` and `he4_dipole_D600_toffoli_noprepdag.qasm` (section 1). They were recounted and compared with the generator, and were not run whole as a statevector.
 
@@ -165,8 +165,8 @@ The Hadamard-test shot, `measured` variant, without PREPARE†:
 | N_rot | 29 | 41 | 29 | 41 |
 | N_T fixed | 1 | 1 | 1 | 1 |
 | c_T | 15.81 | 16.10 | 15.81 | 16.10 |
-| T total | 11,457 | 11,658 | 89,297 | 89,498 |
-| circuit / model | 0.983 | | 0.998 | |
+| T total | 6,744 | 6,945 | 51,224 | 51,425 |
+| circuit / model | 0.971 | | 0.996 | |
 | mid-circuit measurements | 1,571 | 1,571 | 12,691 | 12,691 |
 | T-depth | 1,579 | 795 (AND tree, the model's headline), 1,587 (ladder), 2,086 (serial) | 12,666 | 4,920, 12,707, 13,206 |
 
@@ -183,7 +183,7 @@ Line items (Toffolis unless marked):
 | PREPARE | 19 rz | 31 rz | 19 rz | 31 rz |
 | SELECT | 23 | 23 | 23 | 23 |
 
-Every Toffoli line item is equal. The model is higher by 201.5 T at both sizes, all of it rotations: 29 at c_T = 15.81 against 41 at 16.10. At D = 600 step 5 is 75,474 T, 85% of the shot. The D = 600 shot is 0.893 of the 1e5 reference count in the circuit and 0.895 in the model.
+Every Toffoli line item is equal. The model is higher by 201.5 T at both sizes, all of it rotations: 29 at c_T = 15.81 against 41 at 16.10. At D = 600 step 5 is 43,128 T, 84% of the shot. The D = 600 shot is 0.512 of the 1e5 reference count in the circuit and 0.514 in the model (0.893 and 0.895 at 7 T).
 
 The exported files keep the PREPARE pair. That is the block encoding as a unit, which amplitude estimation repeats, and the model's amplitude-estimation count (`mlae_2028`) keeps the pair in every application. The model's shot with the pair is `hadamard_shot_2028(..., unprepare=True)`, held as the intermediate `block_encoding_shot`. No amplitude-estimation circuit was built.
 
@@ -192,40 +192,40 @@ The exported files keep the PREPARE pair. That is the block encoding as a unit, 
 | N_rot | 48 | 72 | 48 | 72 |
 | PREPARE and PREPARE† | 38 rz | 62 rz | 38 rz | 62 rz |
 | c_T | 16.23 | 16.57 | 16.23 | 16.57 |
-| T total | 11,777 | 12,191 | 89,617 | 90,031 |
-| file / model | 0.966 | | 0.995 | |
+| T total | 7,064 | 7,478 | 51,544 | 51,958 |
+| file / model | 0.945 | | 0.992 | |
 | T-depth | 1,823 | 1,061 (AND tree), 1,853 (ladder) | 12,910 | 5,186, 12,973 |
 
-In the circuit PREPARE† is 19 of the 48 rz and 320.5 T, 2.7% of the exported file at D = 100 and 0.36% at D = 600. In the model it is 31 rotations and 532.8 T between its two shots, 4.4% and 0.59% of the shot with the pair.
+In the circuit PREPARE† is 19 of the 48 rz and 320.5 T, 4.5% of the exported file at D = 100 and 0.62% at D = 600. In the model it is 31 rotations and 532.8 T between its two shots, 7.1% and 1.03% of the shot with the pair.
 
-Variants. "T / model" divides by the model's shot of the same convention. "T / headline" divides by the model's Hadamard-test shot, 11,658 and 89,498 T.
+Variants. "T / model" divides by the model's shot of the same convention. "T / headline" divides by the model's Hadamard-test shot, 6,945 and 51,425 T.
 
 | variant | D | logical qubits | Toffoli | rz | T total | T / model | T / headline | T-depth |
 |---|---|---|---|---|---|---|---|---|
-| `measured`, no PREPARE† | 100 | 91 | 1,571 | 29 | 11,457 | 0.983 | 0.983 | 1,579 |
-| `measured`, no PREPARE† | 600 | 106 | 12,691 | 29 | 89,297 | 0.998 | 0.998 | 12,666 |
-| `toffoli`, no PREPARE† | 100 | 91 | 3,142 | 29 | 22,454 | 0.991 | 1.926 | 3,111 |
-| `toffoli`, no PREPARE† | 600 | 106 | 25,382 | 29 | 178,134 | 0.999 | 1.990 | 25,321 |
-| `measured`, exported | 100 | 91 | 1,571 | 48 | 11,777 | 0.966 | 1.010 | 1,823 |
-| `measured`, exported | 600 | 106 | 12,691 | 48 | 89,617 | 0.995 | 1.001 | 12,910 |
-| `toffoli`, exported | 100 | 91 | 3,142 | 48 | 22,774 | 0.982 | 1.953 | 3,355 |
-| `toffoli`, exported | 600 | 106 | 25,382 | 48 | 178,454 | 0.998 | 1.994 | 25,565 |
+| `measured`, no PREPARE† | 100 | 91 | 1,571 | 29 | 6,744 | 0.971 | 0.971 | 1,579 |
+| `measured`, no PREPARE† | 600 | 106 | 12,691 | 29 | 51,224 | 0.996 | 0.996 | 12,666 |
+| `toffoli`, no PREPARE† | 100 | 91 | 3,142 | 29 | 13,028 | 0.985 | 1.876 | 3,111 |
+| `toffoli`, no PREPARE† | 600 | 106 | 25,382 | 29 | 101,988 | 0.998 | 1.983 | 25,321 |
+| `measured`, exported | 100 | 91 | 1,571 | 48 | 7,064 | 0.945 | 1.017 | 1,823 |
+| `measured`, exported | 600 | 106 | 12,691 | 48 | 51,544 | 0.992 | 1.002 | 12,910 |
+| `toffoli`, exported | 100 | 91 | 3,142 | 48 | 13,348 | 0.970 | 1.922 | 3,355 |
+| `toffoli`, exported | 600 | 106 | 25,382 | 48 | 102,308 | 0.996 | 1.989 | 25,565 |
 
-The model's shots of the four conventions, at D = 100 and D = 600: 11,658 and 89,498 T (the headline), 22,655 and 178,335 T (every AND erased by a second Toffoli, the intermediate `hard_ops_toffoli_erasure`), 12,191 and 90,031 T (with the pair, `hard_ops_block_encoding`), 23,188 and 178,868 T (with the pair and Toffoli erasure).
+The model's shots of the four conventions, at D = 100 and D = 600: 6,945 and 51,425 T (the headline), 13,229 and 102,189 T (every AND erased by a second Toffoli, the intermediate `hard_ops_toffoli_erasure`), 7,478 and 51,958 T (with the pair, `hard_ops_block_encoding`), 13,762 and 102,722 T (with the pair and Toffoli erasure). At 7 T per Toffoli they were 11,658 and 89,498, 22,655 and 178,335, 12,191 and 90,031, 23,188 and 178,868 T.
 
 Largest D under the 1e5 reference count, from the closed form of the Toffoli count (`build.toffoli_closed_form`, equal to the walked count at both sizes and at 12 other D in the tests):
 
 | | `measured` | `toffoli` |
 |---|---|---|
-| circuit without PREPARE† | 672 | 369 |
-| circuit as exported | 670 | 368 |
-| model | 671 | 368 |
+| circuit without PREPARE† | 1,077 | 588 |
+| circuit as exported | 1,073 | 586 |
+| model | 1,075 | 586 |
 
-The model with the pair has 667. Before the ruling the model had 596. No circuit was built above D = 600.
+The model with the pair has 1,069. At 7 T per Toffoli these were 672, 369, 670, 368, 671, 368 and 667. Before the ruling of 2026-12-19 the model had 596. No circuit was built above D = 600.
 
 ### What the ruling of 2026-12-19 resolved
 
-When this circuit was built the model counted a bound of 128 strings on the insertion with the PREPARE pair, and the source's bounds on the load. The exported files against that model:
+When this circuit was built the model counted a bound of 128 strings on the insertion with the PREPARE pair, and the source's bounds on the load. The exported files against that model, both at 7 T per Toffoli as then (the T values in this subsection are at 7 T):
 
 | | D = 100 | D = 600 |
 |---|---|---|
@@ -240,7 +240,7 @@ The ruling of the chapter's author changed the model in these items. The model h
 2. **PREPARE†.** The block acts on the address register after the controlled SELECT, and only the test qubit is measured. Thus ⟨Z⟩ does not depend on it and the plain Hadamard-test shot does not need it. Found by the second review. The model's Hadamard-test shot no longer counts it. After this step the model has 12,295 and 95,791 T and the largest D is 631. The model's amplitude-estimation count keeps the pair.
 3. **Step 1 lookups.** The model took the source's bound 2^(L+1), 256 and 2,048. It now counts unary iteration over the prefixes that hold an index below D, 178 and 1,168. A level with n such prefixes needs n − 2 ANDs per lookup without a control, and D < 2^L leaves the upper subtrees empty.
 4. **Steps 2 and 5.** The model took D and D(2L − 2): 100 and 1,200 at D = 100, 600 and 10,800 at D = 600. It now counts D − 2 and (D − 1)(2L − 2), since index 0 needs no erasure: 98 and 1,188, 598 and 10,782. After items 3 and 4 the model has 11,658 and 89,498 T and the largest D is 671.
-5. **AND erasure.** Erasure by a mid-circuit measurement with feed-forward is now the chapter's stated convention: one measurement per Toffoli, and a Toffoli stays at 7 T. The model records the count with every AND erased by a second Toffoli as an intermediate, 22,655 and 178,335 T with a largest D of 368. The `toffoli` variant without PREPARE† is 0.991 and 0.999 of it. With that rule the D = 600 shot is 1.78 times the 1e5 reference count in the circuit and in the model.
+5. **AND erasure.** Erasure by a mid-circuit measurement with feed-forward is now the chapter's stated convention: one measurement per Toffoli. A Toffoli stayed at 7 T until the ruling of 2026-12-20, which prices the AND at 4 T. The model records the count with every AND erased by a second Toffoli as an intermediate, 22,655 and 178,335 T with a largest D of 368. The `toffoli` variant without PREPARE† is 0.991 and 0.999 of it. With that rule the D = 600 shot is 1.78 times the 1e5 reference count in the circuit and in the model.
 6. **T-depth.** The model's headline stays the AND-tree depth. It now states that the tree was not built, and it records the depth of the ladder built here and the shot time that depth gives (item 4 of the next list).
 7. **Angle addition.** The docstring of `load_angle_cost` put the subtraction CNOTs on the angle register. They go onto the Fourier register (section 7, item 3). Corrected.
 
@@ -248,13 +248,13 @@ A model test, `test_ruling_1219_model_equals_the_circuit_counts` in `estimates/t
 
 ### What remains
 
-1. **PREPARE rotations.** 19 against 31. In the string order used here (Z strings by mode, then the 0s-1s pairs), 12 of the 31 Gray-code angles of the tree vanish, because the coefficients repeat over spin and m. The count depends on the order of the strings and on the angles given to prefixes of zero weight, which are set to zero here. It was not minimized. The ruling keeps the generic 31 in the model. In T, PREPARE is 300.5 against 499.1 and the insertion is 461 against 660.
+1. **PREPARE rotations.** 19 against 31. In the string order used here (Z strings by mode, then the 0s-1s pairs), 12 of the 31 Gray-code angles of the tree vanish, because the coefficients repeat over spin and m. The count depends on the order of the strings and on the angles given to prefixes of zero weight, which are set to zero here. It was not minimized. The ruling keeps the generic 31 in the model. In T, PREPARE is 300.5 against 499.1 and the insertion is 392 against 591 (461 against 660 at 7 T).
 2. **c_T.** 15.81 against 16.10, a consequence of 29 rotations in place of 41. Items 1 and 2 are the whole difference in T.
 3. **Logical qubits.** 91 and 106 allocated, against the model's 120 to 170, which is 40 plus a stated allowance of 80 to 130. The ruling did not change the band. The model's own stage count is 88 at D = 600, its formula gives 85 at D = 100, and its insertion stage is 51. The circuit keeps the Fourier register through the shot and gives the test and address qubits their own registers. A layout that resets the 13 Fourier qubits after step 1 and puts test and address on cleared workspace needs 85 and 88. It was not built. Neither side includes a synthesis ancilla. Since the ruling of 2026-12-20 the model's peak is the circuit's 91 and 106 (`circuit_logical_qubits`), and the 85 and 88 are its record of a superseded layout.
-4. **T-depth.** The circuit's longest path is 1,579 layers at D = 100 and 12,666 at D = 600, of which 1,563 and 12,650 are Toffoli layers. That is 1.99 and 2.57 times the model's headline and 0.995 and 0.997 of the model's ladder formula. The model's headline takes each (2L − 1)-controlled flip as an AND tree of depth ⌈log2(2L − 1)⌉. The circuit uses the ladder of the source's count on one shared workspace. Thus N_T/D_T is 7.3 and 7.1 in the circuit, below the ten-factory baseline, where the model has 14.7 and 18.2. Under the model's wall-time rule the circuit's depth sets the shot time, 0.0159 s and 0.1268 s. The model's headline shot time is 0.0118 s and 0.0896 s, set by the T supply. The model holds both pairs (`t_shot_s`, `t_shot_built_ladder_s`) and the built depth (`t_depth_built_ladder`). Since the ruling of 2026-12-20 each measured AND erasure is one more layer at one reaction time. The walk with that weight (`reaction_depth` in `counts.json`, `build.weighted_depth(..., w_measure=1.0)`) gives 3,111 and 25,321 without PREPARE-dagger, equal to the T-depth of the `toffoli` variant, so measured erasure saves T but not depth. The model's walls use this reaction depth: 0.0312 s and 0.2533 s per shot on the built ladder, 0.0158 s and 0.0983 s on its AND-tree headline.
-5. **Largest D that fits.** 672 against 671 with measured erasure, from items 1 and 2.
+4. **T-depth.** The circuit's longest path is 1,579 layers at D = 100 and 12,666 at D = 600, of which 1,563 and 12,650 are Toffoli layers. That is 1.99 and 2.57 times the model's headline and 0.995 and 0.997 of the model's ladder formula. The model's headline takes each (2L − 1)-controlled flip as an AND tree of depth ⌈log2(2L − 1)⌉. The circuit uses the ladder of the source's count on one shared workspace. Thus N_T/D_T is 4.3 and 4.0 in the circuit, below the ten-factory baseline, where the model has 8.7 and 10.5 (7.3, 7.1, 14.7 and 18.2 at 7 T). Under the model's wall-time rule without the measurement layers the circuit's depth sets the shot time, 0.0159 s and 0.1268 s. The model's T supply alone gives 0.0070 s and 0.0515 s (0.0118 s and 0.0896 s at 7 T). The model holds both pairs (`t_shot_s`, `t_shot_built_ladder_s`) and the built depth (`t_depth_built_ladder`). Since the ruling of 2026-12-20 each measured AND erasure is one more layer at one reaction time. The walk with that weight (`reaction_depth` in `counts.json`, `build.weighted_depth(..., w_measure=1.0)`) gives 3,111 and 25,321 without PREPARE-dagger, equal to the T-depth of the `toffoli` variant, so measured erasure saves T but not depth. The model's walls use this reaction depth: 0.0312 s and 0.2533 s per shot on the built ladder, 0.0158 s and 0.0983 s on its AND-tree headline.
+5. **Largest D that fits.** 1,077 against 1,075 with measured erasure, from items 1 and 2 (672 against 671 at 7 T).
 
-Taken together: with measured AND erasure and without PREPARE† the circuit is 0.983 and 0.998 of the model in T, with every Toffoli line item equal. The circuit was not adjusted toward the model at any point. The model was changed toward the circuit by the ruling, and the QASM files are those of 2026-12-18.
+Taken together: with measured AND erasure and without PREPARE† the circuit is 0.971 and 0.996 of the model in T (0.983 and 0.998 at 7 T), with every Toffoli line item equal. The circuit was not adjusted toward the model at any point. The model was changed toward the circuit by the ruling, and the QASM files are those of 2026-12-18.
 
 ## 7. Choices the circuit forced
 

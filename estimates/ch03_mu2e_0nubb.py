@@ -244,8 +244,9 @@ RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (author rulings R1 to R6 on the 20
       is the source's bound and stays for the record. The load_angle_cost docstring is corrected: the
       subtraction CNOTs go onto the Fourier register.
   R4  Erasure convention of the chapter: measurement-based AND erasure, one mid-circuit measurement with
-      Clifford feed-forward per Toffoli, as in the sources. A Toffoli stays 7 T. A measured AND at 4 T is not
-      adopted. Record with every AND erased by a second Toffoli: hard_ops_toffoli_erasure.
+      Clifford feed-forward per Toffoli, as in the sources. A Toffoli stayed 7 T and a measured AND at 4 T was
+      not adopted (superseded on 2026-12-20 by the 4-T AND ruling below). Record with every AND erased by a
+      second Toffoli: hard_ops_toffoli_erasure.
   R5  T-depth. The compiled depth keeps the AND-tree erasure as its input. The tree is not built. The built
       ladder's depth (Assumptions.circuit_ladder_t_depth, from the circuit's counts.json) and the shot time the
       wall rule gives it are the record built_ladder.
@@ -286,13 +287,32 @@ RULING 2026-12-20 (H. Lamm), after the same circuit:
       T counts, shots and eps_l do not change. The 2033 shot is not changed: its Gamma - 1 = 12899-49139 SELECT
       erasure layers are 1.6e-4 to 3.0e-4 of its T-depth and F* stays above 10. The old values are
       superseded_2026_12_20.
+
+RULING 2026-12-20, 4-T AND (H. Lamm, R1 and R3):
+  R1  Every Toffoli of the 2028 shot is already a temporary AND into a fresh ancilla with measured uncompute
+      (R4), so it costs 4 T and the uncompute 0 T (arXiv:1709.06648; common.T_PER_TOFFOLI["and"]). This
+      restores the sources' own 4 T (insertion_t_per_toffoli, qrom_t_per_amplitude; R5 priced 7). No qubit
+      is added. The 2033 insertions use the same price.
+  R3  MLAE depth cap mlae_m_max_cap = 11. At 4 T the cap admits m = 13 at D = 1e2, where the one-branch
+      check fails. It passes at 11. (It also fails at m = 9, the depth at D = 127-140. The headline is D = 1e2.)
+  Values (7 T in brackets): T per shot 6945.1-51425.1 [11658.1-89498.1], 0.514x the reference count at
+  D = 600 [0.895x], largest D under 1e5 1075 [671]: insertion 591.1 [660.1], load 5856-50192 [10248-87836],
+  angle additions 498-642 [750-1002]. F* = N_T / D_T 8.7-10.5 [14.7-18.2], N_T / D_R 4.4-5.2 [7.4-9.1]. The
+  reaction depth sets the shot at both ends either way, so the shot time 0.016-0.098 s and the run 311-1933 s
+  do not move. eps_l 1.9e-6-1.4e-5 [1.1e-6-8.6e-6]. MLAE at D = 1e2: m_max 11 [7] (13 uncapped), 162
+  circuits [401] of 82969 T [86140], 0.175 s per circuit [0.113 s], 28 s [45 s]. Widest proxy 7607-52087 T
+  [12404-90244]. Toffoli-erasure record 13229-102189 T, largest D 586 [368]. 7Li 18479-28947 T [31430-49749],
+  its run unchanged. 2033: 27Al insertion 9.5e5-3.9e6 T [9.9e5-4.0e6], jj44 4.0-4.2e6 [4.1-4.3e6]. No LQ, shot
+  count or 2033 total moves at the printed precision. The records (superseded_*, ruling_2026_12_19_steps and
+  the R11b-M3 records) are computed at 7 T (at_7t) and keep their values. superseded_and4_2026_12_20 holds
+  what this ruling replaces.
 """
 
 from __future__ import annotations
 
 import itertools
 import math
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from functools import lru_cache as _lru_cache
 
 from estimates.common import (RFI_SRC, RFI_LQ_2028, RFI_T_2028, RFI_LQ_2033, RFI_T_2033, RFI_EPS_L,
@@ -407,16 +427,19 @@ class Assumptions:
     # ---- the Gamma-term insertion, counted gate by gate (R12 item 13; derived here, app11:124) ----
     # SELECT: controlled unary iteration over L = Gamma terms is L-1 AND computations (Toffolis), using
     # log L AND ancillae, the temporary ANDs uncomputed by measurement (Babbush PRX 2018, main_draft.tex:
-    # 636-637, 716; Fig. 7 caption :701). The source's own T price is 4 per AND; R5 prices 7.
+    # 636-637, 716; Fig. 7 caption :701). The source's own T price is 4 per AND. R5 priced 7; the ruling of
+    # 2026-12-20 (H. Lamm, R1) restores 4 T per AND with measured uncompute at 0 T.
     select_and_deficit: Tagged = Cited(1, "Babbush_PRX_2018", "'always ends up with L-1 AND computations' "
                                                               "(arXiv:1805.03662 main_draft.tex:716); the L-1 "
                                                               "count includes the control input")
-    insertion_t_per_toffoli: Tagged = Assumed(T_PER_TOFFOLI["textbook"], "R5: 7 T per Toffoli everywhere "
-                                              "(was 4 in the source's temporary-AND count)",
-                                              "TRACKED_CHANGES.md R5")
-    qrom_t_per_amplitude: Tagged = Cited(T_PER_TOFFOLI["textbook"], "Babbush_PRX_2018",
-                                         "'D-1 Toffolis (7(D-1) T at 7 T per Toffoli) per QROM pass'; D-1 from "
-                                         "the source, 7 T/Toffoli from R5 (R11b ruling qrom-4T-vs-R5 (ii); was 4)")
+    insertion_t_per_toffoli: Tagged = Assumed(T_PER_TOFFOLI["and"], "4 T per temporary AND into a fresh ancilla, "
+                                              "uncomputed by measurement at 0 T (arxiv_1709_06648). Every Toffoli of "
+                                              "the shot is such an AND, so no qubit is added. This restores the "
+                                              "sources' own 4 T (R5 priced 7 until 2026-12-20)",
+                                              "ruling H. Lamm 2026-12-20 (R1)")
+    qrom_t_per_amplitude: Tagged = Cited(T_PER_TOFFOLI["and"], "Babbush_PRX_2018",
+                                         "'D-1 Toffolis per QROM pass' at the source's own 4 T per AND, restored "
+                                         "by the ruling of 2026-12-20 (R11b ruling qrom-4T-vs-R5 (ii) priced 7)")
     d_amplitudes: Tagged = Stated(600, f"{TEX}:126", "'the total stays under the cap for D <~ 600' (R15: the "
                                                      "complete load, fits to D = 603 (first crossing 604); R11b-R14 2e3 "
                                                      "lookup-only)")
@@ -493,6 +516,12 @@ class Assumptions:
     mlae_estimator_constant: Tagged = Cited(1.0, "arxiv_1904_10246",
                                             "Cramer-Rao bound with every circuit at m_max (Fisher_final); "
                                             "the LIS schedule k = 0..K is a sensitivity (mlae_lis_*)")
+    # Ruling 2026-12-20 (H. Lamm, R3): with the load at 4 T per AND the cap admits m = 13 at D = 1e2, where the
+    # state-independent band of the test's mean leaves one monotone branch of sin^2(m theta)
+    # (mlae_window_in_one_branch False at m = 9 and 13, True at 11). The depth is capped at 11.
+    mlae_m_max_cap: Tagged = Assumed(11, "largest MLAE depth: the one-branch check that sets the estimator "
+                                         "constant to 1 fails at m = 13 and passes at 11, so m_max <= 11",
+                                     "ruling H. Lamm 2026-12-20 (R3)")
     # ---- R14 fix round: the 27Al sd dipole shot factor for the 2033 box (derived here, same construction
     # as he4_dipole). sd valence space: 0d (m_l = -2..2) + 1s = 6 spatial orbitals, 12 proton modes; 16O core
     # (0s^2 0p^6 protons) plus 5 valence protons. b from the 27Al charge radius by the same c.m.-corrected
@@ -724,6 +753,21 @@ class Assumptions:
 # Helpers: the chapter's formulas
 # --------------------------------------------------------------------------- #
 
+def at_7t(a: Assumptions) -> Assumptions:
+    """The assumptions as they stood before the 4-T AND ruling of 2026-12-20: 7 T per Toffoli and no cap on the
+    MLAE depth. The superseded records (superseded_2026_12_19, superseded_2026_12_20, the older R11b-M3 records)
+    are computed from it, so they keep the values they recorded. superseded_and4_2026_12_20 holds the 2028
+    values the 4-T AND ruling replaces."""
+    return replace(a, insertion_t_per_toffoli=Assumed(T_PER_TOFFOLI["textbook"], "7 T per Toffoli (R5), the "
+                                                      "price until 2026-12-20", "TRACKED_CHANGES.md R5"),
+                   qrom_t_per_amplitude=Cited(T_PER_TOFFOLI["textbook"], "Babbush_PRX_2018", "R5 price, 7 T"),
+                   mlae_m_max_cap=Assumed(99, "no cap before 2026-12-20", "record"))
+
+
+def is_7t(a: Assumptions) -> bool:
+    return a.insertion_t_per_toffoli.value == T_PER_TOFFOLI["textbook"]
+
+
 def tau_gs(gap_mev: float) -> float:
     """tau_gs ~ 1/Delta in GeV^-1 (app11:87): 1-2 MeV -> 1000-500 GeV^-1."""
     return 1e3 / gap_mev
@@ -882,7 +926,8 @@ def insertion_cost(a: Assumptions, gamma: int, d: int, budget_rotations: float |
         (k - 1 Toffolis, measurement uncompute) plus one synthesized R_z. With SELECT off the address
         stays in |0>, so the phase steps add a known global phase to that branch; it is removed in the
         readout, and they need no control. d = 1 with phi = 0 is U itself: no phase steps.
-    Rotations are priced by R-TOL at N_rot = every rotation in the shot; Toffolis at 7 T (R5).
+    Rotations are priced by R-TOL at N_rot = every rotation in the shot; Toffolis at insertion_t_per_toffoli
+    (4 T per AND since 2026-12-20, 7 T before).
     `budget_rotations` (R14, MLAE) overrides the R-TOL count: a query inside a depth-capped amplitude-
     estimation circuit is synthesized to the deepest circuit's budget, N_rot = m_max x (rotations per query).
     `unprepare` (ruling 2026-12-19, R2): False drops the PREPARE^dag of the last query. That block acts on the
@@ -1125,6 +1170,8 @@ def li7_2028(a: Assumptions) -> dict:
     wall_ladder = tuple(wall_one_machine(a, (n, n), t_shot, react_ladder) for n in shots)
     ladder = dict(t_depth=depth_ladder, reaction_depth=react_ladder, wall_s=wall_ladder,
                   t_shot_s=wall_one_machine(a, 1, t_shot, react_ladder))
+    if not is_7t(a):                       # 4-T AND ruling (2026-12-20): the records keep their 7-T values
+        old7 = li7_2028(at_7t(a))
     # the values before the ruling was extended to 7Li: the Gamma <= 128 bound with the PREPARE pair and the
     # source's load bound
     g_old = a.gamma_trunc.value
@@ -1144,10 +1191,16 @@ def li7_2028(a: Assumptions) -> dict:
                            depth=t_depth, wall_s=wall_no_meas,
                            wall_hours_printed=f"${round(h_no_meas[0])}$--${round(h_no_meas[1])}$ h",
                            ladder_wall_s=tuple(wall_one_machine(a, (n, n), t_shot, depth_ladder) for n in shots))
+    superseded_and4 = None
+    if not is_7t(a):
+        superseded, superseded_1220 = old7["superseded_2026_12_19"], old7["superseded_2026_12_20"]
+        superseded_and4 = dict(note="7 T per Toffoli, before the 4-T AND ruling of 2026-12-20",
+                               t_shot=old7["t_shot"], wall_s=old7["wall_s"], d_break=old7["d_break"],
+                               wall_hours_printed=old7["wall_hours_printed"])
     return dict(insertions=ins, shot_factor=factor, gamma_max=gamma_max, gamma_covered=gamma_max <= g_old,
                 gamma_shot=gamma_max, shot=shot, shots=shots, eps=eps, d=d, d_fid999=a.li7_d_fid999.value,
                 d_bias=a.li7_d_bias_fid99.value, t_shot=t_shot, t_depth=t_depth, depth=depth, wall_s=wall,
-                d_break=d_break, superseded_2026_12_20=superseded_1220,
+                d_break=d_break, superseded_2026_12_20=superseded_1220, superseded_and4_2026_12_20=superseded_and4,
                 fits=d[1] <= d_break and max(t_shot) <= a.rfi_t_2028.value,
                 fid999_fits=a.li7_d_fid999.lo <= d_break, smallest_response="Phi''_0",
                 largest_factor=max(factor.values()), ladder=ladder,
@@ -1163,14 +1216,15 @@ def mlae_2028(a: Assumptions, gamma: int, d_amp: float, t_load_override: float |
     """Largest depth m = 2k + 1 (applications of A) with circuit T <= the 2028 cap, rotations synthesized
     to the deepest circuit's budget (R-TOL), solved self-consistently as Ch. 8 does (app05, R13).
 
-    R15 ruling 2: A = one complete sparse load (Fomichev 2310.18410, 7 x sos_load_toffoli(D) T; A^dag
+    R15 ruling 2: A = one complete sparse load (Fomichev 2310.18410, t x sos_load_toffoli(D) T with t =
+    insertion_t_per_toffoli, 4 since 2026-12-20; A^dag
     carries its inverse at the same count) + one controlled BE query (insertion_cost at `gamma`,
     synthesized to m x its own rotations). Q = A S_0 A^dag S_chi: S_chi is Z on the test qubit (Clifford);
     S_0 reflects about |0> on every qubit A acts on and does not return to |0> for arbitrary input:
     system + the load's enumeration register (L = ceil(log2 D) at the printed D <~ 600: 10) + LCU address +
     test. The load's identification register is CNOT-computed from the system and CNOT-uncomputed with the
     system unchanged in between, so it returns to |0> for any input; the multi-control and unary-iteration
-    workspaces are computed and uncomputed inside each step. C^{N-1}Z = N - 2 temporary ANDs at 7 T.
+    workspaces are computed and uncomputed inside each step. C^{N-1}Z = N - 2 temporary ANDs at 4 T (7 T before 2026-12-20).
     T(m) = m T_A + (m-1)/2 T_S0. `t_load_override` replaces the complete load (lookup-only record).
     `load_angles` (referee verifier, 2026-10-04): adds the load's amplitude-angle rotations (load_angle_cost):
     the L (b - 1)-Toffoli phase-gradient additions in every application of A and of A^dag, and the
@@ -1185,7 +1239,7 @@ def mlae_2028(a: Assumptions, gamma: int, d_amp: float, t_load_override: float |
     k_addr = math.ceil(math.log2(gamma))
     load_addr = math.ceil(math.log2(a.d_amplitudes.value))                  # 10 (ruling 3 rule, D <~ 600)
     n_s0 = system + load_addr + k_addr + a.test_qubits.value                # 58 at Gamma = 128
-    t_s0 = (n_s0 - 2) * a.insertion_t_per_toffoli.value                     # 56 x 7 = 392
+    t_s0 = (n_s0 - 2) * a.insertion_t_per_toffoli.value                     # 54 x 4 = 216 (56 x 7 = 392 before)
     n_load = sos_load_counted(d_amp)["total"] if counted else sos_load_toffoli(d_amp)
     t_load = (a.insertion_t_per_toffoli.value * n_load
               if t_load_override is None else t_load_override)
@@ -1227,10 +1281,13 @@ def mlae_2028(a: Assumptions, gamma: int, d_amp: float, t_load_override: float |
     m_max = 1
     while t_circ(m_max + 2, m_max + 2) <= cap:
         m_max += 2
+    m_max_uncapped = m_max
+    m_max = min(m_max, int(a.mlae_m_max_cap.value))                     # R3 (2026-12-20): m_max <= 11
     t_deep = t_circ(m_max, m_max)
     t_next = t_circ(m_max + 2, m_max + 2)                                 # the next depth, own budget
     q = insertion_cost(a, gamma, 1, budget_rotations=m_max * rot_per_query)
-    return dict(m_max=m_max, grover_iterates=(m_max - 1) // 2, iterations=tuple(iterations),
+    return dict(m_max=m_max, m_max_uncapped=m_max_uncapped, grover_iterates=(m_max - 1) // 2,
+                iterations=tuple(iterations),
                 t_deepest=t_deep, t_next_depth=t_next, fraction_deepest=t_deep / cap,
                 t_application=t_app(m_max), t_load_per_application=t_load, t_query=q["t"],
                 eps_rot=q["eps_rot"], c_T=q["c_T"], n_rot_budget=m_max * rot_per_query,
@@ -2232,7 +2289,8 @@ def _model_2028_before_1219(a: Assumptions) -> Result:
 
 # R4, the chapter's AND-erasure convention. Every AND is computed with one Toffoli and erased by one
 # mid-circuit measurement with Clifford feed-forward, as in the sources of the counts (arXiv:1805.03662,
-# arXiv:1709.06648, arXiv:2310.18410). A Toffoli stays 7 T. A measured AND is not counted at 4 T.
+# arXiv:1709.06648, arXiv:2310.18410). Since the ruling of 2026-12-20 (R1) the AND costs 4 T and the measured
+# uncompute 0 T (insertion_t_per_toffoli). It was 7 T per Toffoli.
 # "toffoli" erases each AND with a second Toffoli and needs no mid-circuit measurement. It is the record.
 TOFFOLI_PER_AND = {"measured": 1, "toffoli": 2}
 
@@ -2294,8 +2352,10 @@ def largest_d_under(a: Assumptions, t_of_d, d_max: int = 5000) -> int:
 def _model_2028(a: Assumptions) -> Result:
     """The 2028 benchmark since the ruling of 2026-12-19 (R1 to R6, after the explicit circuit of the shot,
     circuits/ch03_he4_dipole_hadamard). Every number is recomputed by the functions above. The values it
-    replaces are the intermediate `superseded_2026_12_19`."""
-    old = _model_2028_before_1219(a)
+    replaces are the intermediate `superseded_2026_12_19`. The records are computed at 7 T per Toffoli (at_7t),
+    the price when they were made; superseded_and4_2026_12_20 holds what the 4-T AND ruling replaced."""
+    old = _model_2028_before_1219(at_7t(a))
+    r7 = None if is_7t(a) else _model_2028(at_7t(a))
     oi = old.intermediates
     cap = a.rfi_t_2028.value
     system = register(a, 1, a.n_orb_he4.value)                      # 40
@@ -2335,6 +2395,8 @@ def _model_2028(a: Assumptions) -> Result:
                      r1_dipole_strings=largest_d_under(a, lambda d: before(g, d)),
                      r1_r2_no_prepare_dagger=largest_d_under(a, lambda d: before(g, d, unprepare=False)),
                      r1_r2_r3_counted_load=d_break))
+    if r7 is not None:                     # the record of the 2026-12-19 ruling keeps its 7-T values
+        steps = r7.intermediates["ruling_2026_12_19_steps"]
     assert steps["before"] == old.hard_ops
     # R2 record: the block-encoding shot, with the PREPARE, PREPARE^dag pair (one application of A under MLAE)
     be_shot = tuple(hadamard_shot_2028(a, g, d, unprepare=True) for d in d_range)
@@ -2467,6 +2529,19 @@ def _model_2028(a: Assumptions) -> Result:
         built_ladder_t_shot_s=built["t_shot_s_no_measurement_layers"],
         built_ladder_wall_campaign_s=built["wall_campaign_s_no_measurement_layers"],
         mlae_wall_time_corrected_s=ae_wall_corr_no_meas, mlae_t_circuit_s=ae_t_circuit_s[0])
+    superseded_and4 = None
+    if r7 is not None:                     # 4-T AND ruling (2026-12-20): the records keep their 7-T values
+        ri = r7.intermediates
+        superseded_1220 = ri["superseded_2026_12_20"]
+        superseded_and4 = dict(
+            note="7 T per Toffoli and no MLAE depth cap, before the 4-T AND ruling of 2026-12-20 (R1, R3)",
+            hard_ops=r7.hard_ops, epsilon_l=r7.epsilon_l, wall_time_s=r7.wall_time_s,
+            **{k: ri[k] for k in ("t_insertion", "load_t_range", "load_angle_t", "d_break", "d_cross",
+                                  "f_star_per_end", "f_star_reaction_per_end", "t_shot_corrected_s",
+                                  "hard_ops_widest_proxy", "mlae_m_max", "mlae_m_max_last_d", "mlae_circuits",
+                                  "mlae_t_deepest_with_load_angles", "mlae_t_circuit_corrected_s",
+                                  "mlae_wall_time_corrected_s", "hard_ops_toffoli_erasure",
+                                  "d_break_toffoli_erasure")})
     mlae_peak = ae[0]["peak_lq_reflection"] + ang[d_range[0]]["b"]
     note_eps = f"R-TOL eps_rot = sqrt(1e-2/{lo['n_rot']}) = {lo['eps_rot']:.3e} -> {lo['c_T']:.3f} T"
     it = lo["items"]
@@ -2482,11 +2557,11 @@ def _model_2028(a: Assumptions) -> Result:
         Primitive("sos_load_step5_erasure", it["load_step5_index_erasure"]["toffoli"], t_tof,
                   CircuitStatus.COMPILED, "arxiv_2310_18410",
                   "load step 5, index erasure: (D - 1)(2L - 2) ANDs (the source's bound is D (2L - 2)). "
-                  "7 T per Toffoli, each AND erased by a mid-circuit measurement"),
+                  "4 T per AND (ruling 2026-12-20), each AND erased by a mid-circuit measurement"),
         Primitive("load_angle_cadd", it["load_step1_additions"]["toffoli"], t_tof, CircuitStatus.COMPILED,
                   "arxiv_1812_00954",
                   f"amplitude angles: L = {lo['L']} phase-gradient additions of b = {lo['b']} "
-                  "bits, b - 1 Toffolis each (arXiv:1709.06648), 7 T each (R5); M3 ruling: in the headline"),
+                  "bits, b - 1 Toffolis each (arXiv:1709.06648), 4 T each (ruling 2026-12-20); M3 ruling: in the headline"),
         Primitive("load_fourier_state", it["fourier_state"]["rot"], lo["c_T"], CircuitStatus.COMPILED,
                   "arxiv_1812_00954",
                   "b-qubit phase-gradient state: b - 3 synthesized Z rotations (R-TOL with the insertion)"),
@@ -2499,7 +2574,7 @@ def _model_2028(a: Assumptions) -> Result:
         Primitive("select_unary_iteration", it["insertion_select"]["toffoli"], t_tof,
                   CircuitStatus.COMPILED, "Babbush_PRX_2018",
                   f"controlled unary iteration, Gamma - 1 = {g - 1} Toffolis (arXiv:1805.03662 "
-                  "main_draft.tex:716), one query; 7 T each (R5)"),
+                  "main_draft.tex:716), one query; 4 T each (ruling 2026-12-20)"),
         Primitive("pauli_string_select_targets", g, 0.0, CircuitStatus.COMPILED, "derived here",
                   "JW Pauli string (with its coefficient sign) under the unary flag: Clifford"),
         Primitive("hadamard_test_frame", 1, 0.0, CircuitStatus.COMPILED, "derived here",
@@ -2560,7 +2635,7 @@ def _model_2028(a: Assumptions) -> Result:
             max_subroutine_time_s=(wall_corr[0] / shots, wall_corr[1] / shots),
             load_address_qubits=addr, load_ancillae=load_anc,
             peak_lq_load=peak_load, peak_lq_insertion=peak_ins, peak_lq=peak, peak_lq_circuit=peak,
-            peak_lq_layout_superseded=peak_layout, superseded_2026_12_20=superseded_1220,
+            peak_lq_layout_superseded=peak_layout, superseded_2026_12_20=superseded_1220, superseded_and4_2026_12_20=superseded_and4,
             dipole=dip, dipole_lambda=dip["lam"], dipole_lambda_lcu=dip["lam_lcu"],
             dipole_expectation=dip["exp_closed_shell"],
             dipole_gamma=dip["gamma"], dipole_gamma_lcu=dip["gamma_lcu"], dipole_shot_factor=factor,
@@ -2644,10 +2719,11 @@ def _notes_2028(a, lo, hi, d_break, d_break_be, d_break_tof, hard_be, hard_tof, 
         f"{lo['load']['source_bound']['total']} Toffolis at D = {d0}, {hi['load']['total']} against "
         f"{hi['load']['source_bound']['total']} at D = {d1}. The Toffoli count of the shot, "
         f"{lo['n_toffoli']} and {hi['n_toffoli']}, equals the walked count of the explicit circuit.",
-        "R4 (2026-12-19), the chapter's AND-erasure convention: each AND is one Toffoli at 7 T and is erased by "
+        "R4 (2026-12-19), the chapter's AND-erasure convention: each AND is one Toffoli and is erased by "
         "one mid-circuit measurement with Clifford feed-forward, as in the sources of the counts. The shot thus "
         f"needs {lo['n_mid_circuit_measurements']} to {hi['n_mid_circuit_measurements']} mid-circuit "
-        "measurements. A measured AND is not counted at 4 T. With every AND erased by a second Toffoli "
+        f"measurements. The AND costs {a.insertion_t_per_toffoli.value} T (ruling 2026-12-20, R1. It was 7 T). "
+        "With every AND erased by a second Toffoli "
         f"instead (record hard_ops_toffoli_erasure) the shot is {hard_tof[0]:.1f}-{hard_tof[1]:.1f} T, "
         f"{hard_tof[1] / cap:.2f}x the reference count at D = {d1}, and the largest D under it is {d_break_tof}.",
         f"R5 (2026-12-19): the T-depth {d_run[0]:.0f}-{d_run[1]:.0f} takes each index-erasure flip as an AND "
@@ -2664,7 +2740,8 @@ def _notes_2028(a, lo, hi, d_break, d_break_be, d_break_tof, hard_be, hard_tof, 
         "AND layer on the longest path brings one such layer, so the reaction depth is the T-depth plus the AND "
         "layers on the path (depth_2028_hadamard compiled_reaction). On the built ladder the circuit's own walk "
         "gives the same sum to 1.5% (reaction_depth_over_model_ladder). The AND tree then has F* = N_T / D_R "
-        "7.4-9.1, below 10, so the depth sets the shot at both ends. The values without the measurement "
+        "4.4-5.2 at 4 T per AND (7.4-9.1 at 7 T), below 10, so the depth sets the shot at both ends. The values "
+        "without the measurement "
         "layers are superseded_2026_12_20.",
         "The shot is conditional on D (no calculation fixes D for 4He beyond the schematic stand-in, "
         "d_he4_computed). Nothing in the shot is left out. Records of earlier rulings (R11b to M3) keep their "
@@ -2989,8 +3066,10 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(120, 170), hard_ops=(1.2e4, 8.9e4),
-                      src="ruling 2026-12-19, after the explicit circuit: model 11658.1-89498.1 T per shot at "
+    "2028": Published(lq=(120, 170), hard_ops=(6.9e3, 5.1e4),
+                      src="4-T AND ruling 2026-12-20 (R1): model 6945.1-51425.1 T per shot at D = 1e2-600, printed "
+                          "'6.9e3-5.1e4' (app11 2028 benchmark). Before it, the "
+                          "ruling 2026-12-19, after the explicit circuit: model 11658.1-89498.1 T per shot at "
                           "D = 1e2-600 (the dipole's 24 strings, no PREPARE^dag, the load as built with its angle "
                           "rotations, measured AND erasure), to be printed '1.2e4-8.9e4'. The app11 2028 box "
                           "('~120-170', '1.7e4-1.0e5 T per shot: insertion + complete load with its angle "

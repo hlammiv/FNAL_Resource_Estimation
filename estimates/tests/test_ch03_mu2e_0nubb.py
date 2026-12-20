@@ -58,6 +58,12 @@ that is not built (R5), and everything downstream recomputed (R6): 11658.1-89498
 (was 17020.3-100516.3), largest D under 1e5 671 (was 596), 231-1761 s (was 470-1978 s), MLAE m_max = 7 and 401
 circuits at D = 1e2 (was 5 and 786). The tests below that pinned the old values now pin the new ones on the
 headline names and the old ones on the intermediate superseded_2026_12_19, each with a comment naming the ruling.
+
+2026-12-20 rulings (H. Lamm): R1, every Toffoli of the 2028 shot is a temporary AND with measured uncompute, 4 T
+(was 7 T). R3, the MLAE depth is capped at m_max = 11, the deepest depth whose window stays in one branch. The
+shot is 6945.1-51425.1 T (was 11658.1-89498.1), it fits to D = 1075 (was 671), MLAE m_max = 11 and 162 circuits
+at D = 1e2 (was 7 and 401). The walls are reaction-limited and do not move. The records (superseded_*) are
+computed at 7 T (ch3.at_7t) and keep their values. superseded_and4_2026_12_20 holds what the ruling replaced.
 """
 
 import math
@@ -126,7 +132,9 @@ def test_stated_and_uncited_inputs_are_tagged_honestly(a):
     # R13: one BE query is derived here (Hadamard test on the controlled BE), declared as an assumption
     assert a.be_queries_2028.prov is c.Provenance.ASSUMED and a.be_queries_2028.value == 1
     assert a.select_and_deficit.prov is c.Provenance.CITED and a.select_and_deficit.value == 1
-    assert a.insertion_t_per_toffoli.value == c.T_PER_TOFFOLI["textbook"] == 7
+    assert a.insertion_t_per_toffoli.value == c.T_PER_TOFFOLI["and"] == 4      # ruling 2026-12-20 (R1): was 7
+    assert a.insertion_t_per_toffoli.prov is c.Provenance.ASSUMED and "2026-12-20" in a.insertion_t_per_toffoli.src
+    assert a.mlae_m_max_cap.value == 11 and a.mlae_m_max_cap.prov is c.Provenance.ASSUMED       # R3 (2026-12-20)
     # R15 ruling 4: the 2033 insertions are derived; the stated 5.4-5.6e7 / 4.4-4.6e8 survive only as a record
     assert not hasattr(a, "insertion_jj44_sym") and not hasattr(a, "insertion_jj44_dense")
     assert ch3.INSERTION_JJ44_PRE_R15["symmetry_restricted"] == (5.4e7, 5.6e7)
@@ -138,9 +146,10 @@ def test_stated_and_uncited_inputs_are_tagged_honestly(a):
     assert a.qrom_passes.prov is c.Provenance.ASSUMED and a.qrom_passes.value == (2, 3)
     assert a.loads_per_shot.prov is c.Provenance.ASSUMED and a.loads_per_shot.value == 1
     assert a.d_amplitudes.prov is c.Provenance.STATED and a.d_amplitudes.value == 600
-    # R11b: D-1 Toffolis from the source, priced at 7 T/Toffoli (R5); the crossing D is derived
-    assert a.qrom_t_per_amplitude.prov is c.Provenance.CITED and a.qrom_t_per_amplitude.value == 7
-    assert a.qrom_t_per_amplitude.value == c.T_PER_TOFFOLI["textbook"]
+    # R11b: D-1 Toffolis from the source, at the source's own 4 T per AND since 2026-12-20 (R5 priced 7)
+    assert a.qrom_t_per_amplitude.prov is c.Provenance.CITED and a.qrom_t_per_amplitude.value == 4
+    assert a.qrom_t_per_amplitude.value == c.T_PER_TOFFOLI["and"]
+    assert ch3.at_7t(a).qrom_t_per_amplitude.value == ch3.at_7t(a).insertion_t_per_toffoli.value == 7   # records
     assert not hasattr(a, "d_break")
     # the synthesis budget (R-TOL, report-wide) and the fault budget are stated in the prose (app11:90, :93)
     assert a.eps_synth_total.prov is c.Provenance.STATED and a.eps_synth_total.value == 0.01
@@ -202,10 +211,10 @@ def test_rtol_each_band_end_is_its_own_circuit(a, r33, rcd):
     r28 = ch3.model(a, "2028")
     for end in (0, 1):
         eps = math.sqrt(1e-2 / 41)
-        _is(r28.intermediates["t_insertion"][end], 31 * (1.15 * math.log2(1 / eps) + 9.2) + 7 * 23)
-        eps = math.sqrt(1e-2 / 254)
+        _is(r28.intermediates["t_insertion"][end], 31 * (1.15 * math.log2(1 / eps) + 9.2) + 4 * 23)
+        eps = math.sqrt(1e-2 / 254)       # the Gamma <= 128 bound is a record, at 7 T
         _is(r28.intermediates["t_insertion_gamma128_bound"][end], 254 * (1.15 * math.log2(1 / eps) + 9.2) + 7 * 127)
-    for end, n_rot, n_tof in ((0, 511, 272), (1, 1021, 538)):
+    for end, n_rot, n_tof in ((0, 511, 272), (1, 1021, 538)):     # record, at 7 T
         eps = math.sqrt(1e-2 / n_rot)
         _is(r28.intermediates["qsp_reading_t"][end], n_rot * (1.15 * math.log2(1 / eps) + 9.2) + 7 * n_tof)
     # a gap variant is its own circuit: Delta = 4 MeV carries its own eps
@@ -356,21 +365,23 @@ def test_2028_bottom_up_costing_is_the_box(r28):
     assert new["unprepare"] is False and one["unprepare"] is True
     _is(new["eps_rot"], math.sqrt(1e-2 / 41))                        # one tolerance for the shot's 41 rotations
     assert round(new["c_T"], 2) == 16.10                             # was 17.61 (insertion) and 17.65 (Fourier state)
-    _rng(i["t_insertion"], (660.1251, 660.1251), 1e-6)               # was 5362.88
-    _is(i["insertion_fraction"][0], 660.1251 / 1e5, 1e-6)
+    _rng(i["t_insertion"], (591.1251, 591.1251), 1e-6)               # 4-T AND (2026-12-20): was 660.1251, and 5362.88
+    _is(i["insertion_fraction"][0], 591.1251 / 1e5, 1e-6)
+    assert i["superseded_and4_2026_12_20"]["t_insertion"][0] == pytest.approx(660.1251, abs=1e-4)
     # referee G2 + M3 ruling (2026-10-04): the headline is the executed shot, insertion + one complete load with
     # its angle rotations at D = 1e2 .. 600. Ruling 2026-12-19: 0.895x the reference count at D = 600 (was
     # 1.005x), largest D under it 671 (was 596)
     _rng(r28.hard_ops, (i["t_insertion"][0] + i["load_t_range"][0] + i["load_angle_t"][0],
                         i["t_insertion"][1] + i["load_t_range"][1] + i["load_angle_t"][1]), 1e-12)
-    _rng(r28.hard_ops, (11658.1332, 89498.1332), 1e-7)               # ruling 2026-12-19: was 17020.34, 100516.34
+    _rng(r28.hard_ops, (6945.1332, 51425.1332), 1e-7)                # 4-T AND (2026-12-20): was 11658.1332, 89498.1332
+    _rng(i["superseded_and4_2026_12_20"]["hard_ops"], (11658.1332, 89498.1332), 1e-7)   # ruling 2026-12-19: was 17020.34, 100516.34
     _rng(i["superseded_2026_12_19"]["hard_ops"], (17020.34, 100516.34), 1e-7)
     assert i["hard_ops_gamma128_pair_source_load"] == i["superseded_2026_12_19"]["hard_ops"]
     _is(r28.breakdown_total(), r28.hard_ops[0])
     assert r28.hard_ops[1] < 0.9e5                                   # ruling 2026-12-19: under the reference count
-    assert round(i["fraction_with_load_angles"][1], 3) == 0.895
+    assert round(i["fraction_with_load_angles"][1], 3) == 0.514                  # 4-T AND (2026-12-20): was 0.895
     # the top-down band 1e3-1e4 (app11:122) contains the Gamma <= 128 bound and the dipole's block-encoding
-    # query with its PREPARE pair (1181 T). The headline insertion without PREPARE^dag is below it (660 T).
+    # query with its PREPARE pair (1181 T). The headline insertion without PREPARE^dag is below it (591 T).
     t128 = i["t_insertion_gamma128_bound"]
     assert i["t_shot_topdown"][0] <= t128[0] <= t128[1] <= i["t_shot_topdown"][1]
     assert i["t_shot_topdown"][0] <= i["dipole_insertion_counts"]["t"] <= i["t_shot_topdown"][1]
@@ -418,8 +429,8 @@ def test_2028_gamma_full_upper_multiple(r28):
 
 
 def test_2028_oracle_load(r28):
-    # R15 ruling 2: the complete sparse load (Fomichev 2310.18410), (2L-2)D + 2^(L+1) + D Toffolis at 7 T,
-    # one load per shot
+    # R15 ruling 2: the complete sparse load (Fomichev 2310.18410), (2L-2)D + 2^(L+1) + D Toffolis, one load per
+    # shot. 4 T per AND since 2026-12-20. The source's bound and its compositions are records at 7 T
     i = r28.intermediates
     assert i["loads_per_shot"] == 1
     # the source's bound, the load of the headline until the ruling of 2026-12-19, now the record
@@ -428,10 +439,12 @@ def test_2028_oracle_load(r28):
     assert src[600] == 7 * (18 * 600 + 2048 + 600) == 94136
     assert ch3.round_sig(src[100.0]) == 1.1e4
     assert round(i["sos_over_lookup_pass"][100.0]) == 16                      # "the price of 16 bare lookups"
-    # ruling 2026-12-19 (R3): the load as built, 178 + 98 + 1188 and 1168 + 598 + 10782 Toffolis
-    assert i["load_t_at_d"][100.0] == 7 * (178 + 98 + 99 * 12) == 10248        # was 10892
-    assert i["load_t_at_d"][600] == 7 * (1168 + 598 + 599 * 18) == 87836       # was 94136
-    assert i["load_t_range"] == (10248, 87836)
+    # ruling 2026-12-19 (R3): the load as built, 178 + 98 + 1188 and 1168 + 598 + 10782 Toffolis, at 4 T since
+    # 2026-12-20 (was 10248 and 87836 at 7 T)
+    assert i["load_t_at_d"][100.0] == 4 * (178 + 98 + 99 * 12) == 5856
+    assert i["load_t_at_d"][600] == 4 * (1168 + 598 + 599 * 18) == 50192
+    assert i["load_t_range"] == (5856, 50192)
+    assert i["superseded_and4_2026_12_20"]["load_t_range"] == (10248, 87836)
     # composed with the 5362.9-T insertion (record without the angle term): 0.16 at D = 1e2 to 0.99 at D = 600;
     # fits to 603, crosses at 604. With the angle term (M3 ruling, the headline until 2026-12-19): fits to 596,
     # crosses at 597
@@ -444,11 +457,13 @@ def test_2028_oracle_load(r28):
     assert t0 + 7 * ch3.sos_load_toffoli(603) <= 1e5 < t0 + 7 * ch3.sos_load_toffoli(604)
     old = i["superseded_2026_12_19"]
     assert old["d_break"] == 596 and old["d_cross"] == 597 and i["d_break_gamma128_pair_source_load"] == 596
-    # ruling 2026-12-19 (R1 to R3): the shot fits to D = 671 and crosses at 672 (was 596, 597)
-    assert i["d_break"] == 671 and i["d_cross"] == 672
-    assert ch3.hadamard_shot_2028(ch3.Assumptions(), 24, 671)["t"] <= 1e5 < ch3.hadamard_shot_2028(ch3.Assumptions(), 24, 672)["t"]
-    # record (retired print since referee M3): at D = 1e3 the load alone is 1.5x the cap, at either count
-    assert round(src[1000.0] / 1e5, 1) == round(i["load_t_at_d"][1000.0] / 1e5, 1) == 1.5
+    # 4-T AND (2026-12-20): the shot fits to D = 1075 and crosses at 1076 (was 671, 672, and 596, 597)
+    assert i["d_break"] == 1075 and i["d_cross"] == 1076
+    assert ch3.hadamard_shot_2028(ch3.Assumptions(), 24, 1075)["t"] <= 1e5 < ch3.hadamard_shot_2028(ch3.Assumptions(), 24, 1076)["t"]
+    assert i["superseded_and4_2026_12_20"]["d_break"] == 671
+    # record (retired print since referee M3): at D = 1e3 the load alone was 1.5x the cap at 7 T, at either
+    # count. At 4 T the load as built is 0.84x
+    assert round(src[1000.0] / 1e5, 1) == 1.5 and round(i["load_t_at_d"][1000.0] / 1e5, 2) == 0.84
     assert i["composed_fraction_at_d_hi"] > 1
     # the R11b-R14 lookup-only record
     lk = i["lookup_r14"]
@@ -462,22 +477,23 @@ def test_2028_oracle_load_is_printed_separately(r28, tex):
     # R11 ruling 2028-headline-oracle-load (A): the headline is the insertion and the box prints the
     # oracle load on its own. R15: one complete load, 1.1e4 at D = 1e2 to 9.4e4 at D = 600
     i = r28.intermediates
-    # ruling 2026-12-19 (R3): the load as built is 1.0e4-8.8e4 T (the source's bound 1.1e4-9.4e4 is the record)
-    assert tuple(ch3.round_sig(x) for x in i["load_t_range"]) == (1.0e4, 8.8e4)
+    # ruling 2026-12-19 (R3): the load as built, 5.9e3-5.0e4 T at 4 T per AND (2026-12-20, was 1.0e4-8.8e4).
+    # The source's bound 1.1e4-9.4e4 at 7 T is the record
+    assert tuple(ch3.round_sig(x) for x in i["load_t_range"]) == (5.9e3, 5.0e4)
     assert tuple(ch3.round_sig(x) for x in i["load_t_range_source_bound"]) == (1.1e4, 9.4e4)
     # referee G2 (2026-10-04): the load IS in the headline now (was the insertion alone). M3 ruling: + angles.
-    # Ruling 2026-12-19 (R1 to R3): 1.2e4-8.9e4 (was 1.7e4-1.0e5)
-    assert tuple(ch3.round_sig(x) for x in r28.hard_ops) == (1.2e4, 8.9e4)
+    # Ruling 2026-12-19 (R1 to R3): 1.2e4-8.9e4 (was 1.7e4-1.0e5). 4-T AND (2026-12-20): 6.9e3-5.1e4
+    assert tuple(ch3.round_sig(x) for x in r28.hard_ops) == (6.9e3, 5.1e4)
     assert tuple(ch3.round_sig(x) for x in i["superseded_2026_12_19"]["hard_ops"]) == (1.7e4, 1.0e5)
     assert tuple(ch3.round_sig(x) for x in i["hard_ops_no_angles"]) == (1.6e4, 9.9e4)
     if tex is None:
         pytest.skip("chapter .tex not on disk")
-    # re-pinned 2026-12-19 with the chapter (ruling R1 to R3)
+    # re-pinned 2026-12-19 with the chapter (ruling R1 to R3), and 2026-12-20 (4-T AND)
     # R16 sweep: box shows final numbers only
     # style pass 2026-10-08: box wording follows rule 10/12 (numbers unchanged)
-    assert ("$1.2\\times 10^{4}$--$8.9\\times 10^{4}$: $6.6\\times 10^{2}$ (insertion) $+$ "
-            "$1.0\\times 10^{4}$--$8.8\\times 10^{4}$ (state preparation, $D=10^{2}$--$600$) $+$ "
-            "$7.5\\times 10^{2}$--$1.0\\times 10^{3}$ (amplitude rotations)") in tex
+    assert ("$6.9\\times 10^{3}$--$5.1\\times 10^{4}$: $5.9\\times 10^{2}$ (insertion) $+$ "
+            "$5.9\\times 10^{3}$--$5.0\\times 10^{4}$ (state preparation, $D=10^{2}$--$600$) $+$ "
+            "$5.0\\times 10^{2}$--$6.4\\times 10^{2}$ (amplitude rotations)") in tex
     # cut pass 2026-10-06: the requirements rows that restated the boxes are gone; one row points at the boxes
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
     assert "$91$--$106$ LQ as built, $123$ under amplitude estimation" in tex   # ruling 2026-12-20: was 'peak $88$ LQ'
@@ -510,7 +526,7 @@ def test_2028_oracle_load_is_printed_separately(r28, tex):
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "The executed shot is then $0.17\\times$ the 2028 target at $D=10^{2}$"
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "and $1.005\\times$ at $D=600$, above it by less than the precision of the count"
     # retired 2026-11-14 (RN-P1-01 / 7Li): the prose fit sentence is cut; the box keeps "fits to $D=596$"
-    assert "(fits to $D=671$;" in tex and "$D=603$" not in tex and "$D=604$" not in tex
+    assert "(fits to $D=1075$;" in tex and "$D=671$" not in tex and "$D=603$" not in tex and "$D=604$" not in tex
     assert "lookup passes" not in tex and "lookup-only price" not in tex and "2--3" not in tex.split("insertion LCU $\\Gamma=24$")[1][:400]
     assert "4D-4" not in tex and "D\\sim 10^{4}" not in tex
     # R16 sweep: the Gamma = 512 / 1600 what-ifs and the 0.054x fraction live in the prose only (pinned above)
@@ -541,9 +557,10 @@ def test_2028_shots_and_wall_time(r28, tex):
     _rng(i["t_shot_s"], ((ins[0] + load[0] + ang[0]) / 1e6 + 1e-4, (ins[1] + load[1] + ang[1]) / 1e6 + 1e-4), 1e-12)
     _rng(i["t_shot_s"], (r28.hard_ops[0] / 1e6 + 1e-4, r28.hard_ops[1] / 1e6 + 1e-4), 1e-12)   # referee G2
     _rng(i["t_shot_insertion_only_s"], _div(ins, 1e6), 1e-12)
-    # T supply alone. Ruling 2026-12-19: 0.0118-0.0896 s per shot, 231-1761 s (was 0.017-0.10 s, 337-1978 s)
+    # T supply alone. 4-T AND (2026-12-20): 0.0070-0.0515 s per shot, 138-1013 s. Ruling 2026-12-19:
+    # 0.0118-0.0896 s, 231-1761 s (was 0.017-0.10 s, 337-1978 s)
     lo, hi = i["wall_time_serial_supply_s"]
-    assert round(lo) == 231 and round(hi) == 1761, (lo, hi)
+    assert round(lo) == 138 and round(hi) == 1013, (lo, hi)
     old = i["superseded_2026_12_19"]
     assert tuple(round(x) for x in old["wall_time_serial_supply_s"]) == (337, 1978)
     # r25 (R9/R10) with the ruling of 2026-12-19: the compiled T-depth is 795 at D = 1e2 and 4920 at D = 600,
@@ -555,36 +572,39 @@ def test_2028_shots_and_wall_time(r28, tex):
     lo, hi = r28.wall_time_s
     assert r28.wall_time_s == i["wall_campaign_s"] == i["wall_time_corrected_s"]
     assert round(lo) == 311 and round(hi) == 1933 and round(lo / 60) == 5 and round(hi / 60) == 32, (lo, hi)
-    assert (round(i["f_star_per_end"][0], 1), round(i["f_star_per_end"][1], 1)) == (14.7, 18.2)
+    # 4-T AND (2026-12-20): F* = 8.7 and 10.5 (was 14.7 and 18.2), N_T / D_R = 4.4 and 5.2 (was 7.4 and 9.1).
+    # The depth sets the shot either way, so the shot time and the wall do not move
+    assert (round(i["f_star_per_end"][0], 1), round(i["f_star_per_end"][1], 1)) == (8.7, 10.5)
+    assert tuple(round(x, 1) for x in i["superseded_and4_2026_12_20"]["f_star_per_end"]) == (14.7, 18.2)
     assert tuple(round(x, 1) for x in i["t_depth_per_shot"]) == (795.1, 4920.1)
     assert tuple(round(x, 1) for x in i["reaction_depth_hadamard"]) == (1574.1, 9824.1)
     assert i["meas_layers_hadamard"] == (779, 4904)
-    assert tuple(round(x, 1) for x in i["f_star_reaction_per_end"]) == (7.4, 9.1)
+    assert tuple(round(x, 1) for x in i["f_star_reaction_per_end"]) == (4.4, 5.2)
+    assert tuple(round(x, 1) for x in i["superseded_and4_2026_12_20"]["f_star_reaction_per_end"]) == (7.4, 9.1)
     for end in (0, 1):
         _is(i["t_shot_corrected_s"][end], i["reaction_depth_hadamard"][end] * 1e-5 + 1e-4)
     assert (round(i["max_subroutine_time_s"][0], 4), round(i["max_subroutine_time_s"][1], 4)) == (0.0158, 0.0983)
-    s20 = i["superseded_2026_12_20"]
-    assert s20["wall_time_s"] == i["wall_time_serial_supply_s"]
+    s20 = i["superseded_2026_12_20"]                       # computed at 7 T (the record keeps its values)
     assert tuple(round(x) for x in s20["wall_time_s"]) == (231, 1761)
     assert tuple(round(x, 4) for x in s20["t_shot_s"]) == (0.0118, 0.0896)
     assert tuple(round(x) for x in old["wall_campaign_s"]) == (470, 1978)
     assert tuple(round(x, 1) for x in old["f_star_per_end"]) == (7.1, 14.3)
     assert tuple(round(x) for x in old["t_depth_per_shot"]) == (2382, 7040)
     nlo, nhi = i["wall_time_no_overhead_s"]
-    assert round(nlo / 60) == 4 and round(nhi / 60) == 29
+    assert round(nlo / 60) == 2 and round(nhi / 60) == 17          # T supply alone at 4 T per AND (was 4 and 29)
     if tex is not None:
         # re-pinned 2026-12-19 with the chapter
         assert "$\\sim 0.016$--$0.098\\,$s per Hadamard-test shot" in tex      # 2026-12-20: was 0.012--0.090
-        assert "$\\sim 5$--$32$ min (Hadamard test) or $\\ge 45$ s (MLAE bound, $D=10^{2}$);" in tex   # 2026-12-20: was 4--29 min, 35 s
-        assert "$\\sim 0.11\\,$s per MLAE circuit" in tex                     # 2026-12-20: was 0.086
+        assert "$\\sim 5$--$32$ min (Hadamard test) or $\\ge 28$ s (MLAE bound, $D=10^{2}$);" in tex   # 4-T AND and cap: was 45 s (4--29 min, 35 s)
+        assert "$\\sim 0.18\\,$s per MLAE circuit" in tex                     # 4-T AND and cap: was 0.11 (0.086)
         assert ("Wall times assume AND trees, with $10\\,\\mu$s per layer of uncomputation measurements. "
                 "The explicit circuit's ladders give $10$--$83$ min.") in tex    # 2026-12-20: was F^*=7 and 5--42 min   # MD1117-20 2026-11-17: was '... $D=10^{2}$) on one machine' (stated once in Ch. 1)
         # restructure 2026-10-22: the timing convention parenthetical left the box row; the sentence after the box carries it
         # the 0.1 ms is sourced in the chapter (r17 verifier); the 1 ms bound is retired (r25)
         # CUT-pinned (H. Lamm 2026-11-11): the wall-time sentence restating the overview schedule was cut (anchor retired)
         assert "which we bound at $1$\\,ms" not in tex and "1$\\,ms per-shot bound" not in tex
-        assert ("$2.0\\times 10^{4}$ Hadamard-test shots, or ${\\ge}4.0\\times 10^{2}$ MLAE circuits at "
-                "$D=10^{2}$ ($m_{\\max}=7$, $8.6\\times 10^{4}$ T each)") in tex
+        assert ("$2.0\\times 10^{4}$ Hadamard-test shots, or ${\\ge}1.6\\times 10^{2}$ MLAE circuits at "
+                "$D=10^{2}$ ($m_{\\max}=11$, $8.3\\times 10^{4}$ T each)") in tex      # 4-T AND and cap: was 4.0e2, 7, 8.6e4
         assert "not estimated here" not in tex and "$4.6\\times 10^{4}$" not in tex
     _is(i["fq_light_nucleus_over_cap"], 100)              # "a factor ~1e2 over the 1e5 cap"
     _rng(r28.epsilon_l, (0.1 / r28.hard_ops[1], 0.1 / r28.hard_ops[0]), 1e-12)  # the 2028 box prints no row
@@ -705,50 +725,57 @@ def test_mlae_depth_is_self_consistent(a, r28):
     old = i["superseded_2026_12_19"]
     # ruling 2026-12-19: the MLAE circuit has the dipole's 24 strings (R1), keeps the PREPARE, PREPARE^dag pair
     # in every application (R2: 62 rotations per query) and carries the load as built (R3). D = 1e2 and the
-    # last D at which one application with the pair fits, 667 (was 596 at Gamma <= 128 and the source's bound)
+    # last D at which one application with the pair fits, 1069 at 4 T per AND (2026-12-20; 667 at 7 T, and 596
+    # at Gamma <= 128 and the source's bound). R3 (2026-12-20): m_max is capped at 11. The budget allows 13.
     lo, hi = i["mlae"]
-    assert (lo["d_amp"], hi["d_amp"]) == (100.0, 667) and i["d_break_block_encoding"] == 667
-    assert i["mlae_m_max"] == (7, 1)                          # was (5, 1)
+    assert (lo["d_amp"], hi["d_amp"]) == (100.0, 1069) and i["d_break_block_encoding"] == 1069
+    assert i["mlae_m_max"] == (11, 1)                         # was (7, 1) at 7 T, and (5, 1)
+    assert (lo["m_max_uncapped"], hi["m_max_uncapped"]) == (13, 1) and a.mlae_m_max_cap.value == 11
+    assert i["superseded_and4_2026_12_20"]["mlae_m_max"] == (7, 1)
     # the pre-ruling circuits and the new ones obey the same formula, each with its own rotations per query,
     # Toffolis per query, load count and reflection size
-    for pair, rot, sel, load_of, refl in (
-            (i["mlae"], 62, 23, lambda d: ch3.sos_load_counted(d)["total"], 40 + 10 + 5 + 1),
-            (old["mlae"], 254, 127, ch3.sos_load_toffoli, 40 + 10 + 7 + 1)):
+    for pair, rot, sel, load_of, refl, tt in (
+            (i["mlae"], 62, 23, lambda d: ch3.sos_load_counted(d)["total"], 40 + 10 + 5 + 1, 4),
+            (old["mlae"], 254, 127, ch3.sos_load_toffoli, 40 + 10 + 7 + 1, 7)):
         for x in pair:
             m = x["m_max"]
             assert m % 2 == 1 and x["grover_iterates"] == (m - 1) // 2
-            assert x["t_deepest"] <= 1e5 < x["t_next_depth"]     # m fits, m + 2 (its own budget) does not
+            # m fits, m + 2 (its own budget) does not, or m is the cap of 11 (R3)
+            assert x["t_deepest"] <= 1e5 and (x["t_next_depth"] > 1e5 or m == 11 < x["m_max_uncapped"])
             # rotations synthesized to the deepest circuit's budget: N_rot = m x (rotations per query)
             assert x["n_rot_budget"] == m * rot
             _is(x["eps_rot"], math.sqrt(1e-2 / (m * rot)))
-            # T(m) = m (7 x (load(D) + angle adds) + T_query) + (m-1)/2 x (N - 2) x 7 + the phase-gradient
-            # state once (one complete load with its angle rotations per application; M3 ruling)
+            # T(m) = m (t x (load(D) + angle adds) + T_query) + (m-1)/2 x (N - 2) x t + the phase-gradient
+            # state once (one complete load with its angle rotations per application; M3 ruling), t = 4 T per
+            # AND since 2026-12-20 (7 in the records)
             ang = ch3.load_angle_cost(a, x["d_amp"])
             ct = c.t_per_rotation(c.eps_rot_for(ang["n_rot"] + m * rot, 1e-2))
-            tq = rot * ct + 7 * sel
+            tq = rot * ct + tt * sel
             assert x["reflection_qubits"] == refl and x["reflection_ands"] == refl - 2
-            _is(x["t_deepest"], m * (7 * (load_of(x["d_amp"]) + ang["toffoli"]) + tq)
-                + (m - 1) // 2 * (refl - 2) * 7 + ang["n_rot"] * ct + 1, 1e-4)
-    assert lo["iterations"][-1][0] == lo["iterations"][-1][2] == 7          # fixed point at D = 1e2
-    assert round(lo["t_deepest"]) == 86140 and ch3.round_sig(lo["t_deepest"]) == 8.6e4      # was 86893, 8.7e4
+            _is(x["t_deepest"], m * (tt * (load_of(x["d_amp"]) + ang["toffoli"]) + tq)
+                + (m - 1) // 2 * (refl - 2) * tt + ang["n_rot"] * ct + 1, 1e-4)
+    assert lo["iterations"][-1][0] == lo["iterations"][-1][2] == 13         # fixed point at D = 1e2, before the cap
+    assert round(lo["t_deepest"]) == 82969 and ch3.round_sig(lo["t_deepest"]) == 8.3e4      # was 86140 at m = 7
     assert (old["mlae"][0]["d_amp"], old["mlae"][1]["d_amp"]) == (100.0, 596) and old["mlae_m_max"] == (5, 1)
     assert ch3.round_sig(old["mlae"][0]["t_deepest"]) == 8.7e4
     assert ch3.round_sig(i["mlae_no_angles"][0]["t_deepest"]) == 8.4e4      # record without the angle term
-    # ruling 2026-12-19: m_max = 7 up to D = 118, 5 to 152, 3 to 256, 1 from 257 to 667
-    assert i["mlae_m_max_first_d"] == {7: 100, 5: 119, 3: 153, 1: 257}
-    assert i["mlae_m_max_last_d"] == {7: 118, 5: 152, 3: 256, 1: 667}
+    # 4-T AND and the cap (2026-12-20): m_max = 11 up to D = 126, 9 to 140, 7 to 187, 5 to 256, 3 to 418, 1 from
+    # 419 to 1069. At 7 T (ruling 2026-12-19): 7 up to D = 118, 5 to 152, 3 to 256, 1 from 257 to 667
+    assert i["mlae_m_max_first_d"] == {11: 100, 9: 127, 7: 141, 5: 188, 3: 257, 1: 419}
+    assert i["mlae_m_max_last_d"] == {11: 126, 9: 140, 7: 187, 5: 256, 3: 418, 1: 1069}
+    assert i["superseded_and4_2026_12_20"]["mlae_m_max_last_d"] == {7: 118, 5: 152, 3: 256, 1: 667}
     # before: m_max = 5 up to D = 128, 3 from 129 to 221, 1 from 222 ("3 above D = 128, the plain test above D = 221")
     assert old["mlae_m_max_first_d"] == {5: 100, 3: 129, 1: 222}
     assert old["mlae_m_max_last_d"] == {5: 128, 3: 221, 1: 596}
     assert i["mlae_m_max_last_d_no_angles"] == {5: 128, 3: 228, 1: 603}
-    # one application with the pair is the block-encoding shot: m = 1 fits to D = 667 and not at 668, while
-    # the plain Hadamard-test shot, which has no PREPARE^dag, fits to D = 671
-    _is(hi["t_deepest"], ch3.hadamard_shot_2028(a, 24, 667, unprepare=True)["t"])
+    # one application with the pair is the block-encoding shot: m = 1 fits to D = 1069 and not at 1070, while
+    # the plain Hadamard-test shot, which has no PREPARE^dag, fits to D = 1075
+    _is(hi["t_deepest"], ch3.hadamard_shot_2028(a, 24, 1069, unprepare=True)["t"])
     with pytest.raises(ValueError, match="exceeds the 2028 cap"):
-        ch3.mlae_2028(a, 24, 668, load_angles=True, counted=True)
-    assert ch3.hadamard_shot_2028(a, 24, 668)["t"] < 1e5
+        ch3.mlae_2028(a, 24, 1070, load_angles=True, counted=True)
+    assert ch3.hadamard_shot_2028(a, 24, 1070)["t"] < 1e5
     # a boundary where the naive iteration 2-cycles (m = 3 fits at the m = 1 budget, not its own): m_max = 1
-    x = ch3.mlae_2028(a, 128, 229)
+    x = ch3.mlae_2028(ch3.at_7t(a), 128, 229)
     assert x["m_max"] == 1 and x["t_next_depth"] > 1e5
     # the pre-ruling sensitivity at the dipole's own Gamma = 24 with the source's load bound: 7 at D = 1e2
     assert tuple(x["m_max"] for x in old["mlae_dipole_gamma"]) == (7, 1)
@@ -764,29 +791,32 @@ def test_mlae_circuits_and_wall(a, r28):
         _is(n, i["dipole_shot_factor"] * 100 / x["m_max"] ** 2)
     old = i["superseded_2026_12_19"]
     lo, hi = i["mlae_circuits"]
-    # ruling 2026-12-19: m_max = 7 at D = 1e2, 3276 / 49 x 6 = 401 circuits (was m_max = 5, 786 circuits)
-    assert round(lo) == 401 and ch3.round_sig(lo) == 400 and ch3.round_sig(hi) == 20000   # m = 1: one per shot
+    # 2026-12-20 (4-T AND, cap R3): m_max = 11 at D = 1e2, 3276 / 121 x 6 = 162 circuits. Ruling 2026-12-19:
+    # m_max = 7, 401 circuits (was m_max = 5, 786 circuits)
+    assert round(lo) == 162 and ch3.round_sig(lo) == 160 and ch3.round_sig(hi) == 20000   # m = 1: one per shot
+    assert round(i["superseded_and4_2026_12_20"]["mlae_circuits"][0]) == 401
     assert ch3.round_sig(old["mlae_circuits"][0]) == 790 and ch3.round_sig(old["mlae_circuits"][1]) == 20000
     w = i["mlae_wall_time_s"]
-    assert round(w[0]) == 35 and round(old["mlae_wall_time_s"][0]) == 68         # ruling 2026-12-19: was 68 s
-    assert round(i["mlae_t_circuit_s"][0], 3) == 0.086                   # was 0.087 s per amplitude-estimation circuit
+    assert round(w[0]) == 13 and round(old["mlae_wall_time_s"][0]) == 68         # 35 s at 7 T. Before 2026-12-19: 68 s
+    assert round(i["mlae_t_circuit_s"][0], 3) == 0.083                   # was 0.086 at 7 T, 0.087 s before 2026-12-19
     assert round(old["mlae_t_circuit_s"][0], 3) == 0.087
-    # r25: F* = 14.9 >= 10 (compiled depth 5778. It was 10.9 at 7942), so the T supply sets the circuit time and
-    # the wall stands
-    assert round(i["mlae_f_star"], 1) == 14.9
-    # ruling 2026-12-20: with the erasure measurements the reaction depth is 11249, N_T / D_R = 7.7, so the depth
-    # sets the circuit: 0.1126 s, 45 s for the 401 circuits (35 s at the T supply)
-    assert round(i["mlae_depth"]["compiled_reaction"]) == 11249 and round(i["mlae_f_star_reaction"], 1) == 7.7
-    assert round(i["mlae_t_circuit_corrected_s"], 4) == 0.1126 and round(i["mlae_wall_time_corrected_s"]) == 45
+    # 4-T AND and the cap (2026-12-20): m = 11, compiled depth 8912, F* = 9.3 (was 14.9 at m = 7 and 7 T, and
+    # 10.9 at 7942 before 2026-12-19)
+    assert round(i["mlae_f_star"], 1) == 9.3
+    # with the erasure measurements the reaction depth is 17511, N_T / D_R = 4.7, so the depth sets the circuit:
+    # 0.1752 s, 28 s for the 162 circuits (was 11249, 0.1126 s and 45 s for 401 circuits at 7 T)
+    assert round(i["mlae_depth"]["compiled_reaction"]) == 17511 and round(i["mlae_f_star_reaction"], 1) == 4.7
+    assert round(i["mlae_t_circuit_corrected_s"], 4) == 0.1752 and round(i["mlae_wall_time_corrected_s"]) == 28
     _is(i["mlae_wall_time_corrected_s"], lo * i["mlae_t_circuit_corrected_s"])
-    assert i["superseded_2026_12_20"]["mlae_wall_time_corrected_s"] == w[0]
-    assert round(i["mlae_depth"]["compiled"]) == 5778 and round(old["mlae_f_star"], 1) == 10.9
+    s4 = i["superseded_and4_2026_12_20"]
+    assert round(s4["mlae_t_circuit_corrected_s"], 4) == 0.1126 and round(s4["mlae_wall_time_corrected_s"]) == 45
+    assert round(i["mlae_depth"]["compiled"]) == 8912 and round(old["mlae_f_star"], 1) == 10.9
     # the aliasing window stays in one monotone branch of sin^2(m theta), so no shallow circuits
     assert i["mlae_window_in_one_branch"] == (True, True)
-    assert round(i["mlae_branch_margin_rad"][0], 3) == 0.553             # ruling 2026-12-19 (m = 7): was 0.035 at m = 5
+    assert round(i["mlae_branch_margin_rad"][0], 3) == 0.392             # m = 11 (2026-12-20). 0.553 at m = 7, 0.035 at m = 5
     assert round(old["mlae_branch_margin_rad"][0], 3) == 0.035           # "0.035 rad from its edge"
-    # Suzuki LIS k = 0..K would need 2.3x more circuits at m = 7 (a sensitivity. It was 2.1x at m = 5)
-    assert round(i["mlae_lis_constant"][0], 1) == 2.3
+    # Suzuki LIS k = 0..K would need 2.5x more circuits at m = 11 (a sensitivity. 2.3x at m = 7, 2.1x at m = 5)
+    assert round(i["mlae_lis_constant"][0], 1) == 2.5
     # eps_l at the deepest circuit (the 2028 box prints no eps_l row)
     assert all(0.99e-6 < e < 1.25e-6 for e in i["mlae_epsilon_l_deepest"])
 
@@ -798,15 +828,17 @@ def test_mlae_as_printed(tex):
     # E30 cap pass: the Grover-iterate and reflection-register itemization is condensed to its totals
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "$3$ above $D=128$"
-    for frag in ("give $m_{\\max}=7$ at "
-                 "$D=10^{2}$ and leave only the plain test above $D=256$",   # re-pinned 2026-12-19
-                 "MLAE circuits at $D=10^{2}$ ($m_{\\max}=7$, $8.6\\times 10^{4}$ T each)",   # longest circuit, now box only
+    for frag in ("the T budget allows $m_{\\max}=13$ at "
+                 "$D=10^{2}$ and only the plain test above $D=418$",   # re-pinned 2026-12-20 (4-T AND)
+                 "MLAE circuits at $D=10^{2}$ ($m_{\\max}=11$, $8.3\\times 10^{4}$ T each)",   # longest circuit, now box only
                  # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "$0.035$ rad from the edge"
-                 "as the bound on $\\langle\\hat{\\mathcal{O}}\\rangle$ does at $m_{\\max}=7$.",
+                 # R3 (2026-12-20): the one-branch bound holds at m = 11 and not at 13, so the cap
+                 "The bound on $\\langle\\hat{\\mathcal{O}}\\rangle$ does so at $m=11$ but not $13$, so we cap "
+                 "$m_{\\max}$ at $11$.",
                  "$(\\lambda/|\\langle\\hat{\\mathcal{O}}\\rangle|)^2(\\epsilon\\,m_{\\max})^{-2}$ circuits per operator",
                  "\\cite{arxiv_1904_10246,arxiv_2012_03348}"):
         assert frag in tex, frag
-    assert "$m_{\\max}=13$" not in tex and "0.005 rad" not in tex
+    assert "$m_{\\max}=7$" not in tex and "0.005 rad" not in tex
 
 # ------------------------------------------------- R14 item 2: option A, 0nubb by projection
 
@@ -878,7 +910,7 @@ def test_2033_al_sd_cell(r33):
     assert (hi["k"], hi["n_rot"], hi["n_toffoli"]) == (16, 2 * 65535, 49139)
     _is(lo["n_rot_circuit"], ch3.survey(ch3.Assumptions())["al_sd"]["n_rot"][0] + 2 * 16383)
     _is(lo["eps_rot"], math.sqrt(1e-2 / lo["n_rot_circuit"]))
-    _rng(i["insertion_sd"], (9.9e5, 4.0e6), 0.02)                  # "9.9e5-4.0e6 T"; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 9.9e5-4.1e6)
+    _rng(i["insertion_sd"], (9.5e5, 3.9e6), 0.02)                  # "9.5e5-3.9e6 T" at 4 T per AND (2026-12-20, was 9.9e5-4.0e6); RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 9.9e5-4.1e6)
     _rng(i["t_per_shot"], (9.6e8, 2.0e9), 0.05)                    # box "9.6e8-2.0e9 T"; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 1.1e9-4.7e9)
     _rng(i["t_per_shot"], (9.55948e8, 1.954028e9), 1e-3)           # was 1.11760e9-4.65696e9 (2026-11-13); 1.0537e8-4.4036e8
     _rng(i["fraction_of_envelope_total"], (0.96, 2.0), 0.05)       # "0.96-2.0x the 2033 target"; was 1.1-4.7
@@ -934,8 +966,10 @@ def test_2033_operator_insertion_is_subdominant(r33):
     assert i["gamma_ins_jj44"] == (16 * 2501, 16 * 53361) == (40016, 853776)
     lo = i["insertion_jj44_counts"][0]
     assert (lo["k"], lo["n_rot"], lo["n_toffoli"]) == (16, 2 * 65535, 40015)
-    _rng(i["insertion_jj44"], (4.122e6, 4.273e6), 1e-3)          # re-pinned 2026-11-13 (Pauli-string Trotter step): tighter eps_rot; was 3.98e6-4.13e6
-    _rng(i["insertion_jj44_dense"], (6.746e7, 6.986e7), 1e-3)    # was 6.52e7-6.76e7
+    # 4-T AND (2026-12-20): 4.002e6-4.153e6 and 6.49e7-6.73e7 (were 4.122e6-4.273e6 and 6.746e7-6.986e7 at 7 T;
+    # re-pinned 2026-11-13 (Pauli-string Trotter step): tighter eps_rot; was 3.98e6-4.13e6 and 6.52e7-6.76e7)
+    _rng(i["insertion_jj44"], (4.002e6, 4.153e6), 1e-3)
+    _rng(i["insertion_jj44_dense"], (6.490e7, 6.730e7), 1e-3)
     assert i["insertion_fraction_of_jj44_prep"][1] < 0.05        # "sub-dominant but not zero"
     assert i["insertion_sd"][1] < i["prep_al_sd"][0]
     # re-pinned 2026-11-13 (Pauli-string Trotter step): the shares fall with the larger preparation (old values in comments)
@@ -1327,7 +1361,7 @@ def test_band_ratio_is_four(r33):
 
 def test_published_is_the_box_as_printed():
     assert ch3.PUBLISHED["2028"].lq == (120, 170)
-    assert ch3.PUBLISHED["2028"].hard_ops == (1.2e4, 8.9e4)          # ruling 2026-12-19, after the explicit circuit. M3 ruling 1.7e4-1.0e5 (+ angle rotations). G2 1.6e4-9.9e4. R13 5.4e3
+    assert ch3.PUBLISHED["2028"].hard_ops == (6.9e3, 5.1e4)          # 4-T AND 2026-12-20. Ruling 2026-12-19 1.2e4-8.9e4, after the explicit circuit. M3 ruling 1.7e4-1.0e5 (+ angle rotations). G2 1.6e4-9.9e4. R13 5.4e3
     assert "ruling 2026-12-19" in ch3.PUBLISHED["2028"].src and "1.7e4-1.0e5" in ch3.PUBLISHED["2028"].src
     assert ch3.PUBLISHED["2033"].lq == (74, 174)
     assert ch3.PUBLISHED["2033"].hard_ops == (9.6e8, 2.0e9)                # RV1118-3d (USDB gap); 2026-11-13 1.1e9-4.7e9; was 1.1e8-4.4e8
@@ -1394,9 +1428,9 @@ def test_printed_strings_are_in_the_tex(a, tex):
         # R15 ruling 4: the derived insertions
         "insertion_share_jj44:143": "0.01$--$0.04\\%",
         "insertion_share_near_miss:217": "0.007$--$0.03\\%",
-        "insertion_jj44:143": "$4.1$--$4.3\\times 10^{6}$",
-        "insertion_jj44_dense:143": "$6.7$--$7.0\\times 10^{7}$",
-        "insertion_sd:143": "$9.9\\times 10^{5}$--$4.0\\times 10^{6}$",
+        "insertion_jj44:143": "$4.0$--$4.2\\times 10^{6}$",           # 4-T AND (2026-12-20): was 4.1-4.3e6
+        "insertion_jj44_dense:143": "$6.5$--$6.7\\times 10^{7}$",     # was 6.7-7.0e7
+        "insertion_sd:143": "$9.5\\times 10^{5}$--$3.9\\times 10^{6}$",   # was 9.9e5-4.0e6
         "t_per_shot_sd:209,243": "$9.6\\times 10^{8}$--$2.0\\times 10^{9}$",
         # r23: the single-machine serial campaign as a share of the 5-year horizon
         "wall_fraction_of_horizon_max:149": "at most $18\\%$",
@@ -1451,7 +1485,7 @@ def test_instance_rows(a, r28, r33, rcd):
     assert len(rows28) == 1 and rows28[0][1] == r28.lq and rows28[0][2] == r28.hard_ops
     # ruling 2026-12-19: the note quotes the model's values (was '1.005x at D = 600')
     note = rows28[0][3]["note"]
-    assert "0.895x the 1e5 reference count at D = 600" in note and "largest D under it 671" in note
+    assert "0.514x the 1e5 reference count at D = 600" in note and "largest D under it 1075" in note   # 4-T AND
     assert "24 strings" in note and "1.005" not in note
     assert len(rows33) == 2 and rows33[0][3]["fits"] is False     # sd + pf; 2026-11-13: sd 1.1-4.7x, no longer fits
     assert all(not row[3]["fits"] for row in rows33[1:])
@@ -1621,12 +1655,14 @@ def test_referee_g2_m3_load_angle_rotations(a, r28, tex):
     old = i["superseded_2026_12_19"]
     # ruling 2026-12-19 (R6): the 10 Fourier-state rotations are at the shot's c_T = 16.10 (was 17.65), so the
     # angle term is 750-1002 T (was 765-1017, "7.7e2-1.0e3")
-    assert tuple(round(x) for x in i["load_angle_t"]) == (750, 1002)
-    assert tuple(ch3.round_sig(x) for x in i["load_angle_t"]) == (750, 1000)
+    # 4-T AND (2026-12-20): 498-642 T (b - 1 Toffolis per level at 4 T)
+    assert tuple(round(x) for x in i["load_angle_t"]) == (498, 642)
+    assert tuple(round(x) for x in i["superseded_and4_2026_12_20"]["load_angle_t"]) == (750, 1002)
+    assert tuple(ch3.round_sig(x) for x in i["load_angle_t"]) == (500, 640)
     assert tuple(ch3.round_sig(x) for x in old["load_angle_t"]) == (770, 1000)       # "7.7e2-1.0e3"
-    assert round(i["fraction_with_load_angles"][1], 3) == 0.895                      # ruling 2026-12-19: was 1.005
+    assert round(i["fraction_with_load_angles"][1], 3) == 0.514                      # 4-T AND; 0.895 at 7 T, 1.005
     assert round(old["fraction_with_load_angles"][1], 3) == 1.005                    # "1.005x the cap"
-    assert i["d_break_with_load_angles"] == 671                                       # ruling 2026-12-19: was 596
+    assert i["d_break_with_load_angles"] == 1075                                      # 4-T AND; 671 at 7 T, 596
     assert old["d_break"] == 596                                                      # "the fit then ends at D = 596"
     # verifier (2026-10-04): the phase-gradient state is catalytic, charged once per circuit, not per application
     x = old["mlae"][0]
@@ -1639,9 +1675,9 @@ def test_referee_g2_m3_load_angle_rotations(a, r28, tex):
     assert ch3.round_sig(i["mlae_no_angles"][0]["t_deepest"]) == 8.4e4
     # ruling 2026-12-19: the headline MLAE (24 strings, PREPARE pair, the load as built)
     x = i["mlae_with_load_angles"]
-    assert x["m_max"] == 7 and x["t_deepest"] <= 1e5 < x["t_next_depth"] and i["mlae"][0] is x
-    assert i["mlae_m_max_last_d_with_load_angles"] == {7: 118, 5: 152, 3: 256, 1: 667}
-    assert ch3.round_sig(i["mlae_t_deepest_with_load_angles"]) == 8.6e4
+    assert x["m_max"] == 11 and x["t_deepest"] <= 1e5 > x["t_next_depth"] and i["mlae"][0] is x   # capped (R3)
+    assert i["mlae_m_max_last_d_with_load_angles"] == {11: 126, 9: 140, 7: 187, 5: 256, 3: 418, 1: 1069}
+    assert ch3.round_sig(i["mlae_t_deepest_with_load_angles"]) == 8.3e4
     # M3 ruling (2026-10-04, "do 3"): the angle term is folded into the headline, the walls, depth and register.
     # Before the ruling of 2026-12-19 it took the D = 600 shot over the reference count. Now the shot is under it.
     assert r28.hard_ops == i["hard_ops_with_load_angles"]
@@ -1654,8 +1690,8 @@ def test_referee_g2_m3_load_angle_rotations(a, r28, tex):
     # re-pinned 2026-12-19 with the chapter
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
     for frag in ("with amplitude-angle rotations as phase-gradient additions~\\cite{arxiv_1812_00954}",
-                 "(fits to $D=671$; schematic $^4$He needs $77$--$103$ at fidelity $0.999$)",
-                 "$+$ $7.5\\times 10^{2}$--$1.0\\times 10^{3}$ (amplitude rotations)",
+                 "(fits to $D=1075$; schematic $^4$He needs $77$--$103$ at fidelity $0.999$)",
+                 "$+$ $5.0\\times 10^{2}$--$6.4\\times 10^{2}$ (amplitude rotations)",
                  "dipole insertion by Hadamard test, $N_{\\rm orb}\\sim 10$]"):
         assert frag in tex, frag
     assert "Size (2028 benchmark)" not in tex          # cut pass 2026-10-06: row restated the box
@@ -1717,8 +1753,8 @@ def test_referee_m3_he4_data_size(a, r28, tex):
     i = r28.intermediates["d_he4_computed"]
     assert i["fid99"] == (15, 17) and i["fid999"] == (77, 103) and i["dipole_1pct"] == 1
     assert i["at_or_below_priced_band"] and i["below_priced_band_low_end"] and i["fits"]
-    assert a.he4_d_fid999.hi <= r28.intermediates["d_break"] == 671                 # ruling 2026-12-19: was 596
-    assert tuple(ch3.round_sig(x) for x in r28.hard_ops) == (1.2e4, 8.9e4)          # ruling 2026-12-19: was 1.7e4-1.0e5
+    assert a.he4_d_fid999.hi <= r28.intermediates["d_break"] == 1075                # 4-T AND; 671 at 7 T, 596
+    assert tuple(ch3.round_sig(x) for x in r28.hard_ops) == (6.9e3, 5.1e4)          # 4-T AND; 1.2e4-8.9e4, 1.7e4-1.0e5
     if tex is None:
         pytest.skip("chapter .tex not on disk")
     # style pass 2026-10-08: the 0.99 / D = 15-17 and 1% steps are cut (rule 2); 77-103 is in the box
@@ -1813,9 +1849,12 @@ def test_rn_p1_01_li7_second_instance(a, r28, tex):
     # measured AND erasure, AND-tree depth (was 3.6e4-5.6e4 T and 3.1-4.8 h, printed 3--5 h)
     assert li["gamma_shot"] == 52 and all(s["gamma"] == 52 and s["unprepare"] is False for s in li["shot"])
     assert li["t_shot"] == tuple(ch3.hadamard_shot_2028(a, 52, x)["t"] for x in li["d"])
-    assert li["t_shot"] == pytest.approx((31430.29, 49749.29), abs=0.01)
-    assert tuple(ch3.round_sig(x) for x in li["t_shot"]) == (3.1e4, 5.0e4)
-    assert li["d_break"] == 666 == r28.intermediates["d_break_widest_proxy"]
+    # 4-T AND (2026-12-20): 1.8e4-2.9e4 T, fits to D = 1068 (was 3.1e4-5.0e4 and 666 at 7 T). The wall is
+    # reaction-limited and does not move
+    assert li["t_shot"] == pytest.approx((18479.29, 28947.29), abs=0.01)
+    assert li["superseded_and4_2026_12_20"]["t_shot"] == pytest.approx((31430.29, 49749.29), abs=0.01)
+    assert tuple(ch3.round_sig(x) for x in li["t_shot"]) == (1.8e4, 2.9e4)
+    assert li["d_break"] == 1068 == r28.intermediates["d_break_widest_proxy"]
     assert ch3.round_sig(li["shots"][0]) == 3.1e5 and ch3.round_sig(li["shots"][1]) == 2.8e6
     h = tuple(w / 3600 for w in li["wall_s"][0])                                       # eps = 0.3, D = 248 .. 359
     # ruling 2026-12-20: the erasure measurements at one reaction time per layer, 3.2-5.1 h (was 2.7-4.2 h)
@@ -1902,7 +1941,7 @@ def test_ruling_1219_r1_insertion_is_the_dipoles_24_strings(a, r28):
         assert "128" not in p.note, p
     assert [p.count for p in r28.breakdown if p.name == "pauli_string_select_targets"] == [24]
     # the step of the ruling that R1 alone makes, in the composition of before the ruling
-    st = i["ruling_2026_12_19_steps"]
+    st = i["ruling_2026_12_19_steps"]                     # a record of the 2026-12-19 ruling, at 7 T
     _rng(st["before"], (17020.3400, 100516.3400), 1e-8)
     _rng(st["r1_dipole_strings"], (12827.1998, 96323.1998), 1e-8)
     assert st["d_break"]["before"] == 596 and st["d_break"]["r1_dipole_strings"] == 627
@@ -1915,9 +1954,9 @@ def test_ruling_1219_r1_insertion_is_the_dipoles_24_strings(a, r28):
     wide = i["widest_proxy_shot"]
     assert [(w["k"], w["n_rot"], w["n_toffoli"]) for w in wide] == [(6, 73, 1599), (6, 73, 12719)]
     assert wide[0] == ch3.hadamard_shot_2028(a, 52, 100) and wide[1] == ch3.hadamard_shot_2028(a, 52, 600)
-    _rng(i["hard_ops_widest_proxy"], (12404.2937, 90244.2937), 1e-8)
-    _rng(i["fraction_widest_proxy"], (0.124043, 0.902443), 1e-5)
-    assert i["d_break_widest_proxy"] == 666 and i["hard_ops_widest_proxy"][1] < a.rfi_t_2028.value
+    _rng(i["hard_ops_widest_proxy"], (7607.2937, 52087.2937), 1e-8)         # 4-T AND; 12404.29-90244.29 at 7 T
+    _rng(i["fraction_widest_proxy"], (0.076073, 0.520873), 1e-5)
+    assert i["d_break_widest_proxy"] == 1068 and i["hard_ops_widest_proxy"][1] < a.rfi_t_2028.value
     assert r28.hard_ops[0] < i["hard_ops_widest_proxy"][0] and r28.hard_ops[1] < i["hard_ops_widest_proxy"][1]
 
 
@@ -1935,14 +1974,15 @@ def test_ruling_1219_r2_no_prepare_dagger_in_the_hadamard_shot(a, r28):
     # the shot with the pair is the record, and it is what one application of A costs under MLAE
     be = i["block_encoding_shot"]
     assert be[0]["n_rot"] == 62 + 10 and be[0]["n_toffoli"] == lo["n_toffoli"]
-    _rng(i["hard_ops_block_encoding"], (12190.8905, 90030.8905), 1e-8)
-    assert i["d_break_block_encoding"] == 667 < i["d_break"] == 671
+    _rng(i["hard_ops_block_encoding"], (7477.8905, 51957.8905), 1e-8)       # 4-T AND; 12190.89-90030.89 at 7 T
+    assert i["d_break_block_encoding"] == 1069 < i["d_break"] == 1075
     for x in i["mlae"]:
         assert x["rot_per_query"] == 62 and x["counted_load"] is True and x["gamma"] == 24
     st = i["ruling_2026_12_19_steps"]
     _rng(st["r1_r2_no_prepare_dagger"], (12294.9434, 95790.9434), 1e-8)
     assert st["d_break"]["r1_r2_no_prepare_dagger"] == 631
-    assert st["r1_r2_r3_counted_load"] == r28.hard_ops and st["d_break"]["r1_r2_r3_counted_load"] == 671
+    assert st["r1_r2_r3_counted_load"] == i["superseded_and4_2026_12_20"]["hard_ops"]
+    assert st["d_break"]["r1_r2_r3_counted_load"] == 671
 
 
 def test_ruling_1219_r3_load_counted_as_built(a):
@@ -1979,7 +2019,7 @@ def test_ruling_1219_r3_load_counted_as_built(a):
     assert "onto\n    the Fourier register" in doc and "The CNOTs do not go onto the angle register" in doc
     # the 7Li instance follows the ruling since 2026-12-19. The source's bound is its superseded value.
     li = ch3.li7_2028(a)
-    assert li["t_shot"][0] == pytest.approx(31430.29, abs=0.01)
+    assert li["t_shot"][0] == pytest.approx(18479.29, abs=0.01)                    # 4-T AND; 31430.29 at 7 T
     assert li["superseded_2026_12_19"]["t_shot"][0] == pytest.approx(35836.34, abs=0.01)
 
 
@@ -2021,7 +2061,7 @@ def test_ruling_1219_model_equals_the_circuit_counts(a, r28):
             _is(m["t"] - w["t_total"], 41 * m["c_T"] - 29 * w["c_t"], 1e-9)
             assert round(m["t"] - w["t_total"], 1) == 201.5
         w = cj["without_prepare_dagger"]["circuit"][f"D{d}_measured"]
-        assert round(w["t_total"] / shot["t"], 4) == (0.9827, 0.9977)[end]         # circuit over model
+        assert round(w["t_total"] / shot["t"], 4) == (0.9710, 0.9961)[end]         # circuit over model (0.9827, 0.9977 at 7 T)
         _is(w["t_over_model"], w["t_total"] / r28.hard_ops[end])
         # mid-circuit measurements: one per Toffoli on both sides (R4)
         assert shot["n_mid_circuit_measurements"] == w["n_and_erasures"] == shot["n_toffoli"]
@@ -2041,31 +2081,33 @@ def test_ruling_1219_model_equals_the_circuit_counts(a, r28):
         w = cj["circuit"][f"D{d}_measured"]
         be = i["block_encoding_shot"][end]
         assert be["n_toffoli"] == w["n_toffoli"] and (be["n_rot"], w["n_rot"]) == (72, 48)
-        assert round(w["t_total"] / be["t"], 4) == (0.9661, 0.9954)[end]
-    # largest D under the reference count: the model is one below the circuit's closed form, from the rotations
+        assert round(w["t_total"] / be["t"], 4) == (0.9447, 0.9920)[end]          # (0.9661, 0.9954 at 7 T)
+    # largest D under the reference count: the model is two below the circuit's closed form, from the rotations
     ld = cj["largest_d_under_reference_count"]
-    assert ld["model_d_break"] == i["d_break"] == 671 and ld["circuit"]["without_prepare_dagger"]["measured"]["d_fit"] == 672
-    assert ld["model_d_break_toffoli_erasure"] == i["d_break_toffoli_erasure"] == 368
-    assert ld["circuit"]["without_prepare_dagger"]["toffoli"]["d_fit"] == 369
+    # 4-T AND (2026-12-20): 1075 against 1077, and 586 against 588 with Toffoli erasure (671/672, 368/369 at 7 T)
+    assert ld["model_d_break"] == i["d_break"] == 1075 and ld["circuit"]["without_prepare_dagger"]["measured"]["d_fit"] == 1077
+    assert ld["model_d_break_toffoli_erasure"] == i["d_break_toffoli_erasure"] == 586
+    assert ld["circuit"]["without_prepare_dagger"]["toffoli"]["d_fit"] == 588
 
 
 def test_ruling_1219_r4_measured_and_erasure_is_the_convention(a, r28):
-    """R4: one Toffoli at 7 T and one mid-circuit measurement per AND. The count with a second Toffoli per AND
-    is a named intermediate. A measured AND at 4 T is not adopted."""
+    """R4: one Toffoli and one mid-circuit measurement per AND. The count with a second Toffoli per AND is a
+    named intermediate. Since the ruling of 2026-12-20 (R1) the AND costs 4 T (it was 7 T)."""
     i = r28.intermediates
     assert ch3.TOFFOLI_PER_AND == {"measured": 1, "toffoli": 2}
     assert i["and_erasure"] == "measured" and i["toffoli_per_and"] == 1
-    assert a.insertion_t_per_toffoli.value == c.T_PER_TOFFOLI["textbook"] == 7
+    assert a.insertion_t_per_toffoli.value == c.T_PER_TOFFOLI["and"] == 4
     assert i["shot_mid_circuit_measurements"] == i["shot_n_toffoli"] == (1571, 12691)
     for end in (0, 1):
         m, t = i["shot"][end], i["toffoli_erasure_shot"][end]
         assert t["n_toffoli"] == 2 * m["n_toffoli"] and t["n_rot"] == m["n_rot"] and t["c_T"] == m["c_T"]
         assert t["n_mid_circuit_measurements"] == 0
-        _is(t["t"] - m["t"], 7 * m["n_toffoli"])
-        _is(m["t"], 7 * m["n_toffoli"] + m["n_rot"] * m["c_T"] + 1)             # 7 T per Toffoli, not 4
-    _rng(i["hard_ops_toffoli_erasure"], (22655.1332, 178335.1332), 1e-8)
-    assert (round(i["fraction_toffoli_erasure"][0], 2), round(i["fraction_toffoli_erasure"][1], 2)) == (0.23, 1.78)
-    assert i["d_break_toffoli_erasure"] == 368
+        _is(t["t"] - m["t"], 4 * m["n_toffoli"])
+        _is(m["t"], 4 * m["n_toffoli"] + m["n_rot"] * m["c_T"] + 1)             # 4 T per AND (2026-12-20)
+    _rng(i["hard_ops_toffoli_erasure"], (13229.1332, 102189.1332), 1e-8)     # 22655.13-178335.13 at 7 T
+    assert (round(i["fraction_toffoli_erasure"][0], 2), round(i["fraction_toffoli_erasure"][1], 2)) == (0.13, 1.02)
+    assert i["d_break_toffoli_erasure"] == 586                                   # 368 at 7 T
+    assert i["superseded_and4_2026_12_20"]["d_break_toffoli_erasure"] == 368
     assert any(n.startswith("R4 (2026-12-19), the chapter's AND-erasure convention") for n in r28.notes)
 
 
@@ -2096,11 +2138,11 @@ def test_ruling_1219_r5_t_depth_headline_and_built_ladder(a, r28):
     # the model's own ladder formula puts every Toffoli of the shot in series. The built circuit is within 1%.
     assert tuple(round(x, 4) for x in b["t_depth_over_model_ladder"]) == (0.9948, 0.9968)
     assert tuple(round(x, 2) for x in b["t_depth_over_compiled"]) == (1.99, 2.57)
-    # the wall rule on the built depth: N_T / D_T = 7.4 and 7.1, below the ten-factory baseline. Since the ruling
-    # of 2026-12-20 the wall takes the circuit's reaction depth 3111 and 25321 (N_T / D_R = 3.7 and 3.5):
-    # D_R x 10 us + 0.1 ms
-    assert tuple(round(x, 1) for x in b["f_star_per_end"]) == (7.4, 7.1)
-    assert tuple(round(x, 1) for x in b["f_star_reaction_per_end"]) == (3.7, 3.5)
+    # the wall rule on the built depth: N_T / D_T = 4.4 and 4.1 at 4 T per AND (7.4 and 7.1 at 7 T), below the
+    # ten-factory baseline. Since the ruling of 2026-12-20 the wall takes the circuit's reaction depth 3111 and
+    # 25321 (N_T / D_R = 2.2 and 2.0): D_R x 10 us + 0.1 ms
+    assert tuple(round(x, 1) for x in b["f_star_per_end"]) == (4.4, 4.1)
+    assert tuple(round(x, 1) for x in b["f_star_reaction_per_end"]) == (2.2, 2.0)
     assert b["reaction_depth"] == a.circuit_ladder_reaction_depth.value == (3110.81, 25320.81)
     assert a.circuit_ladder_reaction_depth.prov is c.Provenance.ASSUMED and "COMPUTED" in a.circuit_ladder_reaction_depth.note
     assert a.meas_layer_s.value == c.MEAS_LAYER_TIME_S == c.REACTION_TIME_S and a.meas_layer_s.prov is c.Provenance.ASSUMED
@@ -2115,7 +2157,7 @@ def test_ruling_1219_r5_t_depth_headline_and_built_ladder(a, r28):
     assert tuple(round(x) for x in b["wall_campaign_s_no_measurement_layers"]) == (312, 2492)
     assert tuple(round(x, 2) for x in b["t_shot_over_headline"]) == (1.97, 2.58)
     # the headline stays the compiled (AND-tree) depth
-    assert r28.wall_time_s[1] < b["wall_campaign_s"][1] and i["f_star_per_end"][0] > 10 > b["f_star_per_end"][0]
+    assert r28.wall_time_s[1] < b["wall_campaign_s"][1] and b["f_star_per_end"][0] < i["f_star_per_end"][0] < 10
     assert any("The tree is an input. It is not built." in n for n in r28.notes)
     cj = _circuit_counts()
     for end, d in enumerate((100, 600)):
@@ -2138,23 +2180,24 @@ def test_ruling_1219_r6_downstream_is_recomputed(a, r28):
     _is(i["shot_c_T"], 1.15 * math.log2(1 / math.sqrt(1e-2 / 41)) + 9.2)
     for end, d in enumerate((100, 600)):
         s = i["shot"][end]
-        _is(r28.hard_ops[end], 7 * s["n_toffoli"] + 41 * i["shot_c_T"] + 1)
+        _is(r28.hard_ops[end], 4 * s["n_toffoli"] + 41 * i["shot_c_T"] + 1)       # 4 T per AND (2026-12-20)
         _is(r28.hard_ops[end], sum(v["t"] for v in s["items"].values()))
         _is(r28.hard_ops[end], i["t_insertion"][end] + i["load_t_range"][end] + i["load_angle_t"][end])
-    _rng(r28.epsilon_l, (0.1 / 89498.1332, 0.1 / 11658.1332), 1e-8)                # 1.12e-6 to 8.58e-6
+    _rng(r28.epsilon_l, (0.1 / 51425.1332, 0.1 / 6945.1332), 1e-8)                 # 1.9e-6 to 1.4e-5 (4-T AND)
+    _rng(i["superseded_and4_2026_12_20"]["epsilon_l"], (0.1 / 89498.1332, 0.1 / 11658.1332), 1e-8)   # 1.12e-6 to 8.58e-6
     _rng(old["epsilon_l"], (0.1 / 100516.34, 0.1 / 17020.34), 1e-7)                # 9.9e-7 to 5.9e-6
-    assert i["d_break"] == ch3.largest_d_under(a, lambda d: ch3.hadamard_shot_2028(a, 24, d)["t"]) == 671
+    assert i["d_break"] == ch3.largest_d_under(a, lambda d: ch3.hadamard_shot_2028(a, 24, d)["t"]) == 1075
     assert r28.shots == (i["shots"], i["shots"]) and round(i["shots"]) == 19656    # the shot rule is not ruled
     assert r28.lq == (120, 170)                                                    # nor is the LQ band
     # the breakdown is the D = 100 shot, line item by line item
     bd = {p.name: (p.count, p.t_each) for p in r28.breakdown}
-    assert bd["sos_load_step1_lookups"] == (178, 7) and bd["sos_load_step2_lookup"] == (98, 7)
-    assert bd["sos_load_step5_erasure"] == (1188, 7) and bd["load_angle_cadd"] == (84, 7)
-    assert bd["prepare_rotation_tree"] == (31, i["shot_c_T"]) and bd["select_unary_iteration"] == (23, 7)
+    assert bd["sos_load_step1_lookups"] == (178, 4) and bd["sos_load_step2_lookup"] == (98, 4)
+    assert bd["sos_load_step5_erasure"] == (1188, 4) and bd["load_angle_cadd"] == (84, 4)
+    assert bd["prepare_rotation_tree"] == (31, i["shot_c_T"]) and bd["select_unary_iteration"] == (23, 4)
     assert bd["load_fourier_state"] == (10, i["shot_c_T"]) and bd["load_fourier_state_t"] == (1, 1.0)
-    _is(r28.breakdown_total(), 11658.1332, 1e-8)
-    # the superseded record is the old model, unchanged
-    before = ch3._model_2028_before_1219(a)
+    _is(r28.breakdown_total(), 6945.1332, 1e-8)                                     # 11658.1332 at 7 T
+    # the superseded record is the old model at 7 T, unchanged
+    before = ch3._model_2028_before_1219(ch3.at_7t(a))
     assert old["hard_ops"] == before.hard_ops and old["wall_time_s"] == before.wall_time_s
     _is(before.breakdown_total(), before.hard_ops[0])
     assert tuple(ch3.round_sig(x) for x in before.hard_ops) == (1.7e4, 1.0e5)

@@ -247,7 +247,7 @@ def recount(p: Program) -> dict:
 def t_total(n_rot: int, n_t: int, n_tof: int) -> dict:
     eps = common.eps_rot_for(n_rot, common.EPS_SYN)
     ct = common.t_per_rotation(eps)
-    return dict(eps_rot=eps, c_t=ct, t_total=n_rot * ct + n_t + common.toffoli_t(n_tof, "textbook"))
+    return dict(eps_rot=eps, c_t=ct, t_total=n_rot * ct + n_t + common.toffoli_t(n_tof, "and"))   # 4 T per AND (ruling 2026-12-20)
 
 
 def t_depth(p: Program, c_t: float, w_tof: float = 1.0, w_t: float = 1.0) -> float:
@@ -395,10 +395,10 @@ def check_model_and_readme(counts: dict) -> dict:
 
     def model_fit(**kw):
         return max(d for d in range(2, 3000) if model.hadamard_shot_2028(a, gamma, d, **kw)["t"] <= cap)
-    claim("model d_break", 671, im["d_break"], 0)
-    claim("model d_break from the shot function", 671, model_fit(), 0)
-    claim("model d_break with the PREPARE pair", 667, model_fit(unprepare=True), 0)
-    claim("model d_break with Toffoli erasure", 368, model_fit(erasure="toffoli"), 0)
+    claim("model d_break", 1075, im["d_break"], 0)                       # 4 T per AND (2026-12-20). 671 at 7 T
+    claim("model d_break from the shot function", 1075, model_fit(), 0)
+    claim("model d_break with the PREPARE pair", 1069, model_fit(unprepare=True), 0)
+    claim("model d_break with Toffoli erasure", 586, model_fit(erasure="toffoli"), 0)
     claim("model d_break intermediates equal the shot function", im["d_break_block_encoding"] + im["d_break_toffoli_erasure"],
           model_fit(unprepare=True) + model_fit(erasure="toffoli"), 0)
 
@@ -409,7 +409,7 @@ def check_model_and_readme(counts: dict) -> dict:
               int(W[k]["blocks_removed"] == ["insertion.unprepare"]), 0)
 
     # ---- totals table: the Hadamard-test shot, circuit without PREPARE-dagger beside the model
-    for d, q_t, q_m, q_r, q_tof in ((100, 11457, 11658, 0.983, 1571), (600, 89297, 89498, 0.998, 12691)):
+    for d, q_t, q_m, q_r, q_tof in ((100, 6744, 6945, 0.971, 1571), (600, 51224, 51425, 0.996, 12691)):
         w, c = W[f"D{d}_measured"], C[f"D{d}_measured"]
         claim(f"D={d} circuit T total, no PREPARE-dagger", q_t, w["t_total"], 0.5)
         claim(f"D={d} model T total", q_m, ms[d]["t"], 0.5)
@@ -460,13 +460,13 @@ def check_model_and_readme(counts: dict) -> dict:
         claim(f"D={d} Fourier state T model", 1, it["fourier_state"]["t_fixed"], 0)
         claim(f"D={d} model angle bits b", 13, ms[d]["b"], 0)
     w6, c6 = W["D600_measured"], C["D600_measured"]
-    s5_t = 7 * c6["groups"]["load_step5_index_erasure"]["ccx"]
-    claim("step 5 at D=600 in T", 75474, s5_t, 0)
-    claim("step 5 share of the D=600 shot", 0.85, s5_t / w6["t_total"], 5e-3)
+    s5_t = 4 * c6["groups"]["load_step5_index_erasure"]["ccx"]          # 4 T per AND (ruling 2026-12-20)
+    claim("step 5 at D=600 in T", 43128, s5_t, 0)
+    claim("step 5 share of the D=600 shot", 0.84, s5_t / w6["t_total"], 5e-3)
 
     # ---- the block encoding as exported, beside the model's shot with the PREPARE pair
-    for d, q_t, q_m, q_r, q_c, q_comp, q_lad in ((100, 11777, 12191, 0.966, 1823, 1061, 1853),
-                                                 (600, 89617, 90031, 0.995, 12910, 5186, 12973)):
+    for d, q_t, q_m, q_r, q_c, q_comp, q_lad in ((100, 7064, 7478, 0.945, 1823, 1061, 1853),
+                                                 (600, 51544, 51958, 0.992, 12910, 5186, 12973)):
         c = C[f"D{d}_measured"]
         claim(f"D={d} exported file T total", q_t, c["t_total"], 0.5)
         claim(f"D={d} model T with the PREPARE pair", q_m, mb[d]["t"], 0.5)
@@ -482,14 +482,14 @@ def check_model_and_readme(counts: dict) -> dict:
     claim("model hard_ops_block_encoding high", im["hard_ops_block_encoding"][1], mb[600]["t"], 1e-6)
 
     # ---- variants table: each circuit beside the model shot of the same convention, and beside the headline
-    table = ((100, "measured", W, ms, 91, 1571, 29, 11457, 0.983, 0.983, 1579),
-             (600, "measured", W, ms, 106, 12691, 29, 89297, 0.998, 0.998, 12666),
-             (100, "toffoli", W, mst, 91, 3142, 29, 22454, 0.991, 1.926, 3111),
-             (600, "toffoli", W, mst, 106, 25382, 29, 178134, 0.999, 1.990, 25321),
-             (100, "measured", C, mb, 91, 1571, 48, 11777, 0.966, 1.010, 1823),
-             (600, "measured", C, mb, 106, 12691, 48, 89617, 0.995, 1.001, 12910),
-             (100, "toffoli", C, mbt, 91, 3142, 48, 22774, 0.982, 1.953, 3355),
-             (600, "toffoli", C, mbt, 106, 25382, 48, 178454, 0.998, 1.994, 25565))
+    table = ((100, "measured", W, ms, 91, 1571, 29, 6744, 0.971, 0.971, 1579),          # 4 T per AND (2026-12-20)
+             (600, "measured", W, ms, 106, 12691, 29, 51224, 0.996, 0.996, 12666),
+             (100, "toffoli", W, mst, 91, 3142, 29, 13028, 0.985, 1.876, 3111),
+             (600, "toffoli", W, mst, 106, 25382, 29, 101988, 0.998, 1.983, 25321),
+             (100, "measured", C, mb, 91, 1571, 48, 7064, 0.945, 1.017, 1823),
+             (600, "measured", C, mb, 106, 12691, 48, 51544, 0.992, 1.002, 12910),
+             (100, "toffoli", C, mbt, 91, 3142, 48, 13348, 0.970, 1.922, 3355),
+             (600, "toffoli", C, mbt, 106, 25382, 48, 102308, 0.996, 1.989, 25565))
     for d, v, side, mod, lq, tof, rz, t, ratio, over_head, depth in table:
         c = side[f"D{d}_{v}"]
         tag = f"D={d} {v}{' without PREPARE-dagger' if side is W else ' as exported'}"
@@ -501,16 +501,16 @@ def check_model_and_readme(counts: dict) -> dict:
         claim(f"{tag}: T / model, same convention", ratio, c["t_total"] / mod[d]["t"], 5e-4)
         claim(f"{tag}: T / model headline", over_head, c["t_total"] / hard[0 if d == 100 else 1], 5e-4)
         claim(f"{tag}: T-depth", depth, c["t_depth"], 0.5)
-    for d, q_m, q_mb in ((100, 22655, 23188), (600, 178335, 178868)):
+    for d, q_m, q_mb in ((100, 13229, 13762), (600, 102189, 102722)):
         claim(f"D={d} model T with Toffoli erasure", q_m, mst[d]["t"], 0.5)
         claim(f"D={d} model T with Toffoli erasure and the pair", q_mb, mbt[d]["t"], 0.5)
     claim("model hard_ops_toffoli_erasure low", im["hard_ops_toffoli_erasure"][0], mst[100]["t"], 1e-6)
     claim("model hard_ops_toffoli_erasure high", im["hard_ops_toffoli_erasure"][1], mst[600]["t"], 1e-6)
-    claim("D=600 toffoli variant without PREPARE-dagger over the 1e5 reference count", 1.78,
+    claim("D=600 toffoli variant without PREPARE-dagger over the 1e5 reference count", 1.02,
           W["D600_toffoli"]["t_total"] / cap, 5e-3)
-    claim("D=600 model with Toffoli erasure over the 1e5 reference count", 1.78, mst[600]["t"] / cap, 5e-3)
-    claim("D=600 Hadamard-test shot over the 1e5 reference count, circuit", 0.893, w6["t_total"] / cap, 5e-4)
-    claim("D=600 Hadamard-test shot over the 1e5 reference count, model", 0.895, hard[1] / cap, 5e-4)
+    claim("D=600 model with Toffoli erasure over the 1e5 reference count", 1.02, mst[600]["t"] / cap, 5e-3)
+    claim("D=600 Hadamard-test shot over the 1e5 reference count, circuit", 0.512, w6["t_total"] / cap, 5e-4)
+    claim("D=600 Hadamard-test shot over the 1e5 reference count, model", 0.514, hard[1] / cap, 5e-4)
 
     # ---- largest D under the reference count, from the closed form written out above
     for d in (100, 600):
@@ -522,7 +522,7 @@ def check_model_and_readme(counts: dict) -> dict:
 
     def b_of(d):
         return math.ceil(math.log2(2 * math.pi * math.ceil(math.log2(d)) / a.load_angle_error.value))
-    for n_rot, what, fits in ((29, "without PREPARE-dagger", (672, 369)), (48, "as exported", (670, 368))):
+    for n_rot, what, fits in ((29, "without PREPARE-dagger", (1077, 588)), (48, "as exported", (1073, 586))):
         for (v, mult), quoted in zip((("measured", 1), ("toffoli", 2)), fits):
             fit = max(d for d in range(2, 3000)
                       if t_total(n_rot, 1, closed_form_toffoli(d, b_of(d), 24, mult))["t_total"] <= cap)
@@ -530,11 +530,11 @@ def check_model_and_readme(counts: dict) -> dict:
 
     # ---- what remains after the ruling
     w1 = W["D100_measured"]
-    circ_ins = w1["prepare_rz"] * w1["c_t"] + 7 * 23
+    circ_ins = w1["prepare_rz"] * w1["c_t"] + 4 * 23
     claim("remaining 1: PREPARE T circuit", 300.5, w1["prepare_rz"] * w1["c_t"], 0.05)
     claim("remaining 1: PREPARE T model", 499.1, ms[100]["items"]["insertion_prepare"]["t"], 0.05)
-    claim("remaining 1: insertion T circuit", 461, circ_ins, 0.5)
-    claim("remaining 1: insertion T model", 660, ms[100]["t_insertion"], 0.5)
+    claim("remaining 1: insertion T circuit", 392, circ_ins, 0.5)
+    claim("remaining 1: insertion T model", 591, ms[100]["t_insertion"], 0.5)
     claim("remaining 1: model t_insertion intermediate", im["t_insertion"][0], ms[100]["t_insertion"], 1e-6)
     claim("remaining 3: model stage count at D=600", 88, im["peak_lq_load"], 0)
     claim("remaining 3: model insertion stage", 51, im["peak_lq_insertion"], 0)
@@ -545,8 +545,10 @@ def check_model_and_readme(counts: dict) -> dict:
               im["system_qubits"] + max(model.sos_load_ancillae(d), L + ang["qubits_step1"]), 0)
         # Fourier register reset after step 1, test and address on cleared workspace: the larger of the two stages
         claim(f"remaining 3: tight layout, D={d}", quoted, max(40 + L + (2 * 13 - 1) + 13, 40 + L + (4 * L - 3)), 0)
-    for d, i, q_comp, q_lad, q_fc, q_fm, q_tc, q_tm in ((100, 0, 1.99, 0.995, 7.3, 14.7, 0.0159, 0.0118),
-                                                        (600, 1, 2.57, 0.997, 7.1, 18.2, 0.1268, 0.0896)):
+    # 4 T per AND (2026-12-20): N_T / D_T 4.3 and 4.0 (circuit), 8.7 and 10.5 (model). The shot times are the
+    # wall rule without the measurement layers (the headline adds them: reaction_depth_hadamard)
+    for d, i, q_comp, q_lad, q_fc, q_fm, q_tc, q_tm in ((100, 0, 1.99, 0.995, 4.3, 8.7, 0.0159, 0.0081),
+                                                        (600, 1, 2.57, 0.997, 4.0, 10.5, 0.1268, 0.0515)):
         w = W[f"D{d}_measured"]
         claim(f"remaining 4: T-depth ratio to compiled, D={d}", q_comp, w["t_depth"] / dep[d]["compiled"], 5e-3)
         claim(f"remaining 4: T-depth ratio to ladder, D={d}", q_lad, w["t_depth"] / dep[d]["ladder"], 5e-4)
@@ -559,13 +561,13 @@ def check_model_and_readme(counts: dict) -> dict:
         claim(f"remaining 4: model record of the built ladder's depth, D={d}", im["t_depth_built_ladder"][i],
               w["t_depth"], 0.01)
         claim(f"remaining 4: model record of the shot time with the built ladder, D={d} (s)",
-              im["t_shot_built_ladder_s"][i], wall_c, 1e-7)
-        claim(f"remaining 4: model t_shot_s, D={d} (s)", im["t_shot_s"][i], wall_m, 1e-9)
+              im["built_ladder"]["t_shot_s_no_measurement_layers"][i], wall_c, 1e-7)
+        claim(f"remaining 4: model t_shot_s (T supply), D={d} (s)", im["t_shot_s"][i], hard[i] * 1e-6 + 1e-4, 1e-9)
     claim("remaining 4: Toffoli layers of the ladder, D=100", 1563, w1["t_depth"] - w1["c_t"], 0.01)
     claim("remaining 4: Toffoli layers of the ladder, D=600", 12650, w6["t_depth"] - w6["c_t"], 0.01)
 
     # ---- PREPARE-dagger
-    for d, q_frac_c, q_frac_m in ((100, 2.7, 4.4), (600, 0.36, 0.59)):
+    for d, q_frac_c, q_frac_m in ((100, 4.5, 7.1), (600, 0.62, 1.03)):
         c, w = C[f"D{d}_measured"], W[f"D{d}_measured"]
         claim(f"PREPARE-dagger: T saved in the circuit, D={d}", 320.5, c["t_total"] - w["t_total"], 0.05)
         claim(f"PREPARE-dagger: percent of the exported file, D={d}", q_frac_c,
@@ -577,14 +579,15 @@ def check_model_and_readme(counts: dict) -> dict:
     claim("PREPARE-dagger: rotations in the model", 31, mb[600]["n_rot"] - ms[600]["n_rot"], 0)
 
     # ---- the record of before the ruling: the generic functions at the Gamma = 128 bound and at Gamma = 24,
-    # with the PREPARE pair and the source's bound on the load
+    # with the PREPARE pair and the source's bound on the load, at 7 T per Toffoli as then (model.at_7t)
     old = im["superseded_2026_12_19"]
+    a7 = model.at_7t(a)
     m = {}
     for d in (100, 600):
         L = math.ceil(math.log2(d))
         for tag, g_ in (("g128", a.gamma_trunc.value), ("g24", gamma)):
-            ins = model.insertion_cost(a, g_, a.be_queries_2028.value)
-            ang = model.load_angle_cost(a, d, ins["n_rot"])
+            ins = model.insertion_cost(a7, g_, a.be_queries_2028.value)
+            ang = model.load_angle_cost(a7, d, ins["n_rot"])
             tof = model.sos_load_toffoli(d)
             m[(d, tag)] = dict(t=ins["t"] + 7 * tof + ang["t"], tof=tof + ang["toffoli"] + ins["n_toffoli"],
                                rot=ins["n_rot"] + ang["n_rot"], ins_t=ins["t"], ins_rot=ins["n_rot_prepare"],
@@ -597,8 +600,9 @@ def check_model_and_readme(counts: dict) -> dict:
         c = C[f"D{d}_measured"]
         claim(f"before: D={d} model T", q_m, m[(d, "g128")]["t"], 0.5)
         claim(f"before: D={d} model T at Gamma=24", q_m24, m[(d, "g24")]["t"], 0.5)
-        claim(f"before: D={d} exported file / model", q_r, c["t_total"] / m[(d, "g128")]["t"], 5e-4)
-        claim(f"before: D={d} exported file / model at Gamma=24", q_r24, c["t_total"] / m[(d, "g24")]["t"], 5e-4)
+        c7 = c["t_total"] + 3 * c["ccx"]                                    # the exported file at 7 T, as then
+        claim(f"before: D={d} exported file / model", q_r, c7 / m[(d, "g128")]["t"], 5e-4)
+        claim(f"before: D={d} exported file / model at Gamma=24", q_r24, c7 / m[(d, "g24")]["t"], 5e-4)
         claim(f"before: D={d} model N_Toffoli", q_tof, m[(d, "g128")]["tof"], 0)
         claim(f"before: D={d} model N_rot", 264, m[(d, "g128")]["rot"], 0)
         claim(f"before: D={d} model step 1 lookups", s1, m[(d, "g128")]["s1"], 0)

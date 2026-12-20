@@ -42,7 +42,7 @@ GROUPS = [
         "t_be_topdown", "be_queries_2028", "gamma_trunc", "gamma_256", "gamma_512", "select_and_deficit",
         "insertion_t_per_toffoli", "qrom_t_per_amplitude", "d_amplitudes", "d_plausible", "he4_d_fid99",
         "he4_d_fid999", "he4_d_dipole_1pct", "li7_d_fid99", "li7_d_fid999", "li7_d_bias_fid99", "qrom_passes",
-        "loads_per_shot", "load_angle_error", "mlae_estimator_constant", "circuit_ladder_t_depth",
+        "loads_per_shot", "load_angle_error", "mlae_estimator_constant", "mlae_m_max_cap", "circuit_ladder_t_depth",
         "circuit_logical_qubits", "meas_layer_s", "circuit_ladder_reaction_depth"]),
     ("2028 benchmark: the 4He dipole operator", [
         "he4_charge_radius_fm", "proton_radius_fm", "hbarc_mev_fm", "m_mu_mev", "m_nucleon_mev", "z_he4",
@@ -69,9 +69,10 @@ GROUPS = [
 NOTE_OVERRIDES = {
     "load_angle_error": "angle-rounding error of the load, 2 pi L / 2^b (Low, Kliuchnikov and Schaeffer); "
                         "set equal to the per-shot synthesis budget",
-    "insertion_t_per_toffoli": "7 T per Toffoli, the report-wide convention (the source's temporary-AND count would give 4)",
-    "qrom_t_per_amplitude": "'D-1 Toffolis per QROM pass' from the source, at the report's 7 T per Toffoli; "
-                            "used only in the lookup-only comparison",
+    "insertion_t_per_toffoli": "4 T per temporary AND, uncomputed by measurement at 0 T (arXiv:1709.06648). Every "
+                               "Toffoli of the shot is such an AND. The sources' own count (7 T until 2026-12-20)",
+    "qrom_t_per_amplitude": "'D-1 Toffolis per QROM pass' from the source, at its own 4 T per AND (7 T until "
+                            "2026-12-20); used only in the lookup-only comparison",
     "d_plausible": "lower end of the priced D band (1e2); D = 1e3 is kept only as a comparison point "
                    "(composed_fraction_at_d_hi)",
     "qrom_passes": "lookup-only accounting (load, uncompute, optional verification pass), kept for comparison; "

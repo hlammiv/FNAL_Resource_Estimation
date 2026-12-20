@@ -1062,25 +1062,27 @@ def test_d600_angle_bit_fault_is_caught(bench):
 
 
 # (D, variant): qubits, Toffolis, rz, fixed T, T total, T-depth. Literal values, also quoted in the README.
-PINNED = {(100, "measured"): (91, 1571, 48, 1, 11777.1, 1822.7),
-          (600, "measured"): (106, 12691, 48, 1, 89617.1, 12909.7),
-          (100, "toffoli"): (91, 3142, 48, 1, 22774.1, 3354.7),
-          (600, "toffoli"): (106, 25382, 48, 1, 178454.1, 25564.7)}
+# T totals at 4 T per AND since the ruling of 2026-12-20 (11777.1, 89617.1, 22774.1, 178454.1 at 7 T).
+PINNED = {(100, "measured"): (91, 1571, 48, 1, 7064.1, 1822.7),
+          (600, "measured"): (106, 12691, 48, 1, 51544.1, 12909.7),
+          (100, "toffoli"): (91, 3142, 48, 1, 13348.1, 3354.7),
+          (600, "toffoli"): (106, 25382, 48, 1, 102308.1, 25564.7)}
 C_T_48 = 16.2316                       # 1.15 log2(1 / sqrt(1e-2 / 48)) + 9.2
 # without PREPARE-dagger: rz, c_T, T total, T-depth
-PINNED_NO_UNPREPARE = {(100, "measured"): (29, 15.8136, 11456.6, 1578.8),
-                       (600, "measured"): (29, 15.8136, 89296.6, 12665.8),
-                       (100, "toffoli"): (29, 15.8136, 22453.6, 3110.8),
-                       (600, "toffoli"): (29, 15.8136, 178133.6, 25320.8)}
+PINNED_NO_UNPREPARE = {(100, "measured"): (29, 15.8136, 6743.6, 1578.8),
+                       (600, "measured"): (29, 15.8136, 51223.6, 12665.8),
+                       (100, "toffoli"): (29, 15.8136, 13027.6, 3110.8),
+                       (600, "toffoli"): (29, 15.8136, 101987.6, 25320.8)}
 
 
 def test_t_totals_c_t_and_depths_are_pinned(bench):
     """T totals, c_T and T-depth against literal values, by three routes: the common.py functions applied
     to the walked gate counts, the rule written out here, and count.py's own functions and stored file.
-    A change of the T per Toffoli, of N_rot in c_T, or of the depth walker fails here."""
+    A change of the T per AND (4 since the ruling of 2026-12-20), of N_rot in c_T, or of the depth walker
+    fails here."""
     import count as C
     stored = json.loads((HERE / "counts.json").read_text())
-    assert common.EPS_SYN == 1e-2 and common.T_PER_TOFFOLI["textbook"] == 7
+    assert common.EPS_SYN == 1e-2 and common.T_PER_TOFFOLI["and"] == 4 and stored["conventions"]["t_per_toffoli"] == 4
     for (d, variant), (nq, tof, rot, tfix, t_total, depth) in PINNED.items():
         c = bench[(d, variant)].circuit
         cnt = B.count_gates(c)
@@ -1088,8 +1090,8 @@ def test_t_totals_c_t_and_depths_are_pinned(bench):
         c_t = common.t_per_rotation(common.eps_rot_for(rot, common.EPS_SYN))
         assert abs(c_t - C_T_48) < 1e-4
         assert abs(c_t - (1.15 * math.log2(1 / math.sqrt(1e-2 / rot)) + 9.2)) < 1e-12
-        total = common.toffoli_t(tof, "textbook") + rot * c_t + tfix
-        assert abs(total - (7 * tof + rot * c_t + tfix)) < 1e-9 and abs(total - t_total) < 0.05
+        total = common.toffoli_t(tof, "and") + rot * c_t + tfix
+        assert abs(total - (4 * tof + rot * c_t + tfix)) < 1e-9 and abs(total - t_total) < 0.05
         tt = C.t_total(cnt["rot"], cnt["t"], cnt["toffoli"])
         assert abs(tt["t_total"] - total) < 1e-9 and abs(tt["c_t"] - c_t) < 1e-12
         w = C.walk(bench[(d, variant)])
@@ -1188,7 +1190,7 @@ def test_benchmark_without_unprepare_counts(bench):
         full = B.count_gates(bench[(d, variant)].circuit)
         assert cnt["rot"] == rot == full["rot"] - 19 and cnt["toffoli"] == full["toffoli"] and cnt["t"] == 1
         c_t = common.t_per_rotation(common.eps_rot_for(rot, common.EPS_SYN))
-        total = common.toffoli_t(cnt["toffoli"], "textbook") + rot * c_t + cnt["t"]
+        total = common.toffoli_t(cnt["toffoli"], "and") + rot * c_t + cnt["t"]
         assert abs(c_t - c_t_ref) < 1e-4 and abs(total - t_ref) < 0.05
         assert abs(B.weighted_depth(cut, 1.0, 1.0, c_t) - depth_ref) < 0.05
         s = stored["circuit"][f"D{d}_{variant}"]
@@ -1208,7 +1210,7 @@ def test_benchmark_without_unprepare_counts(bench):
     for d in ("100", "600"):
         assert m[d]["rot"] == 31 and abs(m[d]["t_saved"] - 532.76) < 0.05
         assert abs(m[d]["c_t_with"] - 16.5679) < 1e-4 and abs(m[d]["c_t_without"] - 16.1008) < 1e-4
-    assert abs(m["100"]["t_saved_fraction"] - 0.0437) < 5e-4 and abs(m["600"]["t_saved_fraction"] - 0.0059) < 5e-4
+    assert abs(m["100"]["t_saved_fraction"] - 0.0712) < 5e-4 and abs(m["600"]["t_saved_fraction"] - 0.0103) < 5e-4   # 0.0437, 0.0059 at 7 T
     # before the ruling the model counted the block at its Gamma = 128 bound
     m = stored["model_prepare_dagger_before_ruling"]["gamma128"]
     assert m["rot"] == 127 and abs(m["t"] - 2236.9) < 0.05
@@ -1219,10 +1221,12 @@ def test_benchmark_without_unprepare_counts(bench):
 # README. (D, variant): model T total, circuit / model, for the shot without PREPARE-dagger beside the model's
 # Hadamard-test shot and for the exported files beside the model's shot with the PREPARE pair. The toffoli
 # variant is set beside the model's record with every AND erased by a second Toffoli.
-PINNED_MODEL_HADAMARD = {(100, "measured"): (11658.1, 0.9827), (600, "measured"): (89498.1, 0.9977),
-                         (100, "toffoli"): (22655.1, 0.9911), (600, "toffoli"): (178335.1, 0.9989)}
-PINNED_MODEL_BLOCK_ENCODING = {(100, "measured"): (12190.9, 0.9661), (600, "measured"): (90030.9, 0.9954),
-                               (100, "toffoli"): (23187.9, 0.9822), (600, "toffoli"): (178867.9, 0.9977)}
+# At 4 T per AND since the ruling of 2026-12-20. At 7 T the model was 11658.1 / 89498.1 (Hadamard test) and
+# 12190.9 / 90030.9 (with the pair), and the ratios 0.9827 / 0.9977 and 0.9661 / 0.9954.
+PINNED_MODEL_HADAMARD = {(100, "measured"): (6945.1, 0.9710), (600, "measured"): (51425.1, 0.9961),
+                         (100, "toffoli"): (13229.1, 0.9848), (600, "toffoli"): (102189.1, 0.9980)}
+PINNED_MODEL_BLOCK_ENCODING = {(100, "measured"): (7477.9, 0.9447), (600, "measured"): (51957.9, 0.9920),
+                               (100, "toffoli"): (13761.9, 0.9699), (600, "toffoli"): (102721.9, 0.9960)}
 
 
 def test_model_values_and_ratios_after_the_ruling(model):
@@ -1233,10 +1237,10 @@ def test_model_values_and_ratios_after_the_ruling(model):
     im = r.intermediates
     sm = stored["model"]
     assert sm["hard_ops"] == pytest.approx(list(r.hard_ops), rel=1e-12)
-    assert sm["hard_ops"] == pytest.approx([11658.1332, 89498.1332], abs=1e-3)
-    assert sm["hard_ops_block_encoding"] == pytest.approx([12190.8905, 90030.8905], abs=1e-3)
-    assert sm["hard_ops_toffoli_erasure"] == pytest.approx([22655.1332, 178335.1332], abs=1e-3)
-    assert (sm["d_break"], sm["d_break_block_encoding"], sm["d_break_toffoli_erasure"]) == (671, 667, 368)
+    assert sm["hard_ops"] == pytest.approx([6945.1332, 51425.1332], abs=1e-3)
+    assert sm["hard_ops_block_encoding"] == pytest.approx([7477.8905, 51957.8905], abs=1e-3)
+    assert sm["hard_ops_toffoli_erasure"] == pytest.approx([13229.1332, 102189.1332], abs=1e-3)
+    assert (sm["d_break"], sm["d_break_block_encoding"], sm["d_break_toffoli_erasure"]) == (1075, 1069, 586)
     assert sm["gamma_dipole"] == 24 and sm["gamma_bound_record"] == 128 and sm["lq"] == [120, 170]
     rat = stored["ratios_circuit_over_model"]
     for name, pinned, section, n_rot in (
@@ -1287,11 +1291,11 @@ def test_model_values_and_ratios_after_the_ruling(model):
         assert w["measurement_layers_alone"] == (1569, 12675)[i]
     # largest D under the reference count
     ld = stored["largest_d_under_reference_count"]
-    assert (ld["model_d_break"], ld["model_d_break_before_ruling"]) == (671, 596) == (im["d_break"], 596)
+    assert (ld["model_d_break"], ld["model_d_break_before_ruling"]) == (1075, 596) == (im["d_break"], 596)
     fits = {k: {v: x["d_fit"] for v, x in sec.items()} for k, sec in ld["circuit"].items()}
-    assert fits == dict(without_prepare_dagger=dict(measured=672, toffoli=369),
-                        exported_files=dict(measured=670, toffoli=368))
-    # the record of before the ruling: the exported files over the old model
+    assert fits == dict(without_prepare_dagger=dict(measured=1077, toffoli=588),          # 672, 369 at 7 T
+                        exported_files=dict(measured=1073, toffoli=586))                  # 670, 368 at 7 T
+    # the record of before the ruling: the exported files at 7 T over the old model
     before = stored["before_ruling_2026_12_19"]
     assert before["hard_ops"] == pytest.approx([17020.3400, 100516.3400], abs=1e-3) and before["d_break"] == 596
     old = {k: (round(v["gamma128"], 3), round(v["gamma24"], 3))
