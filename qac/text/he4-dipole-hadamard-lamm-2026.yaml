@@ -76,7 +76,7 @@ qlx_deviations:
     used: Non-destructive Z measurements, with each classically controlled Clifford gate scheduled on every outcome and no wait for the outcome
     why: This is how the scheduler of QLX places a conditional block. The reaction time of the device does not enter the rounds of these gates, so the run time is a lower figure for a machine that must wait.
 qlx_notes:
-  - As shipped, the scheduler of QLX leaves 997 of the 13,508 state injections of this circuit without a task. With the correction every injection has a task.
+  - As shipped, the scheduler of QLX leaves 997 of the 13,156 state injections of this circuit without a task. With the correction every injection has a task.
 
 bicycle_deviations:
   - aspect: Circuit variant

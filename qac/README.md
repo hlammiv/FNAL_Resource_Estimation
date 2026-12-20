@@ -156,9 +156,10 @@ of a CZ does not change the corrected schedule and changes the one as shipped. T
 walked on the circuits of all seven records, on each of their 33 distinct pieces at the first
 distance of the first scenario, 843,739 tasks in all. The corrected schedule follows it in every
 piece. The schedule as shipped follows it in two pieces only, the ends of the two Ch. 8 circuits,
-which hold gates on one qubit only. That check is no reproduction and is in no record. The figures
-that the new runs record for the tool as shipped equal the results the records held before, to the
-last digit.
+which hold gates on one qubit only. That check is no reproduction and is in no record. For the four
+first records the figures that the new runs record for the tool as shipped equal the results the
+records held before, to the last digit. The Ch. 3 circuit changed with the ruling of 2026-12-19,
+and its run has no earlier result to compare with.
 
 What was not checked. The durations QLX gives a task, its placement on the device and its failure
 terms are taken as they are. NVIDIA has not seen the correction. No other release of QLX was run.
@@ -179,26 +180,25 @@ As shipped against corrected, for every scenario of the five records with a QLX 
 | `logdet-staggered-lamm-2026` | `qlx-surface-ten-factories` | 40,838 | 40,848 | 13 | 13 | 91,084 | 91,084 | 0.0025 | 0.00251 | 34,107 of 38,475 | 11,340 of 11,424 |
 | `logdet-staggered-lamm-2026` | `qlx-atoms-tricycle-ccz` | 52,526 | 52,526 | 13 | 13 | 40,052 | 40,052 | 0.00313 | 0.00314 | 34,107 of 38,475 | 11,340 of 11,424 |
 | `logdet-staggered-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 52,526 | 52,526 | 7 | 7 | 31,412 | 31,412 | 0.00994 | 0.00998 | 34,107 of 38,475 | 11,340 of 11,424 |
-| `he4-dipole-hadamard-lamm-2026` | `qlx-surface-ten-factories` | 73,930 | 75,603 | 15 | 15 | 205,480 | 205,480 | 0.00241 | 0.00247 | 135,279 of 150,437 | 12,511 of 13,508 |
-| `he4-dipole-hadamard-lamm-2026` | `qlx-atoms-tricycle-ccz` | 100,815 | 102,479 | 15 | 15 | 102,340 | 102,340 | 0.00327 | 0.00332 | 135,279 of 150,437 | 12,511 of 13,508 |
-| `he4-dipole-hadamard-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 100,815 | 102,479 | 9 | 9 | 41,284 | 41,284 | 0.00266 | 0.00271 | 135,279 of 150,437 | 12,511 of 13,508 |
+| `he4-dipole-hadamard-lamm-2026` | `qlx-surface-ten-factories` | 63,208 | 65,023 | 15 | 15 | 205,480 | 205,480 | 0.00206 | 0.00212 | 134,513 of 149,641 | 12,159 of 13,156 |
+| `he4-dipole-hadamard-lamm-2026` | `qlx-atoms-tricycle-ccz` | 93,404 | 95,086 | 15 | 15 | 102,340 | 102,340 | 0.00302 | 0.00308 | 134,513 of 149,641 | 12,159 of 13,156 |
+| `he4-dipole-hadamard-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 93,404 | 95,086 | 9 | 9 | 41,284 | 41,284 | 0.00246 | 0.0025 | 134,513 of 149,641 | 12,159 of 13,156 |
 
 The correction moves the code distance in one scenario. In the erasure row of the de Sitter
 record distance 9 is above the budget with the correction, and the script selects distance 11
 with 146,424 physical qubits, against 115,704 as shipped. Every other scenario keeps its distance
-and its physical qubits. There the code cycles grow by at most 2.3 percent, for the Ch. 3 circuit,
+and its physical qubits. There the code cycles grow by at most 2.9 percent, for the Ch. 3 circuit,
 and the failure probability by 0.01 to 15 percent. Every scenario still meets its budget of 0.01. As shipped the schedules leave out 0.7 to 50
 percent of the state injections and 7 to 24 percent of all tasks.
 
-The QLX runs of the two Ch. 8 circuits stopped before the correction and were not repeated in
-full. They stop on the factory term, which QLX sums over the state productions of the lowered
-circuit before it schedules. The correction acts on the tasks and on the gate term and cannot
-change that sum. The scheduling part of the corrected script was run on both circuits up to the
-stop, at distance 7 in the first scenario. The factory term is 0.031 for the 6x6 circuit and 0.033
-for the 8x8 circuit, as shipped and corrected alike, against the budget of 0.01. The corrected
-schedules hold all 1,909,800 and 2,039,424 tasks the circuits require, against 1,424,180 and
-1,627,584 as shipped. These figures are in `side_runs.json`. The first part of the script, the
-counts of QLX for the whole circuit, takes most of a run and was left out.
+The QLX runs of the two Ch. 8 circuits used the corrected script from start to stop. They stop on
+the factory term, which QLX sums over the state productions of the lowered circuit before it
+schedules. The correction acts on the tasks and on the gate term and cannot change that sum. The
+scheduling part of the script was also run on both circuits up to the stop, at distance 7 in the
+first scenario. The factory term is 0.031 for the 6x6 circuit and 0.033 for the 8x8 circuit, as
+shipped and corrected alike, against the budget of 0.01. The corrected schedules hold all
+1,906,560 and 2,033,664 tasks the circuits require, against 1,420,940 and 1,621,824 as shipped.
+These figures are in `side_runs.json`.
 
 ## What is here
 
@@ -263,9 +263,10 @@ records, 0.7 hours for Ch. 3, 2.5 hours for the 6x6 circuit and 2.5 hours for th
 6x6 run compiled one piece at a time. The stage times of the three new runs add up to 2.2, 2.5 and
 6.8 hours, which are the serial times on one machine. Those sums are from the timing logs of the runs. They are in `side_runs.json` and in
 the notes of the three PBC reproductions. With the corrected script, which schedules every piece
-twice, the QLX runs took 5.7 hours for Ch. 3, 1.6 hours for the SU(2) transport record, 6 minutes
+twice, the QLX runs took 3.8 hours for Ch. 3, 1.6 hours for the SU(2) transport record, 6 minutes
 for the four-nucleon correlator, 3.6 hours for the de Sitter step and 1.5 minutes for the
-log-determinant, each on one core.
+log-determinant, each on one core. The runs of the two Ch. 8 circuits stopped after 2.1 and 3.6
+hours on one core.
 
 ## Not yet done
 
@@ -287,8 +288,6 @@ log-determinant, each on one core.
   in `side_runs.json` and in the sentences of the records.
 - A report of the QLX defect to NVIDIA, and a run on a release in which it is fixed. NVIDIA has
   not reviewed the correction of the script.
-- A full run of the corrected QLX script on the two Ch. 8 circuits. Its scheduling part was run
-  up to the stop. Its first part, the counts of QLX for the whole circuit, was not repeated.
 - The round that the QLX device declares for an S gate and the injection times it declares. They
   do not enter the run time of the schedule, in which an S gate has no task and an injection takes
   no code cycle. The deviations of the QLX reproductions state what the device declares.

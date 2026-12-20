@@ -97,16 +97,16 @@ def pbc_serial_hours(inst):
 
 def test_side_runs_file_is_consistent():
     """The arithmetic inside qac/side_runs.json, and what it shares with committed results."""
+    # the last centering layer of the 6x6 circuit of before the ruling, now the epilogue of the `exact` assembly
     piece = SIDE["qlx"]["t_state_failure"]
-    epilogue = I.manifest_entry(B6)["epilogue"]
+    epilogue = I.manifest_entry(B6)["full_circuits"]["exact"]["epilogue"]
     assert piece["rotations"] == sum(line.startswith("rz") for line in epilogue)
     assert piece["t_gates"] == sum(line.startswith("t ") for line in epilogue)
     assert piece["ladder_t_per_rotation"] == ladder(B6)
     assert piece["t_states"] == piece["rotations"] * piece["ladder_t_per_rotation"] + piece["t_gates"] == 1620
     assert f"{piece['p_factory'] / piece['t_states']:.1e}" == "3.5e-08"
     for inst in (B6, B8):
-        seen, ours = SIDE["qlx"]["counts_of_the_stopped_circuits"][inst.slug], I.circuit_counts(inst)
-        assert (seen["t_count"], seen["rotation_count"], seen["ccz_count"]) == (ours["fixed_t"], ours["rotations"], ours["toffoli"])
+        ours = I.circuit_counts(inst)
         # the scheduling part of the corrected script: the states of the circuit, all of them produced
         # in both modes, and factory and transfer terms that do not depend on the mode
         up_to_stop = SIDE["qlx"]["corrected_script_up_to_the_stop"]
@@ -248,7 +248,11 @@ def test_he4_qlx_notes():
     has(HE4, "One effect of the tool works the other way for this circuit. The schedule does not wait for a measured outcome",
         "The run time of this record is thus not an upper bound for a machine that must wait",
         f"This circuit is scheduled in {WORDS[pieces]} consecutive pieces")
-    assert "side run" not in sentences(HE4) and "paired by type" not in sentences(HE4)
+    import yaml
+    text = yaml.safe_load((R.HERE / "text" / f"{HE4.slug}.yaml").read_text(encoding="utf-8"))
+    qlx = json.dumps({k: v for k, v in text.items() if k.startswith("qlx")}
+                     | {k: v for k, v in text["overrides"].items() if k.startswith("qlx")})
+    assert "side run" not in qlx and "paired by type" not in sentences(HE4)
     # the two notes of common.yaml that call the run time an upper bound are replaced in this record
     record = (R.CLAIMS / HE4.slug / "estimates" / "reproduction-qlx-2026-12.yaml").read_text(encoding="utf-8")
     flat = re.sub(r"\s+", " ", record)
@@ -405,7 +409,6 @@ def test_bubble_circuit_and_qdk(inst):
     piece = SIDE["qlx"]["t_state_failure"]
     per_state = float(f"{piece['p_factory'] / piece['t_states']:.1e}")
     assert per_state == 3.5e-8
-    seen = SIDE["qlx"]["counts_of_the_stopped_circuits"][inst.slug]
     hours = SIDE["qlx"]["stopped_runs"]["seconds"][inst.slug] / 3600
     has(inst, f"With a ladder of {ladder(inst)} T gates on each of its {counts['rotations']:,} rotations and its "
               f"{counts['fixed_t']:,} T gates, the circuit needs {states:,} T states",
@@ -413,15 +416,12 @@ def test_bubble_circuit_and_qdk(inst):
         f"the factories alone give {states * per_state:.3f} against the budget of 0.01",
         f"so the factories give {states * per_state:.3f} against a budget of 0.01",
         f"The run stopped after about {hours:.1f} hours on one core",
-        f"The run that stopped took about {hours:.1f} hours on one core of a 32-core",
-        f"takes most of the {hours:.1f} hours and was not repeated",
-        # the scheduling part of the corrected script, on a side: the same factory term, and thus the same stop
-        f"gave a factory term of {SIDE['qlx']['corrected_script_up_to_the_stop'][inst.slug]['corrected']['p_factory']:.3f} "
+        f"The run took about {hours:.1f} hours on one core of a 32-core workstation, from start to stop",
+        # the scheduling part of the script, on a side: the same factory term, and thus the same stop
+        f"the script gave a factory term of {SIDE['qlx']['corrected_script_up_to_the_stop'][inst.slug]['corrected']['p_factory']:.3f} "
         "for the whole circuit at the first listed distance, as shipped and corrected alike",
-        "The run that stopped used the script before its correction of the qubits that QLX loses",
-        "The directory holds the corrected script. It was not run on this circuit from start to stop",
-        f"QLX counted {seen['num_qubits']} qubits, {seen['t_count']:,} T gates, {seen['rotation_count']:,} rotations, "
-        f"{seen['ccz_count']:,} Toffoli gates and {seen['measurement_count']:,} measurements for the whole circuit",
+        "The run used the corrected script",
+        "The directory holds the script that was run, from start to stop",
         SIDE["qlx"]["stopped_runs"]["message"])
 
 
@@ -542,15 +542,16 @@ def test_bubble_cost_table():
 # Checked against qac/side_runs.json, which was copied by hand from logs that are not in the
 # repository:
 #   3.5e-8, the failure QLX assigns one T state of its stock 15-to-1 factory at distance 15, from
-#       a side run of the QLX reproduction on the last part of the 6x6 circuit.
+#       a side run of the QLX reproduction on the last centering layer of the 6x6 circuit of
+#       before the ruling of 2026-12-19.
 #   0.031 and 0.033, the factory term of the two Ch. 8 circuits from the scheduling part of the
 #       corrected QLX script, which is no reproduction and was run without the first part of the script.
 #   0.058 and 0.063, the T injections of the bicycle runs at 2.1e-8 per injection, the preset
 #       of the tool in its public source.
-#   The hours of the runs that stopped, the serial sums of the PBC stage times and the depth
-#       diagnostic of the QDK.
+#   The hours of the runs that stopped, the serial sums of the PBC stage times, the depth
+#       diagnostic of the QDK and the trace of the bicycle compiler's instructions.
 # Not checked here:
-#   28 qubits, the largest statevector of a complete Ch. 8 circuit, and "30 percent", from
-#       sections 4 and 10 of the README beside the circuit.
+#   28 and 25 qubits, the largest statevectors of complete Ch. 8 circuits, from section 4 of the
+#       README beside the circuit.
 #   That the presets of the bicycle compiler shorten only the T injection at the lower error
 #       rate is checked against qac/side_runs.json only, not against the source of the tool.

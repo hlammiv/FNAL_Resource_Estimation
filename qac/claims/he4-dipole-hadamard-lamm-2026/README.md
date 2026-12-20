@@ -62,17 +62,17 @@ The estimator counts each of the 12,692 measurements as one logical step, which 
 schedules every operation on a surface-code device. QLX finds
 12,691 Toffoli gates,
 1 T gate and
-48 rotations on
+29 rotations on
 106 qubits. QLX does not choose the number of
 factories, so the device has the source's 10.
-Each rotation is a ladder of 17 T gates,
+Each rotation is a ladder of 16 T gates,
 which is the source's synthesis rule rounded up.
 
 | scenario | code cycle (ns) | code distance | factories | physical qubits | run time per shot (s) |
 |---|---|---|---|---|---|
-| Ten factories | 1,000 | 15 | 9×CCZ, 1×T | 205,480 | 0.075603 |
-| Neutral atoms, tricycle CCZ blocks | 1,000,000 | 15 | 9×CCZ, 1×T | 102,340 | 102.479 |
-| Neutral atoms, erasure conversion | 1,000,000 | 9 | 9×CCZ, 1×T | 41,284 | 102.479 |
+| Ten factories | 1,000 | 15 | 9×CCZ, 1×T | 205,480 | 0.065023 |
+| Neutral atoms, tricycle CCZ blocks | 1,000,000 | 15 | 9×CCZ, 1×T | 102,340 | 95.086 |
+| Neutral atoms, erasure conversion | 1,000,000 | 9 | 9×CCZ, 1×T | 41,284 | 95.086 |
 
 Every QLX scenario allows a failure probability of
 0.01 per shot at a physical error rate of
@@ -85,26 +85,26 @@ QLX ran with a correction that the script of the record applies while it runs. T
 hands a logical qubit to a gate as a patch and its syndrome record. After a gate on two or three
 qubits its scheduler and its count of gates lose the later qubits of that gate, and later gates on
 them get no task. The script pairs the values by type, and the schedule then holds all
-150,437 tasks that the
+149,641 tasks that the
 circuit requires. As shipped it holds
-135,279 of them,
-with 12,511
-of the 13,508 injections
+134,513 of them,
+with 12,159
+of the 13,156 injections
 of a magic state. As shipped the script selects code distances
 15, 15 and
 9 for the three rows, with
 205,480,
 102,340 and
 41,284 physical qubits,
-run times per shot of 0.07393,
-100.815 and
-100.815 s and failure probabilities of
-0.00241325,
-0.00326753 and
-0.00265985. With the correction the failure
-probabilities are 0.002471,
-0.00332499 and
-0.00270653, and the table above gives the rest.
+run times per shot of 0.063208,
+93.404 and
+93.404 s and failure probabilities of
+0.00205995,
+0.00301952 and
+0.00245606. With the correction the failure
+probabilities are 0.0021222,
+0.00307755 and
+0.0025032, and the table above gives the rest.
 `results.json` holds both sets of figures for every row. NVIDIA has not reviewed the correction.
 
 The file has mid-circuit measurements with feed-forward. QLX takes them as non-destructive measurements and schedules each classically controlled gate on every outcome, with no wait for the outcome. Its run time is thus a lower figure for a machine that must wait.
@@ -152,7 +152,7 @@ the 106 qubits of the circuit become
 243 logical qubits.
 
 With ten factories QLX schedules one shot in
-0.075603 s. The source's rate of T gates gives
+0.065023 s. The source's rate of T gates gives
 0.0895981 s, and the QDK with at most ten factories gives
 0.662285 s. The two tools use different factory
 models. In QLX a Toffoli consumes one CCZ state from a catalysed factory, while in the first QDK
@@ -193,7 +193,7 @@ The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs on the QLX 
 container image, which NVIDIA distributes and which is not part of the record. `results.json`
 records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. This run used the files of that image outside the
 container, after a check of their checksum. The script schedules every piece twice, as shipped and
-corrected, and took 5.7 hours on one core of a
+corrected, and took 3.8 hours on one core of a
 32-core workstation.
 
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and

@@ -235,5 +235,5 @@ notes:
   round that the device declares for an S gate and the injection times it declares thus do not enter the
   run time.
 - >-
-  As shipped, the scheduler of QLX leaves 997 of the 13,508 state injections of this circuit without a
+  As shipped, the scheduler of QLX leaves 997 of the 13,156 state injections of this circuit without a
   task. With the correction every injection has a task.

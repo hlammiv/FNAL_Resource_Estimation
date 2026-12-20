@@ -71,7 +71,7 @@ qlx_attempt:
     The script scheduled the whole circuit at the first listed code distance and then stopped on
     its own check, which is the same in every record. The scenarios fix ten factories and the
     stock 15-to-1 T factory of QLX at distance 15. With a ladder of 22 T gates on each of its
-    39,600 rotations and its 15,840 T gates, the circuit needs 887,040 T states. In a side run on the last centering layer of the 6x6 circuit of before the ruling
+    39,600 rotations and its 15,840 T gates, the circuit needs 887,040 T states. In a side run on the last centering layer of the 6x6 circuit of before the ruling,
     QLX assigned each T state of that factory a failure of 3.5e-8. At that rate the factories
     alone give 0.031 against the budget of 0.01, at any code distance of the compute region. The
     scenarios, the factory and the budget are shared by all records of this set and were not
@@ -79,7 +79,7 @@ qlx_attempt:
     shipped and corrected. QLX sums the factory term over the state productions of the lowered
     circuit before it schedules, and the correction acts on the tasks of the scheduler and on the
     gate term, so the correction does not change the stop. In a side run the scheduling part of
-    the script gave a factory term of FACTORY_SIDE for the whole circuit at the first listed distance,
+    the script gave a factory term of 0.031 for the whole circuit at the first listed distance,
     as shipped and corrected alike.
   notes:
     - The run stopped after about 2.1 hours on one core of a 32-core workstation. No run.json exists, so that time is not in the record. The time and the failure per T state are in qac/side_runs.json of the source repository.

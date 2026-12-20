@@ -66,15 +66,15 @@ outcome:
   reason: >-
     The script scheduled the whole circuit at the first listed code distance and then stopped on its own
     check, which is the same in every record. The scenarios fix ten factories and the stock 15-to-1 T
-    factory of QLX at distance 15. With a ladder of 22 T gates on each of its 42,368 rotations and its
-    16,960 T gates, the circuit needs 949,056 T states. In a side run on the last part of the 6x6 circuit
-    of the same chapter QLX assigned each T state of that factory a failure of 3.5e-8. At that rate the
-    factories alone give 0.033 against the budget of 0.01, at any code distance of the compute region.
-    The scenarios, the factory and the budget are shared by all records of this set and were not changed
-    for this circuit. The run that stopped used the script before its correction of the qubits that QLX
-    loses after a gate on two or three qubits. The correction does not change the stop. QLX sums the factory
-    term over the state productions of the lowered circuit before it schedules, and the correction acts
-    on the tasks of the scheduler and on the gate term. In a side run the scheduling part of the corrected
+    factory of QLX at distance 15. With a ladder of 22 T gates on each of its 42,240 rotations and its
+    16,896 T gates, the circuit needs 946,176 T states. In a side run on the last centering layer of the
+    6x6 circuit of the same chapter, as it was before the ruling, QLX assigned each T state of that factory
+    a failure of 3.5e-8. At that rate the factories alone give 0.033 against the budget of 0.01, at any
+    code distance of the compute region. The scenarios, the factory and the budget are shared by all records
+    of this set and were not changed for this circuit. The run used the corrected script, which schedules
+    every piece as shipped and corrected. QLX sums the factory term over the state productions of the
+    lowered circuit before it schedules, and the correction acts on the tasks of the scheduler and on
+    the gate term, so the correction does not change the stop. In a side run the scheduling part of the
     script gave a factory term of 0.033 for the whole circuit at the first listed distance, as shipped
     and corrected alike.
 deviations_from_reported:
@@ -92,19 +92,16 @@ notes:
   repository. instance.json holds its checksum, which is the one the manifest gives, and the lines at
   which the steps begin.
 - >-
-  The run stopped after about 1.6 hours on one core of a 32-core workstation. No run.json exists, so that
-  time is not in the record. The time, the failure per T state and the counts of the next note are in
-  qac/side_runs.json of the source repository.
-- >-
-  The directory holds the corrected script. It was not run on this circuit from start to stop. Its first
-  part, the counts of QLX for the whole circuit, takes most of the 1.6 hours and was not repeated. Its
-  scheduling part was run on a side in the first scenario at the first listed distance, with every piece
-  scheduled as shipped and corrected. The figures of that run are in qac/side_runs.json of the source
+  The run stopped after about 3.6 hours on one core of a 32-core workstation. No run.json exists, so that
+  time is not in the record. The time and the failure per T state are in qac/side_runs.json of the source
   repository.
 - >-
-  In a separate run of the first step of the script, QLX counted 286 qubits, 16,960 T gates, 42,368 rotations,
-  4,608 Toffoli gates and 4,608 measurements for the whole circuit, equal to our own count. These counts
-  are in no results.json.
+  The directory holds the script that was run, from start to stop. Its scheduling part was also run on
+  a side in the first scenario at the first listed distance, with every piece scheduled as shipped and
+  corrected. The figures of that run are in qac/side_runs.json of the source repository.
+- >-
+  QLX's own counts of the whole circuit are the first part of the script and are not written out when
+  the script stops. The QDK gives the counts of this circuit.
 - >-
   Only the first scenario was reached. That the two neutral-atom scenarios stop in the same way rests
-  on the failure per T state measured on the last part of the 6x6 circuit, not on a run of those scenarios.
+  on the failure per T state measured on a piece of the earlier circuit, not on a run of those scenarios.

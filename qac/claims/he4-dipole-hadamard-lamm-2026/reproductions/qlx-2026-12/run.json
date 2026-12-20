@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "reproduction_id": "qlx-2026-12",
-  "executed_at": "2026-12-19T23:53:01+00:00",
+  "executed_at": "2026-12-20T04:00:27+00:00",
   "executed_by": {
     "name": "Henry Lamm"
   },
@@ -9,12 +9,12 @@
     "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
     "machine": "x86_64"
   },
-  "duration_seconds": 20536.68,
+  "duration_seconds": 13619.6,
   "python": "3.10.22",
   "lockfile": "requirements.lock.txt",
   "entrypoint": "reproduce.py",
   "entrypoint_sha256": "385ae8fe67f231a07f16ef70117129b4546e34733893ac5994dc5164f6135e84",
-  "results_sha256": "74662f0673a5e067b169f14f546eef14ae5ee4454e163e42b9541b0a1c8b1b2d",
+  "results_sha256": "9cddd7899e6a80591d08739ee9ec618f87a5e77c0ddf90ccf276e3f9ac234e7b",
   "lockfile_sha256": "03faa874bf60c8233830af3ff4a1bbc16965ffba6dee0dd59671ce234cdd0d00",
   "command": "qlx-python reproduce.py"
 }
