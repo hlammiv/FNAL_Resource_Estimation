@@ -191,7 +191,7 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               CircuitStatus, Result, Published, ERAS,
                               t_per_rotation, eps_per_rotation, toffoli_t,
                               EPS_SYN, EPS_SYN_SRC, eps_rot_for, depth_exports,
-                              REACTION_TIME_S, FACTORY_BASELINE)
+                              REACTION_TIME_S, FACTORY_BASELINE, MEAS_LAYER_TIME_S, MEAS_LAYER_SRC)
 from estimates.groups import (GROUPS, PRIMCOST, MAGNETIC, magnetic_per_link,
                               electric_per_link, hop_link_cost, staggered_mass_site,
                               fp_printed, FP_KEY, mcx_toffolis)
@@ -258,8 +258,26 @@ class Assumptions:
                                         "full fit '1.15 log2(1/eps) + 9.2', n_rot = the paper's log coefficient / 1.15, the "
                                         "papers' Toffoli constants kept; eps from the R-TOL incoherent (randomized) split. "
                                         "groups.PrimitiveCost.t() prices in it; t_papers() is the slope-only legacy record")
-    toffoli_convention: Tagged = Cited("textbook", "arxiv_2405_05973",
-                                       "7 T per Toffoli, as in the papers' tables (PAPER_COSTS.md Sec. 4)")
+    toffoli_convention: Tagged = Cited("and", "arxiv_1709_06648; ruling H. Lamm 2026-12-20",
+                                       "4 T per AND, measured uncompute 0 T, wherever a spare qubit exists (was 'textbook', "
+                                       "7 T, as in the papers' tables): the Sigma(36x3) magnetic primitives (in-place "
+                                       "Toffolis through the idle hop workspace, t_report), the draft hop (its flags are "
+                                       "not shown to be single ANDs, so compute and uncompute both count, 4 T each) and "
+                                       "the Hamming-weight adders of hop and mass")
+    hold_convention: Tagged = Cited("textbook", "arxiv_2408_00075; app06",
+                                    "7 T per Toffoli kept for the Sigma(36x3) U_FFT (its 532 T is not 34 Toffolis at "
+                                    "7 T: 532 / 7 = 76 against the source's 34 Toffoli + 102 R_Z, so the T-count is not "
+                                    "split) and for the QSVT reflections C^{n+1}Z (their ~1000 clean ancillas are not in "
+                                    "the register)")
+    meas_layer_s: Tagged = Assumed(MEAS_LAYER_TIME_S, "one layer of mid-circuit measurements with feed-forward (AND "
+                                                      "uncompute, erase of an in-place AND) is one reaction time. Reaction "
+                                                      "depth D_R = D_T + D_M. The factory.json schedules give D_T only, so "
+                                                      "D_M = D_T x (Toffoli layers / fully serial depth of the step), the "
+                                                      "Toffoli share of the serial step (each Toffoli one layer, each "
+                                                      "rotation t_rot) carried into the schedule, with the held U_FFT "
+                                                      "Toffolis left out (no measured uncomputes); toffoli_layer_share. "
+                                                      "Shot time max(N_T t_gate, D_R t_r) + t0; F* stays N_T / D_T",
+                                   src=MEAS_LAYER_SRC)
     t_cap_2028: Tagged = Cited(RFI_T_2028, RFI_SRC, "2028 per-shot hard-op cap; app07:134,147")
     t_ref_2033: Tagged = Cited(RFI_T_2033, RFI_SRC, "2033 per-shot hard-op reference; app07:105,158,169")
     n_trotter_2028: Tagged = Stated(1, f"{TEX}:103,143",
@@ -506,8 +524,10 @@ class Assumptions:
             raise ValueError(f"filter_success_prob must be in (0,1), got {self.filter_success_prob.value}")
         if self.aa_call_rule.value not in ("2k+1", "per_round"):
             raise ValueError(f"aa_call_rule={self.aa_call_rule.value!r}")
-        if self.toffoli_convention.value not in ("textbook", "jones"):
+        if self.toffoli_convention.value not in ("textbook", "jones", "and"):
             raise ValueError("toffoli_convention must name a common.T_PER_TOFFOLI key")
+        if self.hold_convention.value != "textbook":
+            raise ValueError("hold_convention: the held pieces stay at 7 T per Toffoli ('textbook')")
         for name in ("d_2028", "d_2033", "d_stretch"):
             if getattr(self, name).value not in (1, 2, 3):
                 raise ValueError(f"{name} must be a spatial dimension 1-3")
@@ -554,12 +574,50 @@ def _per_link(a: Assumptions, d: int, e: float, papers: bool = False) -> dict:
     """T per link per Trotter step from the papers' tables at tolerance e, rotations at the full fit (E20);
     papers=True gives the papers' slope-only price (legacy record)."""
     g, h = a.group.value, a.ham.value
-    mag = magnetic_per_link(g, h, d, e, papers=papers)
-    ele = electric_per_link(g, h, d, e, fft=True, papers=papers)
+    if papers:
+        mag = magnetic_per_link(g, h, d, e, papers=papers)
+        ele = electric_per_link(g, h, d, e, fft=True, papers=papers)
+    else:   # 2026-12-20: magnetic at the chapter's convention, the U_FFT held at 7 T per Toffoli
+        mag = _magnetic_report(a, d, e)
+        ele = _electric_report(a, d, e)
     ele_naive = electric_per_link(g, h, d, e, fft=False, papers=papers)
     return dict(magnetic_t_per_link=mag, electric_t_per_link=ele, gauge_t_per_link=mag + ele,
                 electric_share=ele / (mag + ele), electric_naive_t_per_link=ele_naive,
                 naive_over_fft=ele_naive / ele)
+
+
+def _prim_conv(a: Assumptions, p: str) -> str:
+    """The Toffoli convention of gauge primitive p: the U_FFT is held at 7 T, the rest at the chapter's convention."""
+    return a.hold_convention.value if p == "U_FFT" else a.toffoli_convention.value
+
+
+def _magnetic_report(a: Assumptions, d: int, e: float) -> float:
+    g, h = GROUPS[a.group.value], a.ham.value
+    return sum(PRIMCOST[h][p](d) * g.primitives[p].t_report(e, _prim_conv(a, p)) for p in MAGNETIC)
+
+
+def _electric_report(a: Assumptions, d: int, e: float) -> float:
+    g = GROUPS[a.group.value]
+    return sum(m(d) * g.primitives[p].t_report(e, _prim_conv(a, p)) for p, m in ELECTRIC_PIECES)
+
+
+def toffoli_layer_share(a: Assumptions, d: int, L: int, n_stag: int, e: float) -> dict:
+    """D_M / D_T (ruling 2026-12-20): Toffoli layers over the fully serial depth of one Trotter step, each Toffoli
+    one layer (AND with measured uncompute), each rotation t_rot layers, each exact T one layer. The held U_FFT
+    Toffolis count in the depth but bring no measurement layer. The schedule's D_T times this share is D_M."""
+    g, h = GROUPS[a.group.value], a.ham.value
+    n_links, n_sites = d * L ** d, L ** d
+    mult = {p: PRIMCOST[h][p](d) for p in MAGNETIC}
+    mult.update({p: m(d) for p, m in ELECTRIC_PIECES})
+    tof_meas = sum(k * g.primitives[p].toffoli for p, k in mult.items() if p != "U_FFT")
+    tof_fft = mult["U_FFT"] * g.primitives["U_FFT"].toffoli
+    exact = sum(k * g.primitives[p].t_gates for p, k in mult.items())
+    hl, ms = _hop_link(a, n_stag, e), _mass_site(a, n_stag, e)
+    n_tof = n_links * (tof_meas + hl["toffoli"]) + n_sites * ms["n_toffoli"]
+    n_rot = _rot_per_step(a, d, L, n_stag)["total"]
+    t_rot = t_per_rotation(e, a.rot_synthesis_paper.value)
+    serial = n_rot * t_rot + n_tof + n_links * (tof_fft + exact + hl["t_direct"])
+    return dict(toffoli_layers=n_tof, serial_depth=serial, share=n_tof / serial)
 
 
 def _gauge_t_per_step(a: Assumptions, d: int, L: int, e: float, papers: bool = False) -> float:
@@ -709,7 +767,7 @@ def qsvt_thermal(a: Assumptions, d: int, L: int, n_stag: int, beta_h: float, n_s
     t_filter = step_eq * c_step
     t_ref = n_rot_ref * t_rot
     t_sig = n_rot_sig * t_rot
-    t_refl = k * toffoli_t(refl_toff, a.toffoli_convention.value)
+    t_refl = k * toffoli_t(refl_toff, a.hold_convention.value)   # held at 7 T: no spare ancillas for the C^{n+1}Z
     t = t_filter + t_ref + t_sig + t_refl
     return dict(success_prob=p, amplitude=amp, theta=theta, aa_rounds=k, filter_calls=calls, d_beta_exact=d_exact,
                 d_beta=d_b, queries=queries, query_cost=query_cost, step_equivalents=step_eq, rot_per_step=rot_step,
@@ -735,7 +793,8 @@ def beta_h_by_T(a: Assumptions, n_sites: int, n_stag: int) -> dict:
 
 
 def _wall_shot_at_baseline(a: Assumptions, t_shot: float, d_hi: float) -> float:
-    """R9: one shot on ONE machine at the 10-factory baseline (1 us per T): max(N_T t_gate, D_T t_r) + overhead.
+    """R9: one shot on ONE machine at the 10-factory baseline (1 us per T): max(N_T t_gate, D t_r) + overhead, D the
+    reaction depth D_R = D_T + D_M since 2026-12-20 (callers pass D_R).
     Equals the serial N_T t_gate + overhead whenever F* = N_T / D_T >= 10; otherwise the shot is depth-limited
     (the corrected wall of CONTRACT rule 12). D_T is the high end of the factory.json band."""
     return max(t_shot * a.t_gate_s.lo, d_hi * REACTION_TIME_S) + a.shot_overhead_s.lo
@@ -792,8 +851,7 @@ def _gauge_t_per_step_report_convention(a: Assumptions, d: int, L: int, e: float
     _gauge_t_per_step at 7 T per Toffoli since E20."""
     g = GROUPS[a.group.value]
     h, conv = a.ham.value, a.toffoli_convention.value
-    per_link = sum(PRIMCOST[h][p](d) * g.primitives[p].t_report(e, conv) for p in MAGNETIC)
-    per_link += sum(m(d) * g.primitives[p].t_report(e, conv) for p, m in ELECTRIC_PIECES)
+    per_link = _magnetic_report(a, d, e) + _electric_report(a, d, e)
     return d * L ** d * per_link
 
 
@@ -805,12 +863,14 @@ def _gauge_primitives(a: Assumptions, d: int, n_links: int, n_steps: float,
     prims = []
     for p in MAGNETIC:
         pc = g.primitives[p]
-        prims.append(Primitive(f"magnetic_{p}", n_steps * n_links * PRIMCOST[h][p](d), pc.t(e), pc.status, pc.src,
-                               f"{PRIMCOST[h][p](d):g} per link per step (tab:primcost); {pc.t_const:g} + {pc.n_rot:g} x (1.15 log2(1/eps) + 9.2) "
+        prims.append(Primitive(f"magnetic_{p}", n_steps * n_links * PRIMCOST[h][p](d), pc.t_report(e, _prim_conv(a, p)),
+                               pc.status, pc.src,
+                               f"{PRIMCOST[h][p](d):g} per link per step (tab:primcost); {pc.toffoli:g} Toffoli + {pc.n_rot:g} x (1.15 log2(1/eps) + 9.2) "
                                f"at eps={e:.4g} (R-TOL, E20 full fit)"))
     for p, m in ELECTRIC_PIECES:
         pc = g.primitives[p]
-        prims.append(Primitive(f"electric_{p}", n_steps * n_links * m(d), pc.t(e), pc.status, pc.src,
+        prims.append(Primitive(f"electric_{p}", n_steps * n_links * m(d), pc.t_report(e, _prim_conv(a, p)),
+                               pc.status, pc.src,
                                f"{m(d):g} per link per step; {pc.t_const:g} + {pc.n_rot:g} x (1.15 log2(1/eps) + 9.2) at eps={e:.4g} (R-TOL, E20)"))
     return tuple(prims)
 
@@ -1119,7 +1179,11 @@ def _model_2028(a: Assumptions) -> Result:
 
     # r25 (R1, R9): depth exports, the depth-corrected wall (F* = 9.9 at the as-compiled end), the 2-3 sectors.
     dx = depth_exports(t_shot, a.t_depth_2028.value, shots, a.t_gate_s, a.shot_overhead_s)
-    wall_shot_bl = _wall_shot_at_baseline(a, t_step_total, a.t_depth_2028.hi)    # 0.40499 s (depth-limited)
+    # ruling 2026-12-20: D_R = D_T + D_M, D_M = D_T x the Toffoli share of the serial step
+    tls28 = toffoli_layer_share(a, d, L, ns28, e)
+    d_meas_2028 = (a.t_depth_2028.lo * tls28["share"], a.t_depth_2028.hi * tls28["share"])
+    d_react_2028 = (a.t_depth_2028.lo + d_meas_2028[0], a.t_depth_2028.hi + d_meas_2028[1])
+    wall_shot_bl = _wall_shot_at_baseline(a, t_step_total, d_react_2028[1])      # depth-limited at D_R
     wall_sector = (shots[0] * wall_shot_bl, shots[1] * wall_shot_bl)               # 810.0 s = 13.5 min
     n_sec = _rng(a.n_sectors_2028)
     wall_campaign = (n_sec[0] * wall_sector[0], n_sec[1] * wall_sector[1])        # 1,620-2,430 s = 27-40 min
@@ -1175,6 +1239,7 @@ def _model_2028(a: Assumptions) -> Result:
         wall_first_result_s=None, wall_campaign_s=wall_campaign,
         wall_serial_s=dx["wall_serial_s"], baseline_ok=dx["baseline_ok"], fits_1yr=dx["fits_1yr"],
         wall_per_shot_baseline_s=wall_shot_bl, wall_sector_s=wall_sector, n_sectors=n_sec,
+        toffoli_layer_share_2028=tls28, meas_depth_2028=d_meas_2028, reaction_depth_2028=d_react_2028,
         sigma2_per_shot=a.sigma2_2028.lo, eps_per_sector=eps_sector,
         # referee F3 / G2: the 2.2% is absolute, in units of the normalization lambda of the measured terms; the
         # onset mu_c = E0(N+1) - E0(N) carries sqrt(2) of it. The one step is a lower bound on the executed circuit
@@ -1326,17 +1391,21 @@ def _model_2033(a: Assumptions) -> Result:
     fits_1yr_matched = (f1yr[1] <= f_matched[0], f1yr[0] <= f_matched[1])
     d_end = {"low": (a.t_depth_2033.value[0] * sc[0], a.t_depth_2033.value[1] * sc[0]),
              "high": (a.t_depth_2033.value[0] * sc[1], a.t_depth_2033.value[1] * sc[1])}
-    wall_shot_lo = _wall_shot_at_baseline(a, t_range[0], d_end["low"][1])     # serial: F* >= 17.5 at each end
-    wall_shot_hi = _wall_shot_at_baseline(a, t_range[1], d_end["high"][1])
+    # ruling 2026-12-20: D_R = D_T (1 + Toffoli share of the serial step at each end's eps)
+    share33 = {end: toffoli_layer_share(a, d, L, ns33, qb[end]["eps_rot"])["share"] for end in ("low", "high")}
+    r_end = {end: (d_end[end][0] * (1 + share33[end]), d_end[end][1] * (1 + share33[end])) for end in d_end}
+    wall_shot_lo = _wall_shot_at_baseline(a, t_range[0], r_end["low"][1])
+    wall_shot_hi = _wall_shot_at_baseline(a, t_range[1], r_end["high"][1])
     wall_shot_rng = (wall_shot_lo, wall_shot_hi)                   # 3.0e3 - 8.6e3 s over the grid (RV1118-10c)
     t_assumed = (qb_assumed["low"]["t_shot"], qb_assumed["high"]["t_shot"])   # records keep the assumed-1e2 shot
     wall_shot_assumed = tuple(t * a.t_gate_s.lo + a.shot_overhead_s.lo for t in t_assumed)   # serial, F* >= 17.5
     # RV1118-10c: each T row at its own shot. Per T and end: T, T-depth scaled by its T ratio, serial wall.
+    def _depth_T(T, end, k):   # the reaction depth D_R of the row's shot (ruling 2026-12-20)
+        q = qb_T[T][end]
+        share = toffoli_layer_share(a, d, L, ns33, q["eps_rot"])["share"]
+        return a.t_depth_2033.value[k] * q["t_shot"] / t_hsim_bound * (1 + share)
     def _wall_T(T, end):
-        t = qb_T[T][end]["t_shot"]
-        return _wall_shot_at_baseline(a, t, a.t_depth_2033.value[1] * t / t_hsim_bound)
-    def _depth_T(T, end, k):
-        return a.t_depth_2033.value[k] * qb_T[T][end]["t_shot"] / t_hsim_bound
+        return _wall_shot_at_baseline(a, qb_T[T][end]["t_shot"], _depth_T(T, end, 1))
     wall_shot_T = {T: (_wall_T(T, "low"), _wall_T(T, "high")) for T in qb_T}
     rows_rw = {T: v[0] for T, v in g_sc_rw_rows.items()}
     use_rw = a.nb_model.value == "strong_coupling" and g_sc_rw < shots_direct
@@ -1414,8 +1483,9 @@ def _model_2033(a: Assumptions) -> Result:
                   "gilyen2018QSingValTransfArXiv; author ruling 2026-10-05",
                   "QSVT phases (d_beta + 1 per filter call) and one fixed-point phase per amplification round"),
         Primitive("qsvt_reflection_toffolis", q_lo["aa_rounds"] * q_lo["reflection_toffolis"],
-                  toffoli_t(1, a.toffoli_convention.value), CircuitStatus.SCALING, "author ruling 2026-10-05",
-                  "one reflection about the start state per round, on the full register (high end, 1014 Toffolis, MBU)"))
+                  toffoli_t(1, a.hold_convention.value), CircuitStatus.SCALING, "author ruling 2026-10-05",
+                  "one reflection about the start state per round, on the full register (high end, 1014 Toffolis, MBU); "
+                  "held at 7 T per Toffoli: no clean ancillas for the C^{n+1}Z (2026-12-20)"))
 
     # volume row (tab:ch10_volumes): the same filter on V=4^3 (beta||H|| extensive, 800), same amplitude assumed.
     # Staggered ruling (H. Lamm, 2026-11-13): periodic staggered fields need an even side, so the old V=3^3 row
@@ -1500,6 +1570,7 @@ def _model_2033(a: Assumptions) -> Result:
         chain_reuse_eps_l_required_hsim_superseded=a.faults_per_shot.lo / (a.chain_reuse_steps_per_tau.lo * c_be),
         # ---- walls, one machine (r23), at each end of the per-shot range ----
         t_depth_per_shot_scaled=depth33, depth_scale=sc, f_star_matched=f_matched, t_depth_by_end=d_end,
+        toffoli_layer_share_2033=share33, reaction_depth_by_end=r_end,
         baseline_ok_matched=baseline_ok_matched, fits_1yr_matched=fits_1yr_matched,
         wall_per_shot_s=wall_shot_rng, wall_per_shot_min=tuple(w / 60.0 for w in wall_shot_rng),
         shot_overhead_s=a.shot_overhead_s.lo,
@@ -1654,12 +1725,12 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(180, 180), hard_ops=(3.9e5, 3.9e5),   # CIRC1118-1: was 4.0e5
+    "2028": Published(lq=(180, 180), hard_ops=(3.3e5, 3.3e5),   # 2026-12-20 (4 T per AND): was 3.9e5; CIRC1118-1: was 4.0e5
                       src="app07:2028 box ('~180' rounds 176; 'Per-shot T >~4.0e5': one Trotter step, a lower bound, 4.0x the cap; "
                           "gauge 1.0e5 (E20 full fit) + hops 3.0e5 (share='link' + undo, E21) + mass 1.9e2 = 399,957 "
                           "at the R-TOL eps_rot 9.6e-4, r19); rel_tol 0.10",
                       rel_tol=0.10),
-    "2033": Published(lq=(500, 1000), hard_ops=(3.0e9, 8.6e9),   # RV1118-10c on CIRC1118-1: was (2.7e9, 5.5e9)
+    "2033": Published(lq=(500, 1000), hard_ops=(2.8e9, 7.9e9),   # 2026-12-20 (4 T per AND): was (3.0e9, 8.6e9); RV1118-10c on CIRC1118-1: was (2.7e9, 5.5e9)
                       src="app07:2033 box ('~500-1000' rounds 514-1014; '3.0e9-8.6e9' since RV1118-10c (2026-11-18, on the "
                           "CIRC1118-1 recost): the "
                           "degree per grid T from the mass-term bound, 33 (200 MeV, 2 c_step) to 46 (100 MeV, 4 c_step); "
