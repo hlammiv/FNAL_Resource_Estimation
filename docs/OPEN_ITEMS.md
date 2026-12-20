@@ -1,158 +1,138 @@
 # Open items
 
-What the chapter models cannot decide on their own. Each line is either a physics judgment the
-model carries as an input (tagged `Assumed` or `Stated` in the chapter's `Assumptions`), or a piece
-of the circuit or the campaign that is bounded, estimated or left at zero rather than priced. Where
-a line names a model field or function (in backticks), the number comes from there; where it names
-a sensitivity, the model computes both ends and the chapter prints the one stated in its box. None
-of these items changes a printed number until an author decides it; the tests pin the boxes as
-printed.
+What is open as of 2026-12-20, after the rulings of 2026-12-19 and 2026-12-20. A model item is a
+judgment the model carries as an input (tagged `Assumed` or `Stated` in the chapter's
+`Assumptions`) or a part of a benchmark that is bounded, estimated or left out. Names in backticks
+are model fields, and the current values are there. No item changes a printed number until an
+author decides it.
 
 Chapters 11 and 12 have no model in this package and are not listed.
 
+## Shared across chapters
+
+- The fault budget of 0.1 expected faults per shot counts T gates only (`eps_l = 0.1 / N_T`). Clifford, idle, measurement and injection faults are not counted. Only Ch. 7 bounds the bias on its observable.
+- The staggered and Wilson hops of Chs. 5, 6, 9 and 10 come from an unpublished gate-count draft (`groups.hop_link_cost`). The frame undo, the SU(3) squish uncompute, the per-field color rotations, the C^nX convention, the diagonalizer slope and the Sigma(72x3) class count are this package's readings where the draft is silent. Ch. 6 keeps a strict xfail on the color-frame count.
+- Rotation synthesis is the `common.py` fit applied to the rotation count. The fit was not checked against compiled sequences at the same tolerance, and the synthesis error budget was not simulated.
+
+## Explicit circuits (`circuits/`)
+
+- Layout, routing, the lattice-surgery schedule, factories and logical noise. The circuits assume all-to-all connectivity.
+- Sampling. No shots were drawn, and the shot counts, estimator statistics and wall times of the models are not tested against the circuits.
+- Whole-register simulation. The Ch. 5, 7 and 8 circuits are verified as products of blocks or as an exact factorization, not as one statevector.
+- Independent counts by another tool. Qualtran and pyLIQTR are not installed, and no automated T-count optimization was run.
+- Ch. 2. The exact 36-qubit check is outside the pytest suite. The generator supports only L = 3 per axis.
+- Ch. 3. The other five response categories and their one-body proxies of up to 52 strings (`hard_ops_widest_proxy`), the 7Li instance, which still uses the Gamma = 128 bound, the chiral ground state and the amplitude-estimation circuit (`mlae_2028`) are not built. The model keeps 31 rotation angles in the PREPARE tree where the circuit has 19. The model's T-depth headline assumes a tree of AND gates that is not built. The load is checked on one input state only, and the loaded state at a cut inside a tie is not unique.
+- Ch. 4. The QET at L > 4 is checked only at d = 2 and 8. Nothing covers the gauged circuits of the 2033 and later rows.
+- Ch. 5. The Hadamard test, the initial state and the observable are not built. g^2 = 1 is a stand-in in the angles, and the Trotter error was not examined.
+- Ch. 7. The in-vacuum preparation and the three readout settings are not built. The first frame shear is counted until the preparation can carry its site phase. The accuracy of the K = 8 grid on 4^3 is not checked, and the model's T-depth input could not be reproduced.
+- Ch. 8. The ramp to the false vacuum, the false-vacuum projector and the readout are not built and are carried at 0 T. The headline assumes a readout in the field basis. The benchmark has no Trotter-error or digitization-error estimate on its own lattice, and the 30 workspace qubits are the chapter's count, not derived by a circuit. The toy Trotter comparison was not run on 3x2 at N_phi = 16.
+
+## QAC records (`qac/`)
+
+- Benchmarks without an explicit circuit, the one-step Ch. 5 circuit, the Ch. 3 circuit at 100 configurations and the 8x8 Ch. 8 circuit at N_phi = 4 have no record.
+- The Ch. 3 record reports the register of the circuit, 106 qubits. The model provisions 120 to 170.
+- The QLX, bicycle and PBC reproductions were run before the 4-T convention. Their folds at 7 T per Toffoli are kept and not mapped onto the reported T count. The four first records also keep older bicycle and PBC scripts. A rerun with today's scripts is open.
+- The files of Chs. 2, 4 and 5 keep the ccx gates that erase an AND ancilla. A tool folds them at 4 T, so the QDK, QLX and cost-table folds of those records are above the model's figure.
+- No tool of the records charges ten microseconds per layer of measurements, so no reproduced run time includes the measurement time of the model.
+- The two Ch. 8 circuits have no QLX result. A scenario with a T factory of lower output error would be a new scenario for all seven records.
+- The 8x8 circuit has no cost-table row, since the tabulated machine holds 204 logical qubits.
+- The measured files of Chs. 3 and 8 were not run on the bicycle and PBC compilers, which take no classically controlled gate.
+- The serial PBC stage times and the stopped QLX runs are in `side_runs.json` and in the record text, not in a `run.json`.
+- A QLX release with the scheduling defect fixed, the S-gate round and injection times that the QLX device declares, a lighter Ch. 3 rewriting for the bicycle architecture, the lifted-product architecture for neutral atoms and a compiled schedule on the walking cat architecture are not done.
+
 ## Ch. 2, neutrino-nucleus response (`ch02_nu_nucleus.py`)
 
-- No T-depth or device schedule is derived for the two benchmarks: the depth and factory exports are `None` with `depth_status = "serial_t_count_bound"`, and the printed walls (1.8 h for the 2028 campaign; 9.4 d first result and 250 d campaign in 2033) are serial T-count lower bounds that a depth-bound circuit on 44 workspace qubits could exceed several times.
-- The 2033 primitive counts (`counts("2033", steps)`) are constructive allowances for the 908-qubit construction, not a compiled full-register circuit.
-- Rotation synthesis follows the report convention since the 2026-10-12 ruling (randomized BRS fit at eps_syn = 1e-2 per circuit, `exact_synthesis = False`); the chapter authors' study files price the same rotations coherently at the leading Ross-Selinger term (`circuit(..., convention="study")`, 2.06x and 3.49x the headline, quoted in parentheses in the chapter), and coherent accumulation under the BRS fit would give 5.1e4 and 3.4e8 T (`coherent_T_per_shot`).
-- Physical accuracy of the finite-volume correlators and the logical-noise behavior of the circuits are not derived.
-- The longer-term 12C row is an evolution-scaling estimate on the legacy assumptions, not a complete response shot, with no step-error validation.
+- The 2033 benchmark has no T-depth or device schedule (`depth_status`). Its walls are serial T-count bounds.
+- The 2033 primitive counts (`counts("2033", steps)`) are constructive allowances, not a compiled full-register circuit.
+- The chapter authors' study files count the rotations coherently at the leading Ross-Selinger term (`circuit(..., convention="study")`). Coherent accumulation under the report's fit is in `coherent_T_per_shot`.
+- The physical accuracy of the finite-volume correlators and the logical-noise behavior of the circuits are not derived.
+- The 12C row is an evolution-scaling estimate on the legacy assumptions, with no step-error check.
 
 ## Ch. 3, Mu2e and neutrinoless double beta decay (`ch03_mu2e_0nubb.py`)
 
-- The 4He load dimension D is priced over 1e2-600 (`d_range`); a schematic Minnesota Hamiltonian reaches fidelity 0.999 at D = 77-103 (`d_he4_computed`), but a chiral (SRG-evolved) ground state could need more, and a narrower band would lower the 2028 headline toward the insertion alone.
-- The 2033 campaign measures only the spin-dependent (tensor) element because the bare one-body SI elements in sd are pinned classically to 0.61% (`si_pinned_fraction`); if the deliverable is the VS-IMSRG-evolved operators, the readout of their two-body parts is not priced.
-- <S_p>(27Al) = 0.30-0.34 and the per-shot variance of about one are estimates (`o_sd`, `sd_shots_per_hamiltonian`); the worst-case variance is about 8 times larger, and a shell-model value would replace both.
-- The 27Al readout inputs (`sd_element_expectation`, `direct_readout_variance`, `projection_success`) are computed in USDB, a stand-in for the VS-IMSRG sd Hamiltonians; the values would move with the actual Hamiltonian.
-- The 27Al survey cells use a generic 1-2 MeV gap band while the 48Ca/48Ti cells use the KB3G 0+ gaps of each truncated space; per-nucleus model gaps everywhere would move the 2033 cell.
-- The daughter projection is priced at the parent's gap band; a daughter with a smaller gap raises the cost in proportion to 1/Delta.
-- The resonant-drive (Rabi) readout is checked only in f7/2 p3/2, and the two-body operator is the companion study's proxy: lambda/|M| = 197, 445 and 1404 and p_ref = 0.98 are KB3G values for that operator (`lam_over_m_*`, computed 2026-10-12; GXPF1A -26% to +18%), the fit bias is 7-15% across the 0.3-0.5 MeV drive band (`rabi_bias_kb3g_f7p3`), and resonance identification and Trotter/qDRIFT errors are not simulated.
-- The Rabi walls are depth-limited (qDRIFT samples run one at a time, F* 1.6-2.9, `f_star_per_end`); a drive that groups commuting samples would recover the factories.
-- The 2033 walls assume 12 commuting Trotter rotations in flight (`trotter_concurrency`, F* = 11.8); gate by gate the campaign floor is 135 d to 3.0 yr (`floor_wall_gate_by_gate_s`).
-- Dead and cancelling PREPARE trees would remove about 2.2e3 T from the 2028 Hadamard-test shot (42% of the insertion); the count is kept as priced.
-- Separating operator classes needs targets with different Z, N/Z and spin; a second target such as 48Ti in pf is not priced.
-- No Mu2e-specific nuclear-matrix-element spread is quoted.
+- The 4He load dimension spans 100 to 600 (`d_range`). A chiral ground state could need more than the Minnesota value (`d_he4_computed`).
+- The 2033 campaign reads only the spin-dependent element (`si_pinned_fraction`). The two-body parts of VS-IMSRG-evolved operators are not counted.
+- <S_p>(27Al) and the per-shot variance are estimates (`o_sd`, `sd_shots_per_hamiltonian`). The 27Al readout inputs come from USDB as a stand-in.
+- The 27Al cells use a generic gap band, and the daughter projection uses the parent's gap.
+- The Rabi readout is checked only in f7/2 p3/2 with the companion study's proxy operator (`lam_over_m_*`, `rabi_bias_kb3g_f7p3`). Resonance identification and Trotter and qDRIFT errors are not simulated.
+- The Rabi walls are depth-limited (`f_star_per_end`). The 2033 walls assume concurrent Trotter rotations (`trotter_concurrency`, `floor_wall_gate_by_gate_s`).
+- A second target to separate operator classes is not counted. No Mu2e-specific spread of the matrix element is quoted.
 
 ## Ch. 4, hybrid lattice QCD (`ch04_hybrid_lqcd.py`)
 
-- The polynomial degrees d (84 and the other rungs) and d_inv come from a linear program that needs scipy; they are carried `Assumed` and reproduced by `apply_log/ch04_roundB_lp_degree.py` and `apply_log/ch04_r11_lp_odd.py`, and at kappa = 1e3 the degree 5e3 is the fitted law extrapolated.
-- The gauged-circuit prefactor of one T per unit of D^2 V log2 V is uncited (`scaling_prefactor`); every gauged block-encoding query is a SCALING primitive.
-- The interacting condensate c lies between the free value 0.0275 (computed, `condensate_free`) and an estimate 0.08 (`condensate_interacting`); it sets the 2033 shot band, which is printed as such (author ruling 2026-10-09: bands, no ensemble value sought).
-- The box checks P against a classical evaluation of the same polynomial (d_inv = 500); calling the result Tr M^-1 needs d_inv about 700 and 1.4 times the per-shot T.
-- The 2033 walls are depth-bound (F* = 1-4, 530-2100 s per shot, `wall_per_shot_s`); three parallel unary-iteration subtrees on about 100 idle logical qubits would give F* about 12 (`subtree_f_star`, `wall_campaign_unary_iteration_yr`) and are not adopted in the box.
-- The Banks-Casher inputs (Sigma^(1/3) = 270 MeV, 4 tastes, 5 configurations, step-filter degrees 430/640) come from a simplified-observable pass; the 2x uncertainty on P in the 1.2 fm box is printed as a band on the row's shots and walls, 29 d-3.0 yr (`bc_p_uncertainty`, `bc_wall_band_yr`; author ruling 2026-10-09).
-- The post-2033 rung is priced at D V log2 V with the 2033 block encoding; D^2 V log2 V applies only if the D^2 there is meant to carry link loading.
-- The disconnected-HVP plan needs 0.75-3.0e12 noise-matched shots per configuration at 24^3x48 for a site variance between 2 and 1/2 (`hvp_site_variance_band`, printed as a band since the 2026-10-09 ruling; central `hvp_noise_matched_shots_per_cfg_24c48` at variance 1), and no coherent variance-reducing estimator is costed.
-- Finite-density reweighting is not a deliverable: a phase estimator for arg det M to absolute error well below pi on an extensive quantity is not costed.
-- The 2028 sampling target is 1% (3.1e5 shots); 2% rms would be 7.4e4 shots, and MLAE with k = 2 fits the cap only at the low end of the T band.
+- The polynomial degrees come from a linear program and are carried `Assumed`. At kappa = 1e3 the degree is the fitted law extrapolated.
+- The gauged-circuit prefactor is uncited (`scaling_prefactor`).
+- The interacting condensate lies between `condensate_free` and `condensate_interacting` and sets the 2033 band.
+- Calling the result Tr M^-1 needs a higher d_inv than the classical check of the same polynomial.
+- The 2033 walls are depth-bound (`wall_per_shot_s`). Parallel unary-iteration subtrees (`subtree_f_star`) are not adopted.
+- The Banks-Casher inputs come from a simplified-observable pass (`bc_p_uncertainty`, `bc_wall_band_yr`).
+- The post-2033 rung uses the 2033 block encoding.
+- The disconnected-HVP plan has no coherent variance-reducing estimator (`hvp_site_variance_band`).
+- A phase estimator for finite-density reweighting is not counted.
 
 ## Ch. 5, quark-gluon-plasma transport (`ch05_qgp_transport.py`)
 
-- The crossover temperature of the simulated theory (Sigma(216x3) with H_I and three staggered fields) is unknown; it is priced at 150-200 MeV (`Tc_lat_2033_MeV`, Assumed) with the target T = 1.5 T_c^lat, so every 2033 range carries a cheap corner at 300 MeV and an expensive corner at 225 MeV (`T_corners_MeV`); below 150 MeV the slow end grows again.
-- The in-situ diagnostic (`tc_diag_*`, about 1e3 preparation-only shots) locates the crossover in ramp energy, not in temperature; placing the campaign at 1.5 T_c^lat still needs an energy-to-temperature map for the simulated theory.
-- Thermal preparation by a quench assumes eigenstate thermalization at the chapter's couplings on 2^3 (3^3 before the staggered ruling of 2026-11-13), a thermalization time c/T with c in [2, 2 pi] (`quench_c`), a one-spacing ramp as a floor (`quench_ramp_a_s`), relaxation of the momentum density within that time, and the thermal variance; all are checked only on small exactly solvable lattices (`applications/ch05_qgp_transport/eth_quench/`).
-- The preparation runs at the a_t/10 grid step; it needs energy conservation rather than a faithful unitary, so a 2-5 times coarser preparation step is an unpriced lever.
-- The non-freezing H_I trajectory for Sigma(216x3) at 0.2 fm and at the second spacing is assumed by analogy with S(1080); the hop uses the Sigma(216x3) row of the unpublished Fermion_Primitives draft (`hop_group_2033`, since 2026-11-12; 43% of the step), whose inverse-frame undo and squish uncompute are estimated here.
-- The Sigma(216x3) electric term uses the paper's compiled group Fourier transform (`U_FFT`, arXiv:2611.08161 Tables 9 and 11; `fft_compiled_2033` is True), 8.91e4 T per link-step at the 2033 tolerance for 4 U_FFT + 2 U_Ph; the paper states that count as an upper bound, and no dense / fast split remains (`electric_t_per_link_step_2033_dense` equals the electric term). The Sigma(72x3) lower-bound transform (CONJECTURE in `groups.py`) now enters Ch. 5 only through the placeholder hop above.
-- The fit excludes the early-time transient on a design that is not derivable from the chapter's inputs; fitting from t = 0 takes 0.37 times the shots and dropping Gamma t < 1 takes 2.7 times (`design_A_over_B`, `design_C_over_B`), moving every 2033 shot count and wall in proportion.
-- The normalized correlator Cbar = 0.16 is carried without the block encoding of A_k that would give it; at 0.05 the shots grow about 10 times, at 0.3 they fall about 3.5 times.
-- The decay band runs from 1/k to 1/(2 pi T) (`tau_band_fm`); the slow end is not conservative, since free streaming reaches 1/e only at kt = 2.93 (`free_streaming_1e_fm`) and strong-coupling holography makes the shear mode decay slower still.
-- The campaign is 368-1358 yr, 74-272 times the five-year window (`campaign_two_spacings_yr_own`, `campaign_reduction_needed_own`; the box prints 370-1400 yr, 74-270x), a stated gap with no priced lever; a cost-optimal shot split (about 20%), a qubitized block encoding (the 10x trim is Stated and no block encoding exists), a coarser second spacing or a single spacing (163-560 yr, `campaign_per_spacing_yr_own`) are the unpriced options.
-- The 2033 box's systematics row (`sys_discretization_0p2fm` 50-100%, `sys_discretization_0p15fm` 35-70%, `sys_finite_volume_floor` order one, `sys_subgroup` 5-10%) holds model differences scaled from Euclidean lattice results at a_s T = 0.23-0.30 and LT = 0.68-0.91, not a^2 or 1/L extrapolations; the subgroup figure is conditional on H_I keeping Sigma(216x3) unfrozen, and no Euclidean number exists for Sigma(216x3) itself or for any thermal correlator.
-- The second spacing is priced on the same 2^3 lattice (3^3 before the staggered ruling of 2026-11-13) (`second_spacing_a_s_fm`), so volume and k_min change with a and the two spacings do not give a continuum limit at fixed physics; holding L = 0.4 fm needs 4^3 at a = 0.1 fm, 2788-2888 logical qubits (`fixed_volume_4cubed_*`).
-- A rate from two fit times is conditional on a third time confirming a single exponential; one more point at Gamma t about 1.2 adds about 20% to the campaign and tests only a 30% departure (`test_time_*`), and is not priced.
-- The 2028 shot count of 1e3 per time slice has no set precision; at 30% with an assumed relative fall-off of 0.1 over the 0.045 fm/c step it is 8.46e4 shots and 1.1 h (`shots_first_result_2028_at_30pct`), and because the correlator is even in t the fall-off at that step is closer to 0.02, which would raise the count about 25 times.
-- The O(a^2), finite-volume and subgroup-truncation systematics have no derivation and are not printed as error bars.
-- The average sign of the fermion determinant on the 0.6 fm box is not computed, and mu_B > 0 may be classically sampleable through the canonical ensemble, so the classical-comparator verdict is prospective.
+- The crossover temperature of the simulated theory is unknown (`Tc_lat_2033_MeV`, `T_corners_MeV`), and the in-situ diagnostic gives energy, not temperature.
+- Thermal preparation by a quench assumes eigenstate thermalization (`quench_c`, `quench_ramp_a_s`), checked only on small solvable lattices. A coarser preparation step is not counted.
+- The non-freezing H_I trajectory for Sigma(216x3) is assumed by analogy. The hop row is from an unpublished draft (`hop_group_2033`).
+- The electric term uses the compiled group Fourier transform (`U_FFT`, `fft_compiled_2033`), which the source states as an upper bound.
+- The fit design (`design_A_over_B`, `design_C_over_B`), the normalized correlator Cbar and the decay band (`tau_band_fm`) are inputs.
+- The campaign is above the five-year window (`campaign_two_spacings_yr_own`, `campaign_reduction_needed_own`), and the options that would shorten it are not counted.
+- The systematics row is scaled from Euclidean results, not extrapolated. The second spacing is on the same lattice, so the two spacings give no continuum limit at fixed physics (`fixed_volume_4cubed_*`).
+- A third fit time (`test_time_*`) and a set precision for the 2028 shots (`shots_first_result_2028_at_30pct`) are open.
+- The average sign on the 0.6 fm box is not computed.
 
 ## Ch. 6, collider physics (`ch06_collider.py`)
 
-- The species readout N_h = U Pi_h U^dag uses strong-coupling local labels and the preparation ramp run backwards (`readout_ramps_2033`); the relation of label populations to hadron yields is not established, the backward ramp is not shown to be adiabatic far above the vacuum (it is priced as a lower bound), and the misidentification rate has no estimate at Sigma(72x3) 4x8.
-- Vector and pseudoscalar mesons are degenerate at strong coupling; a per-meson V/PS readout needs a Fourier transform of hard-core link excitations in the label register, which is neither constructed nor priced, and the same object is needed for momentum-resolved N_h(P_h).
-- On the 0.8 fm axis the back-to-back pair recollides after 0.4 fm/c (`recollision_time_fm`), so the 2033 counts are the hadron content of a box-confined state; the three-momentum trend uses the box modes 1.55, 3.1 and 4.65 GeV (`source_box_modes_GeV`), the top one at pa about 2.4, and whether box effects cancel in the trend is not established (`L_par_for_separation` = 20 would need 2260 logical qubits).
-- The fragmentation instance prices the bilocal current without N_h, so its shots are lower bounds; the per-bin variance raises them 4.7 times (occupations equal to amplitude shares) to 23 times (`ff_nh_shot_factor`), and the momentum transform is unpriced.
-- The dipole rows measure <|w|^2> rather than |<w>|^2 and correct the slope with a Markovian color model (`floor_slope_ratio`); q-hat = 2 GeV^2/fm is the JET Collaboration's quark-jet value at LHC energies (`qhat_GeV2_fm`, Cited since 2026-10-09; 695 shots if read as adjoint, `shots_qhat_if_adjoint`), and kappa/T^3 = 2.5, P_d = 0.9 and the 1/3 color factor are assumed.
-- The quench-prepared dipole media assume eigenstate thermalization at aT about 0.45 for Sigma(216x3) H_I and 2O; the ramp is not tuned to the target temperature, a coarser thermalization step (2-5x) is an unpriced lever, and the static Im V row is 5.9-16 times the 1e9-T budget.
-- The species row runs Sigma(72x3) with H_KS at a about 0.1 fm in 2+1D, where the freezing point is unchecked; switching it to Sigma(216x3) would need 1092 logical qubits and the unpublished draft's Sigma(216x3) hop, about 2.6 times the Sigma(72x3) one.
-- The dipole circuits' T-depth is not analysed; their walls are serial T-count walls.
-- The 10x per-shot cut from a qubitized Sigma(72x3) block encoding is an assumption; no block encoding or normalization is computed.
-- n_s = 0.1 counts B + Bbar (c = 2 in (c / n_s + 1 / n_M) / delta^2, what N_h tallies; `pair_clustering`, decided 2026-10-12) and n_M = 0.5-1 are working assumptions the 2033 runs measure first; the first result is ~240 shots and the trend 6.0-6.3e3 per point. The vacuum-baseline subtraction multiplies the species shots by (sqrt(1 + r) + sqrt(r))^2 = 1.1-1.5 at r = b/n_s = 0.002-0.04 (`baseline_subtraction_factor`) and is not included in any printed count; the FCC-era row's 10 z-bins are a target, about 3 are resolvable at L_par = 8 (`z_bins_resolvable_Lpar8`). The 25% end-to-end trend is a declared working assumption; the ratio shots scale as 1/trend^2 (`trend_delta_per_point`, `ratio_shots_at_10pct`).
-- The adiabatic ramp of 1e2-1e3 steps runs twice per shot (preparation and readout); at 1e2 steps the campaign high end would fall from about 26 yr to about 6 yr.
-- Source-free calibration circuits that measure the vacuum fake rate b multiply the shots by (sqrt(1 + r) + sqrt(r))^2 with r = b/n_s; they are in no printed number.
-- At L_par = 8 the momentum quantum is 1.55 GeV, so about 3 of the 10 z-bins of readout (b) are resolvable.
-- The 2033 hop runs one link at a time because its color-angle flags fill the workspace (F* 7.0-18.5, `f_star_per_circuit_2033`); a streamed-flag schedule would give F* 26-61 at about 5% more hop T.
+- The species readout uses strong-coupling labels and the ramp run backwards (`readout_ramps_2033`). The label-to-hadron map, the adiabaticity far above the vacuum and the misidentification rate are open.
+- A per-meson V/PS readout and momentum-resolved N_h(P_h) need a transform that is not built.
+- The pair recollides in the 0.8 fm box (`recollision_time_fm`), and box effects on the trend are not established.
+- The fragmentation shots are lower bounds (`ff_nh_shot_factor`). The dipole rows rest on a Markovian color model and assumed inputs (`floor_slope_ratio`, `qhat_GeV2_fm`).
+- The quench-prepared dipole media assume eigenstate thermalization. The dipole circuits' T-depth is not analysed.
+- The species row runs Sigma(72x3) with H_KS, where the freezing point is unchecked.
+- The qubitized block encoding behind the 10x cut is assumed.
+- n_s and n_M are working assumptions (`pair_clustering`). The vacuum-baseline subtraction (`baseline_subtraction_factor`) and the calibration circuits are in no printed number.
+- The 2033 hop runs one link at a time (`f_star_per_circuit_2033`). A streamed-flag schedule is not adopted.
 
 ## Ch. 7, quantum fields in curved space (`ch07_curved_space.py`)
 
-- The 2033 step m_phi dt = 0.05 comes from a mean-field convergence proxy (`verlet_proxy`) and is checked exactly on a 3-site ring with one Wilson fermion (`exact_reduced_step`, error at most 0.3%, at most 2% scaled to 5^3); the 3D case and the Pauli-string split of the hop are not tested.
-- The condensate amplitude Phi0 about 0.3 m_phi is set by what the K = 16 register holds (`condensate_quanta_per_site`); the scalar shells then sit at n_k below 0.06 and are read to only 45-65%, so the 10% target is on the fermion; the alternatives (b about 1.5/m_phi at twice the cost, or K = 32 at +125 logical qubits) are priced and not taken.
-- At the couplings (lambda, g) = (1, 1), (3, 0.5), (1, 2) a Gaussian truncation reaches the late fermion n_k to within 5.3% (`twopi_lo`), so the 5^3 instance is a cross-check, not an advantage; an advantage needs stronger per-site coupling or the scalar shells, which the truncation misses by up to 66%.
-- The 2028 run is one step at K = 8 (`ds2028_grid_check`); its one-step map is 13-25% from exact de Sitter, light fields m below H fail beyond two steps at any K up to 16, and the chapter should state m about 1-1.4 H_inf.
-- The 50-step dt sweep between ramp and evolution (3.6e7 T, 0.24% of the shot, `t_dt_sweep`) is in the per-shot count since 2026-10-09.
-- The lattice spacing b about 3.5/m_phi is implied by omega_max about m_phi and is to be confirmed.
-- The background a(t) proportional to t^(2/3) is prescribed; self-consistent backreaction is not priced.
-- The fault budget counts T gates only; idle storage (1.6e12 qubit-cycles per 2033 shot, `idle_qubit_cycles`) would dominate at the same rate per location, a late fault shifts the fermion n_k by at most 0.12 per mode (`fermion_fault_shift`), and early faults are not bounded.
-- The shot count N_set ((n + 1/2)/n)^2 / (m' eps^2) at n = 1, m' = 3 with a 1-2x margin (`shots_per_profile_campaign`) covers fermion shells with n_k above 0.05; whether the target is the fermion spectrum or a scalar precision is open.
-- The scalar energy density, pressure and Yukawa readout are a first equation-of-state proxy with unestimated statistical error.
-- The campaign is 10-20 profiles (`profiles_campaign`); which parameters are scanned is not fixed.
-- The preparation-only vacuum reference run (2.4% of a shot, `vacuum_reference_fraction`, one per shot in the wall times since 2026-10-09) and the fermion out-basis readout (at most 7.4e6 T, `t_fermion_readout_bound`, priced as a bound since 2026-10-09) are counted; the 2028 Gaussian-network preparation (3e4 T, `t_prep_2028`) is stated, not derived.
+- The 2033 step comes from a mean-field proxy (`verlet_proxy`), checked on a 3-site ring (`exact_reduced_step`). The 3D case is not tested.
+- The condensate amplitude is set by the K = 16 register (`condensate_quanta_per_site`), and the scalar shells are read poorly.
+- A Gaussian truncation reaches the late fermion n_k closely (`twopi_lo`), so the 5^3 instance is a cross-check.
+- The 2028 one-step map is checked against exact de Sitter only coarsely (`ds2028_grid_check`).
+- The lattice spacing, the prescribed background a(t) and the choice between fermion spectrum and scalar precision as the target are open.
+- Idle storage faults (`idle_qubit_cycles`) are not in the budget, and early faults are not bounded (`fermion_fault_shift`).
+- The scanned parameters of the campaign (`profiles_campaign`) are not fixed. The 2028 preparation (`t_prep_2028`) is stated, not derived.
 
 ## Ch. 8, electroweak baryogenesis (`ch08_baryogenesis.py`)
 
-- The free part of the Delta-n state preparation is counted (4.6e5 T per application, 1.6% of the evolution, `free_prep`); the interacting dressing ramp is not, so the 2033 count 9.9e8 T and its walls are lower bounds, printed with a lower-bound mark. Any ramp lowers the MLAE depth (`prep_sensitivity`: a ramp at 0.2 of the evolution gives depth 27 and 0.076 yr per campaign Delta-n point, at 1 depth 15 and 0.23 yr, against depth 33 and 0.052 yr with no ramp); a static wall needs a degenerate well or a pinning term.
-- Every circuit runs at the single depth m_max = 33, which needs |p0 A_R| < 0.048 (`mlae_branch_bound_needed`); the chapter adopts this as a prior with no derived bound (`mlae_derived_bound_ok` is False).
-- The flag contrast p0 = 0.66 at a m_f = 0.5 on the free vacuum, 0.60-0.65 on the wall background (`flag_contrast`), multiplies the queries by about 2.3; a m_f = 0.5 is the comparator's value (`am_f`, Assumed).
-- By an exact charge-conjugation-plus-flavor-swap symmetry (`c_prime_residual` = 0) the flavor-summed asymmetry vanishes identically, so Delta n is flavor-resolved.
-- The bath for the nucleation circuits is estimated, not counted: one unit of Lindblad time is about 5.5e5 T (`filtered_jump_t`), one application of each of the 240 scalar jumps is 1.3e8 T (`bath_sweep_t`, five nucleation circuits), so 1e9 T holds 7.3 sweeps, and a dynamic-exponent heuristic puts the sweeps needed to mix at 3-20 (`bath_mixing_sweeps`, no measurement). With that preparation a nucleation shot is 4.2e8-2.7e9 T, the first result 2.4-15 yr and the scan 7.8-50 yr (`bath_mixing_sensitivity`), which the 2033 box prints beside the walls without it. The dissipator rate during the evolution is open; the Gibbs preparation, the dissipator and the basin projector are carried at 0 T, UNSOURCED.
-- The 2028 count 2.8e5 T (20 steps, 9.1e5 before the reduction) assumes a 3.3x reduction of c_T that is a development target (`ct_reduction_banked`) and omits the adiabatic preparation and the basin projector (0 T, UNSOURCED), so the box prints it as a lower bound conditional on that reduction.
-- The integrated asymmetry S_int = 1.6e-2 (`s_int`) is the chapter's free-fermion comparator (two Wilson flavours, a m_f = 0.5, a static prescribed tanh wall; `sint/`) read on the 15-site axis at t_max, with a readout band 0.6-1.6e-2 (`s_int_readout_band`); the 800-site chain gives 2.1e-2 (`s_int_long_chain`, band 1.9-2.7e-2, `s_int_band`), and the per-bin |A_R| reaches 0.056 (`dn_estimate`). The interacting, plasma-dressed wall is what the calculation determines, and the first-result Delta-n wall (0.96 d per point) scales as S_int^-2. The campaign's per-bin precision eps_C = 3e-3 (`eps_c`) is a tenth of the comparator's typical bin.
-- The 2028 slope uses times 1.0 and 2.0/m_phi (both in the chapter's exponential window; `slope_shots` gives 1.8e4 shots per time at r = 1/2); the decrement at the late time, 8e-3 (5e-3 at 1.2/m_phi), is assumed, and exponential decay in that window is unverified.
-- The decrement 2.5e-3 at T_c is the wall-pair saddle at the stated sigma = 1.32 m_phi^2 (`slab_saddle`, `sigma_over_mphi2`; S/T = 10.6 against 21.9 for the smallest bubble); no critical bubble fits 15x8, so Gamma/V is finite at T_c, and the 0.9 T_c point costs 2x (24 d against 12 d).
-- The campaign uses the 7 incident momentum bins the 15-site axis resolves (`n_bin`; 5.4e4 queries per Delta-n point) and the nucleation slope at 10 temperatures and one Delta theta_C (`n_scan_points`, author ruling 2026-11-12; nothing derives the 10): Delta n 0.52 yr, nucleation scan 0.33 yr, campaign 0.85 yr, 0.17x the window (`campaign_serial_yr`), all lower bounds without the Gibbs preparation and the dressing ramp. The first result is 38 d on the same terms. With the Gibbs preparation only the Delta-n estimate fits the window.
-- At the 0.1-fault budget the deepest circuit has p_f = 0.095 (`fault_prob_per_circuit`), which shifts A_R by up to 4.4e-3 (`fault_bias_worst_A_R`), above the per-bin 3e-3; a null circuit quadruples the first-result queries (`null_control_query_factor`), and idle locations would need about 1e-12 per location.
-- The first result's 7-qubit packet label leaves 3 workspace qubits; with the bath ancillas borrowed its F* is 34, and without them F* is 3.1 and the first result is depth-bound (`first_f_star`, `first_result_yr_unborrowed`).
+- The interacting dressing ramp of the Delta-n preparation is not counted (`free_prep`, `prep_sensitivity`), so the 2033 count and walls are lower bounds.
+- Every circuit runs at one MLAE depth, which needs a bound on |p0 A_R| that is not derived (`mlae_branch_bound_needed`, `mlae_derived_bound_ok`).
+- The flag contrast (`flag_contrast`) and a m_f (`am_f`) are assumed.
+- The bath for the nucleation circuits is estimated, not counted (`filtered_jump_t`, `bath_sweep_t`, `bath_mixing_sweeps`). The Gibbs preparation, the dissipator and the basin projector are carried at 0 T.
+- The 2028 decay window and the decrement at the late time are assumed. Exponential decay in that window is unverified.
+- The integrated asymmetry is the free-fermion comparator's (`s_int`, `s_int_band`). The interacting, plasma-dressed wall is what the calculation determines.
+- The critical-bubble decrement is the wall-pair saddle (`slab_saddle`). The 10 scan temperatures are a ruling that nothing derives (`n_scan_points`).
+- The deepest circuit's fault probability shifts A_R above the per-bin precision (`fault_prob_per_circuit`, `fault_bias_worst_A_R`).
 - The tensor-network cost of the 2+1D problem is not estimated.
-- If the 3.3x cut applies to T-count but not depth, F* = 7-9 and the 2028 wall is depth-bound at 1.1-1.4 times the quoted 2.1 h.
 
-## Ch. 9, chiral lattice fermions for real-time gauge dynamics (`ch09_chiral_gauge.py`)
+## Ch. 9, chiral lattice fermions (`ch09_chiral_gauge.py`)
 
-Since the CH91121 redraft (2026-11-21): the 2028 anomaly-inflow slab and the gauged 3-4-5-0 ladder at 2033. The items
-of the retired domain-wall and SU(2)-Higgs instances are kept in the git history; their records run with
-`instance_2028 = "domain_wall"`, `instance_2033 = "su2_higgs"`.
-
-- The 2033 target is conditional on a mirror gap above 2 pi v / L = 0.26 t1 at 48 columns (`mirror_gap_needed`). Nobody has computed it, with or without the gauge coupling; the solvable calibration (`R_vs_mirror_gap`) shows R halving once the gap exceeds the level spacing.
-- The ramp through the gapping transition is assumed at 6.25 L / t1 (`ladder_ramp_per_column`, Assumed), 6000 of the 6950 sweeps (`share_ramp`); it is not emulated, and edge A must stay gapless through it.
-- The gauged Hamiltonian (one column link shared by all rows, link powers on the six-fermion channels, Gauss's law solved to one holonomy) is our construction, not a published one.
-- Nothing at 2033 is compiled: the six-fermion rotation (4 Toffolis + 2 rotations, `ladder_six_fermion_toffolis`), the Coulomb prefix sum and the wrap phase are counts, and there is no T-depth (`depth_status = "serial_t_count_bound"`), so the walls apply no depth correction.
-- The Trotter step dt = 0.05 / t1 is tested on a 2 x 2 ladder only (`trotter_gap_shift_2x2`, 4%).
-- The six-fermion terms are emulated at 4 x 2 only (`R_ed_4x2`, 93.1 against 105.0 at g = 6, no plateau); the 40 and 1900 shots and the 6% / 11% precisions are the study's (`ladder_shots_first`, `ladder_eps_R_first`; 2 x 6% would give 12%).
-- 2028: the 5% quantization (4% ramp time, 2% Trotter) and ramp time x level spacing = 1.6 are stated, not derived (`INFLOW_STATED`); the campaign runs the opposite-chirality species at its own 10% (181 shots) where the optimal allocation of the charge-weighted sum would give 109 (`shots_split`).
+- The 2033 target needs a mirror gap that nobody has computed (`mirror_gap_needed`, `R_vs_mirror_gap`).
+- The ramp through the gapping transition is assumed (`ladder_ramp_per_column`) and not emulated.
+- The gauged Hamiltonian is this package's construction.
+- Nothing at 2033 is compiled, and there is no T-depth (`depth_status`).
+- The Trotter step is tested on 2 x 2 only (`trotter_gap_shift_2x2`), and the six-fermion terms are emulated at 4 x 2 only (`R_ed_4x2`).
+- The 2028 quantization budget is stated (`INFLOW_STATED`), and the shot split is not optimal (`shots_split`).
 
 ## Ch. 10, QCD at finite baryon density (`ch10_finite_density.py`)
 
-- The 2033 QSVT/TPQ price is conditional on a reference whose filtered amplitude is about 0.1 (`qsvt_amplitude`) with thermal eigenstate weights spread correctly over the N_B and field-number sectors; a Haar reference succeeds with probability Z e^(beta E0)/D, a product reference is biased with amplitude falling exponentially in V, and no candidate closes it.
-- The polynomial degree is set in ||H|| rather than a block-encoding normalization (`d_beta`); at the Ch. 9 ratio lambda/||H|| = 8.64 it would be 89 and the shot 3 times larger, and the query cost of 2-4 Trotter steps (`qsvt_c_step`) is stated.
-- The 17 filter calls (`qsvt_filter_calls`) are the standard amplitude-amplification count at amplitude 0.1; a true fixed-point sequence needs about 31 calls, 1.8 times (the same applies to Ch. 9).
-- N_B comes from the Hamiltonian strong-coupling site model at the constituent m_q = 313 MeV (`nb_model`, `m_q_mev`, `nb_sc_logpmf`; author ruling 2026-10-10): kappa_2(mu_B = 0) 6.7e-3 to 0.64 over the grid, campaign 4.6e4 shots with two reweighted ensembles per T (`shots_total`; 1.2e5 sampling every point). The grid is 2.0e5 / 2.1e6 at m_q = 400 / 500 MeV (`grid_shots_sc_by_m_q`); the O(1/g^2) corrections and the coupling are not fixed. The Skellam toys are records.
-- The target on chi4/chi2 is an absolute 0.1 (`delta_chi4_chi2_abs`; the first result's is +-0.3 absolute, `fr_chi_target_abs`, since the strong-coupling ratio crosses zero along the T = 150 MeV row); at small kappa_2 the ratio is pinned near 1 by the baryon content, so the precision on the deviation from that baseline may be the real target.
-- The 2028 box prices one ramp step as a lower bound (`hard_ops_is_lower_bound`, `ramp_original_*`); the executed circuit is the N-step ramp plus the grouped energy readout, about 4.2e6 T, and lambda, mu_c/lambda, the readout grouping and the ramp length are open, as are the term variances of the energy estimator behind the 2e3 shots.
-- The 5% pressure target references the classical mu_B = 0 pressure of this exact Hamiltonian; if it is not available, p needs the uncosted energy channel.
-- The 2033 T-depth is the 2e3-step factory band scaled by each end's T ratio (`f_star_matched` = 17.5-56, Assumed); the shared `depth_exports` pairs the bands crosswise (F* 8.6-114), so the walls are taken serial at the matched ends.
-- The digitized Sigma(36x3) path integral has its own sign problem at mu_B = 0, so it does not measure the mu_B obstruction; the classical-comparator verdict of "probably a validation" is not established, and the Euclidean staggered phase at the tuned g^2 would close it.
-- The Gibbs-sampler record (8.4e13-4.4e14 T per shot, `gibbs_t_per_shot_range`) assumes a mixing time of 20 sweeps (`c_mix`).
-- The 2028 workspace itemization does not list the synthesis ancilla as its own line (29 with serial reuse, 55 without; `ancilla_workspace_*`).
-
-## Shared across chapters
-
-- The staggered and Wilson hops of Chs. 5, 6, 9 and 10 come from an unpublished gate-count draft (`groups.hop_link_cost`); the frame undo, the SU(3) squish uncompute, the per-field color rotations, the C^nX convention (n - 1 Toffolis), the diagonalizer slope (4 rotations), the Sigma(72x3) class count (taken from Sigma(36x3)) and 7 T per flag Toffoli are this package's readings where the draft is silent or inconsistent; Ch. 6 keeps a strict xfail on the color-frame count as a tripwire.
-- The fault budget of 0.1 expected faults per shot counts T gates only (`eps_l = 0.1 / N_T`); Clifford, idle, measurement and magic-state-injection faults are excluded, only Ch. 7 bounds the bias on its observable, and a per-instance detection model is not derived.
-- The Hamming-weight-phasing ancilla count k - w(k) plus one repeat-until-success ancilla (`common.hwp_ancilla`, `common.RUS_ANCILLA`) is applied everywhere; Ch. 10 does not itemize the synthesis ancilla.
-- The reference targets (1e5 and 1e9 hard ops, 150-250 and 1000 logical qubits, eps_l 1e-8) and the seconds per year (Julian, 3.15576e7) live in `common.py` since 2026-10-09 and every chapter model aliases them.
-- The utility boxes carry no dollar figures (author ruling 2026-10-09); the models hold no utility inputs.
-
-### Ch. 4 (ch04_hybrid_lqcd): classical bar for disconnected loops moved (added 2026-10-13, closed 2026-10-14)
-
-arXiv:2609.37049 (Barca et al., 2026-09-29) lowers the classical noise-vector variance for disconnected diagrams by about
-10^3 at about twice the cost. The chapter's noise-matched shot counts are matched to gauge noise, not to classical
-noise-vector noise, so no model number moves. The chapter states that the classical method now reaches gauge-noise
-precision with about 10^3 fewer solves and that the sample-advantage gap grew by that factor. No ruling needed.
+- The 2033 QSVT/TPQ count is conditional on a reference with filtered amplitude about 0.1 (`qsvt_amplitude`). No candidate reference meets it.
+- The polynomial degree is set in ||H|| (`d_beta`), and a fixed-point sequence needs more filter calls (`qsvt_filter_calls`).
+- N_B comes from the strong-coupling site model (`nb_model`, `m_q_mev`). The O(1/g^2) corrections and the coupling are not fixed.
+- Whether the chi4/chi2 target should be on the deviation from the baryon baseline is open (`delta_chi4_chi2_abs`).
+- The 2028 benchmark counts one ramp step as a lower bound (`hard_ops_is_lower_bound`). The ramp length, the readout grouping and the term variances are open.
+- The pressure target needs a classical mu_B = 0 pressure of this Hamiltonian.
+- The 2033 T-depth is a factory band scaled by T ratio (`f_star_matched`).
+- The digitized path integral has its own sign problem at mu_B = 0, so the classical-comparator verdict is not established.
+- The Gibbs-sampler record assumes a mixing time (`c_mix`).
