@@ -94,24 +94,33 @@ Counted by `count.py` from the circuit object (`walk_counts`, `t_depth`). Model 
 
 The totals of each variant (4032, 1680 and 1168 Toffolis, 336, 336 and 335 rotations, no exact T) are also asserted by formula in `test_gate_set_and_counts_are_walked_from_the_circuit`, with no Toffoli allowed outside `O_c` and `proj_and`. A regenerated `counts.json` thus cannot hide a change of the circuit.
 
-T convention: `common.toffoli_t(n, "textbook")` (7 T), `common.t_per_rotation(common.eps_rot_for(N_rot, eps_syn))` with `N_rot` from the circuit. The chapter model departs from the report default: `eps_syn = 0.1 x` the polynomial tolerance `= 1.784e-4` per shot. That value is used for the comparison. The total at the default `EPS_SYN = 1e-2` is listed too.
+T convention (ruling R1, H. Lamm, 2026-12-20): every ccx is read by its role (`count.toffoli_roles`). A ccx onto a clean work or signal qubit is a temporary AND, 4 T (`common.toffoli_t(n, "and")`, arXiv:1709.06648). A ccx onto a qubit holding an AND is its erasure by measurement and a CZ on the controls, 0 T. The last Toffoli of each C^nX ladder, onto a site bit, is an AND into a spare work qubit, a CNOT onto the site bit and a measured erasure, 4 T: the merged C^3X needs 2 of the 3 work qubits and the literal C^4X all 3, so no qubit is added. The QASM files keep the ccx gates. Rotations: `common.t_per_rotation(common.eps_rot_for(N_rot, eps_syn))` with `N_rot` from the circuit. The chapter model departs from the report default: `eps_syn = 0.1 x` the polynomial tolerance `= 1.784e-4` per shot. That value is used for the comparison. The total at the default `EPS_SYN = 1e-2` is listed too.
 
 | line item | circuit, literal | model, literal | ratio | circuit, merged | model, merged | ratio |
 |---|---|---|---|---|---|---|
-| logical qubits (register) | 18 | 18 | 1.000 | 18 | 18 | 1.000 |
+| logical qubits (register) | 18 | 19 (with the RUS ancilla) | 0.947 | 18 | 19 | 0.947 |
 | qubits touched by a gate | 14 | not a model item | | 14 | | |
 | `O_c` Toffolis | 3360 | 3360 | 1.000 | 1008 | 1008 | 1.000 |
 | `O_A` rotations | 168 | 168 | 1.000 | 168 | 168 | 1.000 |
-| projector Toffolis | 672 | 680 | 0.988 | 672 | 680 | 0.988 |
-| projector rotations | 168 | 170 | 0.988 | 168 | 170 | 0.988 |
-| N_Toff | 4032 | 4040 | 0.998 | 1680 | 1688 | 0.995 |
-| N_rot | 336 | 338 | 0.994 | 336 | 338 | 0.994 |
+| projector Toffolis | 672 | 672 | 1.000 | 672 | 672 | 1.000 |
+| projector rotations | 168 | 168 | 1.000 | 168 | 168 | 1.000 |
+| N_Toff | 4032 | 4032 | 1.000 | 1680 | 1680 | 1.000 |
+| N_rot | 336 | 336 | 1.000 | 336 | 336 | 1.000 |
 | N_T_fixed | 0 | 0 | | 0 | 0 | |
-| T per rotation | 21.186 | 21.191 | 1.000 | 21.186 | 21.191 | 1.000 |
-| **T per shot** (eps_syn = 1.784e-4) | **35342.4** | 35442.4 | 0.997 | **18878.4** | 18978.4 | 0.995 |
-| T per shot (eps_syn = 1e-2) | 34220.2 | not used by the model | | 17756.2 | | |
-| T-depth, commuting order | 7455.4 | 7417.4 | 1.005 | 7455.4 | 7417.4 | 1.005 |
-| T-depth, as written | 10899.4 | | 1.469 | 7455.4 | | 1.005 |
+| T per rotation | 21.186 | 21.186 | 1.000 | 21.186 | 21.186 | 1.000 |
+| ANDs (R1) | 2352 | 2352 | 1.000 | 1008 | 1008 | 1.000 |
+| **T per shot** (eps_syn = 1.784e-4) | **16526.4** | 16526.4 | 1.000 | **11150.4** | 11150.4 | 1.000 |
+| T per shot (eps_syn = 1e-2) | 15404.2 | not used by the model | | 10028.2 | | |
+| T-depth, commuting order | 7286.4 | 7370.4 | 0.989 | 7286.4 | 7370.4 | 0.989 |
+| T-depth, as written | 9344.4 | | 1.268 | 7286.4 | | 0.989 |
+| reaction depth, commuting order | 8095.2 | 8095.2 (carried) | 1.000 | 7455.4 | 7455.4 (carried) | 1.000 |
+| reaction depth, as written | 11571.4 | | | 7455.4 | | |
+
+The numbers are those of `counts.json` (model after CIRC1118-5, 84 phases). Before ruling R1 the T per shot was 35342.4 / 18878.4 at 7 T per
+Toffoli. The reaction depth adds one layer per measured erasure on the path (ruling 2026-12-20, independent erasures
+in one layer once). The model carries it as `circuit_reaction_depth_2028` and takes the wall from it: 75-81 ms per
+shot, 6.5-7.1 h for one configuration. The literal end rises more because its `O_c` path (8 ladders of 3 ANDs and 3
+erasures, 48 layers per query) now runs past the two `O_A` rotations (42.4 layers).
 
 Per block, per shot (literal / merged / compact):
 
@@ -124,11 +133,11 @@ Per block, per shot (literal / merged / compact):
 | `proj_rot` | 0 | 168 / 168 / 166 | 168 / 168 / 166 | 0 |
 | `had` | 0 | 0 / 0 / 1 | 0 | 2 |
 
-The `compact` variant has 1168 Toffolis, 335 rotations, 15272.4 T per shot and T-depth 7407.2. That is 0.80 of the model's lower end. It is a different compile, not a correction to the model.
+The `compact` variant has 1168 Toffolis (752 ANDs), 335 rotations, 10104.4 T per shot, T-depth 7241.2 and reaction depth 7407.2. That is 0.91 of the model's lower end. It is a different compile, not a correction to the model.
 
-**T-depth convention.** The model's: one layer per Toffoli, `t_per_rotation` layers per synthesized rotation, and gates that commute may overlap, so `O_c` runs under the `O_A` rotations. `count.t_depth(qc, t_rot, "commuting")` is the weighted longest path under that rule. Two gates are taken to commute when on every shared qubit both are diagonal or both are X-type. `"as_written"` orders every pair of gates that share a qubit.
+**T-depth convention.** The model's: one layer per AND (erasures 0), `t_per_rotation` layers per synthesized rotation, and gates that commute may overlap, so `O_c` runs under the `O_A` rotations. `count.t_depth(qc, t_rot, "commuting")` is the weighted longest path under that rule. Two gates are taken to commute when on every shared qubit both are diagonal or both are X-type. `"as_written"` orders every pair of gates that share a qubit.
 
-**Verdict on the comparison.** No T or rotation line item differs by more than 1.2%. The model's count is confirmed for both ends of its band. The circuit is 100 T below the model at each end because QSVT of degree d has d projector phases, not d + 1 (Section 6, item 1).
+**Verdict on the comparison.** No T or rotation line item differs. The model's count is confirmed for both ends of its band. The model's structural T-depth is 1.2% above the walk.
 
 One line item differs by more than 20%: **qubits touched by a gate, 14 against the 18-qubit register**. Both numbers are right and they answer different questions. The register is 18, as the model says, and the circuit and QASM files allocate 18. But free `W` only couples sites two hops apart, so the low bit of each of the four coordinates is never the target or control of any gate. At V = 4^4 the matrix is 16 identical blocks, each `(m0^2 + 2K^2) - (K^2/2) sum_mu X_mu` on the four high coordinate bits (test `test_low_coordinate_bits_are_never_acted_on`). The benchmark as specified can run on 14 logical qubits with the same T-count. This holds for free `W` at any even L, and stops holding once links are loaded.
 
@@ -137,7 +146,7 @@ One line item differs by more than 20%: **qubits touched by a gate, 14 against t
 1. **Number of phases.** The model counts d + 1 = 85 projector phases (the QSP convention with a signal rotation at both ends). A QSVT circuit of even degree d applies d = 84. In a Hadamard test the last of them acts on a state that is projected onto `Pi` by the overlap, so it can be one `rz` on the ancilla: 83 projector phases. `literal` and `merged` use 84. `compact` uses 83.
 2. **Which convention the phases are in.** The solver works in the Wx convention (85 symmetric phases). The circuit needs the reflection convention (84 phases). `qsp.wx_to_reflection` converts, and the full-circuit test checks the chain.
 3. **Controlling `U_Phi`.** Only the phases are controlled, each as `rz(phi) cx rz(-phi) cx` on the signal qubit. This is the model's assumption (2 rotations per phase) and it works because d is even and the queries alternate `U`, `U^dag`.
-4. **Uncomputing the AND.** The circuit uncomputes with 4 Toffolis, so it is unitary and can be simulated. The model's count also charges 8 Toffolis per phase, but its T-depth (`and_tree_depth_2028 = 3`) assumes a measurement-based uncompute of depth 0. In the circuit 2 compute layers and 2 uncompute layers per phase lie on the critical path, which is why the depth is 7455 and not 7417. A measurement-based uncompute would remove 4 of the 8 Toffolis per phase from the T-count, which the model does not do.
+4. **Uncomputing the AND.** The circuit uncomputes with 4 Toffolis, so it is unitary and can be simulated. Since ruling R1 (2026-12-20) `count.py` reads those Toffolis as measured erasures: 0 T, one measurement layer each in the reaction depth. The model charges 4 ANDs per phase and takes the walked reaction depth for its wall.
 5. **Polarity of the top column bit.** `O_A` and `O_c` both test the top column bit for 0. With X gates around each negative control the two oracles do not commute gate by gate, and a schedule that keeps the gate order runs `O_c` after `O_A`. The "as written" row shows the size of that effect, 10899 for the literal variant. The circuit complements the top bit once per query, next to the Hadamards, and both oracles use it as a positive control. Then they commute and the model's "`O_c` runs underneath" holds. `O_c` literal is 40 Toffoli layers and the two `O_A` rotations are 42.4 layers, so the margin is thin at this synthesis tolerance.
 6. **`O_A` at theta_0 = 0.** At `s = 4.32` the diagonal rotation is the identity and is not emitted. The two remaining rotations are `R_y(+-theta_1/2)`, `theta_1/2 = 2.7543`. At generic `s` the literal form emits 4 rotations and the multiplexed form 2 (tested at s = 6.5), which is the model's `oa_rotations_2028 = (2, 4)`.
 7. **`R_y` as `rz`.** `R_y(theta) = S H R_z(theta) H S^dag`.

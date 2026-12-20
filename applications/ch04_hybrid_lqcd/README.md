@@ -21,7 +21,7 @@ OMP_NUM_THREADS=2 python -m pytest estimates/tests/test_ch04_hybrid_lqcd.py -q
 python applications/ch04_hybrid_lqcd/dump_assumptions.py   # the table of Section 3
 ```
 
-`--chapter ch04` recomputes the model and writes nothing. It prints the 97 assumptions with their provenance, then the four rows this chapter contributes to `resources.json`. For each era it prints the headline LQ and T beside the values the paper prints (with an `ok` flag at the 2% tolerance), followed by shots, wall time, the required $\epsilon_l$, the T-depth and factory exports, the primitive breakdown and the model's notes. The intermediates (121, 96 and 77 further keys for 2028, 2033 and the co-design row) appear with `--intermediates`.
+`--chapter ch04` recomputes the model and writes nothing. It prints the 100 assumptions with their provenance, then the four rows this chapter contributes to `resources.json`. For each era it prints the headline LQ and T beside the values the paper prints (with an `ok` flag at the 2% tolerance), followed by shots, wall time, the required $\epsilon_l$, the T-depth and factory exports, the primitive breakdown and the model's notes. The intermediates (135, 109 and 82 further keys for 2028, 2033 and the co-design row) appear with `--intermediates`.
 
 The tests need `numpy` and `scipy` for the dense cross-check of the spectrum and for the two linear programs that reproduce $d = 84$ and the $d_\mathrm{inv}$ law (the two LP scripts in `estimates/apply_log/`). In this repository the run gives 29 passed and 19 skipped. The skipped tests first check the model's numbers and then check that the chapter prints them. Here the model checks run and pass, and the test is reported as skipped when it reaches the first chapter-text check. Section 5 says which numbers are pinned in each layout.
 
@@ -31,7 +31,7 @@ The tests need `numpy` and `scipy` for the dense cross-check of the spectrum and
 
 Output of `python applications/ch04_hybrid_lqcd/dump_assumptions.py`:
 
-97 fields: stated-not-derived 45, uncited 2, cited 18, assumed 32
+100 fields: stated-not-derived 45, uncited 2, cited 18, assumed 35
 
 #### Shared: lattice and formulation
 
@@ -41,7 +41,7 @@ Output of `python applications/ch04_hybrid_lqcd/dump_assumptions.py`:
 | `n_s` | 1 | stated-not-derived | 2033 | app12:48 | n_s=1 for staggered fermions |
 | `log_base` | 2 | stated-not-derived | 2028, 2033, codesign | app12:55,89 | 'we evaluate the gauged cost as D^2 V log_2 V' (R7); 1.7e6 at V=8192 = 16*8192*13 |
 | `scaling_prefactor` | 1.0 | uncited | 2028, 2033, codesign | - | GAUGED circuit only: app12:55 'a working prefactor of one T per unit' of D^2 V log2 V; no compiled circuit and no citation for the prefactor |
-| `toffoli_convention` | textbook | cited | 2028 | main-overview:47 (ruling R5, H. Lamm 2026-09-28) | 7 T per Toffoli; app12:125 '7 T per Toffoli' |
+| `toffoli_convention` | and | cited | 2028 | arxiv_1709_06648; ruling R1 (H. Lamm 2026-12-20) | temporary AND at 4 T, uncomputed by measurement at 0 T; the last Toffoli of each C^nX ladder writes into a spare workspace qubit (was 'textbook', 7 T per Toffoli, ruling R5) |
 
 #### 2028 benchmark: log det W, free staggered V = 4^4 (this section also holds the shot, wall-time and campaign conventions every era uses)
 
@@ -75,6 +75,9 @@ Output of `python applications/ch04_hybrid_lqcd/dump_assumptions.py`:
 | `oa_rotations_2028` | (2, 4) | assumed | 2028 | - | O_A at GENERIC angles: Fig. 2 draws two singly-controlled R_y. 4 synthesized rotations if each controlled R_y is 2 rotations + 2 CNOT; 2 if the pair is compiled as one multiplexed rotation. The model drops rotations whose angle is Clifford+T exact (R-TOL): at s = 2(m0^2+2K^2) theta_0 = 0, so both ends are 2 (oa_synthesized_rotations) |
 | `projector_toffolis_2028` | 8 | assumed | 2028 | - | one controlled projector phase: the AND of the 5 block-encoding qubits (4 column + 1 flag) is computed onto the signal qubit by a 4-Toffoli ladder and uncomputed by 4 more |
 | `and_tree_depth_2028` | 3 | cited | 2028 | factory.json (T-depth audit, 2026-10-02) ch04 2028 run | the 5-control AND onto the signal qubit is a 3-layer tree on the 3 workspace qubits; measurement uncompute is Clifford (T-depth 0) |
+| `meas_layer_s` | 1e-05 | assumed | 2028 | arxiv_1905_09749; ruling H. Lamm 2026-12-20 | time of one layer of mid-circuit measurements with Clifford feed-forward (measured AND erasure), one reaction time; independent measurements in one layer count once (ruling 2026-12-20) |
+| `circuit_t_depth_2028` | 7286.380709360452 | assumed | 2028 | circuits/ch04_logdet_staggered/counts.json variants.*.t_depth.commuting | COMPUTED: T-depth of the explicit 2028 circuit (both ends), 'commuting' ordering at the model's t_rot, erasures 0; the model's structural D_T is 7370 (1.2% above) |
+| `circuit_reaction_depth_2028` | (7455.380709360451, 8095.190354680222) | assumed | 2028 | circuits/ch04_logdet_staggered/counts.json variants.*.reaction_depth.commuting | COMPUTED: reaction depth (T-depth + one layer per measured AND erasure) of the explicit 2028 circuit, merged and literal, 'commuting' ordering at the model's t_rot |
 | `projector_rotations_2028` | 2 | assumed | 2028 | - | the phase rotation controlled on the Hadamard-test ancilla: 2 synthesized rotations + 2 CNOT. For even d the block-encoding queries need no control |
 | `synth_to_poly_2028` | 0.1 | stated-not-derived | 2028 | ruling SYN-BUDGET (H. Lamm, 2026-09-29): EPS_SYN = 1e-2 stays the report-wide default; a circuit may set a tighter budget when its accuracy target needs one. Ch. 4 2028: eps_syn = 0.1 x the polynomial tolerance 1.784e-3 (app12:125) | synthesis budget of the 2028 circuit as a fraction of the polynomial tolerance: eps_syn = 0.1 x 1.784e-3 = 1.784e-4 per shot, tighter than the report-wide EPS_SYN = 1e-2 because the 1% guarantee on log det W rests on the polynomial tolerance; eps_rot = sqrt(eps_syn / N_rot) from the circuit's own rotation count (common.eps_rot_for). Replaces eps_syn = 1e-2 |
 | `shot_variance` | 1.0 | stated-not-derived | 2028, codesign | ruling R16 (H. Lamm, 2026-10-01); app12:92 | per-shot variance of the +-1 Hadamard-test outcome, 1 - mu^2 <= 1; the bound 1 is used. Shots = Var/eps^2 at rms additive eps (the convention of Chs. 3 and 8). Replaces confidence delta = 1e-2 and ln(1/delta)/eps^2 |
@@ -168,44 +171,44 @@ All line numbers refer to `estimates/ch04_hybrid_lqcd.py`. Values below are the 
 
 **The matrix (lines 680-690).** `free_W_spectrum` (605-614) diagonalizes Eq. 24 of arXiv:2407.13080 by plane waves, $\lambda = m_0^2 + K^2\sum_\mu \sin^2(2\pi n_\mu/L)$. It gives $\lambda_\mathrm{min} = 0.16$, $\lambda_\mathrm{max} = 4.16$, $\kappa = 26$ and $\log\det W = \sum \log\lambda = 150.5528$. The tests rebuild $M$ and $W$ from plain lists, independently of the model, and check the sparsity, the spectrum and this value (with a dense numpy cross-check). The circuit block-encodes $W/s$, and `be_subnormalization` (617-623) takes the smallest $s$ for which the $O_A$ angles of Eqs. 25-26 exist, $s = \max(2(m_0^2 + DK^2/2),\ 2^c K^2/4) = 4.32$. The QET therefore sees $\lambda_\mathrm{min}/s = 0.0370$. Two terms are restored classically: $V\log s = 374.59$ is added back, and the shift term $V\log(s/\lambda_\mathrm{min})\times\tfrac12 = 421.87$ is subtracted.
 
-**Register (692-699).** 8 site + 4 column + 1 flag + 1 QET signal + 3 workspace + 1 Hadamard-test ancilla = **18 LQ**. The workspace is what the 5-control projector AND needs ($5 - 2 = 3$). On the QME route the Hadamard ancilla is replaced by a copy of the site register (8), an 8-qubit QPE register and one sign qubit, which gives 34.
+**Register (692-699).** 8 site + 4 column + 1 flag + 1 QET signal + 3 workspace + 1 Hadamard-test ancilla + 1 repeat-until-success ancilla = **19 LQ**. The workspace is what the 5-control projector AND needs ($5 - 2 = 3$). On the QME route the Hadamard ancilla is replaced by a copy of the site register (8), an 8-qubit QPE register and one sign qubit, which gives 35.
 
 **Accuracy target (702-707, 751-763).** The polynomial tolerance is the one that guarantees 1% on $\log\det W$:
 
 $$\mathrm{tol} = \frac{0.01\,|\log\det W|}{V\log(s/\lambda_\mathrm{min})} = 1.784\times10^{-3}.$$
 
-$d = 84$ is the smallest even degree whose minimax error on the shifted target $\log|x|/\log(s/\lambda_\mathrm{min}) + \tfrac12$ is within it: the LP error is $1.6993\times10^{-3}$ at 84 and $1.8660\times10^{-3}$ at 82. The test `test_2028_lp_degree_is_minimal` reruns the LP. The resulting error budget on $\log\det W$ is polynomial $\le 1.5055$ (1%), sampling 1% rms at $\varepsilon = \mathrm{tol}$, and synthesis $0.1506$ (0.1%), a combined worst case of 2.1%. Without the shift the same tolerance needs $d = 314$ and $7.20\times10^4$-$1.34\times10^5$ T per shot, above the cap.
+$d = 84$ is the smallest even degree whose minimax error on the shifted target $\log|x|/\log(s/\lambda_\mathrm{min}) + \tfrac12$ is within it: the LP error is $1.6993\times10^{-3}$ at 84 and $1.8660\times10^{-3}$ at 82. The test `test_2028_lp_degree_is_minimal` reruns the LP. The resulting error budget on $\log\det W$ is polynomial $\le 1.5055$ (1%), sampling 1% rms at $\varepsilon = \mathrm{tol}$, and synthesis $0.1506$ (0.1%), a combined worst case of 2.1%. Without the shift the same tolerance needs $d = 314$ and $4.31\times10^4$-$6.32\times10^4$ T per shot, still under the cap at 3.8x the T.
 
 **Per-shot T (701-742; the inner function `circuit` is 713-723).** The two ends of the band are two circuits, and each sets its own synthesis tolerance from its own rotation count.
 
 | piece | merged / multiplexed end | literal end (as Figs. 1-2 draw it) | where |
 |---|---|---|---|
-| $O_c$ controlled shifts per query | 4 shifts x $C^3X$ (3 Toffolis) = 12 Toffolis | 8 shifts x $C^4X$ (5 Toffolis) = 40 Toffolis | `shift2_toffolis` 649-657, `common.mcx_toffoli_count` ($2n-3$) |
+| $O_c$ controlled shifts per query | 4 shifts x $C^3X$ (3 Toffolis, 2 ANDs) = 12 Toffolis, 8 ANDs | 8 shifts x $C^4X$ (5 Toffolis, 3 ANDs) = 40 Toffolis, 24 ANDs | `shift2_toffolis`, `shift2_ands`, `common.mcx_toffoli_count` ($2n-3$) |
 | $O_A$ synthesized rotations per query | 2 | 2 | `oa_angles` 626-631, `oa_synthesized_rotations` 640-646 |
-| projector phase, $d+1 = 85$ of them | 8 Toffolis + 2 rotations | same | assumptions `projector_toffolis_2028`, `projector_rotations_2028` |
+| projector phase, $d = 84$ of them | 8 Toffolis (4 ANDs) + 2 rotations | same | assumptions `projector_toffolis_2028`, `projector_rotations_2028` |
 
 On L = 4 the $+2\hat\mu$ and $-2\hat\mu$ shifts land on the same site, which is what allows the merge. At $s = 4.32$, Eq. 25 gives $\theta_0 = 0$, so the controlled $R_y(\theta_0)$ is the identity and is not synthesized. Only the $\theta_1 = 5.509$ rotations are, which is why both ends carry 2 rotations per query and not the 2-4 that generic angles would need. Each shot then holds $N_\mathrm{rot} = 2d + 2(d+1) = 338$ synthesized rotations, and
 
 $$\varepsilon_\mathrm{syn} = 0.1\,\mathrm{tol} = 1.784\times10^{-4},\quad \varepsilon_\mathrm{rot} = \sqrt{\varepsilon_\mathrm{syn}/N_\mathrm{rot}} = 7.266\times10^{-4},\quad t_\mathrm{rot} = 1.15\log_2(1/\varepsilon_\mathrm{rot}) + 9.2 = 21.19\ \mathrm{T}$$
 
-(`common.eps_rot_for`, `common.t_per_rotation`). With 7 T per Toffoli, a query costs 126.4 or 322.4 T and a projector phase costs 98.38 T, so
+(`common.eps_rot_for`, `common.t_per_rotation`). Since ruling R1 (H. Lamm, 2026-12-20) each Toffoli is a temporary AND at 4 T erased by measurement at 0 T; the last Toffoli of a C^nX ladder writes into a spare workspace qubit (the merged C^3X uses 2 of the 3, the literal C^4X all 3) and is copied onto the site bit by a CNOT. A query costs 74.4 or 138.4 T and a projector phase costs 58.37 T, so
 
-$$N_T = d\,T_\mathrm{query} + (d+1)\,T_\mathrm{phase} = 1.898\times10^4\ \text{to}\ 3.544\times10^4,$$
+$$N_T = d\,T_\mathrm{query} + d\,T_\mathrm{phase} = 1.115\times10^4\ \text{to}\ 1.653\times10^4,$$
 
-which is 2.82-5.27x below the $10^5$ cap. The primitive breakdown is the literal end and sums to its total:
+which is 6.05-8.97x below the $10^5$ cap (at 7 T per Toffoli, before the ruling: 1.888e4-3.534e4). The primitive breakdown is the literal end and sums to its total:
 
 | primitive | count | T each | T total | status |
 |---|---|---|---|---|
-| `O_c_controlled_shift_toffolis` | 3360 | 7 | 23520 | COMPILED |
-| `O_A_entry_rotations` | 168 | 21.19 | 3560 | COMPILED |
-| `projector_phase_toffolis` | 680 | 7 | 4760 | SCALING |
-| `projector_phase_rotations` | 170 | 21.19 | 3602 | SCALING |
+| `O_c_controlled_shift_toffolis` (ANDs) | 2016 | 4 | 8064 | COMPILED |
+| `O_A_entry_rotations` | 168 | 21.19 | 3559 | COMPILED |
+| `projector_phase_toffolis` (ANDs) | 336 | 4 | 1344 | SCALING |
+| `projector_phase_rotations` | 168 | 21.19 | 3559 | SCALING |
 
-**Shots, $\epsilon_l$ and wall time (765-778).** The shot count is $\mathrm{Var}/\varepsilon^2$ at Var = 1 and $\varepsilon = \mathrm{tol}$, giving $3.1408\times10^5$ shots (`shots_incoherent`). The required logical error rate is $p_f/N_T$ with $p_f = 0.1$, i.e. $2.821\times10^{-6}$ at the literal end, which binds, and $5.269\times10^{-6}$ at the other. For the T-depth, the $O_A$ and phase rotations form one sequential chain on the flag and signal qubits, and $O_c$ runs underneath:
+**Shots, $\epsilon_l$ and wall time (765-778).** The shot count is $\mathrm{Var}/\varepsilon^2$ at Var = 1 and $\varepsilon = \mathrm{tol}$, giving $3.1408\times10^5$ shots (`shots_incoherent`). The required logical error rate is $p_f/N_T$ with $p_f = 0.1$, i.e. $6.051\times10^{-6}$ at the literal end, which binds, and $8.968\times10^{-6}$ at the other. For the T-depth, the $O_A$ and phase rotations form one sequential chain on the flag and signal qubits, and $O_c$ runs underneath:
 
-$$D_T = d\,(2t_\mathrm{rot}) + (d+1)(3 + 2t_\mathrm{rot}) = 84\times42.38 + 85\times45.38 = 7417,$$
+$$D_T = d\,(2t_\mathrm{rot}) + d\,(3 + 2t_\mathrm{rot}) = 84\times42.37 + 84\times45.37 = 7370,$$
 
-where 3 is the depth of the AND tree. $F^* = N_T/D_T = 2.56$-$4.78 < 10$, so the 10 factories behind 1 µs per T cannot be fed. Each shot is charged `corrected_shot_s` (538-540), $\max(N_T\cdot 1\,\mu\mathrm s,\ D_T\cdot 10\,\mu\mathrm s) + t_0 = 74.27$ ms. The run is $2.333\times10^4$ s = 6.48 h, against 1.66-3.10 h at the 1 µs-per-T baseline. The total T is $5.961\times10^9$-$1.113\times10^{10}$. The 6.48 h assumes the 2.6-4.8 factories a shot can feed. On one factory a shot is $N_T\times10\,\mu$s, and the demo takes 16.6-30.9 h (`test_2028_depth_and_factories`). Either way it finishes far inside a year (`factories_for_1yr` < $4\times10^{-3}$).
+where 3 is the depth of the AND tree. $F^* = N_T/D_T = 1.51$-$2.24 < 10$, so the 10 factories behind 1 µs per T cannot be fed. Each measured AND erasure on the longest path costs one reaction time, so the shot runs on the reaction depth $D_R = D_T + D_M$ of the explicit circuit, 7455 (merged) to 8095 (literal), from `circuits/ch04_logdet_staggered/counts.json` (`circuit_reaction_depth_2028`, `meas_layer_s` = `common.MEAS_LAYER_TIME_S`). Each shot is charged `corrected_shot_s`, $\max(N_T\cdot 1\,\mu\mathrm s,\ D_R\cdot 10\,\mu\mathrm s) + t_0 = 74.7$-$81.1$ ms. The run is $2.345$-$2.546\times10^4$ s = 6.51-7.07 h, against 0.98-1.45 h at the 1 µs-per-T baseline. The total T is $3.502\times10^9$-$5.191\times10^{9}$. The 6.51-7.07 h assumes the two to three factories a shot can feed. On one factory a shot is $N_T\times10\,\mu$s, and the demo takes 9.7-14.4 h (`test_2028_depth_and_factories`). Either way it finishes far inside a year (`factories_for_1yr` < $2\times10^{-3}$).
 
 **The gauged $V = 4^4$ comparison (780-788).** This is a different circuit. Loading links costs $D^2V\log_2V = 32768$ units per query at one T per unit (`scaling_prefactor`, uncited), so the shot is $84\times 32768 = 2.753\times10^6$ T, 27.5x the cap. The two levers are LCU compression (3-10x) and block-encoding one sublattice (2x), together 6-20x. At the top of that range the shot is still $1.376\times10^5$ T, 1.38x the cap.
 
@@ -238,20 +241,20 @@ The same formulas give 20 + 4 + 4 + 12 + 50 = **90 LQ** and $N_T = 5000\times 4\
 
 | era | label | LQ | T per shot | other keys |
 |---|---|---|---|---|
-| 2028 | log det W, free staggered V=4^4 (Hadamard test) | 18 | 18978.4-35442.4 | eps_l 2.821e-6, shots 314075.1, lq_qme_route 34, degree 84 |
+| 2028 | log det W, free staggered V=4^4 (Hadamard test) | 19 | 11150.4-16526.4 | eps_l 6.051e-6, shots 314075.1, lq_qme_route 35, degree 84 |
 | 2033 | Tr M^-1, SU(3) staggered V=8^3x16, kappa~1e2 (success-probability readout) | 83 | 212992000 | eps_l 4.695e-10, shots_first 13877.8-40401.1, shots_campaign 93675.0-272707.3, n_cfg_campaign 3 |
 | 2033 | Banks-Casher mode number, V=8^3x16, a=0.15 fm (demonstration) | 83 | 183173120-272629760 | eps_l 3.668e-10, shots 10979.8-17247.1 |
 | codesign | Tr M^-1, V=24^3x48, kappa~1e3, d_inv~5e3 (before reduction) | 90 | 256659922982.3 | eps_l 1e-12, codesign true |
 
-Table 1.1 of the paper (the chapter list in the overview) prints "18 LQ, 1.9-3.5e4 T" for 2028 and "83 LQ, 2.1e8 T" for 2033. `PUBLISHED` (lines 1311-1331) holds the box values the model is checked against at a 2% tolerance: (18, 1.9e4-3.5e4), (83, 2.1e8) and (90, 2.6e11).
+Table 1.1 of the paper (the chapter list in the overview) prints "19 LQ, 1-2e4 T" for 2028 and "83 LQ, 2.1e8 T" for 2033. `PUBLISHED` (lines 1311-1331) holds the box values the model is checked against at a 2% tolerance: (19, 1.1e4-1.7e4, at 3% since ruling R1), (83, 2.1e8) and (90, 2.6e11).
 
 Two sets of tests pin these numbers. The first runs in every layout:
 
 - `test_published_is_the_box_as_printed`: LQ and T of all three eras against `PUBLISHED`.
-- `test_instance_rows_carry_model_numbers`: the `resources.json` rows equal the model (18 LQ, QME route 34, degree 84, $3.1408\times10^5$ shots).
-- `test_2028_register_18_and_34`, `test_2028_per_query_t`, `test_2028_per_shot_range`: the register, the 126-322 T query, the 98 T phase, $1.898\times10^4$/$3.544\times10^4$ per shot, the 2.8/5.3 margins and the breakdown.
+- `test_instance_rows_carry_model_numbers`: the `resources.json` rows equal the model (19 LQ, QME route 35, degree 84, $3.1408\times10^5$ shots).
+- `test_2028_register_18_and_34`, `test_2028_per_query_t`, `test_2028_per_shot_range`: the register, the 74-138 T query, the 58 T phase, $1.115\times10^4$/$1.653\times10^4$ per shot, the 6.1/9.0 margins and the breakdown.
 - `test_2028_accuracy_statement`, `test_2028_rotations_and_synthesis_error`, `test_2028_rtol_tolerance_per_circuit`: tol, $d$, the 1%/1%/0.1% budget and $\varepsilon_\mathrm{rot}$.
-- `test_2028_shots_wall_time_and_eps_l`: $3.1\times10^5$ shots, $\epsilon_l \lesssim 2.8\times10^{-6}$, $6.0\times10^9$-$1.1\times10^{10}$ T.
+- `test_2028_shots_wall_time_and_eps_l`: $3.1\times10^5$ shots, $\epsilon_l \lesssim 6.1\times10^{-6}$, $3.5$-$5.2\times10^{9}$ T.
 - `test_2028_gauged_instance_does_not_fit`: the gauged 4^4 comparison.
 - `test_r9_exports_2028_and_2033`: the seven depth and factory exports are present, and $F^* = N_T/D_T$ holds.
 - `test_depth_budget_rule`: $p_f/\epsilon_l = 10^7, 10^9, 10^{11}$.
@@ -262,7 +265,7 @@ Two sets of tests pin these numbers. The first runs in every layout:
 
 The second set checks the model's numbers and then the chapter's printed strings. In this repository the model checks run and pass, and pytest reports the test as skipped when it reaches the chapter text. A few model checks come after the first chapter-text check and run only in the paper tree: the Banks-Casher $\epsilon_l = 3.7\times10^{-10}$, the amplitude-amplification $6.4\times10^8$ T and $1.6\times10^{-10}$, and the $4.3\times10^5$ per-query T (`test_2033_per_shot_t`), and the $F^* = 10$ perturbation (`test_2033_depth_factories_and_walls`).
 
-- `test_2028_depth_and_factories`: 74 ms, 6.5 h, $F^* = 2.6$-4.8.
+- `test_2028_depth_and_factories`: the circuit's reaction depth 7455-8095, 75-81 ms, 6.5-7.1 h, $F^* = 1.5$-2.2.
 - `test_2033_register_addends`, `test_register_scales_as_log_V`: 83, 71, 86, 98.
 - `test_2033_per_shot_t`: $2.1\times10^8$, $\epsilon_l \lesssim 4.7\times10^{-10}$ and $3.7\times10^{-10}$.
 - `test_2033_p_readout_two_tiers`: $P$, $1.4$-$4.0\times10^4$ and $0.94$-$2.7\times10^5$ shots, $3.0$-$8.6\times10^{12}$ and $2.0$-$5.8\times10^{13}$ T.
@@ -302,4 +305,4 @@ The 2028 count is therefore gate-level throughout, with assumptions stated per p
 
 ## 8. Conventions used
 
-The shared conventions are set out in the top-level [README](../../README.md) and `docs/CONTRACT.md`. Logical qubits count the algorithmic register only, without factories. A Toffoli is 7 T (`toffoli_convention = "textbook"`). Rotations use the full synthesis fit $1.15\log_2(1/\varepsilon) + 9.2$, with $\varepsilon_\mathrm{rot} = \sqrt{\varepsilon_\mathrm{syn}/N_\mathrm{rot}}$ from the circuit's own rotation count (R-TOL). The fault budget is $p_f = 0.1$ expected faults per shot. Wall times are serial on one machine at 1 µs per T plus 0.1 ms per shot, with a $10\,\mu$s reaction time per T-depth layer wherever $F^* < 10$. The chapter departs from the report default in one place: its synthesis budget is $0.1\times$ the polynomial tolerance (`synth_to_poly_2028`, `synth_to_poly_2033`) rather than `EPS_SYN = 1e-2`, because the accuracy claim rests on that tolerance.
+The shared conventions are set out in the top-level [README](../../README.md) and `docs/CONTRACT.md`. Logical qubits count the algorithmic register only, without factories. A Toffoli is a temporary AND at 4 T with measured uncompute at 0 T (`toffoli_convention = "and"`, ruling R1 of 2026-12-20); each measured erasure on the longest path adds one reaction time (ruling of the same day). Rotations use the full synthesis fit $1.15\log_2(1/\varepsilon) + 9.2$, with $\varepsilon_\mathrm{rot} = \sqrt{\varepsilon_\mathrm{syn}/N_\mathrm{rot}}$ from the circuit's own rotation count (R-TOL). The fault budget is $p_f = 0.1$ expected faults per shot. Wall times are serial on one machine at 1 µs per T plus 0.1 ms per shot, with a $10\,\mu$s reaction time per T-depth layer wherever $F^* < 10$. The chapter departs from the report default in one place: its synthesis budget is $0.1\times$ the polynomial tolerance (`synth_to_poly_2028`, `synth_to_poly_2033`) rather than `EPS_SYN = 1e-2`, because the accuracy claim rests on that tolerance.

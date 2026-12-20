@@ -543,6 +543,14 @@ def test_gate_set_and_counts_are_walked_from_the_circuit():
         assert (w["total"]["toffoli"], w["total"]["rot"], w["total"]["t"]) == (*expect[variant], 0)
         assert all(b["toffoli"] == 0 for name, b in w["blocks"].items() if name not in ("O_c", "proj_and"))
         assert all(b["rot"] == 0 for name, b in w["blocks"].items() if name not in ("O_A", "proj_rot", "had"))
+    # ruling R1 (2026-12-20): every ccx is an AND, its measured erasure, or an in-place ladder Toffoli (AND into a
+    # spare + CNOT + erasure). A C^nX ladder is n - 1 ANDs at 4 T; the projector tree 4 ANDs per phase.
+    ands = {"literal": d * (8 * 3 + 4), "merged": d * (4 * 2 + 4), "compact": d * 5 + (d - 1) * 4}
+    for variant, w in (("literal", lit), ("merged", mer), ("compact", com)):
+        t = w["total"]
+        assert t["and"] + t["erase"] + t["inplace"] == t["toffoli"] and t["and"] == t["erase"]
+        assert t["and"] + t["inplace"] == ands[variant]
+        assert count.t_total(t, mdl["eps_syn"])["t_toffoli"] == 4 * ands[variant]
 
 
 def test_low_coordinate_bits_are_never_acted_on():
@@ -592,6 +600,12 @@ def test_counts_json_is_current():
         assert abs(a - fresh["t_report_convention_model_eps_syn"]["t_total"]) < 1e-6
         assert abs(stored["variants"][variant]["t_depth"]["commuting"]["t_depth"]
                    - fresh["t_depth"]["commuting"]["t_depth"]) < 1e-6
+        assert abs(stored["variants"][variant]["reaction_depth"]["commuting"]["t_depth"]
+                   - fresh["reaction_depth"]["commuting"]["t_depth"]) < 1e-6
+    # the model carries the walked reaction depth of the merged and literal ends (ruling 2026-12-20)
+    for k, variant in enumerate(("merged", "literal")):
+        assert abs(mdl["ends"][variant]["reaction_depth"][0]
+                   - stored["variants"][variant]["reaction_depth"]["commuting"]["t_depth"]) < 1e-6
 
 
 def test_rz_classification_and_generic_instance_rotation_count():
@@ -621,6 +635,21 @@ def test_t_depth_walker_on_small_circuits():
     assert count.t_depth(qc, 20.0, "as_written")["t_depth"] == 22
     qc.ccx(0, 1, 2)                                          # target on qubit 2 again: after the rz
     assert count.t_depth(qc, 20.0, "commuting")["t_depth"] == 22
+    # an AND onto a work qubit and its measured erasure (ruling 2026-12-20): the erasure is a layer only in the
+    # reaction depth; an in-place ccx onto a data qubit is an AND into a spare plus an erasure
+    from qiskit import QuantumRegister
+    a_, w_ = QuantumRegister(3, "site"), QuantumRegister(1, "work")
+    qc = QuantumCircuit(a_, w_)
+    qc.ccx(a_[0], a_[1], w_[0])
+    qc.ccx(a_[0], a_[1], w_[0])
+    assert count.toffoli_roles(qc) == ["and", "erase"]
+    assert count.t_depth(qc, 20.0)["t_depth"] == 1 and count.t_depth(qc, 20.0, w_measure=1.0)["t_depth"] == 2
+    qc.ccx(a_[0], a_[1], a_[2])
+    assert count.toffoli_roles(qc)[-1] == "inplace"
+    # commuting: the in-place AND shares only controls with the first, so it runs beside it
+    assert count.t_depth(qc, 20.0)["t_depth"] == 1 and count.t_depth(qc, 20.0, w_measure=1.0)["t_depth"] == 2
+    assert (count.t_depth(qc, 20.0, "as_written")["t_depth"] == 2
+            and count.t_depth(qc, 20.0, "as_written", w_measure=1.0)["t_depth"] == 4)
     qc = QuantumCircuit(2)
     qc.rz(0.3, 0)
     qc.cx(0, 1)

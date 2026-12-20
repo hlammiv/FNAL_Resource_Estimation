@@ -5,7 +5,12 @@ line items of the chapter model (estimates/ch04_hybrid_lqcd.py, run here, never 
     python count.py --qasm     # also writes the OpenQASM 3 files
 
 Conventions (estimates/common.py, imported):
-    Toffoli            7 T                      common.toffoli_t(n, "textbook")
+    Toffoli            ruling R1 of 2026-12-20 (H. Lamm): every ccx is read by its role. A ccx onto a clean
+                       work or signal qubit is a temporary AND, 4 T (common.toffoli_t(n, "and"),
+                       arxiv_1709_06648). A ccx onto a qubit that holds an AND erases it by measurement and a
+                       Clifford fix-up, 0 T. A ccx onto a data qubit (the last Toffoli of a C^nX ladder) is an
+                       AND into a spare work qubit, a CNOT onto the data qubit and a measured erasure, 4 T. The
+                       QASM keeps the ccx gates.
     arbitrary rz       1.15 log2(1/eps) + 9.2   common.t_per_rotation(eps)
     eps_rot            sqrt(eps_syn / N_rot)    common.eps_rot_for(N_rot, eps_syn), N_rot from the circuit
     eps_syn            the chapter model's departure, 0.1 x the polynomial tolerance (model intermediate
@@ -13,7 +18,9 @@ Conventions (estimates/common.py, imported):
 An rz whose angle is a multiple of pi/4 is exact: Clifford for even multiples, one T for odd ones.
 
 T-depth. Weighted longest path through the circuit. Weights follow the model (its 't_depth_per_shot'):
-one layer per Toffoli, t_rot layers per arbitrary rotation, one layer per exact T. Two orderings:
+one layer per AND, t_rot layers per arbitrary rotation, one layer per exact T, erasures 0. Reaction depth
+(ruling 2026-12-20): the same path with one more layer per measured erasure (the spare's erasure after an
+in-place AND included); independent erasures in one layer count once. Two orderings:
     commuting    a gate waits only for earlier gates it does not commute with. Two gates commute here when,
                  on every qubit they share, both are diagonal (controls, rz, s, t) or both are X-type
                  (targets of cx/ccx, x). This is the model's convention: O_c runs under the O_A rotations.
@@ -37,7 +44,7 @@ import build                                                                    
 from estimates.common import EPS_SYN, eps_rot_for, t_per_rotation, toffoli_t        # noqa: E402
 from estimates.ch04_hybrid_lqcd import Assumptions, PUBLISHED, model                # noqa: E402
 
-TOFFOLI_CONVENTION = "textbook"
+TOFFOLI_CONVENTION = "and"
 CLIFFORD_1Q = {"h", "x", "y", "z", "s", "sdg"}
 IGNORED = {"measure", "barrier"}
 BLOCK_ORDER = ("prep", "had", "D_s", "O_A", "O_c", "proj_and", "proj_rot")
@@ -71,9 +78,32 @@ def gate_class(inst) -> str:
     raise ValueError(f"gate {name!r} is outside the counted gate set")
 
 
+def toffoli_roles(qc) -> list:
+    """For each instruction: 'and' (ccx onto a clean ancilla), 'erase' (ccx onto an ancilla holding an AND),
+    'inplace' (ccx onto a data qubit: AND into a spare + CNOT + erase), or None. Asserts that every AND is erased."""
+    anc = {qc.find_bit(q).index for r in qc.qregs if r.name in ("work", "sig") for q in r}
+    live, roles = set(), []
+    for inst in qc.data:
+        if inst.operation.name != "ccx":
+            roles.append(None)
+            continue
+        t = qc.find_bit(inst.qubits[2]).index
+        if t not in anc:
+            roles.append("inplace")
+        elif t in live:
+            live.discard(t)
+            roles.append("erase")
+        else:
+            live.add(t)
+            roles.append("and")
+    assert not live, "an AND was left on an ancilla"
+    return roles
+
+
 def walk_counts(qc) -> dict:
     """Totals and per-block counts, from the circuit data and the block marks."""
-    keys = ("toffoli", "rot", "t", "cx", "clifford_1q")
+    keys = ("toffoli", "rot", "t", "cx", "clifford_1q", "and", "erase", "inplace")
+    roles = toffoli_roles(qc)
     owner = [None] * len(qc.data)
     instances: dict = {}
     for name, start, stop in build.block_marks(qc):
@@ -93,6 +123,9 @@ def walk_counts(qc) -> dict:
             raise ValueError(f"instruction {i} ({inst.operation.name}) is in no block")
         blocks[owner[i]][c] += 1
         total[c] += 1
+        if roles[i]:
+            blocks[owner[i]][roles[i]] += 1
+            total[roles[i]] += 1
         used.update(qc.find_bit(q).index for q in inst.qubits)
     for name in blocks:
         blocks[name]["marked_segments"] = instances[name]
@@ -119,20 +152,25 @@ def _roles(inst) -> list:
     return ["o"] * n
 
 
-def t_depth(qc, t_rot: float, ordering: str = "commuting") -> dict:
-    """Weighted longest path. Returns the depth and what lies on one longest path."""
+def t_depth(qc, t_rot: float, ordering: str = "commuting", w_measure: float = 0.0) -> dict:
+    """Weighted longest path. Returns the depth and what lies on one longest path. w_measure = 1 gives the
+    reaction depth: each measured erasure (and the spare's erasure after an in-place AND) one more layer."""
     if ordering not in ("commuting", "as_written"):
         raise ValueError(ordering)
-    weight = {"toffoli": 1.0, "rot": float(t_rot), "t": 1.0}
+    weight = {"rot": float(t_rot), "t": 1.0}
+    tweight = {"and": 1.0, "inplace": 1.0 + w_measure, "erase": w_measure}
+    troles = toffoli_roles(qc)
     n = qc.num_qubits
     zero = (0.0, 0, 0, 0)                                    # (time, toffolis, rotations, exact T) on the path
     fin = {r: [zero] * n for r in "zxo"}
     best = zero
-    for inst in qc.data:
+    for i, inst in enumerate(qc.data):
         c = gate_class(inst)
         if c == "ignored":
             continue
         roles = _roles(inst) if ordering == "commuting" else ["o"] * len(inst.qubits)
+        if troles[i] == "erase" and ordering == "commuting":
+            roles = ["z", "z", "o"]                          # measure the AND qubit, CZ fix-up on the controls
         qs = [qc.find_bit(q).index for q in inst.qubits]
         start = zero
         for q, r in zip(qs, roles):
@@ -140,7 +178,8 @@ def t_depth(qc, t_rot: float, ordering: str = "commuting") -> dict:
             for w in waits:
                 if fin[w][q][0] > start[0]:
                     start = fin[w][q]
-        end = (start[0] + weight.get(c, 0.0), start[1] + (c == "toffoli"), start[2] + (c == "rot"),
+        w = tweight[troles[i]] if c == "toffoli" else weight.get(c, 0.0)
+        end = (start[0] + w, start[1] + (troles[i] in ("and", "inplace")), start[2] + (c == "rot"),
                start[3] + (c == "t"))
         for q, r in zip(qs, roles):
             if end[0] >= fin[r][q][0]:
@@ -153,12 +192,13 @@ def t_depth(qc, t_rot: float, ordering: str = "commuting") -> dict:
 
 def t_total(counts: dict, eps_syn: float) -> dict:
     """T under the report convention for one circuit, with its own eps_rot (common.eps_rot_for)."""
-    n_rot, n_tof, n_t = counts["rot"], counts["toffoli"], counts["t"]
+    n_rot, n_t = counts["rot"], counts["t"]
+    n_and = counts["and"] + counts["inplace"]                # erasures are 0 T
     eps = eps_rot_for(n_rot, eps_syn) if n_rot else float("nan")
     t_rot = t_per_rotation(eps) if n_rot else 0.0
-    return {"eps_syn": eps_syn, "eps_rot": eps, "t_per_rotation": t_rot,
-            "t_toffoli": toffoli_t(n_tof, TOFFOLI_CONVENTION), "t_rotations": n_rot * t_rot, "t_fixed": n_t,
-            "t_total": toffoli_t(n_tof, TOFFOLI_CONVENTION) + n_rot * t_rot + n_t}
+    return {"eps_syn": eps_syn, "eps_rot": eps, "t_per_rotation": t_rot, "n_and": n_and,
+            "t_toffoli": toffoli_t(n_and, TOFFOLI_CONVENTION), "t_rotations": n_rot * t_rot, "t_fixed": n_t,
+            "t_total": toffoli_t(n_and, TOFFOLI_CONVENTION) + n_rot * t_rot + n_t}
 
 
 def model_items() -> dict:
@@ -183,6 +223,7 @@ def model_items() -> dict:
             "t_per_rotation": (i["t_per_rotation"][k], "intermediates t_per_rotation"),
             "t_total": (r.hard_ops[k], f"{src}.hard_ops"),
             "t_depth": (i["t_depth_per_shot"][k], "intermediates t_depth_per_shot"),
+            "reaction_depth": (i["reaction_depth_per_shot"][k], "intermediates reaction_depth_per_shot"),
         }
     return {"ends": ends, "eps_syn": i["eps_syn"], "d": d, "projector_phases": n_phase,
             "published_lq": PUBLISHED["2028"].lq, "published_hard_ops": PUBLISHED["2028"].hard_ops,
@@ -199,15 +240,18 @@ def count_variant(variant: str, mdl: dict) -> dict:
     t_model_budget = t_total(tot, mdl["eps_syn"])
     t_default_budget = t_total(tot, EPS_SYN)
     depth = {o: t_depth(qc, t_model_budget["t_per_rotation"], o) for o in ("commuting", "as_written")}
+    react = {o: t_depth(qc, t_model_budget["t_per_rotation"], o, 1.0) for o in ("commuting", "as_written")}
     out = {
         "gates": len(qc.data), "ops": {k: int(v) for k, v in qc.count_ops().items()},
         "logical_qubits": w["qubits_allocated"], "qubits_touched_by_a_gate": w["qubits_touched_by_a_gate"],
         "registers": w["registers"],
-        "n_toffoli": tot["toffoli"], "n_rot": tot["rot"], "n_t_fixed": tot["t"], "n_cx": tot["cx"],
+        "n_toffoli": tot["toffoli"], "n_and": tot["and"], "n_inplace": tot["inplace"], "n_erase": tot["erase"],
+        "n_rot": tot["rot"], "n_t_fixed": tot["t"], "n_cx": tot["cx"],
         "n_clifford_1q": tot["clifford_1q"],
         "t_report_convention_model_eps_syn": t_model_budget,
         "t_report_convention_default_eps_syn": t_default_budget,
         "t_depth": depth,
+        "reaction_depth": react,
         "blocks": {name: blk[name] for name in BLOCK_ORDER if name in blk},
     }
     if variant in mdl["ends"]:
@@ -223,6 +267,7 @@ def count_variant(variant: str, mdl: dict) -> dict:
             "t_per_rotation": t_model_budget["t_per_rotation"],
             "t_total": t_model_budget["t_total"],
             "t_depth": depth["commuting"]["t_depth"],
+            "reaction_depth": react["commuting"]["t_depth"],
         }
         out["comparison"] = [{"item": k, "circuit": circ[k], "model": m[k][0], "ratio": circ[k] / m[k][0],
                               "model_source": m[k][1]} for k in circ]
@@ -239,10 +284,12 @@ def main(write_qasm: bool = False) -> dict:
                      "theta_1": inst.thetas[1], "d": poly["d"], "shift": poly["shift"],
                      "lp_error": poly["lp_error"], "qsp_residual": poly["qsp_residual"]},
         "conventions": {
-            "toffoli": "7 T, common.toffoli_t(n, 'textbook')",
+            "toffoli": "ruling R1 2026-12-20: AND 4 T (common.toffoli_t(n, 'and')), measured erasure 0 T, in-place "
+                       "ccx = AND into a spare + CNOT + measured erasure 4 T",
             "rotation": "common.t_per_rotation(common.eps_rot_for(N_rot, eps_syn)), N_rot counted from the circuit",
             "eps_syn_model": mdl["eps_syn"], "eps_syn_default": EPS_SYN,
-            "t_depth": "weighted longest path: 1 per Toffoli, t_per_rotation per arbitrary rz, 1 per exact T. "
+            "t_depth": "weighted longest path: 1 per AND, t_per_rotation per arbitrary rz, 1 per exact T, erasures 0. "
+                       "reaction_depth: the same with 1 per measured erasure (ruling 2026-12-20). "
                        "'commuting' lets gates that share only same-type qubits overlap (the model's convention), "
                        "'as_written' orders every pair of gates that share a qubit",
             "single_machine": "all counts are per shot of one circuit on one machine",
@@ -267,8 +314,9 @@ def _print(result: dict) -> None:
               f"T {t['t_total']:.1f} at {t['t_per_rotation']:.3f} T per rotation "
               f"(default eps_syn: {c['t_report_convention_default_eps_syn']['t_total']:.1f})")
         for o, dd in c["t_depth"].items():
-            print(f"   T-depth {o:10s} {dd['t_depth']:.1f}  ({dd['toffoli_layers_on_path']} Toffoli layers, "
-                  f"{dd['rotations_on_path']} rotations on the path)")
+            print(f"   T-depth {o:10s} {dd['t_depth']:.1f}  ({dd['toffoli_layers_on_path']} AND layers, "
+                  f"{dd['rotations_on_path']} rotations on the path); reaction depth "
+                  f"{c['reaction_depth'][o]['t_depth']:.1f}")
         for name, b in c["blocks"].items():
             print(f"   {name:9s} Toffoli {b['toffoli']:5d}  rot {b['rot']:4d}  T {b['t']:3d}  cx {b['cx']:4d}  "
                   f"1q Clifford {b['clifford_1q']:5d}")

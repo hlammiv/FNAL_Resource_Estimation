@@ -265,35 +265,38 @@ def test_2028_per_query_t():
     # app12:124-126: '84 BE queries at 126--322 T: shifts O_c in 12--40 Toffolis, entries O_A in 2
     # synthesized rotations'; '7 T per Toffoli; 21.2 T per rotation'
     assert I28["oc_toffolis_per_query"] == (4 * c.mcx_toffoli_count(3), 8 * c.mcx_toffoli_count(4)) == (12, 40)
-    assert I28["oc_t_per_query"] == (84, 280)
+    # ruling R1 (2026-12-20): a C^nX ladder is n - 1 ANDs at 4 T (the last into a spare), all erased by measurement
+    assert I28["oc_ands_per_query"] == (4 * 2, 8 * 3) == (8, 24)
+    assert I28["oc_t_per_query"] == (32, 96)
     assert I28["oa_rotations_per_query"] == (2, 2)
-    assert I28["t_per_toffoli"] == 7
+    assert I28["t_per_toffoli"] == 4
     lo, hi = I28["t_per_query"]
-    assert near(lo, 84 + 2 * T_LO, 1e-12) and round(lo) == 126
-    assert near(hi, 280 + 2 * T_HI, 1e-12) and round(hi) == 322
-    # CIRC1118-5: a degree-84 QSVT applies 84 controlled projector phases (was 85), 8 Toffolis + 2 rotations each
-    assert I28["projector_phases"] == 84
+    assert near(lo, 32 + 2 * T_LO, 1e-12) and round(lo) == 74
+    assert near(hi, 96 + 2 * T_HI, 1e-12) and round(hi) == 138
+    # CIRC1118-5: a degree-84 QSVT applies 84 controlled projector phases (was 85), 4 ANDs (measured uncompute,
+    # R1) + 2 rotations each
+    assert I28["projector_phases"] == 84 and I28["projector_ands_each"] == 4
     plo, phi = I28["t_per_projector_phase"]
-    assert near(plo, 56 + 2 * T_LO, 1e-12) and near(phi, 56 + 2 * T_HI, 1e-12)
-    assert round(plo) == round(phi) == 98
+    assert near(plo, 16 + 2 * T_LO, 1e-12) and near(phi, 16 + 2 * T_HI, 1e-12)
+    assert round(plo) == round(phi) == 58
 
 
 def test_2028_per_shot_range():
-    # app12:27,123,127: '1.9--3.5e4 T-gates', '2.8--5.3x margin' against the 1e5 cap (SYN-BUDGET)
-    lo = 84 * (84 + 2 * T_LO) + 84 * (56 + 2 * T_LO)                 # 18878.4
-    hi = 84 * (280 + 2 * T_HI) + 84 * (56 + 2 * T_HI)                # 35342.4
+    # app12 box: '1.1--1.7e4 T', '6.1--9.0x margin' against the 1e5 cap (R1 2026-12-20; was 1.9--3.5e4, 2.8--5.3x)
+    lo = 84 * (32 + 2 * T_LO) + 84 * (16 + 2 * T_LO)                 # 11150.4
+    hi = 84 * (96 + 2 * T_HI) + 84 * (16 + 2 * T_HI)                 # 16526.4
     assert I28["be_queries"] == 84 == I28["d"]
     assert near(R28.hard_ops[0], lo, 1e-12) and near(R28.hard_ops[1], hi, 1e-12)
-    assert near(R28.hard_ops[0], 18878.4, 1e-5) and near(R28.hard_ops[1], 35342.4, 1e-5)
-    assert near(R28.hard_ops[0], 1.9e4, 0.01) and near(R28.hard_ops[1], 3.5e4, 0.013)
+    assert near(R28.hard_ops[0], 11150.4, 1e-5) and near(R28.hard_ops[1], 16526.4, 1e-5)
+    assert round(R28.hard_ops[0], -3) == 1.1e4 and round(R28.hard_ops[1], -3) == 1.7e4
     assert I28["t_per_shot"] == R28.hard_ops
-    assert round(I28["margin_vs_cap"][0], 1) == 2.8 and round(I28["margin_vs_cap"][1], 1) == 5.3
+    assert round(I28["margin_vs_cap"][0], 1) == 6.1 and round(I28["margin_vs_cap"][1], 1) == 9.0
     assert R28.hard_ops[1] < A.t_cap_2028.lo
     # the breakdown is the literal end (the circuit as the paper draws it) and sums to it
     assert near(R28.breakdown_total(), R28.hard_ops[1], 1e-12)
     assert [p.name for p in R28.breakdown] == ["O_c_controlled_shift_toffolis", "O_A_entry_rotations",
                                                "projector_phase_toffolis", "projector_phase_rotations"]
-    assert [p.count for p in R28.breakdown] == [84 * 40, 84 * 2, 84 * 8, 84 * 2]
+    assert [p.count for p in R28.breakdown] == [84 * 24, 84 * 2, 84 * 4, 84 * 2]   # ANDs (R1 2026-12-20)
     assert [p.status for p in R28.breakdown] == [c.CircuitStatus.COMPILED, c.CircuitStatus.COMPILED,
                                                  c.CircuitStatus.SCALING, c.CircuitStatus.SCALING]
     assert all("ASSUMED" in p.note or "does not draw" in p.note or "Not drawn" in p.note for p in R28.breakdown)
@@ -367,10 +370,12 @@ def test_2028_accuracy_statement():
     assert all(near(x, c.eps_rot_for(1256, EPS_SYN28), 1e-12) for x in I28["eps_rot_unshifted"])
     lo, hi = I28["t_per_shot_unshifted"]
     tl = th = c.t_per_rotation(c.eps_rot_for(1256, EPS_SYN28))
-    assert near(lo, 314 * (84 + 2 * tl) + 314 * (56 + 2 * tl), 1e-12)
-    assert near(hi, 314 * (280 + 2 * th) + 314 * (56 + 2 * th), 1e-12)
-    assert near(lo, 0.72e5, 0.003) and near(hi, 1.3e5, 0.03)            # 7.19e4, 1.335e5
-    assert hi > A.t_cap_2028.lo > R28.hard_ops[1]                    # the shift is what brings it inside
+    assert near(lo, 314 * (32 + 2 * tl) + 314 * (16 + 2 * tl), 1e-12)
+    assert near(hi, 314 * (96 + 2 * th) + 314 * (16 + 2 * th), 1e-12)
+    assert near(lo, 4.31e4, 0.002) and near(hi, 6.32e4, 0.002)          # 4.306e4, 6.315e4
+    # since R1 (2026-12-20) the unshifted circuit fits as well; the shift saves 3.8x
+    assert A.t_cap_2028.lo > hi > R28.hard_ops[1]
+    assert round(hi / R28.hard_ops[1], 1) == 3.8
     assert I28["d_shifted_at_tolerance_1e-2"] == 48 and I28["d_unshifted_at_tolerance_1e-2"] == 112
     # LP degrees carried for the record
     assert I28["d_lp_at_lambda_min_0.16"] == 36 and I28["d_lp_at_tolerance_1e-3"] == 510
@@ -435,16 +440,15 @@ def test_2028_shots_wall_time_and_eps_l():
     assert I28["shot_overhead_s"] == 1e-4                            # report rule: ~0.1 ms per shot
     for w, t in zip(I28["wall_per_shot_s"], R28.hard_ops):
         assert near(w, t * 1e-6 + 1e-4, 1e-12)                       # T x 1 us + t0, one machine
-    assert round(1e3 * I28["wall_per_shot_s"][0]) == 19 and round(1e3 * I28["wall_per_shot_s"][1]) == 35
+    assert round(1e3 * I28["wall_per_shot_s"][0]) == 11 and round(1e3 * I28["wall_per_shot_s"][1]) == 17   # R1
     lo, hi = I28["wall_total_h"]
-    assert near(lo, 1.6557, 1e-3) and round(lo, 1) == 1.7            # 84 phases (CIRC1118-5); was 1.6645
-    assert near(hi, 3.0921, 1e-3) and round(hi, 1) == 3.1            # 84 phases (CIRC1118-5); was 3.1008
+    assert near(lo, 0.98152, 1e-3) and near(hi, 1.45054, 1e-3)       # R1 2026-12-20; was 1.6557, 3.0921
     for w, ws in zip(I28["wall_total_s"], I28["wall_per_shot_s"]):
         assert near(w, I28["shots"] * ws, 1e-12)                     # serial: shots x per-shot time
     assert R28.wall_time_s == I28["wall_total_corrected_s"]          # R10: the box quotes the depth-bound wall
-    assert near(I28["t_total"][0], 5.9e9, 0.01) and near(I28["t_total"][1], 1.1e10, 0.013)
-    assert near(R28.epsilon_l[0], 0.1 / R28.hard_ops[1], 1e-12)      # the literal, 3.5e4-T end binds
-    assert near(R28.epsilon_l[0], 2.8e-6, 0.011)                     # 2.829e-6 printed '<~ 2.8e-6' (84 phases)
+    assert round(I28["t_total"][0], -8) == 3.5e9 and round(I28["t_total"][1], -8) == 5.2e9   # R1 2026-12-20
+    assert near(R28.epsilon_l[0], 0.1 / R28.hard_ops[1], 1e-12)      # the literal, 1.7e4-T end binds
+    assert round(R28.epsilon_l[0], 7) == 6.1e-6                      # 6.05e-6 printed '<~ 6.1e-6' (R1)
     assert R28.epsilon_l[0] > A.eps_l_2028.lo                        # looser than the RFI's 1e-8
 
 
@@ -495,7 +499,7 @@ def test_2028_model_moves_under_perturbation():
     r = m.model(replace(A, d_log_2028=c.Assumed(36, "x")), "2028")
     t = c.t_per_rotation(c.eps_rot_for(36 * 2 + 36 * 2, EPS_SYN28))
     assert r.intermediates["rotations_per_shot"][1] == 144
-    assert near(r.hard_ops[1], 36 * (280 + 2 * t) + 36 * (56 + 2 * t), 1e-12)
+    assert near(r.hard_ops[1], 36 * (96 + 2 * t) + 36 * (16 + 2 * t), 1e-12)
     assert t < T_HI
     # and a looser budget fraction loosens every tolerance (4x the budget doubles eps_rot)
     r = m.model(replace(A, synth_to_poly_2028=c.Stated(0.4, "x")), "2028")
@@ -514,23 +518,30 @@ def test_2028_depth_and_factories():
     d = 84 * 2 * tr + 84 * (3 + 2 * tr)
     assert I28["t_depth_per_shot"] == (d, d) and near(d, 7.37e3, 0.001)
     f = I28["f_star"]
-    assert round(f[0], 1) == 2.6 and round(f[1], 1) == 4.8 and I28["baseline_ok"] == (False, False)
+    assert round(f[0], 1) == 1.5 and round(f[1], 1) == 2.2 and I28["baseline_ok"] == (False, False)
+    # ruling 2026-12-20 (R4): the wall takes the circuit's reaction depth, one layer per measured AND erasure
+    dr = I28["reaction_depth_per_shot"]
+    assert dr == A.circuit_reaction_depth_2028.value and round(dr[0]) == 7455 and round(dr[1]) == 8095
+    assert dr[0] > A.circuit_t_depth_2028.lo and I28["meas_layers_projector_model"] == 84 * 3
     w = I28["wall_per_shot_corrected_s"]
-    assert all(near(x, d * 1e-5 + 1e-4, 1e-12) for x in w) and round(1e3 * w[0]) == 74
+    assert all(near(x, y * 1e-5 + 1e-4, 1e-12) for x, y in zip(w, dr))
+    assert round(1e3 * w[0]) == 75 and round(1e3 * w[1]) == 81
     h = I28["wall_total_corrected_h"]
-    assert round(h[0], 1) == round(h[1], 1) == 6.4
+    assert round(h[0], 1) == 6.5 and round(h[1], 1) == 7.1
     assert I28["wall_campaign_s"] == I28["wall_total_corrected_s"] == R28.wall_time_s
     assert I28["wall_first_result_s"] is None
     assert max(I28["factories_for_1yr"]) < 1                        # one factory suffices for a year
-    # E29 verifier: on one factory a shot is N_T x 10 us, 0.19-0.35 s, and the demo 17-31 h
+    # E29 verifier: on one factory a shot is N_T x 10 us, 0.11-0.17 s, and the demo 9.7-14 h (R1, 2026-12-20)
     one = [t * 1e-5 * I28["shots"] / 3600 for t in R28.hard_ops]
-    assert round(one[0]) == 16 and round(one[1]) == 31
+    assert round(one[0], 1) == 9.7 and round(one[1]) == 14
+    # two to three factories reach the depth-bound wall: N_T / D_R = 1.5-2.0
+    assert [math.ceil(t / y) for t, y in zip(R28.hard_ops, dr)] == [2, 3]
     tex = (Path(__file__).resolve().parents[3] / "applications" / "app12_hybrid_lqcd.tex").read_text()
     # style pass 2026-10-08: the T-depth arithmetic and the box's 'single-config demo' wording went (prose anchors retired)
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "A shot can thus feed at most $2.6$--$4.8$ factories"
     # retired 2026-11-18: 'A shot thus cannot feed the ten factories ...' cut by RV1118-4c (depth-bound pointer instead)
-    for s_ in ("a shot is depth-bound at $74\\,$ms",
-               "$6.4$ h with three to five factories and $16$--$31$ h with one"):   # re-pinned 2026-11-12 (batch 6): sentence reworded, numbers unchanged
+    for s_ in ("a shot is depth-bound at $75$--$81\\,$ms",
+               "$6.5$--$7.1$ h with two to three factories and $9.7$--$14$ h with one"):   # re-pinned 2026-11-12 (batch 6): sentence reworded, numbers unchanged
         assert s_ in tex, s_
 
 
@@ -761,7 +772,7 @@ def test_e27_no_multiple_machines_in_tex_or_model():
     assert all(low[max(0, i.start() - 3):i.start()] == "lq " for i in re.finditer(r"\bmachines\b", low))
     assert low.count("machines") <= 1
     assert "The campaign runs serially on one machine and is depth-bound" in TEX   # re-pinned 2026-11-12 (batch 6): reworded, F* definition appended
-    assert "\\textbf{Wall time} & $74\\,$ms per shot; $6.4$ h for one configuration \\\\" in TEX                  # boxes carry final numbers only (E29)  # MD1117-20 2026-11-17: was '$6.5$ h on one machine for ...'
+    assert "\\textbf{Wall time} & $75$--$81\\,$ms per shot; $6.5$--$7.1$ h for one configuration \\\\" in TEX                  # boxes carry final numbers only (E29)  # MD1117-20 2026-11-17: was '$6.5$ h on one machine for ...'
     # style pass 2026-10-08: 'horizon' sentence went (prose anchor retired)
     s = m.Assumptions()
     for name in ("n_machines", "parallel_machines", "machines_for_horizon", "n_devices"):
@@ -898,7 +909,7 @@ def test_r9_exports_2028_and_2033():
 # --- bookkeeping ---------------------------------------------------------------------
 
 def test_published_is_the_box_as_printed():
-    assert m.PUBLISHED["2028"].lq == (19, 19) and m.PUBLISHED["2028"].hard_ops == (1.9e4, 3.5e4)   # SYN-BUDGET
+    assert m.PUBLISHED["2028"].lq == (19, 19) and m.PUBLISHED["2028"].hard_ops == (1.1e4, 1.7e4)   # R1 2026-12-20
     assert c.close(R28.lq, m.PUBLISHED["2028"].lq, m.PUBLISHED["2028"].rel_tol)
     assert c.close(R28.hard_ops, m.PUBLISHED["2028"].hard_ops, m.PUBLISHED["2028"].rel_tol)
     assert m.PUBLISHED["2033"].lq == (84, 84) and m.PUBLISHED["2033"].hard_ops == (2.1e8, 2.1e8)   # R3

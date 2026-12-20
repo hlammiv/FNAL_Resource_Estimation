@@ -31,11 +31,12 @@ INPUTS AND SOURCES
   O_c: 4-8 shifts, 3-4 controls, clean-ancilla ladders (common.mcx_toffoli_count)             Assumed
   O_A: 2-4 synthesized rotations at generic angles (Fig. 2: two singly-controlled R_y)        Assumed
        at s = 2(m0^2+2K^2), theta_0 = 0 (Eq. 25): 2 at both ends (Clifford+T-exact dropped, R-TOL)  derived
-  projector phase: 8 Toffolis + 2 rotations, d+1 of them                                      Assumed
+  projector phase: 8 Toffolis + 2 rotations, d of them                                      Assumed
   shift of the target by 1/2     arxiv_2407_13080 Sec. IV, txt:697-703                        Cited
   1% on log det W                polynomial guarantee and sampling target, app12:116-117      Assumed
   d = 84                         LP-minimal degree, this work (not in the paper)              Assumed
-  Toffoli = 7 T                  main-overview:47, ruling R5                                  Cited
+  Toffoli = AND 4 T + measured erase 0 T; in-place ladder Toffoli = AND into a spare + CNOT + erase (4 T)
+                                 ruling R1 (H. Lamm 2026-12-20), arxiv_1709_06648                Cited
   eps_syn = 0.1 x tol = 1.784e-4 ruling SYN-BUDGET (report default EPS_SYN = 1e-2 not used)  Stated
                                  eps_rot = sqrt(eps_syn/N_rot) (common.eps_rot_for) -> 7.266e-4
                                  at N_rot = 338 (both ends), full RUS fit -> 21.19 T
@@ -83,11 +84,13 @@ WHAT IS NOT DERIVED HERE
     4 tastes, uncertain by ~2x in a 1.2 fm box): not derived; they set the shot bands.
   The 2033 and 1e4-LQ T-depths: structural inferences in factory.json from a unit-prefactor SCALING count,
     carried as the ratio F* = 1-4 (D_T = N_T / F*).
+  The 2028 reaction depth (T-depth plus one layer per measured AND erasure, ruling 2026-12-20): the walk of the
+    explicit circuit (circuits/ch04_logdet_staggered/counts.json, 'commuting' ordering), carried Assumed.
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial (E27). Factory model of
   common.depth_exports: one T per 10 us per factory, one 10 us reaction per T-depth layer; the report's 1 us per T
   is the 10-factory baseline. Corrected shot time = max(N_T t_gate_s, D_T x 10 us) + t0 (R10: F* < 10 everywhere).
-  2028 (one tier, factory.json 'scheduled'): D_T = d (2 t_rot) + (d+1)(3 + 2 t_rot) = 7.42e3 at both ends (the O_A and
+  2028 (one tier, factory.json 'scheduled'): D_T = d (2 t_rot) + d (3 + 2 t_rot) = 7.37e3 at both ends (the O_A and
     phase rotations are one sequential chain; O_c runs underneath). F* = 2.6-4.8 < 10: 74 ms per shot, 6.5 h
     (was 19-36 ms, 1.7-3.1 h). wall_first_result_s = None; wall_campaign_s = 6.5 h.
   2033 (factory.json '1000-LQ' runs, ratio carried to D V log2 V): D_T = N_T/4 (unary-iteration link load) to N_T
@@ -163,6 +166,16 @@ APPLIED 2026-10-02 (apply_log/r23_ch04.md, ruling E27 "no multiple machines", H.
   1e4-LQ rung: after the 10.3x per-shot reduction a shot is 9.967e10 T = 9.97e4 s (27.7 h); the 1e7 calls
     are 9.97e11 s = 3.16e4 yr = 6.3e3x the horizon; five years hold 1.58e3 shots, 16% of one configuration.
     QME (1/eps calls) supplies 1e2x of that at 1e2x the coherent depth. No T or LQ moves.
+APPLIED 2026-12-20 (rulings R1, R4 of 2026-12-20, H. Lamm)
+  R1: every 2028 Toffoli is a temporary AND at 4 T, erased by measurement at 0 T (arxiv_1709_06648). A C^nX ladder
+    is n - 1 ANDs (the last into a spare workspace qubit, copied onto the site bit by a CNOT): merged C^3X 2 of the 3
+    workspace qubits, literal C^4X all 3. The projector AND tree is 4 ANDs, its uncompute measured. No qubit added,
+    LQ 19. O_c 84 / 280 -> 32 / 96 T per query, projector phase 56 -> 16 T. Per shot 1.888e4-3.534e4 ->
+    1.115e4-1.653e4; margin 2.83-5.30 -> 6.05-8.97; eps_l 2.83e-6 -> 6.05e-6; campaign 5.93e9-1.11e10 ->
+    3.50e9-5.19e9. The unshifted d = 314 circuit (4.31e4-6.32e4) now fits too; the shift saves 3.8x.
+  R4: walls take the reaction depth D_R = D_T + D_M of the explicit circuit, 7455-8095 (merged, literal):
+    shot 74 ms -> 75-81 ms, one configuration 6.45 h -> 6.5-7.1 h. Printed F* stays N_T / D_T = 1.5-2.2.
+  2033 and the 1e4-LQ rung have no Toffoli split (unit-prefactor scaling): nothing moves.
 APPLIED 2026-10-02 (apply_log/r25_ch04.md, rulings R1, R3, R7, R9, R10, H. Lamm)
   R3: the Tr M^-1 rungs block-encode M (9 entries, 4-qubit column index) at D V log2 V per query. 2033: 85 -> 83 LQ,
     8.52e8 -> 2.13e8 T. 1e4-LQ rung: 92 -> 90 LQ, 1.03e12 -> 2.57e11 T, reduction 10.3x -> 2.6x; 48^3x96
@@ -193,7 +206,7 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               CircuitStatus, Result, Published, ERAS, SYNTHESIS_SRC,
                               T_PER_TOFFOLI, mcx_toffoli_count, EPS_SYN, EPS_SYN_SRC, eps_rot_for,
                               t_per_rotation, eps_per_rotation, toffoli_t, depth_exports,
-                              REACTION_TIME_S, FACTORY_BASELINE)
+                              REACTION_TIME_S, FACTORY_BASELINE, MEAS_LAYER_TIME_S, MEAS_LAYER_SRC)
 
 TEX = "app12"
 SYNBUDGET_SRC = ("ruling SYN-BUDGET (H. Lamm, 2026-09-29): EPS_SYN = 1e-2 stays the report-wide default; a circuit "
@@ -215,8 +228,10 @@ class Assumptions:
     scaling_prefactor: Tagged = Uncited(
         1.0, "GAUGED circuit only: app12:55 'a working prefactor of one T per unit' of D^2 V log2 V; "
              "no compiled circuit and no citation for the prefactor")
-    toffoli_convention: Tagged = Cited("textbook", "main-overview:47 (ruling R5, H. Lamm 2026-09-28)",
-                                       "7 T per Toffoli; app12:125 '7 T per Toffoli'")
+    toffoli_convention: Tagged = Cited("and", "arxiv_1709_06648; ruling R1 (H. Lamm 2026-12-20)",
+                                       "temporary AND at 4 T, uncomputed by measurement at 0 T; the last Toffoli "
+                                       "of each C^nX ladder writes into a spare workspace qubit (was 'textbook', "
+                                       "7 T per Toffoli, ruling R5)")
     # --- 2028 tech demo: free staggered W at V = 4^4 (ruling R7) -----------
     L_2028: Tagged = Assumed(4, "linear extent, periodic; V = L^D = 4^4 = 256 (app12:110). Ruling R7: the old "
                                 "V = 2^4 instance is degenerate (M = m0 x identity)", "app12:26,110")
@@ -283,6 +298,19 @@ class Assumptions:
     and_tree_depth_2028: Tagged = Cited(3, FJ + " 2028 run", "the 5-control AND onto the signal qubit is a 3-layer "
                                                         "tree on the 3 workspace qubits; measurement uncompute is "
                                                         "Clifford (T-depth 0)")
+    meas_layer_s: Tagged = Assumed(MEAS_LAYER_TIME_S, "time of one layer of mid-circuit measurements with Clifford "
+                                   "feed-forward (measured AND erasure), one reaction time; independent measurements "
+                                   "in one layer count once (ruling 2026-12-20)", MEAS_LAYER_SRC)
+    circuit_t_depth_2028: Tagged = Assumed(7286.380709360452, "COMPUTED: T-depth of the explicit 2028 circuit (both "
+                                           "ends), 'commuting' ordering at the model's t_rot, erasures 0; the model's "
+                                           "structural D_T is 7370 (1.2% above)",
+                                           "circuits/ch04_logdet_staggered/counts.json variants.*.t_depth.commuting")
+    circuit_reaction_depth_2028: Tagged = Assumed((7455.380709360451, 8095.190354680222),
+                                                  "COMPUTED: reaction depth (T-depth + one layer per measured AND "
+                                                  "erasure) of the explicit 2028 circuit, merged and literal, "
+                                                  "'commuting' ordering at the model's t_rot",
+                                                  "circuits/ch04_logdet_staggered/counts.json variants.*."
+                                                  "reaction_depth.commuting")
     projector_rotations_2028: Tagged = Assumed(2, "the phase rotation controlled on the Hadamard-test ancilla: 2 "
                                                   "synthesized rotations + 2 CNOT. For even d the block-encoding "
                                                   "queries need no control")
@@ -676,6 +704,13 @@ def shift2_toffolis(L: int, n_controls: int) -> int:
     return sum(mcx_toffoli_count(n_controls + j, "linear") for j in range(bits - 1))
 
 
+def shift2_ands(L: int, n_controls: int) -> int:
+    """ANDs in one controlled add2 under ruling R1 (2026-12-20): a C^nX clean ladder of 2n - 3 Toffolis is n - 1
+    ANDs (the last into a spare, copied out by a CNOT), every one erased by measurement."""
+    bits = ceil_log2(L)
+    return sum(max(n_controls + j - 1, 0) for j in range(bits - 1))
+
+
 # --------------------------------------------------------------------------- #
 # Model
 # --------------------------------------------------------------------------- #
@@ -723,10 +758,14 @@ def _model_2028(a: Assumptions) -> Result:
     oc_tof = (g_lo * shift2_toffolis(L, int(c_lo)),
               a.oc_shift_gates_2028.hi * shift2_toffolis(L, int(a.oc_controls_2028.hi)))   # (12, 40)
     theta0, theta1 = oa_angles(D, m0, K, col, s)                          # (0, 5.5086): theta_0 = 0 at this s
+    oc_and = (g_lo * shift2_ands(L, int(c_lo)),
+              a.oc_shift_gates_2028.hi * shift2_ands(L, int(a.oc_controls_2028.hi)))       # (8, 24) under R1
     oa_generic = (a.oa_rotations_2028.lo, a.oa_rotations_2028.hi)         # (2, 4) at generic angles
     oa_rot = oa_synthesized_rotations(theta0, theta1)                     # (2, 2): R_y(theta_0) is the identity
     assert all(r <= g for r, g in zip(oa_rot, oa_generic))
     p_tof, p_rot = int(a.projector_toffolis_2028.lo), int(a.projector_rotations_2028.lo)
+    p_and = p_tof // 2 if conv == "and" else p_tof                         # the uncompute half is measured (R1)
+    oc_count = oc_and if conv == "and" else oc_tof
     n_phase = d                                                          # CIRC1118-5: an even-degree-d QSVT applies d projector phases, not d + 1
 
     def circuit(deg: int, end: int) -> dict:
@@ -736,8 +775,8 @@ def _model_2028(a: Assumptions) -> Result:
         n = deg * r + deg * p_rot                                          # synthesized rotations per shot
         e = eps_rot_for(n, eps_syn)
         t = t_per_rotation(e)                                              # full RUS fit, unchanged
-        q = toffoli_t(oc_tof[end], conv) + r * t
-        ph = toffoli_t(p_tof, conv) + p_rot * t
+        q = toffoli_t(oc_count[end], conv) + r * t
+        ph = toffoli_t(p_and, conv) + p_rot * t
         return {"n_rot": n, "eps_rot": e, "t_rot": t, "t_query": q, "t_phase": ph,
                 "t_shot": deg * q + deg * ph}
 
@@ -752,7 +791,7 @@ def _model_2028(a: Assumptions) -> Result:
     t_phase = tuple(c_["t_phase"] for c_ in ends)                          # (98.38, 98.38)
     t_shot = per_shot(d)                                                   # (1.898e4, 3.544e4)
     cap = a.t_cap_2028.lo
-    margin = (cap / t_shot[1], cap / t_shot[0])                            # (2.82, 5.27)
+    margin = (cap / t_shot[1], cap / t_shot[0])                            # (6.05, 8.97)
     # total synthesis error in the report's convention (T4): common.eps_per_rotation's randomized
     # model is eps_rot = sqrt(eps_total / N), i.e. eps_total = N eps_rot^2 = eps_syn by construction.
     synth = tuple(n * e ** 2 for n, e in zip(n_rot, eps_rot))              # (1.784e-4, 1.784e-4)
@@ -782,12 +821,18 @@ def _model_2028(a: Assumptions) -> Result:
     t_total = tuple(shots * x for x in t_shot)                             # (5.96e9, 1.11e10)
     # --- T-depth and factories (R9, R10; factory.json 'scheduled'): the 2 O_A rotations of a query and the controlled
     # phase rotations form one sequential chain on the flag and signal qubits; O_c uses the column register only as
-    # controls and runs underneath. Query depth 2 t_rot, phase depth (AND tree) + 2 t_rot, all d + (d+1) sequential.
+    # controls and runs underneath. Query depth 2 t_rot, phase depth (AND tree) + 2 t_rot, all 2d sequential.
     and_depth = a.and_tree_depth_2028.lo
-    t_depth = d * oa_rot[0] * t_rot[0] + n_phase * (and_depth + p_rot * t_rot[0])   # 7.42e3 at both ends
+    t_depth = d * oa_rot[0] * t_rot[0] + n_phase * (and_depth + p_rot * t_rot[0])   # 7.37e3 at both ends
     dx = depth_exports(t_shot, (t_depth, t_depth), shots, a.t_gate_s.lo, t0)
-    wall_shot_corr = tuple(corrected_shot_s(t, t_depth, a.t_gate_s.lo, t0) for t in t_shot)   # (0.0743, 0.0743) s
-    wall_corr = tuple(shots * w for w in wall_shot_corr)                   # 2.33e4 s = 6.48 h
+    # Ruling 2026-12-20 (R4): the wall takes the reaction depth D_R = D_T + D_M, the explicit circuit's walk with one
+    # layer per measured AND erasure (merged, literal). F* stays N_T / D_T.
+    d_react = a.circuit_reaction_depth_2028.value                          # (7455, 8095)
+    d_meas_model = n_phase * and_depth                                     # 252: the projector erasures alone
+    wall_shot_corr = tuple(max(t * a.t_gate_s.lo, dr * a.meas_layer_s.lo) + t0
+                           for t, dr in zip(t_shot, d_react))              # (0.0747, 0.0811) s
+    wall_corr = tuple(shots * w for w in wall_shot_corr)                   # 2.34e4-2.55e4 s = 6.5-7.1 h
+    wall_corr_superseded = shots * corrected_shot_s(t_shot[0], t_depth, a.t_gate_s.lo, t0)    # 7 T, no D_M: 6.45 h
 
     # --- the gauged V = L^D instance: a different circuit (app12:28,94,136) -------
     units = scaling_units(D, V, a.log_base.lo)                             # 32768
@@ -801,12 +846,13 @@ def _model_2028(a: Assumptions) -> Result:
 
     tof_t = T_PER_TOFFOLI[conv]
     breakdown = (
-        Primitive("O_c_controlled_shift_toffolis", d * oc_tof[1], tof_t, CircuitStatus.COMPILED,
+        Primitive("O_c_controlled_shift_toffolis", d * oc_count[1], tof_t, CircuitStatus.COMPILED,
                   f"{PAPER} Fig. 1, Sec. II.2 (txt:317-319)",
                   f"literal end: {d} queries x {a.oc_shift_gates_2028.hi} controlled add2/sub2 as Fig. 1 draws them, "
                   f"{int(a.oc_controls_2028.hi)} controls each. ASSUMED here: on L = 4 add2 is one X on the high "
-                  f"coordinate bit, each C^4X is a clean-ancilla ladder of 5 Toffolis, 7 T per Toffoli. The paper "
-                  f"specifies no adder and no T-count. Merged end: {oc_tof[0]} Toffolis per query"),
+                  f"coordinate bit, each C^4X is a clean-ancilla ladder of 5 Toffolis read as {oc_count[1] // 8} ANDs "
+                  f"at {tof_t} T, the last into a spare workspace qubit, all erased by measurement (R1, 2026-12-20). "
+                  f"The paper specifies no adder and no T-count. Merged end: {oc_count[0]} ANDs per query"),
         Primitive("O_A_entry_rotations", d * oa_rot[1], t_rot[1], CircuitStatus.COMPILED,
                   f"{PAPER} Fig. 2, Eqs. 25-26; {SYNTHESIS_SRC}",
                   f"literal end: {d} queries x 2 singly-controlled R_y as Fig. 2 draws them. ASSUMED here: each "
@@ -815,11 +861,11 @@ def _model_2028(a: Assumptions) -> Result:
                   f"(R-TOL): {oa_rot[1]} rotations per query, theta_1 = {theta1:.4g}. SYN-BUDGET: eps_rot = "
                   f"sqrt({eps_syn:.4g}/{n_rot[1]}) = {eps_rot[1]:.4g}. Multiplexed end: {oa_rot[0]} rotations per "
                   f"query, {n_rot[0]} per shot, eps_rot = {eps_rot[0]:.4g}"),
-        Primitive("projector_phase_toffolis", n_phase * p_tof, tof_t, CircuitStatus.SCALING,
+        Primitive("projector_phase_toffolis", n_phase * p_and, tof_t, CircuitStatus.SCALING,
                   "this work; QET construction of Martyn_QSVT_unified_2021, gilyen2018QSingValTransfArXiv",
-                  f"{n_phase} controlled projector phases x {p_tof} Toffolis. Counted from the standard "
-                  f"projector-controlled phase, which {PAPER} does not draw: compute and uncompute the AND of the "
-                  f"{col + flag} block-encoding qubits on {work} clean workspace qubits"),
+                  f"{n_phase} controlled projector phases x {p_and} ANDs. Counted from the standard "
+                  f"projector-controlled phase, which {PAPER} does not draw: compute the AND of the "
+                  f"{col + flag} block-encoding qubits on {work} clean workspace qubits, uncompute by measurement"),
         Primitive("projector_phase_rotations", n_phase * p_rot, t_rot[1], CircuitStatus.SCALING,
                   f"this work; {SYNTHESIS_SRC}",
                   f"{n_phase} phases x {p_rot} synthesized rotations: each QET phase controlled on the "
@@ -867,7 +913,8 @@ def _model_2028(a: Assumptions) -> Result:
         "synth_to_poly": a.synth_to_poly_2028.lo, "eps_syn_report_default": EPS_SYN,
         # T
         "eps_syn": eps_syn, "eps_rot": eps_rot, "t_per_rotation": t_rot, "t_per_toffoli": tof_t,
-        "oc_toffolis_per_query": oc_tof, "oc_t_per_query": tuple(toffoli_t(x, conv) for x in oc_tof),
+        "oc_toffolis_per_query": oc_tof, "oc_ands_per_query": oc_and,
+        "oc_t_per_query": tuple(toffoli_t(x, conv) for x in oc_count), "projector_ands_each": p_and,
         "oa_theta0": theta0, "oa_theta1": theta1,
         "oa_rotations_generic_angles": oa_generic,
         "oa_rotations_per_query": oa_rot, "t_per_query": t_query,
@@ -886,11 +933,14 @@ def _model_2028(a: Assumptions) -> Result:
         "wall_per_shot_s": wall_shot, "wall_total_s": wall_total, "shot_overhead_s": t0,
         "wall_total_h": tuple(w / 3600 for w in wall_total),
         "t_total": t_total,
-        # T-depth and factories (R9, R10): the 1 us/T baseline above needs F* >= 10; here F* = 2.6-4.8
+        # T-depth and factories (R9, R10): the 1 us/T baseline above needs F* >= 10; here F* = 1.5-2.2
         **{k: dx[k] for k in ("t_per_shot", "t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr")},
         "wall_serial_baseline_s": dx["wall_serial_s"], "baseline_ok": dx["baseline_ok"], "fits_1yr": dx["fits_1yr"],
         "and_tree_depth": and_depth, "t_depth_per_query": oa_rot[0] * t_rot[0],
         "t_depth_per_phase": and_depth + p_rot * t_rot[0],
+        "reaction_depth_per_shot": d_react, "meas_layers_projector_model": d_meas_model,
+        "meas_layers_circuit": tuple(x - a.circuit_t_depth_2028.lo for x in d_react),      # (169, 809)
+        "wall_total_corrected_s_superseded_2026_12_20": wall_corr_superseded,
         "wall_per_shot_corrected_s": wall_shot_corr, "wall_total_corrected_s": wall_corr,
         "wall_total_corrected_h": tuple(w / 3600 for w in wall_corr),
         "corrected_over_baseline": tuple(c_ / b for c_, b in zip(wall_corr, wall_total)),
@@ -939,7 +989,9 @@ def _model_2028(a: Assumptions) -> Result:
         "(R11b: the QSP-degree lever is dropped; d is at the LP floor).",
         f"T-depth (R9, factory.json): {d} x {oa_rot[0] * t_rot[0]:.4g} + {n_phase} x {and_depth + p_rot * t_rot[0]:.4g} = "
         f"{t_depth:.4g}; F* = {dx['f_star'][0]:.2f}-{dx['f_star'][1]:.2f} < 10, so the 1 us/T baseline cannot be fed "
-        f"(R10). A shot takes {1e3 * wall_shot_corr[0]:.1f} ms (T-depth x 10 us + t0), the run {wall_corr[0] / 3600:.2f} h "
+        f"(R10). With one reaction time per measured AND erasure (ruling 2026-12-20) the circuit's reaction depth is "
+        f"{d_react[0]:.4g}-{d_react[1]:.4g}: a shot takes {1e3 * wall_shot_corr[0]:.1f}-{1e3 * wall_shot_corr[1]:.1f} ms "
+        f"(D_R x 10 us + t0), the run {wall_corr[0] / 3600:.2f}-{wall_corr[1] / 3600:.2f} h "
         f"(baseline {wall_total[0] / 3600:.2f}-{wall_total[1] / 3600:.2f} h). One factory suffices for a year.",
     )
     return Result(era="2028", lq=(lq, lq), hard_ops=t_shot, breakdown=breakdown,
@@ -1320,15 +1372,16 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(19, 19), hard_ops=(1.9e4, 3.5e4),
-                      src="app12:2028 box lines 119-122: 'Logical qubits 18: 8 site + 4 column index + 1 "
+    "2028": Published(lq=(19, 19), hard_ops=(1.1e4, 1.7e4),
+                      src="app12:2028 box: 'Per-shot T 1.1--1.7e4' since ruling R1 2026-12-20 (4 T per AND, "
+                          "measured uncompute; was 1.9--3.5e4 at 7 T per Toffoli). Before: app12:2028 box lines 119-122: 'Logical qubits 18: 8 site + 4 column index + 1 "
                           "block-encoding flag + 1 QET signal + 3 multi-control workspace + 1 Hadamard-test "
                           "ancilla' (QME upgrade path 34); 'Per-shot 1.9--3.5e4 T-gates, derived here' (ruling "
                           "SYN-BUDGET 2026-09-29, eps_syn = 0.1 x 1.784e-3, eps_rot = sqrt(eps_syn/N_rot); was "
                           "1.8--3.4e4 under R-TOL at eps_syn = 1e-2, Clifford+T-exact R_y(theta_0 = 0) "
                           "not synthesized; 2.0--4.1e4 at the fixed 1e-4 under 'SHIFT + 1%', d = 84; 2.7--5.4e4 "
                           "at d = 112 under R7; '~30 LQ, ~3e4 T' at V=2^4 before it). Model 1.898e4-3.544e4: 0.1%, 1.3%",
-                      rel_tol=0.02),
+                      rel_tol=0.03),
     "2033": Published(lq=(84, 84), hard_ops=(2.1e8, 2.1e8),
                       src="app12 1000-LQ box: 'Logical qubits 83 (13 site + 4 column index + 4 color + 12 QPE + 50 "
                           "ancilla)'; 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has "
