@@ -1,10 +1,10 @@
 {
- "what": "Single-fault mutants of build.py (and two of count.py), rerun after the review findings were fixed. M01 to M40 are the mutants of the review, with the same source edits. M41 to M44 touch lines added or tested in the fix pass. One private copy per mutant outside the repository. Two runs of test_circuit.py per mutant: (a) with the exported files as committed, (b) after the mutant rewrote the QASM files, manifest.json and counts.json, without test_offload_statevector_records (its recorded hashes cannot follow a rewritten generator). Run (b) is the case of a fault present from the start.",
- "machine": "a 32-core workstation, one core per run, 16 runs at a time. qiskit is not installed there, so the three qiskit tests were skipped in every run.",
+ "what": "Single-fault mutants of build.py (and two of count.py), run on the generator of the ruling of 2026-12-19 (second-order headline, last centering layer dropped, family row at N_phi = 8) on 2026-12-20. M01 to M44 are the mutants of the earlier rerun. M10, M19, M32 and M42 are the same faults moved to the lines that changed. M45 to M56 touch the code paths of the second-order form, the field-basis boundary and the headline assembly. M57 to M62 act only at N_phi = 8 (n_q = 3) or only on the 8^2 lattice. One private copy per mutant outside the repository. Two runs of test_circuit.py per mutant: (a) with the exported files as committed, (b) after the mutant rewrote the QASM files, manifest.json and counts.json, without test_offload_statevector_records (its recorded hashes cannot follow a rewritten generator). Run (b) is the case of a fault present from the start.",
+ "machine": "a 32-core workstation shared with other jobs, one core per run, 12 runs at a time. qiskit is not installed there, so the five qiskit tests were skipped in every run.",
  "totals": {
-  "mutants": 44,
-  "caught_with_committed_exports": 44,
-  "caught_after_rewriting_exports": 44,
+  "mutants": 62,
+  "caught_with_committed_exports": 62,
+  "caught_after_rewriting_exports": 62,
   "survivors_with_committed_exports": [],
   "survivors_after_rewriting_exports": []
  },
@@ -13,7 +13,7 @@
   "M14": "equivalent mutant, the same unitary with the two qubits of each controlled phase exchanged. Now fails test_controlled_phase_order_is_a_convention_and_is_pinned, which shows the two gate lists are the same operator and pins the order the generator writes. It is a pin of a convention, not a correctness check.",
   "M37": "stand-in coupling 0.25. Now fails test_stand_in_couplings_give_the_action_the_model_implies in both runs."
  },
- "note": "For M10, M19 and M36 build.py itself stops in run (b): the generator refuses to write a manifest whose exact assembly is not the unit with replaced lines, copies of the unit and the epilogue. For M37 count.py stops on its action assertion, as in the review.",
+ "note": "In run (b) build.py itself stops for M10, M19, M41, M49, M51, M59: the generator refuses a manifest whose assembly does not give its own full circuit (M59: the QFT without its distance-2 phase cannot be assembled at all). count.py stops for M37, M54, M59 on its assertions against the model and the headline. M14 is the equivalent mutant of the review and fails only the pin of the gate order. Every mutant of M57 to M62 fails tests of family_8x8_nphi8 in both runs.",
  "mutants": [
   {
    "id": "M00",
@@ -23,14 +23,14 @@
    "origin": "control",
    "exports_as_committed": {
     "failed": 0,
-    "passed": 166,
-    "skipped": 3,
+    "passed": 275,
+    "skipped": 5,
     "failing_test_functions": []
    },
    "exports_rewritten_by_the_mutant": {
     "failed": 0,
-    "passed": 165,
-    "skipped": 3,
+    "passed": 274,
+    "skipped": 5,
     "failing_test_functions": [],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -43,36 +43,44 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 63,
-    "passed": 103,
-    "skipped": 3,
+    "failed": 132,
+    "passed": 143,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 60,
-    "passed": 105,
-    "skipped": 3,
+    "failed": 128,
+    "passed": 146,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
-     "test_wrong_circuits_miss_the_reference"
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -85,36 +93,42 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 87,
-    "passed": 79,
-    "skipped": 3,
+    "failed": 179,
+    "passed": 96,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 84,
-    "passed": 81,
-    "skipped": 3,
+    "failed": 175,
+    "passed": 99,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -127,40 +141,46 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 38,
-    "passed": 128,
-    "skipped": 3,
+    "failed": 72,
+    "passed": 203,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 35,
-    "passed": 130,
-    "skipped": 3,
+    "failed": 68,
+    "passed": 206,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -173,34 +193,42 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 78,
-    "passed": 88,
-    "skipped": 3,
+    "failed": 171,
+    "passed": 104,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 75,
-    "passed": 90,
-    "skipped": 3,
+    "failed": 167,
+    "passed": 107,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_without_centering_is_not_the_target",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -213,38 +241,44 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 70,
-    "passed": 96,
-    "skipped": 3,
+    "failed": 138,
+    "passed": 137,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 67,
-    "passed": 98,
-    "skipped": 3,
+    "failed": 134,
+    "passed": 140,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -257,37 +291,47 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 43,
-    "passed": 123,
-    "skipped": 3,
+    "failed": 89,
+    "passed": 186,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_t_totals_against_the_model_and_counts_json",
-     "test_wrong_circuits_miss_the_reference"
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 39,
-    "passed": 126,
-    "skipped": 3,
+    "failed": 84,
+    "passed": 190,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
-     "test_wrong_circuits_miss_the_reference"
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -300,39 +344,47 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 46,
-    "passed": 120,
-    "skipped": 3,
+    "failed": 91,
+    "passed": 184,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_swapless_qft_is_the_fourier_matrix",
      "test_t_totals_against_the_model_and_counts_json",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 42,
-    "passed": 123,
-    "skipped": 3,
+    "failed": 86,
+    "passed": 188,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -345,43 +397,51 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 38,
-    "passed": 128,
-    "skipped": 3,
+    "failed": 68,
+    "passed": 207,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
      "test_controlled_phase_order_is_a_convention_and_is_pinned",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_final_state_does_not_depend_on_the_measurement_record",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_swapless_qft_is_the_fourier_matrix",
      "test_t_totals_against_the_model_and_counts_json",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 34,
-    "passed": 131,
-    "skipped": 3,
+    "failed": 63,
+    "passed": 211,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
      "test_controlled_phase_order_is_a_convention_and_is_pinned",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_final_state_does_not_depend_on_the_measurement_record",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -394,32 +454,38 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 12,
-    "passed": 154,
-    "skipped": 3,
+    "failed": 23,
+    "passed": 252,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_t_totals_against_the_model_and_counts_json",
-     "test_walked_counts_and_recount_of_the_text"
+     "test_walked_counts_and_recount_of_the_text",
+     "test_workspace_and_t_depth_of_the_headline"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 11,
-    "passed": 154,
-    "skipped": 3,
+    "failed": 22,
+    "passed": 252,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
      "test_t_totals_against_the_model_and_counts_json",
-     "test_walked_counts_and_recount_of_the_text"
+     "test_walked_counts_and_recount_of_the_text",
+     "test_workspace_and_t_depth_of_the_headline"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -430,14 +496,16 @@
    "category": "drop a gate",
    "description": "the last gate of step 8 dropped (circuits of 8 or more steps only)",
    "file": "circuits/ch08_scalar_bubble/build.py",
-   "origin": "review (independent_check.json, mutations)",
+   "origin": "review (independent_check.json, mutations). Same fault, moved to the line of the second-order generator",
    "exports_as_committed": {
-    "failed": 10,
-    "passed": 156,
-    "skipped": 3,
+    "failed": 23,
+    "passed": 252,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
@@ -445,12 +513,14 @@
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 9,
-    "passed": 156,
-    "skipped": 3,
+    "failed": 22,
+    "passed": 252,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
      "test_manifest_explicit_assembly_is_the_explicit_circuit"
@@ -466,44 +536,50 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 65,
-    "passed": 101,
-    "skipped": 3,
+    "failed": 116,
+    "passed": 159,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
      "test_controlled_phase_order_is_a_convention_and_is_pinned",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_final_state_does_not_depend_on_the_measurement_record",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 62,
-    "passed": 103,
-    "skipped": 3,
+    "failed": 112,
+    "passed": 162,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
      "test_controlled_phase_order_is_a_convention_and_is_pinned",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_final_state_does_not_depend_on_the_measurement_record",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -516,42 +592,50 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 37,
-    "passed": 129,
-    "skipped": 3,
+    "failed": 67,
+    "passed": 208,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
      "test_controlled_phase_order_is_a_convention_and_is_pinned",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_final_state_does_not_depend_on_the_measurement_record",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 34,
-    "passed": 131,
-    "skipped": 3,
+    "failed": 63,
+    "passed": 211,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
      "test_controlled_phase_order_is_a_convention_and_is_pinned",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_final_state_does_not_depend_on_the_measurement_record",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -564,42 +648,48 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 111,
-    "passed": 55,
-    "skipped": 3,
+    "failed": 203,
+    "passed": 72,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
      "test_controlled_phase_order_is_a_convention_and_is_pinned",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 108,
-    "passed": 57,
-    "skipped": 3,
+    "failed": 199,
+    "passed": 75,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_controlled_phase_gadget",
      "test_controlled_phase_order_is_a_convention_and_is_pinned",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_swapless_qft_is_the_fourier_matrix",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -612,12 +702,13 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 7,
-    "passed": 159,
-    "skipped": 3,
+    "failed": 9,
+    "passed": 266,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_controlled_phase_order_is_a_convention_and_is_pinned",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records"
@@ -625,8 +716,8 @@
    },
    "exports_rewritten_by_the_mutant": {
     "failed": 3,
-    "passed": 162,
-    "skipped": 3,
+    "passed": 271,
+    "skipped": 5,
     "failing_test_functions": [
      "test_controlled_phase_order_is_a_convention_and_is_pinned"
     ],
@@ -641,34 +732,42 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 77,
-    "passed": 89,
-    "skipped": 3,
+    "failed": 161,
+    "passed": 114,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 74,
-    "passed": 91,
-    "skipped": 3,
+    "failed": 157,
+    "passed": 117,
+    "skipped": 5,
     "failing_test_functions": [
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
-     "test_wrong_circuits_miss_the_reference"
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -681,18 +780,20 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 52,
-    "passed": 114,
-    "skipped": 3,
+    "failed": 102,
+    "passed": 173,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_counts_per_site_step_are_the_model_counts",
      "test_depth_walkers",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
@@ -700,28 +801,34 @@
      "test_swapless_qft_is_the_fourier_matrix",
      "test_t_totals_against_the_model_and_counts_json",
      "test_walked_counts_and_recount_of_the_text",
-     "test_wrong_circuits_miss_the_reference"
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 50,
-    "passed": 115,
-    "skipped": 3,
+    "failed": 100,
+    "passed": 174,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_counts_per_site_step_are_the_model_counts",
      "test_depth_walkers",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_swapless_qft_is_the_fourier_matrix",
      "test_t_totals_against_the_model_and_counts_json",
      "test_walked_counts_and_recount_of_the_text",
-     "test_wrong_circuits_miss_the_reference"
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -734,36 +841,42 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 87,
-    "passed": 79,
-    "skipped": 3,
+    "failed": 179,
+    "passed": 96,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 84,
-    "passed": 81,
-    "skipped": 3,
+    "failed": 175,
+    "passed": 99,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -776,36 +889,46 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 79,
-    "passed": 87,
-    "skipped": 3,
+    "failed": 175,
+    "passed": 100,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_t_totals_against_the_model_and_counts_json",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 76,
-    "passed": 89,
-    "skipped": 3,
+    "failed": 171,
+    "passed": 103,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
+     "test_first_step_angles",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_without_centering_is_not_the_target",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -816,34 +939,46 @@
    "category": "off by one",
    "description": "merged first centering layer applied in steps 1 and 2",
    "file": "circuits/ch08_scalar_bubble/build.py",
-   "origin": "review (independent_check.json, mutations)",
+   "origin": "review (independent_check.json, mutations). Same fault, moved to the line of the second-order generator",
    "exports_as_committed": {
-    "failed": 55,
-    "passed": 111,
-    "skipped": 3,
+    "failed": 152,
+    "passed": 123,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
      "test_full_benchmark_circuit_block_by_block",
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 54,
-    "passed": 111,
-    "skipped": 3,
+    "failed": 151,
+    "passed": 123,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
      "test_full_benchmark_circuit_block_by_block",
-     "test_wrong_circuits_miss_the_reference"
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 1",
     "count_py": "exit 0"
@@ -856,29 +991,35 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 11,
-    "passed": 155,
-    "skipped": 3,
+    "failed": 25,
+    "passed": 250,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
      "test_links_of_the_lattice",
-     "test_manifest_explicit_assembly_is_the_explicit_circuit"
+     "test_manifest_explicit_assembly_is_the_explicit_circuit",
+     "test_workspace_and_t_depth_of_the_headline"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 9,
-    "passed": 156,
-    "skipped": 3,
+    "failed": 22,
+    "passed": 252,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
-     "test_links_of_the_lattice"
+     "test_links_of_the_lattice",
+     "test_workspace_and_t_depth_of_the_headline"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -891,41 +1032,53 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 85,
-    "passed": 81,
-    "skipped": 3,
+    "failed": 182,
+    "passed": 93,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_counts_per_site_step_are_the_model_counts",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
      "test_t_totals_against_the_model_and_counts_json",
      "test_walked_counts_and_recount_of_the_text",
-     "test_wrong_circuits_miss_the_reference"
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 83,
-    "passed": 82,
-    "skipped": 3,
+    "failed": 180,
+    "passed": 94,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_counts_per_site_step_are_the_model_counts",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
+     "test_first_step_angles",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_t_totals_against_the_model_and_counts_json",
      "test_walked_counts_and_recount_of_the_text",
-     "test_wrong_circuits_miss_the_reference"
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -938,38 +1091,46 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 96,
-    "passed": 70,
-    "skipped": 3,
+    "failed": 189,
+    "passed": 86,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 93,
-    "passed": 72,
-    "skipped": 3,
+    "failed": 185,
+    "passed": 89,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -982,36 +1143,44 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 26,
-    "passed": 140,
-    "skipped": 3,
+    "failed": 53,
+    "passed": 222,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_links_of_the_lattice",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
-     "test_offload_statevector_records"
+     "test_offload_statevector_records",
+     "test_workspace_and_t_depth_of_the_headline"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 23,
-    "passed": 142,
-    "skipped": 3,
+    "failed": 49,
+    "passed": 225,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
-     "test_links_of_the_lattice"
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_links_of_the_lattice",
+     "test_workspace_and_t_depth_of_the_headline"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1024,26 +1193,31 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 14,
-    "passed": 152,
-    "skipped": 3,
+    "failed": 30,
+    "passed": 245,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_final_state_does_not_depend_on_the_measurement_record",
-     "test_manifest_explicit_assembly_is_the_explicit_circuit"
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_manifest_explicit_assembly_is_the_explicit_circuit",
+     "test_workspace_and_t_depth_of_the_headline"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 11,
-    "passed": 154,
-    "skipped": 3,
+    "failed": 25,
+    "passed": 249,
+    "skipped": 5,
     "failing_test_functions": [
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
-     "test_final_state_does_not_depend_on_the_measurement_record"
+     "test_final_state_does_not_depend_on_the_measurement_record",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_workspace_and_t_depth_of_the_headline"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1056,28 +1230,32 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 17,
-    "passed": 149,
-    "skipped": 3,
+    "failed": 28,
+    "passed": 247,
+    "skipped": 5,
     "failing_test_functions": [
      "test_controlled_phase_gadget",
      "test_counts_per_site_step_are_the_model_counts",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_t_totals_against_the_model_and_counts_json",
-     "test_walked_counts_and_recount_of_the_text"
+     "test_walked_counts_and_recount_of_the_text",
+     "test_workspace_and_t_depth_of_the_headline"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 18,
-    "passed": 147,
-    "skipped": 3,
+    "failed": 30,
+    "passed": 244,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_controlled_phase_gadget",
      "test_counts_per_site_step_are_the_model_counts",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_t_totals_against_the_model_and_counts_json",
-     "test_walked_counts_and_recount_of_the_text"
+     "test_walked_counts_and_recount_of_the_text",
+     "test_workspace_and_t_depth_of_the_headline"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1090,20 +1268,21 @@
    "file": "circuits/ch08_scalar_bubble/count.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 2,
-    "passed": 164,
-    "skipped": 3,
+    "failed": 3,
+    "passed": 272,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_t_totals_against_the_model_and_counts_json"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 2,
-    "passed": 163,
-    "skipped": 3,
+    "failed": 4,
+    "passed": 270,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_t_totals_against_the_model_and_counts_json"
     ],
     "build_py": "exit 0",
@@ -1117,44 +1296,52 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 103,
-    "passed": 63,
-    "skipped": 3,
+    "failed": 197,
+    "passed": 78,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
      "test_digitization_equals_the_independent_reference",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
      "test_grid_rule_and_potential",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 100,
-    "passed": 65,
-    "skipped": 3,
+    "failed": 193,
+    "passed": 81,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
      "test_digitization_equals_the_independent_reference",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
      "test_grid_rule_and_potential",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_kinetic_block_is_exp_pi_squared",
      "test_kinetic_block_without_centering_is_not_the_target",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1167,24 +1354,28 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 9,
-    "passed": 157,
-    "skipped": 3,
+    "failed": 20,
+    "passed": 255,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_t_totals_against_the_model_and_counts_json",
      "test_walked_counts_and_recount_of_the_text",
+     "test_workspace_and_t_depth_of_the_headline",
      "test_workspace_size_changes_depth_only"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 5,
-    "passed": 160,
-    "skipped": 3,
+    "failed": 15,
+    "passed": 259,
+    "skipped": 5,
     "failing_test_functions": [
+     "test_t_totals_against_the_model_and_counts_json",
      "test_walked_counts_and_recount_of_the_text",
+     "test_workspace_and_t_depth_of_the_headline",
      "test_workspace_size_changes_depth_only"
     ],
     "build_py": "exit 0",
@@ -1198,36 +1389,44 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 87,
-    "passed": 79,
-    "skipped": 3,
+    "failed": 180,
+    "passed": 95,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 84,
-    "passed": 81,
-    "skipped": 3,
+    "failed": 176,
+    "passed": 98,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_diagonal_layer_on_all_configurations",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
-     "test_wrong_circuits_miss_the_reference"
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1240,27 +1439,29 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 17,
-    "passed": 149,
-    "skipped": 3,
+    "failed": 33,
+    "passed": 242,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_manifest_explicit_assembly_is_the_explicit_circuit"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 15,
-    "passed": 150,
-    "skipped": 3,
+    "failed": 31,
+    "passed": 243,
+    "skipped": 5,
     "failing_test_functions": [
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
      "test_exported_files_block_by_block",
-     "test_full_benchmark_circuit_block_by_block"
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1273,13 +1474,14 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 9,
-    "passed": 157,
-    "skipped": 3,
+    "failed": 16,
+    "passed": 259,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_depth_walkers",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
@@ -1287,12 +1489,13 @@
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 6,
-    "passed": 159,
-    "skipped": 3,
+    "failed": 12,
+    "passed": 262,
+    "skipped": 5,
     "failing_test_functions": [
      "test_block_check_catches_single_faults_at_full_size",
      "test_depth_walkers",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block"
     ],
@@ -1305,25 +1508,29 @@
    "category": "angle sign",
    "description": "link angle sign flipped on the links of sites 30 and up only",
    "file": "circuits/ch08_scalar_bubble/build.py",
-   "origin": "review (independent_check.json, mutations)",
+   "origin": "review (independent_check.json, mutations). Same fault, moved to the line of the second-order generator",
    "exports_as_committed": {
-    "failed": 9,
-    "passed": 157,
-    "skipped": 3,
+    "failed": 22,
+    "passed": 253,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
      "test_manifest_explicit_assembly_is_the_explicit_circuit"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 7,
-    "passed": 158,
-    "skipped": 3,
+    "failed": 19,
+    "passed": 255,
+    "skipped": 5,
     "failing_test_functions": [
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
      "test_diagonal_layer_on_every_site_and_link",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block"
     ],
@@ -1338,19 +1545,21 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "failed": 2,
+    "passed": 273,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_depth_walkers"
+     "test_depth_walkers",
+     "test_workspace_and_t_depth_of_the_headline"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 1,
-    "passed": 164,
-    "skipped": 3,
+    "failed": 2,
+    "passed": 272,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_depth_walkers"
+     "test_depth_walkers",
+     "test_workspace_and_t_depth_of_the_headline"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1363,30 +1572,36 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 76,
-    "passed": 90,
-    "skipped": 3,
+    "failed": 168,
+    "passed": 107,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
-     "test_wrong_circuits_miss_the_reference"
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 73,
-    "passed": 92,
-    "skipped": 3,
+    "failed": 164,
+    "passed": 110,
+    "skipped": 5,
     "failing_test_functions": [
      "test_complete_circuit_statevector",
      "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_block_by_block",
      "test_full_benchmark_circuit_block_by_block",
-     "test_wrong_circuits_miss_the_reference"
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1400,18 +1615,18 @@
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
     "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "passed": 274,
+    "skipped": 5,
     "failing_test_functions": [
      "test_exported_files_equal_a_fresh_export"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 3,
-    "passed": 162,
-    "skipped": 3,
+    "failed": 4,
+    "passed": 270,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_exported_files_block_by_block",
      "test_manifest_explicit_assembly_is_the_explicit_circuit"
     ],
@@ -1427,20 +1642,21 @@
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
     "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "passed": 274,
+    "skipped": 5,
     "failing_test_functions": [
      "test_exported_files_equal_a_fresh_export"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 1,
-    "passed": 164,
-    "skipped": 3,
+    "failed": 2,
+    "passed": 272,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_exported_files_equal_a_fresh_export"
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_manifest_explicit_assembly_is_the_explicit_circuit"
     ],
-    "build_py": "exit 1",
+    "build_py": "exit 0",
     "count_py": "exit 0"
    }
   },
@@ -1451,11 +1667,12 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 5,
-    "passed": 161,
-    "skipped": 3,
+    "failed": 7,
+    "passed": 268,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
      "test_exported_files_equal_a_fresh_export",
      "test_manifest_explicit_assembly_is_the_explicit_circuit",
      "test_offload_statevector_records",
@@ -1464,8 +1681,8 @@
    },
    "exports_rewritten_by_the_mutant": {
     "failed": 1,
-    "passed": 164,
-    "skipped": 3,
+    "passed": 273,
+    "skipped": 5,
     "failing_test_functions": [
      "test_stand_in_couplings_give_the_action_the_model_implies"
     ],
@@ -1480,19 +1697,21 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
-    "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "failed": 2,
+    "passed": 273,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_depth_walkers"
+     "test_depth_walkers",
+     "test_workspace_and_t_depth_of_the_headline"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 1,
-    "passed": 164,
-    "skipped": 3,
+    "failed": 2,
+    "passed": 272,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_depth_walkers"
+     "test_depth_walkers",
+     "test_workspace_and_t_depth_of_the_headline"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1506,19 +1725,21 @@
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
     "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "passed": 274,
+    "skipped": 5,
     "failing_test_functions": [
      "test_t_totals_against_the_model_and_counts_json"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 2,
-    "passed": 163,
-    "skipped": 3,
+    "failed": 5,
+    "passed": 269,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
-     "test_t_totals_against_the_model_and_counts_json"
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_t_totals_against_the_model_and_counts_json",
+     "test_workspace_and_t_depth_of_the_headline"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
@@ -1532,16 +1753,16 @@
    "origin": "review (independent_check.json, mutations)",
    "exports_as_committed": {
     "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "passed": 274,
+    "skipped": 5,
     "failing_test_functions": [
      "test_depth_walkers"
     ]
    },
    "exports_rewritten_by_the_mutant": {
     "failed": 1,
-    "passed": 164,
-    "skipped": 3,
+    "passed": 273,
+    "skipped": 5,
     "failing_test_functions": [
      "test_depth_walkers"
     ],
@@ -1556,22 +1777,23 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "added in the fix pass",
    "exports_as_committed": {
-    "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "failed": 2,
+    "passed": 273,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_exported_files_equal_a_fresh_export"
+     "test_exported_files_equal_a_fresh_export",
+     "test_generator_refuses_a_manifest_that_does_not_assemble"
     ]
    },
    "exports_rewritten_by_the_mutant": {
     "failed": 2,
-    "passed": 163,
-    "skipped": 3,
+    "passed": 272,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
-     "test_exported_files_block_by_block"
+     "test_exported_files_equal_a_fresh_export",
+     "test_generator_refuses_a_manifest_that_does_not_assemble"
     ],
-    "build_py": "exit 0",
+    "build_py": "exit 1",
     "count_py": "exit 0"
    }
   },
@@ -1580,21 +1802,21 @@
    "category": "export",
    "description": "manifest: the record of the exact assembly is taken from the explicit circuit",
    "file": "circuits/ch08_scalar_bubble/build.py",
-   "origin": "added in the fix pass",
+   "origin": "added in the fix pass. Same fault, moved to the line of the second-order generator",
    "exports_as_committed": {
     "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "passed": 274,
+    "skipped": 5,
     "failing_test_functions": [
      "test_exported_files_equal_a_fresh_export"
     ]
    },
    "exports_rewritten_by_the_mutant": {
     "failed": 2,
-    "passed": 163,
-    "skipped": 3,
+    "passed": 272,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_committed_files_assemble_to_the_headline_circuit",
+     "test_committed_files_assemble_to_the_full_circuits",
      "test_exported_files_block_by_block"
     ],
     "build_py": "exit 0",
@@ -1609,16 +1831,16 @@
    "origin": "added in the fix pass",
    "exports_as_committed": {
     "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "passed": 274,
+    "skipped": 5,
     "failing_test_functions": [
      "test_depth_walkers"
     ]
    },
    "exports_rewritten_by_the_mutant": {
     "failed": 1,
-    "passed": 164,
-    "skipped": 3,
+    "passed": 273,
+    "skipped": 5,
     "failing_test_functions": [
      "test_depth_walkers"
     ],
@@ -1633,19 +1855,806 @@
    "file": "circuits/ch08_scalar_bubble/build.py",
    "origin": "added in the fix pass",
    "exports_as_committed": {
-    "failed": 1,
-    "passed": 165,
-    "skipped": 3,
+    "failed": 2,
+    "passed": 273,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_depth_walkers"
+     "test_depth_walkers",
+     "test_workspace_and_t_depth_of_the_headline"
     ]
    },
    "exports_rewritten_by_the_mutant": {
-    "failed": 1,
-    "passed": 164,
-    "skipped": 3,
+    "failed": 2,
+    "passed": 272,
+    "skipped": 5,
     "failing_test_functions": [
-     "test_depth_walkers"
+     "test_depth_walkers",
+     "test_workspace_and_t_depth_of_the_headline"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M45",
+   "category": "second order",
+   "description": "first_step_scale 1 for the second-order product (the headline at first order)",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 99,
+    "passed": 176,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_headline_is_the_second_order_field_basis_form",
+     "test_offload_statevector_records",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 98,
+    "passed": 176,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_block_by_block",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_headline_is_the_second_order_field_basis_form",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M46",
+   "category": "second order",
+   "description": "link angles of step 1 not halved",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 89,
+    "passed": 186,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_offload_statevector_records",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 88,
+    "passed": 186,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_block_by_block",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M47",
+   "category": "second order",
+   "description": "on-site angles of step 1 not halved",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 98,
+    "passed": 177,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_offload_statevector_records",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 97,
+    "passed": 177,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_block_by_block",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M48",
+   "category": "second order",
+   "description": "merged first centering phases halved with the diagonal layer",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 77,
+    "passed": 198,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_offload_statevector_records",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 75,
+    "passed": 199,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_block_by_block",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M49",
+   "category": "second order",
+   "description": "half angles in the diagonal layer of step 2 as well",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 89,
+    "passed": 186,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_offload_statevector_records",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 88,
+    "passed": 186,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 1",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M50",
+   "category": "second order",
+   "description": "kinetic layer of step 1 at half the step",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 97,
+    "passed": 178,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_offload_statevector_records",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 96,
+    "passed": 178,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_block_by_block",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M51",
+   "category": "boundary",
+   "description": "last centering layer kept in the headline (readout_dropped)",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 88,
+    "passed": 187,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_offload_statevector_records",
+     "test_t_totals_against_the_model_and_counts_json",
+     "test_walked_counts_and_recount_of_the_text",
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 87,
+    "passed": 187,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_t_totals_against_the_model_and_counts_json",
+     "test_walked_counts_and_recount_of_the_text",
+     "test_workspace_and_t_depth_of_the_headline",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 1",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M52",
+   "category": "boundary",
+   "description": "first centering layer merged into step 1 with the wrong sign",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 130,
+    "passed": 145,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_offload_statevector_records",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 127,
+    "passed": 147,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_block_by_block",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M53",
+   "category": "boundary",
+   "description": "readout_dropped without the merged first centering layer (both centering layers dropped)",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 77,
+    "passed": 198,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_offload_statevector_records",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 75,
+    "passed": 199,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_block_check_catches_single_faults_at_full_size",
+     "test_block_check_catches_the_faults_of_the_second_order_form_at_full_size",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_block_by_block",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_wrong_circuits_miss_the_reference",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M54",
+   "category": "headline",
+   "description": "HEADLINE product first_order",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 17,
+    "passed": 258,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_equal_a_fresh_export",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_headline_is_the_second_order_field_basis_form",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 16,
+    "passed": 258,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_headline_is_the_second_order_field_basis_form",
+     "test_wrong_headline_circuits_miss_the_reference"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 1"
+   }
+  },
+  {
+   "id": "M55",
+   "category": "export",
+   "description": "manifest: the headline assembly built with the exact boundary",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 3,
+    "passed": 272,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_exported_files_equal_a_fresh_export",
+     "test_headline_is_the_second_order_field_basis_form"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 4,
+    "passed": 270,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_early_time_circuit_is_the_headline_assembly_with_ten_steps",
+     "test_exported_files_block_by_block",
+     "test_headline_is_the_second_order_field_basis_form"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M56",
+   "category": "export",
+   "description": "manifest: the record of the headline assembly taken from the exact circuit",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "second-order generator (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 1,
+    "passed": 274,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_exported_files_equal_a_fresh_export"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 2,
+    "passed": 272,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_exported_files_block_by_block"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M57",
+   "category": "angle sign",
+   "description": "QFT phase pi/4 (distance 2) with the opposite sign at n_q = 3 only",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "N_phi = 8 instance and the 8^2 lattice (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 54,
+    "passed": 221,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_exported_files_equal_a_fresh_export",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_kinetic_block_is_exp_pi_squared",
+     "test_manifest_explicit_assembly_is_the_explicit_circuit",
+     "test_offload_statevector_records",
+     "test_swapless_qft_is_the_fourier_matrix"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 50,
+    "passed": 224,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_exported_files_block_by_block",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_kinetic_block_is_exp_pi_squared",
+     "test_swapless_qft_is_the_fourier_matrix"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M58",
+   "category": "drop a gate",
+   "description": "H on the last qubit of the QFT dropped when n_q = 3",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "N_phi = 8 instance and the 8^2 lattice (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 55,
+    "passed": 220,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_exported_files_equal_a_fresh_export",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_kinetic_block_is_exp_pi_squared",
+     "test_manifest_explicit_assembly_is_the_explicit_circuit",
+     "test_offload_statevector_records",
+     "test_swapless_qft_is_the_fourier_matrix",
+     "test_t_totals_against_the_model_and_counts_json"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 50,
+    "passed": 224,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_exported_files_block_by_block",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_kinetic_block_is_exp_pi_squared",
+     "test_swapless_qft_is_the_fourier_matrix"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M59",
+   "category": "off by one",
+   "description": "QFT loop bound: the controlled phase at distance 2 left out (n_q = 3 only)",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "N_phi = 8 instance and the 8^2 lattice (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 63,
+    "passed": 212,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_diagonal_layer_on_all_configurations",
+     "test_diagonal_layer_on_every_site_and_link",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_headline_is_the_second_order_field_basis_form",
+     "test_kinetic_block_is_exp_pi_squared",
+     "test_manifest_explicit_assembly_is_the_explicit_circuit",
+     "test_offload_statevector_records",
+     "test_swapless_qft_is_the_fourier_matrix",
+     "test_t_totals_against_the_model_and_counts_json",
+     "test_walked_counts_and_recount_of_the_text"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 62,
+    "passed": 212,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_diagonal_layer_on_all_configurations",
+     "test_diagonal_layer_on_every_site_and_link",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_generator_refuses_a_manifest_that_does_not_assemble",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_headline_is_the_second_order_field_basis_form",
+     "test_kinetic_block_is_exp_pi_squared",
+     "test_manifest_explicit_assembly_is_the_explicit_circuit",
+     "test_swapless_qft_is_the_fourier_matrix",
+     "test_t_totals_against_the_model_and_counts_json",
+     "test_walked_counts_and_recount_of_the_text"
+    ],
+    "build_py": "exit 1",
+    "count_py": "exit 1"
+   }
+  },
+  {
+   "id": "M60",
+   "category": "drop a gate",
+   "description": "on-site weight-3 string left out at n_q = 3 only",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "N_phi = 8 instance and the 8^2 lattice (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 55,
+    "passed": 220,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_diagonal_layer_on_all_configurations",
+     "test_diagonal_layer_on_every_site_and_link",
+     "test_exported_files_equal_a_fresh_export",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_manifest_explicit_assembly_is_the_explicit_circuit",
+     "test_offload_statevector_records",
+     "test_t_totals_against_the_model_and_counts_json",
+     "test_walked_counts_and_recount_of_the_text"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 53,
+    "passed": 221,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_diagonal_layer_on_all_configurations",
+     "test_diagonal_layer_on_every_site_and_link",
+     "test_exported_files_block_by_block",
+     "test_first_step_angles",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_t_totals_against_the_model_and_counts_json",
+     "test_walked_counts_and_recount_of_the_text"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M61",
+   "category": "drop a gate",
+   "description": "the link between sites 50 and 58 left out (a link of the 8^2 lattice only)",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "N_phi = 8 instance and the 8^2 lattice (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 21,
+    "passed": 254,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_exported_files_equal_a_fresh_export",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_manifest_explicit_assembly_is_the_explicit_circuit",
+     "test_t_totals_against_the_model_and_counts_json",
+     "test_walked_counts_and_recount_of_the_text"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 20,
+    "passed": 254,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_exported_files_block_by_block",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_t_totals_against_the_model_and_counts_json",
+     "test_walked_counts_and_recount_of_the_text"
+    ],
+    "build_py": "exit 0",
+    "count_py": "exit 0"
+   }
+  },
+  {
+   "id": "M62",
+   "category": "wrong value",
+   "description": "conjugate spacing with K - 1 in place of K at n_q = 3 only",
+   "file": "circuits/ch08_scalar_bubble/build.py",
+   "origin": "N_phi = 8 instance and the 8^2 lattice (2026-12-20)",
+   "exports_as_committed": {
+    "failed": 53,
+    "passed": 222,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_committed_files_assemble_to_the_full_circuits",
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_digitization_equals_the_independent_reference",
+     "test_exported_files_equal_a_fresh_export",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_kinetic_block_is_exp_pi_squared",
+     "test_manifest_explicit_assembly_is_the_explicit_circuit",
+     "test_offload_statevector_records"
+    ]
+   },
+   "exports_rewritten_by_the_mutant": {
+    "failed": 49,
+    "passed": 225,
+    "skipped": 5,
+    "failing_test_functions": [
+     "test_complete_circuit_statevector",
+     "test_complete_circuit_statevector_18_qubits",
+     "test_digitization_equals_the_independent_reference",
+     "test_exported_files_block_by_block",
+     "test_full_benchmark_circuit_block_by_block",
+     "test_headline_circuit_has_second_order_field_probabilities",
+     "test_kinetic_block_is_exp_pi_squared"
     ],
     "build_py": "exit 0",
     "count_py": "exit 0"
