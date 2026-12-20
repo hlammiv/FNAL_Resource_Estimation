@@ -286,8 +286,7 @@ hours on one core.
   compiler. The bicycle script was not rerun on them.
 - The serial times of the PBC runs and the times of the stopped QLX runs in a `run.json`. They are
   in `side_runs.json` and in the sentences of the records.
-- A report of the QLX defect to NVIDIA, and a run on a release in which it is fixed. NVIDIA has
-  not reviewed the correction of the script.
+- A run on a release of QLX in which the defect is fixed.
 - The round that the QLX device declares for an S gate and the injection times it declares. They
   do not enter the run time of the schedule, in which an S gate has no task and an injection takes
   no code cycle. The deviations of the QLX reproductions state what the device declares.
