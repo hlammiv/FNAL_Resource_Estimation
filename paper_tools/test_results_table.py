@@ -7,7 +7,7 @@ The wall times are read from the paper in reading order and compared with the mo
 printed precision, and nothing is written down twice. Each symbol must be the one its model
 gives: the upper end of the range against the target, the worse of register and hard
 operations, or for the campaign against the five-year window. Fits means at or below the target
-at two significant figures, near means below 3 times it, and anything else is not yet fitting.
+(ruling 2026-12-20: a value over it does not fit even when it rounds to it), near means below 3 times it, and anything else is not yet fitting.
 A lower bound below its target is open; at or above it, it takes near or not yet fitting by the
 same rule (PR-q-09, 2026-11-13).
 
@@ -90,9 +90,9 @@ def status(ratio, lower_bound=False):
     """The symbol for a value as a multiple of its target. A lower bound below the target is open; at or above it,
     it cannot fit, so it is near below NEAR and a miss from NEAR on."""
     rounded = float(f"{ratio:.2g}")
-    if lower_bound and rounded < 1.0:
+    if lower_bound and ratio < 1.0:
         return r"\fitsopen"
-    if rounded <= 1.0 and not lower_bound:
+    if ratio <= 1.0 and not lower_bound:
         return r"\fitsyes"
     return r"\fitsnear" if rounded < NEAR else r"\fitsno"
 
@@ -216,12 +216,12 @@ def test_registers_bullet():
 # CH91121 (2026-11-21): Ch. 9's ladder is 0.93x, so six 2033 instances exceed 1e9, from 2 to 25 (was seven, 2 to 44);
 # its 2028 slab is 1.08x (1.1 at two digits), still one of the five, and the 2028 ends stay 1.1 and 9.1
 # Ruling R1 (H. Lamm, 2026-12-20), 4 T per AND: Ch. 5 (0.83x) and Ch. 9 (0.84x) fall under 1e5, and Ch. 6 (1.035x)
-# rounds to 1.0 at the table's two digits, so two 2028 benchmarks exceed it (Chs. 8, 10), from 3.3 (Ch. 10) to 9.0
-# (Ch. 8). 2033: six, from 2 to 23 (Ch. 6's upper end, was 25).
-@pytest.mark.parametrize("era,target,lo_end,count,fmt", [("2028", r"$10^{5}$", 1, "Two", ("{:.2g}", "{:.1f}")),
+# is over it though it rounds to 1.0 (ruling 2026-12-20: marked near), so three 2028 benchmarks exceed it
+# (Chs. 6, 8, 10), from 1.04 (Ch. 6) to 9.0 (Ch. 8). 2033: six, from 2 to 23 (Ch. 6's upper end, was 25).
+@pytest.mark.parametrize("era,target,lo_end,count,fmt", [("2028", r"$10^{5}$", 1, "Three", ("{:.3g}", "{:.1f}")),
                                                          ("2033", r"$10^{9}$", 1, "Six", ("{:.2g}", "{:.2g}"))])
 def test_hard_operations_bullet(era, target, lo_end, count, fmt):
-    above = [ch for ch in DIGITAL if float(f"{over(ch, era):.2g}") > 1.0]
+    above = [ch for ch in DIGITAL if over(ch, era) > 1.0]
     assert len(above) == {"Two": 2, "Three": 3, "Five": 5, "Six": 6, "Seven": 7}[count]   # RV1118-8b-mark: Ch. 8's nucleation circuit with the dissipator (13x)
     lo = min(over(ch, era, lo_end) for ch in above)
     hi = max(over(ch, era) for ch in above)

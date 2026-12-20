@@ -828,7 +828,7 @@ def test_r25_tex_prints_the_new_numbers():
               r"first result: $\gtrsim 37$--$76$~d", r"campaign: $\gtrsim 4.8$--$9.8$~yr", r"$0.49$--$1.0$~yr", r"$0.98$--$6.4$~yr",
               r"$16$--$51$", r"$46$--$132$~min", r"\lesssim 1.3\times 10^{-11}$",
               r"$3.6\times 10^{-11}$", r"$280$--$790", r"$28$--$79$ faults", r"a campaign of $32$--$65$~yr", r"$m_q=99$~MeV ($am_q=0.1$)",
-              r"$6.6\times 10^{10}$--$1.9\times 10^{11}$", r"2362--2862", r"with the fast Fourier transform at 7 T per Toffoli since its source gives no Toffoli count", r"at 7 T per Toffoli without clean ancillas",   # RV1118-10c (was 6.7e10--1.4e11)   # V=4^3 row (staggered ruling 2026-11-13; was the V=3^3 '1.8--3.7e10')
+              r"$6.6\times 10^{10}$--$1.9\times 10^{11}$", r"2362--2862", r"counted at 7 T per Toffoli since its source gives no Toffoli count", r"at 7 T per Toffoli without clean ancillas",   # RV1118-10c (was 6.7e10--1.4e11)   # V=4^3 row (staggered ruling 2026-11-13; was the V=3^3 '1.8--3.7e10')
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "costs $\sim 8\times 10^{13}$--$4\times 10^{14}$ T per shot" (Gibbs sampler; "four to five orders of magnitude" stays)
               r"At $20$ assumed sweeps it costs four to five orders of magnitude more T per shot here",
               r"\cite{arxiv_2311_09207,arxiv_2405_20322}", r"lattice cutoff"):
