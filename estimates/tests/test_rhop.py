@@ -139,10 +139,10 @@ def _ch6_hop_link_before_refactor(a, group):
 def test_ch6_hop_link_is_bit_identical_through_the_shared_function(group):
     a = ch6.Assumptions()
     assert ch6.hop_link_rhop(a, group) == _ch6_hop_link_before_refactor(a, group)     # exact ==, no tolerance
-    assert ch6.hop_link_rhop(a, group) == rhop_link(group, 3, 3, float(a.eps_rot), synthesis="rus-slope")   # Ch. 6 inputs; its synthesis is the legacy slope-only
+    assert ch6.hop_link_rhop(a, group) == rhop_link(group, 3, 3, float(a.eps_rot), synthesis="rus-slope", toffoli_convention=a.toffoli_convention.value)   # Ch. 6 inputs; its synthesis is the legacy slope-only
     # at the rule's eps = 1e-4 (Ch. 6 moved to 1e-3 in round E) the values are the round-D ones
     a4 = dataclasses.replace(a, eps_rot=c.Stated(EPS, "app10:88", "test"))
-    assert ch6.hop_link_rhop(a4, group) == _ch6_hop_link_before_refactor(a4, group) == rhop_link(group, 3, 3, EPS, synthesis="rus-slope")
+    assert ch6.hop_link_rhop(a4, group) == _ch6_hop_link_before_refactor(a4, group) == rhop_link(group, 3, 3, EPS, synthesis="rus-slope", toffoli_convention=a4.toffoli_convention.value)
 
 
 def test_ch6_stated_inputs_equal_the_rule_constants():
@@ -157,23 +157,23 @@ def test_ch6_headlines_unchanged():
     records (ch6.hop_link_rhop, the *_pre_r17 / *_round_e / *_at_1e-4 intermediates) and still reproduce."""
     a = ch6.Assumptions()
     r28, r33 = ch6.model(a, "2028"), ch6.model(a, "2033")
-    assert r28.intermediates["t_hop_per_link_2028_round_e"] * 32 == pytest.approx(24279.71, abs=0.01)
-    assert r28.intermediates["t_hop_per_link_2028_at_1e-4"] * 32 == pytest.approx(28191.61, abs=0.01)
-    assert r28.intermediates["t_per_step_2028_pre_r17"] == pytest.approx(29741.493, abs=0.01)   # CIRC1118-1: was 32429.49
-    assert r28.intermediates["t_total_2028_pre_r17"] == pytest.approx(89224.48, abs=0.1)   # CIRC1118-1: was 97288.48
-    assert r28.intermediates["t_per_step_2028_round_e"] == pytest.approx(30758.264, abs=0.01)   # CIRC1118-1: was 33446.26
-    assert r28.intermediates["t_total_2028_round_e"] == pytest.approx(92274.792, abs=0.1)   # CIRC1118-1: was 100338.79
-    assert r28.intermediates["twosteps_t_total_2028"] == pytest.approx(94133.45, abs=0.1)   # CIRC1118-1: was 99509.45
-    assert r33.intermediates["pre_r17_t_total_2033"][0] == pytest.approx(2.531271e9, rel=1e-6)   # CIRC1118-1: was 2.767815e9
+    assert r28.intermediates["t_hop_per_link_2028_round_e"] * 32 == pytest.approx(18903.71, abs=0.01)   # 4 T per AND (2026-12-20): was 24279.71
+    assert r28.intermediates["t_hop_per_link_2028_at_1e-4"] * 32 == pytest.approx(22815.61, abs=0.01)   # 4 T per AND (2026-12-20): was 28191.61
+    assert r28.intermediates["t_per_step_2028_pre_r17"] == pytest.approx(24029.493, abs=0.01)   # 2026-12-20: was 29741.493. CIRC1118-1: was 32429.49
+    assert r28.intermediates["t_total_2028_pre_r17"] == pytest.approx(72088.48, abs=0.1)   # 2026-12-20: was 89224.48. CIRC1118-1: was 97288.48
+    assert r28.intermediates["t_per_step_2028_round_e"] == pytest.approx(25046.264, abs=0.01)   # 2026-12-20: was 30758.264. CIRC1118-1: was 33446.26
+    assert r28.intermediates["t_total_2028_round_e"] == pytest.approx(75138.792, abs=0.1)   # 2026-12-20: was 92274.792. CIRC1118-1: was 100338.79
+    assert r28.intermediates["twosteps_t_total_2028"] == pytest.approx(82709.45, abs=0.1)   # 2026-12-20: was 94133.45. CIRC1118-1: was 99509.45
+    assert r33.intermediates["pre_r17_t_total_2033"][0] == pytest.approx(2.5275747e9, rel=1e-6)   # 2026-12-20: was 2.531271e9. CIRC1118-1: was 2.767815e9
     # r18 headlines (E20, 1 ramp + 2 evolution steps, R-TOL eps 1.6e-3): Z3 hop 8 x HWP(9) at the full fit,
     # Sigma(72x3) hop from the draft. r17 was 32,532.37 / 84,027.89 (1 ramp + 1 evolution step).
-    assert r28.intermediates["t_hop_per_step_2028"] == pytest.approx(32876.79, abs=0.01)
-    assert r28.hard_ops[0] == pytest.approx(124110.88, abs=0.1)   # CIRC1118-1: was 132174.88
-    assert r28.intermediates["t_total_2028_two_steps"] == pytest.approx(81890.29, abs=0.1)   # CIRC1118-1: was 87266.29
+    assert r28.intermediates["t_hop_per_step_2028"] == pytest.approx(27500.79, abs=0.01)   # 2026-12-20: was 32876.79
+    assert r28.hard_ops[0] == pytest.approx(103518.88, abs=0.1)   # 2026-12-20: was 124110.88. CIRC1118-1: was 132174.88
+    assert r28.intermediates["t_total_2028_two_steps"] == pytest.approx(68162.29, abs=0.1)   # 2026-12-20: was 81890.29. CIRC1118-1: was 87266.29
     # r19 headlines (E21: Sigma(72x3) squish held once per link; r18 share="draft" was 1.1912865e7).
     # r25 (R4, window 30-50 a): the tolerance moves with the shorter shot; r19-r24 pin was 7.1452493e6.
     # r26 (J1, backward readout ramp): more rotations per shot, tighter R-TOL eps; r25 pin was 6.9877264e6.
-    assert r33.intermediates["t_hop_per_step_2033"] == pytest.approx(7.0224735e6, rel=1e-6)
+    assert r33.intermediates["t_hop_per_step_2033"] == pytest.approx(6.3174495e6, rel=1e-6)   # 2026-12-20: was 7.0224735e6
 
 
 # --------------------------------------------------------------------------- #

@@ -18,12 +18,12 @@ def data():
     d_per_yr = yr / 86400
     first = tuple(x / d_per_yr for x in i["wall_first_2033_days"])
     return i, [
-        (r"$B/M$ first result", first, True, r"$13$–$103$ d", ""),
-        (r"$B/M$ campaign (trend + $L_\parallel=4$ check)", i["wall_campaign_2033_yr"], True, r"$2.3$–$18$ yr", r"high end $3.7\times$ window"),
-        (r"$L_\parallel=4$ check", i["wall_box_check_one_mode_yr"], True, r"$0.46$–$3.7$ yr", ""),
-        (r"Static dipole Im$\,V$, three temperatures", tuple(x / yr for x in i["dipole_static"]["wall_scan_s"]), False, r"$0.51$–$0.87$ yr", ""),
-        (r"Light-like dipole $\hat q$, three temperatures", tuple(x / yr for x in i["dipole_lightlike"]["wall_scan_s"]), False, r"$3.7$–$6.8$ d", ""),
-        (r"Fragmentation function (FCC era)", i["wall_ff_yr"], True, r"$\geq 12$–$1400$ yr", r"$2.3$–$280\times$ window"),
+        (r"$B/M$ first result", first, True, r"$12$–$120$ d", ""),
+        (r"$B/M$ campaign (trend + $L_\parallel=4$ check)", i["wall_campaign_2033_yr"], True, r"$2.1$–$21$ yr", r"high end $4.3\times$ window"),
+        (r"$L_\parallel=4$ check", i["wall_box_check_one_mode_yr"], True, r"$0.41$–$4.3$ yr", ""),
+        (r"Static dipole Im$\,V$, three temperatures", tuple(x / yr for x in i["dipole_static"]["wall_scan_s"]), False, r"$0.41$–$0.71$ yr", ""),
+        (r"Light-like dipole $\hat q$, three temperatures", tuple(x / yr for x in i["dipole_lightlike"]["wall_scan_s"]), False, r"$2.0$–$3.7$ d", ""),
+        (r"Fragmentation function (FCC era)", i["wall_ff_yr"], True, r"$\geq 10$–$1600$ yr", r"$2.1$–$320\times$ window"),
     ]
 
 
