@@ -39,7 +39,8 @@ Qubit registers: sys (modes), enum (ceil(log2 D)), pool (workspace), fou (b), te
 Bit orders: enum[0] and addr[0] are the most significant index bits. fou[j] and the angle register carry
 weight 2^j.
 
-Run as a script to write the OpenQASM 3 exports.
+Run as a script to write the OpenQASM 3 exports: the four shots, and the two at D = 600 without
+PREPARE^dagger (`_noprepdag`).
 """
 from __future__ import annotations
 
@@ -722,8 +723,8 @@ def to_qasm(c: Circuit) -> str:
     return "\n".join(lines) + "\n"
 
 
-def qasm_name(d: int, variant: str) -> str:
-    return f"he4_dipole_D{d}_{variant}.qasm"
+def qasm_name(d: int, variant: str, unprepare: bool = True) -> str:
+    return f"he4_dipole_D{d}_{variant}{'' if unprepare else '_noprepdag'}.qasm"
 
 
 def without_block(text: str, label: str) -> str:
@@ -738,13 +739,16 @@ def without_block(text: str, label: str) -> str:
 
 
 EXPORTS = ((D_LO, "measured"), (D_HI, "measured"), (D_LO, "toffoli"), (D_HI, "toffoli"))
+# The shot without PREPARE^dagger, the model's Hadamard-test shot since the ruling of 2026-12-19, at D = 600.
+EXPORTS_NO_UNPREPARE = ((D_HI, "measured"), (D_HI, "toffoli"))
 
 
 def main() -> None:
-    for d, variant in EXPORTS:
-        built = benchmark_circuit(d, variant)
+    for d, variant, unprepare in ([(d, v, True) for d, v in EXPORTS] +
+                                  [(d, v, False) for d, v in EXPORTS_NO_UNPREPARE]):
+        built = benchmark_circuit(d, variant, unprepare=unprepare)
         text = to_qasm(built.circuit)
-        path = HERE / qasm_name(d, variant)
+        path = HERE / qasm_name(d, variant, unprepare)
         path.write_text(text)
         cnt = count_gates(built.circuit)
         print(f"{path.name}: {built.circuit.n_qubits} qubits, {len(built.circuit.ops)} ops, "

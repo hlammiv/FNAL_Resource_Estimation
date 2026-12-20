@@ -15,7 +15,7 @@ Each subdirectory has the same layout: `build.py` (generator), `count.py` and `c
 - Logical qubits are the allocated register with all workspace. No synthesis ancilla is included in any circuit.
 - T-depth is a longest-path count under a convention that differs by directory, given in the second table. None is a lattice-surgery schedule.
 - AND erasure. Chs. 2, 4, 5 and 7 are unitary gate lists, and where they erase an AND they use a second Toffoli. The headline circuits of Chs. 3 and 8 erase each AND by a mid-circuit measurement with a classically controlled CZ and X, at no T, because the chapter models count their Toffolis that way. Since the ruling of 2026-12-19 this is the stated convention of Ch. 3 and of the Ch. 8 model (`qft_cost`), and both models record the count with a second Toffoli. Both directories also build the unitary form, listed in the second table.
-- Headline circuits of Chs. 3 and 8 since the ruling of 2026-12-19. Ch. 3: the Hadamard-test shot without PREPARE-dagger. It is walked from the generator (`build_shot(..., unprepare=False)`). Its text is the exported file with the block `insertion.unprepare` deleted, and no separate file is exported. The exported files keep the PREPARE pair, the unit that amplitude estimation repeats. Ch. 8: the second-order field-basis form (K V)^(n-1) K V^(1/2), with V the diagonal layer of a step and K the kinetic layer. That is n steps with the angles of the first diagonal layer halved and no last centering layer. It assumes that the readout is in the field basis.
+- Headline circuits of Chs. 3 and 8 since the ruling of 2026-12-19. Ch. 3: the Hadamard-test shot without PREPARE-dagger. It is walked from the generator (`build_shot(..., unprepare=False)`). Its text is the exported file with the block `insertion.unprepare` deleted. At D = 600 that text is exported as `he4_dipole_D600_measured_noprepdag.qasm` and `he4_dipole_D600_toffoli_noprepdag.qasm`. The exported files keep the PREPARE pair, the unit that amplitude estimation repeats. Ch. 8: the second-order field-basis form (K V)^(n-1) K V^(1/2), with V the diagonal layer of a step and K the kinetic layer. That is n steps with the angles of the first diagonal layer halved and no last centering layer. It assumes that the readout is in the field basis.
 
 ## The six circuits
 
@@ -172,7 +172,7 @@ python3 circuits/ch07_scalar_ds_step/count.py                 # counts.json and 
 python3 circuits/ch07_scalar_ds_step/independent_check.py     # recount and factorization check, about 3 s
 
 # Chs. 3 and 8 (run from the repository root)
-python3 circuits/ch03_he4_dipole_hadamard/build.py                     # the four QASM files
+python3 circuits/ch03_he4_dipole_hadamard/build.py                     # the six QASM files (four, and D = 600 without PREPARE-dagger)
 python3 circuits/ch03_he4_dipole_hadamard/count.py                     # counts.json
 python3 circuits/ch03_he4_dipole_hadamard/verify_independent.py        # the four files whole, sparse statevector
 python3 circuits/ch03_he4_dipole_hadamard/independent_check.py --count --blocks --run --ci    # the reviewer's checker

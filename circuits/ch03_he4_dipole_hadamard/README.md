@@ -10,7 +10,7 @@ Headline: the Hadamard-test shot, without PREPARE† and with measured AND erasu
 
 | file | content |
 |---|---|
-| `build.py` | the generator. `benchmark_circuit(D, variant)`, `build_shot(instance, variant)` for any instance, the primitives, the walkers `count_gates`, `count_by_block`, `weighted_depth`, and `to_qasm`. `unprepare=False` builds the shot without PREPARE†. Run as a script it writes the four QASM files. |
+| `build.py` | the generator. `benchmark_circuit(D, variant)`, `build_shot(instance, variant)` for any instance, the primitives, the walkers `count_gates`, `count_by_block`, `weighted_depth`, and `to_qasm`. `unprepare=False` builds the shot without PREPARE†. Run as a script it writes the six QASM files. |
 | `ci_data.py`, `he4_ci_b10_top600.json` | the classical input of the load: the 600 largest configurations of the stand-in 4He ground state and their amplitudes. `ci_data.py` regenerates the file by running the study script `applications/ch03_mu2e_0nubb/gaps/he4D.py` unchanged. |
 | `count.py`, `counts.json` | walked counts per block and in total, for the exported files and for the shot without PREPARE†. The model's line items since the ruling of 2026-12-19, ratios, and the comparison with the model of before the ruling. |
 | `test_circuit.py` | pytest checks against numpy references (section 4). |
@@ -19,8 +19,9 @@ Headline: the Hadamard-test shot, without PREPARE† and with measured AND erasu
 | `he4_dipole_D100_measured.qasm` | OpenQASM 3, D = 100, 91 qubits, 0.27 MB. |
 | `he4_dipole_D600_measured.qasm` | OpenQASM 3, D = 600, 106 qubits, 1.96 MB. |
 | `he4_dipole_D100_toffoli.qasm`, `he4_dipole_D600_toffoli.qasm` | the same two shots with no mid-circuit measurement, 0.19 and 1.37 MB. |
+| `he4_dipole_D600_measured_noprepdag.qasm`, `he4_dipole_D600_toffoli_noprepdag.qasm` | the D = 600 shot without PREPARE† in both variants, the model's Hadamard-test shot since the ruling of 2026-12-19 (counts.json, `without_prepare_dagger`), 1.95 and 1.37 MB. Each is the file above with the block `insertion.unprepare` removed. |
 
-All four files are whole shots. None is a repeated unit.
+All six files are whole shots. None is a repeated unit.
 
 Run from the repository root:
 
@@ -152,7 +153,7 @@ On 2026-12-19 the list of README numbers in the checker was rewritten for the ne
 
 From `python circuits/ch03_he4_dipole_hadamard/count.py` (`counts.json`). Convention from `estimates/common.py`: 7 T per Toffoli, rotations at c_T = `t_per_rotation(eps_rot_for(N_rot))` with eps_syn = 1e-2 per shot and N_rot from the circuit. Counts are per shot, serial, on one machine.
 
-The model changed on 2026-12-19, after this circuit (ruling 2026-12-19, see "What the ruling resolved" below). Model values are from `model(Assumptions(), "2028")` and from the model's function `hadamard_shot_2028`, which returns the shot under the line-item names of `count.py`. The model's Hadamard-test shot has the dipole's 24 strings, no PREPARE†, the load counted as it is built here, and measured AND erasure. The circuit set beside it is the shot without PREPARE†, walked from `build_shot(..., unprepare=False)` (`counts.json`, section `without_prepare_dagger`). Its text is the exported file with the block `insertion.unprepare` deleted. No separate file is exported.
+The model changed on 2026-12-19, after this circuit (ruling 2026-12-19, see "What the ruling resolved" below). Model values are from `model(Assumptions(), "2028")` and from the model's function `hadamard_shot_2028`, which returns the shot under the line-item names of `count.py`. The model's Hadamard-test shot has the dipole's 24 strings, no PREPARE†, the load counted as it is built here, and measured AND erasure. The circuit set beside it is the shot without PREPARE†, walked from `build_shot(..., unprepare=False)` (`counts.json`, section `without_prepare_dagger`). Its text is the exported file with the block `insertion.unprepare` deleted. At D = 600 that text is exported in both variants as `he4_dipole_D600_measured_noprepdag.qasm` and `he4_dipole_D600_toffoli_noprepdag.qasm` (section 1). They were recounted and compared with the generator, and were not run whole as a statevector.
 
 The Hadamard-test shot, `measured` variant, without PREPARE†:
 

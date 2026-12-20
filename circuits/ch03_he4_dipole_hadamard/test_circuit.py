@@ -1294,6 +1294,22 @@ def test_model_values_and_ratios_after_the_ruling(model):
     assert before["by_d"]["600"]["gamma128"]["items"]["insertion_prepare_pair"]["rot"] == 254
 
 
+def test_exported_files_without_unprepare():
+    """The two D = 600 files without PREPARE-dagger equal the generator's text, and their counts equal
+    counts.json, section without_prepare_dagger."""
+    stored = json.loads((HERE / "counts.json").read_text())["without_prepare_dagger"]["circuit"]
+    assert B.EXPORTS_NO_UNPREPARE == ((600, "measured"), (600, "toffoli"))
+    for d, variant in B.EXPORTS_NO_UNPREPARE:
+        cut = B.benchmark_circuit(d, variant, unprepare=False).circuit
+        text = (HERE / B.qasm_name(d, variant, unprepare=False)).read_text()
+        assert text == B.to_qasm(cut)
+        rc = V.recount(V.parse_qasm(text))
+        s = stored[f"D{d}_{variant}"]
+        assert (rc["ccx"], rc["rz"], rc["t"], rc["and_erasure"]) == \
+            (s["n_toffoli"], s["n_rot"], s["n_t_fixed"], s["n_and_erasures"])
+        assert B.used_qubits(cut) == s["logical_qubits"]
+
+
 def test_benchmark_d100_whole_file_without_unprepare():
     """The 91-qubit text with the block removed, run whole: all checkpoints pass and <Z> is that of the
     full file."""
