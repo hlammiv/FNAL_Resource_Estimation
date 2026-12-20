@@ -84,7 +84,7 @@ Per site per Trotter step, n_q = log2 N_phi qubits on the centered field-amplitu
   Every start m in [28, 39] maps to 33 and every m <= 27 maps to 34, which maps to 33: the fixed point is unique.
 
   Instances (site-steps, N_rot, eps_rot, t_rot, c_T, raw T):
-    2028 6^2 N_phi=16 scalar      432,   23760, 6.49e-4, 21.379, 1239.8, 5.356e5; /3.3 = 1.623e5
+    2028 6^2 N_phi=16 scalar      720,   39600, 5.03e-4, 21.802, 1263.1, 9.095e5 (20 steps; at 12 steps 432, 23760, 5.356e5)
     8^2 N_phi=8 family            768,   21504, 6.82e-4, 21.296,  624.3, 4.794e5; /3.3 = 1.453e5 (ruling 2026-12-19)
     8^2 N_phi=4 family            768,    9216, 1.04e-3, 20.593,  253.1, 1.944e5; /3.3 = 5.89e4 (superseded 2026-12-19)
     8^2 N_phi=16 family           768,   42240, 4.87e-4, 21.856, 1266.1, 9.723e5; /3.3 = 2.95e5
