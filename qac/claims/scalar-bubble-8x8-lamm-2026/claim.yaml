@@ -159,11 +159,12 @@ assessment:
     QASM text, in 780 contiguous pieces that exhaust the gate list, with errors at or below 7.3e-15. A
     reviewer checked the first-order circuit of before the ruling with a second parser and reference.
     The pass that built the circuit's form extended that checker to it and ran it again, and the form
-    has had no second independent review. Complete circuits were run as statevectors up to 28 qubits at
-    first order and up to 25 qubits in the circuit's form. The 286-qubit circuit was not run as one statevector.
-    No periodic lattice with four distinct neighbours per site was run as a statevector at 16 field points
-    per site. The smallest such lattice, 3x3, has 36 qubits. The rotation synthesis and the digitization
-    error on this lattice were not simulated.
+    was then reviewed independently, with a third parser, simulator and Hamiltonian, on the 6^2 circuit
+    at 16 points per site and the 8^2 circuit at 8, and found sound, but not on this circuit. Complete
+    circuits were run as statevectors up to 28 qubits in both forms. The 286-qubit circuit was not run
+    as one statevector. No periodic lattice with four distinct neighbours per site was run as a statevector
+    at 16 field points per site. The smallest such lattice, 3x3, has 36 qubits. The rotation synthesis
+    and the digitization error on this lattice were not simulated.
   - The counts are upper bounds for these constructions and were not minimized.
   - >-
     QLX gave no result for this circuit under the scenarios that all records of this set share, and the

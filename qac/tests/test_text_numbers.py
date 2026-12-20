@@ -362,7 +362,7 @@ def test_bubble_circuit_and_qdk(inst):
     pieces = {B6.slug: 740, B8.slug: 780}[inst.slug]
     readme = source_readme(inst)
     assert "That is 740 pieces for the 6^2 headline and 780 for each 8^2 headline" in readme
-    assert "7.3e-15" in readme and "Not done: a second independent review of the headline form" in readme
+    assert "7.3e-15" in readme and "Second independent review (2026-12-20)" in readme
     # the toy Trotter table: 2x2 at N_phi = 16, then 3x2 at N_phi = 8
     (first2, inf1, s1), (second2, inf2, s2), (first3, _, s3), (second3, _, s4) = trotter_table(readme)
     assert (first2, second2, first3, second3) == ("first order", "second order and headline form") * 2
@@ -373,7 +373,7 @@ def test_bubble_circuit_and_qdk(inst):
         f"the second-order product has a state infidelity of {inf2:.3f} against the exact evolution and the first-order product {inf1:.3f}",
         f"is {s2:.0f} percent too high in that form and {s1:.0f} percent at first order",
         f"the same slope is {s4:.0f} percent too high in that form and {s3:.0f} percent at first order",
-        "the form has had no second independent review")
+        "the form was then reviewed independently, with a third parser, simulator and Hamiltonian")
     qdk = results(inst, "qdk-2026-12")["logical"]
     ours = L.logical_counts(I.circuit_text(inst), inst.walk_steps)["rotation_depth"]
     share = qdk["measurement_count"] / qdk_logical_steps(inst)

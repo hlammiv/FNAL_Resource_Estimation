@@ -37,7 +37,7 @@ what_this_does_not_show:
   - The file is the evolution only. The ramp that prepares the false vacuum, the false-vacuum projector and the readout are not built, and the model has no construction for them.
   - The circuit's form assumes that the readout is in the field basis. That is a ruling of the source's author, and the projector is not built, so nothing checks it. A readout in another basis needs the last half diagonal layer and the last centering layer. No circuit was built for that case.
   - The Trotter error of the step was sized on toy lattices only, with the reference of the source's checker. On a 2x2 lattice with 16 points per site and 20 steps of the same length, the second-order product has a state infidelity of 0.016 against the exact evolution and the first-order product 0.189. The circuit's form gives the field probabilities of the second-order product. The logarithmic slope of a false-vacuum probability between 10 and 20 steps is 8 percent too high in that form and 30 percent at first order. On a 3x2 lattice with 8 points per site the same slope is 14 percent too high in that form and 24 percent at first order. The state and the projector of that check are chosen for it, and it is not the benchmark observable. No check was made at 12 steps or on this lattice.
-  - The record does not check the circuit against the physics. The source did, block by block from the QASM text, in 780 contiguous pieces that exhaust the gate list, with errors at or below 7.3e-15. A reviewer checked the first-order circuit of before the ruling with a second parser and reference. The pass that built the circuit's form extended that checker to it and ran it again, and the form has had no second independent review. Complete circuits were run as statevectors up to 28 qubits at first order and up to 25 qubits in the circuit's form. The 286-qubit circuit was not run as one statevector. No periodic lattice with four distinct neighbours per site was run as a statevector at 16 field points per site. The smallest such lattice, 3x3, has 36 qubits. The rotation synthesis and the digitization error on this lattice were not simulated.
+  - The record does not check the circuit against the physics. The source did, block by block from the QASM text, in 780 contiguous pieces that exhaust the gate list, with errors at or below 7.3e-15. A reviewer checked the first-order circuit of before the ruling with a second parser and reference. The pass that built the circuit's form extended that checker to it and ran it again, and the form was then reviewed independently, with a third parser, simulator and Hamiltonian, on the 6^2 circuit at 16 points per site and the 8^2 circuit at 8, and found sound, but not on this circuit. Complete circuits were run as statevectors up to 28 qubits in both forms. The 286-qubit circuit was not run as one statevector. No periodic lattice with four distinct neighbours per site was run as a statevector at 16 field points per site. The smallest such lattice, 3x3, has 36 qubits. The rotation synthesis and the digitization error on this lattice were not simulated.
   - The counts are upper bounds for these constructions and were not minimized.
   - QLX gave no result for this circuit under the scenarios that all records of this set share, and the machine of the cost table is too small for it. Qiskit and the PBC compiler cannot take a classically controlled gate and ran the unitary variant of the circuit.
 
@@ -209,8 +209,8 @@ circuit_paragraph: >-
   kinetic block as a dense matrix for all 64 records of measurement outcomes, with errors at or
   below 7.3e-15. A reviewer checked the first-order circuit of before the ruling with a second
   parser and reference. The pass that built the circuit's form extended that checker to it and ran
-  it again, and the form has had no second independent review. Complete circuits were run as
-  statevectors up to 28 qubits at first order and up to 25 qubits in the circuit's form. The
+  it again, and the form was then reviewed independently, with a third parser, simulator and Hamiltonian, on the 6^2 circuit at 16 points per site and the 8^2 circuit at 8, and found sound, but not on this circuit. Complete circuits were run as
+  statevectors up to 28 qubits in both forms. The
   286-qubit circuit was not run as one statevector. We gave the assembled file to the
   [QDK]({{ links[label=QDK (resource estimator)].url }}) (version {{ reproductions.1.results.tooling.packages.qdk }})
   and did not use the source's own counting code.
@@ -310,7 +310,7 @@ limits_paragraph: >-
   are not built. The circuit's form assumes a readout in the field basis, which nothing checks
   while the projector is not built. On a 2x2 toy lattice with the same step the slope of a
   false-vacuum probability between 10 and 20 steps is 8 percent too high in that form and 30
-  percent at first order. No such check was made at 12 steps or on this lattice. The form has had no second independent review. Whether the stand-in couplings give a decay within the 12 steps was not tested, and
+  percent at first order. No such check was made at 12 steps or on this lattice. A second independent review found the form sound on the 6^2 circuit and the 8^2 circuit at 8 points per site, not on this one. Whether the stand-in couplings give a decay within the 12 steps was not tested, and
   the counts were not minimized. QLX gave no result, the machine of the cost table is too small,
   and the bicycle and PBC compilers ran the unitary variant.
 qlx_reproducing: >-
