@@ -5,7 +5,7 @@ Usage:  python count.py            writes counts.json and the OpenQASM 3 export 
         python count.py --no-qasm  counts only
 
 Counting rules (estimates/common.py, imported, not copied):
-  Toffoli            T_PER_TOFFOLI["textbook"] = 7 T (none occur in this circuit)
+  Toffoli            T_PER_TOFFOLI["and"] = 4 T per AND, measured uncompute (none occur in this circuit)
   arbitrary Rz       t_per_rotation(eps_rot_for(N_rot, EPS_SYN)): 1.15 log2(1/eps) + 9.2 T, eps = sqrt(1e-2/N_rot)
   Rz at k pi/4       exact: k even is Clifford, k odd is one T (the builder emits these as S/T gates already)
   T, Tdg             one T each
@@ -65,7 +65,7 @@ def t_total(n_rot: int, n_t_fixed: int, n_toffoli: int) -> dict:
     eps = eps_rot_for(n_rot, EPS_SYN) if n_rot else float("nan")
     t_rot = t_per_rotation(eps) if n_rot else 0.0
     return dict(eps_rot=eps, t_per_rotation=t_rot,
-                t_total=n_rot * t_rot + n_t_fixed + toffoli_t(n_toffoli, "textbook"))
+                t_total=n_rot * t_rot + n_t_fixed + toffoli_t(n_toffoli, "and"))
 
 
 def walk(built: B.Built) -> dict:
@@ -88,7 +88,7 @@ def walk(built: B.Built) -> dict:
     conv = t_total(tot["n_rot"], tot["n_t_fixed"], tot["n_toffoli"])
     t_rot = conv["t_per_rotation"]
     for b in blocks.values():
-        b["t_report"] = b["n_rot"] * t_rot + b["n_t_fixed"] + toffoli_t(b["n_toffoli"], "textbook")
+        b["t_report"] = b["n_rot"] * t_rot + b["n_t_fixed"] + toffoli_t(b["n_toffoli"], "and")
     weights = {"nonclifford_layers": dict(rot=1, t=1, toffoli=1),
                "rotation_layers": dict(rot=1, t=0, toffoli=0),
                "t_depth_report": dict(rot=t_rot, t=1, toffoli=1)}
@@ -240,7 +240,7 @@ def main(write_qasm: bool = True) -> dict:
     out["instance"] = dict(dims=list(inst.dims), n_q=inst.n_q, K=inst.K, m_over_Hinf=inst.m, h_Hinf=inst.h,
                            n_steps=inst.n_steps, lattice_spacing_b=inst.spacing,
                            generator="build.build_step(build.BENCHMARK_2028)")
-    out["conventions"] = dict(t_per_toffoli=T_PER_TOFFOLI["textbook"], eps_syn=EPS_SYN,
+    out["conventions"] = dict(t_per_toffoli=T_PER_TOFFOLI["and"], eps_syn=EPS_SYN,
                               rotation_cost="estimates.common.t_per_rotation(eps_rot_for(N_rot))",
                               depth="longest non-Clifford path; t_depth_report weights rotations by T per rotation")
     out["model"] = m

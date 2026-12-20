@@ -676,7 +676,7 @@ def _model_2028(a: Assumptions, reg: dict, gt: float) -> Result:
     faults_rfi = t_total * a.eps_l_rfi.lo
     eps_l_for_target = -math.log(a.survival_target.lo) / t_total
     eps_l_for_budget = a.fault_budget_per_shot.lo / t_total
-    hwp = hwp_group(32, sc["eps_rot"], synthesis="rus")
+    hwp = hwp_group(32, sc["eps_rot"], synthesis="rus", toffoli_convention="and")
     breakdown = _primitives(a, sc, "2028") + (
         Primitive("gaussian_network_prep", 1, t_prep, CircuitStatus.SCALING, a.t_prep_2028.src,
                   "normal-mode circuit for the Bunch-Davies vacuum; '~150 T per system qubit' (2e4/128 = 156); "
@@ -882,7 +882,7 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
     t_depth = tuple(l * sc["t_per_rot"] * n_total for l in layers)   # 1.6-5.6e7
     dx = depth_exports(t_total, t_depth, shots_camp, gt, t0)
     dx_first = depth_exports(t_total, t_depth, shots_first, gt, t0)
-    hwp = hwp_group(32, sc["eps_rot"], synthesis="rus")
+    hwp = hwp_group(32, sc["eps_rot"], synthesis="rus", toffoli_convention="and")
     s = sc["terms"]
     breakdown = _primitives(a, sc, "2033") + (
         Primitive("dt_sweep_steps", n_sweep, t_step, CircuitStatus.COMPILED, "derived here (U2 verifier)",

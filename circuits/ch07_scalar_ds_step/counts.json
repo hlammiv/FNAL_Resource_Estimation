@@ -14,7 +14,7 @@
   "generator": "build.build_step(build.BENCHMARK_2028)"
  },
  "conventions": {
-  "t_per_toffoli": 7,
+  "t_per_toffoli": 4,
   "eps_syn": 0.01,
   "rotation_cost": "estimates.common.t_per_rotation(eps_rot_for(N_rot))",
   "depth": "longest non-Clifford path; t_depth_report weights rotations by T per rotation"

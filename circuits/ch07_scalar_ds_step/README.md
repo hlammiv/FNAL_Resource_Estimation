@@ -64,8 +64,8 @@ synthesis, and its angle is kept. There is no Toffoli and no ancilla.
 ## Counts
 
 All counts come from `count.py`, which walks the instruction list of the circuit object. T totals use
-`estimates.common`: `t_per_rotation(eps_rot_for(N_rot))` with `EPS_SYN` = $10^{-2}$ per shot, and 7 T per
-Toffoli (none here). Model values come from `shot_counts(Assumptions(), '2028', 1)`, `register(a, '2028')` and
+`estimates.common`: `t_per_rotation(eps_rot_for(N_rot))` with `EPS_SYN` = $10^{-2}$ per shot, and 4 T per
+AND (none here). Model values come from `shot_counts(Assumptions(), '2028', 1)`, `register(a, '2028')` and
 `model(a, '2028')` in `estimates/ch07_curved_space.py`. One machine, serial.
 
 Headline variant (`full`: the exact one-step map with both end shears, textbook decompositions):

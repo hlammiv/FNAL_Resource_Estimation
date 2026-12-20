@@ -301,17 +301,19 @@ def test_2033_evolution_has_no_lever(r33):
 
 
 def test_hwp_lever_not_taken(r28, r33):
-    """app04:84 'Hamming-weight phasing ... would roughly halve the rotation cost at 31 workspace qubits per
+    """app04:107 'Hamming-weight phasing ... would cut the rotation cost about threefold at 31 workspace qubits per
     32-rotation group. The 2028 shot fits without it, the 2033 register has no room for it' (E26, r22: a group of k
     holds k - w(k) ancilla, the same number as its Toffolis; the chapter printed 37 = 31 + a 6-qubit weight register)."""
     for r in (r28, r33):
         i = r.intermediates
         assert i["hwp32_ancilla"] == c.hwp_ancilla(32) == c.hwp_toffolis(32) == 31
-        assert 0.4 < i["hwp32_t_over_plain"] < 0.55        # "roughly halve": 0.53 at 2028, 0.43 at 2033
+        # "about threefold": 0.38 at 2028, 0.32 at 2033, adders at 4 T per AND (ruling 2026-12-20; at 7 T 0.53, 0.42)
+        assert 0.3 < i["hwp32_t_over_plain"] < 0.4
     assert r33.lq[0] + 31 > 1000                           # "the 2033 register has no room for it"
     if TEX.exists():
         tex = TEX.read_text()
         assert r"at $31$ workspace qubits per $32$-rotation group" in tex
+        assert "about threefold" in tex and "roughly halve" not in tex
         assert r"$37$ workspace qubits" not in tex
 
 
