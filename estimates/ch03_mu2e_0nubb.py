@@ -241,8 +241,8 @@ RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (author rulings R1 to R6 on the 20
   R3  State load. sos_load_counted: step 1 angle lookups as unary iteration over the prefixes that hold an
       index below D (was 2^(L+1)), step 2 D - 2 (was D), step 5 (D - 1)(2L - 2) (was D (2L - 2)). The Toffoli
       count of the shot equals the circuit's walked count at D = 100 and 600: 1571 and 12691. sos_load_toffoli
-      is the source's bound and stays for the record and for 7Li. The load_angle_cost docstring is corrected:
-      the subtraction CNOTs go onto the Fourier register.
+      is the source's bound and stays for the record. The load_angle_cost docstring is corrected: the
+      subtraction CNOTs go onto the Fourier register.
   R4  Erasure convention of the chapter: measurement-based AND erasure, one mid-circuit measurement with
       Clifford feed-forward per Toffoli, as in the sources. A Toffoli stays 7 T. A measured AND at 4 T is not
       adopted. Record with every AND erased by a second Toffoli: hard_ops_toffoli_erasure.
@@ -260,8 +260,14 @@ RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (author rulings R1 to R6 on the 20
   35 s [68 s], m_max 7 to D = 118, 5 to 152, 3 to 256, 1 to 667 [5 to 128, 3 to 221, 1 to 596]. Registers:
   insertion stage 51 [55], MLAE 123 [127], peak 88 and the band 120-170 unchanged. Records: Toffoli erasure
   22655.1-178335.1 T, largest D 368. Built ladder 1579-12666 layers, 0.0159-0.1268 s per shot, 312-2492 s.
-  Not ruled and unchanged: the LQ band, the 2033 rows, the shot count rule, 7Li (li7_2028 still uses the
-  Gamma <= 128 bound and the source's load bound).
+  Not ruled and unchanged: the LQ band, the 2033 rows, the shot count rule.
+  7Li (the same rulings, extended to li7_2028 on 2026-12-19). The shot is hadamard_shot_2028 at the widest
+  of the six operators, 52 strings, for all six responses: no PREPARE^dag, the load as built, measured AND
+  erasure, the AND-tree depth. At D = 248 .. 359 (before in brackets): T per shot 31430-49749
+  [35836-56185], largest D under 1e5 666 [596], T-depth 1864-3013 [3120-4558], run at eps = 0.3 and
+  3.1e5 shots 2.7-4.2 h [3.1-4.8 h], printed "3--4 h" [3--5 h]. With the ladder the circuit builds in place
+  of the AND tree (record li7_2028 ladder) the run is 3.7-5.9 h. The old values are li7_2028
+  superseded_2026_12_19. The paper chapter (app11) still prints 3--5 h and changes to 3--4 h.
   The values before the ruling are computed by _model_2028_before_1219 and returned as the intermediate
   superseded_2026_12_19. ruling_2026_12_19_steps gives the change rule by rule.
 """
@@ -1039,8 +1045,11 @@ LI7_SIGMA_LAMBDA = {"Sigma'": (1.9092855637270945, 52), "Sigma''": (1.4312394807
 def li7_2028(a: Assumptions) -> dict:
     """The six Mu2e insertions on the 7Li ground state in the 4He register: shot factors (lambda'/|<O>|)^2
     (upper end over beta), Hadamard-test shots at eps = 0.3 and 0.1, T per shot at D_fid99, the wall on one
-    machine. The insertion is the Gamma <= 128 bound with the PREPARE pair and the load is the source's bound,
-    as the 4He benchmark was counted before the ruling of 2026-12-19. That ruling does not cover 7Li."""
+    machine. Since the ruling of 2026-12-19 (extended to 7Li the same day) the shot is hadamard_shot_2028 at
+    the widest of the six operators, 52 strings (R1): no PREPARE^dag (R2), the load as built (R3), measured
+    AND erasure (R4). The T-depth takes the AND tree (R5), and the ladder the explicit circuit builds is the
+    record `ladder`. The values before the extension are `superseded_2026_12_19` (Gamma <= 128 bound, the
+    PREPARE pair, the source's load bound)."""
     s4 = math.sqrt(4 * PI)
     exp = {k: v[2] for k, v in LI7_PROXIES.items()}
     ins = {"M_0": (LI7_PROXIES["M0"][0], LI7_PROXIES["M0"][1], exp["M0"]),
@@ -1051,25 +1060,45 @@ def li7_2028(a: Assumptions) -> dict:
         e = tuple(abs(c0 * x0 / s4) - abs(c2 * x2) for x0, x2 in zip(exp["S1L0"], exp["S1L2"]))
         ins[name] = (LI7_SIGMA_LAMBDA[name][0], LI7_SIGMA_LAMBDA[name][1], e)
     factor = {k: max((lam / abs(e)) ** 2 for e in ex) for k, (lam, g, ex) in ins.items()}
-    gamma_max = max(g for (_, g, _) in ins.values())
+    gamma_max = max(g for (_, g, _) in ins.values())                                          # 52
     eps = (a.eps_2028.hi, a.eps_2028.lo)                                                      # 0.3, 0.1
     shots = tuple(sum(factor.values()) / e ** 2 for e in eps)                                 # 3.1e5, 2.8e6
-    g = a.gamma_trunc.value
-    one = insertion_cost(a, g, a.be_queries_2028.value)
     d = a.li7_d_fid99.value
-    t_shot = tuple(one["t"] + a.loads_per_shot.value * a.insertion_t_per_toffoli.value * sos_load_toffoli(x)
-                   + load_angle_cost(a, x, one["n_rot"])["t"] for x in d)                     # 3.6e4, 5.2e4
-    depth = tuple(depth_2028_hadamard(a, g, x, True)["compiled"] for x in d)
+    # the ruling of 2026-12-19: every response is counted at the widest operator's 52 strings
+    shot = tuple(hadamard_shot_2028(a, gamma_max, x) for x in d)
+    t_shot = tuple(s["t"] for s in shot)                                                      # 3.1e4, 5.0e4
+    dh = tuple(depth_2028_hadamard(a, gamma_max, x, True, counted=True, unprepare=False) for x in d)
+    depth = tuple(x["compiled"] for x in dh)                                                  # AND tree (R5)
     wall = tuple(wall_one_machine(a, (n, n), t_shot, depth) for n in shots)                   # per eps, per D
-    d_break = max(x for x in range(2, 5000)
-                  if one["t"] + a.insertion_t_per_toffoli.value * sos_load_toffoli(x)
-                  + load_angle_cost(a, x, one["n_rot"])["t"] <= a.rfi_t_2028.value)           # 596
-    return dict(insertions=ins, shot_factor=factor, gamma_max=gamma_max, gamma_covered=gamma_max <= g,
-                shots=shots, eps=eps, d=d, d_fid999=a.li7_d_fid999.value, d_bias=a.li7_d_bias_fid99.value,
-                t_shot=t_shot, depth=depth, wall_s=wall, fits=d[1] <= d_break and max(t_shot) <= a.rfi_t_2028.value,
-                fid999_fits=a.li7_d_fid999.lo <= d_break, smallest_response="Phi''_0",
-                largest_factor=max(factor.values()))
+    d_break = largest_d_under(a, lambda x: hadamard_shot_2028(a, gamma_max, x)["t"])          # 666
+    # R5 record: the ladder the explicit circuit builds. The model's ladder formula comes within 0.6% of the
+    # circuit's longest path at D = 100 and 600 (circuit_ladder_t_depth). No 7Li circuit was built.
+    depth_ladder = tuple(x["ladder"] for x in dh)
+    wall_ladder = tuple(wall_one_machine(a, (n, n), t_shot, depth_ladder) for n in shots)
+    ladder = dict(t_depth=depth_ladder, wall_s=wall_ladder,
+                  t_shot_s=wall_one_machine(a, 1, t_shot, depth_ladder))
+    # the values before the ruling was extended to 7Li: the Gamma <= 128 bound with the PREPARE pair and the
+    # source's load bound
+    g_old = a.gamma_trunc.value
+    one = insertion_cost(a, g_old, a.be_queries_2028.value)
 
+    def t_old(x):
+        return (one["t"] + a.loads_per_shot.value * a.insertion_t_per_toffoli.value * sos_load_toffoli(x)
+                + load_angle_cost(a, x, one["n_rot"])["t"])
+    t_shot_old = tuple(t_old(x) for x in d)                                                   # 3.6e4, 5.6e4
+    depth_old = tuple(depth_2028_hadamard(a, g_old, x, True)["compiled"] for x in d)
+    superseded = dict(gamma=g_old, unprepare=True, load="source bound", t_shot=t_shot_old, depth=depth_old,
+                      wall_s=tuple(wall_one_machine(a, (n, n), t_shot_old, depth_old) for n in shots),
+                      d_break=largest_d_under(a, t_old))                                      # 596
+    h = tuple(w / 3600 for w in wall[0])                                                      # eps = 0.3: 2.7, 4.2
+    return dict(insertions=ins, shot_factor=factor, gamma_max=gamma_max, gamma_covered=gamma_max <= g_old,
+                gamma_shot=gamma_max, shot=shot, shots=shots, eps=eps, d=d, d_fid999=a.li7_d_fid999.value,
+                d_bias=a.li7_d_bias_fid99.value, t_shot=t_shot, depth=depth, wall_s=wall, d_break=d_break,
+                fits=d[1] <= d_break and max(t_shot) <= a.rfi_t_2028.value,
+                fid999_fits=a.li7_d_fid999.lo <= d_break, smallest_response="Phi''_0",
+                largest_factor=max(factor.values()), ladder=ladder,
+                wall_hours_printed=f"${round(h[0])}$--${round(h[1])}$ h",                     # $3$--$4$ h
+                superseded_2026_12_19=superseded)
 
 # --------------------------------------------------------------------------- #
 # R14 item 1d: depth-capped MLAE on the 2028 Hadamard-test circuit
@@ -1163,8 +1192,8 @@ def sos_load_toffoli(d_amp: float) -> int:
     the enumeration register (step 1); D the configuration lookup |i> -> |nu_i>|i> (step 2); (2L - 2) D the
     index erasure, D multi-controlled flips of |i> -> |0> conditioned on the (2L-1)-bit identifier b_i
     (step 5). The CNOT steps 3-4, 6 are Clifford. The source calls this the dominant Toffoli count.
-    Since the ruling of 2026-12-19 (R3) this is the source's bound, kept for the record and for the 7Li
-    instance. The 4He benchmark counts sos_load_counted."""
+    Since the ruling of 2026-12-19 (R3) this is the source's bound, kept for the record. The 4He benchmark
+    and the 7Li instance count sos_load_counted."""
     d = int(round(d_amp))
     L = math.ceil(math.log2(d))
     return (2 * L - 2) * d + 2 ** (L + 1) + d

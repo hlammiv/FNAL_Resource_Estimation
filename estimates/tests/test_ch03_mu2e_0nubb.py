@@ -1783,10 +1783,29 @@ def test_rn_p1_01_li7_second_instance(a, r28, tex):
     assert all(v > 0 for v in li["shot_factor"].values()) and len(li["shot_factor"]) == a.n_op_mu2e.value
     assert max(li["shot_factor"], key=li["shot_factor"].get) == "Phi''_0"
     assert ch3.round_sig(li["largest_factor"]) == 1.7e4
-    assert tuple(ch3.round_sig(x) for x in li["t_shot"]) == (3.6e4, 5.6e4)
+    # ruling of 2026-12-19, extended to 7Li: 52 strings for all six, no PREPARE^dag, the load as built,
+    # measured AND erasure, AND-tree depth (was 3.6e4-5.6e4 T and 3.1-4.8 h, printed 3--5 h)
+    assert li["gamma_shot"] == 52 and all(s["gamma"] == 52 and s["unprepare"] is False for s in li["shot"])
+    assert li["t_shot"] == tuple(ch3.hadamard_shot_2028(a, 52, x)["t"] for x in li["d"])
+    assert li["t_shot"] == pytest.approx((31430.29, 49749.29), abs=0.01)
+    assert tuple(ch3.round_sig(x) for x in li["t_shot"]) == (3.1e4, 5.0e4)
+    assert li["d_break"] == 666 == r28.intermediates["d_break_widest_proxy"]
     assert ch3.round_sig(li["shots"][0]) == 3.1e5 and ch3.round_sig(li["shots"][1]) == 2.8e6
     h = tuple(w / 3600 for w in li["wall_s"][0])                                       # eps = 0.3, D = 248 .. 359
-    assert 3 <= h[0] < 3.5 and 4.5 <= h[1] <= 5
+    assert 2.6 <= h[0] < 2.8 and 4.2 <= h[1] < 4.3
+    assert li["wall_hours_printed"] == "$3$--$4$ h"
+    # R5 record: the ladder in place of the AND tree, 3.7-5.9 h. The model's ladder formula is within 0.6% of
+    # the explicit circuit's longest path at D = 100 and 600.
+    hl = tuple(w / 3600 for w in li["ladder"]["wall_s"][0])
+    assert (ch3.round_sig(hl[0]), ch3.round_sig(hl[1])) == (3.7, 5.9)
+    for x, built in zip((100, 600), a.circuit_ladder_t_depth.value):
+        lad = ch3.depth_2028_hadamard(a, 24, x, True, counted=True, unprepare=False)["ladder"]
+        assert 1 <= lad / built < 1.006
+    # the superseded values (Gamma <= 128 bound, the PREPARE pair, the source's load bound)
+    old = li["superseded_2026_12_19"]
+    assert old["t_shot"] == pytest.approx((35836.34, 56185.34), abs=0.01) and old["d_break"] == 596
+    ho = tuple(w / 3600 for w in old["wall_s"][0])
+    assert 3 <= ho[0] < 3.5 and 4.5 <= ho[1] <= 5
     assert max(li["d_bias"]) < 0.0135
     # the stored proxies match the driver output
     root = pathlib.Path(ch3.__file__).resolve().parents[1] / "applications" / "ch03_mu2e_0nubb" / "light"
@@ -1809,7 +1828,7 @@ def test_rn_p1_01_li7_second_instance(a, r28, tex):
                  "Fidelity $0.99$ needs $D=248$--$359$, which holds the six proton proxies to $1.3\\%$",   # R2-nuclear-7 2026-11-15 (proton)
                  "$0.999$ needs $2.0$--$2.8\\times 10^{3}$, above the 2028 target",
                  "six insertions, each at the dipole's $\\epsilon=0.1$ count; $3.1\\times 10^{5}$ on $^7$Li",
-                 "$D=10^{2}$); $3$--$5$ h on $^7$Li"):   # MD1117-20 2026-11-17: was 'on one machine; $3$--$5$ h on $^7$Li'
+                 "$D=10^{2}$); " + li["wall_hours_printed"] + " on $^7$Li"):   # 2026-12-19: was '$3$--$5$ h' (MD1117-20 2026-11-17: was 'on one machine; $3$--$5$ h on $^7$Li')
         assert frag in tex, frag
 
 
@@ -1873,7 +1892,7 @@ def test_ruling_1219_r2_no_prepare_dagger_in_the_hadamard_shot(a, r28):
     with_pair, without = ch3.insertion_cost(a, 24, 1), ch3.insertion_cost(a, 24, 1, unprepare=False)
     assert (with_pair["n_rot_prepare"], without["n_rot_prepare"]) == (62, 31)
     assert with_pair["n_toffoli"] == without["n_toffoli"] == 23
-    # the default is the pair, so every other caller (the 2033 insertions, 7Li, the records) is unchanged
+    # the default is the pair, so every other caller (the 2033 insertions, the records) is unchanged
     assert ch3.insertion_cost(a, 128, 1)["n_rot"] == 254 and ch3.insertion_cost(a, 128, 2)["n_rot_prepare"] == 4 * 127
     assert ch3.insertion_cost(a, 128, 2, unprepare=False)["n_rot_prepare"] == 3 * 127      # only the last one drops
     lo, hi = i["shot"]
@@ -1923,8 +1942,10 @@ def test_ruling_1219_r3_load_counted_as_built(a):
     # the docstring of the angle step now puts the subtraction CNOTs on the Fourier register
     doc = ch3.load_angle_cost.__doc__
     assert "onto\n    the Fourier register" in doc and "The CNOTs do not go onto the angle register" in doc
-    # the 7Li instance is not covered by the ruling and still uses the source's bound
-    assert ch3.li7_2028(a)["t_shot"][0] == pytest.approx(35836.34, abs=0.01)
+    # the 7Li instance follows the ruling since 2026-12-19. The source's bound is its superseded value.
+    li = ch3.li7_2028(a)
+    assert li["t_shot"][0] == pytest.approx(31430.29, abs=0.01)
+    assert li["superseded_2026_12_19"]["t_shot"][0] == pytest.approx(35836.34, abs=0.01)
 
 
 def test_ruling_1219_model_equals_the_circuit_counts(a, r28):
