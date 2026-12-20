@@ -1064,7 +1064,7 @@ STATEVECTOR_NOTE = (
     "to 28 qubits on a 32-core workstation, one process each. The circuits have the hashes recorded in "
     "statevector_checks.json. Records without first_scale are first-order circuits from the review.")
 
-HEADLINE_SELFTEST_FILES = ("bubble_6x6_nphi16_step.qasm", "family_8x8_nphi4_step.qasm")
+HEADLINE_SELFTEST_FILES = ("bubble_6x6_nphi16_step.qasm", "family_8x8_nphi4_step.qasm", "family_8x8_nphi8_step.qasm")
 ASSEMBLY_VARIANT = {"headline": "{mode}_second_order_readout_dropped", "exact": "{mode}_exact",
                     "explicit": "{mode}_explicit"}      # name under full_circuits -> variant of counts.json
 
@@ -1075,8 +1075,9 @@ def variant_key(mode: str, product: str, boundary: str) -> str:
 
 INSTANCES = {     # from the chapter model: V, N_phi, steps. Checked against the model in model_values().
     "bubble_6x6_nphi16": dict(dims=(6, 6), n_q=4, steps=20, row=r"scalar bubble $6^2$"),
-    "family_8x8_nphi4": dict(dims=(8, 8), n_q=2, steps=12, row=r"family $8^2$, $N_\phi{=}4$"),
+    "family_8x8_nphi4": dict(dims=(8, 8), n_q=2, steps=12, row="superseded_family_8x8_nphi4"),   # record since 2026-12-19
     "family_8x8_nphi16": dict(dims=(8, 8), n_q=4, steps=12, row=r"family $8^2$, $N_\phi{=}16$"),
+    "family_8x8_nphi8": dict(dims=(8, 8), n_q=3, steps=12, row=r"family $8^2$, $N_\phi{=}8$"),
 }
 
 
@@ -1088,9 +1089,12 @@ def model_values() -> dict:
     r = M.model(a, "2028")
     it = r.intermediates
     rows = {label: (lq, t) for label, lq, t, _ in M.INSTANCE_ROWS(a, "2028", r)}
+    rows["superseded_family_8x8_nphi4"] = ((it["superseded_family_8x8_nphi4_lq"],) * 2,
+                                           (it["superseded_family_8x8_nphi4_t_raw"],) * 2)
     spec = {"bubble_6x6_nphi16": (int(a.v_2028.lo), int(a.n_phi.lo), int(a.n_trot_2028.lo)),
             "family_8x8_nphi4": (int(a.v_family.lo), int(a.n_phi_small.lo), int(a.n_trot_family.lo)),
-            "family_8x8_nphi16": (int(a.v_family.lo), int(a.n_phi.lo), int(a.n_trot_family.lo))}
+            "family_8x8_nphi16": (int(a.v_family.lo), int(a.n_phi.lo), int(a.n_trot_family.lo)),
+            "family_8x8_nphi8": (int(a.v_family.lo), int(a.n_phi_family.lo), int(a.n_trot_family.lo))}
     out = dict(n_anc=int(a.n_anc_2028.lo), dt_mphi=float(a.dt.lo),
                a_mphi=float(a.a_mphi.lo), t_depth_scaled=list(it["t_depth_scaled"]),
                slope_t_early=it["slope_t_early"], slope_early_steps=int(it["slope_early_steps"]),
@@ -1541,7 +1545,7 @@ def main(argv=None) -> int:
                   f"{te['log_ratio_half_time_to_full_time']}")
 
     # ---- self-test: faults must be found ----
-    for fn in ("bubble_6x6_nphi16_step.qasm", "family_8x8_nphi4_step.qasm"):
+    for fn in ("bubble_6x6_nphi16_step.qasm", "family_8x8_nphi4_step.qasm", "family_8x8_nphi8_step.qasm"):
         e = [x for x in manifest["files"] if x["unit_file"] == fn][0]
         with open(os.path.join(HERE, fn)) as fh:
             st = selftest(fh.read(), _lattice_of(e["parameters"]))

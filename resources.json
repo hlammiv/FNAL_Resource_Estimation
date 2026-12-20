@@ -568,21 +568,21 @@
   {
    "ch": 8,
    "era": "2028",
-   "label": "family $8^2$, $N_\\phi{=}4$",
+   "label": "family $8^2$, $N_\\phi{=}8$",
    "lq": [
-    158,
-    158
+    222,
+    222
    ],
    "t": [
-    194392.3892884973,
-    194392.3892884973
+    479448.8794845013,
+    479448.8794845013
    ],
    "codesign": false,
    "src": "app05:2028 box ('174', '>~9.1e5'): c_T 1263.1 x 36 x 20 = 9.095e5, unreduced (RV1118-8d, 2026-11-18; was 2.8e5 = 9.095e5 / 3.3, the assumed reduction now quoted only in the Algorithm development list)",
    "t_bound": null,
    "conditional": false,
    "reconciled": false,
-   "note": "r16 record (not printed in the chapter): 158 LQ, 1.9e5 T at 12 steps, unreduced (AUD1121-3, 2026-11-21: the 3.3x reduction was dropped by RV1118-8d; was 5.9e4). Gate count only (ruling 2026-12-19): the four field values are 1.58 apart against a site width of 0.53 and the first oscillator gap is 61% low, so this row is not a usable field grid"
+   "note": "Family row at N_phi = 8 (ruling 2026-12-19, H. Lamm, not printed in the chapter): 222 LQ, 4.8e5 T at 12 steps, unreduced. The eight field values are 0.96 apart against a site width of 0.53 and the first oscillator gap is 8.6% low. Replaces the N_phi = 4 row (158 LQ, 1.9e5 T), a gate count only with a 61% first-gap error, kept as superseded_family_8x8_nphi4_*"
   },
   {
    "ch": 8,

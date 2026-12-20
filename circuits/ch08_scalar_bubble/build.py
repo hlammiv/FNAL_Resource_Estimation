@@ -2,11 +2,12 @@
 biased double well on a periodic 2+1D lattice by a Trotter product formula.
 
 Chapter: applications/app05_baryogenesis.tex in the paper. Model: estimates/ch08_baryogenesis.py
-(scalar_counts, qft_cost, price_instance, _model_2028). Three instances, one generator:
+(scalar_counts, qft_cost, price_instance, _model_2028). Four instances, one generator:
 
     bubble_6x6_nphi16    6^2, N_phi = 16 (4 qubits per site), 20 steps   the 2028 benchmark
-    family_8x8_nphi4     8^2, N_phi = 4  (2 qubits per site), 12 steps   family row of the model
+    family_8x8_nphi4     8^2, N_phi = 4  (2 qubits per site), 12 steps   superseded family row (2026-12-19), a record
     family_8x8_nphi16    8^2, N_phi = 16 (4 qubits per site), 12 steps   family row of the model
+    family_8x8_nphi8     8^2, N_phi = 8  (3 qubits per site), 12 steps   family row of the model since 2026-12-19
 
 Hamiltonian, lattice units (a = 1, hat quantities, h = a m_phi, energies in 1/a):
 
@@ -151,6 +152,9 @@ BENCHMARKS = {
     "bubble_6x6_nphi16": Instance("bubble_6x6_nphi16", (6, 6), 4, 20),
     "family_8x8_nphi4": Instance("family_8x8_nphi4", (8, 8), 2, 12),
     "family_8x8_nphi16": Instance("family_8x8_nphi16", (8, 8), 4, 12),
+    # the family row since the ruling of 2026-12-19. It replaces family_8x8_nphi4, whose four field values are 3.0
+    # site widths apart (first oscillator gap 61% low). Here the spacing is 1.8 site widths and the gap 8.6% low.
+    "family_8x8_nphi8": Instance("family_8x8_nphi8", (8, 8), 3, 12),
 }
 
 

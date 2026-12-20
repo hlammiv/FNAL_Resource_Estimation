@@ -101,6 +101,9 @@ def test_benchmark_instances_are_the_model_instances():
         int(a.v_family.lo), int(a.n_phi_small.lo), int(a.n_trot_family.lo)) == (64, 4, 12)
     assert (b["family_8x8_nphi16"].V, b["family_8x8_nphi16"].K, b["family_8x8_nphi16"].n_steps) == (
         int(a.v_family.lo), int(a.n_phi.lo), int(a.n_trot_family.lo)) == (64, 16, 12)
+    # the family row since the ruling of 2026-12-19. family_8x8_nphi4 is kept as the superseded record
+    assert (b["family_8x8_nphi8"].V, b["family_8x8_nphi8"].K, b["family_8x8_nphi8"].n_steps) == (
+        int(a.v_family.lo), int(a.n_phi_family.lo), int(a.n_trot_family.lo)) == (64, 8, 12)
     for inst in b.values():
         assert inst.a_mphi == float(a.a_mphi.lo) and inst.dt_mphi == float(a.dt.lo)
         assert len(inst.dims) == int(a.lattice_dims.lo)
@@ -558,16 +561,19 @@ def test_exported_files_equal_a_fresh_export():
         names.add(e["unit_file"])
     assert names == {"bubble_6x6_nphi16_step.qasm", "bubble_6x6_nphi16_step_toffoli.qasm",
                      "family_8x8_nphi4_step.qasm", "family_8x8_nphi16_step.qasm",
-                     "family_8x8_nphi16_step_toffoli.qasm"}
+                     "family_8x8_nphi16_step_toffoli.qasm", "family_8x8_nphi8_step.qasm",
+                     "family_8x8_nphi8_step_toffoli.qasm"}
 
 
 # (Toffoli, rotations, T gates, T total) of the measured circuits
 HEADLINE_COUNTS = {"bubble_6x6_nphi16": (4320, 39600, 15840, 909452), "family_8x8_nphi4": (0, 9216, 4608, 194392),
-                   "family_8x8_nphi16": (4608, 42240, 16896, 972343)}
+                   "family_8x8_nphi16": (4608, 42240, 16896, 972343),
+                   "family_8x8_nphi8": (1536, 21504, 10752, 479449)}
 # first order with the last centering layer, the headline until the ruling of 2026-12-19
 FIRST_ORDER_EXACT_COUNTS = {"bubble_6x6_nphi16": (4320, 39672, 15876, 911117),
                             "family_8x8_nphi4": (0, 9216, 4672, 194456),
-                            "family_8x8_nphi16": (4608, 42368, 16960, 975311)}
+                            "family_8x8_nphi16": (4608, 42368, 16960, 975311),
+                            "family_8x8_nphi8": (1536, 21568, 10816, 480929)}
 ASSEMBLY_COUNTS = {"headline": HEADLINE_COUNTS, "exact": FIRST_ORDER_EXACT_COUNTS}
 ASSEMBLY_VARIANT = {"headline": "{}_second_order_readout_dropped", "exact": "{}_exact", "explicit": "{}_explicit"}
 
@@ -588,7 +594,7 @@ def test_committed_files_assemble_to_the_full_circuits(which):
         man = json.load(fh)
     with open(os.path.join(HERE, "counts.json")) as fh:
         saved = json.load(fh)
-    assert len(man["files"]) == 5
+    assert len(man["files"]) == 7
     spec = B.ASSEMBLIES[which]
     for e in man["files"]:
         inst = B.BENCHMARKS[e["instance"]]
@@ -602,7 +608,8 @@ def test_committed_files_assemble_to_the_full_circuits(which):
         if which == "headline":
             # every rotation of the diagonal layer of step 1 is replaced, and nothing follows the last step
             assert len(m["first_step_replace"]) == _diagonal_rotations_per_step(inst) == {
-                "bubble_6x6_nphi16": 1692, "family_8x8_nphi4": 704, "family_8x8_nphi16": 3008}[inst.name]
+                "bubble_6x6_nphi16": 1692, "family_8x8_nphi4": 704, "family_8x8_nphi16": 3008,
+                "family_8x8_nphi8": 1600}[inst.name]
             assert m["epilogue"] == [] and m["prologue"] == []
             assert len(text.splitlines()) == 3 + bool(e["classical_bits"]) + e["repetitions"] * e["unit_gates"]
         else:
@@ -721,7 +728,7 @@ def test_exported_files_block_by_block():
     `exact` and the `explicit` one, cut into pieces that exhaust the gate list. The first diagonal layer of the
     headline is checked against half the lattice energy."""
     res = VI.check_exports(HERE, verbose=False)
-    assert len(res) == 5 and VI.exports_consistent(res)
+    assert len(res) == 7 and VI.exports_consistent(res)
     for name, r in res.items():
         inst = B.BENCHMARKS[name.split("_step")[0]]
         assert r["qubits"] == inst.n_data + (30 if inst.n_q >= 3 else 0)
@@ -752,9 +759,10 @@ def test_exported_files_block_by_block():
     ("bubble_6x6_nphi16", "measure", "exact", SECOND), ("bubble_6x6_nphi16", "no_ancilla", "readout_dropped", SECOND),
     ("family_8x8_nphi4", "measure", "readout_dropped", SECOND), ("family_8x8_nphi16", "measure", "readout_dropped", SECOND),
     ("family_8x8_nphi16", "toffoli", "readout_dropped", SECOND),
+    ("family_8x8_nphi8", "measure", "readout_dropped", SECOND), ("family_8x8_nphi8", "toffoli", "readout_dropped", SECOND),
     ("bubble_6x6_nphi16", "measure", "exact", FIRST), ("bubble_6x6_nphi16", "measure", "readout_dropped", FIRST),
     ("bubble_6x6_nphi16", "toffoli", "exact", FIRST), ("family_8x8_nphi4", "measure", "exact", FIRST),
-    ("family_8x8_nphi16", "measure", "exact", FIRST)])
+    ("family_8x8_nphi16", "measure", "exact", FIRST), ("family_8x8_nphi8", "measure", "exact", FIRST)])
 def test_full_benchmark_circuit_block_by_block(name, mode, boundary, product):
     """The full circuits as the generator writes them, all steps, from their QASM text: the headline of the
     three instances and its variants, and the first-order circuits of before 2026-12-19."""
@@ -806,11 +814,14 @@ def test_counts_per_site_step_are_the_model_counts(n_q, rot, t_exact):
     ("family_8x8_nphi4", "measure", "readout_dropped", SECOND, 0, 9216, 4608),
     ("family_8x8_nphi16", "measure", "readout_dropped", SECOND, 4608, 42240, 16896),
     ("family_8x8_nphi16", "toffoli", "readout_dropped", SECOND, 9216, 42240, 16896),
+    ("family_8x8_nphi8", "measure", "readout_dropped", SECOND, 1536, 21504, 10752),
+    ("family_8x8_nphi8", "toffoli", "readout_dropped", SECOND, 3072, 21504, 10752),
     ("bubble_6x6_nphi16", "measure", "exact", FIRST, 4320, 39672, 15876),
     ("bubble_6x6_nphi16", "measure", "readout_dropped", FIRST, 4320, 39600, 15840),
     ("bubble_6x6_nphi16", "toffoli", "exact", FIRST, 8640, 39672, 15876),
     ("family_8x8_nphi4", "measure", "exact", FIRST, 0, 9216, 4672),
-    ("family_8x8_nphi16", "measure", "exact", FIRST, 4608, 42368, 16960)])
+    ("family_8x8_nphi16", "measure", "exact", FIRST, 4608, 42368, 16960),
+    ("family_8x8_nphi8", "measure", "exact", FIRST, 1536, 21568, 10816)])
 def test_walked_counts_and_recount_of_the_text(name, mode, boundary, product, tof, rot, t):
     c = benchmark(name, mode, boundary, product)
     g = B.count_gates(c)
@@ -827,7 +838,7 @@ def test_walked_counts_and_recount_of_the_text(name, mode, boundary, product, to
     assert by["onsite"]["calls"] == by["pi2"]["calls"] == inst.V * inst.n_steps
     assert by["link"]["calls"] == 2 * inst.V * inst.n_steps
     assert B.used_qubits(c) == c.n_qubits == {"bubble_6x6_nphi16": 174, "family_8x8_nphi4": 128,
-                                              "family_8x8_nphi16": 286}[name]
+                                              "family_8x8_nphi16": 286, "family_8x8_nphi8": 222}[name]
 
 
 def test_t_totals_against_the_model_and_counts_json():
@@ -836,7 +847,7 @@ def test_t_totals_against_the_model_and_counts_json():
     with open(os.path.join(HERE, "counts.json")) as fh:
         saved = json.load(fh)
     expect = {"bubble_6x6_nphi16": (909451.66, 174), "family_8x8_nphi4": (194392.39, 158),
-              "family_8x8_nphi16": (972343.21, 286)}
+              "family_8x8_nphi16": (972343.21, 286), "family_8x8_nphi8": (479448.88, 222)}
     for name, inst in B.BENCHMARKS.items():
         m = model["instances"][name]
         assert abs(m["t_total"] - expect[name][0]) < 0.01 and m["lq"] == expect[name][1]
@@ -855,7 +866,7 @@ def test_t_totals_against_the_model_and_counts_json():
                 assert abs(w["c_rot"] - m["c_rot"]) < 1e-12
             else:
                 assert 1.0 < w["t_total"] / m["t_total"] < 1.004
-        # the headline equals the model on every line item, but for the qubits of the N_phi = 4 row
+        # the headline equals the model on every line item, but for the qubits of the superseded N_phi = 4 row
         head = saved["instances"][name]["variants"][C.HEADLINE]
         assert head["line_items_differing_from_model"] == (["logical qubits"] if name == "family_8x8_nphi4" else [])
         fresh = C.line_items(C.walk(benchmark(name), inst, with_depth=False), m)
@@ -865,7 +876,7 @@ def test_t_totals_against_the_model_and_counts_json():
             if row["model"] is not None and row["item"] != "logical qubits":
                 assert abs(row["circuit"] - row["model"]) <= 1e-12 * max(1.0, abs(row["model"])), row
         old_head = saved["instances"][name]["variants"]["measure_exact"]
-        # the last centering layer is rotations at N_phi = 16 and T gates at N_phi = 4
+        # the last centering layer is rotations at N_phi = 16, T gates at N_phi = 4 and both at N_phi = 8
         assert any(item.startswith("last centering layer") for item in old_head["line_items_differing_from_model"])
     s = saved["instances"]["bubble_6x6_nphi16"]["variants"]
     assert abs(s[C.HEADLINE]["t_total"] - 909452) < 1 and abs(s["measure_exact"]["t_total"] - 911117) < 1
@@ -877,6 +888,11 @@ def test_t_totals_against_the_model_and_counts_json():
     assert abs(s["no_ancilla_second_order_readout_dropped"]["t_total_over_model"] - 1.252) < 1e-3
     assert s["no_ancilla_exact"]["logical_qubits"] == 144
     assert saved["instances"]["family_8x8_nphi4"]["variants"][C.HEADLINE]["logical_qubits"] == 128
+    # the family row at N_phi = 8 equals the model on every line item, qubits included (222 = 192 + 30, by allocation)
+    s8 = saved["instances"]["family_8x8_nphi8"]["variants"]
+    assert s8[C.HEADLINE]["logical_qubits"] == 222 and s8[C.HEADLINE]["data_qubits"] == 192
+    assert abs(s8[C.HEADLINE]["t_total"] - 479448.88) < 0.01 and abs(s8["measure_exact"]["t_total"] - 480928.98) < 0.01
+    assert s8["no_ancilla_second_order_readout_dropped"]["logical_qubits"] == 192
 
 
 def test_workspace_and_t_depth_of_the_headline():

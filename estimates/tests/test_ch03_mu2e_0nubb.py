@@ -58,8 +58,6 @@ that is not built (R5), and everything downstream recomputed (R6): 11658.1-89498
 (was 17020.3-100516.3), largest D under 1e5 671 (was 596), 231-1761 s (was 470-1978 s), MLAE m_max = 7 and 401
 circuits at D = 1e2 (was 5 and 786). The tests below that pinned the old values now pin the new ones on the
 headline names and the old ones on the intermediate superseded_2026_12_19, each with a comment naming the ruling.
-The assertions on the chapter .tex still hold the text of before the ruling. They need new pins when the chapter
-is rewritten.
 """
 
 import math
@@ -469,15 +467,15 @@ def test_2028_oracle_load_is_printed_separately(r28, tex):
     assert tuple(ch3.round_sig(x) for x in i["hard_ops_no_angles"]) == (1.6e4, 9.9e4)
     if tex is None:
         pytest.skip("chapter .tex not on disk")
-    # the assertions below hold the chapter text of before the ruling of 2026-12-19 (re-pin with the chapter)
+    # re-pinned 2026-12-19 with the chapter (ruling R1 to R3)
     # R16 sweep: box shows final numbers only
     # style pass 2026-10-08: box wording follows rule 10/12 (numbers unchanged)
-    assert ("$1.7\\times 10^{4}$--$1.0\\times 10^{5}$: $5.4\\times 10^{3}$ (insertion, one "
-            "query) $+$ $1.1\\times 10^{4}$--$9.4\\times 10^{4}$ (state preparation, $D=10^{2}$--$600$) $+$ "
-            "$7.7\\times 10^{2}$--$1.0\\times 10^{3}$ (amplitude rotations)") in tex
+    assert ("$1.2\\times 10^{4}$--$8.9\\times 10^{4}$: $6.6\\times 10^{2}$ (insertion) $+$ "
+            "$1.0\\times 10^{4}$--$8.8\\times 10^{4}$ (state preparation, $D=10^{2}$--$600$) $+$ "
+            "$7.5\\times 10^{2}$--$1.0\\times 10^{3}$ (amplitude rotations)") in tex
     # cut pass 2026-10-06: the requirements rows that restated the boxes are gone; one row points at the boxes
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
-    assert "peak $88$ LQ, $127$ under amplitude estimation" in tex
+    assert "peak $88$ LQ, $123$ under amplitude estimation" in tex
     assert "lower bound" not in tex.split("Concrete instantiations}")[1].split("The 2033 target (1000+")[0]   # restructure 2026-10-22
     assert "$61$ LQ" not in tex and "$65$ LQ" not in tex
     assert "$63$ LQ" not in tex and "QROM address" not in tex
@@ -506,11 +504,11 @@ def test_2028_oracle_load_is_printed_separately(r28, tex):
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "The executed shot is then $0.17\\times$ the 2028 target at $D=10^{2}$"
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "and $1.005\\times$ at $D=600$, above it by less than the precision of the count"
     # retired 2026-11-14 (RN-P1-01 / 7Li): the prose fit sentence is cut; the box keeps "fits to $D=596$"
-    assert "(fits to $D=596$;" in tex and "$D=603$" not in tex and "$D=604$" not in tex
-    assert "lookup passes" not in tex and "lookup-only price" not in tex and "2--3" not in tex.split("insertion LCU $\\Gamma\\lesssim 128$")[1][:400]
+    assert "(fits to $D=671$;" in tex and "$D=603$" not in tex and "$D=604$" not in tex
+    assert "lookup passes" not in tex and "lookup-only price" not in tex and "2--3" not in tex.split("insertion LCU $\\Gamma=24$")[1][:400]
     assert "4D-4" not in tex and "D\\sim 10^{4}" not in tex
     # R16 sweep: the Gamma = 512 / 1600 what-ifs and the 0.054x fraction live in the prose only (pinned above)
-    assert "insertion LCU $\\Gamma\\lesssim 128$ (dipole $\\Gamma{=}24$)" in tex
+    assert "insertion LCU $\\Gamma=24$;" in tex
 
 
 
@@ -558,15 +556,15 @@ def test_2028_shots_and_wall_time(r28, tex):
     nlo, nhi = i["wall_time_no_overhead_s"]
     assert round(nlo / 60) == 4 and round(nhi / 60) == 29
     if tex is not None:
-        # these hold the chapter text of before the ruling of 2026-12-19 (re-pin with the chapter)
-        assert "$\\sim 0.024$--$0.10\\,$s per Hadamard-test shot" in tex
-        assert "$\\sim 8$--$33$ min (Hadamard test) or $\\ge 68$ s (MLAE bound, $D=10^{2}$);" in tex   # MD1117-20 2026-11-17: was '... $D=10^{2}$) on one machine' (stated once in Ch. 1)
+        # re-pinned 2026-12-19 with the chapter
+        assert "$\\sim 0.012$--$0.090\\,$s per Hadamard-test shot" in tex
+        assert "$\\sim 4$--$29$ min (Hadamard test) or $\\ge 35$ s (MLAE bound, $D=10^{2}$);" in tex   # MD1117-20 2026-11-17: was '... $D=10^{2}$) on one machine' (stated once in Ch. 1)
         # restructure 2026-10-22: the timing convention parenthetical left the box row; the sentence after the box carries it
         # the 0.1 ms is sourced in the chapter (r17 verifier); the 1 ms bound is retired (r25)
         # CUT-pinned (H. Lamm 2026-11-11): the wall-time sentence restating the overview schedule was cut (anchor retired)
         assert "which we bound at $1$\\,ms" not in tex and "1$\\,ms per-shot bound" not in tex
-        assert ("$2.0\\times 10^{4}$ Hadamard-test shots, or ${\\ge}7.9\\times 10^{2}$ MLAE circuits at "
-                "$D=10^{2}$ ($m_{\\max}=5$, $8.7\\times 10^{4}$ T each)") in tex
+        assert ("$2.0\\times 10^{4}$ Hadamard-test shots, or ${\\ge}4.0\\times 10^{2}$ MLAE circuits at "
+                "$D=10^{2}$ ($m_{\\max}=7$, $8.6\\times 10^{4}$ T each)") in tex
         assert "not estimated here" not in tex and "$4.6\\times 10^{4}$" not in tex
     _is(i["fq_light_nucleus_over_cap"], 100)              # "a factor ~1e2 over the 1e5 cap"
     _rng(r28.epsilon_l, (0.1 / r28.hard_ops[1], 0.1 / r28.hard_ops[0]), 1e-12)  # the 2028 box prints no row
@@ -774,11 +772,11 @@ def test_mlae_as_printed(tex):
     # E30 cap pass: the Grover-iterate and reflection-register itemization is condensed to its totals
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "$3$ above $D=128$"
-    for frag in ("give $m_{\\max}=5$ at "
-                 "$D=10^{2}$ and leave only the plain test above $D=221$",
-                 "MLAE circuits at $D=10^{2}$ ($m_{\\max}=5$, $8.7\\times 10^{4}$ T each)",   # longest circuit, now box only
+    for frag in ("give $m_{\\max}=7$ at "
+                 "$D=10^{2}$ and leave only the plain test above $D=256$",   # re-pinned 2026-12-19
+                 "MLAE circuits at $D=10^{2}$ ($m_{\\max}=7$, $8.6\\times 10^{4}$ T each)",   # longest circuit, now box only
                  # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "$0.035$ rad from the edge"
-                 "as the bound on $\\langle\\hat{\\mathcal{O}}\\rangle$ does at $m_{\\max}=5$.",
+                 "as the bound on $\\langle\\hat{\\mathcal{O}}\\rangle$ does at $m_{\\max}=7$.",
                  "$(\\lambda/|\\langle\\hat{\\mathcal{O}}\\rangle|)^2(\\epsilon\\,m_{\\max})^{-2}$ circuits per operator",
                  "\\cite{arxiv_1904_10246,arxiv_2012_03348}"):
         assert frag in tex, frag
@@ -1481,7 +1479,8 @@ def test_complete_load_counts(a, r28, tex):
     if tex is not None:
         # E30 cap pass: the per-term itemization of the load is condensed; 1.1e4 at D = 1e2 is in the box row
         # style pass 2026-10-08: the Toffoli formula is cut (rule 1); the counts stay pinned above
-        for frag in ("For the state preparation we take the leading Toffoli count of Ref.~\\cite{arxiv_2310_18410} once per shot",
+        # re-pinned 2026-12-19 (R3): the load is the explicit circuit, counted as built
+        for frag in ("The state preparation is our explicit circuit~\\cite{FNAL_Resource_Estimation_repo} of Ref.~\\cite{arxiv_2310_18410}",
                      "needs $D$ near the low end of the counted range",   # referee M3; re-pinned 2026-11-14 (7Li)
                      "\\cite{arxiv_2310_18410}"):
             assert frag in tex, frag
@@ -1578,7 +1577,7 @@ def test_r17_registers_printed_and_load_count(r33, tex):
     assert "$^{48}$Ca/Ti & $pf$ & 40 & 90--190" in tex and "$^{76}$Ge/Se & $jj44$ & 44 & 94--194" in tex   # moved to the survey table
     # referee M3 (2026-10-04): the angle rotations are now estimated in the text (load_angle_cost)
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "That source counts the amplitude-angle rotations as $(c-3)\\log D$ Toffolis at $c$ bits"
-    assert "but we count its amplitude-angle rotations as phase-gradient additions" in tex
+    assert "with amplitude-angle rotations as phase-gradient additions" in tex   # re-pinned 2026-12-19
     assert "and we do not price them" not in tex
 
 
@@ -1625,11 +1624,11 @@ def test_referee_g2_m3_load_angle_rotations(a, r28, tex):
     assert round(i["max_subroutine_time_s"][1], 3) == 0.090 and round(old["max_subroutine_time_s"][1], 2) == 0.10
     if tex is None:
         pytest.skip("chapter .tex not on disk")
-    # the assertions below hold the chapter text of before the ruling of 2026-12-19 (re-pin with the chapter)
+    # re-pinned 2026-12-19 with the chapter
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
-    for frag in ("we count its amplitude-angle rotations as phase-gradient additions~\\cite{arxiv_1812_00954,arxiv_1709_06648}",
-                 "(fits to $D=596$; schematic $^4$He needs $77$--$103$ at fidelity $0.999$)",
-                 "$+$ $7.7\\times 10^{2}$--$1.0\\times 10^{3}$ (amplitude rotations)",
+    for frag in ("with amplitude-angle rotations as phase-gradient additions~\\cite{arxiv_1812_00954}",
+                 "(fits to $D=671$; schematic $^4$He needs $77$--$103$ at fidelity $0.999$)",
+                 "$+$ $7.5\\times 10^{2}$--$1.0\\times 10^{3}$ (amplitude rotations)",
                  "dipole insertion by Hadamard test, $N_{\\rm orb}\\sim 10$]"):
         assert frag in tex, frag
     assert "Size (2028 benchmark)" not in tex          # cut pass 2026-10-06: row restated the box
@@ -1783,10 +1782,29 @@ def test_rn_p1_01_li7_second_instance(a, r28, tex):
     assert all(v > 0 for v in li["shot_factor"].values()) and len(li["shot_factor"]) == a.n_op_mu2e.value
     assert max(li["shot_factor"], key=li["shot_factor"].get) == "Phi''_0"
     assert ch3.round_sig(li["largest_factor"]) == 1.7e4
-    assert tuple(ch3.round_sig(x) for x in li["t_shot"]) == (3.6e4, 5.6e4)
+    # ruling of 2026-12-19, extended to 7Li: 52 strings for all six, no PREPARE^dag, the load as built,
+    # measured AND erasure, AND-tree depth (was 3.6e4-5.6e4 T and 3.1-4.8 h, printed 3--5 h)
+    assert li["gamma_shot"] == 52 and all(s["gamma"] == 52 and s["unprepare"] is False for s in li["shot"])
+    assert li["t_shot"] == tuple(ch3.hadamard_shot_2028(a, 52, x)["t"] for x in li["d"])
+    assert li["t_shot"] == pytest.approx((31430.29, 49749.29), abs=0.01)
+    assert tuple(ch3.round_sig(x) for x in li["t_shot"]) == (3.1e4, 5.0e4)
+    assert li["d_break"] == 666 == r28.intermediates["d_break_widest_proxy"]
     assert ch3.round_sig(li["shots"][0]) == 3.1e5 and ch3.round_sig(li["shots"][1]) == 2.8e6
     h = tuple(w / 3600 for w in li["wall_s"][0])                                       # eps = 0.3, D = 248 .. 359
-    assert 3 <= h[0] < 3.5 and 4.5 <= h[1] <= 5
+    assert 2.6 <= h[0] < 2.8 and 4.2 <= h[1] < 4.3
+    assert li["wall_hours_printed"] == "$3$--$4$ h"
+    # R5 record: the ladder in place of the AND tree, 3.7-5.9 h. The model's ladder formula is within 0.6% of
+    # the explicit circuit's longest path at D = 100 and 600.
+    hl = tuple(w / 3600 for w in li["ladder"]["wall_s"][0])
+    assert (ch3.round_sig(hl[0]), ch3.round_sig(hl[1])) == (3.7, 5.9)
+    for x, built in zip((100, 600), a.circuit_ladder_t_depth.value):
+        lad = ch3.depth_2028_hadamard(a, 24, x, True, counted=True, unprepare=False)["ladder"]
+        assert 1 <= lad / built < 1.006
+    # the superseded values (Gamma <= 128 bound, the PREPARE pair, the source's load bound)
+    old = li["superseded_2026_12_19"]
+    assert old["t_shot"] == pytest.approx((35836.34, 56185.34), abs=0.01) and old["d_break"] == 596
+    ho = tuple(w / 3600 for w in old["wall_s"][0])
+    assert 3 <= ho[0] < 3.5 and 4.5 <= ho[1] <= 5
     assert max(li["d_bias"]) < 0.0135
     # the stored proxies match the driver output
     root = pathlib.Path(ch3.__file__).resolve().parents[1] / "applications" / "ch03_mu2e_0nubb" / "light"
@@ -1809,7 +1827,7 @@ def test_rn_p1_01_li7_second_instance(a, r28, tex):
                  "Fidelity $0.99$ needs $D=248$--$359$, which holds the six proton proxies to $1.3\\%$",   # R2-nuclear-7 2026-11-15 (proton)
                  "$0.999$ needs $2.0$--$2.8\\times 10^{3}$, above the 2028 target",
                  "six insertions, each at the dipole's $\\epsilon=0.1$ count; $3.1\\times 10^{5}$ on $^7$Li",
-                 "$D=10^{2}$); $3$--$5$ h on $^7$Li"):   # MD1117-20 2026-11-17: was 'on one machine; $3$--$5$ h on $^7$Li'
+                 "$D=10^{2}$); " + li["wall_hours_printed"] + " on $^7$Li"):   # 2026-12-19: was '$3$--$5$ h' (MD1117-20 2026-11-17: was 'on one machine; $3$--$5$ h on $^7$Li')
         assert frag in tex, frag
 
 
@@ -1873,7 +1891,7 @@ def test_ruling_1219_r2_no_prepare_dagger_in_the_hadamard_shot(a, r28):
     with_pair, without = ch3.insertion_cost(a, 24, 1), ch3.insertion_cost(a, 24, 1, unprepare=False)
     assert (with_pair["n_rot_prepare"], without["n_rot_prepare"]) == (62, 31)
     assert with_pair["n_toffoli"] == without["n_toffoli"] == 23
-    # the default is the pair, so every other caller (the 2033 insertions, 7Li, the records) is unchanged
+    # the default is the pair, so every other caller (the 2033 insertions, the records) is unchanged
     assert ch3.insertion_cost(a, 128, 1)["n_rot"] == 254 and ch3.insertion_cost(a, 128, 2)["n_rot_prepare"] == 4 * 127
     assert ch3.insertion_cost(a, 128, 2, unprepare=False)["n_rot_prepare"] == 3 * 127      # only the last one drops
     lo, hi = i["shot"]
@@ -1923,8 +1941,10 @@ def test_ruling_1219_r3_load_counted_as_built(a):
     # the docstring of the angle step now puts the subtraction CNOTs on the Fourier register
     doc = ch3.load_angle_cost.__doc__
     assert "onto\n    the Fourier register" in doc and "The CNOTs do not go onto the angle register" in doc
-    # the 7Li instance is not covered by the ruling and still uses the source's bound
-    assert ch3.li7_2028(a)["t_shot"][0] == pytest.approx(35836.34, abs=0.01)
+    # the 7Li instance follows the ruling since 2026-12-19. The source's bound is its superseded value.
+    li = ch3.li7_2028(a)
+    assert li["t_shot"][0] == pytest.approx(31430.29, abs=0.01)
+    assert li["superseded_2026_12_19"]["t_shot"][0] == pytest.approx(35836.34, abs=0.01)
 
 
 def test_ruling_1219_model_equals_the_circuit_counts(a, r28):
