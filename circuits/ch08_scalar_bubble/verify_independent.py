@@ -6,6 +6,10 @@ reference built from the definitions:
     H = sum_x [ Pi_x^2/2 + h^2 s^2 U(phi_x/s) ] + (1/2) sum_links (phi_x - phi_y)^2   (lattice units)
     U(chi) = chi^2/2 - chi^3/2 + alpha chi^4/8
     one step = prod_x exp(-i tau Pi_x^2/2) . exp(-i tau [potential + gradient])       (diagonal part first)
+    products of n steps, with K the kinetic and V the diagonal part of a step:
+        first order                 (K V)^n
+        second order (Strang)       (V^(1/2) K V^(1/2))^n
+        the headline circuit        (K V)^(n-1) K V^(1/2), which is the Strang product without its last V^(1/2)
     phi_j = phi_c + dphi (j - (K-1)/2),  Pi = F^dag diag(dpi (k - (K-1)/2)) F,
     F_kj = exp(-2 pi i (k - c)(j - c)/K)/sqrt(K), c = (K-1)/2,  dpi = 2 pi/(K dphi).
 
@@ -13,18 +17,22 @@ The reference uses the lattice energy with (phi_x - phi_y)^2 on every link and a
 kinetic term. It has no Z-strings, no QFT circuit and no Walsh transform of the circuit's coefficients.
 
 Three kinds of check:
-  statevector   a complete circuit of a reduced lattice against the reference Trotter product
+  statevector   a complete circuit of a reduced lattice against the reference product, amplitude by amplitude,
+                and its field-basis probabilities against the Strang and the first-order product
   blocks        any size, from the QASM text: the gate list is cut into contiguous pieces that exhaust it.
                 Each diagonal layer is read as a parity network, and its phase is compared on all basis
-                configurations of every site (K) and every link (K^2). Each kinetic block is run as a dense
-                matrix on its site and ancilla for every measurement record.
+                configurations of every site (K) and every link (K^2). The first layer is compared with the
+                energy times the factor its product form states, 1/2 for the headline circuit. Each kinetic
+                block is run as a dense matrix on its site and ancilla for every measurement record.
   recount       gate counts from the text
 
 Run as a script from the repository root it checks the exported one-step files and the full circuits
-assembled from them as manifest.json says (the headline `exact` assembly and the `explicit` one), block by
-block, with a recount and the hash of each assembled text:
+assembled from them as manifest.json says (`headline`, `exact` and `explicit`), block by block, with a recount
+and the hash of each assembled text:
     python circuits/ch08_scalar_bubble/verify_independent.py
     python circuits/ch08_scalar_bubble/verify_independent.py --statevector FILE.qasm --dims 3,3 --nq 3 --steps 2
+--statevector checks a first-order circuit with its last centering layer unless told otherwise. A headline
+circuit takes --product second_order --drop-last-centering. --probabilities adds the field-basis comparison.
 """
 from __future__ import annotations
 
@@ -41,6 +49,8 @@ import numpy as np
 
 PI = math.pi
 TOL = 1e-9
+# factor on the diagonal layer of step 1, by product form
+FIRST_SCALE = {"first_order": 1.0, "second_order": 0.5}
 DIAGONAL_1Q = {"rz": None, "t": PI / 4, "tdg": -PI / 4, "s": PI / 2, "sdg": -PI / 2, "z": PI}
 
 
@@ -334,16 +344,30 @@ class Reference:
         """Diagonal of D = diag(exp(2 pi i c j / K))."""
         return np.exp(2j * PI * self.c * np.arange(self.K) / self.K)
 
-    # ---- Trotter product on a state ----
-    def trotter(self, psi_sites: np.ndarray, n_steps: int) -> np.ndarray:
-        """psi_sites has shape (K,)*V with site x on axis x."""
-        phase = np.exp(-1j * self.tau * self.diagonal_energy())
+    # ---- products on a state ----
+    def kinetic_layer(self, psi: np.ndarray) -> np.ndarray:
         uk = self.kinetic_unitary()
+        for x in range(self.V):
+            psi = np.moveaxis(np.tensordot(uk, psi, axes=([1], [x])), 0, x)
+        return psi
+
+    def trotter(self, psi_sites: np.ndarray, n_steps: int, first_scale: float = 1.0) -> np.ndarray:
+        """(K V)^(n-1) K V^first_scale on psi_sites, which has shape (K,)*V with site x on axis x.
+        first_scale = 1 is the first-order product, 1/2 the product of the headline circuit."""
+        energy = self.diagonal_energy()
+        phase = np.exp(-1j * self.tau * energy)
+        psi = psi_sites.astype(complex)
+        for step in range(n_steps):
+            psi = psi * (phase if (step or first_scale == 1.0) else np.exp(-1j * first_scale * self.tau * energy))
+            psi = self.kinetic_layer(psi)
+        return psi
+
+    def strang(self, psi_sites: np.ndarray, n_steps: int) -> np.ndarray:
+        """The second-order product (V^(1/2) K V^(1/2))^n, every step written out with its two half layers."""
+        half = np.exp(-0.5j * self.tau * self.diagonal_energy())
         psi = psi_sites.astype(complex)
         for _ in range(n_steps):
-            psi = psi * phase
-            for x in range(self.V):
-                psi = np.moveaxis(np.tensordot(uk, psi, axes=([1], [x])), 0, x)
+            psi = self.kinetic_layer(psi * half) * half
         return psi
 
 
@@ -351,10 +375,13 @@ class Reference:
 # Statevector check of a complete circuit on a reduced lattice
 # --------------------------------------------------------------------------------------------------
 
-def check_statevector(text: str, ref: Reference, n_steps: int, seed: int = 0, drop_last_centering: bool = False):
+def check_statevector(text: str, ref: Reference, n_steps: int, seed: int = 0, drop_last_centering: bool = False,
+                      first_scale: float = 1.0, probabilities: bool = False):
     """Run the QASM text on a random state of the field register with the ancillas in |0> and compare with
-    the reference Trotter product. With drop_last_centering the reference gets D on every site at the end,
-    which is what a circuit without its last centering layer implements."""
+    the reference product (K V)^(n-1) K V^first_scale. With drop_last_centering the reference gets D on every
+    site at the end, which is what a circuit without its last centering layer implements. With `probabilities`
+    the field-basis probabilities of the circuit are also compared with those of the Strang product and of the
+    first-order product, both computed by the reference."""
     n, n_cl, ops = parse_qasm(text)
     rng = np.random.default_rng(seed)
     V, K, nd = ref.V, ref.K, ref.n_data
@@ -362,15 +389,15 @@ def check_statevector(text: str, ref: Reference, n_steps: int, seed: int = 0, dr
     psi0 = rng.normal(size=(K,) * V) + 1j * rng.normal(size=(K,) * V)
     psi0 /= np.linalg.norm(psi0)
     # the reference first, so that its temporaries are gone before the circuit state is allocated
-    target = ref.trotter(psi0, n_steps)
+    target = ref.trotter(psi0, n_steps, first_scale)
     if drop_last_centering:
         d = ref.centering()
         for x in range(V):
             shape = [1] * V
             shape[x] = K
             target = target * d.reshape(shape)
-    # tensor axes: qubit q on axis n-1-q, so site x is the block of axes [n - (x+1) n_q, n - x n_q) and the
-    # flat system index is sum_x j_x K^x. Sites in reversed order give exactly that C-order layout.
+    p_strang = np.abs(ref.strang(psi0, n_steps)) ** 2 if probabilities else None
+    p_first = np.abs(ref.trotter(psi0, n_steps)) ** 2 if probabilities else None
     # flat index = sum_q bit_q 2^q: the ancillas are the high bits and the system index is sum_x j_x K^x,
     # which is the C-order layout of the sites in reversed order
     full = np.zeros(2 ** n, dtype=complex)
@@ -380,10 +407,19 @@ def check_statevector(text: str, ref: Reference, n_steps: int, seed: int = 0, dr
     out = np.transpose(full[:2 ** nd].reshape((K,) * V), axes=list(range(V - 1, -1, -1)))
     leak = 1.0 - float(np.vdot(out, out).real)
     probs = info["probs"]
-    return dict(qubits=n, ancillas=n_anc, gates=len(ops), steps=n_steps, measurements=len(probs),
-                max_error=aligned_error(out, target), norm_outside_ancilla_zero=abs(leak),
-                max_outcome_prob_minus_half=(max(abs(p - 0.5) for p in probs) if probs else 0.0),
-                largest_amplitude=float(np.abs(target).max()))
+    res = dict(qubits=n, ancillas=n_anc, gates=len(ops), steps=n_steps, measurements=len(probs),
+               first_scale=first_scale, last_centering_dropped=bool(drop_last_centering),
+               max_error=aligned_error(out, target), norm_outside_ancilla_zero=abs(leak),
+               max_outcome_prob_minus_half=(max(abs(p - 0.5) for p in probs) if probs else 0.0),
+               largest_amplitude=float(np.abs(target).max()))
+    if probabilities:
+        p = np.abs(out) ** 2
+        res.update(largest_probability=float(p_strang.max()),
+                   max_probability_error_vs_strang=float(np.abs(p - p_strang).max()),
+                   max_probability_difference_from_first_order=float(np.abs(p - p_first).max()),
+                   total_variation_from_strang=float(0.5 * np.abs(p - p_strang).sum()),
+                   total_variation_from_first_order=float(0.5 * np.abs(p - p_first).sum()))
+    return res
 
 
 # --------------------------------------------------------------------------------------------------
@@ -432,8 +468,9 @@ def _phase_table(strings: dict, qubits: list) -> np.ndarray:
     return np.exp(1j * tot)
 
 
-def check_diagonal_layer(ops, ref: Reference, with_centering: bool) -> dict:
-    """The whole diagonal layer of one step against the lattice energy, site by site and link by link.
+def check_diagonal_layer(ops, ref: Reference, with_centering: bool, scale: float = 1.0) -> dict:
+    """The whole diagonal layer of one step against `scale` times the lattice energy, site by site and link by
+    link. The centering phases, where expected, are not scaled.
     Reference split: a link table B(phi_x, phi_y) = (w/2)(phi_x - phi_y)^2 has a part that depends on both
     sites, B - <B>_x - <B>_y + <B>, and site parts <B>_y(phi_x), which join the site potential. The circuit's
     strings are grouped by the sites they touch and each group is compared on every configuration."""
@@ -446,9 +483,10 @@ def check_diagonal_layer(ops, ref: Reference, with_centering: bool) -> dict:
             raise ValueError("the diagonal layer touches an ancilla")
         by_support.setdefault(sites, {})[S] = lam
     links = ref.links()
-    site_ref = [ref.tau * ref.site_potential(ref.phi) for _ in range(ref.V)]
+    tau = scale * ref.tau
+    site_ref = [tau * ref.site_potential(ref.phi) for _ in range(ref.V)]
     for (x, y), mult in links.items():
-        B = ref.tau * ref.link_energy(mult)
+        B = tau * ref.link_energy(mult)
         site_ref[x] = site_ref[x] + B.mean(axis=1)
         site_ref[y] = site_ref[y] + B.mean(axis=0)
     err_site = err_link = 0.0
@@ -462,7 +500,7 @@ def check_diagonal_layer(ops, ref: Reference, with_centering: bool) -> dict:
         seen_links.add(sites)
         qubits = [x * nq + q for q in range(nq)] + [y * nq + q for q in range(nq)]
         got = _phase_table(group, qubits).reshape(K, K).T          # [j_x, j_y]
-        B = ref.tau * ref.link_energy(links[sites])
+        B = tau * ref.link_energy(links[sites])
         two = B - B.mean(axis=1, keepdims=True) - B.mean(axis=0, keepdims=True) + B.mean()
         err_link = max(err_link, aligned_error(got, np.exp(-1j * two)))
     if seen_links != set(links):
@@ -519,11 +557,13 @@ def check_kinetic_block(ops, site: int, ref: Reference) -> dict:
     return res
 
 
-def check_circuit_blocks(ops, ref: Reference, n_steps: int, first_has_centering: bool, last_centering: bool):
+def check_circuit_blocks(ops, ref: Reference, n_steps: int, first_has_centering: bool, last_centering: bool,
+                         first_scale: float = 1.0):
     """Cut a gate list into n_steps x (diagonal layer, V kinetic blocks) and an optional last centering layer,
     and check every piece. The cut uses the structure only: a diagonal layer is the run of cx and
-    single-qubit diagonal gates, and a kinetic block ends at its 2 n_q-th Hadamard on field qubits. Raises
-    if the pieces do not exhaust the list or a site is missing."""
+    single-qubit diagonal gates, and a kinetic block ends at its 2 n_q-th Hadamard on field qubits. The
+    diagonal layer of step 1 is compared with first_scale times the energy, every other one with the energy.
+    Raises if the pieces do not exhaust the list or a site is missing."""
     nq = ref.n_q
     i = 0
     out = dict(steps=n_steps, pieces=0, kinetic_blocks=0, distinct_kinetic_blocks=0, max_error_site=0.0,
@@ -531,7 +571,8 @@ def check_circuit_blocks(ops, ref: Reference, n_steps: int, first_has_centering:
                max_error_last_centering=0.0)
     for s in range(n_steps):
         j = _diagonal_prefix(ops, i)
-        r = check_diagonal_layer(ops[i:j], ref, with_centering=(first_has_centering and s == 0))
+        r = check_diagonal_layer(ops[i:j], ref, with_centering=(first_has_centering and s == 0),
+                                 scale=(first_scale if s == 0 else 1.0))
         out["pieces"] += 1
         out["max_error_site"] = max(out["max_error_site"], r["max_error_site"])
         out["max_error_link"] = max(out["max_error_link"], r["max_error_link"])
@@ -591,23 +632,30 @@ def reference_from_parameters(p: dict) -> Reference:
     return Reference(p["dims"], p["n_q"], p["a_mphi"], p["dt_mphi"], p["alpha"], p["lam_over_mphi"])
 
 
-def assemble_from_manifest(entry: dict, unit_text: str, which: str = "explicit") -> str:
-    """A full circuit as manifest.json describes it under full_circuits.
-    "explicit": header, prologue, repetitions x unit, epilogue.
-    "exact" (the headline circuit): header, the unit with the lines of first_step_replace exchanged,
-    (repetitions - 1) x unit, epilogue."""
+def assemble_from_manifest(entry: dict, unit_text: str, which: str = "headline", repetitions: int | None = None) -> str:
+    """A full circuit as manifest.json describes it under full_circuits[which]: the declarations of the step
+    file, the prologue, the gate lines of the step file with the lines of first_step_replace exchanged,
+    (repetitions - 1) further copies of the gate lines, the epilogue."""
+    if which not in entry["full_circuits"]:
+        raise ValueError(which)
+    rec = entry["full_circuits"][which]
+    reps = entry["repetitions"] if repetitions is None else repetitions
     head = [l for l in unit_text.splitlines() if l.strip().startswith(_HEADER)]
     body = body_lines(unit_text)
-    if which == "explicit":
-        return "\n".join(head + entry["prologue"] + body * entry["repetitions"] + entry["epilogue"]) + "\n"
-    if which != "exact":
-        raise ValueError(which)
     first = list(body)
-    for index, old, new in entry["full_circuits"]["exact"]["first_step_replace"]:
+    for index, old, new in rec["first_step_replace"]:
         if first[index] != old:
             raise ValueError(f"gate line {index} of the unit is not the line the manifest replaces")
         first[index] = new
-    return "\n".join(head + first + body * (entry["repetitions"] - 1) + entry["epilogue"]) + "\n"
+    return "\n".join(head + rec["prologue"] + first + body * (reps - 1) + rec["epilogue"]) + "\n"
+
+
+def assembly_expectation(rec: dict) -> dict:
+    """What an assembly of the manifest states about itself, as arguments of check_circuit_blocks: the factor
+    on the first diagonal layer from its product form, and whether a last centering layer is present. The
+    first centering layer is part of every assembly."""
+    return dict(first_has_centering=True, last_centering=(rec["boundary"] != "readout_dropped"),
+                first_scale=FIRST_SCALE[rec["product"]])
 
 
 def check_exports(here: str, verbose: bool = True) -> dict:
@@ -624,44 +672,62 @@ def check_exports(here: str, verbose: bool = True) -> dict:
         rec = dict(qubits=n, unit=unit, unit_counts=recount(ops), dphi=ref.dphi, dpi=ref.dpi, n_sigma=ref.n_sigma,
                    unit_sha256_matches_manifest=hashlib.sha256(unit_text.encode()).hexdigest() == e["unit_sha256"],
                    derived_matches_manifest=bool(abs(ref.dphi - e["derived"]["dphi"]) < 1e-12
-                                                 and abs(ref.dpi - e["derived"]["dpi"]) < 1e-12))
+                                                 and abs(ref.dpi - e["derived"]["dpi"]) < 1e-12),
+                   assemblies=list(e["full_circuits"]))
         texts = {}
-        for which in ("exact", "explicit"):
-            m = e["full_circuits"][which]
+        for which, m in e["full_circuits"].items():
             texts[which] = assemble_from_manifest(e, unit_text, which)
             _, _, fops = parse_qasm(texts[which])
-            rec[f"assembled_{which}"] = check_circuit_blocks(fops, ref, e["repetitions"], first_has_centering=True,
-                                                             last_centering=True)
+            rec[f"assembled_{which}"] = check_circuit_blocks(fops, ref, e["repetitions"], **assembly_expectation(m))
             c = recount(fops)
             rec[f"assembled_{which}_counts"] = c
             rec[f"assembled_{which}_matches_manifest"] = bool(
                 hashlib.sha256(texts[which].encode()).hexdigest() == m["sha256"]
                 and (c["gates"], c["toffoli"], c["rot"], c["t"]) == (m["gates"], m["n_toffoli"], m["n_rot"],
                                                                     m["n_t_fixed"]))
+            early = m.get("early_time")
+            if early:
+                etext = assemble_from_manifest(e, unit_text, which, early["repetitions"])
+                _, _, eops = parse_qasm(etext)
+                rec[f"assembled_{which}_early_time"] = check_circuit_blocks(eops, ref, early["repetitions"],
+                                                                            **assembly_expectation(m))
+                c = recount(eops)
+                rec[f"assembled_{which}_early_time_counts"] = c
+                rec[f"assembled_{which}_early_time_matches_manifest"] = bool(
+                    hashlib.sha256(etext.encode()).hexdigest() == early["sha256"]
+                    and (c["gates"], c["toffoli"], c["rot"], c["t"]) == (early["gates"], early["n_toffoli"],
+                                                                        early["n_rot"], early["n_t_fixed"]))
+                on_disk = os.path.join(here, early["file_on_demand"])
+                if os.path.exists(on_disk):
+                    with open(on_disk) as fh:
+                        rec["early_file_on_disk_is_the_headline_assembly"] = fh.read() == etext
         on_disk = os.path.join(here, e["full_file_on_demand"])
         if os.path.exists(on_disk):
             with open(on_disk) as fh:
-                rec["full_file_on_disk_is_the_exact_assembly"] = fh.read() == texts["exact"]
+                rec["full_file_on_disk_is_the_headline_assembly"] = fh.read() == texts["headline"]
         rec["seconds"] = round(time.time() - t0, 1)
         out[e["unit_file"]] = rec
         if verbose:
             u = rec["unit"]
             print(f"{e['unit_file']}: {n} qubits, {u['gates']} gates, {u['pieces']} pieces; errors site "
                   f"{u['max_error_site']:.1e} link {u['max_error_link']:.1e} kinetic {u['max_error_kinetic']:.1e}")
-            for which in ("exact", "explicit"):
-                f = rec[f"assembled_{which}"]
-                print(f"   {which} ({e['repetitions']} steps, assembled): {f['gates']} gates, {f['pieces']} pieces; "
-                      f"errors site {f['max_error_site']:.1e} link {f['max_error_link']:.1e} kinetic "
-                      f"{f['max_error_kinetic']:.1e} last centering {f['max_error_last_centering']:.1e}; "
-                      f"hash and counts as in the manifest: {rec[f'assembled_{which}_matches_manifest']}; "
-                      f"counts {rec[f'assembled_{which}_counts']}")
+            for which in e["full_circuits"]:
+                for tag, reps in (("", e["repetitions"]),) + (
+                        (("_early_time", e["full_circuits"][which]["early_time"]["repetitions"]),)
+                        if f"assembled_{which}_early_time" in rec else ()):
+                    f = rec[f"assembled_{which}{tag}"]
+                    print(f"   {which} ({reps} steps, assembled): {f['gates']} gates, {f['pieces']} pieces; "
+                          f"errors site {f['max_error_site']:.1e} link {f['max_error_link']:.1e} kinetic "
+                          f"{f['max_error_kinetic']:.1e} last centering {f['max_error_last_centering']:.1e}; "
+                          f"hash and counts as in the manifest: {rec[f'assembled_{which}{tag}_matches_manifest']}; "
+                          f"counts {rec[f'assembled_{which}{tag}_counts']}")
     return out
 
 
 def exports_consistent(res: dict) -> bool:
     """Every hash and count of check_exports equals the manifest, and a full file on disk is the assembly."""
     return all(v for r in res.values() for k, v in r.items() if k.endswith("_matches_manifest")
-               or k == "full_file_on_disk_is_the_exact_assembly")
+               or k.endswith("_on_disk_is_the_headline_assembly"))
 
 
 def _worst(d) -> float:
@@ -684,10 +750,13 @@ if __name__ == "__main__":
         steps = int(a[a.index("--steps") + 1])
         get = lambda flag, default: float(a[a.index(flag) + 1]) if flag in a else default
         ref = Reference(dims, nq, get("--a", 0.5), get("--dt", 0.1), get("--alpha", 0.5), get("--lam", 0.194))
+        product = a[a.index("--product") + 1] if "--product" in a else "first_order"
         t0 = time.time()
         with open(path) as fh:
             res = check_statevector(fh.read(), ref, steps, seed=int(get("--seed", 0)),
-                                    drop_last_centering="--drop-last-centering" in a)
+                                    drop_last_centering="--drop-last-centering" in a,
+                                    first_scale=FIRST_SCALE[product], probabilities="--probabilities" in a)
+        res["product"] = product
         res.update(dims=list(dims), n_q=nq, seconds=round(time.time() - t0, 1), file=os.path.basename(path))
         print(json.dumps(res, indent=1))
         if "--json" in a:

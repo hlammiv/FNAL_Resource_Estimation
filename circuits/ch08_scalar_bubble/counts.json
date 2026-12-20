@@ -1,4 +1,11 @@
 {
+ "headline": {
+  "variant": "measure_second_order_readout_dropped",
+  "cphase": "measure",
+  "boundary": "readout_dropped",
+  "product": "second_order",
+  "assumption": "The readout is in the field basis. Under that assumption the diagonal layer of step 1 has half angles, which gives second-order field probabilities, and the last centering layer is omitted (ruling of 2026-12-19)."
+ },
  "convention": {
   "t_per_toffoli": 7,
   "eps_syn": 0.01,
@@ -16,7 +23,7 @@
  "model": {
   "source": "estimates/ch08_baryogenesis.py: price_instance(Assumptions(), V, steps, N_phi, 0, 2), model(a, '2028').intermediates, INSTANCE_ROWS(a, '2028', r)",
   "n_anc": 30,
-  "n_anc_note": "~30 ancilla: Trotter control, basin projector",
+  "n_anc_note": "30 ancillas: Fourier-transform workspace, the AND ancillas of the controlled phases of the QFTs (ruling 2026-12-19, after the explicit circuit, was '~30 ancilla: Trotter control, basin projector'). The count is the chapter's. The explicit circuit does not derive it: it runs with 1 ancilla (145 qubits) and uses 36 with one per site (180)",
   "dt_mphi": 0.1,
   "a_mphi": 0.5,
   "links_per_site": 2,
@@ -135,236 +142,7 @@
     "omega_max_dt": 0.5744562646538028
    },
    "variants": {
-    "measure_exact": {
-     "qubits_declared": 174,
-     "logical_qubits": 174,
-     "data_qubits": 144,
-     "workspace_qubits": 30,
-     "classical_bits": 30,
-     "n_gates": 170784,
-     "n_toffoli": 4320,
-     "n_rot": 39672,
-     "n_t_fixed": 15876,
-     "n_clifford": 106596,
-     "n_cx": 87840,
-     "n_measure": 4320,
-     "n_conditioned": 8640,
-     "eps_rot": 0.0005020626942739816,
-     "c_rot": 21.80382157737821,
-     "t_total": 911117.2096177483,
-     "t_per_site_step": 1265.4405689135392,
-     "blocks": {
-      "onsite": {
-       "calls": 720,
-       "n_toffoli": 0,
-       "n_rot": 10800,
-       "n_t_fixed": 0,
-       "clifford": 24480,
-       "measure": 0,
-       "t": 235481.27303568466
-      },
-      "link": {
-       "calls": 1440,
-       "n_toffoli": 0,
-       "n_rot": 23040,
-       "n_t_fixed": 0,
-       "clifford": 46080,
-       "measure": 0,
-       "t": 502360.0491427939
-      },
-      "qft_inv": {
-       "calls": 720,
-       "n_toffoli": 2160,
-       "n_rot": 720,
-       "n_t_fixed": 7920,
-       "clifford": 13680,
-       "measure": 2160,
-       "t": 38738.75153571231
-      },
-      "pi2": {
-       "calls": 720,
-       "n_toffoli": 0,
-       "n_rot": 4320,
-       "n_t_fixed": 0,
-       "clifford": 8640,
-       "measure": 0,
-       "t": 94192.50921427386
-      },
-      "qft": {
-       "calls": 720,
-       "n_toffoli": 2160,
-       "n_rot": 720,
-       "n_t_fixed": 7920,
-       "clifford": 13680,
-       "measure": 2160,
-       "t": 38738.75153571231
-      },
-      "centering_out": {
-       "calls": 36,
-       "n_toffoli": 0,
-       "n_rot": 72,
-       "n_t_fixed": 36,
-       "clifford": 36,
-       "measure": 0,
-       "t": 1605.875153571231
-      }
-     },
-     "t_depth": 16756.63178883711,
-     "rotation_layers": 741,
-     "rotation_layers_width_capped": {
-      "10": 3968,
-      "29": 1370,
-      "30": 1323
-     },
-     "t_depth_width_capped_estimate": {
-      "10": 86517.56401903673,
-      "29": 29871.235561008147,
-      "30": 28846.45594687137
-     },
-     "note": "headline: the model's QFT (one Toffoli per controlled phase, measured uncompute), last centering layer kept. The committed step file assembles to this circuit by manifest.json, full_circuits.exact",
-     "line_items": [
-      {
-       "item": "logical qubits",
-       "circuit": 174,
-       "model": 174,
-       "ratio": 1.0,
-       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
-      },
-      {
-       "item": "field-register qubits",
-       "circuit": 144,
-       "model": 144,
-       "ratio": 1.0,
-       "model_source": "V x qubits_per_site"
-      },
-      {
-       "item": "scalar_onsite_polynomial: rotations",
-       "circuit": 10800,
-       "model": 10800,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_onsite_polynomial"
-      },
-      {
-       "item": "scalar_gradient_links: rotations",
-       "circuit": 23040,
-       "model": 23040,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_gradient_links"
-      },
-      {
-       "item": "scalar_kinetic_pi2_zz: rotations",
-       "circuit": 4320,
-       "model": 4320,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
-      },
-      {
-       "item": "scalar_qft_controlled_phase: rotations",
-       "circuit": 1440,
-       "model": 1440,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_qft_controlled_phase"
-      },
-      {
-       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
-       "circuit": 46080,
-       "model": 46080.0,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_qft_exact"
-      },
-      {
-       "item": "last centering layer: rotations",
-       "circuit": 72,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "last centering layer: T gates",
-       "circuit": 36,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "first centering layer as its own gates: rotations",
-       "circuit": 0,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "first centering layer as its own gates: T gates",
-       "circuit": 0,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "N_rot (arbitrary rotations)",
-       "circuit": 39672,
-       "model": 39600,
-       "ratio": 1.0018181818181817,
-       "model_source": "price_instance n_rot_shot"
-      },
-      {
-       "item": "N_Toffoli",
-       "circuit": 4320,
-       "model": null,
-       "ratio": null,
-       "model_source": "the model reports T, not Toffolis"
-      },
-      {
-       "item": "N_T_fixed (t and tdg gates)",
-       "circuit": 15876,
-       "model": null,
-       "ratio": null,
-       "model_source": "the model reports exact T including Toffolis"
-      },
-      {
-       "item": "exact T (7 per Toffoli + T gates)",
-       "circuit": 46116,
-       "model": 46080.0,
-       "ratio": 1.00078125,
-       "model_source": "price_instance t_exact_scalar x site-steps"
-      },
-      {
-       "item": "eps_rot",
-       "circuit": 0.0005020626942739816,
-       "model": 0.000502518907629606,
-       "ratio": 0.9990921468850269,
-       "model_source": "price_instance eps_rot"
-      },
-      {
-       "item": "T per rotation",
-       "circuit": 21.80382157737821,
-       "model": 21.802314674786707,
-       "ratio": 1.000069116633439,
-       "model_source": "price_instance t_rot"
-      },
-      {
-       "item": "T per site-step",
-       "circuit": 1265.4405689135392,
-       "model": 1263.127307113269,
-       "ratio": 1.0018313766057019,
-       "model_source": "price_instance c_t"
-      },
-      {
-       "item": "T total",
-       "circuit": 911117.2096177483,
-       "model": 909451.6611215536,
-       "ratio": 1.0018313766057019,
-       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
-      }
-     ],
-     "t_total_over_model": 1.0018313766057019,
-     "t_total_at_model_c_rot": 911057.4277781382,
-     "t_depth_over_model": [
-      0.564196356526502,
-      0.43523718932044436
-     ]
-    },
-    "measure_readout_dropped": {
+    "measure_second_order_readout_dropped": {
      "qubits_declared": 174,
      "logical_qubits": 174,
      "data_qubits": 144,
@@ -441,7 +219,10 @@
       "29": 29847.368789783002,
       "30": 28822.660000068026
      },
-     "note": "last centering layer dropped before a field-basis readout: the model's accounting",
+     "note": "headline (ruling of 2026-12-19). It assumes a field-basis readout: (K V)^(n-1) K V^(1/2), that is half angles in the diagonal layer of step 1, which gives second-order field probabilities, and no last centering layer. The model's QFT (one Toffoli per controlled phase, measured uncompute). The committed step file assembles to this circuit by manifest.json, full_circuits.headline",
+     "cphase": "measure",
+     "boundary": "readout_dropped",
+     "product": "second_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -577,6 +358,1178 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [],
+     "t_total_over_model": 1.0,
+     "t_total_at_model_c_rot": 909451.6611215536,
+     "t_depth_over_model": [
+      0.5634920154660727,
+      0.434693840502399
+     ]
+    },
+    "toffoli_second_order_readout_dropped": {
+     "qubits_declared": 174,
+     "logical_qubits": 174,
+     "data_qubits": 144,
+     "workspace_qubits": 30,
+     "classical_bits": 0,
+     "n_gates": 157680,
+     "n_toffoli": 8640,
+     "n_rot": 39600,
+     "n_t_fixed": 15840,
+     "n_clifford": 93600,
+     "n_cx": 87840,
+     "n_measure": 0,
+     "n_conditioned": 0,
+     "eps_rot": 0.000502518907629606,
+     "c_rot": 21.802314674786707,
+     "t_total": 939691.6611215536,
+     "t_per_site_step": 1305.127307113269,
+     "blocks": {
+      "onsite": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 10800,
+       "n_t_fixed": 0,
+       "clifford": 24480,
+       "measure": 0,
+       "t": 235464.99848769643
+      },
+      "link": {
+       "calls": 1440,
+       "n_toffoli": 0,
+       "n_rot": 23040,
+       "n_t_fixed": 0,
+       "clifford": 46080,
+       "measure": 0,
+       "t": 502325.33010708576
+      },
+      "qft_inv": {
+       "calls": 720,
+       "n_toffoli": 4320,
+       "n_rot": 720,
+       "n_t_fixed": 7920,
+       "clifford": 7200,
+       "measure": 0,
+       "t": 53857.66656584643
+      },
+      "pi2": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 4320,
+       "n_t_fixed": 0,
+       "clifford": 8640,
+       "measure": 0,
+       "t": 94185.99939507857
+      },
+      "qft": {
+       "calls": 720,
+       "n_toffoli": 4320,
+       "n_rot": 720,
+       "n_t_fixed": 7920,
+       "clifford": 7200,
+       "measure": 0,
+       "t": 53857.66656584643
+      }
+     },
+     "t_depth": 16975.712859342366,
+     "rotation_layers": 740,
+     "rotation_layers_width_capped": {
+      "10": 3962,
+      "29": 1369,
+      "30": 1322
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 86380.77074150494,
+      "29": 29847.368789783002,
+      "30": 28822.660000068026
+     },
+     "note": "the headline as a unitary gate list: the AND ancilla is uncomputed by a second Toffoli. manifest.json, full_circuits.headline of the _toffoli step file",
+     "cphase": "toffoli",
+     "boundary": "readout_dropped",
+     "product": "second_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 174,
+       "model": 174,
+       "ratio": 1.0,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 144,
+       "model": 144,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 10800,
+       "model": 10800,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 23040,
+       "model": 23040,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4320,
+       "model": 4320,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 1440,
+       "model": 1440,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 76320,
+       "model": 46080.0,
+       "ratio": 1.65625,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 39600,
+       "model": 39600,
+       "ratio": 1.0,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 8640,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 15840,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 76320,
+       "model": 46080.0,
+       "ratio": 1.65625,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.000502518907629606,
+       "model": 0.000502518907629606,
+       "ratio": 1.0,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 21.802314674786707,
+       "model": 21.802314674786707,
+       "ratio": 1.0,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1305.127307113269,
+       "model": 1263.127307113269,
+       "ratio": 1.0332508051749638,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 939691.6611215536,
+       "model": 909451.6611215536,
+       "ratio": 1.0332508051749638,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "scalar_qft_exact: T (7 per Toffoli + T gates)",
+      "exact T (7 per Toffoli + T gates)",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.0332508051749638,
+     "t_total_at_model_c_rot": 939691.6611215536,
+     "t_depth_over_model": [
+      0.571572823546881,
+      0.4409276067361653
+     ]
+    },
+    "measure_second_order_exact": {
+     "qubits_declared": 174,
+     "logical_qubits": 174,
+     "data_qubits": 144,
+     "workspace_qubits": 30,
+     "classical_bits": 30,
+     "n_gates": 170784,
+     "n_toffoli": 4320,
+     "n_rot": 39672,
+     "n_t_fixed": 15876,
+     "n_clifford": 106596,
+     "n_cx": 87840,
+     "n_measure": 4320,
+     "n_conditioned": 8640,
+     "eps_rot": 0.0005020626942739816,
+     "c_rot": 21.80382157737821,
+     "t_total": 911117.2096177483,
+     "t_per_site_step": 1265.4405689135392,
+     "blocks": {
+      "onsite": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 10800,
+       "n_t_fixed": 0,
+       "clifford": 24480,
+       "measure": 0,
+       "t": 235481.27303568466
+      },
+      "link": {
+       "calls": 1440,
+       "n_toffoli": 0,
+       "n_rot": 23040,
+       "n_t_fixed": 0,
+       "clifford": 46080,
+       "measure": 0,
+       "t": 502360.0491427939
+      },
+      "qft_inv": {
+       "calls": 720,
+       "n_toffoli": 2160,
+       "n_rot": 720,
+       "n_t_fixed": 7920,
+       "clifford": 13680,
+       "measure": 2160,
+       "t": 38738.75153571231
+      },
+      "pi2": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 4320,
+       "n_t_fixed": 0,
+       "clifford": 8640,
+       "measure": 0,
+       "t": 94192.50921427386
+      },
+      "qft": {
+       "calls": 720,
+       "n_toffoli": 2160,
+       "n_rot": 720,
+       "n_t_fixed": 7920,
+       "clifford": 13680,
+       "measure": 2160,
+       "t": 38738.75153571231
+      },
+      "centering_out": {
+       "calls": 36,
+       "n_toffoli": 0,
+       "n_rot": 72,
+       "n_t_fixed": 36,
+       "clifford": 36,
+       "measure": 0,
+       "t": 1605.875153571231
+      }
+     },
+     "t_depth": 16756.63178883711,
+     "rotation_layers": 741,
+     "rotation_layers_width_capped": {
+      "10": 3968,
+      "29": 1370,
+      "30": 1323
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 86517.56401903673,
+      "29": 29871.235561008147,
+      "30": 28846.45594687137
+     },
+     "note": "the headline with the last centering layer kept: the operator (K V)^(n-1) K V^(1/2) exactly",
+     "cphase": "measure",
+     "boundary": "exact",
+     "product": "second_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 174,
+       "model": 174,
+       "ratio": 1.0,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 144,
+       "model": 144,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 10800,
+       "model": 10800,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 23040,
+       "model": 23040,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4320,
+       "model": 4320,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 1440,
+       "model": 1440,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 46080,
+       "model": 46080.0,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 72,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 36,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 39672,
+       "model": 39600,
+       "ratio": 1.0018181818181817,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 4320,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 15876,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 46116,
+       "model": 46080.0,
+       "ratio": 1.00078125,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.0005020626942739816,
+       "model": 0.000502518907629606,
+       "ratio": 0.9990921468850269,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 21.80382157737821,
+       "model": 21.802314674786707,
+       "ratio": 1.000069116633439,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1265.4405689135392,
+       "model": 1263.127307113269,
+       "ratio": 1.0018313766057019,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 911117.2096177483,
+       "model": 909451.6611215536,
+       "ratio": 1.0018313766057019,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.0018313766057019,
+     "t_total_at_model_c_rot": 911057.4277781382,
+     "t_depth_over_model": [
+      0.564196356526502,
+      0.43523718932044436
+     ]
+    },
+    "no_ancilla_second_order_readout_dropped": {
+     "qubits_declared": 144,
+     "logical_qubits": 144,
+     "data_qubits": 144,
+     "workspace_qubits": 0,
+     "classical_bits": 0,
+     "n_gates": 166320,
+     "n_toffoli": 0,
+     "n_rot": 51120,
+     "n_t_fixed": 12960,
+     "n_clifford": 102240,
+     "n_cx": 96480,
+     "n_measure": 0,
+     "n_conditioned": 0,
+     "eps_rot": 0.0004422874103618961,
+     "c_rot": 22.014137433225223,
+     "t_total": 1138322.7055864735,
+     "t_per_site_step": 1581.003757758991,
+     "blocks": {
+      "onsite": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 10800,
+       "n_t_fixed": 0,
+       "clifford": 24480,
+       "measure": 0,
+       "t": 237752.6842788324
+      },
+      "link": {
+       "calls": 1440,
+       "n_toffoli": 0,
+       "n_rot": 23040,
+       "n_t_fixed": 0,
+       "clifford": 46080,
+       "measure": 0,
+       "t": 507205.7264615091
+      },
+      "qft_inv": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 6480,
+       "n_t_fixed": 6480,
+       "clifford": 11520,
+       "measure": 0,
+       "t": 149131.61056729945
+      },
+      "pi2": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 4320,
+       "n_t_fixed": 0,
+       "clifford": 8640,
+       "measure": 0,
+       "t": 95101.07371153297
+      },
+      "qft": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 6480,
+       "n_t_fixed": 6480,
+       "clifford": 11520,
+       "measure": 0,
+       "t": 149131.61056729945
+      }
+     },
+     "t_depth": 18613.875443909343,
+     "rotation_layers": 840,
+     "rotation_layers_width_capped": {
+      "10": 5119,
+      "29": 1770,
+      "30": 1710
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 112690.36952067992,
+      "29": 38965.02325680864,
+      "30": 37644.17501081513
+     },
+     "note": "the headline without ancillas: a controlled phase at distance >= 2 is three rotations",
+     "cphase": "no_ancilla",
+     "boundary": "readout_dropped",
+     "product": "second_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 144,
+       "model": 174,
+       "ratio": 0.8275862068965517,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 144,
+       "model": 144,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 10800,
+       "model": 10800,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 23040,
+       "model": 23040,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4320,
+       "model": 4320,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 12960,
+       "model": 1440,
+       "ratio": 9.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 12960,
+       "model": 46080.0,
+       "ratio": 0.28125,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 51120,
+       "model": 39600,
+       "ratio": 1.290909090909091,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 0,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 12960,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 12960,
+       "model": 46080.0,
+       "ratio": 0.28125,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.0004422874103618961,
+       "model": 0.000502518907629606,
+       "ratio": 0.8801408338010138,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 22.014137433225223,
+       "model": 21.802314674786707,
+       "ratio": 1.0097156087139443,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1581.003757758991,
+       "model": 1263.127307113269,
+       "ratio": 1.2516582840507122,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 1138322.7055864735,
+       "model": 909451.6611215536,
+       "ratio": 1.251658284050712,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "logical qubits",
+      "scalar_qft_controlled_phase: rotations",
+      "scalar_qft_exact: T (7 per Toffoli + T gates)",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.251658284050712,
+     "t_total_at_model_c_rot": 1127494.3261750964,
+     "t_depth_over_model": [
+      0.6267298129262405,
+      0.4834772842573855
+     ]
+    },
+    "measure_exact": {
+     "qubits_declared": 174,
+     "logical_qubits": 174,
+     "data_qubits": 144,
+     "workspace_qubits": 30,
+     "classical_bits": 30,
+     "n_gates": 170784,
+     "n_toffoli": 4320,
+     "n_rot": 39672,
+     "n_t_fixed": 15876,
+     "n_clifford": 106596,
+     "n_cx": 87840,
+     "n_measure": 4320,
+     "n_conditioned": 8640,
+     "eps_rot": 0.0005020626942739816,
+     "c_rot": 21.80382157737821,
+     "t_total": 911117.2096177483,
+     "t_per_site_step": 1265.4405689135392,
+     "blocks": {
+      "onsite": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 10800,
+       "n_t_fixed": 0,
+       "clifford": 24480,
+       "measure": 0,
+       "t": 235481.27303568466
+      },
+      "link": {
+       "calls": 1440,
+       "n_toffoli": 0,
+       "n_rot": 23040,
+       "n_t_fixed": 0,
+       "clifford": 46080,
+       "measure": 0,
+       "t": 502360.0491427939
+      },
+      "qft_inv": {
+       "calls": 720,
+       "n_toffoli": 2160,
+       "n_rot": 720,
+       "n_t_fixed": 7920,
+       "clifford": 13680,
+       "measure": 2160,
+       "t": 38738.75153571231
+      },
+      "pi2": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 4320,
+       "n_t_fixed": 0,
+       "clifford": 8640,
+       "measure": 0,
+       "t": 94192.50921427386
+      },
+      "qft": {
+       "calls": 720,
+       "n_toffoli": 2160,
+       "n_rot": 720,
+       "n_t_fixed": 7920,
+       "clifford": 13680,
+       "measure": 2160,
+       "t": 38738.75153571231
+      },
+      "centering_out": {
+       "calls": 36,
+       "n_toffoli": 0,
+       "n_rot": 72,
+       "n_t_fixed": 36,
+       "clifford": 36,
+       "measure": 0,
+       "t": 1605.875153571231
+      }
+     },
+     "t_depth": 16756.63178883711,
+     "rotation_layers": 741,
+     "rotation_layers_width_capped": {
+      "10": 3968,
+      "29": 1370,
+      "30": 1323
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 86517.56401903673,
+      "29": 29871.235561008147,
+      "30": 28846.45594687137
+     },
+     "note": "first order, last centering layer kept: the exact first-order product and the headline until the ruling of 2026-12-19. manifest.json, full_circuits.exact",
+     "cphase": "measure",
+     "boundary": "exact",
+     "product": "first_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 174,
+       "model": 174,
+       "ratio": 1.0,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 144,
+       "model": 144,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 10800,
+       "model": 10800,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 23040,
+       "model": 23040,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4320,
+       "model": 4320,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 1440,
+       "model": 1440,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 46080,
+       "model": 46080.0,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 72,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 36,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 39672,
+       "model": 39600,
+       "ratio": 1.0018181818181817,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 4320,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 15876,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 46116,
+       "model": 46080.0,
+       "ratio": 1.00078125,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.0005020626942739816,
+       "model": 0.000502518907629606,
+       "ratio": 0.9990921468850269,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 21.80382157737821,
+       "model": 21.802314674786707,
+       "ratio": 1.000069116633439,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1265.4405689135392,
+       "model": 1263.127307113269,
+       "ratio": 1.0018313766057019,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 911117.2096177483,
+       "model": 909451.6611215536,
+       "ratio": 1.0018313766057019,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.0018313766057019,
+     "t_total_at_model_c_rot": 911057.4277781382,
+     "t_depth_over_model": [
+      0.564196356526502,
+      0.43523718932044436
+     ]
+    },
+    "measure_readout_dropped": {
+     "qubits_declared": 174,
+     "logical_qubits": 174,
+     "data_qubits": 144,
+     "workspace_qubits": 30,
+     "classical_bits": 30,
+     "n_gates": 170640,
+     "n_toffoli": 4320,
+     "n_rot": 39600,
+     "n_t_fixed": 15840,
+     "n_clifford": 106560,
+     "n_cx": 87840,
+     "n_measure": 4320,
+     "n_conditioned": 8640,
+     "eps_rot": 0.000502518907629606,
+     "c_rot": 21.802314674786707,
+     "t_total": 909451.6611215536,
+     "t_per_site_step": 1263.127307113269,
+     "blocks": {
+      "onsite": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 10800,
+       "n_t_fixed": 0,
+       "clifford": 24480,
+       "measure": 0,
+       "t": 235464.99848769643
+      },
+      "link": {
+       "calls": 1440,
+       "n_toffoli": 0,
+       "n_rot": 23040,
+       "n_t_fixed": 0,
+       "clifford": 46080,
+       "measure": 0,
+       "t": 502325.33010708576
+      },
+      "qft_inv": {
+       "calls": 720,
+       "n_toffoli": 2160,
+       "n_rot": 720,
+       "n_t_fixed": 7920,
+       "clifford": 13680,
+       "measure": 2160,
+       "t": 38737.66656584643
+      },
+      "pi2": {
+       "calls": 720,
+       "n_toffoli": 0,
+       "n_rot": 4320,
+       "n_t_fixed": 0,
+       "clifford": 8640,
+       "measure": 0,
+       "t": 94185.99939507857
+      },
+      "qft": {
+       "calls": 720,
+       "n_toffoli": 2160,
+       "n_rot": 720,
+       "n_t_fixed": 7920,
+       "clifford": 13680,
+       "measure": 2160,
+       "t": 38737.66656584643
+      }
+     },
+     "t_depth": 16735.712859342362,
+     "rotation_layers": 740,
+     "rotation_layers_width_capped": {
+      "10": 3962,
+      "29": 1369,
+      "30": 1322
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 86380.77074150494,
+      "29": 29847.368789783002,
+      "30": 28822.660000068026
+     },
+     "note": "first order, last centering layer dropped before a field-basis readout. Gate for gate the headline but for the angles of step 1",
+     "cphase": "measure",
+     "boundary": "readout_dropped",
+     "product": "first_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 174,
+       "model": 174,
+       "ratio": 1.0,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 144,
+       "model": 144,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 10800,
+       "model": 10800,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 23040,
+       "model": 23040,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4320,
+       "model": 4320,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 1440,
+       "model": 1440,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 46080,
+       "model": 46080.0,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 39600,
+       "model": 39600,
+       "ratio": 1.0,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 4320,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 15840,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 46080,
+       "model": 46080.0,
+       "ratio": 1.0,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.000502518907629606,
+       "model": 0.000502518907629606,
+       "ratio": 1.0,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 21.802314674786707,
+       "model": 21.802314674786707,
+       "ratio": 1.0,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1263.127307113269,
+       "model": 1263.127307113269,
+       "ratio": 1.0,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 909451.6611215536,
+       "model": 909451.6611215536,
+       "ratio": 1.0,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [],
      "t_total_over_model": 1.0,
      "t_total_at_model_c_rot": 909451.6611215536,
      "t_depth_over_model": [
@@ -679,7 +1632,10 @@
       "29": 29916.906925703413,
       "30": 28913.861941313942
      },
-     "note": "both centering layers as their own gates: manifest.json, full_circuits.explicit",
+     "note": "first order, both centering layers as their own gates: manifest.json, full_circuits.explicit",
+     "cphase": "measure",
+     "boundary": "explicit",
+     "product": "first_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -815,6 +1771,18 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "first centering layer as its own gates: rotations",
+      "first centering layer as its own gates: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
      "t_total_over_model": 1.0036628724025234,
      "t_total_at_model_c_rot": 912663.1944347229,
      "t_depth_over_model": [
@@ -908,7 +1876,10 @@
       "29": 29871.235561008147,
       "30": 28846.45594687137
      },
-     "note": "unitary gate list: the AND ancilla is uncomputed by a second Toffoli",
+     "note": "first order as a unitary gate list: the AND ancilla is uncomputed by a second Toffoli",
+     "cphase": "toffoli",
+     "boundary": "exact",
+     "product": "first_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -1044,6 +2015,17 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [
+      "scalar_qft_exact: T (7 per Toffoli + T gates)",
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
      "t_total_over_model": 1.0350821817806657,
      "t_total_at_model_c_rot": 941297.4277781382,
      "t_depth_over_model": [
@@ -1137,7 +2119,10 @@
       "29": 38989.10513902728,
       "30": 37668.18683956842
      },
-     "note": "no ancilla: a controlled phase at distance >= 2 is three rotations",
+     "note": "first order, no ancilla: a controlled phase at distance >= 2 is three rotations",
+     "cphase": "no_ancilla",
+     "boundary": "exact",
+     "product": "first_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -1273,6 +2258,19 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [
+      "logical qubits",
+      "scalar_qft_controlled_phase: rotations",
+      "scalar_qft_exact: T (7 per Toffoli + T gates)",
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
      "t_total_over_model": 1.2535064169242625,
      "t_total_at_model_c_rot": 1129100.092831681,
      "t_depth_over_model": [
@@ -1285,7 +2283,26 @@
     "n_steps": 10,
     "model_t_total": 443340.8305607768,
     "model_source": "model(a, '2028').intermediates['slope_t_early']",
+    "measure_second_order_readout_dropped": {
+     "n_gates": 85320,
+     "n_toffoli": 2160,
+     "n_rot": 19800,
+     "n_t_fixed": 7920,
+     "c_rot": 21.227314674786708,
+     "t_total": 443340.8305607768,
+     "t_total_over_model": 1.0
+    },
+    "toffoli_second_order_readout_dropped": {
+     "n_gates": 78840,
+     "n_toffoli": 4320,
+     "n_rot": 19800,
+     "n_t_fixed": 7920,
+     "c_rot": 21.227314674786708,
+     "t_total": 458460.8305607768,
+     "t_total_over_model": 1.034104686412201
+    },
     "measure_exact": {
+     "n_gates": 85464,
      "n_toffoli": 2160,
      "n_rot": 19872,
      "n_t_fixed": 7956,
@@ -1294,12 +2311,18 @@
      "t_total_over_model": 1.003663553148085
     },
     "measure_readout_dropped": {
+     "n_gates": 85320,
      "n_toffoli": 2160,
      "n_rot": 19800,
      "n_t_fixed": 7920,
      "c_rot": 21.227314674786708,
      "t_total": 443340.8305607768,
      "t_total_over_model": 1.0
+    },
+    "campaign_seconds": {
+     "circuit": 24353.86485028194,
+     "model": 24353.86485028194,
+     "source": "slope_shots_per_time x ((T late + T early) x t_gate_s + 2 x shot_overhead_s)"
     }
    },
    "one_step_unit": {
@@ -1335,27 +2358,67 @@
    "workspace_sweep": {
     "1": {
      "logical_qubits": 145,
-     "t_total": 911117.2096177483,
-     "t_depth": 100409.62515193164,
-     "rotation_layers": 4141
+     "t_total": 909451.6611215536,
+     "t_depth": 100383.58275361934,
+     "rotation_layers": 4140,
+     "rotation_layers_width_capped": {
+      "10": 5041,
+      "29": 4170,
+      "30": 4168
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 109905.4682755998,
+      "29": 90915.65219386057,
+      "30": 90872.047564511
+     }
     },
     "10": {
      "logical_qubits": 154,
-     "t_total": 911117.2096177483,
-     "t_depth": 21677.39610431264,
-     "rotation_layers": 941
+     "t_total": 909451.6611215536,
+     "t_depth": 21656.175794299837,
+     "rotation_layers": 940,
+     "rotation_layers_width_capped": {
+      "10": 3962,
+      "29": 1388,
+      "30": 1348
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 86380.77074150494,
+      "29": 30261.61276860395,
+      "30": 29389.520181612483
+     }
     },
     "30": {
      "logical_qubits": 174,
-     "t_total": 911117.2096177483,
-     "t_depth": 16756.63178883711,
-     "rotation_layers": 741
+     "t_total": 909451.6611215536,
+     "t_depth": 16735.712859342362,
+     "rotation_layers": 740,
+     "rotation_layers_width_capped": {
+      "10": 3962,
+      "29": 1369,
+      "30": 1322
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 86380.77074150494,
+      "29": 29847.368789783002,
+      "30": 28822.660000068026
+     }
     },
     "36": {
      "logical_qubits": 180,
-     "t_total": 911117.2096177483,
-     "t_depth": 14296.249631099345,
-     "rotation_layers": 641
+     "t_total": 909451.6611215536,
+     "t_depth": 14275.481391863628,
+     "rotation_layers": 640,
+     "rotation_layers_width_capped": {
+      "10": 3962,
+      "29": 1369,
+      "30": 1322
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 86380.77074150494,
+      "29": 29847.368789783002,
+      "30": 28822.660000068026
+     }
     }
    }
   },
@@ -1380,232 +2443,7 @@
     "omega_max_dt": 0.5744562646538028
    },
    "variants": {
-    "measure_exact": {
-     "qubits_declared": 128,
-     "logical_qubits": 128,
-     "data_qubits": 128,
-     "workspace_qubits": 0,
-     "classical_bits": 0,
-     "n_gates": 35520,
-     "n_toffoli": 0,
-     "n_rot": 9216,
-     "n_t_fixed": 4672,
-     "n_clifford": 21632,
-     "n_cx": 18432,
-     "n_measure": 0,
-     "n_conditioned": 0,
-     "eps_rot": 0.0010416666666666667,
-     "c_rot": 20.592924184949794,
-     "t_total": 194456.3892884973,
-     "t_per_site_step": 253.19842355273087,
-     "blocks": {
-      "onsite": {
-       "calls": 768,
-       "n_toffoli": 0,
-       "n_rot": 2304,
-       "n_t_fixed": 0,
-       "clifford": 1536,
-       "measure": 0,
-       "t": 47446.097322124326
-      },
-      "link": {
-       "calls": 1536,
-       "n_toffoli": 0,
-       "n_rot": 6144,
-       "n_t_fixed": 0,
-       "clifford": 12288,
-       "measure": 0,
-       "t": 126522.92619233154
-      },
-      "qft_inv": {
-       "calls": 768,
-       "n_toffoli": 0,
-       "n_rot": 0,
-       "n_t_fixed": 2304,
-       "clifford": 3072,
-       "measure": 0,
-       "t": 2304.0
-      },
-      "pi2": {
-       "calls": 768,
-       "n_toffoli": 0,
-       "n_rot": 768,
-       "n_t_fixed": 0,
-       "clifford": 1536,
-       "measure": 0,
-       "t": 15815.365774041442
-      },
-      "qft": {
-       "calls": 768,
-       "n_toffoli": 0,
-       "n_rot": 0,
-       "n_t_fixed": 2304,
-       "clifford": 3072,
-       "measure": 0,
-       "t": 2304.0
-      },
-      "centering_out": {
-       "calls": 64,
-       "n_toffoli": 0,
-       "n_rot": 0,
-       "n_t_fixed": 64,
-       "clifford": 128,
-       "measure": 0,
-       "t": 64.0
-      }
-     },
-     "t_depth": 2767.2659924133786,
-     "rotation_layers": 132,
-     "rotation_layers_width_capped": {
-      "10": 922,
-      "29": 318,
-      "30": 308
-     },
-     "t_depth_width_capped_estimate": {
-      "10": 18986.67609852371,
-      "29": 6548.549890814034,
-      "30": 6342.6206489645365
-     },
-     "note": "headline: the model's QFT (one Toffoli per controlled phase, measured uncompute), last centering layer kept. The committed step file assembles to this circuit by manifest.json, full_circuits.exact",
-     "line_items": [
-      {
-       "item": "logical qubits",
-       "circuit": 128,
-       "model": 158,
-       "ratio": 0.810126582278481,
-       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
-      },
-      {
-       "item": "field-register qubits",
-       "circuit": 128,
-       "model": 128,
-       "ratio": 1.0,
-       "model_source": "V x qubits_per_site"
-      },
-      {
-       "item": "scalar_onsite_polynomial: rotations",
-       "circuit": 2304,
-       "model": 2304,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_onsite_polynomial"
-      },
-      {
-       "item": "scalar_gradient_links: rotations",
-       "circuit": 6144,
-       "model": 6144,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_gradient_links"
-      },
-      {
-       "item": "scalar_kinetic_pi2_zz: rotations",
-       "circuit": 768,
-       "model": 768,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
-      },
-      {
-       "item": "scalar_qft_controlled_phase: rotations",
-       "circuit": 0,
-       "model": 0,
-       "ratio": null,
-       "model_source": "price_instance primitive scalar_qft_controlled_phase"
-      },
-      {
-       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
-       "circuit": 4608,
-       "model": 4608.0,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_qft_exact"
-      },
-      {
-       "item": "last centering layer: rotations",
-       "circuit": 0,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "last centering layer: T gates",
-       "circuit": 64,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "first centering layer as its own gates: rotations",
-       "circuit": 0,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "first centering layer as its own gates: T gates",
-       "circuit": 0,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "N_rot (arbitrary rotations)",
-       "circuit": 9216,
-       "model": 9216,
-       "ratio": 1.0,
-       "model_source": "price_instance n_rot_shot"
-      },
-      {
-       "item": "N_Toffoli",
-       "circuit": 0,
-       "model": null,
-       "ratio": null,
-       "model_source": "the model reports T, not Toffolis"
-      },
-      {
-       "item": "N_T_fixed (t and tdg gates)",
-       "circuit": 4672,
-       "model": null,
-       "ratio": null,
-       "model_source": "the model reports exact T including Toffolis"
-      },
-      {
-       "item": "exact T (7 per Toffoli + T gates)",
-       "circuit": 4672,
-       "model": 4608.0,
-       "ratio": 1.0138888888888888,
-       "model_source": "price_instance t_exact_scalar x site-steps"
-      },
-      {
-       "item": "eps_rot",
-       "circuit": 0.0010416666666666667,
-       "model": 0.0010416666666666667,
-       "ratio": 1.0,
-       "model_source": "price_instance eps_rot"
-      },
-      {
-       "item": "T per rotation",
-       "circuit": 20.592924184949794,
-       "model": 20.592924184949794,
-       "ratio": 1.0,
-       "model_source": "price_instance t_rot"
-      },
-      {
-       "item": "T per site-step",
-       "circuit": 253.19842355273087,
-       "model": 253.11509021939753,
-       "ratio": 1.0003292309963072,
-       "model_source": "price_instance c_t"
-      },
-      {
-       "item": "T total",
-       "circuit": 194456.3892884973,
-       "model": 194392.3892884973,
-       "ratio": 1.0003292309963072,
-       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
-      }
-     ],
-     "t_total_over_model": 1.0003292309963072,
-     "t_total_at_model_c_rot": 194456.3892884973
-    },
-    "measure_readout_dropped": {
+    "measure_second_order_readout_dropped": {
      "qubits_declared": 128,
      "logical_qubits": 128,
      "data_qubits": 128,
@@ -1682,7 +2520,10 @@
       "29": 6548.549890814034,
       "30": 6342.6206489645365
      },
-     "note": "last centering layer dropped before a field-basis readout: the model's accounting",
+     "note": "headline (ruling of 2026-12-19). It assumes a field-basis readout: (K V)^(n-1) K V^(1/2), that is half angles in the diagonal layer of step 1, which gives second-order field probabilities, and no last centering layer. The model's QFT (one Toffoli per controlled phase, measured uncompute). The committed step file assembles to this circuit by manifest.json, full_circuits.headline",
+     "cphase": "measure",
+     "boundary": "readout_dropped",
+     "product": "second_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -1818,6 +2659,701 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [
+      "logical qubits"
+     ],
+     "t_total_over_model": 1.0,
+     "t_total_at_model_c_rot": 194392.3892884973
+    },
+    "measure_second_order_exact": {
+     "qubits_declared": 128,
+     "logical_qubits": 128,
+     "data_qubits": 128,
+     "workspace_qubits": 0,
+     "classical_bits": 0,
+     "n_gates": 35520,
+     "n_toffoli": 0,
+     "n_rot": 9216,
+     "n_t_fixed": 4672,
+     "n_clifford": 21632,
+     "n_cx": 18432,
+     "n_measure": 0,
+     "n_conditioned": 0,
+     "eps_rot": 0.0010416666666666667,
+     "c_rot": 20.592924184949794,
+     "t_total": 194456.3892884973,
+     "t_per_site_step": 253.19842355273087,
+     "blocks": {
+      "onsite": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 2304,
+       "n_t_fixed": 0,
+       "clifford": 1536,
+       "measure": 0,
+       "t": 47446.097322124326
+      },
+      "link": {
+       "calls": 1536,
+       "n_toffoli": 0,
+       "n_rot": 6144,
+       "n_t_fixed": 0,
+       "clifford": 12288,
+       "measure": 0,
+       "t": 126522.92619233154
+      },
+      "qft_inv": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 0,
+       "n_t_fixed": 2304,
+       "clifford": 3072,
+       "measure": 0,
+       "t": 2304.0
+      },
+      "pi2": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 768,
+       "n_t_fixed": 0,
+       "clifford": 1536,
+       "measure": 0,
+       "t": 15815.365774041442
+      },
+      "qft": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 0,
+       "n_t_fixed": 2304,
+       "clifford": 3072,
+       "measure": 0,
+       "t": 2304.0
+      },
+      "centering_out": {
+       "calls": 64,
+       "n_toffoli": 0,
+       "n_rot": 0,
+       "n_t_fixed": 64,
+       "clifford": 128,
+       "measure": 0,
+       "t": 64.0
+      }
+     },
+     "t_depth": 2767.2659924133786,
+     "rotation_layers": 132,
+     "rotation_layers_width_capped": {
+      "10": 922,
+      "29": 318,
+      "30": 308
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 18986.67609852371,
+      "29": 6548.549890814034,
+      "30": 6342.6206489645365
+     },
+     "note": "the headline with the last centering layer kept: the operator (K V)^(n-1) K V^(1/2) exactly",
+     "cphase": "measure",
+     "boundary": "exact",
+     "product": "second_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 128,
+       "model": 158,
+       "ratio": 0.810126582278481,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 128,
+       "model": 128,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 2304,
+       "model": 2304,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 6144,
+       "model": 6144,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 768,
+       "model": 768,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 4608,
+       "model": 4608.0,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 64,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 9216,
+       "model": 9216,
+       "ratio": 1.0,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 0,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 4672,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 4672,
+       "model": 4608.0,
+       "ratio": 1.0138888888888888,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.0010416666666666667,
+       "model": 0.0010416666666666667,
+       "ratio": 1.0,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 20.592924184949794,
+       "model": 20.592924184949794,
+       "ratio": 1.0,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 253.19842355273087,
+       "model": 253.11509021939753,
+       "ratio": 1.0003292309963072,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 194456.3892884973,
+       "model": 194392.3892884973,
+       "ratio": 1.0003292309963072,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "logical qubits",
+      "last centering layer: T gates",
+      "exact T (7 per Toffoli + T gates)",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.0003292309963072,
+     "t_total_at_model_c_rot": 194456.3892884973
+    },
+    "measure_exact": {
+     "qubits_declared": 128,
+     "logical_qubits": 128,
+     "data_qubits": 128,
+     "workspace_qubits": 0,
+     "classical_bits": 0,
+     "n_gates": 35520,
+     "n_toffoli": 0,
+     "n_rot": 9216,
+     "n_t_fixed": 4672,
+     "n_clifford": 21632,
+     "n_cx": 18432,
+     "n_measure": 0,
+     "n_conditioned": 0,
+     "eps_rot": 0.0010416666666666667,
+     "c_rot": 20.592924184949794,
+     "t_total": 194456.3892884973,
+     "t_per_site_step": 253.19842355273087,
+     "blocks": {
+      "onsite": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 2304,
+       "n_t_fixed": 0,
+       "clifford": 1536,
+       "measure": 0,
+       "t": 47446.097322124326
+      },
+      "link": {
+       "calls": 1536,
+       "n_toffoli": 0,
+       "n_rot": 6144,
+       "n_t_fixed": 0,
+       "clifford": 12288,
+       "measure": 0,
+       "t": 126522.92619233154
+      },
+      "qft_inv": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 0,
+       "n_t_fixed": 2304,
+       "clifford": 3072,
+       "measure": 0,
+       "t": 2304.0
+      },
+      "pi2": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 768,
+       "n_t_fixed": 0,
+       "clifford": 1536,
+       "measure": 0,
+       "t": 15815.365774041442
+      },
+      "qft": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 0,
+       "n_t_fixed": 2304,
+       "clifford": 3072,
+       "measure": 0,
+       "t": 2304.0
+      },
+      "centering_out": {
+       "calls": 64,
+       "n_toffoli": 0,
+       "n_rot": 0,
+       "n_t_fixed": 64,
+       "clifford": 128,
+       "measure": 0,
+       "t": 64.0
+      }
+     },
+     "t_depth": 2767.2659924133786,
+     "rotation_layers": 132,
+     "rotation_layers_width_capped": {
+      "10": 922,
+      "29": 318,
+      "30": 308
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 18986.67609852371,
+      "29": 6548.549890814034,
+      "30": 6342.6206489645365
+     },
+     "note": "first order, last centering layer kept: the exact first-order product and the headline until the ruling of 2026-12-19. manifest.json, full_circuits.exact",
+     "cphase": "measure",
+     "boundary": "exact",
+     "product": "first_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 128,
+       "model": 158,
+       "ratio": 0.810126582278481,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 128,
+       "model": 128,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 2304,
+       "model": 2304,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 6144,
+       "model": 6144,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 768,
+       "model": 768,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 4608,
+       "model": 4608.0,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 64,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 9216,
+       "model": 9216,
+       "ratio": 1.0,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 0,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 4672,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 4672,
+       "model": 4608.0,
+       "ratio": 1.0138888888888888,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.0010416666666666667,
+       "model": 0.0010416666666666667,
+       "ratio": 1.0,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 20.592924184949794,
+       "model": 20.592924184949794,
+       "ratio": 1.0,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 253.19842355273087,
+       "model": 253.11509021939753,
+       "ratio": 1.0003292309963072,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 194456.3892884973,
+       "model": 194392.3892884973,
+       "ratio": 1.0003292309963072,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "logical qubits",
+      "last centering layer: T gates",
+      "exact T (7 per Toffoli + T gates)",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.0003292309963072,
+     "t_total_at_model_c_rot": 194456.3892884973
+    },
+    "measure_readout_dropped": {
+     "qubits_declared": 128,
+     "logical_qubits": 128,
+     "data_qubits": 128,
+     "workspace_qubits": 0,
+     "classical_bits": 0,
+     "n_gates": 35328,
+     "n_toffoli": 0,
+     "n_rot": 9216,
+     "n_t_fixed": 4608,
+     "n_clifford": 21504,
+     "n_cx": 18432,
+     "n_measure": 0,
+     "n_conditioned": 0,
+     "eps_rot": 0.0010416666666666667,
+     "c_rot": 20.592924184949794,
+     "t_total": 194392.3892884973,
+     "t_per_site_step": 253.11509021939753,
+     "blocks": {
+      "onsite": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 2304,
+       "n_t_fixed": 0,
+       "clifford": 1536,
+       "measure": 0,
+       "t": 47446.097322124326
+      },
+      "link": {
+       "calls": 1536,
+       "n_toffoli": 0,
+       "n_rot": 6144,
+       "n_t_fixed": 0,
+       "clifford": 12288,
+       "measure": 0,
+       "t": 126522.92619233154
+      },
+      "qft_inv": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 0,
+       "n_t_fixed": 2304,
+       "clifford": 3072,
+       "measure": 0,
+       "t": 2304.0
+      },
+      "pi2": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 768,
+       "n_t_fixed": 0,
+       "clifford": 1536,
+       "measure": 0,
+       "t": 15815.365774041442
+      },
+      "qft": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 0,
+       "n_t_fixed": 2304,
+       "clifford": 3072,
+       "measure": 0,
+       "t": 2304.0
+      }
+     },
+     "t_depth": 2766.2659924133786,
+     "rotation_layers": 132,
+     "rotation_layers_width_capped": {
+      "10": 922,
+      "29": 318,
+      "30": 308
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 18986.67609852371,
+      "29": 6548.549890814034,
+      "30": 6342.6206489645365
+     },
+     "note": "first order, last centering layer dropped before a field-basis readout. Gate for gate the headline but for the angles of step 1",
+     "cphase": "measure",
+     "boundary": "readout_dropped",
+     "product": "first_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 128,
+       "model": 158,
+       "ratio": 0.810126582278481,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 128,
+       "model": 128,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 2304,
+       "model": 2304,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 6144,
+       "model": 6144,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 768,
+       "model": 768,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 4608,
+       "model": 4608.0,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 9216,
+       "model": 9216,
+       "ratio": 1.0,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 0,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 4608,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 4608,
+       "model": 4608.0,
+       "ratio": 1.0,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.0010416666666666667,
+       "model": 0.0010416666666666667,
+       "ratio": 1.0,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 20.592924184949794,
+       "model": 20.592924184949794,
+       "ratio": 1.0,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 253.11509021939753,
+       "model": 253.11509021939753,
+       "ratio": 1.0,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 194392.3892884973,
+       "model": 194392.3892884973,
+       "ratio": 1.0,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "logical qubits"
+     ],
      "t_total_over_model": 1.0,
      "t_total_at_model_c_rot": 194392.3892884973
     },
@@ -1916,7 +3452,10 @@
       "29": 6548.549890814034,
       "30": 6342.6206489645365
      },
-     "note": "both centering layers as their own gates: manifest.json, full_circuits.explicit",
+     "note": "first order, both centering layers as their own gates: manifest.json, full_circuits.explicit",
+     "cphase": "measure",
+     "boundary": "explicit",
+     "product": "first_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -2052,6 +3591,14 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [
+      "logical qubits",
+      "last centering layer: T gates",
+      "first centering layer as its own gates: T gates",
+      "exact T (7 per Toffoli + T gates)",
+      "T per site-step",
+      "T total"
+     ],
      "t_total_over_model": 1.0006584619926144,
      "t_total_at_model_c_rot": 194520.3892884973
     }
@@ -2094,232 +3641,7 @@
     "omega_max_dt": 0.5744562646538028
    },
    "variants": {
-    "measure_exact": {
-     "qubits_declared": 286,
-     "logical_qubits": 286,
-     "data_qubits": 256,
-     "workspace_qubits": 30,
-     "classical_bits": 30,
-     "n_gates": 182272,
-     "n_toffoli": 4608,
-     "n_rot": 42368,
-     "n_t_fixed": 16960,
-     "n_clifford": 113728,
-     "n_cx": 93696,
-     "n_measure": 4608,
-     "n_conditioned": 9216,
-     "eps_rot": 0.0004858262964602948,
-     "c_rot": 21.858362568034615,
-     "t_total": 975311.1052824905,
-     "t_per_site_step": 1269.936335003243,
-     "blocks": {
-      "onsite": {
-       "calls": 768,
-       "n_toffoli": 0,
-       "n_rot": 11520,
-       "n_t_fixed": 0,
-       "clifford": 26112,
-       "measure": 0,
-       "t": 251808.33678375877
-      },
-      "link": {
-       "calls": 1536,
-       "n_toffoli": 0,
-       "n_rot": 24576,
-       "n_t_fixed": 0,
-       "clifford": 49152,
-       "measure": 0,
-       "t": 537191.1184720187
-      },
-      "qft_inv": {
-       "calls": 768,
-       "n_toffoli": 2304,
-       "n_rot": 768,
-       "n_t_fixed": 8448,
-       "clifford": 14592,
-       "measure": 2304,
-       "t": 41363.222452250586
-      },
-      "pi2": {
-       "calls": 768,
-       "n_toffoli": 0,
-       "n_rot": 4608,
-       "n_t_fixed": 0,
-       "clifford": 9216,
-       "measure": 0,
-       "t": 100723.3347135035
-      },
-      "qft": {
-       "calls": 768,
-       "n_toffoli": 2304,
-       "n_rot": 768,
-       "n_t_fixed": 8448,
-       "clifford": 14592,
-       "measure": 2304,
-       "t": 41363.222452250586
-      },
-      "centering_out": {
-       "calls": 64,
-       "n_toffoli": 0,
-       "n_rot": 128,
-       "n_t_fixed": 64,
-       "clifford": 64,
-       "measure": 0,
-       "t": 2861.8704087084307
-      }
-     },
-     "t_depth": 11566.473096857544,
-     "rotation_layers": 505,
-     "rotation_layers_width_capped": {
-      "10": 4237,
-      "29": 1461,
-      "30": 1413
-     },
-     "t_depth_width_capped_estimate": {
-      "10": 92613.88220076266,
-      "29": 31935.067711898573,
-      "30": 30885.86630863291
-     },
-     "note": "headline: the model's QFT (one Toffoli per controlled phase, measured uncompute), last centering layer kept. The committed step file assembles to this circuit by manifest.json, full_circuits.exact",
-     "line_items": [
-      {
-       "item": "logical qubits",
-       "circuit": 286,
-       "model": 286,
-       "ratio": 1.0,
-       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
-      },
-      {
-       "item": "field-register qubits",
-       "circuit": 256,
-       "model": 256,
-       "ratio": 1.0,
-       "model_source": "V x qubits_per_site"
-      },
-      {
-       "item": "scalar_onsite_polynomial: rotations",
-       "circuit": 11520,
-       "model": 11520,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_onsite_polynomial"
-      },
-      {
-       "item": "scalar_gradient_links: rotations",
-       "circuit": 24576,
-       "model": 24576,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_gradient_links"
-      },
-      {
-       "item": "scalar_kinetic_pi2_zz: rotations",
-       "circuit": 4608,
-       "model": 4608,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
-      },
-      {
-       "item": "scalar_qft_controlled_phase: rotations",
-       "circuit": 1536,
-       "model": 1536,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_qft_controlled_phase"
-      },
-      {
-       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
-       "circuit": 49152,
-       "model": 49152.0,
-       "ratio": 1.0,
-       "model_source": "price_instance primitive scalar_qft_exact"
-      },
-      {
-       "item": "last centering layer: rotations",
-       "circuit": 128,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "last centering layer: T gates",
-       "circuit": 64,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "first centering layer as its own gates: rotations",
-       "circuit": 0,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "first centering layer as its own gates: T gates",
-       "circuit": 0,
-       "model": 0,
-       "ratio": null,
-       "model_source": "not a model line item"
-      },
-      {
-       "item": "N_rot (arbitrary rotations)",
-       "circuit": 42368,
-       "model": 42240,
-       "ratio": 1.003030303030303,
-       "model_source": "price_instance n_rot_shot"
-      },
-      {
-       "item": "N_Toffoli",
-       "circuit": 4608,
-       "model": null,
-       "ratio": null,
-       "model_source": "the model reports T, not Toffolis"
-      },
-      {
-       "item": "N_T_fixed (t and tdg gates)",
-       "circuit": 16960,
-       "model": null,
-       "ratio": null,
-       "model_source": "the model reports exact T including Toffolis"
-      },
-      {
-       "item": "exact T (7 per Toffoli + T gates)",
-       "circuit": 49216,
-       "model": 49152.0,
-       "ratio": 1.0013020833333333,
-       "model_source": "price_instance t_exact_scalar x site-steps"
-      },
-      {
-       "item": "eps_rot",
-       "circuit": 0.0004858262964602948,
-       "model": 0.00048656184010095185,
-       "ratio": 0.9984882833382404,
-       "model_source": "price_instance eps_rot"
-      },
-      {
-       "item": "T per rotation",
-       "circuit": 21.858362568034615,
-       "model": 21.855852582311808,
-       "ratio": 1.000114842727519,
-       "model_source": "price_instance t_rot"
-      },
-      {
-       "item": "T per site-step",
-       "circuit": 1269.936335003243,
-       "model": 1266.0718920271495,
-       "ratio": 1.0030523092728216,
-       "model_source": "price_instance c_t"
-      },
-      {
-       "item": "T total",
-       "circuit": 975311.1052824905,
-       "model": 972343.2130768509,
-       "ratio": 1.0030523092728216,
-       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
-      }
-     ],
-     "t_total_over_model": 1.0030523092728216,
-     "t_total_at_model_c_rot": 975204.7622073867
-    },
-    "measure_readout_dropped": {
+    "measure_second_order_readout_dropped": {
      "qubits_declared": 286,
      "logical_qubits": 286,
      "data_qubits": 256,
@@ -2396,7 +3718,10 @@
       "29": 31887.68891759293,
       "30": 30816.75214105965
      },
-     "note": "last centering layer dropped before a field-basis readout: the model's accounting",
+     "note": "headline (ruling of 2026-12-19). It assumes a field-basis readout: (K V)^(n-1) K V^(1/2), that is half angles in the diagonal layer of step 1, which gives second-order field probabilities, and no last centering layer. The model's QFT (one Toffoli per controlled phase, measured uncompute). The committed step file assembles to this circuit by manifest.json, full_circuits.headline",
+     "cphase": "measure",
+     "boundary": "readout_dropped",
+     "product": "second_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -2532,6 +3857,1158 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [],
+     "t_total_over_model": 0.9999999999999999,
+     "t_total_at_model_c_rot": 972343.2130768507
+    },
+    "toffoli_second_order_readout_dropped": {
+     "qubits_declared": 286,
+     "logical_qubits": 286,
+     "data_qubits": 256,
+     "workspace_qubits": 30,
+     "classical_bits": 0,
+     "n_gates": 168192,
+     "n_toffoli": 9216,
+     "n_rot": 42240,
+     "n_t_fixed": 16896,
+     "n_clifford": 99840,
+     "n_cx": 93696,
+     "n_measure": 0,
+     "n_conditioned": 0,
+     "eps_rot": 0.00048656184010095185,
+     "c_rot": 21.855852582311808,
+     "t_total": 1004599.2130768507,
+     "t_per_site_step": 1308.0718920271495,
+     "blocks": {
+      "onsite": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 11520,
+       "n_t_fixed": 0,
+       "clifford": 26112,
+       "measure": 0,
+       "t": 251779.42174823204
+      },
+      "link": {
+       "calls": 1536,
+       "n_toffoli": 0,
+       "n_rot": 24576,
+       "n_t_fixed": 0,
+       "clifford": 49152,
+       "measure": 0,
+       "t": 537129.433062895
+      },
+      "qft_inv": {
+       "calls": 768,
+       "n_toffoli": 4608,
+       "n_rot": 768,
+       "n_t_fixed": 8448,
+       "clifford": 7680,
+       "measure": 0,
+       "t": 57489.29478321547
+      },
+      "pi2": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 4608,
+       "n_t_fixed": 0,
+       "clifford": 9216,
+       "measure": 0,
+       "t": 100711.7686992928
+      },
+      "qft": {
+       "calls": 768,
+       "n_toffoli": 4608,
+       "n_rot": 768,
+       "n_t_fixed": 8448,
+       "clifford": 7680,
+       "measure": 0,
+       "t": 57489.29478321547
+      }
+     },
+     "t_depth": 11761.349701485173,
+     "rotation_layers": 504,
+     "rotation_layers_width_capped": {
+      "10": 4226,
+      "29": 1459,
+      "30": 1410
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 92362.8330128497,
+      "29": 31887.68891759293,
+      "30": 30816.75214105965
+     },
+     "note": "the headline as a unitary gate list: the AND ancilla is uncomputed by a second Toffoli. manifest.json, full_circuits.headline of the _toffoli step file",
+     "cphase": "toffoli",
+     "boundary": "readout_dropped",
+     "product": "second_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 286,
+       "model": 286,
+       "ratio": 1.0,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 256,
+       "model": 256,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 11520,
+       "model": 11520,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 24576,
+       "model": 24576,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4608,
+       "model": 4608,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 1536,
+       "model": 1536,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 81408,
+       "model": 49152.0,
+       "ratio": 1.65625,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 42240,
+       "model": 42240,
+       "ratio": 1.0,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 9216,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 16896,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 81408,
+       "model": 49152.0,
+       "ratio": 1.65625,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.00048656184010095185,
+       "model": 0.00048656184010095185,
+       "ratio": 1.0,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 21.855852582311808,
+       "model": 21.855852582311808,
+       "ratio": 1.0,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1308.0718920271495,
+       "model": 1266.0718920271495,
+       "ratio": 1.0331734716365533,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 1004599.2130768507,
+       "model": 972343.2130768509,
+       "ratio": 1.0331734716365533,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "scalar_qft_exact: T (7 per Toffoli + T gates)",
+      "exact T (7 per Toffoli + T gates)",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.0331734716365533,
+     "t_total_at_model_c_rot": 1004599.2130768507
+    },
+    "measure_second_order_exact": {
+     "qubits_declared": 286,
+     "logical_qubits": 286,
+     "data_qubits": 256,
+     "workspace_qubits": 30,
+     "classical_bits": 30,
+     "n_gates": 182272,
+     "n_toffoli": 4608,
+     "n_rot": 42368,
+     "n_t_fixed": 16960,
+     "n_clifford": 113728,
+     "n_cx": 93696,
+     "n_measure": 4608,
+     "n_conditioned": 9216,
+     "eps_rot": 0.0004858262964602948,
+     "c_rot": 21.858362568034615,
+     "t_total": 975311.1052824905,
+     "t_per_site_step": 1269.936335003243,
+     "blocks": {
+      "onsite": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 11520,
+       "n_t_fixed": 0,
+       "clifford": 26112,
+       "measure": 0,
+       "t": 251808.33678375877
+      },
+      "link": {
+       "calls": 1536,
+       "n_toffoli": 0,
+       "n_rot": 24576,
+       "n_t_fixed": 0,
+       "clifford": 49152,
+       "measure": 0,
+       "t": 537191.1184720187
+      },
+      "qft_inv": {
+       "calls": 768,
+       "n_toffoli": 2304,
+       "n_rot": 768,
+       "n_t_fixed": 8448,
+       "clifford": 14592,
+       "measure": 2304,
+       "t": 41363.222452250586
+      },
+      "pi2": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 4608,
+       "n_t_fixed": 0,
+       "clifford": 9216,
+       "measure": 0,
+       "t": 100723.3347135035
+      },
+      "qft": {
+       "calls": 768,
+       "n_toffoli": 2304,
+       "n_rot": 768,
+       "n_t_fixed": 8448,
+       "clifford": 14592,
+       "measure": 2304,
+       "t": 41363.222452250586
+      },
+      "centering_out": {
+       "calls": 64,
+       "n_toffoli": 0,
+       "n_rot": 128,
+       "n_t_fixed": 64,
+       "clifford": 64,
+       "measure": 0,
+       "t": 2861.8704087084307
+      }
+     },
+     "t_depth": 11566.473096857544,
+     "rotation_layers": 505,
+     "rotation_layers_width_capped": {
+      "10": 4237,
+      "29": 1461,
+      "30": 1413
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 92613.88220076266,
+      "29": 31935.067711898573,
+      "30": 30885.86630863291
+     },
+     "note": "the headline with the last centering layer kept: the operator (K V)^(n-1) K V^(1/2) exactly",
+     "cphase": "measure",
+     "boundary": "exact",
+     "product": "second_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 286,
+       "model": 286,
+       "ratio": 1.0,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 256,
+       "model": 256,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 11520,
+       "model": 11520,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 24576,
+       "model": 24576,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4608,
+       "model": 4608,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 1536,
+       "model": 1536,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 49152,
+       "model": 49152.0,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 128,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 64,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 42368,
+       "model": 42240,
+       "ratio": 1.003030303030303,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 4608,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 16960,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 49216,
+       "model": 49152.0,
+       "ratio": 1.0013020833333333,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.0004858262964602948,
+       "model": 0.00048656184010095185,
+       "ratio": 0.9984882833382404,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 21.858362568034615,
+       "model": 21.855852582311808,
+       "ratio": 1.000114842727519,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1269.936335003243,
+       "model": 1266.0718920271495,
+       "ratio": 1.0030523092728216,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 975311.1052824905,
+       "model": 972343.2130768509,
+       "ratio": 1.0030523092728216,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.0030523092728216,
+     "t_total_at_model_c_rot": 975204.7622073867
+    },
+    "no_ancilla_second_order_readout_dropped": {
+     "qubits_declared": 256,
+     "logical_qubits": 256,
+     "data_qubits": 256,
+     "workspace_qubits": 0,
+     "classical_bits": 0,
+     "n_gates": 177408,
+     "n_toffoli": 0,
+     "n_rot": 54528,
+     "n_t_fixed": 13824,
+     "n_clifford": 109056,
+     "n_cx": 102912,
+     "n_measure": 0,
+     "n_conditioned": 0,
+     "eps_rot": 0.0004282429436422073,
+     "c_rot": 22.06767534075032,
+     "t_total": 1217130.2009804335,
+     "t_per_site_step": 1584.8049491932727,
+     "blocks": {
+      "onsite": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 11520,
+       "n_t_fixed": 0,
+       "clifford": 26112,
+       "measure": 0,
+       "t": 254219.6199254437
+      },
+      "link": {
+       "calls": 1536,
+       "n_toffoli": 0,
+       "n_rot": 24576,
+       "n_t_fixed": 0,
+       "clifford": 49152,
+       "measure": 0,
+       "t": 542335.1891742798
+      },
+      "qft_inv": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 6912,
+       "n_t_fixed": 6912,
+       "clifford": 12288,
+       "measure": 0,
+       "t": 159443.77195526622
+      },
+      "pi2": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 4608,
+       "n_t_fixed": 0,
+       "clifford": 9216,
+       "measure": 0,
+       "t": 101687.84797017748
+      },
+      "qft": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 6912,
+       "n_t_fixed": 6912,
+       "clifford": 12288,
+       "measure": 0,
+       "t": 159443.77195526622
+      }
+     },
+     "t_depth": 11196.108371738117,
+     "rotation_layers": 504,
+     "rotation_layers_width_capped": {
+      "10": 5460,
+      "29": 1888,
+      "30": 1825
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 120489.50736049675,
+      "29": 41663.7710433366,
+      "30": 40273.50749686934
+     },
+     "note": "the headline without ancillas: a controlled phase at distance >= 2 is three rotations",
+     "cphase": "no_ancilla",
+     "boundary": "readout_dropped",
+     "product": "second_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 256,
+       "model": 286,
+       "ratio": 0.8951048951048951,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 256,
+       "model": 256,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 11520,
+       "model": 11520,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 24576,
+       "model": 24576,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4608,
+       "model": 4608,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 13824,
+       "model": 1536,
+       "ratio": 9.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 13824,
+       "model": 49152.0,
+       "ratio": 0.28125,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 54528,
+       "model": 42240,
+       "ratio": 1.290909090909091,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 0,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 13824,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 13824,
+       "model": 49152.0,
+       "ratio": 0.28125,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.0004282429436422073,
+       "model": 0.00048656184010095185,
+       "ratio": 0.8801408338010138,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 22.06767534075032,
+       "model": 21.855852582311808,
+       "ratio": 1.0096918094428373,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1584.8049491932727,
+       "model": 1266.0718920271495,
+       "ratio": 1.2517495721793406,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 1217130.2009804335,
+       "model": 972343.2130768509,
+       "ratio": 1.2517495721793406,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "logical qubits",
+      "scalar_qft_controlled_phase: rotations",
+      "scalar_qft_exact: T (7 per Toffoli + T gates)",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.2517495721793406,
+     "t_total_at_model_c_rot": 1205579.9296082982
+    },
+    "measure_exact": {
+     "qubits_declared": 286,
+     "logical_qubits": 286,
+     "data_qubits": 256,
+     "workspace_qubits": 30,
+     "classical_bits": 30,
+     "n_gates": 182272,
+     "n_toffoli": 4608,
+     "n_rot": 42368,
+     "n_t_fixed": 16960,
+     "n_clifford": 113728,
+     "n_cx": 93696,
+     "n_measure": 4608,
+     "n_conditioned": 9216,
+     "eps_rot": 0.0004858262964602948,
+     "c_rot": 21.858362568034615,
+     "t_total": 975311.1052824905,
+     "t_per_site_step": 1269.936335003243,
+     "blocks": {
+      "onsite": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 11520,
+       "n_t_fixed": 0,
+       "clifford": 26112,
+       "measure": 0,
+       "t": 251808.33678375877
+      },
+      "link": {
+       "calls": 1536,
+       "n_toffoli": 0,
+       "n_rot": 24576,
+       "n_t_fixed": 0,
+       "clifford": 49152,
+       "measure": 0,
+       "t": 537191.1184720187
+      },
+      "qft_inv": {
+       "calls": 768,
+       "n_toffoli": 2304,
+       "n_rot": 768,
+       "n_t_fixed": 8448,
+       "clifford": 14592,
+       "measure": 2304,
+       "t": 41363.222452250586
+      },
+      "pi2": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 4608,
+       "n_t_fixed": 0,
+       "clifford": 9216,
+       "measure": 0,
+       "t": 100723.3347135035
+      },
+      "qft": {
+       "calls": 768,
+       "n_toffoli": 2304,
+       "n_rot": 768,
+       "n_t_fixed": 8448,
+       "clifford": 14592,
+       "measure": 2304,
+       "t": 41363.222452250586
+      },
+      "centering_out": {
+       "calls": 64,
+       "n_toffoli": 0,
+       "n_rot": 128,
+       "n_t_fixed": 64,
+       "clifford": 64,
+       "measure": 0,
+       "t": 2861.8704087084307
+      }
+     },
+     "t_depth": 11566.473096857544,
+     "rotation_layers": 505,
+     "rotation_layers_width_capped": {
+      "10": 4237,
+      "29": 1461,
+      "30": 1413
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 92613.88220076266,
+      "29": 31935.067711898573,
+      "30": 30885.86630863291
+     },
+     "note": "first order, last centering layer kept: the exact first-order product and the headline until the ruling of 2026-12-19. manifest.json, full_circuits.exact",
+     "cphase": "measure",
+     "boundary": "exact",
+     "product": "first_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 286,
+       "model": 286,
+       "ratio": 1.0,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 256,
+       "model": 256,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 11520,
+       "model": 11520,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 24576,
+       "model": 24576,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4608,
+       "model": 4608,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 1536,
+       "model": 1536,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 49152,
+       "model": 49152.0,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 128,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 64,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 42368,
+       "model": 42240,
+       "ratio": 1.003030303030303,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 4608,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 16960,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 49216,
+       "model": 49152.0,
+       "ratio": 1.0013020833333333,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.0004858262964602948,
+       "model": 0.00048656184010095185,
+       "ratio": 0.9984882833382404,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 21.858362568034615,
+       "model": 21.855852582311808,
+       "ratio": 1.000114842727519,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1269.936335003243,
+       "model": 1266.0718920271495,
+       "ratio": 1.0030523092728216,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 975311.1052824905,
+       "model": 972343.2130768509,
+       "ratio": 1.0030523092728216,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
+     "t_total_over_model": 1.0030523092728216,
+     "t_total_at_model_c_rot": 975204.7622073867
+    },
+    "measure_readout_dropped": {
+     "qubits_declared": 286,
+     "logical_qubits": 286,
+     "data_qubits": 256,
+     "workspace_qubits": 30,
+     "classical_bits": 30,
+     "n_gates": 182016,
+     "n_toffoli": 4608,
+     "n_rot": 42240,
+     "n_t_fixed": 16896,
+     "n_clifford": 113664,
+     "n_cx": 93696,
+     "n_measure": 4608,
+     "n_conditioned": 9216,
+     "eps_rot": 0.00048656184010095185,
+     "c_rot": 21.855852582311808,
+     "t_total": 972343.2130768507,
+     "t_per_site_step": 1266.0718920271495,
+     "blocks": {
+      "onsite": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 11520,
+       "n_t_fixed": 0,
+       "clifford": 26112,
+       "measure": 0,
+       "t": 251779.42174823204
+      },
+      "link": {
+       "calls": 1536,
+       "n_toffoli": 0,
+       "n_rot": 24576,
+       "n_t_fixed": 0,
+       "clifford": 49152,
+       "measure": 0,
+       "t": 537129.433062895
+      },
+      "qft_inv": {
+       "calls": 768,
+       "n_toffoli": 2304,
+       "n_rot": 768,
+       "n_t_fixed": 8448,
+       "clifford": 14592,
+       "measure": 2304,
+       "t": 41361.29478321547
+      },
+      "pi2": {
+       "calls": 768,
+       "n_toffoli": 0,
+       "n_rot": 4608,
+       "n_t_fixed": 0,
+       "clifford": 9216,
+       "measure": 0,
+       "t": 100711.7686992928
+      },
+      "qft": {
+       "calls": 768,
+       "n_toffoli": 2304,
+       "n_rot": 768,
+       "n_t_fixed": 8448,
+       "clifford": 14592,
+       "measure": 2304,
+       "t": 41361.29478321547
+      }
+     },
+     "t_depth": 11545.349701485173,
+     "rotation_layers": 504,
+     "rotation_layers_width_capped": {
+      "10": 4226,
+      "29": 1459,
+      "30": 1410
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 92362.8330128497,
+      "29": 31887.68891759293,
+      "30": 30816.75214105965
+     },
+     "note": "first order, last centering layer dropped before a field-basis readout. Gate for gate the headline but for the angles of step 1",
+     "cphase": "measure",
+     "boundary": "readout_dropped",
+     "product": "first_order",
+     "line_items": [
+      {
+       "item": "logical qubits",
+       "circuit": 286,
+       "model": 286,
+       "ratio": 1.0,
+       "model_source": "INSTANCE_ROWS lq = system + n_anc_2028. Where the circuit has workspace it allocates the model's n_anc_2028, so an equal count is by allocation and not a derived agreement (see workspace_sweep)"
+      },
+      {
+       "item": "field-register qubits",
+       "circuit": 256,
+       "model": 256,
+       "ratio": 1.0,
+       "model_source": "V x qubits_per_site"
+      },
+      {
+       "item": "scalar_onsite_polynomial: rotations",
+       "circuit": 11520,
+       "model": 11520,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_onsite_polynomial"
+      },
+      {
+       "item": "scalar_gradient_links: rotations",
+       "circuit": 24576,
+       "model": 24576,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_gradient_links"
+      },
+      {
+       "item": "scalar_kinetic_pi2_zz: rotations",
+       "circuit": 4608,
+       "model": 4608,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_kinetic_pi2_zz"
+      },
+      {
+       "item": "scalar_qft_controlled_phase: rotations",
+       "circuit": 1536,
+       "model": 1536,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_controlled_phase"
+      },
+      {
+       "item": "scalar_qft_exact: T (7 per Toffoli + T gates)",
+       "circuit": 49152,
+       "model": 49152.0,
+       "ratio": 1.0,
+       "model_source": "price_instance primitive scalar_qft_exact"
+      },
+      {
+       "item": "last centering layer: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "last centering layer: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: rotations",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "first centering layer as its own gates: T gates",
+       "circuit": 0,
+       "model": 0,
+       "ratio": null,
+       "model_source": "not a model line item"
+      },
+      {
+       "item": "N_rot (arbitrary rotations)",
+       "circuit": 42240,
+       "model": 42240,
+       "ratio": 1.0,
+       "model_source": "price_instance n_rot_shot"
+      },
+      {
+       "item": "N_Toffoli",
+       "circuit": 4608,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports T, not Toffolis"
+      },
+      {
+       "item": "N_T_fixed (t and tdg gates)",
+       "circuit": 16896,
+       "model": null,
+       "ratio": null,
+       "model_source": "the model reports exact T including Toffolis"
+      },
+      {
+       "item": "exact T (7 per Toffoli + T gates)",
+       "circuit": 49152,
+       "model": 49152.0,
+       "ratio": 1.0,
+       "model_source": "price_instance t_exact_scalar x site-steps"
+      },
+      {
+       "item": "eps_rot",
+       "circuit": 0.00048656184010095185,
+       "model": 0.00048656184010095185,
+       "ratio": 1.0,
+       "model_source": "price_instance eps_rot"
+      },
+      {
+       "item": "T per rotation",
+       "circuit": 21.855852582311808,
+       "model": 21.855852582311808,
+       "ratio": 1.0,
+       "model_source": "price_instance t_rot"
+      },
+      {
+       "item": "T per site-step",
+       "circuit": 1266.0718920271495,
+       "model": 1266.0718920271495,
+       "ratio": 1.0,
+       "model_source": "price_instance c_t"
+      },
+      {
+       "item": "T total",
+       "circuit": 972343.2130768507,
+       "model": 972343.2130768509,
+       "ratio": 0.9999999999999999,
+       "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
+      }
+     ],
+     "line_items_differing_from_model": [],
      "t_total_over_model": 0.9999999999999999,
      "t_total_at_model_c_rot": 972343.2130768507
     },
@@ -2630,7 +5107,10 @@
       "29": 32048.02806382449,
       "30": 30976.84567969939
      },
-     "note": "both centering layers as their own gates: manifest.json, full_circuits.explicit",
+     "note": "first order, both centering layers as their own gates: manifest.json, full_circuits.explicit",
+     "cphase": "measure",
+     "boundary": "explicit",
+     "product": "first_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -2766,6 +5246,18 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "first centering layer as its own gates: rotations",
+      "first centering layer as its own gates: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
      "t_total_over_model": 1.0061049484632045,
      "t_total_at_model_c_rot": 978066.3113379226
     },
@@ -2855,7 +5347,10 @@
       "29": 31935.067711898573,
       "30": 30885.86630863291
      },
-     "note": "unitary gate list: the AND ancilla is uncomputed by a second Toffoli",
+     "note": "first order as a unitary gate list: the AND ancilla is uncomputed by a second Toffoli",
+     "cphase": "toffoli",
+     "boundary": "exact",
+     "product": "first_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -2991,6 +5486,17 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [
+      "scalar_qft_exact: T (7 per Toffoli + T gates)",
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
      "t_total_over_model": 1.036225780909375,
      "t_total_at_model_c_rot": 1007460.7622073867
     },
@@ -3080,7 +5586,10 @@
       "29": 41689.512857021844,
       "30": 40299.126774442506
      },
-     "note": "no ancilla: a controlled phase at distance >= 2 is three rotations",
+     "note": "first order, no ancilla: a controlled phase at distance >= 2 is three rotations",
+     "cphase": "no_ancilla",
+     "boundary": "exact",
+     "product": "first_order",
      "line_items": [
       {
        "item": "logical qubits",
@@ -3216,6 +5725,19 @@
        "model_source": "price_instance t_raw = INSTANCE_ROWS hard_ops"
       }
      ],
+     "line_items_differing_from_model": [
+      "logical qubits",
+      "scalar_qft_controlled_phase: rotations",
+      "scalar_qft_exact: T (7 per Toffoli + T gates)",
+      "last centering layer: rotations",
+      "last centering layer: T gates",
+      "N_rot (arbitrary rotations)",
+      "exact T (7 per Toffoli + T gates)",
+      "eps_rot",
+      "T per rotation",
+      "T per site-step",
+      "T total"
+     ],
      "t_total_over_model": 1.2548297287414691,
      "t_total_at_model_c_rot": 1208441.4787388342
     }
@@ -3253,27 +5775,67 @@
    "workspace_sweep": {
     "1": {
      "logical_qubits": 257,
-     "t_total": 975311.1052824905,
-     "t_depth": 101816.0800958588,
-     "rotation_layers": 4165
+     "t_total": 972343.2130768507,
+     "t_depth": 101785.77015275099,
+     "rotation_layers": 4164,
+     "rotation_layers_width_capped": {
+      "10": 5173,
+      "29": 4239,
+      "30": 4235
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 113060.32540829899,
+      "29": 92646.95909641976,
+      "30": 92559.5356860905
+     }
     },
     "10": {
      "logical_qubits": 266,
-     "t_total": 975311.1052824905,
-     "t_depth": 17484.48011318583,
-     "rotation_layers": 745
+     "t_total": 972343.2130768507,
+     "t_depth": 17462.754321239936,
+     "rotation_layers": 744,
+     "rotation_layers_width_capped": {
+      "10": 4226,
+      "29": 1484,
+      "30": 1438
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 92362.8330128497,
+      "29": 32434.085232150723,
+      "30": 31428.71601336438
+     }
     },
     "30": {
      "logical_qubits": 286,
-     "t_total": 975311.1052824905,
-     "t_depth": 11566.473096857544,
-     "rotation_layers": 505
+     "t_total": 972343.2130768507,
+     "t_depth": 11545.349701485173,
+     "rotation_layers": 504,
+     "rotation_layers_width_capped": {
+      "10": 4226,
+      "29": 1459,
+      "30": 1410
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 92362.8330128497,
+      "29": 31887.68891759293,
+      "30": 30816.75214105965
+     }
     },
     "64": {
      "logical_qubits": 320,
-     "t_total": 975311.1052824905,
-     "t_depth": 8607.469588693359,
-     "rotation_layers": 385
+     "t_total": 972343.2130768507,
+     "t_depth": 8586.64739160775,
+     "rotation_layers": 384,
+     "rotation_layers_width_capped": {
+      "10": 4226,
+      "29": 1459,
+      "30": 1410
+     },
+     "t_depth_width_capped_estimate": {
+      "10": 92362.8330128497,
+      "29": 31887.68891759293,
+      "30": 30816.75214105965
+     }
     }
    }
   }

@@ -25,20 +25,22 @@ COMPILED: 3  SCALING: 4  CONJECTURE: 0  UNSOURCED: 0
 
 | era | primitive | count | T each | T total | status | source | note |
 |---|---|---|---|---|---|---|---|
-| 2028 | sos_load_complete | 1.56e+03 | 7 | 1.09e+04 | **COMPILED** | arxiv_2310_18410 | complete sparse load, (2L-2)D + 2^(L+1) + D Toffolis at D = 100 (initial.tex:350); 7 T each (R5); amplitude-angle rotations: the source counts (c-3) log D Toffolis at c bits; we count phase-gradient additions (next two rows; card CIT-ch3-e2, 2026-11-12) |
+| 2028 | sos_load_step1_lookups | 178 | 7 | 1.25e+03 | **COMPILED** | arxiv_2310_18410 | load step 1, angle lookups: unary iteration over the prefixes that hold an index below D = 100, n - 2 ANDs per lookup, two lookups per level (ruling 2026-12-19. The source's bound is 2^(L+1)) |
+| 2028 | sos_load_step2_lookup | 98 | 7 | 686 | **COMPILED** | arxiv_2310_18410 | load step 2, configuration lookup: D - 2 ANDs (the source's bound is D) |
+| 2028 | sos_load_step5_erasure | 1.19e+03 | 7 | 8.32e+03 | **COMPILED** | arxiv_2310_18410 | load step 5, index erasure: (D - 1)(2L - 2) ANDs (the source's bound is D (2L - 2)). 7 T per Toffoli, each AND erased by a mid-circuit measurement |
 | 2028 | load_angle_cadd | 84 | 7 | 588 | **COMPILED** | arxiv_1812_00954 | amplitude angles: L = 7 phase-gradient additions of b = 13 bits, b - 1 Toffolis each (arXiv:1709.06648), 7 T each (R5); M3 ruling: in the headline |
-| 2028 | load_fourier_state | 10 | 17.6 | 176 | **COMPILED** | arxiv_1812_00954 | b-qubit phase-gradient state: b - 3 synthesized Z rotations (R-TOL with the insertion) |
+| 2028 | load_fourier_state | 10 | 16.1 | 161 | **COMPILED** | arxiv_1812_00954 | b-qubit phase-gradient state: b - 3 synthesized Z rotations (R-TOL with the insertion) |
 | 2028 | load_fourier_state_t | 1 | 1 | 1 | **COMPILED** | arxiv_1812_00954 | the pi/4 rotation of the phase-gradient state: one T |
-| 2028 | prepare_rotation_tree | 254 | 17.6 | 4.47e+03 | **COMPILED** | derived here | PREPARE + PREPARE^dag, 2^k - 1 = 127 R_y each (k = 7), one query; R-TOL eps_rot = sqrt(1e-2/254) = 6.275e-03 -> 17.614 T |
-| 2028 | select_unary_iteration | 127 | 7 | 889 | **COMPILED** | Babbush_PRX_2018 | controlled unary iteration, Gamma - 1 = 127 Toffolis (arXiv:1805.03662 main_draft.tex:716), one query; 7 T each (R5) |
-| 2028 | pauli_string_select_targets | 128 | 0 | 0 | **COMPILED** | derived here | JW Pauli string (with its coefficient sign) under the unary flag: Clifford |
+| 2028 | prepare_rotation_tree | 31 | 16.1 | 499 | **COMPILED** | derived here | PREPARE, 2^k - 1 = 31 R_y (k = 5), one query, no PREPARE^dag (ruling 2026-12-19). R-TOL eps_rot = sqrt(1e-2/41) = 1.562e-02 -> 16.101 T |
+| 2028 | select_unary_iteration | 23 | 7 | 161 | **COMPILED** | Babbush_PRX_2018 | controlled unary iteration, Gamma - 1 = 23 Toffolis (arXiv:1805.03662 main_draft.tex:716), one query; 7 T each (R5) |
+| 2028 | pauli_string_select_targets | 24 | 0 | 0 | **COMPILED** | derived here | JW Pauli string (with its coefficient sign) under the unary flag: Clifford |
 | 2028 | hadamard_test_frame | 1 | 0 | 0 | **COMPILED** | derived here | H on the test qubit and the X readout (<O> is real, no Y run): Clifford |
 | 2033 | trotter_rotations_prep_al_sd | 3.48e+07 | 27.4 | 9.55e+08 | **SCALING** | app11:82,88,90 | N_proj N_Trotter N_str rotations, one per Hamiltonian Pauli string (12900 in sd), at the low end (USDB gap 2.33 MeV, c_proj=pi; RV1118-3d); RUS c_T at the circuit's R-TOL eps_rot = sqrt(1e-2/N_rot), N_rot = prep + insertion rotations: 1.694e-05 -> 27.427 T (prep alone 27.426) |
 | 2033 | operator_insertion_sd_rotations | 3.28e+04 | 27.4 | 8.99e+05 | **COMPILED** | derived here | one controlled BE query, Gamma = 12900 (selection-rule count): PREPARE + PREPARE^dag rotation trees at the circuit's R-TOL tolerance |
 | 2033 | operator_insertion_sd_select | 1.29e+04 | 7 | 9.03e+04 | **COMPILED** | Babbush_PRX_2018 | controlled unary iteration, Gamma - 1 Toffolis |
 | codesign | trotter_rotations_prep_al_emax8 | 6.11e+12 | 37.4 | 2.29e+14 | **SCALING** | app11:152 | converged 27Al, e_max=8 (165 spatial orbitals), low end of the gap band; one rotation per Hamiltonian Pauli string per step, RUS c_T at R-TOL eps_rot = 4.046e-08 -> 37.443 T |
 
-COMPILED: 10  SCALING: 2  CONJECTURE: 0  UNSOURCED: 0
+COMPILED: 12  SCALING: 2  CONJECTURE: 0  UNSOURCED: 0
 
 ## Ch. 4 — ch04_hybrid_lqcd
 
@@ -277,4 +279,4 @@ COMPILED: 16  SCALING: 11  CONJECTURE: 0  UNSOURCED: 0
 
 ## Totals
 
-COMPILED: 120  SCALING: 68  CONJECTURE: 7  UNSOURCED: 5
+COMPILED: 122  SCALING: 68  CONJECTURE: 7  UNSOURCED: 5

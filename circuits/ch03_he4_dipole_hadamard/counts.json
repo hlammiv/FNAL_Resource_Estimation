@@ -10,14 +10,38 @@
   "counts": "per shot, one machine, serial"
  },
  "model": {
-  "source": "estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028') and its intermediates",
+  "source": "estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028'), its intermediates and hadamard_shot_2028",
+  "ruling": "2026-12-19, after this circuit: the Hadamard-test shot counts the dipole's 24 strings, has no PREPARE-dagger, counts the load as built, and erases each AND by measurement",
   "lq": [
    120,
    170
   ],
   "hard_ops": [
-   17020.340034297187,
-   100516.34003429719
+   11658.13319818281,
+   89498.13319818281
+  ],
+  "hard_ops_block_encoding": [
+   12190.890541316385,
+   90030.89054131639
+  ],
+  "hard_ops_toffoli_erasure": [
+   22655.13319818281,
+   178335.1331981828
+  ],
+  "d_break": 671,
+  "d_break_block_encoding": 667,
+  "d_break_toffoli_erasure": 368,
+  "circuit_ladder_t_depth": [
+   1578.81,
+   12665.81
+  ],
+  "built_ladder_t_shot_s": [
+   0.0158881,
+   0.12675809999999998
+  ],
+  "t_shot_s": [
+   0.01175813319818281,
+   0.08959813319818281
   ],
   "system_qubits": 40,
   "n_anc": [
@@ -25,99 +49,34 @@
    130
   ],
   "peak_lq_load_at_d600": 88,
-  "peak_lq_insertion": 55,
+  "peak_lq_insertion": 51,
   "peak_lq_load_formula": {
    "100": 85,
    "600": 88
   },
-  "gamma_bound": 128,
   "gamma_dipole": 24,
+  "gamma_bound_record": 128,
   "dipole_lambda_lcu": 7.790983633888259,
   "load_angle_error": 0.01,
   "by_d": {
    "100": {
-    "gamma128": {
-     "gamma": 128,
-     "address_bits": 7,
-     "items": {
-      "load_step5_index_erasure": {
-       "toffoli": 1200,
-       "rot": 0,
-       "t": 0,
-       "t_total": 8400.0
-      },
-      "load_step1_lookups": {
-       "toffoli": 256,
-       "rot": 0,
-       "t": 0,
-       "t_total": 1792.0
-      },
-      "load_step2_configuration_lookup": {
-       "toffoli": 100,
-       "rot": 0,
-       "t": 0,
-       "t_total": 700.0
-      },
-      "load_step1_additions": {
-       "toffoli": 84,
-       "rot": 0,
-       "t": 0,
-       "t_total": 588.0
-      },
-      "fourier_state": {
-       "toffoli": 0,
-       "rot": 10,
-       "t": 1,
-       "c_t": 17.645743927751575,
-       "t_total": 177.45743927751573
-      },
-      "insertion_prepare_pair": {
-       "toffoli": 0,
-       "rot": 254,
-       "t": 0,
-       "c_t": 17.613711004014462,
-       "t_total": 4473.882595019673
-      },
-      "insertion_select": {
-       "toffoli": 127,
-       "rot": 0,
-       "t": 0,
-       "t_total": 889.0
-      }
-     },
-     "n_toffoli": 1767,
-     "n_rot": 264,
-     "n_t_fixed": 1,
-     "t_total": 17020.340034297187,
-     "c_t_insertion": 17.613711004014462,
-     "c_t_load": 17.645743927751575,
-     "t_depth": {
-      "compiled": 2381.555008513851,
-      "ladder": 2911.923248184677,
-      "serial": 6258.528338947424
-     }
-    },
-    "gamma24": {
+    "hadamard_shot": {
      "gamma": 24,
      "address_bits": 5,
+     "erasure": "measured",
+     "prepare_dagger": false,
      "items": {
-      "load_step5_index_erasure": {
-       "toffoli": 1200,
-       "rot": 0,
-       "t": 0,
-       "t_total": 8400.0
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "t_total": 162.00809711775864
       },
       "load_step1_lookups": {
-       "toffoli": 256,
+       "toffoli": 178,
        "rot": 0,
        "t": 0,
-       "t_total": 1792.0
-      },
-      "load_step2_configuration_lookup": {
-       "toffoli": 100,
-       "rot": 0,
-       "t": 0,
-       "t_total": 700.0
+       "t_total": 1246.0
       },
       "load_step1_additions": {
        "toffoli": 84,
@@ -125,123 +84,297 @@
        "t": 0,
        "t_total": 588.0
       },
-      "fourier_state": {
-       "toffoli": 0,
-       "rot": 10,
-       "t": 1,
-       "c_t": 16.567924184949796,
-       "t_total": 166.67924184949794
-      },
-      "insertion_prepare_pair": {
-       "toffoli": 0,
-       "rot": 62,
+      "load_step2_configuration_lookup": {
+       "toffoli": 98,
+       "rot": 0,
        "t": 0,
-       "c_t": 16.443880187592917,
-       "t_total": 1019.5205716307609
+       "t_total": 686.0
+      },
+      "load_steps3_4_6_identifier": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      },
+      "load_step5_index_erasure": {
+       "toffoli": 1188,
+       "rot": 0,
+       "t": 0,
+       "t_total": 8316.0
+      },
+      "insertion_prepare": {
+       "toffoli": 0,
+       "rot": 31,
+       "t": 0,
+       "t_total": 499.12510106505175
       },
       "insertion_select": {
        "toffoli": 23,
        "rot": 0,
        "t": 0,
        "t_total": 161.0
+      },
+      "hadamard_test_frame": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
       }
      },
-     "n_toffoli": 1663,
+     "n_toffoli": 1571,
+     "n_rot": 41,
+     "n_t_fixed": 1,
+     "eps_rot": 0.015617376188860606,
+     "c_t": 16.100809711775863,
+     "t_total": 11658.13319818281,
+     "t_depth": {
+      "compiled": 795.1008097117758,
+      "ladder": 1587.1008097117758,
+      "serial": 2086.2259107768277
+     },
+     "t_depth_note": null
+    },
+    "block_encoding_shot": {
+     "gamma": 24,
+     "address_bits": 5,
+     "erasure": "measured",
+     "prepare_dagger": true,
+     "items": {
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "t_total": 166.67924184949794
+      },
+      "load_step1_lookups": {
+       "toffoli": 178,
+       "rot": 0,
+       "t": 0,
+       "t_total": 1246.0
+      },
+      "load_step1_additions": {
+       "toffoli": 84,
+       "rot": 0,
+       "t": 0,
+       "t_total": 588.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 98,
+       "rot": 0,
+       "t": 0,
+       "t_total": 686.0
+      },
+      "load_steps3_4_6_identifier": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      },
+      "load_step5_index_erasure": {
+       "toffoli": 1188,
+       "rot": 0,
+       "t": 0,
+       "t_total": 8316.0
+      },
+      "insertion_prepare_pair": {
+       "toffoli": 0,
+       "rot": 62,
+       "t": 0,
+       "t_total": 1027.2112994668873
+      },
+      "insertion_select": {
+       "toffoli": 23,
+       "rot": 0,
+       "t": 0,
+       "t_total": 161.0
+      },
+      "hadamard_test_frame": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      }
+     },
+     "n_toffoli": 1571,
      "n_rot": 72,
      "n_t_fixed": 1,
-     "t_total": 12827.19981348026,
-     "c_t_insertion": 16.443880187592917,
-     "c_t_load": 16.567924184949796,
+     "eps_rot": 0.011785113019775792,
+     "c_t": 16.567924184949796,
+     "t_total": 12190.890541316385,
      "t_depth": {
-      "compiled": 1142.6700071864366,
-      "ladder": 1942.6700071864366,
-      "serial": 2699.0884958157108
-     }
+      "compiled": 1060.6547111441464,
+      "ladder": 1852.6547111441464,
+      "serial": 2614.779223651837
+     },
+     "t_depth_note": null
+    },
+    "hadamard_shot_toffoli_erasure": {
+     "gamma": 24,
+     "address_bits": 5,
+     "erasure": "toffoli",
+     "prepare_dagger": false,
+     "items": {
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "t_total": 162.00809711775864
+      },
+      "load_step1_lookups": {
+       "toffoli": 356,
+       "rot": 0,
+       "t": 0,
+       "t_total": 2492.0
+      },
+      "load_step1_additions": {
+       "toffoli": 168,
+       "rot": 0,
+       "t": 0,
+       "t_total": 1176.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 196,
+       "rot": 0,
+       "t": 0,
+       "t_total": 1372.0
+      },
+      "load_steps3_4_6_identifier": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      },
+      "load_step5_index_erasure": {
+       "toffoli": 2376,
+       "rot": 0,
+       "t": 0,
+       "t_total": 16632.0
+      },
+      "insertion_prepare": {
+       "toffoli": 0,
+       "rot": 31,
+       "t": 0,
+       "t_total": 499.12510106505175
+      },
+      "insertion_select": {
+       "toffoli": 46,
+       "rot": 0,
+       "t": 0,
+       "t_total": 322.0
+      },
+      "hadamard_test_frame": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      }
+     },
+     "n_toffoli": 3142,
+     "n_rot": 41,
+     "n_t_fixed": 1,
+     "eps_rot": 0.015617376188860606,
+     "c_t": 16.100809711775863,
+     "t_total": 22655.13319818281,
+     "t_depth": {
+      "compiled": 795.1008097117758,
+      "ladder": 1587.1008097117758,
+      "serial": 2086.2259107768277
+     },
+     "t_depth_note": "the model's depth is for measured erasure"
+    },
+    "block_encoding_shot_toffoli_erasure": {
+     "gamma": 24,
+     "address_bits": 5,
+     "erasure": "toffoli",
+     "prepare_dagger": true,
+     "items": {
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "t_total": 166.67924184949794
+      },
+      "load_step1_lookups": {
+       "toffoli": 356,
+       "rot": 0,
+       "t": 0,
+       "t_total": 2492.0
+      },
+      "load_step1_additions": {
+       "toffoli": 168,
+       "rot": 0,
+       "t": 0,
+       "t_total": 1176.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 196,
+       "rot": 0,
+       "t": 0,
+       "t_total": 1372.0
+      },
+      "load_steps3_4_6_identifier": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      },
+      "load_step5_index_erasure": {
+       "toffoli": 2376,
+       "rot": 0,
+       "t": 0,
+       "t_total": 16632.0
+      },
+      "insertion_prepare_pair": {
+       "toffoli": 0,
+       "rot": 62,
+       "t": 0,
+       "t_total": 1027.2112994668873
+      },
+      "insertion_select": {
+       "toffoli": 46,
+       "rot": 0,
+       "t": 0,
+       "t_total": 322.0
+      },
+      "hadamard_test_frame": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      }
+     },
+     "n_toffoli": 3142,
+     "n_rot": 72,
+     "n_t_fixed": 1,
+     "eps_rot": 0.011785113019775792,
+     "c_t": 16.567924184949796,
+     "t_total": 23187.890541316385,
+     "t_depth": {
+      "compiled": 1060.6547111441464,
+      "ladder": 1852.6547111441464,
+      "serial": 2614.779223651837
+     },
+     "t_depth_note": "the model's depth is for measured erasure"
     }
    },
    "600": {
-    "gamma128": {
-     "gamma": 128,
-     "address_bits": 7,
-     "items": {
-      "load_step5_index_erasure": {
-       "toffoli": 10800,
-       "rot": 0,
-       "t": 0,
-       "t_total": 75600.0
-      },
-      "load_step1_lookups": {
-       "toffoli": 2048,
-       "rot": 0,
-       "t": 0,
-       "t_total": 14336.0
-      },
-      "load_step2_configuration_lookup": {
-       "toffoli": 600,
-       "rot": 0,
-       "t": 0,
-       "t_total": 4200.0
-      },
-      "load_step1_additions": {
-       "toffoli": 120,
-       "rot": 0,
-       "t": 0,
-       "t_total": 840.0
-      },
-      "fourier_state": {
-       "toffoli": 0,
-       "rot": 10,
-       "t": 1,
-       "c_t": 17.645743927751575,
-       "t_total": 177.45743927751573
-      },
-      "insertion_prepare_pair": {
-       "toffoli": 0,
-       "rot": 254,
-       "t": 0,
-       "c_t": 17.613711004014462,
-       "t_total": 4473.882595019673
-      },
-      "insertion_select": {
-       "toffoli": 127,
-       "rot": 0,
-       "t": 0,
-       "t_total": 889.0
-      }
-     },
-     "n_toffoli": 13695,
-     "n_rot": 264,
-     "n_t_fixed": 1,
-     "t_total": 100516.34003429719,
-     "c_t_insertion": 17.613711004014462,
-     "c_t_load": 17.645743927751575,
-     "t_depth": {
-      "compiled": 7039.9232481846775,
-      "ladder": 14839.923248184678,
-      "serial": 18186.528338947424
-     }
-    },
-    "gamma24": {
+    "hadamard_shot": {
      "gamma": 24,
      "address_bits": 5,
+     "erasure": "measured",
+     "prepare_dagger": false,
      "items": {
-      "load_step5_index_erasure": {
-       "toffoli": 10800,
-       "rot": 0,
-       "t": 0,
-       "t_total": 75600.0
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "t_total": 162.00809711775864
       },
       "load_step1_lookups": {
-       "toffoli": 2048,
+       "toffoli": 1168,
        "rot": 0,
        "t": 0,
-       "t_total": 14336.0
-      },
-      "load_step2_configuration_lookup": {
-       "toffoli": 600,
-       "rot": 0,
-       "t": 0,
-       "t_total": 4200.0
+       "t_total": 8176.0
       },
       "load_step1_additions": {
        "toffoli": 120,
@@ -249,38 +382,277 @@
        "t": 0,
        "t_total": 840.0
       },
-      "fourier_state": {
-       "toffoli": 0,
-       "rot": 10,
-       "t": 1,
-       "c_t": 16.567924184949796,
-       "t_total": 166.67924184949794
-      },
-      "insertion_prepare_pair": {
-       "toffoli": 0,
-       "rot": 62,
+      "load_step2_configuration_lookup": {
+       "toffoli": 598,
+       "rot": 0,
        "t": 0,
-       "c_t": 16.443880187592917,
-       "t_total": 1019.5205716307609
+       "t_total": 4186.0
+      },
+      "load_steps3_4_6_identifier": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      },
+      "load_step5_index_erasure": {
+       "toffoli": 10782,
+       "rot": 0,
+       "t": 0,
+       "t_total": 75474.0
+      },
+      "insertion_prepare": {
+       "toffoli": 0,
+       "rot": 31,
+       "t": 0,
+       "t_total": 499.12510106505175
       },
       "insertion_select": {
        "toffoli": 23,
        "rot": 0,
        "t": 0,
        "t_total": 161.0
+      },
+      "hadamard_test_frame": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
       }
      },
-     "n_toffoli": 13591,
+     "n_toffoli": 12691,
+     "n_rot": 41,
+     "n_t_fixed": 1,
+     "eps_rot": 0.015617376188860606,
+     "c_t": 16.100809711775863,
+     "t_total": 89498.13319818281,
+     "t_depth": {
+      "compiled": 4920.100809711776,
+      "ladder": 12707.100809711776,
+      "serial": 13206.225910776828
+     },
+     "t_depth_note": null
+    },
+    "block_encoding_shot": {
+     "gamma": 24,
+     "address_bits": 5,
+     "erasure": "measured",
+     "prepare_dagger": true,
+     "items": {
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "t_total": 166.67924184949794
+      },
+      "load_step1_lookups": {
+       "toffoli": 1168,
+       "rot": 0,
+       "t": 0,
+       "t_total": 8176.0
+      },
+      "load_step1_additions": {
+       "toffoli": 120,
+       "rot": 0,
+       "t": 0,
+       "t_total": 840.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 598,
+       "rot": 0,
+       "t": 0,
+       "t_total": 4186.0
+      },
+      "load_steps3_4_6_identifier": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      },
+      "load_step5_index_erasure": {
+       "toffoli": 10782,
+       "rot": 0,
+       "t": 0,
+       "t_total": 75474.0
+      },
+      "insertion_prepare_pair": {
+       "toffoli": 0,
+       "rot": 62,
+       "t": 0,
+       "t_total": 1027.2112994668873
+      },
+      "insertion_select": {
+       "toffoli": 23,
+       "rot": 0,
+       "t": 0,
+       "t_total": 161.0
+      },
+      "hadamard_test_frame": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      }
+     },
+     "n_toffoli": 12691,
      "n_rot": 72,
      "n_t_fixed": 1,
-     "t_total": 96323.19981348027,
-     "c_t_insertion": 16.443880187592917,
-     "c_t_load": 16.567924184949796,
+     "eps_rot": 0.011785113019775792,
+     "c_t": 16.567924184949796,
+     "t_total": 90030.89054131639,
      "t_depth": {
-      "compiled": 6070.670007186437,
-      "ladder": 13870.670007186436,
-      "serial": 14627.088495815711
-     }
+      "compiled": 5185.654711144147,
+      "ladder": 12972.654711144147,
+      "serial": 13734.779223651838
+     },
+     "t_depth_note": null
+    },
+    "hadamard_shot_toffoli_erasure": {
+     "gamma": 24,
+     "address_bits": 5,
+     "erasure": "toffoli",
+     "prepare_dagger": false,
+     "items": {
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "t_total": 162.00809711775864
+      },
+      "load_step1_lookups": {
+       "toffoli": 2336,
+       "rot": 0,
+       "t": 0,
+       "t_total": 16352.0
+      },
+      "load_step1_additions": {
+       "toffoli": 240,
+       "rot": 0,
+       "t": 0,
+       "t_total": 1680.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 1196,
+       "rot": 0,
+       "t": 0,
+       "t_total": 8372.0
+      },
+      "load_steps3_4_6_identifier": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      },
+      "load_step5_index_erasure": {
+       "toffoli": 21564,
+       "rot": 0,
+       "t": 0,
+       "t_total": 150948.0
+      },
+      "insertion_prepare": {
+       "toffoli": 0,
+       "rot": 31,
+       "t": 0,
+       "t_total": 499.12510106505175
+      },
+      "insertion_select": {
+       "toffoli": 46,
+       "rot": 0,
+       "t": 0,
+       "t_total": 322.0
+      },
+      "hadamard_test_frame": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      }
+     },
+     "n_toffoli": 25382,
+     "n_rot": 41,
+     "n_t_fixed": 1,
+     "eps_rot": 0.015617376188860606,
+     "c_t": 16.100809711775863,
+     "t_total": 178335.1331981828,
+     "t_depth": {
+      "compiled": 4920.100809711776,
+      "ladder": 12707.100809711776,
+      "serial": 13206.225910776828
+     },
+     "t_depth_note": "the model's depth is for measured erasure"
+    },
+    "block_encoding_shot_toffoli_erasure": {
+     "gamma": 24,
+     "address_bits": 5,
+     "erasure": "toffoli",
+     "prepare_dagger": true,
+     "items": {
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "t_total": 166.67924184949794
+      },
+      "load_step1_lookups": {
+       "toffoli": 2336,
+       "rot": 0,
+       "t": 0,
+       "t_total": 16352.0
+      },
+      "load_step1_additions": {
+       "toffoli": 240,
+       "rot": 0,
+       "t": 0,
+       "t_total": 1680.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 1196,
+       "rot": 0,
+       "t": 0,
+       "t_total": 8372.0
+      },
+      "load_steps3_4_6_identifier": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      },
+      "load_step5_index_erasure": {
+       "toffoli": 21564,
+       "rot": 0,
+       "t": 0,
+       "t_total": 150948.0
+      },
+      "insertion_prepare_pair": {
+       "toffoli": 0,
+       "rot": 62,
+       "t": 0,
+       "t_total": 1027.2112994668873
+      },
+      "insertion_select": {
+       "toffoli": 46,
+       "rot": 0,
+       "t": 0,
+       "t_total": 322.0
+      },
+      "hadamard_test_frame": {
+       "toffoli": 0,
+       "rot": 0,
+       "t": 0,
+       "t_total": 0.0
+      }
+     },
+     "n_toffoli": 25382,
+     "n_rot": 72,
+     "n_t_fixed": 1,
+     "eps_rot": 0.011785113019775792,
+     "c_t": 16.567924184949796,
+     "t_total": 178867.8905413164,
+     "t_depth": {
+      "compiled": 5185.654711144147,
+      "ladder": 12972.654711144147,
+      "serial": 13734.779223651838
+     },
+     "t_depth_note": "the model's depth is for measured erasure"
     }
    }
   }
@@ -1612,394 +1984,8 @@
    }
   }
  },
- "ratios_circuit_over_model": {
-  "D100_measured": {
-   "gamma128": {
-    "t_total": 0.6919436023091177,
-    "n_toffoli": 0.88907753254103,
-    "n_rot": 0.18181818181818182,
-    "items": {
-     "load_step5_index_erasure": {
-      "toffoli": 0.99,
-      "rot": null,
-      "t_total": 0.99
-     },
-     "load_step1_lookups": {
-      "toffoli": 0.6953125,
-      "rot": null,
-      "t_total": 0.6953125
-     },
-     "load_step2_configuration_lookup": {
-      "toffoli": 0.98,
-      "rot": null,
-      "t_total": 0.98
-     },
-     "load_step1_additions": {
-      "toffoli": 1.0,
-      "rot": null,
-      "t_total": 1.0
-     },
-     "fourier_state": {
-      "toffoli": null,
-      "rot": 1.0,
-      "t_total": 0.920309163342265
-     },
-     "insertion_prepare_pair": {
-      "toffoli": null,
-      "rot": 0.14960629921259844,
-      "t_total": 0.13786675785233085
-     },
-     "insertion_select": {
-      "toffoli": 0.18110236220472442,
-      "rot": null,
-      "t_total": 0.18110236220472442
-     }
-    },
-    "t_depth_over_compiled": 0.7653424445106461,
-    "t_depth_over_ladder": 0.6259454582427119,
-    "t_depth_over_serial": 0.2912354204118074
-   },
-   "gamma24": {
-    "t_total": 0.9181361144371489,
-    "n_toffoli": 0.9446782922429344,
-    "n_rot": 0.6666666666666666,
-    "items": {
-     "load_step5_index_erasure": {
-      "toffoli": 0.99,
-      "rot": null,
-      "t_total": 0.99
-     },
-     "load_step1_lookups": {
-      "toffoli": 0.6953125,
-      "rot": null,
-      "t_total": 0.6953125
-     },
-     "load_step2_configuration_lookup": {
-      "toffoli": 0.98,
-      "rot": null,
-      "t_total": 0.98
-     },
-     "load_step1_additions": {
-      "toffoli": 1.0,
-      "rot": null,
-      "t_total": 1.0
-     },
-     "fourier_state": {
-      "toffoli": null,
-      "rot": 1.0,
-      "t_total": 0.9798203163043918
-     },
-     "insertion_prepare_pair": {
-      "toffoli": null,
-      "rot": 0.6129032258064516,
-      "t_total": 0.6049899389482067
-     },
-     "insertion_select": {
-      "toffoli": 1.0,
-      "rot": null,
-      "t_total": 1.0
-     }
-    },
-    "t_depth_over_compiled": 1.5951281826680284,
-    "t_depth_over_ladder": 0.9382474250438355,
-    "t_depth_over_serial": 0.6753039534562244
-   },
-   "logical_qubits_over_model_lq": [
-    0.7583333333333333,
-    0.5352941176470588
-   ]
-  },
-  "D100_toffoli": {
-   "gamma128": {
-    "t_total": 1.3380529031715134,
-    "n_toffoli": 1.77815506508206,
-    "n_rot": 0.18181818181818182,
-    "items": {
-     "load_step5_index_erasure": {
-      "toffoli": 1.98,
-      "rot": null,
-      "t_total": 1.98
-     },
-     "load_step1_lookups": {
-      "toffoli": 1.390625,
-      "rot": null,
-      "t_total": 1.390625
-     },
-     "load_step2_configuration_lookup": {
-      "toffoli": 1.96,
-      "rot": null,
-      "t_total": 1.96
-     },
-     "load_step1_additions": {
-      "toffoli": 2.0,
-      "rot": null,
-      "t_total": 2.0
-     },
-     "fourier_state": {
-      "toffoli": null,
-      "rot": 1.0,
-      "t_total": 0.920309163342265
-     },
-     "insertion_prepare_pair": {
-      "toffoli": null,
-      "rot": 0.14960629921259844,
-      "t_total": 0.13786675785233085
-     },
-     "insertion_select": {
-      "toffoli": 0.36220472440944884,
-      "rot": null,
-      "t_total": 0.36220472440944884
-     }
-    },
-    "t_depth_over_compiled": 1.408619628755072,
-    "t_depth_over_ladder": 1.1520582261376295,
-    "t_depth_over_serial": 0.5360214015611163
-   },
-   "gamma24": {
-    "t_total": 1.7754549494055665,
-    "n_toffoli": 1.8893565844858689,
-    "n_rot": 0.6666666666666666,
-    "items": {
-     "load_step5_index_erasure": {
-      "toffoli": 1.98,
-      "rot": null,
-      "t_total": 1.98
-     },
-     "load_step1_lookups": {
-      "toffoli": 1.390625,
-      "rot": null,
-      "t_total": 1.390625
-     },
-     "load_step2_configuration_lookup": {
-      "toffoli": 1.96,
-      "rot": null,
-      "t_total": 1.96
-     },
-     "load_step1_additions": {
-      "toffoli": 2.0,
-      "rot": null,
-      "t_total": 2.0
-     },
-     "fourier_state": {
-      "toffoli": null,
-      "rot": 1.0,
-      "t_total": 0.9798203163043918
-     },
-     "insertion_prepare_pair": {
-      "toffoli": null,
-      "rot": 0.6129032258064516,
-      "t_total": 0.6049899389482067
-     },
-     "insertion_select": {
-      "toffoli": 2.0,
-      "rot": null,
-      "t_total": 2.0
-     }
-    },
-    "t_depth_over_compiled": 2.9358477170611637,
-    "t_depth_over_ladder": 1.7268527951441293,
-    "t_depth_over_serial": 1.2429029789698371
-   },
-   "logical_qubits_over_model_lq": [
-    0.7583333333333333,
-    0.5352941176470588
-   ]
-  },
-  "D600_measured": {
-   "gamma128": {
-    "t_total": 0.8915676333348332,
-    "n_toffoli": 0.926688572471705,
-    "n_rot": 0.18181818181818182,
-    "items": {
-     "load_step5_index_erasure": {
-      "toffoli": 0.9983333333333333,
-      "rot": null,
-      "t_total": 0.9983333333333333
-     },
-     "load_step1_lookups": {
-      "toffoli": 0.5703125,
-      "rot": null,
-      "t_total": 0.5703125
-     },
-     "load_step2_configuration_lookup": {
-      "toffoli": 0.9966666666666667,
-      "rot": null,
-      "t_total": 0.9966666666666667
-     },
-     "load_step1_additions": {
-      "toffoli": 1.0,
-      "rot": null,
-      "t_total": 1.0
-     },
-     "fourier_state": {
-      "toffoli": null,
-      "rot": 1.0,
-      "t_total": 0.920309163342265
-     },
-     "insertion_prepare_pair": {
-      "toffoli": null,
-      "rot": 0.14960629921259844,
-      "t_total": 0.13786675785233085
-     },
-     "insertion_select": {
-      "toffoli": 0.18110236220472442,
-      "rot": null,
-      "t_total": 0.18110236220472442
-     }
-    },
-    "t_depth_over_compiled": 1.8337849258912695,
-    "t_depth_over_ladder": 0.8699307210724131,
-    "t_depth_over_serial": 0.709849889508914
-   },
-   "gamma24": {
-    "t_total": 0.9303793433917457,
-    "n_toffoli": 0.9337797071591495,
-    "n_rot": 0.6666666666666666,
-    "items": {
-     "load_step5_index_erasure": {
-      "toffoli": 0.9983333333333333,
-      "rot": null,
-      "t_total": 0.9983333333333333
-     },
-     "load_step1_lookups": {
-      "toffoli": 0.5703125,
-      "rot": null,
-      "t_total": 0.5703125
-     },
-     "load_step2_configuration_lookup": {
-      "toffoli": 0.9966666666666667,
-      "rot": null,
-      "t_total": 0.9966666666666667
-     },
-     "load_step1_additions": {
-      "toffoli": 1.0,
-      "rot": null,
-      "t_total": 1.0
-     },
-     "fourier_state": {
-      "toffoli": null,
-      "rot": 1.0,
-      "t_total": 0.9798203163043918
-     },
-     "insertion_prepare_pair": {
-      "toffoli": null,
-      "rot": 0.6129032258064516,
-      "t_total": 0.6049899389482067
-     },
-     "insertion_select": {
-      "toffoli": 1.0,
-      "rot": null,
-      "t_total": 1.0
-     }
-    },
-    "t_depth_over_compiled": 2.126570068323612,
-    "t_depth_over_ladder": 0.9307196498268654,
-    "t_depth_over_serial": 0.8825888443654094
-   },
-   "logical_qubits_over_model_lq": [
-    0.8833333333333333,
-    0.6235294117647059
-   ]
-  },
-  "D600_toffoli": {
-   "gamma128": {
-    "t_total": 1.7753741862762547,
-    "n_toffoli": 1.85337714494341,
-    "n_rot": 0.18181818181818182,
-    "items": {
-     "load_step5_index_erasure": {
-      "toffoli": 1.9966666666666666,
-      "rot": null,
-      "t_total": 1.9966666666666666
-     },
-     "load_step1_lookups": {
-      "toffoli": 1.140625,
-      "rot": null,
-      "t_total": 1.140625
-     },
-     "load_step2_configuration_lookup": {
-      "toffoli": 1.9933333333333334,
-      "rot": null,
-      "t_total": 1.9933333333333334
-     },
-     "load_step1_additions": {
-      "toffoli": 2.0,
-      "rot": null,
-      "t_total": 2.0
-     },
-     "fourier_state": {
-      "toffoli": null,
-      "rot": 1.0,
-      "t_total": 0.920309163342265
-     },
-     "insertion_prepare_pair": {
-      "toffoli": null,
-      "rot": 0.14960629921259844,
-      "t_total": 0.13786675785233085
-     },
-     "insertion_select": {
-      "toffoli": 0.36220472440944884,
-      "rot": null,
-      "t_total": 0.36220472440944884
-     }
-    },
-    "t_depth_over_compiled": 3.631389751094897,
-    "t_depth_over_ladder": 1.7226979347807467,
-    "t_depth_over_serial": 1.4056946249166395
-   },
-   "gamma24": {
-    "t_total": 1.8526597511442238,
-    "n_toffoli": 1.867559414318299,
-    "n_rot": 0.6666666666666666,
-    "items": {
-     "load_step5_index_erasure": {
-      "toffoli": 1.9966666666666666,
-      "rot": null,
-      "t_total": 1.9966666666666666
-     },
-     "load_step1_lookups": {
-      "toffoli": 1.140625,
-      "rot": null,
-      "t_total": 1.140625
-     },
-     "load_step2_configuration_lookup": {
-      "toffoli": 1.9933333333333334,
-      "rot": null,
-      "t_total": 1.9933333333333334
-     },
-     "load_step1_additions": {
-      "toffoli": 2.0,
-      "rot": null,
-      "t_total": 2.0
-     },
-     "fourier_state": {
-      "toffoli": null,
-      "rot": 1.0,
-      "t_total": 0.9798203163043918
-     },
-     "insertion_prepare_pair": {
-      "toffoli": null,
-      "rot": 0.6129032258064516,
-      "t_total": 0.6049899389482067
-     },
-     "insertion_select": {
-      "toffoli": 2.0,
-      "rot": null,
-      "t_total": 2.0
-     }
-    },
-    "t_depth_over_compiled": 4.211183461082406,
-    "t_depth_over_ladder": 1.843076442501147,
-    "t_depth_over_serial": 1.7477644398791794
-   },
-   "logical_qubits_over_model_lq": [
-    0.8833333333333333,
-    0.6235294117647059
-   ]
-  }
- },
  "without_prepare_dagger": {
-  "note": "PREPARE^dagger acts on the address register after the controlled SELECT and before a measurement of the test qubit only, so <Z> does not depend on it. A circuit that reuses the block encoding (amplitude estimation, QSP) needs it.",
+  "note": "PREPARE^dagger acts on the address register after the controlled SELECT and before a measurement of the test qubit only, so <Z> does not depend on it. A circuit that reuses the block encoding (amplitude estimation, QSP) needs it. Since the ruling of 2026-12-19 the model's Hadamard-test shot has no PREPARE^dagger, and this shot is the one set beside it.",
   "circuit": {
    "D100_measured": {
     "logical_qubits": 91,
@@ -2014,9 +2000,102 @@
     "t_fixed": 1,
     "t_total": 11456.593135058245,
     "t_depth": 1578.813556381319,
+    "t_depth_toffoli_layers_only": 1563.0,
     "t_saved": 320.52226079944194,
     "t_saved_fraction": 0.02721568482823713,
-    "t_over_model": 0.6731118833097577
+    "t_over_model": 0.9827124926694113,
+    "groups": {
+     "fourier_state": {
+      "toffoli": 0,
+      "rot": 10,
+      "t": 1,
+      "clifford": 15,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 26,
+      "t_total": 159.13556381318818
+     },
+     "load_step1_lookups": {
+      "toffoli": 178,
+      "rot": 0,
+      "t": 0,
+      "clifford": 1158,
+      "and_erasure": 178,
+      "measure": 0,
+      "gates": 1514,
+      "t_total": 1246.0
+     },
+     "load_step1_additions": {
+      "toffoli": 84,
+      "rot": 0,
+      "t": 0,
+      "clifford": 686,
+      "and_erasure": 84,
+      "measure": 0,
+      "gates": 854,
+      "t_total": 588.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 98,
+      "rot": 0,
+      "t": 0,
+      "clifford": 743,
+      "and_erasure": 98,
+      "measure": 0,
+      "gates": 939,
+      "t_total": 686.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": 0,
+      "rot": 0,
+      "t": 0,
+      "clifford": 46,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 46,
+      "t_total": 0.0
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 1188,
+      "rot": 0,
+      "t": 0,
+      "clifford": 2340,
+      "and_erasure": 1188,
+      "measure": 0,
+      "gates": 4716,
+      "t_total": 8316.0
+     },
+     "insertion_prepare": {
+      "toffoli": 0,
+      "rot": 19,
+      "t": 0,
+      "clifford": 154,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 173,
+      "t_total": 300.4575712450576
+     },
+     "insertion_select": {
+      "toffoli": 23,
+      "rot": 0,
+      "t": 0,
+      "clifford": 177,
+      "and_erasure": 23,
+      "measure": 0,
+      "gates": 223,
+      "t_total": 161.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": 0,
+      "rot": 0,
+      "t": 0,
+      "clifford": 2,
+      "and_erasure": 0,
+      "measure": 1,
+      "gates": 3,
+      "t_total": 0.0
+     }
+    }
    },
    "D100_toffoli": {
     "logical_qubits": 91,
@@ -2031,9 +2110,102 @@
     "t_fixed": 1,
     "t_total": 22453.593135058247,
     "t_depth": 3110.813556381319,
+    "t_depth_toffoli_layers_only": 3095.0,
     "t_saved": 320.5222607994401,
     "t_saved_fraction": 0.014073971929453687,
-    "t_over_model": 1.3192211841721535
+    "t_over_model": 1.9260024528247937,
+    "groups": {
+     "fourier_state": {
+      "toffoli": 0,
+      "rot": 10,
+      "t": 1,
+      "clifford": 15,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 26,
+      "t_total": 159.13556381318818
+     },
+     "load_step1_lookups": {
+      "toffoli": 356,
+      "rot": 0,
+      "t": 0,
+      "clifford": 1158,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 1514,
+      "t_total": 2492.0
+     },
+     "load_step1_additions": {
+      "toffoli": 168,
+      "rot": 0,
+      "t": 0,
+      "clifford": 686,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 854,
+      "t_total": 1176.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 196,
+      "rot": 0,
+      "t": 0,
+      "clifford": 743,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 939,
+      "t_total": 1372.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": 0,
+      "rot": 0,
+      "t": 0,
+      "clifford": 46,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 46,
+      "t_total": 0.0
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 2376,
+      "rot": 0,
+      "t": 0,
+      "clifford": 2340,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 4716,
+      "t_total": 16632.0
+     },
+     "insertion_prepare": {
+      "toffoli": 0,
+      "rot": 19,
+      "t": 0,
+      "clifford": 154,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 173,
+      "t_total": 300.4575712450576
+     },
+     "insertion_select": {
+      "toffoli": 46,
+      "rot": 0,
+      "t": 0,
+      "clifford": 177,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 223,
+      "t_total": 322.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": 0,
+      "rot": 0,
+      "t": 0,
+      "clifford": 2,
+      "and_erasure": 0,
+      "measure": 1,
+      "gates": 3,
+      "t_total": 0.0
+     }
+    }
    },
    "D600_measured": {
     "logical_qubits": 106,
@@ -2048,9 +2220,102 @@
     "t_fixed": 1,
     "t_total": 89296.59313505824,
     "t_depth": 12665.81355638132,
+    "t_depth_toffoli_layers_only": 12650.0,
     "t_saved": 320.52226079945103,
     "t_saved_fraction": 0.0035765741776404725,
-    "t_over_model": 0.8883788755598279
+    "t_over_model": 0.9977481087490586,
+    "groups": {
+     "fourier_state": {
+      "toffoli": 0,
+      "rot": 10,
+      "t": 1,
+      "clifford": 15,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 26,
+      "t_total": 159.13556381318818
+     },
+     "load_step1_lookups": {
+      "toffoli": 1168,
+      "rot": 0,
+      "t": 0,
+      "clifford": 7530,
+      "and_erasure": 1168,
+      "measure": 0,
+      "gates": 9866,
+      "t_total": 8176.0
+     },
+     "load_step1_additions": {
+      "toffoli": 120,
+      "rot": 0,
+      "t": 0,
+      "clifford": 980,
+      "and_erasure": 120,
+      "measure": 0,
+      "gates": 1220,
+      "t_total": 840.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 598,
+      "rot": 0,
+      "t": 0,
+      "clifford": 4488,
+      "and_erasure": 598,
+      "measure": 0,
+      "gates": 5684,
+      "t_total": 4186.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": 0,
+      "rot": 0,
+      "t": 0,
+      "clifford": 76,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 76,
+      "t_total": 0.0
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 10782,
+      "rot": 0,
+      "t": 0,
+      "clifford": 21142,
+      "and_erasure": 10782,
+      "measure": 0,
+      "gates": 42706,
+      "t_total": 75474.0
+     },
+     "insertion_prepare": {
+      "toffoli": 0,
+      "rot": 19,
+      "t": 0,
+      "clifford": 154,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 173,
+      "t_total": 300.4575712450576
+     },
+     "insertion_select": {
+      "toffoli": 23,
+      "rot": 0,
+      "t": 0,
+      "clifford": 177,
+      "and_erasure": 23,
+      "measure": 0,
+      "gates": 223,
+      "t_total": 161.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": 0,
+      "rot": 0,
+      "t": 0,
+      "clifford": 2,
+      "and_erasure": 0,
+      "measure": 1,
+      "gates": 3,
+      "t_total": 0.0
+     }
+    }
    },
    "D600_toffoli": {
     "logical_qubits": 106,
@@ -2065,47 +2330,923 @@
     "t_fixed": 1,
     "t_total": 178133.59313505824,
     "t_depth": 25320.81355638132,
+    "t_depth_toffoli_layers_only": 25305.0,
     "t_saved": 320.52226079945103,
     "t_saved_fraction": 0.0017961046182008702,
-    "t_over_model": 1.7721854285012493
+    "t_over_model": 1.9903609915594875,
+    "groups": {
+     "fourier_state": {
+      "toffoli": 0,
+      "rot": 10,
+      "t": 1,
+      "clifford": 15,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 26,
+      "t_total": 159.13556381318818
+     },
+     "load_step1_lookups": {
+      "toffoli": 2336,
+      "rot": 0,
+      "t": 0,
+      "clifford": 7530,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 9866,
+      "t_total": 16352.0
+     },
+     "load_step1_additions": {
+      "toffoli": 240,
+      "rot": 0,
+      "t": 0,
+      "clifford": 980,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 1220,
+      "t_total": 1680.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 1196,
+      "rot": 0,
+      "t": 0,
+      "clifford": 4488,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 5684,
+      "t_total": 8372.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": 0,
+      "rot": 0,
+      "t": 0,
+      "clifford": 76,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 76,
+      "t_total": 0.0
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 21564,
+      "rot": 0,
+      "t": 0,
+      "clifford": 21142,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 42706,
+      "t_total": 150948.0
+     },
+     "insertion_prepare": {
+      "toffoli": 0,
+      "rot": 19,
+      "t": 0,
+      "clifford": 154,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 173,
+      "t_total": 300.4575712450576
+     },
+     "insertion_select": {
+      "toffoli": 46,
+      "rot": 0,
+      "t": 0,
+      "clifford": 177,
+      "and_erasure": 0,
+      "measure": 0,
+      "gates": 223,
+      "t_total": 322.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": 0,
+      "rot": 0,
+      "t": 0,
+      "clifford": 2,
+      "and_erasure": 0,
+      "measure": 1,
+      "gates": 3,
+      "t_total": 0.0
+     }
+    }
    }
   },
   "model_prepare_dagger": {
+   "100": {
+    "rot": 31,
+    "c_t_with": 16.567924184949796,
+    "c_t_without": 16.100809711775863,
+    "t_saved": 532.757343133575,
+    "t_saved_fraction": 0.04370126541026652
+   },
+   "600": {
+    "rot": 31,
+    "c_t_with": 16.567924184949796,
+    "c_t_without": 16.100809711775863,
+    "t_saved": 532.7573431335768,
+    "t_saved_fraction": 0.00591749498344779
+   }
+  },
+  "model_prepare_dagger_before_ruling": {
    "gamma128": {
     "rot": 127,
     "c_t": 17.613711004014462,
-    "t": 2236.9412975098367,
-    "fraction_of_model_shot": {
-     "100": 0.13142753276387203,
-     "600": 0.02225450406119612
-    }
+    "t": 2236.9412975098367
    },
    "gamma24": {
     "rot": 31,
     "c_t": 16.443880187592917,
-    "t": 509.7602858153804,
-    "fraction_of_model_shot": {
-     "100": 0.03974057418827039,
-     "600": 0.005292185961455574
-    }
+    "t": 509.7602858153804
+   }
+  }
+ },
+ "ratios_circuit_over_model": {
+  "hadamard_shot": {
+   "D100_measured": {
+    "t_total": 0.9827124926694113,
+    "n_toffoli": 1.0,
+    "n_rot": 0.7073170731707317,
+    "c_t": 0.9821590754999762,
+    "items": {
+     "fourier_state": {
+      "toffoli": null,
+      "rot": 1.0,
+      "t_total": 0.9822691991593328
+     },
+     "load_step1_lookups": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step1_additions": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "insertion_prepare": {
+      "toffoli": null,
+      "rot": 0.6129032258064516,
+      "t_total": 0.6019684656290176
+     },
+     "insertion_select": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     }
+    },
+    "t_depth_over_compiled": 1.9856772085965289,
+    "t_depth_over_ladder": 0.9947783699184415,
+    "t_depth_over_serial": 0.75677976590437,
+    "t_total_over_model_headline": 0.9827124926694113,
+    "logical_qubits_over_model_lq": [
+     0.7583333333333333,
+     0.5352941176470588
+    ]
+   },
+   "D100_toffoli": {
+    "t_total": 0.9911040000797378,
+    "n_toffoli": 1.0,
+    "n_rot": 0.7073170731707317,
+    "c_t": 0.9821590754999762,
+    "items": {
+     "fourier_state": {
+      "toffoli": null,
+      "rot": 1.0,
+      "t_total": 0.9822691991593328
+     },
+     "load_step1_lookups": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step1_additions": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "insertion_prepare": {
+      "toffoli": null,
+      "rot": 0.6129032258064516,
+      "t_total": 0.6019684656290176
+     },
+     "insertion_select": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     }
+    },
+    "t_total_over_model_headline": 1.9260024528247937,
+    "logical_qubits_over_model_lq": [
+     0.7583333333333333,
+     0.5352941176470588
+    ]
+   },
+   "D600_measured": {
+    "t_total": 0.9977481087490586,
+    "n_toffoli": 1.0,
+    "n_rot": 0.7073170731707317,
+    "c_t": 0.9821590754999762,
+    "items": {
+     "fourier_state": {
+      "toffoli": null,
+      "rot": 1.0,
+      "t_total": 0.9822691991593328
+     },
+     "load_step1_lookups": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step1_additions": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "insertion_prepare": {
+      "toffoli": null,
+      "rot": 0.6129032258064516,
+      "t_total": 0.6019684656290176
+     },
+     "insertion_select": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     }
+    },
+    "t_depth_over_compiled": 2.57429960202854,
+    "t_depth_over_ladder": 0.9967508518308991,
+    "t_depth_over_serial": 0.9590789709303315,
+    "t_total_over_model_headline": 0.9977481087490586,
+    "logical_qubits_over_model_lq": [
+     0.8833333333333333,
+     0.6235294117647059
+    ]
+   },
+   "D600_toffoli": {
+    "t_total": 0.9988698802108691,
+    "n_toffoli": 1.0,
+    "n_rot": 0.7073170731707317,
+    "c_t": 0.9821590754999762,
+    "items": {
+     "fourier_state": {
+      "toffoli": null,
+      "rot": 1.0,
+      "t_total": 0.9822691991593328
+     },
+     "load_step1_lookups": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step1_additions": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "insertion_prepare": {
+      "toffoli": null,
+      "rot": 0.6129032258064516,
+      "t_total": 0.6019684656290176
+     },
+     "insertion_select": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     }
+    },
+    "t_total_over_model_headline": 1.9903609915594875,
+    "logical_qubits_over_model_lq": [
+     0.8833333333333333,
+     0.6235294117647059
+    ]
+   }
+  },
+  "block_encoding_shot": {
+   "D100_measured": {
+    "t_total": 0.9660586612556019,
+    "n_toffoli": 1.0,
+    "n_rot": 0.6666666666666666,
+    "c_t": 0.9796985165938767,
+    "items": {
+     "fourier_state": {
+      "toffoli": null,
+      "rot": 1.0,
+      "t_total": 0.9798203163043918
+     },
+     "load_step1_lookups": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step1_additions": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "insertion_prepare_pair": {
+      "toffoli": null,
+      "rot": 0.6129032258064516,
+      "t_total": 0.6004603811381825
+     },
+     "insertion_select": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     }
+    },
+    "t_depth_over_compiled": 1.7184717258139364,
+    "t_depth_over_ladder": 0.983834235806905,
+    "t_depth_over_serial": 0.6970780230565501,
+    "t_total_over_model_headline": 1.0102059391201177,
+    "logical_qubits_over_model_lq": [
+     0.7583333333333333,
+     0.5352941176470588
+    ]
+   },
+   "D100_toffoli": {
+    "t_total": 0.9821555503411822,
+    "n_toffoli": 1.0,
+    "n_rot": 0.6666666666666666,
+    "c_t": 0.9796985165938767,
+    "items": {
+     "fourier_state": {
+      "toffoli": null,
+      "rot": 1.0,
+      "t_total": 0.9798203163043918
+     },
+     "load_step1_lookups": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step1_additions": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "insertion_prepare_pair": {
+      "toffoli": null,
+      "rot": 0.6129032258064516,
+      "t_total": 0.6004603811381825
+     },
+     "insertion_select": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     }
+    },
+    "t_total_over_model_headline": 1.9534958992754998,
+    "logical_qubits_over_model_lq": [
+     0.7583333333333333,
+     0.5352941176470588
+    ]
+   },
+   "D600_measured": {
+    "t_total": 0.9954040758347402,
+    "n_toffoli": 1.0,
+    "n_rot": 0.6666666666666666,
+    "c_t": 0.9796985165938767,
+    "items": {
+     "fourier_state": {
+      "toffoli": null,
+      "rot": 1.0,
+      "t_total": 0.9798203163043918
+     },
+     "load_step1_lookups": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step1_additions": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "insertion_prepare_pair": {
+      "toffoli": null,
+      "rot": 0.6129032258064516,
+      "t_total": 0.6004603811381825
+     },
+     "insertion_select": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     }
+    },
+    "t_depth_over_compiled": 2.4895034187697016,
+    "t_depth_over_ladder": 0.9951475175595704,
+    "t_depth_over_serial": 0.9399281140043034,
+    "t_total_over_model_headline": 1.0013294377594604,
+    "logical_qubits_over_model_lq": [
+     0.8833333333333333,
+     0.6235294117647059
+    ]
+   },
+   "D600_toffoli": {
+    "t_total": 0.9976866996965946,
+    "n_toffoli": 1.0,
+    "n_rot": 0.6666666666666666,
+    "c_t": 0.9796985165938767,
+    "items": {
+     "fourier_state": {
+      "toffoli": null,
+      "rot": 1.0,
+      "t_total": 0.9798203163043918
+     },
+     "load_step1_lookups": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step1_additions": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_step2_configuration_lookup": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "load_steps3_4_6_identifier": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     },
+     "load_step5_index_erasure": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "insertion_prepare_pair": {
+      "toffoli": null,
+      "rot": 0.6129032258064516,
+      "t_total": 0.6004603811381825
+     },
+     "insertion_select": {
+      "toffoli": 1.0,
+      "rot": null,
+      "t_total": 1.0
+     },
+     "hadamard_test_frame": {
+      "toffoli": null,
+      "rot": null,
+      "t_total": null
+     }
+    },
+    "t_total_over_model_headline": 1.9939423205698894,
+    "logical_qubits_over_model_lq": [
+     0.8833333333333333,
+     0.6235294117647059
+    ]
    }
   }
  },
  "largest_d_under_reference_count": {
   "reference_count": 100000.0,
-  "model_d_break": 596,
+  "model_d_break": 671,
+  "model_d_break_block_encoding": 667,
+  "model_d_break_toffoli_erasure": 368,
+  "model_d_break_before_ruling": 596,
   "circuit": {
-   "measured": {
-    "d_fit": 670,
-    "t_at_d_fit": 99907.11539585769,
-    "t_at_next": 100054.11539585769
+   "without_prepare_dagger": {
+    "measured": {
+     "d_fit": 672,
+     "t_at_d_fit": 99866.59313505824,
+     "t_at_next": 100069.59313505824
+    },
+    "toffoli": {
+     "d_fit": 369,
+     "t_at_d_fit": 99831.59313505824,
+     "t_at_next": 100069.59313505824
+    }
    },
-   "toffoli": {
-    "d_fit": 368,
-    "t_at_d_fit": 99802.11539585769,
-    "t_at_next": 100152.11539585769
+   "exported_files": {
+    "measured": {
+     "d_fit": 670,
+     "t_at_d_fit": 99907.11539585769,
+     "t_at_next": 100054.11539585769
+    },
+    "toffoli": {
+     "d_fit": 368,
+     "t_at_d_fit": 99802.11539585769,
+     "t_at_next": 100152.11539585769
+    }
    }
   },
   "note": "closed form of the Toffoli count, equal to the walked count at D = 100 and 600. No circuit was built at these D. The stored data file holds 600 configurations."
+ },
+ "before_ruling_2026_12_19": {
+  "note": "the model as it counted until 2026-12-19: Gamma = 128 bound with the PREPARE pair, the load at the source's bound (2L-2)D + 2^(L+1) + D. gamma24 is the same count at the dipole's 24 strings",
+  "hard_ops": [
+   17020.340034297187,
+   100516.34003429719
+  ],
+  "d_break": 596,
+  "by_d": {
+   "100": {
+    "gamma128": {
+     "gamma": 128,
+     "address_bits": 7,
+     "items": {
+      "load_step5_index_erasure": {
+       "toffoli": 1200,
+       "rot": 0,
+       "t": 0,
+       "t_total": 8400.0
+      },
+      "load_step1_lookups": {
+       "toffoli": 256,
+       "rot": 0,
+       "t": 0,
+       "t_total": 1792.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 100,
+       "rot": 0,
+       "t": 0,
+       "t_total": 700.0
+      },
+      "load_step1_additions": {
+       "toffoli": 84,
+       "rot": 0,
+       "t": 0,
+       "t_total": 588.0
+      },
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "c_t": 17.645743927751575,
+       "t_total": 177.45743927751573
+      },
+      "insertion_prepare_pair": {
+       "toffoli": 0,
+       "rot": 254,
+       "t": 0,
+       "c_t": 17.613711004014462,
+       "t_total": 4473.882595019673
+      },
+      "insertion_select": {
+       "toffoli": 127,
+       "rot": 0,
+       "t": 0,
+       "t_total": 889.0
+      }
+     },
+     "n_toffoli": 1767,
+     "n_rot": 264,
+     "n_t_fixed": 1,
+     "t_total": 17020.340034297187,
+     "c_t_insertion": 17.613711004014462,
+     "c_t_load": 17.645743927751575,
+     "t_depth": {
+      "compiled": 2381.555008513851,
+      "ladder": 2911.923248184677,
+      "serial": 6258.528338947424
+     }
+    },
+    "gamma24": {
+     "gamma": 24,
+     "address_bits": 5,
+     "items": {
+      "load_step5_index_erasure": {
+       "toffoli": 1200,
+       "rot": 0,
+       "t": 0,
+       "t_total": 8400.0
+      },
+      "load_step1_lookups": {
+       "toffoli": 256,
+       "rot": 0,
+       "t": 0,
+       "t_total": 1792.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 100,
+       "rot": 0,
+       "t": 0,
+       "t_total": 700.0
+      },
+      "load_step1_additions": {
+       "toffoli": 84,
+       "rot": 0,
+       "t": 0,
+       "t_total": 588.0
+      },
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "c_t": 16.567924184949796,
+       "t_total": 166.67924184949794
+      },
+      "insertion_prepare_pair": {
+       "toffoli": 0,
+       "rot": 62,
+       "t": 0,
+       "c_t": 16.443880187592917,
+       "t_total": 1019.5205716307609
+      },
+      "insertion_select": {
+       "toffoli": 23,
+       "rot": 0,
+       "t": 0,
+       "t_total": 161.0
+      }
+     },
+     "n_toffoli": 1663,
+     "n_rot": 72,
+     "n_t_fixed": 1,
+     "t_total": 12827.19981348026,
+     "c_t_insertion": 16.443880187592917,
+     "c_t_load": 16.567924184949796,
+     "t_depth": {
+      "compiled": 1142.6700071864366,
+      "ladder": 1942.6700071864366,
+      "serial": 2699.0884958157108
+     }
+    }
+   },
+   "600": {
+    "gamma128": {
+     "gamma": 128,
+     "address_bits": 7,
+     "items": {
+      "load_step5_index_erasure": {
+       "toffoli": 10800,
+       "rot": 0,
+       "t": 0,
+       "t_total": 75600.0
+      },
+      "load_step1_lookups": {
+       "toffoli": 2048,
+       "rot": 0,
+       "t": 0,
+       "t_total": 14336.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 600,
+       "rot": 0,
+       "t": 0,
+       "t_total": 4200.0
+      },
+      "load_step1_additions": {
+       "toffoli": 120,
+       "rot": 0,
+       "t": 0,
+       "t_total": 840.0
+      },
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "c_t": 17.645743927751575,
+       "t_total": 177.45743927751573
+      },
+      "insertion_prepare_pair": {
+       "toffoli": 0,
+       "rot": 254,
+       "t": 0,
+       "c_t": 17.613711004014462,
+       "t_total": 4473.882595019673
+      },
+      "insertion_select": {
+       "toffoli": 127,
+       "rot": 0,
+       "t": 0,
+       "t_total": 889.0
+      }
+     },
+     "n_toffoli": 13695,
+     "n_rot": 264,
+     "n_t_fixed": 1,
+     "t_total": 100516.34003429719,
+     "c_t_insertion": 17.613711004014462,
+     "c_t_load": 17.645743927751575,
+     "t_depth": {
+      "compiled": 7039.9232481846775,
+      "ladder": 14839.923248184678,
+      "serial": 18186.528338947424
+     }
+    },
+    "gamma24": {
+     "gamma": 24,
+     "address_bits": 5,
+     "items": {
+      "load_step5_index_erasure": {
+       "toffoli": 10800,
+       "rot": 0,
+       "t": 0,
+       "t_total": 75600.0
+      },
+      "load_step1_lookups": {
+       "toffoli": 2048,
+       "rot": 0,
+       "t": 0,
+       "t_total": 14336.0
+      },
+      "load_step2_configuration_lookup": {
+       "toffoli": 600,
+       "rot": 0,
+       "t": 0,
+       "t_total": 4200.0
+      },
+      "load_step1_additions": {
+       "toffoli": 120,
+       "rot": 0,
+       "t": 0,
+       "t_total": 840.0
+      },
+      "fourier_state": {
+       "toffoli": 0,
+       "rot": 10,
+       "t": 1,
+       "c_t": 16.567924184949796,
+       "t_total": 166.67924184949794
+      },
+      "insertion_prepare_pair": {
+       "toffoli": 0,
+       "rot": 62,
+       "t": 0,
+       "c_t": 16.443880187592917,
+       "t_total": 1019.5205716307609
+      },
+      "insertion_select": {
+       "toffoli": 23,
+       "rot": 0,
+       "t": 0,
+       "t_total": 161.0
+      }
+     },
+     "n_toffoli": 13591,
+     "n_rot": 72,
+     "n_t_fixed": 1,
+     "t_total": 96323.19981348027,
+     "c_t_insertion": 16.443880187592917,
+     "c_t_load": 16.567924184949796,
+     "t_depth": {
+      "compiled": 6070.670007186437,
+      "ladder": 13870.670007186436,
+      "serial": 14627.088495815711
+     }
+    }
+   }
+  },
+  "ratios_exported_files_over_model": {
+   "D100_measured": {
+    "gamma128": 0.6919436023091177,
+    "gamma24": 0.9181361144371489
+   },
+   "D100_toffoli": {
+    "gamma128": 1.3380529031715134,
+    "gamma24": 1.7754549494055665
+   },
+   "D600_measured": {
+    "gamma128": 0.8915676333348332,
+    "gamma24": 0.9303793433917457
+   },
+   "D600_toffoli": {
+    "gamma128": 1.7753741862762547,
+    "gamma24": 1.8526597511442238
+   }
+  }
  }
 }

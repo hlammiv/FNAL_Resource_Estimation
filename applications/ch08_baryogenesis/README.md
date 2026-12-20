@@ -6,7 +6,7 @@ Model: `estimates/ch08_baryogenesis.py`. Tests: `estimates/tests/test_ch08_baryo
 
 The chapter has two real-time calculations. The first is the false-vacuum decay rate Γ/V, measured as the slope of ln P_FV(t). The second is the reflection asymmetry of fermions off a bubble wall, A_R = |R_p|² − |R_p̄|², which builds the charge asymmetry Δn. The model prices two instances and no co-design instance. `model(a, "codesign")` raises, and `test_codesign_is_refused` checks that it does.
 
-- **2028 benchmark: pure-scalar bubble nucleation on 6² (2+1)D.** One real φ⁴ scalar with a biased double well, N_φ = 16 field values per site (4 qubits). The false vacuum is prepared adiabatically and evolved in closed real time with 20 first-order Trotter steps of δt = 0.1/m_φ. P_FV is measured at two times, 10 and 20 steps (1.0 and 2.0/m_φ, both inside the chapter's 1-2/m_φ exponential window; ruling 2026-10-11, was 4 and 12 steps), and the slope gives Γ_vac/V to 20% at one parameter point. The same function also records three side instances. Two are 8² family rows kept at the r16 record's 12 steps (`n_trot_family`; N_φ = 4 and N_φ = 16). The third is an interim 4² scalar plus two Wilson flavors at N_φ = 4, flagged conditional in `resources.json`. The model also records the cost the fermion arm would have at N_φ = 16 on 6²; that arm waits for 2033.
+- **2028 benchmark: pure-scalar bubble nucleation on 6² (2+1)D.** One real φ⁴ scalar with a biased double well, N_φ = 16 field values per site (4 qubits). The false vacuum is prepared adiabatically and evolved in closed real time with 20 Trotter steps of δt = 0.1/m_φ, in the second-order field-basis form of the ruling of 2026-12-19 (section 4.7). P_FV is measured at two times, 10 and 20 steps (1.0 and 2.0/m_φ, both inside the chapter's 1-2/m_φ exponential window; ruling 2026-10-11, was 4 and 12 steps), and the slope gives Γ_vac/V to 20% at one parameter point. The same function also records three side instances. Two are 8² family rows kept at the r16 record's 12 steps (`n_trot_family`; N_φ = 4 and N_φ = 16). The third is an interim 4² scalar plus two Wilson flavors at N_φ = 4, flagged conditional in `resources.json`. The model also records the cost the fermion arm would have at N_φ = 16 on 6²; that arm waits for 2033.
 - **2033 target: wall scattering on a 15×8 cylinder.** One scalar (N_φ = 16) plus two 2-component Wilson fermion flavors (r = 1), coupled by the C-violating Yukawa term |y|φ[e^{iθ_C(z)} ψ̄_L ψ_R + h.c.], at a m_φ = 0.5. The 15-site axis is the scattering axis and is open; the 8-site transverse axis is periodic. The instance has two arms.
   - *Nucleation:* a Lindblad bath on 30 shared ancillas prepares the thermal state. P_FV is measured at t/3 and t (33 and 100 steps) at 10 temperatures and one Δθ_C (ruling 2026-11-12, card RF3-ch8-M3; was a ~100-point (T, Δθ_C) scan).
   - *Δn readout:* one base circuit A = U_evo U_pk U_vac prepares the free vacuum of the wall background (U_vac), loads a flavor-L particle or antiparticle packet chosen by a control qubit (U_pk), and evolves for 100 steps (U_evo). The amplitude of a flag on the incident-side charge is then read by depth-capped maximum-likelihood amplitude estimation (MLAE).
@@ -19,22 +19,22 @@ From the repository root:
 
 ```
 python -m estimates --chapter ch08                  # assumptions, resources.json rows, per-era exports
-python -m estimates --chapter ch08 --intermediates  # also every named intermediate (89 for 2028, 164 for 2033)
+python -m estimates --chapter ch08 --intermediates  # also every named intermediate (143 for 2028, 210 for 2033)
 python -m pytest estimates/tests/test_ch08_baryogenesis.py -q
 python applications/ch08_baryogenesis/dump_assumptions.py   # the table in section 3
 ```
 
-`--chapter ch08` prints four things. First, the 94 assumptions with their provenance. Second, the four rows this chapter writes to `resources.json`. Third, for each era: the headline against the printed box (`[ok]` when it falls within the box's 5% tolerance), shots, wall time, ε_l, the T-depth and factory keys, and the primitive-by-primitive T breakdown, whose sum equals the headline. Fourth, the model's notes, which spell out the arithmetic.
+`--chapter ch08` prints four things. First, the 109 assumptions with their provenance. Second, the four rows this chapter writes to `resources.json`. Third, for each era: the headline against the printed box (`[ok]` when it falls within the box's 5% tolerance), shots, wall time, ε_l, the T-depth and factory keys, and the primitive-by-primitive T breakdown, whose sum equals the headline. Fourth, the model's notes, which spell out the arithmetic.
 
 `flag_contrast` diagonalizes 480×480 one-body Hamiltonians with numpy, so numpy is required. The whole chapter runs in under a second.
 
-Test status in this repository: 51 passed, 5 skipped. The five skipped tests also read the chapter `.tex`, and they skip when the paper source is absent: `test_no_machine_count_anywhere`, `test_utility_box_has_no_unsourced_dollar_figure`, `test_g4_fault_bias_model`, `test_referee_text_hooks` and `test_ruling_2026_10_11_text_hooks`. In `test_no_machine_count_anywhere` and `test_g4_fault_bias_model` the numeric assertions run before the file is read, so a wrong number still fails. Only the text check ends in a skip.
+Test status in this repository: 60 passed, 5 skipped. Five of the test cases compare the model with `circuits/ch08_scalar_bubble/counts.json` and `independent_check.json`, and they skip when the circuits folder is absent. The five skipped tests also read the chapter `.tex`, and they skip when the paper source is absent: `test_no_machine_count_anywhere`, `test_utility_box_has_no_unsourced_dollar_figure`, `test_g4_fault_bias_model`, `test_referee_text_hooks` and `test_ruling_2026_10_11_text_hooks`. In `test_no_machine_count_anywhere` and `test_g4_fault_bias_model` the numeric assertions run before the file is read, so a wrong number still fails. Only the text check ends in a skip.
 
 ## 3. Assumptions
 
-Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass (lines 250-504). The model has a single dataclass. The rows are grouped by its section comments, and each row states which instance it serves. The provenance tags are the code's own. **Cited** means a published source or report-wide ruling gives the value. **Assumed** means a working assumption the model declares. **Stated-not-derived** means a chapter value taken without a derivation; many of these are printed values the tests compare against the model. Source tags of the form `app05:NN` name the chapter; their line numbers do not match the current file, so find the passage by the quoted phrase. Some quoted phrases (for example in `c_t_2028_quoted`, `eps_l_2033_base_quoted`, `lq_two_register_quoted`, `shots_2028`, `t_gate_s`) are not in the current chapter text; those values are model inputs the chapter uses without printing them.
+Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass (lines 293-577). The model has a single dataclass. The rows are grouped by its section comments, and each row states which instance it serves. The provenance tags are the code's own. **Cited** means a published source or report-wide ruling gives the value. **Assumed** means a working assumption the model declares. **Stated-not-derived** means a chapter value taken without a derivation; many of these are printed values the tests compare against the model. Source tags of the form `app05:NN` name the chapter; their line numbers do not match the current file, so find the passage by the quoted phrase. Some quoted phrases (for example in `c_t_2028_quoted`, `eps_l_2033_base_quoted`, `lq_two_register_quoted`, `shots_2028`, `t_gate_s`) are not in the current chapter text; those values are model inputs the chapter uses without printing them.
 
-94 fields: Cited 9, Assumed 29, Stated-not-derived 56
+109 fields: Cited 9, Assumed 38, Stated-not-derived 62
 
 **Lattice and registers**
 
@@ -45,7 +45,7 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 | `n_phi_small` | 4 | Stated-not-derived | app05:134,176 | N_phi=4 (2 qubits/site) in the family row and the interim variant |
 | `n_f_2033` | 2 | Stated-not-derived | app05:156,163 | 2 Wilson-fermion flavors; 2N_f=4 fermion qubits/site |
 | `spinor_components` | 2 | Stated-not-derived | app05:95 | 2^floor((D+1)/2)=2-component Dirac spinor in 2+1D |
-| `n_anc_2028` | 30 | Stated-not-derived | app05:93,126-127 | ~30 ancilla: Trotter control, basin projector |
+| `n_anc_2028` | 30 | Stated-not-derived | app05:93,126-127 | 30 ancillas: Fourier-transform workspace, the AND ancillas of the controlled phases of the QFTs (ruling 2026-12-19, after the explicit circuit, was '~30 ancilla: Trotter control, basin projector'). The count is the chapter's. The explicit circuit does not derive it: it runs with 1 ancilla (145 qubits) and uses 36 with one per site (180) |
 | `n_anc_2033` | 40 | Stated-not-derived | app05:95,164 | 40 ancilla (30 bath + 10 workspace) |
 | `n_bath_anc_2033` | 30 | Stated-not-derived | app05:159,164 | Lindblad bath, 30 shared ancillas (reset each step) |
 | `n_anc_generic` | (10, 40) | Stated-not-derived | app05:86 | 'N_anc ~ 10-40' in the scaling section |
@@ -54,6 +54,9 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 | `a_mphi` | 0.5 | Stated-not-derived | app05:157 | a m_phi = 0.5 |
 | `v_family` | 64 | Stated-not-derived | app05:134 | 8^2 family rows |
 | `v_interim` | 16 | Stated-not-derived | app05:176 | 4^2 interim scalar+Wilson-fermion variant |
+| `family_nphi4_grid_spacing` | 1.58 | Assumed | circuits/ch08_scalar_bubble/counts.json (digitization, dphi) | RECORD behind ruling 2026-12-19 (R4): spacing of the four field values of the N_phi = 4 family row, in the field units of the circuit |
+| `family_nphi4_site_width` | 0.53 | Assumed | circuits/ch08_scalar_bubble/counts.json (digitization, sigma_phi) | RECORD (R4): free-field width of one site in the false vacuum, same units. The grid spacing is 3.0 site widths |
+| `family_nphi4_first_gap_error` | 0.61 | Assumed | circuits/ch08_scalar_bubble/independent_check.json (physics, oscillator) | RECORD (R4): the first gap of an oscillator of the site width on the four-point grid is 61% below the exact gap. The N_phi = 4 row is thus a gate count only |
 | `workspace_interim_prior` | 30 | Stated-not-derived | app05:177 | '~30-qubit amplitude-estimation workspace' of a phase-register estimator, of which ~13 qubits are the phase register; MLAE needs no phase register |
 | `workspace_interim` | 17 | Stated-not-derived | app05:177 | '~17-qubit amplitude-estimation workspace ... a workspace budget, not an itemized count' = 30 - 13 (MLAE needs no phase register) |
 | `lq_interim_quoted` | 115 | Stated-not-derived | app05:177 | 'The total is ~115 LQ'; 96+17=113 |
@@ -68,13 +71,14 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 | `wilson_r` | 1 | Assumed | derived here | Wilson parameter r = 1: the hopping matrix (r beta - i alpha_j)/2 has rank 1 |
 | `eps_syn` | 0.01 | Cited | TRACKED_CHANGES.md R-TOL (H. Lamm, 2026-09-29) | report-wide: total synthesis error per circuit 1e-2; eps_rot = sqrt(eps_syn/N_rot) |
 | `rot_synthesis` | rus | Cited | bocharovRoettelerSvore2015,campbell2017 | report-wide: 1.15 log2(1/eps_rot) + 9.2 T per rotation |
-| `toffoli_convention` | textbook | Cited | main-overview:47 (report-wide) | 7 T per Toffoli everywhere |
+| `toffoli_convention` | textbook | Cited | main-overview:47 (report-wide) | 7 T per Toffoli everywhere. Kept by the ruling of 2026-12-19: the 4 T of a measured AND is not adopted |
 | `c_t_2028_quoted` | 1260 | Stated-not-derived | r12 record | c_T 1263.1 T/site/step at 20 steps (the rotations of a longer shot are synthesized tighter; 1239.8 at 12 steps); derived here, no longer printed since the Oct 6 cut |
 | `c_t_2033_quoted` | 2500 | Stated-not-derived | app05:91,165 | 'c_T ~ 2.5e3 (1.6e3 scalar, 8.9e2 fermion)' at the deepest circuit's budget |
 | `c_t_range_quoted` | (1300, 2500) | Stated-not-derived | app05:82 | 'c_T is 1.3e3 (2028, unreduced) and 2.5e3 (2033)'; the unprinted 8^2 N_phi=4 family row has 2.5e2 (family_8x8_nphi4_c_t) |
 | `ct_reduction` | (3, 4) | Assumed | - | model-internal sanity span for the banked ~3.3x (not printed in the chapter); assumed development target, not derived or cited |
 | `ct_reduction_banked` | 3.3 | Assumed | app05:91,126,162,163,179 | assumed development target, not derived or cited: 'divided by an assumed ~3.3x reduction that is a development target, not derived or cited'; carried exactly, printed results rounded once |
-| `t_2028_box` | 280000 | Stated-not-derived | app05:94 | '2.8e5 (9.1e5 before the assumed 3.3x step reduction)': 9.095e5/3.3 = 2.756e5 at 20 steps (ruling 2026-10-11; was 1.6e5 at 12 steps) |
+| `t_2028_box` | 910000 | Stated-not-derived | app05:128 | 2028 benchmark '>~9.1e5', the computed count (RV1118-8d, H. Lamm 2026-11-18: 'lead and only use 9.1e5 for the benchmark and table'; was '2.8e5 (9.1e5 before the assumed 3.3x step reduction)') |
+| `t_2028_reduced_quoted` | 280000 | Stated-not-derived | app05:173 | Algorithm development list: 'a 3.3x smaller c_site ... 2.8e5 T' = 9.095e5/3.3 (RV1118-8d) |
 | `t_with_fermions_6x6_raw_quoted` | 850000 | Stated-not-derived | app05:91 | '8.5e5 T raw': 1973.0 x 36 x 12 = 8.523e5 |
 | `t_with_fermions_6x6_quoted` | 260000 | Stated-not-derived | app05:91 | '~2.6e5 T with the same reduction applied to every sector' |
 | `c_t_with_fermions_6x6_quoted` | 2000 | Stated-not-derived | app05:91 | 'c_T ~ 2.0e3' |
@@ -85,6 +89,7 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 | field | value | provenance | source | note |
 |---|---|---|---|---|
 | `n_trot_2028` | 20 | Stated-not-derived | app05:59,97 | '20 steps at the same delta t', to t = 2/m_phi: both slope times (10 and 20 steps) inside the chapter's 1-2/m_phi exponential window (ruling 2026-10-11, was 12 steps with the early time 0.4/m_phi in the Zeno regime) |
+| `trotter_form_2028` | second_order_field_basis | Stated-not-derived | ruling 2026-12-19, after the explicit circuit | product formula of the 2028 circuits: (K V)^(n-1) K V^(1/2), the step U_K U_V with the angles of the first diagonal layer halved. It is the second-order (Strang) product without its last half diagonal layer. ASSUMPTION, stated here once: the readout is in the field basis (P_FV is a function of the measured field values), so a diagonal layer at the end changes no outcome probability. Under this assumption the last half diagonal layer and the last centering layer of the Fourier transform are both omitted. The gate counts are those of n steps U_K U_V. Was first order, (K V)^n, with the same counts |
 | `n_trot_family` | 12 | Stated-not-derived | r16 record | the 8^2 family rows and the interim 4^2 variant (no longer printed) were set at 12 steps to t = 1.2/m_phi; kept there as records |
 | `t_max_2033` | 10 | Stated-not-derived | app05:82,100 | t_max = 10/m_phi (units of 1/m_phi) |
 | `dt` | 0.1 | Stated-not-derived | app05:82,91 | 'delta t = 0.1/m_phi' |
@@ -112,7 +117,7 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 | `cap_2028` | 100000 | Cited | DOE RFI 2026 | 1e5 T cap, app05:128,181 |
 | `accuracy` | 0.2 | Stated-not-derived | app05:49,160,201 | 20% relative accuracy on Gamma/V |
 | `fault_budget_per_shot` | 0.1 | Assumed | main:272 (report-wide) | 0.1 expected faults per shot, report-wide |
-| `eps_l_2028_quoted` | 4e-07 | Stated-not-derived | app05:96 | 'Required epsilon_l <~ 4e-7' (0.1 expected faults per 2.7e5-T shot; was 6e-7 at 12 steps) |
+| `eps_l_2028_quoted` | 1e-07 | Stated-not-derived | app05:130 | 'Required epsilon_l <~ 1e-7' (0.1 expected faults per 9.1e5-T shot, RV1118-8d; was 4e-7 at the reduced 2.8e5, 6e-7 at 12 steps) |
 | `eps_l_2033_deepest_quoted` | 1e-10 | Stated-not-derived | app05:167 | '<~ 1e-10 for the deepest MLAE circuit (33 x 3.0e7 T)' |
 | `eps_l_2033_base_quoted` | 3e-09 | Stated-not-derived | app05:167 | '<~ 3e-9 for the base circuit' |
 
@@ -142,6 +147,8 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 | `label_register_first` | 7 | Assumed | shot_audit.json ch8 lever (1) | packet-label register of the f_eq-weighted packet superposition, taken from the 10-qubit workspace |
 | `t_depth_2028` | (5400, 7000) | Assumed | factory.json ch08 run 1 | T-depth per 12-step shot, banked: ceil(1980/29) x 21.38 + ... per step (A = 29-30 RUS ancillas) to the serial structural schedule, x 12 / 3.3; the model scales it by n_trot_2028 / t_depth_2028_ref_steps |
 | `t_depth_2028_ref_steps` | 12 | Assumed | factory.json ch08 run 1 | step count of the factory.json run behind t_depth_2028; depth is proportional to the step count |
+| `t_depth_circuit_unlimited_2028` | 16735.71 | Assumed | circuits/ch08_scalar_bubble/counts.json | RECORD, not used by any wall (ruling 2026-12-19): T-depth of the explicit 20-step headline circuit with no limit on the rotations in flight (740 rotation layers). A Toffoli and a T gate are one layer each, a rotation takes its T count in layers |
+| `rotation_layers_circuit_2028` | (1322, 1369) | Assumed | circuits/ch08_scalar_bubble/counts.json | RECORD, not used by any wall (ruling 2026-12-19): rotation layers of the same circuit with at most 30 and at most 29 rotations in flight. Times the T per rotation they give 28,823 and 29,847, next to the lower end of the t_depth_2028 input scaled to 20 steps (29,700). That input is unchanged. It treats the 30 ancillas as synthesis ancillas of the rotations in flight, and in the explicit circuit the 30 are the AND ancillas of the Fourier transforms |
 | `t_depth_2033` | (720000, 2870000) | Assumed | factory.json ch08 runs 2-5 | T-depth per base circuit: A = 40 (bath ancillas borrowed during the closed scattering segments) to A = 10 (workspace only) |
 | `t_depth_2033_first` | (870000, 9600000) | Assumed | factory.json ch08 runs 2-5, rescaled | T-depth per first-result Delta-n base circuit: the 7-qubit label leaves A = 33 (bath borrowed) to A = 3 (workspace only). Scaled from t_depth_2033 by the rotation-layer count per step, ceil(10440/A): 7.2e5 x 317/261 = 8.74e5 and 2.87e6 x 3480/1044 = 9.57e6 |
 
@@ -163,8 +170,21 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 
 | field | value | provenance | source | note |
 |---|---|---|---|---|
-| `sigma_over_mphi2` | 1.32 | Assumed | derived here 2026-10-10 (scratch ch8_heur) | wall tension sigma / m_phi^2 of the 2033 scalar potential, chosen so that the wall-pair (slab) saddle on the 15x8 cylinder reproduces the decrement 2.5e-3 at t = 10/m_phi behind the printed 1e4 single-time shots; thin-wall phi^4: sigma = m^3/(3 lambda), so lambda/m_phi = 0.25. The chapter never fixed sigma or lambda; this is the stated assumption |
+| `sigma_over_mphi2` | 1.32 | Assumed | derived here 2026-10-10 (scratch ch8_heur) | RECORD since 2026-11-20 (card RV1118-8a rev 3: the nucleation circuits moved to the periodic lattice of bubble_saddle). wall tension sigma / m_phi^2 of the 2033 scalar potential, chosen so that the wall-pair (slab) saddle on the 15x8 cylinder reproduces the decrement 2.5e-3 at t = 10/m_phi behind the printed 1e4 single-time shots; thin-wall phi^4: sigma = m^3/(3 lambda), so lambda/m_phi = 0.25. The chapter never fixed sigma or lambda; this is the stated assumption |
 | `latent_heat_ell` | 1 | Assumed | assumed 2026-10-10 | free-energy difference Delta F = ell m_phi^3 (1 - T/T_c) between the wells (thin wall, T_c = m_phi from beta_mphi); lowers the slab action by ell (1 - T/T_c) L_perp over a strip of width 1/m_phi |
+
+**critical bubble on the nucleation lattice (card RV1118-8a rev 3, 2026-11-20; bubble/critical_bubble.py)**
+
+| field | value | provenance | source | note |
+|---|---|---|---|---|
+| `nucl_lz_sites` | 12 | Stated-not-derived | app05:97,146 | nucleation circuits: periodic 12 x 10 lattice, the 120 sites of the 15 x 8 register (240 links, the count links_per_site already carries) |
+| `nucl_lperp_sites` | 10 | Stated-not-derived | app05:97,146 | short side of the nucleation lattice, periodic |
+| `nucl_a_mphi` | 1 | Stated-not-derived | app05:97,146 | a m_phi = 1 for the nucleation circuits (false-vacuum mass): 12/m_phi x 10/m_phi. At a m_phi = 0.5 no 120-site lattice has a bubble saddle for any alpha: the bubble branches off the stripe only above a periodic length 2 pi / sqrt(5/4) = 5.62/m_phi (alpha = 0, more at larger alpha), the cylinder is 4/m_phi around |
+| `nucl_alpha` | 0.5 | Stated-not-derived | app05:97 | potential shape lambda m^2 / (2 g^2) = 0.5, halfway from T_c to the spinodal; bubbles are saddles on this lattice for alpha <= 0.8 (bubble_results.json) |
+| `nucl_bubble_energy` | 4.7345 | Assumed | bubble/bubble_results.json | COMPUTED (2026-11-20, bubble/critical_bubble.py): energy of the index-1 (plaquette-centred) saddle of the lattice energy on the periodic 12 x 10 lattice at a m_phi = 1, alpha = 0.5, in units of alpha m^2 / (2 lambda); 4.7465 on 24 x 24 (finite volume -0.3%); other centrings within 0.07% (no pinning to speak of) |
+| `nucl_bubble_energy_continuum` | 5.0557 | Assumed | bubble/bubble_results.json | COMPUTED (bubble/critical_bubble.py): the continuum 2D critical droplet at alpha = 0.5 by shooting, same units; half-maximum radius 1.76/m_phi, 10-90% wall 2.8/m_phi (not a thin wall: the thin-wall formulas do not apply) |
+| `nucl_lambda_over_mphi` | 0.0853 | Assumed | derived here 2026-11-20 | quartic coupling lambda / m_phi of the nucleation point, chosen so that the bubble's E_c / T = alpha e / (2 lambda/m) = 13.9 at T = m_phi reproduces the decrement 2.5e-3 at t = 10/m_phi behind the 1e4 single-time shots; then g = 0.29 m_phi^(3/2). Tree-level saddle of the bare lattice energy, as sigma_over_mphi2 was |
+| `nucl_second_point_decrement_ratio` | 0.5 | Assumed | assumed 2026-11-20 | the second first-result nucleation point, nearer T_c, is taken at half the decrement (2x the shots): E_c / T 5% higher, 14.6. Was derived from the slab saddle at 0.9 T_c (0.499) |
 
 **Interim scalar+Wilson variant (printed values)**
 
@@ -185,7 +205,7 @@ The module docstring (lines 1-210) narrates the same derivation. Its closing par
 
 | instance | per site | system | ancilla | LQ | test |
 |---|---|---|---|---|---|
-| 2028, 6², N_φ=16 | 4 | 144 | 30 (Trotter control, basin projector) | **174** | `test_2028_register_is_a_component_sum` |
+| 2028, 6², N_φ=16 | 4 | 144 | 30 (Fourier-transform workspace, ruling 2026-12-19) | **174** | `test_2028_register_is_a_component_sum` |
 | 8², N_φ=4 / N_φ=16 | 2 / 4 | 128 / 256 | 30 | 158 / 286 | `test_2028_family_rows` |
 | interim 4², N_φ=4, N_f=2 | 6 | 96 | 17 (MLAE workspace, a budget, not itemized) | 113 (printed ~115) | `test_interim_variant` |
 | 2033, 15×8, N_φ=16, N_f=2 | 8 | 960 | 40 (30 bath + 10 workspace) | **1000** | `test_2033_register_is_a_component_sum` |
@@ -305,6 +325,36 @@ The first-result label leaves A = 3 of the workspace. Rescaled by rotation layer
 - **Flag contrast in the wall background:** p₀ = 0.654, 0.646 and 0.603 at |y|φ_wall = 0.3, 0.5 and 1.0. The free p₀⁻² = 2.31 is therefore a lower bound on the query factor, which can reach 2.75.
 - **c_T reduction applied to 2033:** banking the 3.3× would give 8.97e6 T per evolution. It is recorded but not banked.
 
+### 4.7 Ruling 2026-12-19, after the explicit circuit
+
+The 2028 shot and both 8² family rows were written out gate by gate in `circuits/ch08_scalar_bubble`. Five rulings by the author followed. No headline moved: 174 qubits and 9.095e5 T at 6², 1.944e5 T and 9.723e5 T on the family rows. The model's docstring carries the same text under the ruling's date.
+
+- **R1, product formula** (`trotter_form_2028`). The 2028 circuits are (K V)^(n−1) K V^(1/2): the step U_K U_V with the angles of the first diagonal layer halved. This is the second-order (Strang) product without its last half diagonal layer. The gate counts are those of n first-order steps. It was first order, (K V)^n.
+- **R2, the assumption.** The readout is in the field basis: P_FV is a function of the measured field values. A diagonal layer at the end of the circuit thus changes no outcome probability. Two layers are omitted under this one assumption, the last half diagonal layer of the Strang product and the last centering layer of the Fourier transform. The first-order circuit that keeps the centering layer is a record at 911,117 T (`t_with_last_centering_layer`, 72 rotations and 36 T gates more). A readout outside the field basis needs both layers, 949,442 T or 4.4% more (`t_second_order_any_readout`, a model call, no circuit was built for it).
+- **R3, workspace label** (`n_anc_2028`). The 30 ancillas are Fourier-transform workspace, the AND ancillas of the controlled phases of the QFTs. The label was "Trotter control, basin projector". The count stays 30. The circuit does not derive it: it runs with 1 ancilla (145 qubits, `lq_one_ancilla`) and uses 36 with one per site (180, `lq_one_ancilla_per_site`). The T-depth input `t_depth_2028` is unchanged. It treats the 30 as synthesis ancillas of the rotations in flight. The circuit's own depths are records and no wall uses them: 16,736 with no limit on the rotations in flight (`t_depth_circuit_unlimited_2028`), 28,823 and 29,847 with at most 30 and 29 in flight (`rotation_layers_circuit_2028`, `t_depth_circuit`), against the input's 29,700 to 38,500.
+- **R4, the N_φ = 4 family row is a gate count only.** Its four field values are 1.58 apart against a site width of 0.53, and the first oscillator gap on that grid is 61% low (`family_nphi4_*`). The row stays in `INSTANCE_ROWS` with that note. Its circuit has no Toffoli and uses no ancilla, 128 qubits against the row's 158.
+- **R5, conventions kept.** A Toffoli is 7 T, and the 4 T of a measured AND is not adopted. The controlled phases are uncomputed by measurement at 0 T. That is the model's convention and the headline circuit follows it. A unitary uncompute costs a second Toffoli per controlled phase, 939,692 T at 6² (`t_unitary_uncompute`).
+
+Model against circuit, 6² headline (`counts.json`, variant `measure_second_order_readout_dropped`):
+
+| line item | model | circuit |
+|---|---|---|
+| logical qubits | 174 | 174 (by allocation: 145 to 180) |
+| on-site rotations | 10,800 | 10,800 |
+| link rotations | 23,040 | 23,040 |
+| kinetic ZZ rotations | 4,320 | 4,320 |
+| QFT rotations | 1,440 | 1,440 |
+| Toffolis | 4,320 | 4,320 |
+| T gates outside Toffolis | 15,840 | 15,840 |
+| exact T (7 per Toffoli + T gates) | 46,080 | 46,080 |
+| N_rot | 39,600 | 39,600 |
+| T per rotation | 21.802 | 21.802 |
+| T total | 909,451.66 | 909,451.66 |
+
+The 8², N_φ = 16 row agrees on every item as well (286 qubits, 4,608 Toffolis, 42,240 rotations, 16,896 T gates, 972,343.21 T). The 8², N_φ = 4 row agrees on every gate count (9,216 rotations, 4,608 T gates, 194,392.39 T) and differs in qubits, 128 in the circuit against 158 in the row. The 10-step early-time circuit has 443,340.83 T on both sides, so the campaign wall is the same 24,354 s. The tests are `test_ruling_2026_12_19_*` and `test_model_equals_the_explicit_circuit_line_item_by_line_item`.
+
+The Trotter error behind R1 was sized on a toy lattice, not on the benchmark: 2×2 periodic, N_φ = 16, 20 steps of the benchmark's τ from a Gaussian product state at the false vacuum. The probability that every site is below the barrier top after 20 steps is 0.240 exact, 0.184 at first order and 0.222 at second order and in the headline form. Its log ratio between 10 and 20 steps is 30% high at first order and 8% high at second order. On a 3×2 periodic lattice at N_φ = 8 it is 24% and 14% high (`circuits/ch08_scalar_bubble/README.md`, section 10).
+
 ## 5. What the paper prints
 
 The chapter's numbers come from `PUBLISHED` (lines 1595-1605), the box values the model is checked against within a 5% tolerance, and from `INSTANCE_ROWS` (lines 1608-1630), which writes `resources.json`. The tests check the model against `PUBLISHED`; the model never reads it (`test_model_does_not_read_published`).
@@ -359,7 +409,7 @@ From `docs/CIRCUIT_STATUS.md` (Ch. 8: COMPILED 20, SCALING 0, CONJECTURE 0, UNSO
   - 2033: `vacuum_prep_dressing` (the interacting ramp of the Δn preparation), plus `lindblad_dissipator_step` and `gibbs_state_prep`. The last two belong to the nucleation circuits only.
 - No primitive is SCALING or CONJECTURE.
 
-"Compiled" here means a gate-level count, of rotations and exact T, of the Trotterized Hamiltonian and the free preparation. It does not mean a full compiled circuit has been verified.
+"Compiled" here means a gate-level count, of rotations and exact T, of the Trotterized Hamiltonian and the free preparation. For the 2033 primitives it does not mean a full compiled circuit has been verified. The scalar Trotter circuit of the 2028 benchmark and of both 8² family rows exists as an explicit, checked circuit in `circuits/ch08_scalar_bubble` (section 4.7).
 
 ## 7. Open items and limitations
 

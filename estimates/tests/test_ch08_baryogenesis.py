@@ -997,3 +997,216 @@ def test_readout_study_supports_s_int_and_p0():
     p0 = m.flag_contrast(a)["p0"]
     for key in ("p_eff_first", "p_eff_campaign"):
         assert abs(s[key] / p0 - 1) < 0.03
+
+
+# --- ruling 2026-12-19, after the explicit circuit (circuits/ch08_scalar_bubble, R1 to R5) ----------------------
+# No earlier pin of this file moved: the register stays 174 and the three T counts stay 909,451.66, 194,392.39 and
+# 972,343.21. The tests below pin what the ruling added, and compare the model with the explicit circuit's
+# counts.json line item by line item when the circuits folder is beside the package.
+
+CIRCUIT = __import__("pathlib").Path(m.__file__).resolve().parents[1] / "circuits" / "ch08_scalar_bubble"
+CIRCUIT_INSTANCES = {      # counts.json name -> (V, steps, N_phi, INSTANCE_ROWS label)
+    "bubble_6x6_nphi16": ("v_2028", "n_trot_2028", "n_phi", r"scalar bubble $6^2$"),
+    "family_8x8_nphi4": ("v_family", "n_trot_family", "n_phi_small", r"family $8^2$, $N_\phi{=}4$"),
+    "family_8x8_nphi16": ("v_family", "n_trot_family", "n_phi", r"family $8^2$, $N_\phi{=}16$"),
+}
+
+
+def _circuit_json(name):
+    f = CIRCUIT / name
+    if not f.is_file():
+        pytest.skip("circuits/ not beside the package (paper-tree layout)")
+    return __import__("json").loads(f.read_text())
+
+
+def test_ruling_2026_12_19_second_order_field_basis_form(a, r28):
+    """R1 and R2: the 2028 circuits are (K V)^(n-1) K V^(1/2) under one stated assumption, a field-basis readout.
+    The counts are those of n steps, so no headline moves."""
+    i = r28.intermediates
+    f = a.trotter_form_2028
+    assert f.value == "second_order_field_basis" and f.prov is Provenance.STATED and "2026-12-19" in f.src
+    assert "(K V)^(n-1) K V^(1/2)" in f.note and "readout is in the field basis" in f.note
+    assert "last centering layer" in f.note and "Was first order" in f.note
+    assert i["trotter_form"] == f.value and i["trotter_order"] == 2 and i["readout_basis_assumed"] == "field"
+    # the headline is the count of 20 steps U_K U_V, as before the ruling
+    assert r28.lq == (174, 174)
+    _close(r28.hard_ops[0], 909451.6611215536, 1e-12)
+    _close(r28.hard_ops[0], i["c_t"] * 36 * 20, 1e-12)
+    # the centering layer as its own gates: S on the top qubit, T on the next, rotations below
+    assert [m.last_centering_counts(n) for n in (1, 2, 3, 4)] == [(0, 0), (0, 1), (1, 1), (2, 1)]
+    assert (i["last_centering_rot"], i["last_centering_t"]) == (72, 36)
+    # record: the first-order circuit of before the ruling kept the last centering layer (911,117 T)
+    assert i["n_rot_with_last_centering_layer"] == 39600 + 72
+    _close(i["t_with_last_centering_layer"], 911117.21, 1e-8)
+    t_rot = m.t_per_rotation(m.eps_rot_for(39672, 1e-2), "rus")
+    _close(i["t_with_last_centering_layer"], 39672 * t_rot + 46080 + 36, 1e-12)
+    assert round(i["t_with_last_centering_layer_over_headline"], 4) == 1.0018
+    _close(i["family_8x8_nphi4_t_with_last_centering_layer"], i["family_8x8_nphi4_t_raw"] + 64, 1e-12)   # 64 T gates
+    _close(i["family_8x8_nphi16_t_with_last_centering_layer"], 975311.11, 1e-8)
+    # a readout outside the field basis needs one more diagonal layer and the last centering layer (model call only)
+    assert i["half_diagonal_layer_rot"] == 36 * (15 + 32) == 1692
+    t_rot = m.t_per_rotation(m.eps_rot_for(39600 + 1692 + 72, 1e-2), "rus")
+    _close(i["t_second_order_any_readout"], (39600 + 1692 + 72) * t_rot + 46080 + 36, 1e-12)
+    assert round(i["t_second_order_any_readout_over_headline"], 3) == 1.044
+    assert any("second-order field-basis product" in n and "field basis" in n for n in r28.notes)
+    row = m.INSTANCE_ROWS(a, "2028", r28)[0]
+    assert "ruling 2026-12-19" in row[3]["note"] and row[2] == r28.hard_ops
+
+
+def test_ruling_2026_12_19_workspace_is_fourier_transform_workspace(a, r28):
+    """R3: the 30 ancillas are the AND ancillas of the QFTs. The count stays 30, the register 174, and the T-depth
+    input is unchanged. The circuit's own depths are records."""
+    i = r28.intermediates
+    n = a.n_anc_2028
+    assert n.value == 30 and n.prov is Provenance.STATED
+    assert n.note.startswith("30 ancillas: Fourier-transform workspace") and "AND ancillas" in n.note
+    assert "was '~30 ancilla: Trotter control, basin projector'" in n.note        # the superseded label, kept
+    assert i["n_anc"] == 30 and i["lq"] == 174 == i["system_qubits"] + 30
+    assert (i["lq_one_ancilla"], i["lq_one_ancilla_per_site"]) == (145, 180)
+    # the factory.json input and the depth the walls use did not move
+    assert a.t_depth_2028.value == (5.4e3, 7.0e3) and a.t_depth_2028_ref_steps.value == 12
+    _close(i["t_depth_scaled"][0], 29700.0, 1e-12)
+    _close(i["t_depth_scaled"][1], 38500.0, 1e-12)
+    assert i["t_depth_per_shot"] == i["t_depth_scaled"]
+    # the circuit's depths: records with a source, used by no wall
+    for f in (a.t_depth_circuit_unlimited_2028, a.rotation_layers_circuit_2028):
+        assert f.prov is Provenance.ASSUMED and f.src == "circuits/ch08_scalar_bubble/counts.json"
+        assert "RECORD, not used by any wall" in f.note
+    assert a.rotation_layers_circuit_2028.value == (1322, 1369)
+    _close(i["t_depth_circuit"][0], 1322 * i["t_per_rotation"], 1e-12)       # 28,823 with 30 rotations in flight
+    _close(i["t_depth_circuit"][1], 1369 * i["t_per_rotation"], 1e-12)       # 29,847 with 29
+    assert [round(x) for x in i["t_depth_circuit"]] == [28823, 29847]
+    assert [round(x, 3) for x in i["t_depth_circuit_over_input_low"]] == [0.970, 1.005]
+    assert [round(x, 3) for x in i["t_depth_circuit_unlimited_over_input"]] == [0.563, 0.435]
+    moved = replace(a, rotation_layers_circuit_2028=m.Assumed((2000, 3000)), t_depth_circuit_unlimited_2028=m.Assumed(5e4))
+    r = m.model(moved, "2028")
+    assert r.wall_time_s == r28.wall_time_s and r.hard_ops == r28.hard_ops and r.lq == r28.lq
+    assert r.intermediates["f_star"] == i["f_star"] and r.intermediates["floor_wall_s"] == i["floor_wall_s"]
+    # against the explicit circuit
+    c = _circuit_json("counts.json")
+    inst = c["instances"]["bubble_6x6_nphi16"]
+    head = inst["variants"][c["headline"]["variant"]]
+    assert head["logical_qubits"] == 174 and head["workspace_qubits"] == 30
+    _close(head["t_depth"], float(a.t_depth_circuit_unlimited_2028.lo), 1e-6)
+    assert head["rotation_layers"] == 740
+    assert (head["rotation_layers_width_capped"]["30"], head["rotation_layers_width_capped"]["29"]) == (1322, 1369)
+    _close(head["t_depth_width_capped_estimate"]["30"], i["t_depth_circuit"][0], 1e-12)
+    _close(head["t_depth_width_capped_estimate"]["29"], i["t_depth_circuit"][1], 1e-12)
+    sweep = inst["workspace_sweep"]
+    assert sweep["1"]["logical_qubits"] == i["lq_one_ancilla"] and sweep["36"]["logical_qubits"] == i["lq_one_ancilla_per_site"]
+    for w in sweep.values():                                 # the workspace changes the depth and no count
+        _close(w["t_total"], r28.hard_ops[0], 1e-12)
+
+
+def test_ruling_2026_12_19_nphi4_row_is_a_gate_count_only(a, r28):
+    """R4: the N_phi = 4 family row stays, marked as a gate count only."""
+    i = r28.intermediates
+    rows = {label: (lq, t, extra) for label, lq, t, extra in m.INSTANCE_ROWS(a, "2028", r28)}
+    lq, t, extra = rows[r"family $8^2$, $N_\phi{=}4$"]
+    assert lq == (158, 158)
+    _close(t[0], 194392.3892884973, 1e-12)
+    assert "Gate count only (ruling 2026-12-19)" in extra["note"]
+    assert "1.58" in extra["note"] and "0.53" in extra["note"] and "61%" in extra["note"]
+    assert "Gate count only" not in rows[r"family $8^2$, $N_\phi{=}16$"][2]["note"]
+    assert i["family_8x8_nphi4_gate_count_only"] is True
+    assert (i["family_8x8_nphi4_grid_spacing"], i["family_8x8_nphi4_site_width"]) == (1.58, 0.53)
+    assert round(i["family_8x8_nphi4_grid_spacing_over_site_width"], 1) == 3.0
+    assert i["family_8x8_nphi4_first_gap_error"] == 0.61
+    # no Toffoli at two qubits per site, so the circuit uses no ancilla: 128 qubits against the row's 158
+    assert i["family_8x8_nphi4_n_toffoli"] == 0 and i["family_8x8_nphi4_system_qubits"] == 128
+    assert i["family_8x8_nphi4_lq"] - i["family_8x8_nphi4_system_qubits"] == int(a.n_anc_2028.lo)
+    for f in (a.family_nphi4_grid_spacing, a.family_nphi4_site_width, a.family_nphi4_first_gap_error):
+        assert f.prov is Provenance.ASSUMED and f.src.startswith("circuits/ch08_scalar_bubble/")
+    # against the explicit circuit and its independent check
+    d = _circuit_json("counts.json")["instances"]["family_8x8_nphi4"]["digitization"]
+    assert round(d["dphi"], 2) == a.family_nphi4_grid_spacing.value
+    assert round(d["sigma_phi"], 2) == a.family_nphi4_site_width.value
+    osc = _circuit_json("independent_check.json")["physics"]["oscillator_family_8x8_nphi4"]
+    assert round(-osc["relative_error_of_first_gap"], 2) == a.family_nphi4_first_gap_error.value
+    fine = _circuit_json("independent_check.json")["physics"]["oscillator_bubble_6x6_nphi16"]
+    assert abs(fine["relative_error_of_first_gap"]) < 1e-4            # N_phi = 16 resolves the same oscillator
+
+
+def test_ruling_2026_12_19_conventions_kept(a, r28):
+    """R5: 7 T per Toffoli (the 4 T of a measured AND is not adopted) and measured uncompute of the controlled
+    phases, stated as the model's convention."""
+    i = r28.intermediates
+    assert a.toffoli_convention.value == "textbook" and m.toffoli_t(1, a.toffoli_convention.value) == 7
+    assert "4 T of a measured AND is not adopted" in a.toffoli_convention.note
+    assert "model's convention" in m.qft_cost.__doc__ and "uncomputed by measurement (0 T)" in m.qft_cost.__doc__
+    assert [m.qft_toffolis(n) for n in (1, 2, 3, 4, 5)] == [0, 0, 1, 3, 6]
+    assert m.qft_cost(4, 7.0) == (1, 3 * 3 + 2 * 8 + 1 * 7)              # one Toffoli per controlled phase at k >= 2
+    assert i["n_toffoli"] == 2 * 3 * 720 == 4320
+    assert i["n_t_exact"] == 46080 and i["n_t_gates"] == 46080 - 7 * 4320 == 15840
+    # a unitary uncompute is a second Toffoli per controlled phase
+    _close(i["t_unitary_uncompute"], r28.hard_ops[0] + 7 * 4320, 1e-12)
+    assert round(i["t_unitary_uncompute"]) == 939692 and round(i["t_unitary_uncompute_over_headline"], 3) == 1.033
+
+
+@pytest.mark.parametrize("name", list(CIRCUIT_INSTANCES))
+def test_model_equals_the_explicit_circuit_line_item_by_line_item(a, r28, name):
+    """Ruling 2026-12-19: with the last centering layer omitted the headline circuit and the model agree on every
+    line item. The circuit side is the gate walk recorded in circuits/ch08_scalar_bubble/counts.json, the model
+    side is computed here. One item differs and is not forced: the N_phi = 4 circuit uses no ancilla."""
+    c = _circuit_json("counts.json")
+    assert c["headline"]["variant"] == "measure_second_order_readout_dropped"
+    assert (c["headline"]["cphase"], c["headline"]["boundary"], c["headline"]["product"]) == \
+        ("measure", "readout_dropped", "second_order")
+    inst = c["instances"][name]
+    w = inst["variants"][c["headline"]["variant"]]
+    v_key, steps_key, n_phi_key, label = CIRCUIT_INSTANCES[name]
+    v, steps, n_phi = (int(getattr(a, k).lo) for k in (v_key, steps_key, n_phi_key))
+    assert (inst["n_steps"], inst["n_phi"], math.prod(inst["dims"])) == (steps, n_phi, v)
+    p = m.price_instance(a, v, steps, n_phi, 0, 2)
+    ss, n_q = p["site_steps"], p["n_q"]
+    b = w["blocks"]
+    assert set(b) == {"onsite", "link", "pi2", "qft", "qft_inv"}          # no centering layer of its own
+    # rotations term by term
+    assert b["onsite"]["n_rot"] == p["rot_by_term"]["scalar_onsite_polynomial"] * ss
+    assert b["link"]["n_rot"] == p["rot_by_term"]["scalar_gradient_links"] * ss
+    assert b["pi2"]["n_rot"] == p["rot_by_term"]["scalar_kinetic_pi2_zz"] * ss
+    assert b["qft"]["n_rot"] + b["qft_inv"]["n_rot"] == p["rot_by_term"]["scalar_qft_controlled_phase"] * ss
+    assert all(b[k]["n_toffoli"] == 0 and b[k]["n_t_fixed"] == 0 for k in ("onsite", "link", "pi2"))
+    # Toffolis and T gates of the Fourier transforms
+    assert w["n_toffoli"] == b["qft"]["n_toffoli"] + b["qft_inv"]["n_toffoli"] == 2 * m.qft_toffolis(n_q) * ss
+    assert 7 * w["n_toffoli"] + w["n_t_fixed"] == p["t_exact_scalar"] * ss
+    # totals
+    assert w["n_rot"] == p["n_rot_shot"]
+    _close(w["eps_rot"], p["eps_rot"], 1e-12)
+    _close(w["c_rot"], p["t_rot"], 1e-12)
+    _close(w["t_per_site_step"], p["c_t"], 1e-12)
+    _close(w["t_total"], p["t_raw"], 1e-12)
+    _close(w["t_total"], 7 * w["n_toffoli"] + w["n_t_fixed"] + w["n_rot"] * p["t_rot"], 1e-12)
+    rows = {lbl: (lq, t) for lbl, lq, t, _ in m.INSTANCE_ROWS(a, "2028", r28)}
+    _close(w["t_total"], rows[label][1][0], 1e-12)
+    assert w["data_qubits"] == v * m.qubits_per_site(n_phi, 0)
+    if name == "family_8x8_nphi4":
+        assert w["logical_qubits"] == 128 and rows[label][0] == (158, 158)
+        assert w["line_items_differing_from_model"] == ["logical qubits"]
+    else:
+        assert (w["logical_qubits"],) * 2 == rows[label][0]
+        assert w["line_items_differing_from_model"] == []
+    # the variants the ruling did not adopt, against the model's records
+    i = r28.intermediates
+    keep = {"bubble_6x6_nphi16": i["t_with_last_centering_layer"],
+            "family_8x8_nphi4": i["family_8x8_nphi4_t_with_last_centering_layer"],
+            "family_8x8_nphi16": i["family_8x8_nphi16_t_with_last_centering_layer"]}[name]
+    first = inst["variants"]["measure_exact"]                  # the first-order circuit of before the ruling
+    assert (first["product"], first["boundary"]) == ("first_order", "exact")
+    _close(first["t_total"], keep, 1e-12)
+    _close(inst["variants"]["measure_second_order_exact"]["t_total"], keep, 1e-12)
+    rot, t = m.last_centering_counts(n_q)
+    assert (first["blocks"]["centering_out"]["n_rot"], first["blocks"]["centering_out"]["n_t_fixed"]) == (v * rot, v * t)
+    unitary = inst["variants"].get("toffoli_second_order_readout_dropped")
+    if unitary is None:                                        # no Toffoli at N_phi = 4, so no unitary variant
+        assert name == "family_8x8_nphi4" and w["n_toffoli"] == 0
+    else:
+        assert unitary["n_toffoli"] == 2 * w["n_toffoli"] and unitary["n_rot"] == w["n_rot"]
+        _close(unitary["t_total"], p["t_raw"] + 7 * w["n_toffoli"], 1e-12)
+    if name == "bubble_6x6_nphi16":
+        _close(unitary["t_total"], i["t_unitary_uncompute"], 1e-12)
+        early = inst["early_time_circuit"]
+        assert early["n_steps"] == i["slope_early_steps"] == 10
+        _close(early[c["headline"]["variant"]]["t_total"], i["slope_t_early"], 1e-12)
+        _close(early["campaign_seconds"]["circuit"], r28.wall_time_s[0], 1e-12)
+

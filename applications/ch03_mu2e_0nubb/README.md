@@ -10,11 +10,13 @@ The chapter asks what a fault-tolerant machine costs to compute nuclear matrix e
 
 The model has three eras (`model(a, era)`, lines 1996-2004):
 
-- **2028 benchmark** (`_model_2028`): the 4He dipole operator, the proton charge monopole Σ_i ½(1+τ3,i) j0(q r_i) at q = m_μ, in the 10-orbital 0s-0p-1s0d space (40 qubits). The ground state is not prepared: it is loaded from D classically computed configurations, and the load is counted. The observable is ⟨Ψ0|O|Ψ0⟩ by a Hadamard test on one controlled query of the block encoding. Result: 120-170 LQ, 1.7e4-1.0e5 T per shot over D = 100-600.
+- **2028 benchmark** (`_model_2028`): the 4He dipole operator, the proton charge monopole Σ_i ½(1+τ3,i) j0(q r_i) at q = m_μ, in the 10-orbital 0s-0p-1s0d space (40 qubits). The ground state is not prepared: it is loaded from D classically computed configurations, and the load is counted. The observable is ⟨Ψ0|O|Ψ0⟩ by a Hadamard test on one controlled query of the block encoding. Result: 120-170 LQ, 1.2e4-8.9e4 T per shot over D = 100-600 (1.7e4-1.0e5 before the ruling of 2026-12-19).
 - **2033 target** (`_model_2033`): the 27Al μ→e element in the sd valence space (6 orbitals, 24 qubits), state preparation by projection plus one controlled operator query per shot. Result: 74-174 LQ, 1.12e9-4.66e9 T per shot (1.1-4.7x the 1e9 budget, a near miss since the Pauli-string Trotter step of 2026-11-13; was 1.05e8-4.40e8). The 2033 era also carries the 48Ca/48Ti pf pair (15-64x, co-design) and a 48Ca 0νββ validation ladder in truncated pf spaces.
 - **Co-design** (`_model_codesign`): the converged 27Al calculation at e_max = 8-10 (165-286 orbitals, 660-1144 system qubits, 2.3e14-7.5e15 T per preparation), plus the jj44, jj55 and 100Mo/100Ru 0νββ pairs at 9.9-170x the 2033 budget.
 
 **2026-11-13 change (author ruling).** Each Trotter step is one synthesized rotation per Pauli string of the two-body Hamiltonian (`hamiltonian_strings`, the structured count in `pauli/`, checked against explicit Jordan-Wigner algebra), not N_orb^4. Strings per step: sd 12900 (N_orb^4 = 1296), f7p3 9620, f7p3p1 18230, pf 82940, jj44 53854, 100Mo/Ru 114909, jj55 216072, e_max = 3 767264, 4 6183358, 8 1944122242, 10 14842974100 (`pauli/strings_*.json`; e_max = 8, 10 counted on a 32-core host in 97 s and 303 s). Section 4 below is updated; the later sections (validation ladder, instance rows, checks table) quote pre-change values in places, and the tests carry the current ones. 100Mo/100Ru at the measured 0+ gaps (ENSDF 0.695 and 1.130 MeV, each projection at its own gap) is x51-100 (`multiple_mo_ru_measured_gaps`).
+
+**2026-12-19 change (author ruling, after the explicit circuit).** A gate-level circuit of the 2028 shot ([`circuits/ch03_he4_dipole_hadamard`](../../circuits/ch03_he4_dipole_hadamard)) showed that the model counted more than the shot needs. The ruling changed five things. The insertion counts the dipole's own 24 strings, not a bound of 128. The plain Hadamard-test shot has no PREPARE†. The load is counted as it is built (`sos_load_counted`), not by the source's bound. Erasure of each AND by a mid-circuit measurement is the chapter's stated convention, with the Toffoli at 7 T. The T-depth headline stays the AND-tree depth, which was not built, and the depth of the built ladder is recorded next to it. The 2028 headline moved from 17020-100516 T to 11658-89498 T, and the largest D under the 1e5 reference count moved from 596 to 671. Every superseded value stays in the model as a named intermediate (`superseded_2026_12_19`, `ruling_2026_12_19_steps`). The LQ band, the shot count, the ⁷Li instance and the 2033 rows did not change. Sections 4.1, 4.2, 5, 6 and 7 carry the new 2028 values. The paper chapter still prints the old ones.
 
 ## 2. How to run
 
@@ -35,16 +37,16 @@ python applications/ch03_mu2e_0nubb/light/light_nuclei.py 7Li 3 4 1 1 2
 python applications/ch03_mu2e_0nubb/light/light_nuclei.py 4He 2 2 0 0 10    # reproduces the 4He D and dipole; non-dipole proxies vanish
 ```
 
-The model needs numpy and scipy (oscillator integrals in `he4_dipole` and `al27_dipole_sd`) and sympy (Clebsch-Gordan coefficients in `_cg`, used by the 2033 operator string counts). The `--chapter ch03` report has three blocks. ASSUMPTIONS lists the 101 inputs with value, provenance and source. INSTANCES lists the seven rows the chapter writes to `resources.json`. EXPORTS gives, per era, the headline LQ and T against the published box (`[ok]` when inside its tolerance), shots, wall time, ε_l, T-depth, F* (= N_T/D_T, the number of factories the circuit can keep busy), the factory-limited floor (EXPORTS' `f_star` pairs the low-T end with the high-depth end and vice versa, so it is a wider band than the per-end F* quoted below, which the model keeps as `f_star_per_end`: 7.1-14.3 in 2028, 11.8 in 2033), and the primitive breakdown with its T sum. The run takes a few seconds.
+The model needs numpy and scipy (oscillator integrals in `he4_dipole` and `al27_dipole_sd`) and sympy (Clebsch-Gordan coefficients in `_cg`, used by the 2033 operator string counts). The `--chapter ch03` report has three blocks. ASSUMPTIONS lists the 110 inputs with value, provenance and source. INSTANCES lists the seven rows the chapter writes to `resources.json`. EXPORTS gives, per era, the headline LQ and T against the published box (`[ok]` when inside its tolerance), shots, wall time, ε_l, T-depth, F* (= N_T/D_T, the number of factories the circuit can keep busy), the factory-limited floor (EXPORTS' `f_star` pairs the low-T end with the high-depth end and vice versa, so it is a wider band than the per-end F* quoted below, which the model keeps as `f_star_per_end`: 14.7-18.2 in 2028, 11.8 in 2033), and the primitive breakdown with its T sum. The run takes a few seconds.
 
-The test file runs 57 tests and skips 15 in this repository. The skips are the parts of tests that compare against the chapter's `.tex`, which is not shipped here; numeric assertions placed before the skip still run. Next to the paper source all 72 pass.
+The test file runs 66 tests and skips 16 in this repository. The skips are the parts of tests that compare against the chapter's `.tex`, which is not shipped here; numeric assertions placed before the skip still run. Next to the paper source the 16 run as well. One then fails until the chapter is rewritten: `test_printed_strings_are_in_the_tex`, on the two wall-time strings of the 2028 box (`box_t_shot_2028`, `box_wall_2028`). The other assertions on the 2028 chapter text hold the text of before the ruling of 2026-12-19 and need new pins with the chapter.
 
 ## 3. Assumptions
 
-`Assumptions` (lines 233-546) is one frozen dataclass of 106 `Tagged` fields:
+`Assumptions` (lines 233-546) is one frozen dataclass of 110 `Tagged` fields:
 
 - 23 Cited: a published source gives the value, and the source column is its bibliography key.
-- 40 Assumed: a working assumption the chapter declares.
+- 44 Assumed: a working assumption the chapter declares.
 - 43 Stated-not-derived: the chapter prints the value without derivation. The source is `app11:NN`, a reference into the chapter source; the tests match the printed strings by content, not by line.
 
 Fields marked COMPUTED in the note are Assumed because they come from exact diagonalizations run outside this repository; the source names the output file. `insertion_t_per_toffoli` (7 T per Toffoli) is the report-wide convention stated in the top-level README; its source string names an entry in the paper's convention log. That log is not shipped. The diagonalizations named by the COMPUTED fields are in `gaps/`: the 48Ca/48Ti gaps, the 27Al gaps and readout inputs, and the 4He data size, with their drivers, `gaps/reproduce.sh` to regenerate them, and `gaps/compare.py`, which checks each output against the model (all 20 match; see `gaps/README.md`). `kb3g/` holds the pinned interaction download and the lambda/|M| ladder. `__post_init__` (lines 568-587) rejects a non-positive value in any field, a range in any of the 69 fields listed in `_SCALAR_FIELDS`, a mis-ordered gap band, a Trotter step longer than the shortest τ_gs, an LCU of fewer than two terms, and a fault budget outside (0, 1].
@@ -128,10 +130,14 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `he4_d_fid99` | (15, 17) | Assumed | applications/ch03_mu2e_0nubb/gaps/he4D_u1.0_s1.0_b{10.0,2.0}.json | COMPUTED: D for fidelity 0.99 (beta = 10, 2) |
 | `he4_d_fid999` | (77, 103) | Assumed | applications/ch03_mu2e_0nubb/gaps/he4D_u1.0_s1.0_b{2.0,10.0}.json | COMPUTED: D for fidelity 0.999 (beta = 2, 10) |
 | `he4_d_dipole_1pct` | 1 | Assumed | applications/ch03_mu2e_0nubb/gaps/he4D_u1.0_s1.0_b{2.0,10.0}.json | COMPUTED: the single largest configuration already gives the dipole <O> within 1% (0.1% needs D = 11), both beta |
+| `li7_d_fid99` | (248, 359) | Assumed | applications/ch03_mu2e_0nubb/light/light_7Li_b{10.0,2.0}_n99.json | COMPUTED: 7Li D for fidelity 0.99 (beta = 10, 2) |
+| `li7_d_fid999` | (1978, 2801) | Assumed | applications/ch03_mu2e_0nubb/light/light_7Li_b{10.0,2.0}_n99.json | COMPUTED: 7Li D for fidelity 0.999 (beta = 10, 2) |
+| `li7_d_bias_fid99` | (0.0114, 0.0131) | Assumed | applications/ch03_mu2e_0nubb/light/light_7Li_b{10.0,2.0}_n99.json | COMPUTED: largest relative error of the six proton insertions on the truncated state at D_fid99 (Delta_1 at both beta) |
 | `qrom_passes` | (2, 3) | Assumed | app11:126 | lookup-only accounting (load, uncompute, optional verification pass), kept for comparison; the priced shot makes one complete load (loads_per_shot) |
 | `loads_per_shot` | 1 | Assumed | app11:126 | derived here: one complete load per shot; it erases its own index and the test measures, so nothing is uncomputed |
 | `load_angle_error` | 0.01 | Assumed | arxiv_1709_06648 | angle-rounding error of the load, 2 pi L / 2^b (Low, Kliuchnikov and Schaeffer); set equal to the per-shot synthesis budget |
 | `mlae_estimator_constant` | 1.0 | Cited | arxiv_1904_10246 | Cramer-Rao bound with every circuit at m_max (Fisher_final); the LIS schedule k = 0..K is a sensitivity (mlae_lis_*) |
+| `circuit_ladder_t_depth` | (1578.81, 12665.81) | Assumed | circuits/ch03_he4_dipole_hadamard/counts.json without_prepare_dagger.circuit.D{100,600}_measured.t_depth | COMPUTED: T-depth of the explicit circuit of the shot without PREPARE^dag at D = 100 and D = 600, measured AND erasure: 1563 and 12650 Toffoli layers plus one rotation layer at the circuit's c_T = 15.81. The index erasure is a Toffoli ladder. A record: the headline T-depth is the AND-tree input |
 
 #### 2028 benchmark: the 4He dipole operator
 
@@ -175,6 +181,8 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `gap_0plus_pf_ti48_mev` | 4.264629 | Assumed | applications/ch03_mu2e_0nubb/gaps/gap_kb3g_pf_48Ti_J0.0.json | COMPUTED: 48Ti, KB3G in full pf (M-dim 634744) |
 | `gap_0plus_ensdf_ca48_mev` | 4.283 | Cited | ENSDF | 48Ca first excited 0+ (4283 keV); comparison only, the priced gaps are KB3G |
 | `gap_0plus_ensdf_ti48_mev` | 2.997 | Cited | ENSDF | 48Ti first excited 0+ (2997 keV); comparison only, the priced gaps are KB3G |
+| `gap_0plus_ensdf_mo100_mev` | 0.695 | Cited | ENSDF | 100Mo first excited 0+ (695 keV), shape-coexisting prolate band |
+| `gap_0plus_ensdf_ru100_mev` | 1.13 | Cited | ENSDF | 100Ru first excited 0+ (1130 keV), the 2nubb excited-state final level |
 | `eps_simplified` | 0.3 | Assumed | app11:161 | 30% statistical error on \|M\| for the 0nubb first light |
 | `lam_over_m_f7p3` | 197.0375 | Assumed | kb3g/lam_kb3g_f7p3.json | lambda/\|M\| in f7/2 p3/2, computed with KB3G ground states for the companion study's two-body operator (GXPF1A 145.7; the schematic toy gave 69.1) |
 | `p_ref_f7p3` | 0.98249 | Assumed | kb3g/lam_kb3g_f7p3.json | closed-f7/2 reference overlap \|<ref\|48Ca gs>\|^2 in f7/2 p3/2, KB3G (GXPF1A 0.983; the toy gave 0.93) |
@@ -200,7 +208,7 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `ext_qubitization_pb208_toffoli` | 30000000000.0 | Cited | arxiv_2607_21563 | '~3e10 ... 102-orbital 208Pb-core space' |
 | `nme_spread` | 3 | Cited | arxiv_2308_15634 | 'factor-three spread across nuclear models' |
 
-106 fields: Cited 23, Stated-not-derived 43, Assumed 40
+110 fields: Cited 23, Stated-not-derived 43, Assumed 44
 
 ## 4. How the numbers are built
 
@@ -210,37 +218,41 @@ Two conventions from `estimates/common.py` run through everything. A synthesized
 
 `register` (lines 638-644) returns 4 N_orb system qubits for every cell. Parent and daughter of a 0νββ pair share one Fock register, since the operator only changes how many protons and neutrons fill the same orbitals. LQ = 4 N_orb + N_anc with N_anc = 50-150 (2033) or 80-130 (2028). The cells: 4He 40, 27Al sd 24, pf 40, jj44 44, jj55 64. 100Mo/100Ru puts protons in jj44 and neutrons in jj55, 22 + 32 = 54 modes, so N_orb = 13.5 (`n_orb_mo_ru`, lines 647-651). The oscillator ladder has (e+1)(e+2)(e+3)/6 spatial orbitals (`ho_spatial_orbitals`, lines 654-656): 20, 35, 165, 286 at e_max = 3, 4, 8, 10. The co-design flagship LQ is the system register alone, 660-1144 (710-1294 with ancillae).
 
-The 2028 register is counted stage by stage (`_model_2028`, lines 1494-1502; pinned by `test_2028_register`). The insertion stage holds 40 system + 7 LCU address + 7 unary-iteration AND ancillae + 1 test qubit = 55. The load needs 5L - 3 = 47 ancillae at L = ⌈log2 600⌉ = 10 (`sos_load_ancillae`, lines 1006-1009), 87 in all. While the amplitude angles are applied it holds 40 + 10 + (3b - 1) = 88 with b = 13, the peak. Under amplitude estimation the reflection about |0⟩ acts on 40 + 10 + 7 + 1 = 58 qubits with 56 AND ancillae, 114, plus the 13-qubit phase-gradient state: 127. All sit inside the 120-170 LQ budgeted register and the 150-250 LQ reference.
+The 2028 register is counted stage by stage (`_model_2028`, pinned by `test_2028_register`). The insertion stage holds 40 system + 5 LCU address + 5 unary-iteration AND ancillae + 1 test qubit = 51. It was 55 with the 7 address qubits of the 128-string bound. The load needs 5L - 3 = 47 ancillae at L = ⌈log2 600⌉ = 10 (`sos_load_ancillae`), 87 in all. While the amplitude angles are applied it holds 40 + 10 + (3b - 1) = 88 with b = 13, the peak. Under amplitude estimation the reflection about |0⟩ acts on 40 + 10 + 5 + 1 = 56 qubits with 54 AND ancillae, 110, plus the 13-qubit phase-gradient state: 123. All sit inside the 120-170 LQ register and the 150-250 LQ reference. The explicit circuit allocates 91 qubits at D = 100 and 106 at D = 600, since it keeps the phase-gradient register through the shot.
 
 ### 4.2 2028 benchmark: T per shot
 
-The shot is one controlled block-encoding query plus one complete state load (`_model_2028`, lines 1465-1755).
+The shot is one complete state load plus one controlled query of the block encoding (`_model_2028`, `hadamard_shot_2028`). The values are those of the ruling of 2026-12-19. The old ones are given at the end of each paragraph.
 
-**Insertion** (`insertion_cost`, lines 720-759). The LCU is truncated at Γ = 128 strings, so the address has k = ⌈log2 Γ⌉ = 7 qubits. PREPARE is a rotation tree of 2^k - 1 = 127 R_y; PREPARE and PREPARE† give 254 rotations. SELECT is unary iteration controlled on the test qubit, Γ - 1 = 127 Toffolis (Babbush et al. 2018); the Pauli targets are Clifford. A Hadamard test on the controlled query returns ⟨O⟩/λ exactly, so there is one query and no signal-processing phases (`be_queries_2028` = 1). With N_rot = 254, ε_rot = 6.27e-3 and c_T = 17.61 (the insertion is synthesized at its own 254 rotations; the 10 load rotations below use the shot's 264, c_T = 17.65, a difference of about 10 T), so T_ins = 254 × 17.61 + 127 × 7 = 4474 + 889 = 5363 T, 0.054 of the 1e5 cap. The same count at Γ = 256 and 512 gives 0.11 and 0.23 of the cap; the full one-body operator on 40 modes (Γ = 1600 real, 3160 complex) gives 0.93-1.9. The dipole's own 24 strings would cost 1181 T; the 128-string cap leaves room for the other five operator categories, whose string counts are not derived.
+**Insertion** (`insertion_cost`). The LCU is the dipole's own Γ = 24 strings, thus the address has k = ⌈log2 Γ⌉ = 5 qubits. PREPARE is a rotation tree of 2^k - 1 = 31 R_y. The plain Hadamard-test shot has no PREPARE†: the block acts on the address register after the controlled SELECT and only the test qubit is measured. SELECT is unary iteration controlled on the test qubit, Γ - 1 = 23 Toffolis (Babbush et al. 2018). The Pauli targets are Clifford. A Hadamard test on the controlled query returns ⟨O⟩/λ exactly, thus there is one query and no signal-processing phases (`be_queries_2028` = 1). The shot has N_rot = 41 rotations, the 31 of PREPARE and the 10 of the load, and all are synthesized at one tolerance: ε_rot = 1.56e-2 and c_T = 16.10. T_ins = 31 × 16.10 + 23 × 7 = 499 + 161 = 660 T, 0.0066 of the 1e5 reference count. The explicit circuit needs 19 rotations for PREPARE, because 12 angles vanish for this operator. The ruling does not adopt that saving. Before the ruling the insertion was a Γ = 128 bound with the PREPARE pair: 254 rotations at c_T = 17.61 and 127 Toffolis, 5363 T (`t_insertion_gamma128_bound`). The bound covered the one-body proxies of the other five responses, which have 12 to 52 strings (`LI7_PROXIES`) and whose expectation values vanish in ⁴He. With a 52-string insertion the shot is 12404-90244 T and the largest D is 666 (`hard_ops_widest_proxy`), a record. The shot count and the wall time of the six insertions use the dipole's shot. The same bound at Γ = 256 and 512 gives 0.11 and 0.23 of the reference count, and the full one-body operator on 40 modes (Γ = 1600 real, 3160 complex) gives 0.93-1.9.
 
-**Load** (`sos_load_toffoli`, lines 994-1003). The complete sparse-state load of Fomichev et al. (arXiv:2310.18410) writes D configurations and their amplitudes and erases the index in (2L - 2)D + 2^(L+1) + D Toffolis, with L = ⌈log2 D⌉. With one load per shot that is 1556 Toffolis (10892 T) at D = 100 and 13448 (94136 T) at D = 600. The source leaves the amplitude-angle rotations of its 2^(L+1) step unpriced; `load_angle_cost` (lines 1012-1036) adds them following Low, Kliuchnikov and Schaeffer. It uses L phase-gradient additions of b bits, b - 1 Toffolis each, with b = ⌈log2(2πL / 0.01)⌉ = 13, plus b - 3 = 10 synthesized rotations and one T for the phase-gradient state. At D = 100 (L = 7) that is 84 Toffolis + 10 rotations at c_T = 17.65 + 1 T = 765 T; at D = 600 (L = 10) it is 120 Toffolis and the same 10 rotations, 1017 T.
+**Load** (`sos_load_counted`). The complete sparse-state load of Fomichev et al. (arXiv:2310.18410) writes D configurations and their amplitudes and erases the index. With L = ⌈log2 D⌉ the model counts it as the explicit circuit builds it. Step 1 looks up the angle of each level by unary iteration over the n prefixes that hold an index below D, n - 2 ANDs per lookup and two lookups per level: 178 Toffolis at D = 100 and 1168 at D = 600. Step 2 is unary iteration over the D configurations, D - 2. Step 5 erases the index with one (2L - 1)-controlled flip per index except index 0, (D - 1)(2L - 2). With one load per shot that is 1464 Toffolis (10248 T) at D = 100 and 12548 (87836 T) at D = 600. The source's bound (2L - 2)D + 2^(L+1) + D gives 1556 and 13448 Toffolis and stays in the model as a record (`sos_load_toffoli`, `load_t_range_source_bound`). The source does not count the amplitude-angle rotations of step 1. `load_angle_cost` adds them following Low, Kliuchnikov and Schaeffer. It uses L phase-gradient additions of b bits, b - 1 Toffolis each, with b = ⌈log2(2πL / 0.01)⌉ = 13, plus b - 3 = 10 synthesized rotations and one T for the phase-gradient state. At D = 100 (L = 7) that is 84 Toffolis + 10 rotations at c_T = 16.10 + 1 T = 750 T. At D = 600 (L = 10) it is 120 Toffolis and the same 10 rotations, 1002 T.
 
-**Total.** hard_ops = 5363 + 10892 + 765 = 17020 T at D = 100 and 5363 + 94136 + 1017 = 100516 T at D = 600, 1.005x the cap; the largest D that fits is 596 (`d_break`). The primitive breakdown at D = 100, as `--chapter ch03` prints it:
+**Total.** hard_ops = 660 + 10248 + 750 = 11658 T at D = 100 and 660 + 87836 + 1002 = 89498 T at D = 600, 0.895 of the reference count. The largest D that fits is 671 (`d_break`). The shot has 1571 Toffolis at D = 100 and 12691 at D = 600, equal to the walked count of the explicit circuit, and as many mid-circuit measurements. Before the ruling the total was 17020 T and 100516 T, 1.005 of the reference count, with a largest D of 596. Rule by rule (`ruling_2026_12_19_steps`): 12827-96323 T with the dipole's strings (largest D 627), 12295-95791 T without PREPARE† (631), 11658-89498 T with the load as built (671). The primitive breakdown at D = 100, as `--chapter ch03` prints it:
 
 | primitive | count | T each | T |
 |---|---|---|---|
-| `sos_load_complete` | 1556 | 7 | 10892 |
+| `sos_load_step1_lookups` | 178 | 7 | 1246 |
+| `sos_load_step2_lookup` | 98 | 7 | 686 |
+| `sos_load_step5_erasure` | 1188 | 7 | 8316 |
 | `load_angle_cadd` | 84 | 7 | 588 |
-| `load_fourier_state` | 10 | 17.65 | 176.5 |
+| `load_fourier_state` | 10 | 16.10 | 161.0 |
 | `load_fourier_state_t` | 1 | 1 | 1 |
-| `prepare_rotation_tree` | 254 | 17.61 | 4474 |
-| `select_unary_iteration` | 127 | 7 | 889 |
-| `pauli_string_select_targets` | 128 | 0 | 0 |
+| `prepare_rotation_tree` | 31 | 16.10 | 499.1 |
+| `select_unary_iteration` | 23 | 7 | 161 |
+| `pauli_string_select_targets` | 24 | 0 | 0 |
 | `hadamard_test_frame` | 1 | 0 | 0 |
-| **sum** | | | **17020** |
+| **sum** | | | **11658** |
+
+Two records sit next to the headline. With the PREPARE pair, the block encoding as amplitude estimation reuses it, the shot is 12191-90031 T and the largest D is 667 (`hard_ops_block_encoding`). With every AND erased by a second Toffoli, the rule of the circuit directories of Chs. 2, 4, 5 and 7, it is 22655-178335 T, 1.78 times the reference count at D = 600, and the largest D is 368 (`hard_ops_toffoli_erasure`). The explicit circuit without PREPARE† has 11457 T and 89297 T, 0.983 and 0.998 of the model.
 
 D is the one physics input that moves this headline. The model carries an exact diagonalization of a schematic stand-in (Minnesota NN interaction plus a Lawson center-of-mass term, in the same 40 modes). It gives fidelity 0.99 at D = 15-17 and 0.999 at D = 77-103, and the largest single configuration already gives the dipole to 1% (`he4_d_*`, `d_he4_computed`). These sit at or below the priced band, so the band is conservative for that Hamiltonian; a chiral ground state is not checked.
 
 **Shots** (`he4_dipole`, lines 855-911). The operator matrix o_pq on the 40 modes uses oscillator radial integrals of j0(qr) at q = m_μ. The oscillator length b = 1.369 fm is fit to the 4He charge radius after removing the proton size and the center-of-mass term (`he4_oscillator_length`, lines 772-780). Its Jordan-Wigner form is the identity plus 24 strings (`jw_one_body_paulis`, lines 833-852), λ = 15.39. The identity coefficient c_0 = Tr(o)/2 is a known constant, so the encoded operator is O - c_0 with λ' = 7.79. For any two-proton state ⟨O⟩ lies in 1.361-1.844 (Z times the extreme eigenvalues of the proton block), so the shot factor (λ'/|⟨O⟩|)² lies in 17.9-32.8; the model takes the upper end, 32.76. At ε = 0.1 that is 100 × 32.76 = 3276 shots per operator and 19656 over the six Mu2e operator categories, each assumed to carry the dipole's factor.
 
-**Depth-capped amplitude estimation** (`mlae_2028`, lines 918-991). Each application of A is one load with its angle additions plus one query; the reflection S_0 on 58 qubits costs 56 Toffolis. The circuit of m = 2k+1 applications costs T(m) = m T_A + (m-1)/2 × 392 + (phase-gradient state, once), with the query rotations synthesized to the deepest circuit's budget, m × 254. The model solves for the largest odd m whose circuit fits under 1e5 at its own budget: m_max = 5 up to D = 128, 3 up to D = 221, 1 beyond. At D = 100 the deepest circuit is 86893 T, and the Cramér-Rao bound with every circuit at m_max gives 3276 / 25 = 131 circuits per operator, 786 in all. The state-independent band on ⟨O⟩ keeps m_max θ inside one monotone branch of sin²(mθ), 0.035 rad from its edge, so no shallow disambiguation circuits are needed.
+**Depth-capped amplitude estimation** (`mlae_2028`). Each application of A is one load with its angle additions plus one query with the PREPARE pair. The reflection S_0 on 56 qubits is 54 Toffolis. The circuit of m = 2k+1 applications has T(m) = m T_A + (m-1)/2 × 378 + (phase-gradient state, once), with the query rotations synthesized to the budget of the deepest circuit, m × 62. The model solves for the largest odd m whose circuit fits under 1e5 at its own budget: m_max = 7 up to D = 118, 5 up to D = 152, 3 up to D = 256, 1 up to D = 667. At D = 100 the deepest circuit is 86140 T, and the Cramér-Rao bound with every circuit at m_max gives 3276 / 49 = 67 circuits per operator, 401 in all. The state-independent band on ⟨O⟩ keeps m_max θ inside one monotone branch of sin²(mθ), 0.55 rad from its edge, thus no shallow disambiguation circuits are needed. No amplitude-estimation circuit was built. Before the ruling: m_max = 5 up to D = 128, a deepest circuit of 86893 T and 786 circuits.
 
-**Wall time** (`depth_2028_hadamard`, lines 1306-1322; `wall_one_machine`, lines 1361-1366). Per shot the time is max(N_T × 1 μs, D_T × 10 μs) + 0.1 ms: the T supply of the ten-factory baseline, or the T-depth at one reaction time per layer, whichever binds. The compiled T-depth runs PREPARE alongside the load, pipelines the rotation tree to 2^(k-1) c_T = 1127 layers, and erases the load index with an AND tree: D_T = 2382 at D = 100 and 7040 at D = 600. F* = N_T / D_T is 7.1 at D = 100 (below 10, so depth binds: 0.0239 s per shot) and 14.3 at D = 600 (T supply binds: 0.1006 s). The Hadamard-test run is 19656 shots, 470-1978 s (8-33 min) on one machine. The MLAE route at D = 100 has D_T = 7942, F* = 10.9, 0.087 s per circuit, 68 s in all. ε_l = 0.1 / N_T = 9.9e-7 to 5.9e-6.
+**Wall time** (`depth_2028_hadamard`, `wall_one_machine`). Per shot the time is max(N_T × 1 μs, D_T × 10 μs) + 0.1 ms: the T supply of the ten-factory baseline, or the T-depth at one reaction time per layer, whichever is longer. The compiled T-depth runs PREPARE alongside the load, pipelines the rotation tree to 2^(k-1) c_T = 258 layers, and erases the load index with an AND tree: D_T = 795 at D = 100 and 4920 at D = 600. F* = N_T / D_T is 14.7 at D = 100 and 18.2 at D = 600, thus the T supply sets the shot at both ends: 0.0118 s and 0.0896 s. The Hadamard-test run is 19656 shots, 231-1761 s (3.9-29 min) on one machine. The AND tree was not built. The explicit circuit erases the index with a Toffoli ladder on one shared workspace, and its T-depth is 1579 at D = 100 and 12666 at D = 600 (`circuit_ladder_t_depth`). With that depth F* is 7.4 and 7.1, the depth sets the shot, and the shot takes 0.0159 s and 0.1268 s, 312-2492 s for the run (`built_ladder`). These are records, not the headline. The MLAE route at D = 100 has D_T = 5778, F* = 14.9, 0.086 s per circuit, 35 s in all. ε_l = 0.1 / N_T = 1.1e-6 to 8.6e-6. Before the ruling: D_T = 2382 and 7040, 0.0239 s and 0.1006 s per shot, 470-1978 s for the run, 68 s for MLAE, ε_l = 9.9e-7 to 5.9e-6.
 
 ### 4.3 2033 and co-design: state preparation (Eq. Ngate11)
 
@@ -304,7 +316,7 @@ The 27Al shot is then the whole circuit at the shared tolerance: N_T = (N_rot,pr
 
 | era | label | LQ | T per shot | x budget | role |
 |---|---|---|---|---|---|
-| 2028 | 4He dipole Hadamard | 120-170 | 17020.3-100516.3 | | conditional on D (100-600) |
+| 2028 | 4He dipole Hadamard | 120-170 | 11658.1-89498.1 | | conditional on D (100-600) |
 | 2033 | 27Al sd (prep+insertion) | 74-174 | 1.0537e8-4.4036e8 | | fits |
 | 2033 | 48Ca/Ti (pf) | 90-190 | 1.7540e9-7.3050e9 | 1.75-7.30 | near miss; state prep only |
 | codesign | 76Ge/Se, 82Se/Kr (jj44) | 94-194 | 2.5971e9-1.0812e10 | 2.60-10.8 | co-design; state prep only |
@@ -312,17 +324,17 @@ The 27Al shot is then the whole circuit at the shared tolerance: N_T = (N_rot,pr
 | codesign | 100Mo/Ru (jj44 x jj55) | 104-204 | 6.0337e9-2.5095e10 | 6.03-25.1 | reach target |
 | codesign | flagship 27Al (e_max 8-10) | 660-1144 | 8.5324e13-3.3309e15 | 8.5e4-3.3e6 | system qubits only, per preparation |
 
-Table 1.1's Ch. 3 row quotes the 2028 and 2033 headlines (120-170 LQ, 1.7e4-1.0e5 T; 74-174 LQ, 1.1-4.4e8 T) and the 0νββ pairs at 1.8-11x, the pf low end to the jj44 high end of the rows above. The check of the table text lives with the paper.
+Table 1.1's Ch. 3 row quotes the 2028 and 2033 headlines (120-170 LQ and 1.7e4-1.0e5 T, the 2028 value of before the ruling of 2026-12-19, and 74-174 LQ, 1.1-4.4e8 T) and the 0νββ pairs at 1.8-11x, the pf low end to the jj44 high end of the rows above. The check of the table text lives with the paper.
 
-The boxes, as `PUBLISHED` holds them and as the model computes them:
+The boxes, as `PUBLISHED` holds them and as the model computes them. The 2028 rows give the values of the ruling of 2026-12-19, which the chapter does not print yet. The chapter's text of before the ruling is given below the table.
 
 | box | printed | model | tests that pin it |
 |---|---|---|---|
-| 2028 LQ | 120-170 | 120-170 (peak used 88; 127 under MLAE) | `test_published_is_the_box_as_printed`, `test_2028_register` |
-| 2028 T per shot | 1.7e4-1.0e5 | 17020-100516 | `test_2028_bottom_up_costing_is_the_box`, `test_2028_oracle_load_is_printed_separately`, `test_complete_load_counts` |
-| 2028 shots | 2.0e4 (or 7.9e2 MLAE circuits) | 19656 (786) | `test_2028_shots_and_wall_time`, `test_mlae_circuits_and_wall`, `test_mlae_depth_is_self_consistent` |
-| 2028 wall | 8-33 min (or 68 s MLAE) | 470-1978 s (68.4 s) | `test_2028_shots_and_wall_time`, `test_mlae_circuits_and_wall` |
-| 2028 time per shot | 0.024-0.10 s | 0.0239-0.1006 s | `test_2028_shots_and_wall_time` |
+| 2028 LQ | 120-170 | 120-170 (peak used 88, 123 under MLAE) | `test_published_is_the_box_as_printed`, `test_2028_register` |
+| 2028 T per shot | 1.2e4-8.9e4 | 11658-89498 | `test_2028_bottom_up_costing_is_the_box`, `test_2028_oracle_load_is_printed_separately`, `test_complete_load_counts`, `test_ruling_1219_model_equals_the_circuit_counts` |
+| 2028 shots | 2.0e4 (or 4.0e2 MLAE circuits) | 19656 (401) | `test_2028_shots_and_wall_time`, `test_mlae_circuits_and_wall`, `test_mlae_depth_is_self_consistent` |
+| 2028 wall | 4-29 min (or 35 s MLAE) | 231-1761 s (34.6 s) | `test_2028_shots_and_wall_time`, `test_mlae_circuits_and_wall` |
+| 2028 time per shot | 0.012-0.090 s | 0.0118-0.0896 s | `test_2028_shots_and_wall_time` |
 | 2033 LQ | 74-174 | 74-174 | `test_2033_registers` |
 | 2033 T per shot | 1.1e8-4.4e8 | 1.054e8-4.404e8 | `test_2033_al_sd_cell` |
 | 2033 ε_l | 2.3-9.5e-10 | 2.27e-10-9.49e-10 | `test_2033_al_sd_cell`, `test_fault_budget_is_applied_everywhere` |
@@ -335,15 +347,19 @@ The boxes, as `PUBLISHED` holds them and as the model computes them:
 | co-design LQ | ~700-1100 | 660-1144 | `test_codesign_flagship`, `test_codesign_flagship_fits_1000_lq_as_printed` |
 | co-design T | 8.5e13-3.3e15 | 8.532e13-3.331e15 | `test_codesign_flagship` |
 
-`test_instance_rows` pins the `resources.json` rows and their roles, and `test_printed_strings_are_in_the_tex` checks every string `printed(a)` returns against a fixed expected list (and, next to the paper, against the chapter text). The load-angle add-on (L, b, 765-1017 T, the D = 596 fit) is pinned by the load-angle test (test file, line 1440).
+`test_instance_rows` pins the `resources.json` rows and their roles, and `test_printed_strings_are_in_the_tex` checks every string `printed(a)` returns against a fixed expected list (and, next to the paper, against the chapter text). The load-angle add-on (L, b, 750-1002 T, the D = 671 fit) is pinned by `test_referee_g2_m3_load_angle_rotations`. The seven tests named `test_ruling_1219_*` pin the ruling item by item.
+
+The chapter text of before the ruling, for the 2028 rows above: T per shot 1.7e4-1.0e5, 7.9e2 MLAE circuits, 8-33 min (68 s MLAE), 0.024-0.10 s per shot, 127 qubits under MLAE.
 
 ## 6. Circuit status
 
-From `docs/CIRCUIT_STATUS.md` (generated from the breakdowns by `python -m estimates --status`): 10 COMPILED, 2 SCALING, 0 CONJECTURE, 0 UNSOURCED. COMPILED here means the count follows from an explicit gate-level construction written out in the model; no circuit file is emitted.
+From `docs/CIRCUIT_STATUS.md` (generated from the breakdowns by `python -m estimates --status`): 12 COMPILED, 2 SCALING, 0 CONJECTURE, 0 UNSOURCED, once that file is regenerated for the ruling of 2026-12-19. It had 10 COMPILED when the load was one primitive, `sos_load_complete`. COMPILED here means the count follows from an explicit gate-level construction written out in the model; no circuit file is emitted. For the 2028 shot a circuit exists in `circuits/ch03_he4_dipole_hadamard`, and its Toffoli count equals the model's.
 
 | era | primitive | status | source |
 |---|---|---|---|
-| 2028 | `sos_load_complete` | COMPILED | arXiv:2310.18410 |
+| 2028 | `sos_load_step1_lookups` | COMPILED | arXiv:2310.18410, arXiv:1805.03662 |
+| 2028 | `sos_load_step2_lookup` | COMPILED | arXiv:2310.18410, arXiv:1805.03662 |
+| 2028 | `sos_load_step5_erasure` | COMPILED | arXiv:2310.18410 |
 | 2028 | `load_angle_cadd` | COMPILED | arXiv:1812.00954 (adder: arXiv:1709.06648) |
 | 2028 | `load_fourier_state` | COMPILED | arXiv:1812.00954 |
 | 2028 | `load_fourier_state_t` | COMPILED | arXiv:1812.00954 |
@@ -362,14 +378,17 @@ The two SCALING rows carry essentially all of the 2033 and co-design T: the prep
 
 From `docs/OPEN_ITEMS.md` and the model's own notes:
 
-- **The 2028 headline depends on D.** It is priced over D = 100-600. A schematic Minnesota ground state reaches fidelity 0.999 at D = 77-103, but a chiral (SRG-evolved) ground state could need more. A narrower band would move the headline toward the insertion alone (5363 T).
-- **The other five Mu2e categories** are assumed to carry the 4He dipole's shot factor and to fit in the 128-string insertion; their string counts are not derived.
+- **The 2028 headline depends on D.** It is counted over D = 100-600. A schematic Minnesota ground state reaches fidelity 0.999 at D = 77-103, but a chiral (SRG-evolved) ground state could need more. A narrower band would move the headline toward the insertion alone (660 T since the ruling of 2026-12-19).
+- **The other five Mu2e categories** are assumed to carry the 4He dipole's shot factor. Since the ruling of 2026-12-19 the 2028 count is the dipole's 24 strings alone, and the six-insertion shot count and wall time use that shot. The one-body proxies of the other five have 12 to 52 strings. A 52-string insertion adds 746 T per shot, 6.4% at D = 100 and 0.8% at D = 600 (`hard_ops_widest_proxy`).
 - **The 2033 readout covers only the spin-dependent element.** If the deliverable is the VS-IMSRG-evolved operators, the readout of their two-body parts is not priced. ⟨S_p⟩ = 0.30-0.34 and the per-shot variance of about one are estimates (the worst-case variance is about 8 times larger); a shell-model value would replace both.
 - **Projection success p = 0.274 for 27Al** is the overlap of the 0d5/2 filling with the USDB ground state (computed 2026-10-09); a reference of the ten largest configurations would reach 0.38.
 - **Gaps.** The 27Al and survey cells use a generic 1-2 MeV band, while the 48Ca/48Ti ladder uses the KB3G 0+ gaps of each truncated space. The USDB gap that an M = 5/2 reference can reach in 27Al is 2.33 MeV and would lower the 27Al preparation to 8.9e7-1.8e8 T (`al27_prep_t_at_usdb_gap`); the band is kept. The daughter projection is priced at the parent's gap; a daughter with a smaller gap raises the cost in proportion to 1/Δ.
 - **The resonant-drive readout is checked only in f7/2 p3/2, and the operator is a proxy.** λ/|M| = 197, 445 and 1404 and p_ref = 0.98 are computed with KB3G ground states (GXPF1A: -26% / -20% / +18%), but for the schematic two-body operator of the companion study, not the light-neutrino exchange operator. With KB3G the resonant-drive fit recovers |M| to 7% (4% with p1/2) at θ|M| = 0.3 MeV and 15% (10%) at 0.5 MeV (the toy's 6% at <= 0.5 MeV had a 2.9 times weaker drive at the same θ|M|); resonance identification and the Trotter and qDRIFT errors are not simulated, so its shot counts and walls are conditional.
+- **The 2028 T-depth is not that of the built circuit.** The headline takes the index erasure as an AND tree, 795-4920 layers. The explicit circuit uses a ladder, 1579-12666 layers, and under the wall-time rule its shot takes 0.016-0.127 s, not 0.012-0.090 s. The tree was not built.
+- **The 2028 shot needs mid-circuit measurement.** Each AND is erased by a measurement with Clifford feed-forward, 1571-12691 per shot. With a second Toffoli per AND the D = 600 shot is 1.78 times the reference count.
+- **The ⁷Li instance** still uses the 128-string bound with the PREPARE pair and the source's load bound. The ruling did not cover it.
 - **Depth.** The resonant-drive walls are depth-limited (qDRIFT samples run one at a time, F* 1.6-2.9). The 2033 27Al walls assume 12 commuting rotations in flight; gate by gate the campaign floor is 135 days to 3.0 years.
-- **Cancellations not taken.** PREPARE trees that cancel or act on unused amplitudes in the 2028 shot are kept as priced, so the insertion count is an upper bound for its construction. The 2033 27Al shot also keeps the operator query (about 1% of its T), which the direct readout does not use.
+- **Cancellations not taken.** Since the ruling of 2026-12-19 the 2028 Hadamard-test shot has no PREPARE†. The PREPARE tree keeps its generic 31 angles where the explicit circuit needs 19, thus the insertion count is an upper bound for its construction. Amplitude estimation keeps the PREPARE pair in every application. The 2033 27Al shot also keeps the operator query (about 1% of its T), which the direct readout does not use.
 - **Category separation** needs targets with different Z, N/Z and spin; a second target such as 48Ti in pf is not priced.
 - **Fault model.** ε_l = 0.1/N_T counts T gates only; Clifford, idle, measurement and injection faults are not modeled.
 - **Utility.** No Mu2e-specific spread of the nuclear matrix elements is quoted; the box carries no dollar figure (author ruling 2026-10-09).

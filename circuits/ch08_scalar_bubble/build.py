@@ -1,5 +1,5 @@
 """Explicit logical circuits for the Ch. 8 2028 benchmarks: real-time evolution of one real scalar with a
-biased double well on a periodic 2+1D lattice, first-order Trotter.
+biased double well on a periodic 2+1D lattice by a Trotter product formula.
 
 Chapter: applications/app05_baryogenesis.tex in the paper. Model: estimates/ch08_baryogenesis.py
 (scalar_counts, qft_cost, price_instance, _model_2028). Three instances, one generator:
@@ -22,6 +22,18 @@ One step of length tau = dt / a is  U_K(tau) U_V(tau)  (U_V acts first):
     U_V = exp(-i tau [sum_x f(phi_x) - sum_links w x_x x_y]),  f = h^2 s^2 U + (z/2) x^2,  x = phi - phi_c,
     U_K = prod_x exp(-i tau Pi_x^2 / 2).
 
+The headline circuit (ruling of 2026-12-19) assumes that the readout is in the field basis. Under that one
+assumption it is
+
+    (U_K U_V)^(n-1) U_K U_V^(1/2)        without the last centering layer of the Fourier transform.
+
+U_V^(1/2) is the diagonal layer of step 1 with every angle halved. The product equals the second-order
+(Strang) product (U_V^(1/2) U_K U_V^(1/2))^n up to one last U_V^(1/2), and the last centering layer is a
+diagonal layer too. Neither changes a field-basis probability. The gate counts are those of n first-order
+steps. `product` and `boundary` of build_circuit select the other forms: "first_order" is (U_K U_V)^n, and
+boundary "exact" keeps the last centering layer, so that product "first_order" with boundary "exact" is the
+exact first-order product, the headline until that ruling.
+
 Digitization (arXiv:2210.07985 Eqs. phiqub, fftqft, piqub): site register of n_q qubits, qubit q carries bit q
 of j (little-endian), phi_j = phi_c + dphi (j - (K-1)/2), K = 2^n_q, so x = -(dphi/2) sum_q 2^q Z_q. The
 conjugate grid has spacing dpi = 2 pi / (K dphi) and Pi = F^dag diag(dpi (k - (K-1)/2)) F with the centered
@@ -37,7 +49,8 @@ Blocks of one step, in the order they act:
     qft       swap-free QFT on every site
 
 The centering layers D cancel between steps because everything between two kinetic blocks is diagonal. The
-first D is merged into the weight-1 on-site rotations of step 1. The last D^dag is the block `centering_out`.
+first D is merged into the weight-1 on-site rotations of step 1 (it is not halved with the layer). The last
+D^dag is the block `centering_out`, which the headline omits.
 
 Controlled phases of the QFT, by distance k between the two qubits (angle pi / 2^k), as in the model's
 qft_cost:
@@ -57,9 +70,10 @@ Run as a script:
     python circuits/ch08_scalar_bubble/build.py            # one-step QASM files and manifest.json
     python circuits/ch08_scalar_bubble/build.py --full     # also the full circuits (not committed)
 
-manifest.json gives, for each one-step file, what turns it into the full circuit without this generator: the
-lines of step 1 that carry the first centering layer, the repetition count and the last centering layer, with
-the hash of the result. That result is the headline circuit (boundary "exact"), the file --full writes.
+manifest.json gives, for each one-step file, what turns it into a full circuit without this generator: the
+lines of step 1 that differ from the step file, the repetition count and the lines after the last step, with
+the hash of the result. The assembly `headline` is the headline circuit, the file --full writes. The generator
+refuses to write a manifest whose assemblies do not give the text of its own full circuits.
 """
 from __future__ import annotations
 
@@ -78,6 +92,10 @@ TOFFOLI_GATES = {"ccx"}
 ROT_GATES = {"rz"}
 CPHASE_MODES = ("measure", "toffoli", "no_ancilla")
 BOUNDARIES = ("exact", "readout_dropped", "explicit")
+PRODUCTS = ("second_order", "first_order")
+# The headline circuit (ruling of 2026-12-19): measured uncompute, half angles in the diagonal layer of step 1,
+# no last centering layer. It assumes a field-basis readout.
+HEADLINE = dict(cphase="measure", boundary="readout_dropped", product="second_order")
 
 # Stand-ins. The chapter fixes neither the couplings nor the field grid of the 2028 benchmark, and the gate
 # counts do not depend on them. alpha = 0.5 is the potential shape the chapter states for its 2033 nucleation
@@ -449,7 +467,11 @@ def _new_circuit(inst: Instance, cphase: str) -> Circuit:
     return Circuit(inst.n_data + nw, nw if cphase == "measure" else 0)
 
 
-def _emit_step(c: Circuit, inst: Instance, d: Digitization, strings: dict, cphase: str, step: int) -> None:
+def _emit_step(c: Circuit, inst: Instance, d: Digitization, strings: dict, cphase: str, step: int,
+               diagonal_scale: float = 1.0) -> None:
+    """One step: the diagonal layer (on-site strings as given, link angles times `diagonal_scale`), then the
+    kinetic layer. `diagonal_scale` is 1/2 in step 1 of the second-order form and 1 elsewhere. The kinetic
+    layer is never scaled."""
     nw = inst.workspace(cphase)
     regs = [site_register(inst, x) for x in range(inst.V)]
     for x, reg in enumerate(regs):
@@ -457,7 +479,7 @@ def _emit_step(c: Circuit, inst: Instance, d: Digitization, strings: dict, cphas
         onsite_block(c, reg, strings)
     for x, y, w, _ in links(inst.dims):
         c.begin("link", step, (x, y))
-        link_block(c, regs[x], regs[y], -d.tau * w, d.dphi)
+        link_block(c, regs[x], regs[y], -d.tau * w * diagonal_scale, d.dphi)
     for x, reg in enumerate(regs):
         anc = inst.n_data + x % nw if nw else None
         kinetic_block(c, reg, d.tau, d.dpi, anc, (x % nw) if nw else None, cphase, step, x)
@@ -474,34 +496,54 @@ def build_step_unit(inst: Instance, cphase: str = "measure") -> Circuit:
     return c
 
 
-def build_circuit(inst: Instance, cphase: str = "measure", boundary: str = "exact",
-                  n_steps: int | None = None) -> Circuit:
-    """n_steps first-order steps.
+def first_step_scale(product: str) -> float:
+    """Factor on every angle of the diagonal layer of step 1: 1/2 for the second-order form, 1 for first order."""
+    if product not in PRODUCTS:
+        raise ValueError(product)
+    return 0.5 if product == "second_order" else 1.0
 
-    boundary = "exact"            first centering layer merged into the weight-1 on-site rotations of step 1,
-                                  last centering layer kept: the exact product of the steps.
-               "readout_dropped"  as "exact" without the last centering layer, a diagonal phase that a
-                                  field-basis readout does not see. The model's accounting.
-               "explicit"         both centering layers as their own gates around n_steps copies of the unit.
+
+def first_step_strings(inst: Instance, strings: dict, product: str, boundary: str) -> dict:
+    """On-site strings of step 1. The potential angles are scaled by first_step_scale. Unless the boundary is
+    "explicit", the first centering layer D is then added to the weight-1 angles: P(lam) = e^{i lam/2} R_z(lam).
+    D belongs to the Fourier transform and is not halved."""
+    scale = first_step_scale(product)
+    first = {S: scale * angle for S, angle in strings.items()}
+    if boundary != "explicit":
+        for q, lam in enumerate(centering_angles(inst.n_q)):
+            first[1 << q] = first.get(1 << q, 0.0) + lam
+    return first
+
+
+def build_circuit(inst: Instance, cphase: str = HEADLINE["cphase"], boundary: str = HEADLINE["boundary"],
+                  n_steps: int | None = None, product: str = HEADLINE["product"]) -> Circuit:
+    """n_steps steps. The defaults are the headline circuit.
+
+    product  = "second_order"     (K V)^(n-1) K V^(1/2): the diagonal layer of step 1 has half angles. Equal to
+                                  the second-order product (V^(1/2) K V^(1/2))^n up to one last V^(1/2), which
+                                  a field-basis readout does not see. Same gate counts as first order.
+               "first_order"      (K V)^n.
+    boundary = "readout_dropped"  first centering layer merged into the weight-1 on-site rotations of step 1,
+                                  no last centering layer: a diagonal phase that a field-basis readout does not
+                                  see. The model's accounting.
+               "exact"            as above with the last centering layer kept: the exact product.
+               "explicit"         both centering layers as their own gates around the steps.
     """
-    if cphase not in CPHASE_MODES or boundary not in BOUNDARIES:
-        raise ValueError((cphase, boundary))
+    if cphase not in CPHASE_MODES or boundary not in BOUNDARIES or product not in PRODUCTS:
+        raise ValueError((cphase, boundary, product))
     n_steps = inst.n_steps if n_steps is None else n_steps
     d = digitization(inst)
     strings = onsite_strings(inst, d)
     c = _new_circuit(inst, cphase)
     regs = [site_register(inst, x) for x in range(inst.V)]
-    first = dict(strings)
+    first = first_step_strings(inst, strings, product, boundary)
+    scale = first_step_scale(product)
     if boundary == "explicit":
         for x, reg in enumerate(regs):
             c.begin("centering_in", 0, x)
             centering_block(c, reg, False)
-    else:
-        # P(lam) = e^{i lam/2} R_z(lam): the centering phase adds to the weight-1 angle
-        for q, lam in enumerate(centering_angles(inst.n_q)):
-            first[1 << q] = first.get(1 << q, 0.0) + lam
     for s in range(n_steps):
-        _emit_step(c, inst, d, first if s == 0 else strings, cphase, s)
+        _emit_step(c, inst, d, first if s == 0 else strings, cphase, s, scale if s == 0 else 1.0)
     if boundary != "readout_dropped":
         for x, reg in enumerate(regs):
             c.begin("centering_out", n_steps - 1, x)
@@ -649,17 +691,62 @@ def _full_record(c: Circuit, text: str) -> dict:
                 bytes=len(text.encode()), sha256=hashlib.sha256(text.encode()).hexdigest())
 
 
-def first_step_replacements(inst: Instance, cphase: str, unit: Circuit, exact: Circuit, epilogue: Circuit) -> list:
-    """[index, unit line, step-1 line] for every gate line of the unit that differs in step 1 of the "exact"
-    circuit, index counted from 0 over the gate lines. Raises unless the "exact" circuit is the unit with these
-    lines exchanged, then n_steps - 1 copies of the unit, then the epilogue."""
-    n = len(unit)
-    if len(exact) != inst.n_steps * n + len(epilogue):
-        raise ValueError("the first centering layer does not merge into step 1 line for line")
-    if exact.ops[n:inst.n_steps * n] != unit.ops * (inst.n_steps - 1) or exact.ops[inst.n_steps * n:] != epilogue.ops:
-        raise ValueError("the full circuit is not copies of the unit followed by the epilogue")
+# Assemblies of a full circuit from the one-step file, by name under `full_circuits` of manifest.json.
+ASSEMBLIES = {
+    "headline": dict(product=HEADLINE["product"], boundary=HEADLINE["boundary"]),
+    "exact": dict(product="first_order", boundary="exact"),
+    "explicit": dict(product="first_order", boundary="explicit"),
+}
+ASSEMBLY_NOTES = {
+    "headline": "the headline circuit (counts.json variant {cphase}_second_order_readout_dropped). It assumes a "
+                "field-basis readout: half angles in the diagonal layer of step 1, first centering layer merged "
+                "into the weight-1 on-site rotations of step 1, no last centering layer",
+    "exact": "first-order product with the last centering layer kept (counts.json variant {cphase}_exact), the "
+             "headline until the ruling of 2026-12-19: first centering layer merged into the weight-1 on-site "
+             "rotations of step 1",
+    "explicit": "first-order product with both centering layers as their own gates (counts.json variant "
+                "{cphase}_explicit)",
+}
+# Step count of the early-time circuit of the slope measurement (model: slope_early_steps, checked in count.py).
+EARLY_STEPS = {"bubble_6x6_nphi16": 10}
+
+
+def early_file(inst: Instance, cphase: str) -> str:
+    return full_file(replace(inst, n_steps=EARLY_STEPS[inst.name]), cphase)
+
+
+def assemble(unit_text: str, repetitions: int, record: dict) -> str:
+    """The full text of one assembly: the declarations of the step file, the prologue, the gate lines of the
+    step file with the lines of first_step_replace exchanged, repetitions - 1 copies of the gate lines, the
+    epilogue. Raises if a line to replace is not the line the record names."""
+    lines = unit_text.split("\n")
+    if lines[-1] != "":
+        raise ValueError("the step file does not end with a newline")
+    lines = lines[:-1]
+    n_head = next(i for i, line in enumerate(lines) if not line.startswith(("OPENQASM", "include", "qubit[", "bit[")))
+    head, body = lines[:n_head], lines[n_head:]
+    first = list(body)
+    for index, old, new_line in record["first_step_replace"]:
+        if first[index] != old:
+            raise ValueError(f"gate line {index} of the step file is not the line the manifest replaces")
+        first[index] = new_line
+    return "\n".join(head + record["prologue"] + first + body * (repetitions - 1) + record["epilogue"]) + "\n"
+
+
+def first_step_replacements(unit: Circuit, full: Circuit, n_steps: int, prologue: Circuit, epilogue: Circuit) -> list:
+    """[index, unit line, step-1 line] for every gate line of the unit that differs in step 1 of `full`, index
+    counted from 0 over the gate lines. Raises unless `full` is the prologue, the unit with these lines
+    exchanged, n_steps - 1 copies of the unit and the epilogue, and unless step 1 differs from the unit in the
+    angles of rz gates only."""
+    n, p = len(unit), len(prologue)
+    if len(full) != p + n_steps * n + len(epilogue):
+        raise ValueError("the full circuit is not a prologue, whole steps and an epilogue")
+    if full.ops[:p] != prologue.ops or full.ops[p + n_steps * n:] != epilogue.ops:
+        raise ValueError("the prologue or the epilogue of the full circuit is not the expected centering layer")
+    if full.ops[p + n:p + n_steps * n] != unit.ops * (n_steps - 1):
+        raise ValueError("the steps after the first are not copies of the unit")
     out = []
-    for i, (u, f) in enumerate(zip(unit.ops, exact.ops[:n])):
+    for i, (u, f) in enumerate(zip(unit.ops, full.ops[p:p + n])):
         if u != f:
             if not (u[0] == f[0] == "rz" and u[1] == f[1] and u[3] is None and f[3] is None):
                 raise ValueError("step 1 differs from the unit by more than the angle of an rz")
@@ -667,12 +754,48 @@ def first_step_replacements(inst: Instance, cphase: str, unit: Circuit, exact: C
     return out
 
 
+def assembly_record(inst: Instance, cphase: str, name: str, unit: Circuit, unit_text: str) -> dict:
+    """One entry of `full_circuits`: what the circuit is, how it is assembled from the step file, its counts,
+    size and hash. Raises unless the assembly gives the text of the generator's own full circuit."""
+    spec = ASSEMBLIES[name]
+    full = build_circuit(inst, cphase, spec["boundary"], product=spec["product"])
+    pro, epi = Circuit(unit.n_qubits), Circuit(unit.n_qubits)
+    for x in range(inst.V):
+        if spec["boundary"] == "explicit":
+            centering_block(pro, site_register(inst, x), False)
+        if spec["boundary"] != "readout_dropped":
+            centering_block(epi, site_register(inst, x), True)
+    rec = dict(
+        what=ASSEMBLY_NOTES[name].format(cphase=cphase), product=spec["product"], boundary=spec["boundary"],
+        first_step_scale=first_step_scale(spec["product"]),
+        assembly="declarations of unit_file, prologue, the gate lines of unit_file with the lines of "
+                 "first_step_replace exchanged, `repetitions` - 1 copies of the gate lines of unit_file, epilogue",
+        first_step_replace_format="[index, line in unit_file, line in step 1], index from 0 over the gate lines "
+                                  "of unit_file (the lines after the declarations)",
+        prologue=[qasm_line(op) for op in pro.ops], epilogue=[qasm_line(op) for op in epi.ops],
+        first_step_replace=first_step_replacements(unit, full, inst.n_steps, pro, epi))
+    text = to_qasm(full)
+    if assemble(unit_text, inst.n_steps, rec) != text:
+        raise ValueError(f"the assembly {name!r} of the manifest does not give the full circuit")
+    rec.update(_full_record(full, text))
+    if name == "headline" and inst.name in EARLY_STEPS:
+        n_early = EARLY_STEPS[inst.name]
+        early = build_circuit(inst, cphase, spec["boundary"], n_early, spec["product"])
+        early_text = to_qasm(early)
+        if assemble(unit_text, n_early, rec) != early_text:
+            raise ValueError("the early-time circuit is not the same assembly with fewer repetitions")
+        rec["early_time"] = dict(what="the early-time circuit of the slope measurement: the same assembly with "
+                                      "this repetition count", repetitions=n_early,
+                                 file_on_demand=early_file(inst, cphase), **_full_record(early, early_text))
+    return rec
+
+
 def manifest_entry(inst: Instance, cphase: str) -> dict:
-    """What is needed to assemble a full circuit from the one-step file without this generator. Two
-    assemblies, under `full_circuits`:
-      exact     the headline circuit and the file --full writes: the unit with the lines of
-                first_step_replace exchanged, then repetitions - 1 copies of the unit, then the epilogue
-      explicit  prologue, repetitions copies of the unit, epilogue
+    """What is needed to assemble a full circuit from the one-step file without this generator. Three
+    assemblies under `full_circuits`, each with its own prologue, first_step_replace and epilogue:
+      headline  half angles in the diagonal layer of step 1, no last centering layer (field-basis readout)
+      exact     the first-order product with the last centering layer kept, the headline until 2026-12-19
+      explicit  the first-order product with both centering layers as their own gates
     Each carries the gate counts, the size and the hash of the assembled text."""
     unit = build_step_unit(inst, cphase)
     text = to_qasm(unit)
@@ -680,31 +803,17 @@ def manifest_entry(inst: Instance, cphase: str) -> dict:
     for x in range(inst.V):
         centering_block(pro, site_register(inst, x), False)
         centering_block(epi, site_register(inst, x), True)
-    exact = build_circuit(inst, cphase, "exact")
-    explicit = build_circuit(inst, cphase, "explicit")
     d = digitization(inst)
     return dict(
         instance=inst.name, cphase=cphase, unit_file=step_file(inst, cphase), repetitions=inst.n_steps,
         qubits=unit.n_qubits, classical_bits=unit.n_clbits, unit_gates=len(unit), unit_bytes=len(text.encode()),
         unit_sha256=hashlib.sha256(text.encode()).hexdigest(),
         full_file_on_demand=full_file(inst, cphase),
-        assembly="see full_circuits. `exact` is the headline circuit and the content of full_file_on_demand",
+        assembly="see full_circuits. `headline` is the headline circuit and the content of full_file_on_demand",
+        centering_note="prologue and epilogue here are the first and the last centering layer as their own "
+                       "gates. Each assembly under full_circuits lists the lines it uses",
         prologue=[qasm_line(op) for op in pro.ops], epilogue=[qasm_line(op) for op in epi.ops],
-        full_circuits=dict(
-            exact=dict(
-                what=f"the headline circuit (counts.json variant {cphase}_exact): first centering layer merged "
-                     "into the weight-1 on-site rotations of step 1, last centering layer kept",
-                assembly="header of unit_file, the gate lines of unit_file with the lines of first_step_replace "
-                         "exchanged, `repetitions` - 1 copies of the gate lines of unit_file, epilogue",
-                first_step_replace_format="[index, line in unit_file, line in step 1], index from 0 over the "
-                                          "gate lines of unit_file (the lines after the declarations)",
-                first_step_replace=first_step_replacements(inst, cphase, unit, exact, epi),
-                **_full_record(exact, to_qasm(exact))),
-            explicit=dict(
-                what=f"both centering layers as their own gates (counts.json variant {cphase}_explicit)",
-                assembly="header of unit_file, prologue, `repetitions` copies of the gate lines of unit_file, "
-                         "epilogue",
-                **_full_record(explicit, to_qasm(explicit)))),
+        full_circuits={name: assembly_record(inst, cphase, name, unit, text) for name in ASSEMBLIES},
         parameters=dict(dims=list(inst.dims), n_q=inst.n_q, n_steps=inst.n_steps, a_mphi=inst.a_mphi,
                         dt_mphi=inst.dt_mphi, alpha=inst.alpha, lam_over_mphi=inst.lam_over_mphi,
                         n_workspace=inst.workspace(cphase)),
@@ -715,22 +824,27 @@ def manifest_entry(inst: Instance, cphase: str) -> dict:
 
 
 def write_exports(here: str, full: bool = False) -> dict:
-    man = {"note": "One Trotter step per instance. Each entry of `files` gives under full_circuits how the "
-                   "full circuit is assembled from the step file, with its gate counts and hash. `exact` is "
-                   "the headline circuit, the one build.py --full writes.",
+    man = {"note": "One Trotter step per instance. Each entry of `files` gives under full_circuits how a full "
+                   "circuit is assembled from the step file, with its gate counts and hash. `headline` is the "
+                   "headline circuit, the one build.py --full writes.",
+           "headline": dict(HEADLINE, assumption="The readout is in the field basis. Under that assumption the "
+                            "circuit has half angles in the diagonal layer of step 1, which gives second-order "
+                            "field probabilities, and no last centering layer (ruling of 2026-12-19)."),
            "stand_ins": dict(alpha=ALPHA_STAND_IN, lam_over_mphi=LAMBDA_STAND_IN,
                              note="couplings and field grid are not fixed by the chapter"),
            "files": []}
+    texts = {}
     for inst in BENCHMARKS.values():
         for mode in exported_modes(inst):
-            unit = build_step_unit(inst, mode)
-            with open(os.path.join(here, step_file(inst, mode)), "w") as fh:
-                fh.write(to_qasm(unit))
-            man["files"].append(manifest_entry(inst, mode))
+            man["files"].append(manifest_entry(inst, mode))       # raises before any file is written
+            texts[step_file(inst, mode)] = to_qasm(build_step_unit(inst, mode))
             if full:
-                c = build_circuit(inst, mode, "exact")
-                with open(os.path.join(here, full_file(inst, mode)), "w") as fh:
-                    fh.write(to_qasm(c))
+                texts[full_file(inst, mode)] = to_qasm(build_circuit(inst, mode))
+                if inst.name in EARLY_STEPS:
+                    texts[early_file(inst, mode)] = to_qasm(build_circuit(inst, mode, n_steps=EARLY_STEPS[inst.name]))
+    for name, text in texts.items():
+        with open(os.path.join(here, name), "w") as fh:
+            fh.write(text)
     with open(os.path.join(here, "manifest.json"), "w") as fh:
         json.dump(man, fh, indent=1)
         fh.write("\n")
@@ -746,7 +860,9 @@ if __name__ == "__main__":
               f"{e['unit_bytes'] / 1e6:.2f} MB, x {e['repetitions']} steps")
         for which, f in e["full_circuits"].items():
             print(f"  assembled {which}: {f['gates']} gates, Toffoli {f['n_toffoli']}, rotations {f['n_rot']}, "
-                  f"T gates {f['n_t_fixed']}, {f['bytes'] / 1e6:.2f} MB")
+                  f"T gates {f['n_t_fixed']}, {f['bytes'] / 1e6:.2f} MB, {len(f['first_step_replace'])} lines of "
+                  f"step 1 replaced, prologue {len(f['prologue'])}, epilogue {len(f['epilogue'])} lines, "
+                  f"sha256 {f['sha256']}")
         if "--full" in sys.argv:
             size = os.path.getsize(os.path.join(here, e["full_file_on_demand"]))
             print(f"  {e['full_file_on_demand']}: {size / 1e6:.2f} MB")

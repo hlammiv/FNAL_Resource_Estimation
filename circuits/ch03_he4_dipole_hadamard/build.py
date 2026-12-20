@@ -532,7 +532,8 @@ def build_shot(inst: Instance, variant: str = "measured", with_insertion: bool =
                unprepare: bool = True) -> Built:
     """One shot. `unprepare=False` leaves out PREPARE^dagger (the block `insertion.unprepare`): the address
     register is then left in SELECT PREPARE |0> and <Z> of the test qubit is unchanged. The exported files
-    and the headline counts have the block, as the model states it."""
+    have the block, as the model stated it when they were built. Since the ruling of 2026-12-19 the model's
+    Hadamard-test shot does not count it, and count.py sets the shot without it beside the model."""
     assert variant in VARIANTS
     c0, terms = lcu_terms(inst.o)
     lam = float(sum(abs(cf) for cf, _ in terms))
