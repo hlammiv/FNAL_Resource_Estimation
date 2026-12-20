@@ -192,10 +192,18 @@ def synthesized_rotations(n_rot: float, eps_rot: float, model: str = "rus",
 # Toffoli and multi-controlled gates
 # --------------------------------------------------------------------------- #
 
+# Ruling H. Lamm 2026-12-20 (R1): a Toffoli is counted as Gidney's temporary AND, 4 T into a fresh ancilla, and
+# its uncompute by measurement and Clifford feed-forward costs 0 T [arxiv_1709_06648] ("and"), wherever the chapter
+# has the spare qubit: the AND writes into an ancilla already counted, or the extra ancillas fit the chapter's
+# logical-qubit budget without changing a fit verdict. An in-place Toffoli becomes AND into a spare + CNOT +
+# measured erase (4 T). 7 T ("textbook") stays where there is no spare qubit or no Toffoli split to apply it to;
+# each chapter names its exceptions. Each measured uncompute brings a measurement layer (MEAS_LAYER_TIME_S below).
 T_PER_TOFFOLI = {
-    "textbook": 7,      # standard Clifford+T decomposition; su3qlx and the SU(3) papers
-    "jones":    4,      # Jones 2013 with a measurement/ancilla; used by Ch. 9 via arXiv:1709.06648
+    "textbook": 7,      # unitary Clifford+T Toffoli; the cited gauge papers print their tables at this price
+    "and":      4,      # temporary AND + measured uncompute [arxiv_1709_06648]; the report convention since 2026-12-20
+    "jones":    4,      # Jones 2013 Toffoli with a measurement and an ancilla; same price, kept for the records
 }
+T_PER_AND = T_PER_TOFFOLI["and"]
 
 
 def toffoli_t(n_toffoli: float, convention: str) -> float:
@@ -297,7 +305,8 @@ REACTION_TIME_S = 10e-6        # t_r: one reaction time per sequential non-Cliff
 # and feed-forward before the gates after the correction, as a non-Clifford layer does: one reaction time per
 # sequential layer. Independent measurements in one layer count once. A chapter adds the measurement layers on the
 # longest path of its shot to the T-depth and applies the wall rule to the sum D_R = D_T + D_M:
-# max(N_T t_gate, D_R t_r) + t_0. Chapters that use it: Ch. 3 and Ch. 8 (2028 benchmarks).
+# max(N_T t_gate, D_R t_r) + t_0. The printed F* stays N_T / D_T. Every chapter whose count uses measured
+# uncompute applies it (Chs. 2-6, 8-10; Ch. 7 has no measurements in its count).
 MEAS_LAYER_TIME_S = REACTION_TIME_S
 MEAS_LAYER_SRC = "arxiv_1905_09749; ruling H. Lamm 2026-12-20"
 FACTORY_BASELINE = 10          # factories behind the report's 1 us per T convention (10 x one T per 10 us)

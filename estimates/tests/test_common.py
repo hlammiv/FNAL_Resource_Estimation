@@ -50,6 +50,7 @@ def test_t4_note_numbers():
 def test_toffoli_conventions_explicit():
     assert c.toffoli_t(10, "textbook") == 70
     assert c.toffoli_t(10, "jones") == 40
+    assert c.toffoli_t(10, "and") == 40 and c.T_PER_AND == 4
     with pytest.raises(KeyError):
         c.toffoli_t(10, "whatever")
 
