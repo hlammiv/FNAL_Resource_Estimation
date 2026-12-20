@@ -77,8 +77,8 @@ which is the source's synthesis rule rounded up.
 | scenario | code cycle (ns) | code distance | factories | physical qubits | run time per shot (s) |
 |---|---|---|---|---|---|
 | Ten factories | 1,000 | 15 | 1×CCZ, 9×T | 92,476 | 0.090891 |
-| Neutral atoms, tricycle CCZ blocks | 1,000,000 | 15 | 2×CCZ, 8×T | 75,824 | 87.962 |
-| Neutral atoms, erasure conversion | 1,000,000 | 9 | 2×CCZ, 8×T | 55,088 | 87.962 |
+| Neutral atoms, tricycle CCZ blocks | 1,000,000 | 15 | 2×CCZ, 8×T | 75,824 | 87.963 |
+| Neutral atoms, erasure conversion | 1,000,000 | 9 | 2×CCZ, 8×T | 55,088 | 87.963 |
 
 Every QLX scenario allows a failure probability of
 0.01 per shot at a physical error rate of
@@ -86,6 +86,32 @@ Every QLX scenario allows a failure probability of
 rows move the device to a neutral-atom array with a code cycle of one millisecond. There the CCZ
 states come from blocks of a tricycle code, whose checks need qubits that can be moved. In the
 third row most errors are converted to erasures, which raises the threshold of the surface code.
+
+QLX ran with a correction that the script of the record applies while it runs. The alpha release
+hands a logical qubit to a gate as a patch and its syndrome record. After a gate on two or three
+qubits its scheduler and its count of gates lose the later qubits of that gate, and later gates on
+them get no task. The script pairs the values by type, and the schedule then holds all
+67,247 tasks that the
+circuit requires. As shipped it holds
+62,559 of them,
+with 25,388
+of the 25,632 injections
+of a magic state. As shipped the script selects code distances
+15, 15 and
+9 for the three rows, with
+92,476,
+75,824 and
+55,088 physical qubits,
+run times per shot of 0.090891,
+87.962 and
+87.962 s and failure probabilities of
+0.00180399,
+0.00177224 and
+0.00159334. With the correction the failure
+probabilities are 0.00180532,
+0.00177359 and
+0.00159444, and the table above gives the rest.
+`results.json` holds both sets of figures for every row. NVIDIA has not reviewed the correction.
 
 **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which
 the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical
@@ -194,10 +220,12 @@ qacclaims execute claims/four-nucleon-correlator-lamm-2026/reproductions/qdk-202
 
 The second command reruns the script and reports any difference from the committed `results.json`.
 
-The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs inside the QLX alpha
+The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs on the QLX alpha
 container image, which NVIDIA distributes and which is not part of the record. `results.json`
-records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. The script takes about
-188 seconds.
+records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. This run used the files of that image outside the
+container, after a check of their checksum. The script schedules every piece twice, as shipped and
+corrected, and took 6.4 minutes on one core of a
+32-core workstation.
 
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The

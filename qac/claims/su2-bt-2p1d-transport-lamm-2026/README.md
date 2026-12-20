@@ -76,9 +76,9 @@ which is the source's synthesis rule rounded up.
 
 | scenario | code cycle (ns) | code distance | factories | physical qubits | run time per shot (s) |
 |---|---|---|---|---|---|
-| Ten factories | 1,000 | 17 | 2×CCZ, 8×T | 269,520 | 0.256506 |
-| Neutral atoms, tricycle CCZ blocks | 1,000,000 | 17 | 3×CCZ, 7×T | 241,408 | 282.252 |
-| Neutral atoms, erasure conversion | 1,000,000 | 11 | 3×CCZ, 7×T | 123,136 | 282.252 |
+| Ten factories | 1,000 | 17 | 2×CCZ, 8×T | 269,520 | 0.256518 |
+| Neutral atoms, tricycle CCZ blocks | 1,000,000 | 17 | 3×CCZ, 7×T | 241,408 | 282.282 |
+| Neutral atoms, erasure conversion | 1,000,000 | 11 | 3×CCZ, 7×T | 123,136 | 282.282 |
 
 Every QLX scenario allows a failure probability of
 0.01 per shot at a physical error rate of
@@ -86,6 +86,32 @@ Every QLX scenario allows a failure probability of
 rows move the device to a neutral-atom array with a code cycle of one millisecond. There the CCZ
 states come from blocks of a tricycle code, whose checks need qubits that can be moved. In the
 third row most errors are converted to erasures, which raises the threshold of the surface code.
+
+QLX ran with a correction that the script of the record applies while it runs. The alpha release
+hands a logical qubit to a gate as a patch and its syndrome record. After a gate on two or three
+qubits its scheduler and its count of gates lose the later qubits of that gate, and later gates on
+them get no task. The script pairs the values by type, and the schedule then holds all
+184,512 tasks that the
+circuit requires. As shipped it holds
+160,830 of them,
+with 56,526
+of the 62,208 injections
+of a magic state. As shipped the script selects code distances
+17, 17 and
+11 for the three rows, with
+269,520,
+241,408 and
+123,136 physical qubits,
+run times per shot of 0.256506,
+282.252 and
+282.252 s and failure probabilities of
+0.00323773,
+0.00337323 and
+0.00217361. With the correction the failure
+probabilities are 0.0032384,
+0.003374 and
+0.00217376, and the table above gives the rest.
+`results.json` holds both sets of figures for every row. NVIDIA has not reviewed the correction.
 
 **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which
 the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical
@@ -153,7 +179,7 @@ the 176 qubits of the circuit become
 391 logical qubits.
 
 With ten factories QLX schedules one shot in
-0.256506 s. The source's rate of T gates gives
+0.256518 s. The source's rate of T gates gives
 0.111771 s, and the QDK with at most ten factories gives
 0.505128 s. The two tools use different factory
 models. In QLX a Toffoli consumes one CCZ state from a catalysed factory, while in the first QDK
@@ -194,10 +220,12 @@ qacclaims execute claims/su2-bt-2p1d-transport-lamm-2026/reproductions/qdk-2026-
 
 The second command reruns the script and reports any difference from the committed `results.json`.
 
-The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs inside the QLX alpha
+The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs on the QLX alpha
 container image, which NVIDIA distributes and which is not part of the record. `results.json`
-records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. The script takes about
-694 seconds.
+records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. This run used the files of that image outside the
+container, after a check of their checksum. The script schedules every piece twice, as shipped and
+corrected, and took 1.6 hours on one core of a
+32-core workstation.
 
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The

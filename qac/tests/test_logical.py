@@ -324,7 +324,7 @@ def test_ch08_step_files_equal_their_counts_json(name, cphase):
 def test_ch08_has_no_file_the_tests_above_miss():
     listed = {u["file"] for b in json.loads((CH08 / "counts.json").read_text())["instances"].values()
               for u in b["one_step_unit"].values()}
-    assert listed == {p.name for p in CH08.glob("*.qasm")} and len(listed) == 5
+    assert listed == {p.name for p in CH08.glob("*.qasm")} and len(listed) == 7
     assert len(list(CH03.glob("*.qasm"))) == len(CH03_FILES) == 6
 
 
