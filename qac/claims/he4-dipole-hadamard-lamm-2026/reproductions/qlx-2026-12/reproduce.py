@@ -63,18 +63,39 @@ outcome are one `m.if_` block whose other branch is empty. What QLX does with it
 A cut never falls between a measurement and a gate that reads its outcome. The numbers of
 measurements with feed-forward, conditioned gates and blocks are recorded in `tool_counts`.
 
-Tasks the scheduler leaves out. QLX 0.1.0 passes a logical qubit to a gadget as a patch and
-its syndrome, and its scheduler pairs these operands with the gadget's arguments one by one.
-For a gadget on one qubit that is right. For a gadget on two or three qubits the pairing is
-off, and the scheduler no longer knows where some qubit is. In small tests that was the target
-of a CX and the second qubit of a CZ. While a qubit is lost in this way the scheduler emits no
-task for a gate on it, be it a Clifford gate, the injection of a T state or a measurement. A
-later gadget can bring the qubit back. The production of every T and CCZ state was scheduled
-in all tests. This concerns every circuit, with or without feed-forward, and the script does
-not repair it. For a circuit with feed-forward `tool_counts` thus also holds, from the
-schedule itself, the `measure_product` tasks, the state productions and the state injections,
-beside the number of T and CCZ states the kernel asks for. Wall time and failure probability
-are those of the tasks the scheduler emits.
+The correction of lost qubits. QLX 0.1.0 hands a logical qubit to a gadget as two values, its
+patch and its syndrome record. A gadget of the surface-code library takes patches only. The
+scheduler pairs the values of a call with the arguments of the gadget one by one, in order,
+and the values the gadget returns with the results of the call in the same way. For a gadget
+on one qubit the first value is the patch, and that is right. For a gadget on two or three
+qubits the second argument gets the syndrome record of the first qubit. The scheduler then no
+longer knows where the later qubits of the gadget are: the target of a CX, the second qubit of
+a CZ, the second and third qubit of a CCZ. For a gate on a qubit it has lost in this way it
+emits no task, be the gate a Clifford gate, the injection of a T state or a measurement. The
+production of the state is still scheduled. Rounds and the idling term come from the tasks,
+and QLX counts the idling of the compute region up to the last task there. The gate term of
+the failure budget is the error of one gate times a count of gates that QLX makes in compiled
+code before it schedules. That count loses the same qubits and leaves out the same Clifford
+gates and measurements. The factory and transfer terms count states and do not depend on
+where a qubit is.
+
+The script corrects both while it runs and changes no file of QLX.
+    Tasks (`scheduler_calls`). Before the scheduler walks a gadget call, the values of the call
+    are paired with the arguments of the gadget by type: every argument gets the next value of
+    its own type, and the values passed over must be syndrome records. The results are paired
+    with what the gadget returns by the same rule. QLX's own code then walks the gadget with
+    the values so paired. The corrected schedule must hold exactly the tasks that the gates of
+    the piece require on this device (`required_tasks`, counted from the circuit file), or the
+    run stops.
+    Gate term (`gate_term`). The compiled count cannot be corrected from here. The script
+    checks that QLX's gate term is its count times the error of one gate at the code distance,
+    and that the count holds no more of any gate than the circuit has. It then takes the same
+    error times the gates the circuit has (`required_gates`).
+Every piece is lowered once and scheduled twice, as shipped and corrected. The figures of
+results.json are the corrected ones. `tool_counts` of every scenario holds the tasks and gates
+required, and under the names `as_shipped_...` what QLX as shipped holds and what this script
+then selects. The `synthesis` field and the tool version in `tooling` say that the correction
+ran.
 """
 
 from __future__ import annotations
@@ -86,6 +107,7 @@ import os
 import platform
 import re
 import warnings
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
@@ -98,6 +120,8 @@ ONE_QUBIT = ("x", "y", "z", "h", "s", "sdg", "t", "tdg")
 PINNED = ("numpy", "stim", "PyMatching")     # the pip packages of the image that QLX builds on
 
 CONDITIONED = ("x", "y", "z", "h", "s", "sdg", "cx", "cy", "cz")   # Clifford gates an `if` may hold
+MODES = ("as_shipped", "corrected")          # QLX as it is, and with the lost qubits corrected (see above)
+CORRECTION = "lost qubits corrected at run time by reproduce.py"    # goes into the tool version of results.json
 
 _DECL = re.compile(r"^(qubit|bit)(?:\[(\d+)\])?\s+([A-Za-z_]\w*)$")
 _GATE = re.compile(r"^([a-z]+)\s*(?:\(([^)]*)\))?\s+(.+)$")
@@ -681,6 +705,170 @@ def rounds_per_state(spec: dict) -> tuple[float, float]:
     return ccz_rounds, DISTILL_15TO1_T.cycles_per_attempt / DISTILL_15TO1_T.pipeline_depth
 
 
+# ------------------------------------------------------------------ the correction of lost qubits
+
+def required_tasks(ops: list, ladder: int) -> dict[str, int]:
+    """{scheduler task: how many the gates of `ops` require} on the device of `build_device`.
+
+    Counted from the circuit alone. A Hadamard, an X and a Z are one task each. A CX, a CZ and a
+    controlled Y are one transversal CX. A Toffoli is two Hadamards, one production and one
+    injection of a CCZ state, and one transversal CX. A T gate is one production and one
+    injection of a T state, and a rotation is `ladder` of them. A measurement that leaves its
+    qubit in the circuit is a product measurement, any other a destructive one. S, S-dagger
+    and Y are a round marker in their gadgets and have no task, and a swap relabels wires."""
+    def n(*names: str) -> int:
+        return sum(count(ops, name) for name in names)
+
+    states = n("ccx") + n("t", "tdg") + ladder * n("rz")
+    kept = len(kept_measurements(ops))
+    return {
+        "fabric.h": n("h") + 2 * n("ccx"),
+        "fabric.x": n("x"),
+        "fabric.z": n("z"),
+        "fabric.transversal_cx": n("cx", "cy", "cz", "ccx"),
+        "fabric.produce_resource": states,
+        "fabric.inject": states,
+        "fabric.measure_product": kept,
+        "fabric.mz": n("measure") - kept,
+    }
+
+
+def required_gates(n_qubits: int, ops: list) -> dict[str, int]:
+    """{name in QLX's static count: how many the circuit has} for the compute region of the
+    device of `build_device`. These are the operations the gate term of the failure budget is
+    summed over: the preparation and the first syndrome round of every qubit, the Clifford
+    tasks and measurements of `required_tasks`, and for a destructive measurement one more
+    syndrome round and the release of the qubit."""
+    tasks = required_tasks(ops, 0)
+    final = tasks["fabric.mz"]
+    return {
+        "prep_z": n_qubits,
+        "measure_syndrome": n_qubits + final,
+        "h": tasks["fabric.h"],
+        "x": tasks["fabric.x"],
+        "z": tasks["fabric.z"],
+        "transversal_cx": tasks["fabric.transversal_cx"],
+        "measure_product": tasks["fabric.measure_product"],
+        "mz": final,
+        "dealloc": final,
+    }
+
+
+def gate_term(counts, budget, rate: float, required: dict[str, int], what: str) -> tuple[int, float]:
+    """(gates in QLX's static count, the gate term for the gates the circuit has).
+
+    `counts` is QLX's static count of a lowered piece, `budget` the failure budget QLX gives it
+    and `rate` the error of one gate at the code distance, which is the idling error of one
+    patch and round in QLX's scaling law. Stops unless QLX's own gate term is its count times
+    that rate, all of the count is in the compute region, and the count holds no gate that
+    `required` does not have and no more of any."""
+    held: dict[str, int] = {}
+    for region in counts.per_region.values():
+        if region.role == "compute":
+            for name, number in region.gate_counts.items():
+                held[name] = held.get(name, 0) + int(number)
+        elif sum(region.gate_counts.values()):
+            raise SystemExit(f"{what}: QLX counts gates outside the compute region")
+    if any(number > required.get(name, 0) for name, number in held.items()):
+        raise SystemExit(f"{what}: QLX's static count holds gates the circuit does not have: {held} against {required}")
+    counted = sum(held.values())
+    if abs(float(budget.p_gadget) - rate * counted) > 1e-9 * rate * counted:
+        raise SystemExit(f"{what}: QLX's gate term is not its gate count times the error of one gate")
+    return counted, rate * sum(required.values())
+
+
+def paired(wanted: list[str], given: list[str]) -> list[int]:
+    """Positions in `given` of the values a gadget takes, paired by type.
+
+    `wanted` holds the types of the gadget's arguments and `given` those of the values of the
+    call, both in order. Every argument gets the next value of its own type. A value that is
+    passed over must be a syndrome record, and every argument must get a value, or this raises.
+    The same rule pairs what a gadget returns with the results of the call."""
+    picked: list[int] = []
+    k = 0
+    for kind in wanted:
+        while k < len(given) and given[k] != kind:
+            if "syndrome" not in given[k]:
+                raise ValueError(f"cannot pair a gadget that takes {wanted} with the values {given}")
+            k += 1
+        if k == len(given):
+            raise ValueError(f"cannot pair a gadget that takes {wanted} with the values {given}")
+        picked.append(k)
+        k += 1
+    if any("syndrome" not in kind for kind in given[k:]):
+        raise ValueError(f"cannot pair a gadget that takes {wanted} with the values {given}")
+    return picked
+
+
+class _PairedCall:
+    """A gadget call with only the operands the gadget takes and the results it returns.
+    Everything else is the call itself."""
+
+    def __init__(self, op, operands: list, results: list):
+        self._op, self.operands, self.results = op, operands, results
+
+    def __getattr__(self, name):
+        return getattr(self._op, name)
+
+
+def corrected_call(shipped):
+    """The scheduler's handling of a gadget call, with the values of the call paired by type
+    with the arguments of the gadget (see the module docstring). `shipped` is QLX's own
+    handling. It still walks the gadget, on the values this function has paired."""
+    def symbol(attribute) -> str:
+        return str(attribute).strip('@"')
+
+    def signature(expander, name: str) -> tuple[list[str], list[str]]:
+        """(types of the arguments, types of the returned values) of the gadget `name`."""
+        known = vars(expander).setdefault("_paired_gadgets", {})
+        if name not in known:
+            for top in expander.module.body.operations:
+                if top.operation.name == "fabric.gadget" and symbol(top.attributes["sym_name"]) == name:
+                    break
+            else:
+                raise SystemExit(f"the scheduler's correction does not find the gadget {name!r}")
+            body = top.regions[0].blocks[0]
+            last = body.operations[len(body.operations) - 1]
+            if last.operation.name != "fabric.return":
+                raise SystemExit(f"the scheduler's correction cannot read what the gadget {name!r} returns")
+            known[name] = ([str(value.type) for value in body.arguments], [str(value.type) for value in last.operands])
+        return known[name]
+
+    def handle(expander, op, mult):
+        name = symbol(op.attributes["callee"])
+        takes, returns = signature(expander, name)
+        operands, results = list(op.operands), list(op.results)
+        try:
+            ins = paired(takes, [str(value.type) for value in operands])
+            outs = paired(returns, [str(value.type) for value in results])
+        except ValueError as error:
+            raise SystemExit(f"the scheduler's correction at a call of {name!r}: {error}")
+        return shipped(expander, _PairedCall(op, [operands[k] for k in ins], [results[k] for k in outs]), mult)
+
+    return handle
+
+
+@contextmanager
+def scheduler_calls(corrected: bool):
+    """Inside the block QLX's scheduler handles gadget calls as shipped, or corrected.
+
+    The scheduler's task walker looks its call handling up when it meets a call, so the
+    handling is replaced on the walker for the length of the block and put back after it.
+    No file of QLX is changed. A QLX whose scheduler has another layout stops the run."""
+    import importlib
+    try:
+        walker = importlib.import_module("qlx.estimate.schedule.tasks")._TaskExpander
+        shipped = walker._handle_call
+    except (ImportError, AttributeError) as error:
+        raise SystemExit(f"the scheduler of this QLX is not the one the correction was written for: {error}")
+    if corrected:
+        walker._handle_call = corrected_call(shipped)
+    try:
+        yield
+    finally:
+        walker._handle_call = shipped
+
+
 # ------------------------------------------------------------------ scheduling in pieces
 
 def tasks_estimate(ops: list, ladder: int) -> int:
@@ -759,42 +947,63 @@ def plan(parts: list, ladder: int, max_tasks: int) -> list[tuple[list, int]]:
 
 
 def schedule(n_qubits: int, parts: list, ladder: int, distance: int, spec: dict, n_ccz: int, n_t: int) -> dict:
-    """Tier 3 on one device. Sums rounds and the failure budget over the pieces of `plan`."""
+    """Tier 3 on one device: {mode: totals} for QLX as shipped and corrected (`MODES`).
+
+    Sums rounds and the failure budget over the pieces of `plan`. A piece is lowered once and
+    scheduled in both modes. `tasks` of the totals holds the tasks of `required_tasks` that the
+    schedule has, and `required` how many the gates require. A corrected schedule that does not
+    hold exactly the required tasks stops the run. `gates` holds the gates the gate term is
+    summed over: QLX's static count as shipped, the gates of the circuit when corrected."""
     import qlx.estimate as est
     import qlx.logical
+    from qlx.estimate import Scaling
 
     device = build_device(n_qubits, distance, spec, n_ccz, n_t)
-    total = {"rounds": 0, "p_gadget": 0.0, "p_idle": 0.0, "p_factory": 0.0, "p_decoder_stall": 0.0,
-             "p_transfer": 0.0, "active_volume": 0.0, "pieces": 0, "distinct_pieces": 0,
-             "product_measurements": 0, "productions": 0, "injections": 0}
-    regions = None
+    law = scaling_of(spec)
+    rate = (law or Scaling.surface()).idle_error_per_round(distance, spec["p_phys"])
+    terms = ("p_gadget", "p_idle", "p_factory", "p_decoder_stall", "p_transfer")
+    totals = {mode: {"rounds": 0, **{term: 0.0 for term in terms}, "active_volume": 0.0, "pieces": 0,
+                     "distinct_pieces": 0, "tasks": {}, "required": {}, "gates": 0} for mode in MODES}
     for piece, times in plan(parts, ladder, spec["max_tasks_per_piece"]):
         lowered = qlx.logical.lower(make_kernel(n_qubits, piece, ladder), device)
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", RuntimeWarning)      # "task count exceeded ...; truncating"
-            law = scaling_of(spec)
-            estimate, diagram = est.schedule(lowered.module) if law is None else est.schedule(lowered.module, scaling=law)
-        tasks = [entry.op_name for entry in diagram.entries]
-        if len(tasks) >= SCHEDULER_LIMIT:
-            raise SystemExit(f"{spec['id']}: a piece reached the scheduler's {SCHEDULER_LIMIT} task limit")
-        for key, task in (("product_measurements", "fabric.measure_product"), ("productions", "fabric.produce_resource"),
-                          ("injections", "fabric.inject")):
-            total[key] += times * tasks.count(task)
-        budget = estimate.failure_budget
-        total["rounds"] += times * int(diagram.total_rounds)
-        for key in ("p_gadget", "p_idle", "p_factory", "p_decoder_stall", "p_transfer"):
-            total[key] += times * float(getattr(budget, key))
-        total["active_volume"] += times * float(estimate.active_volume or 0.0)
-        total["pieces"] += times
-        total["distinct_pieces"] += 1
-        if abs(estimate.wallclock_ns - diagram.total_rounds * spec["cycle_time_ns"]) > 1e-6 * estimate.wallclock_ns:
-            raise SystemExit(f"{spec['id']}: wall time is not rounds times the cycle time")
-        regions = estimate.per_region
-        total["physical_qubits"] = int(estimate.physical_qubits_peak)
-    total["failure"] = sum(total[key] for key in ("p_gadget", "p_idle", "p_factory", "p_decoder_stall", "p_transfer"))
-    total["compute_qubits"] = sum(int(r.physical_qubits) for r in regions.values() if r.role == "compute")
-    total["factory_qubits"] = sum(int(r.physical_qubits) for r in regions.values() if r.role == "factory")
-    return total
+        required = required_tasks(piece, ladder)
+        gates = required_gates(n_qubits, piece)
+        static = est.count(lowered.module)
+        for mode in MODES:
+            total = totals[mode]
+            with warnings.catch_warnings(), scheduler_calls(corrected=mode == "corrected"):
+                warnings.simplefilter("error", RuntimeWarning)      # "task count exceeded ...; truncating"
+                estimate, diagram = est.schedule(lowered.module) if law is None else est.schedule(lowered.module, scaling=law)
+            names = [entry.op_name for entry in diagram.entries]
+            if len(names) >= SCHEDULER_LIMIT:
+                raise SystemExit(f"{spec['id']}: a piece reached the scheduler's {SCHEDULER_LIMIT} task limit")
+            held = {task: names.count(task) for task in required}
+            if mode == "corrected" and held != required:
+                off = ", ".join(f"{task} {held[task]} of {number}" for task, number in required.items() if held[task] != number)
+                raise SystemExit(f"{spec['id']}: the corrected schedule of a piece does not hold the tasks its gates require: {off}")
+            for task, number in required.items():
+                total["tasks"][task] = total["tasks"].get(task, 0) + times * held[task]
+                total["required"][task] = total["required"].get(task, 0) + times * number
+            budget = estimate.failure_budget
+            counted, corrected_term = gate_term(static, budget, rate, gates, spec["id"])
+            total["rounds"] += times * int(diagram.total_rounds)
+            for term in terms:
+                total[term] += times * float(getattr(budget, term))
+            if mode == "corrected":
+                total["p_gadget"] += times * (corrected_term - float(budget.p_gadget))
+            total["gates"] += times * (sum(gates.values()) if mode == "corrected" else counted)
+            total["active_volume"] += times * float(estimate.active_volume or 0.0)
+            total["pieces"] += times
+            total["distinct_pieces"] += 1
+            if abs(estimate.wallclock_ns - diagram.total_rounds * spec["cycle_time_ns"]) > 1e-6 * estimate.wallclock_ns:
+                raise SystemExit(f"{spec['id']}: wall time is not rounds times the cycle time")
+            regions = estimate.per_region
+            total["physical_qubits"] = int(estimate.physical_qubits_peak)
+            total["compute_qubits"] = sum(int(r.physical_qubits) for r in regions.values() if r.role == "compute")
+            total["factory_qubits"] = sum(int(r.physical_qubits) for r in regions.values() if r.role == "factory")
+    for total in totals.values():
+        total["failure"] = sum(total[term] for term in terms)
+    return totals
 
 
 def physical(n_qubits: int, ops: list, ladder: int, spec: dict, parts: list | None = None) -> dict:
@@ -809,6 +1018,11 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict, parts: list | No
     scheduled, and it must meet the budget and agree with the extrapolation to 1%. The
     distance below it is scheduled as well when the extrapolation puts it within 25% of the
     budget. The rounds of the schedule must not depend on the distance.
+
+    The distance is selected for the corrected schedules, and the scenario holds their figures.
+    The same selection is then made for QLX as shipped, from the schedules of the same run,
+    and goes into `tool_counts` and the `synthesis` sentence. Should it stop, the sentence
+    gives the line it stopped with.
     """
     from qlx.estimate import Scaling
 
@@ -824,40 +1038,64 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict, parts: list | No
     def at(distance: int) -> dict:
         if distance not in scheduled:
             scheduled[distance] = schedule(n_qubits, parts, ladder, distance, spec, n_ccz, n_t)
-            found = scheduled[distance]
-            print(spec["id"], "d =", distance, "failure", f"{found['failure']:.4g}", "rounds", found["rounds"], flush=True)
+            for mode, found in scheduled[distance].items():
+                print(spec["id"], "d =", distance, mode, "failure", f"{found['failure']:.4g}", "rounds", found["rounds"],
+                      "tasks", sum(found["tasks"].values()), "of", sum(found["required"].values()), flush=True)
         return scheduled[distance]
 
-    first = at(distances[0])
-    fixed = first["p_factory"] + first["p_transfer"]
-    shrinking = first["failure"] - fixed
-    if fixed > spec["max_error"]:
-        raise SystemExit(f"{spec['id']}: the factories alone exceed the failure budget")
+    def select(mode: str) -> tuple[int, dict]:
+        """(distance, totals) of the smallest listed distance that meets the budget in `mode`."""
+        seen: dict[int, dict] = {}
 
-    def extrapolated(distance: int) -> float:
-        ratio = scaling.idle_error_per_round(distance, spec["p_phys"]) / scaling.idle_error_per_round(distances[0], spec["p_phys"])
-        return fixed + shrinking * ratio
+        def get(distance: int) -> dict:
+            seen[distance] = at(distance)[mode]
+            return seen[distance]
 
-    passing = [k for k, d in enumerate(distances) if extrapolated(d) <= spec["max_error"]]
-    if not passing:
-        raise SystemExit(f"{spec['id']}: no distance in {distances} meets the failure budget")
-    k = passing[0]
-    while at(distances[k])["failure"] > spec["max_error"]:          # the extrapolation was too low: step up
-        k += 1
-        if k == len(distances):
+        first = get(distances[0])
+        fixed = first["p_factory"] + first["p_transfer"]
+        shrinking = first["failure"] - fixed
+        if fixed > spec["max_error"]:
+            raise SystemExit(f"{spec['id']}: the factories alone exceed the failure budget")
+
+        def extrapolated(distance: int) -> float:
+            ratio = scaling.idle_error_per_round(distance, spec["p_phys"]) / scaling.idle_error_per_round(distances[0], spec["p_phys"])
+            return fixed + shrinking * ratio
+
+        passing = [k for k, d in enumerate(distances) if extrapolated(d) <= spec["max_error"]]
+        if not passing:
             raise SystemExit(f"{spec['id']}: no distance in {distances} meets the failure budget")
-    while k > 0 and (distances[k - 1] in scheduled or extrapolated(distances[k - 1]) <= 1.25 * spec["max_error"]):
-        if at(distances[k - 1])["failure"] > spec["max_error"]:
-            break
-        k -= 1                                                       # the distance below passes as well: step down
-    distance, found = distances[k], at(distances[k])
-    for d, other in scheduled.items():
-        if other["rounds"] != found["rounds"]:
-            raise SystemExit(f"{spec['id']}: the schedule depends on the distance")
-        if abs(other["failure"] - extrapolated(d)) > 0.01 * other["failure"]:
-            raise SystemExit(f"{spec['id']}: the extrapolated failure probability is off at distance {d}")
-    if found["physical_qubits"] != found["compute_qubits"] + found["factory_qubits"]:
-        raise SystemExit(f"{spec['id']}: regions do not add up to the device")
+        k = passing[0]
+        while get(distances[k])["failure"] > spec["max_error"]:         # the extrapolation was too low: step up
+            k += 1
+            if k == len(distances):
+                raise SystemExit(f"{spec['id']}: no distance in {distances} meets the failure budget")
+        while k > 0 and (distances[k - 1] in seen or extrapolated(distances[k - 1]) <= 1.25 * spec["max_error"]):
+            if get(distances[k - 1])["failure"] > spec["max_error"]:
+                break
+            k -= 1                                                       # the distance below passes as well: step down
+        found = get(distances[k])
+        for d, other in seen.items():
+            if other["rounds"] != found["rounds"]:
+                raise SystemExit(f"{spec['id']}: the schedule depends on the distance")
+            if abs(other["failure"] - extrapolated(d)) > 0.01 * other["failure"]:
+                raise SystemExit(f"{spec['id']}: the extrapolated failure probability is off at distance {d}")
+        if found["physical_qubits"] != found["compute_qubits"] + found["factory_qubits"]:
+            raise SystemExit(f"{spec['id']}: regions do not add up to the device")
+        return distances[k], found
+
+    distance, found = select("corrected")
+    if found["tasks"] != found["required"]:
+        raise SystemExit(f"{spec['id']}: the corrected schedule does not hold the tasks the circuit requires")
+    required = sum(found["required"].values())
+    states = ccz_states + t_states
+    if found["required"]["fabric.inject"] != states or found["required"]["fabric.produce_resource"] != states:
+        raise SystemExit(f"{spec['id']}: the pieces do not add up to the states of the circuit")
+    try:
+        shipped_distance, shipped = select("as_shipped")
+        stop = None
+    except SystemExit as error:
+        shipped_distance, shipped, stop = None, scheduled[distances[0]]["as_shipped"], str(error)
+
     ccz, tf = spec["ccz_factory"], spec["t_factory"]
     factories = ", ".join(part for part in (f"{n_ccz}×CCZ" if n_ccz else "", f"{n_t}×T" if n_t else "") if part)
     if ccz.get("kind", "gidney_fowler") == "tricycle":
@@ -873,13 +1111,43 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict, parts: list | No
         cut += (f". The {control['feed_forward_measurement_count']} measurements with feed-forward are non-destructive "
                 f"Z measurements. The {control['conditioned_gate_count']} classically controlled Clifford gates are "
                 f"scheduled on every outcome, in {control['conditional_block_count']} blocks, with no wait for the "
-                f"outcome and no reaction time. The schedule holds {found['product_measurements']} of these measurements "
-                f"and {found['injections']} of the {ccz_states + t_states} injections of a T or CCZ state as tasks. "
-                "QLX's scheduler mispairs the operands of a gadget on more than one qubit and emits no task for a "
-                "gate on a qubit it has lost in this way")
-        control = {**control, "scheduled_product_measurements": found["product_measurements"],
-                   "magic_state_count": ccz_states + t_states, "scheduled_state_productions": found["productions"],
-                   "scheduled_state_injections": found["injections"]}
+                "outcome and no reaction time")
+    cut += (". QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after "
+            "a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget "
+            f"by type, and the schedule holds all {required} tasks that the gates and measurements of the circuit "
+            f"require, {states} injections of a T or CCZ state among them. The gate term of the failure budget is "
+            f"summed over all {found['gates']} gates, preparations and measurements of the circuit. As shipped, "
+            f"the scheduler holds {sum(shipped['tasks'].values())} of the tasks and "
+            f"{shipped['tasks']['fabric.inject']} of the injections, the gate count holds {shipped['gates']} gates, ")
+    if stop is None:
+        cut += (f"and the script then selects distance {shipped_distance} with {shipped['physical_qubits']} physical "
+                f"qubits, {shipped['rounds']} code cycles and a failure probability of {shipped['failure']:.3g}")
+    else:
+        cut += f"and the script then stops with the line: {stop}"
+    counts = {
+        **control,
+        "magic_state_count": states,
+        "required_tasks": required,
+        "scheduled_tasks": sum(found["tasks"].values()),
+        "scheduled_state_productions": found["tasks"]["fabric.produce_resource"],
+        "scheduled_state_injections": found["tasks"]["fabric.inject"],
+        "scheduled_product_measurements": found["tasks"]["fabric.measure_product"],
+        "code_cycles": found["rounds"],
+        "gate_term_gates": found["gates"],
+        "as_shipped_scheduled_tasks": sum(shipped["tasks"].values()),
+        "as_shipped_gate_term_gates": shipped["gates"],
+        "as_shipped_scheduled_state_productions": shipped["tasks"]["fabric.produce_resource"],
+        "as_shipped_scheduled_state_injections": shipped["tasks"]["fabric.inject"],
+        "as_shipped_scheduled_product_measurements": shipped["tasks"]["fabric.measure_product"],
+    }
+    if stop is None:
+        counts.update({
+            "as_shipped_code_distance": shipped_distance,
+            "as_shipped_physical_qubits": shipped["physical_qubits"],
+            "as_shipped_code_cycles": shipped["rounds"],
+            "as_shipped_runtime_seconds": shipped["rounds"] * spec["cycle_time_ns"] / 1e9,
+            "as_shipped_achieved_error": shipped["failure"],
+        })
     return {
         "scenario_id": spec["id"],
         "architecture": {
@@ -908,7 +1176,7 @@ def physical(n_qubits: int, ops: list, ladder: int, spec: dict, parts: list | No
         "achieved_error": found["failure"],
         "logical_qubits": n_qubits * spec["compute_tiles_per_qubit"],
         "t_states_per_rotation": ladder,
-        **({"tool_counts": control} if control else {}),
+        "tool_counts": counts,
     }
 
 
@@ -953,7 +1221,7 @@ def main() -> None:
             "packages": {name: metadata.version(name) for name in PINNED},
             "container": {
                 "tool": "qlx",
-                "tool_version": str(qlx.__version__),
+                "tool_version": f"{qlx.__version__}, {CORRECTION}",
                 "image": os.environ.get("QLX_IMAGE", "not recorded"),
                 "image_id": os.environ.get("QLX_IMAGE_ID", "not recorded"),
             },

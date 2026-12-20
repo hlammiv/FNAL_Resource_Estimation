@@ -31,13 +31,20 @@
       "scalar-bubble-6x6-lamm-2026": {"num_qubits": 174, "t_count": 15876, "rotation_count": 39672, "ccz_count": 4320, "measurement_count": 4320},
       "scalar-bubble-8x8-lamm-2026": {"num_qubits": 286, "t_count": 16960, "rotation_count": 42368, "ccz_count": 4608, "measurement_count": 4608}
     },
-    "scheduler_operands_paired_by_type": {
-      "what": "The eight pieces of the Ch. 3 circuit scheduled twice at code distance 15 in the scenario qlx-surface-ten-factories: with the scheduler of QLX as shipped, and with a patched scheduler that pairs the operands of a gadget by type. The patched scheduler is not the tool, so the second row is no tool result.",
-      "record": "he4-dipole-hadamard-lamm-2026",
-      "rounds_as_shipped": [8955, 5351, 8102, 8100, 8102, 7940, 7940, 19440],
-      "rounds_paired_by_type": [10619, 5360, 8102, 8100, 8102, 7940, 7940, 19440],
-      "injections_as_shipped": [637, 740, 1782, 1776, 1770, 1746, 1746, 2314],
-      "injections_paired_by_type": [1185, 1178, 1782, 1776, 1770, 1746, 1746, 2325]
+    "corrected_script_up_to_the_stop": {
+      "what": "The scheduling part of the corrected QLX reproduction script on the two Ch. 8 circuits, in the scenario qlx-surface-ten-factories at its first listed code distance, where the script stops. Every distinct piece is scheduled as shipped and corrected, and the figures are totals over the whole circuit. The first part of the script, the counts of QLX for the whole circuit, was left out. seconds is the time of this part alone on one core.",
+      "code_distance": 7,
+      "failure_budget": 0.01,
+      "scalar-bubble-6x6-lamm-2026": {
+        "t_states": 888660, "ccz_states": 4320, "tasks_required": 1909800, "seconds": 794.7,
+        "as_shipped": {"tasks": 1424180, "state_productions": 892980, "state_injections": 419640, "code_cycles": 2967160, "p_factory": 0.031103334676224004, "p_transfer": 0.0, "failure": 1005.5566673346765},
+        "corrected": {"tasks": 1909800, "state_productions": 892980, "state_injections": 892980, "code_cycles": 2967220, "p_factory": 0.031103334676224004, "p_transfer": 0.0, "failure": 1549.376027334676}
+      },
+      "scalar-bubble-8x8-lamm-2026": {
+        "t_states": 949056, "ccz_states": 4608, "tasks_required": 2039424, "seconds": 3873.7,
+        "as_shipped": {"tasks": 1627584, "state_productions": 953664, "state_injections": 554496, "code_cycles": 3167664, "p_factory": 0.0332172103213056, "p_transfer": 0.0, "failure": 2081.4880092103217},
+        "corrected": {"tasks": 2039424, "state_productions": 953664, "state_injections": 953664, "code_cycles": 3167736, "p_factory": 0.0332172103213056, "p_transfer": 0.0, "failure": 2718.472261210322}
+      }
     }
   },
   "pbc": {

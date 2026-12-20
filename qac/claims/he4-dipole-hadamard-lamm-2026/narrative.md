@@ -79,7 +79,33 @@ rows move the device to a neutral-atom array with a code cycle of one millisecon
 states come from blocks of a tricycle code, whose checks need qubits that can be moved. In the
 third row most errors are converted to erasures, which raises the threshold of the surface code.
 
-The file has mid-circuit measurements with feed-forward. QLX takes them as non-destructive measurements and schedules each classically controlled gate on every outcome, with no wait for the outcome. Its run time is thus a lower figure for a machine that must wait. The schedule holds {{ reproductions.2.results.physical.0.tool_counts.scheduled_state_injections | n }} of the {{ reproductions.2.results.physical.0.tool_counts.magic_state_count | n }} injections of a magic state as tasks. The scheduler of QLX loses a qubit when it pairs the operands of a gadget on two or three qubits, and it then emits no task for later gates on that qubit. This is a defect of the tool. A side run with the operands paired by type, which is no tool result and is in no record, gave 2.3 percent more code cycles at the same distance. QLX ran from the files of the pinned image outside the container, on a workstation without docker.
+QLX ran with a correction that the script of the record applies while it runs. The alpha release
+hands a logical qubit to a gate as a patch and its syndrome record. After a gate on two or three
+qubits its scheduler and its count of gates lose the later qubits of that gate, and later gates on
+them get no task. The script pairs the values by type, and the schedule then holds all
+{{ reproductions.2.results.physical.0.tool_counts.required_tasks | n }} tasks that the
+circuit requires. As shipped it holds
+{{ reproductions.2.results.physical.0.tool_counts.as_shipped_scheduled_tasks | n }} of them,
+with {{ reproductions.2.results.physical.0.tool_counts.as_shipped_scheduled_state_injections | n }}
+of the {{ reproductions.2.results.physical.0.tool_counts.magic_state_count | n }} injections
+of a magic state. As shipped the script selects code distances
+{{ reproductions.2.results.physical.0.tool_counts.as_shipped_code_distance }}, {{ reproductions.2.results.physical.1.tool_counts.as_shipped_code_distance }} and
+{{ reproductions.2.results.physical.2.tool_counts.as_shipped_code_distance }} for the three rows, with
+{{ reproductions.2.results.physical.0.tool_counts.as_shipped_physical_qubits | n }},
+{{ reproductions.2.results.physical.1.tool_counts.as_shipped_physical_qubits | n }} and
+{{ reproductions.2.results.physical.2.tool_counts.as_shipped_physical_qubits | n }} physical qubits,
+run times per shot of {{ reproductions.2.results.physical.0.tool_counts.as_shipped_runtime_seconds | g }},
+{{ reproductions.2.results.physical.1.tool_counts.as_shipped_runtime_seconds | g }} and
+{{ reproductions.2.results.physical.2.tool_counts.as_shipped_runtime_seconds | g }} s and failure probabilities of
+{{ reproductions.2.results.physical.0.tool_counts.as_shipped_achieved_error | g }},
+{{ reproductions.2.results.physical.1.tool_counts.as_shipped_achieved_error | g }} and
+{{ reproductions.2.results.physical.2.tool_counts.as_shipped_achieved_error | g }}. With the correction the failure
+probabilities are {{ reproductions.2.results.physical.0.achieved_error | g }},
+{{ reproductions.2.results.physical.1.achieved_error | g }} and
+{{ reproductions.2.results.physical.2.achieved_error | g }}, and the table above gives the rest.
+`results.json` holds both sets of figures for every row. NVIDIA has not reviewed the correction.
+
+The file has mid-circuit measurements with feed-forward. QLX takes them as non-destructive measurements and schedules each classically controlled gate on every outcome, with no wait for the outcome. Its run time is thus a lower figure for a machine that must wait.
 
 **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical processing unit beside each block. Its input has no classical condition, and Qiskit's rewriting into Pauli rotations stops at a classically controlled gate. This reproduction thus ran the unitary variant of the circuit. That file has {{ reproductions.3.results.logical.toffoli_count | n }} Toffoli gates and folds to {{ reproductions.3.results.derived.hard_operations | n }} T gates, 1.99 times the record's circuit. Nothing was scaled back to the measured circuit. Qiskit rewrites the file as Pauli rotations with seven T gates per Toffoli. The compiler then synthesizes each rotation of another angle, with about {{ reproductions.3.results.physical.0.t_states_per_rotation }} T gates.
 
@@ -161,7 +187,12 @@ qacclaims execute claims/he4-dipole-hadamard-lamm-2026/reproductions/qdk-2026-12
 
 The second command reruns the script and reports any difference from the committed `results.json`.
 
-The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs on the QLX alpha container image, which NVIDIA distributes and which is not part of the record. `results.json` records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. This run used the files of that image outside the container, after a check of their checksum. The script took {{ reproductions.2.run.duration_seconds | hours }} on one core of a 32-core workstation.
+The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs on the QLX alpha
+container image, which NVIDIA distributes and which is not part of the record. `results.json`
+records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. This run used the files of that image outside the
+container, after a check of their checksum. The script schedules every piece twice, as shipped and
+corrected, and took {{ reproductions.2.run.duration_seconds | hours }} on one core of a
+32-core workstation.
 
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The

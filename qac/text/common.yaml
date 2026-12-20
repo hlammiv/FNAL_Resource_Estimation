@@ -224,6 +224,9 @@ qlx:
       QLX replays the circuit file gate by gate as a logical kernel and counts its logical
       resources. Its scheduler then places every operation on a surface-code device with
       magic-state factories and returns physical qubits, run time and failure probability.
+      The alpha release loses qubits after a gate on two or three qubits. The script of this
+      reproduction corrects that while it runs, and results.json holds the figures with the
+      correction and those of the tool as shipped.
 
   scenarios:
     qlx-surface-ten-factories:
@@ -319,6 +322,12 @@ qlx:
     - The scheduler of QLX does not use the acceptance probability of a factory. For the stock factories it is above 98 percent at this error rate and is left out. For the tricycle blocks the rounds of an attempt are divided by the acceptance.
     - The published error rate of the tricycle code is per round and per logical qubit, and it does not include the CCZ circuit. The script multiplies it by the rounds of an attempt and by three.
     - QLX is distributed as a container image and is not a pip package. results.json records the image id, and the lockfile pins the pip packages inside the image.
+    - This run used the files of the pinned image outside the container, on a 32-core workstation without docker, under that machine's Python 3.10. The wrapper qac/bin/qlx-python of the source repository checks a checksum of the files first. The image name in results.json says so, and the lockfile then lists the pip packages of that machine's Python.
+    - QLX 0.1.0 has a defect, found in these runs. It hands a logical qubit to a gate as a patch and its syndrome record. After a gate on two or three qubits its scheduler pairs these values by position and loses the later qubits of the gate, which are the target of a CX, the second qubit of a CZ and the second and third qubit of a CCZ. A later gate on a lost qubit gets no task, be it a Clifford gate, the injection of a T or CCZ state or a measurement. The production of the state is still scheduled. The run time and the idling term of the failure probability come from the tasks. The count of gates behind the gate term, which QLX makes in compiled code, leaves out gates on such qubits as well.
+    - The script corrects both while it runs and changes no file of QLX. It pairs the values of a gate call with the arguments of the gate by type before the scheduler of QLX walks the call. It then checks that the schedule holds exactly the tasks the gates of the circuit require, counted from the circuit file, and stops otherwise. For the gate term it checks that QLX takes its gate count times the error of one gate, and takes that error times the gates the circuit has. The factory and transfer terms count states and are not changed.
+    - Every piece of the circuit is scheduled twice, as shipped and corrected. The figures of results.json are the corrected ones, and its tool version and the synthesis field of every scenario say so. tool_counts holds the tasks and gates required and scheduled. Under the names as_shipped it holds what the tool as shipped schedules, and the code distance, physical qubits, code cycles, run time and failure probability that the script then selects.
+    - The correction was checked on QLX with small circuits. For circuits whose schedule is written out by hand, and for forty random circuits over the whole gate set with swaps and feed-forward, every task of the corrected schedule depends on the last task of each qubit it acts on and on the production of its state. For circuits with gates on one qubit only, the schedules as shipped and corrected are the same task by task. The tests are in qac/tests/test_qlx_scheduler.py of the source repository. Not checked are the durations QLX gives a task, its placement on the device and its failure terms, which the correction does not touch. NVIDIA has not reviewed the correction.
+    - In the schedule of QLX the production of a state, a transversal CX and a product measurement take code cycles. A Hadamard, an X, a Z and the injection of a state take none, and an S gate has no task. The round that the device declares for an S gate and the injection times it declares thus do not enter the run time.
 
 bicycle:
   tool:

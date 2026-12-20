@@ -7,7 +7,9 @@ tool:
   role: >-
     QLX replays the circuit file gate by gate as a logical kernel and counts its logical resources. Its
     scheduler then places every operation on a surface-code device with magic-state factories and returns
-    physical qubits, run time and failure probability.
+    physical qubits, run time and failure probability. The alpha release loses qubits after a gate on
+    two or three qubits. The script of this reproduction corrects that while it runs, and results.json
+    holds the figures with the correction and those of the tool as shipped.
 scenarios:
   qlx-surface-ten-factories:
     label: Surface code with ten factories
@@ -68,7 +70,12 @@ outcome:
     15,876 T gates, the circuit needs 888,660 T states. In a side run on the last part of the circuit
     QLX assigned each T state of that factory a failure of 3.5e-8. At that rate the factories alone give
     0.031 against the budget of 0.01, at any code distance of the compute region. The scenarios, the factory
-    and the budget are shared by all records of this set and were not changed for this circuit.
+    and the budget are shared by all records of this set and were not changed for this circuit. The run
+    that stopped used the script before its correction of the qubits that QLX loses after a gate on two
+    or three qubits. The correction does not change the stop. QLX sums the factory term over the state
+    productions of the lowered circuit before it schedules, and the correction acts on the tasks of the
+    scheduler and on the gate term. In a side run the scheduling part of the corrected script gave a factory
+    term of 0.031 for the whole circuit at the first listed distance, as shipped and corrected alike.
 deviations_from_reported:
 - aspect: T count per shot
   reported: >-
@@ -95,6 +102,12 @@ notes:
   The run stopped after about 1.3 hours on one core of a 32-core workstation. No run.json exists, so that
   time is not in the record. The time, the failure per T state and the counts of the next note are in
   qac/side_runs.json of the source repository.
+- >-
+  The directory holds the corrected script. It was not run on this circuit from start to stop. Its first
+  part, the counts of QLX for the whole circuit, takes most of the 1.3 hours and was not repeated. Its
+  scheduling part was run on a side in the first scenario at the first listed distance, with every piece
+  scheduled as shipped and corrected. The figures of that run are in qac/side_runs.json of the source
+  repository.
 - >-
   In a separate run of the first step of the script, QLX counted 174 qubits, 15,876 T gates, 39,672 rotations,
   4,320 Toffoli gates and 4,320 measurements for the whole circuit, equal to our own count. These counts

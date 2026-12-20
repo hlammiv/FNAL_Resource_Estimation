@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "claim_id": "scalar-de-sitter-step-lamm-2026",
   "reproduction_id": "qlx-2026-12",
-  "generated_at": "2026-12-11T18:40:27+00:00",
+  "generated_at": "2026-12-19T18:10:52+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
   "tooling": {
-    "python": "3.10.12",
+    "python": "3.10.22",
     "packages": {
       "numpy": "2.2.6",
       "stim": "1.16.0",
@@ -15,8 +15,8 @@
     },
     "container": {
       "tool": "qlx",
-      "tool_version": "0.1.0",
-      "image": "cudaq-qlx-alpha:latest",
+      "tool_version": "0.1.0, lost qubits corrected at run time by reproduce.py",
+      "image": "cudaq-qlx-alpha:latest, files copied out and run without the container",
       "image_id": "sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc"
     }
   },
@@ -68,16 +68,36 @@
         "cycle_time_ns": 1000
       },
       "factories": "10\u00d7T",
-      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; catalysed CCZ factories at distances 15 and 27; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces",
+      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; catalysed CCZ factories at distances 15 and 27; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 154368 tasks that the gates and measurements of the circuit require, 73344 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 9984 gates, preparations and measurements of the circuit. As shipped, the scheduler holds 116586 of the tasks and 36447 of the injections, the gate count holds 8842 gates, and the script then selects distance 17 with 275448 physical qubits, 220328 code cycles and a failure probability of 0.00334",
       "physical_qubits": 275448,
       "compute_qubits": 221568,
       "factory_qubits": 53880,
       "memory_qubits": 0,
-      "runtime_seconds": 0.220328,
+      "runtime_seconds": 0.22033,
       "error_budget": 0.01,
-      "achieved_error": 0.0033358332600000005,
+      "achieved_error": 0.0038364403200000013,
       "logical_qubits": 384,
-      "t_states_per_rotation": 20
+      "t_states_per_rotation": 20,
+      "tool_counts": {
+        "magic_state_count": 73344,
+        "required_tasks": 154368,
+        "scheduled_tasks": 154368,
+        "scheduled_state_productions": 73344,
+        "scheduled_state_injections": 73344,
+        "scheduled_product_measurements": 0,
+        "code_cycles": 220330,
+        "gate_term_gates": 9984,
+        "as_shipped_scheduled_tasks": 116586,
+        "as_shipped_gate_term_gates": 8842,
+        "as_shipped_scheduled_state_productions": 73344,
+        "as_shipped_scheduled_state_injections": 36447,
+        "as_shipped_scheduled_product_measurements": 0,
+        "as_shipped_code_distance": 17,
+        "as_shipped_physical_qubits": 275448,
+        "as_shipped_code_cycles": 220328,
+        "as_shipped_runtime_seconds": 0.220328,
+        "as_shipped_achieved_error": 0.0033358332600000005
+      }
     },
     {
       "scenario_id": "qlx-atoms-tricycle-ccz",
@@ -95,16 +115,36 @@
         "cycle_time_ns": 1000000
       },
       "factories": "10\u00d7T",
-      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces",
+      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 154368 tasks that the gates and measurements of the circuit require, 73344 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 9984 gates, preparations and measurements of the circuit. As shipped, the scheduler holds 116586 of the tasks and 36447 of the injections, the gate count holds 8842 gates, and the script then selects distance 17 with 275448 physical qubits, 220328 code cycles and a failure probability of 0.00334",
       "physical_qubits": 275448,
       "compute_qubits": 221568,
       "factory_qubits": 53880,
       "memory_qubits": 0,
-      "runtime_seconds": 220.328,
+      "runtime_seconds": 220.33,
       "error_budget": 0.01,
-      "achieved_error": 0.0033358332600000005,
+      "achieved_error": 0.0038364403200000013,
       "logical_qubits": 384,
-      "t_states_per_rotation": 20
+      "t_states_per_rotation": 20,
+      "tool_counts": {
+        "magic_state_count": 73344,
+        "required_tasks": 154368,
+        "scheduled_tasks": 154368,
+        "scheduled_state_productions": 73344,
+        "scheduled_state_injections": 73344,
+        "scheduled_product_measurements": 0,
+        "code_cycles": 220330,
+        "gate_term_gates": 9984,
+        "as_shipped_scheduled_tasks": 116586,
+        "as_shipped_gate_term_gates": 8842,
+        "as_shipped_scheduled_state_productions": 73344,
+        "as_shipped_scheduled_state_injections": 36447,
+        "as_shipped_scheduled_product_measurements": 0,
+        "as_shipped_code_distance": 17,
+        "as_shipped_physical_qubits": 275448,
+        "as_shipped_code_cycles": 220328,
+        "as_shipped_runtime_seconds": 220.328,
+        "as_shipped_achieved_error": 0.0033358332600000005
+      }
     },
     {
       "scenario_id": "qlx-atoms-erasure-tricycle-ccz",
@@ -117,21 +157,41 @@
       },
       "code": {
         "family": "surface",
-        "distance": 9,
+        "distance": 11,
         "distance_source": "selected_by_tool",
         "cycle_time_ns": 1000000
       },
       "factories": "10\u00d7T",
-      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces",
-      "physical_qubits": 115704,
-      "compute_qubits": 61824,
+      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 154368 tasks that the gates and measurements of the circuit require, 73344 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 9984 gates, preparations and measurements of the circuit. As shipped, the scheduler holds 116586 of the tasks and 36447 of the injections, the gate count holds 8842 gates, and the script then selects distance 9 with 115704 physical qubits, 220328 code cycles and a failure probability of 0.00881",
+      "physical_qubits": 146424,
+      "compute_qubits": 92544,
       "factory_qubits": 53880,
       "memory_qubits": 0,
-      "runtime_seconds": 220.328,
+      "runtime_seconds": 220.33,
       "error_budget": 0.01,
-      "achieved_error": 0.008812566906080208,
+      "achieved_error": 0.002815530633453541,
       "logical_qubits": 384,
-      "t_states_per_rotation": 20
+      "t_states_per_rotation": 20,
+      "tool_counts": {
+        "magic_state_count": 73344,
+        "required_tasks": 154368,
+        "scheduled_tasks": 154368,
+        "scheduled_state_productions": 73344,
+        "scheduled_state_injections": 73344,
+        "scheduled_product_measurements": 0,
+        "code_cycles": 220330,
+        "gate_term_gates": 9984,
+        "as_shipped_scheduled_tasks": 116586,
+        "as_shipped_gate_term_gates": 8842,
+        "as_shipped_scheduled_state_productions": 73344,
+        "as_shipped_scheduled_state_injections": 36447,
+        "as_shipped_scheduled_product_measurements": 0,
+        "as_shipped_code_distance": 9,
+        "as_shipped_physical_qubits": 115704,
+        "as_shipped_code_cycles": 220328,
+        "as_shipped_runtime_seconds": 220.328,
+        "as_shipped_achieved_error": 0.008812566906080208
+      }
     }
   ]
 }

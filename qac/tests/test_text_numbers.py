@@ -104,15 +104,23 @@ def test_side_runs_file_is_consistent():
     assert piece["ladder_t_per_rotation"] == ladder(B6)
     assert piece["t_states"] == piece["rotations"] * piece["ladder_t_per_rotation"] + piece["t_gates"] == 1620
     assert f"{piece['p_factory'] / piece['t_states']:.1e}" == "3.5e-08"
-    patched = SIDE["qlx"]["scheduler_operands_paired_by_type"]
-    row = scenario(HE4, "qlx-2026-12", "qlx-surface-ten-factories")
-    assert sum(patched["rounds_as_shipped"]) * row["code"]["cycle_time_ns"] * 1e-9 == pytest.approx(row["runtime_seconds"])
-    assert sum(patched["injections_as_shipped"]) == row["tool_counts"]["scheduled_state_injections"]
-    assert sum(patched["injections_paired_by_type"]) == row["tool_counts"]["magic_state_count"]
-    assert len(patched["rounds_as_shipped"]) == len(patched["rounds_paired_by_type"]) == 8
     for inst in (B6, B8):
         seen, ours = SIDE["qlx"]["counts_of_the_stopped_circuits"][inst.slug], I.circuit_counts(inst)
         assert (seen["t_count"], seen["rotation_count"], seen["ccz_count"]) == (ours["fixed_t"], ours["rotations"], ours["toffoli"])
+        # the scheduling part of the corrected script: the states of the circuit, all of them produced
+        # in both modes, and factory and transfer terms that do not depend on the mode
+        up_to_stop = SIDE["qlx"]["corrected_script_up_to_the_stop"]
+        side = up_to_stop[inst.slug]
+        assert up_to_stop["code_distance"] == 7 and up_to_stop["failure_budget"] == 0.01
+        assert side["t_states"] == ladder(inst) * ours["rotations"] + ours["fixed_t"] and side["ccz_states"] == ours["toffoli"]
+        states = side["t_states"] + side["ccz_states"]
+        for mode in ("as_shipped", "corrected"):
+            assert side[mode]["state_productions"] == states
+            assert side[mode]["p_factory"] == side["as_shipped"]["p_factory"] > up_to_stop["failure_budget"]
+            assert side[mode]["p_transfer"] == 0
+        assert side["corrected"]["tasks"] == side["tasks_required"] > side["as_shipped"]["tasks"]
+        assert side["corrected"]["state_injections"] == states > side["as_shipped"]["state_injections"]
+        assert side["corrected"]["code_cycles"] >= side["as_shipped"]["code_cycles"]
         diag = SIDE["qdk"]["rotation_depth_diagnostic"][inst.slug]
         assert diag["as_read"] == pytest.approx(results(inst, "qdk-2026-12")["physical"][0]["runtime_seconds"], rel=1e-6)
     for inst in (HE4, B6, B8):
@@ -187,9 +195,10 @@ def test_he4_tools():
     assert 0.22 < share < 0.28
     has(HE4, "about a quarter of its logical steps", "about a quarter of the steps of this circuit")
     counts = scenario(HE4, "qlx-2026-12", "qlx-surface-ten-factories")["tool_counts"]
-    made, placed = counts["scheduled_state_productions"], counts["scheduled_state_injections"]
-    assert made == counts["magic_state_count"]
-    has(HE4, f"{placed:,} of the {made:,} injections", f"leaves {made - placed} of the {made:,} state injections")
+    made, placed = counts["magic_state_count"], counts["as_shipped_scheduled_state_injections"]
+    assert made == counts["scheduled_state_injections"] == counts["scheduled_state_productions"]
+    has(HE4, f"leaves {made - placed} of the {made:,} state injections of this circuit without a task",
+        "With the correction every injection has a task")
     unitary = round(I.circuit_fold(HE4, "unitary"))
     row = scenario(HE4, "tour-de-gross-2026-12", "bicycle-two-gross-p1e3")
     injections = row["tool_counts"]["t_injections"]
@@ -216,19 +225,14 @@ def test_he4_tools():
         f"that run add up to {pbc_serial_hours(HE4):.1f} hours, which is the serial time on one machine. The sum is from")
 
 
-def test_he4_qlx_side_run():
-    """The run time of QLX is no upper bound for this circuit: 997 injections have no task."""
-    patched = SIDE["qlx"]["scheduler_operands_paired_by_type"]
-    more = 100 * (sum(patched["rounds_paired_by_type"]) / sum(patched["rounds_as_shipped"]) - 1)
-    counts = scenario(HE4, "qlx-2026-12", "qlx-surface-ten-factories")["tool_counts"]
-    missing = counts["magic_state_count"] - counts["scheduled_state_injections"]
-    pieces = len(patched["rounds_as_shipped"])
-    assert f"scheduled in {pieces} consecutive pieces" in scenario(HE4, "qlx-2026-12", "qlx-surface-ten-factories")["synthesis"]
-    has(HE4, f"paired by type gave {more:.1f} percent more code cycles at the same code distance",
-        f"gave {more:.1f} percent more code cycles at the same distance",
-        f"and {missing} state injections have no task. A side run that placed every injection gave {more:.1f} percent more code cycles",
-        "The run time of this record is thus not an upper bound for the circuit",
+def test_he4_qlx_notes():
+    """With every task scheduled, what is left for this circuit is the wait for a measured outcome."""
+    synthesis = scenario(HE4, "qlx-2026-12", "qlx-surface-ten-factories")["synthesis"]
+    pieces = int(re.search(r"scheduled in (\d+) consecutive pieces", synthesis).group(1))
+    has(HE4, "One effect of the tool works the other way for this circuit. The schedule does not wait for a measured outcome",
+        "The run time of this record is thus not an upper bound for a machine that must wait",
         f"This circuit is scheduled in {WORDS[pieces]} consecutive pieces")
+    assert "side run" not in sentences(HE4) and "paired by type" not in sentences(HE4)
     # the two notes of common.yaml that call the run time an upper bound are replaced in this record
     record = (R.CLAIMS / HE4.slug / "estimates" / "reproduction-qlx-2026-12.yaml").read_text(encoding="utf-8")
     flat = re.sub(r"\s+", " ", record)
@@ -325,7 +329,13 @@ def test_bubble_circuit_and_qdk(inst):
         f"the factories alone give {states * per_state:.3f} against the budget of 0.01",
         f"so the factories give {states * per_state:.3f} against a budget of 0.01",
         f"The run stopped after about {hours:.1f} hours on one core",
-        f"after about {hours:.1f} hours on one core of a 32-core",
+        f"The run that stopped took about {hours:.1f} hours on one core of a 32-core",
+        f"takes most of the {hours:.1f} hours and was not repeated",
+        # the scheduling part of the corrected script, on a side: the same factory term, and thus the same stop
+        f"gave a factory term of {SIDE['qlx']['corrected_script_up_to_the_stop'][inst.slug]['corrected']['p_factory']:.3f} "
+        "for the whole circuit at the first listed distance, as shipped and corrected alike",
+        "The run that stopped used the script before its correction of the qubits that QLX loses",
+        "The directory holds the corrected script. It was not run on this circuit from start to stop",
         f"QLX counted {seen['num_qubits']} qubits, {seen['t_count']:,} T gates, {seen['rotation_count']:,} rotations, "
         f"{seen['ccz_count']:,} Toffoli gates and {seen['measurement_count']:,} measurements for the whole circuit",
         SIDE["qlx"]["stopped_runs"]["message"])
@@ -406,7 +416,8 @@ def test_family_row_states_no_wall_time():
 
 def test_information_cutoff_is_not_before_the_runs():
     """The cutoff of a record of Chs. 3 and 8 is the day of its last run. The four first records
-    keep the cutoff of their first four reproductions. Their PBC runs are a week later."""
+    keep the cutoff of their first four reproductions. Their PBC runs are a week later, and their
+    QLX runs with the corrected scheduler later still."""
     yaml = pytest.importorskip("yaml")
     for inst in I.INSTANCES:
         claim = yaml.safe_load((R.CLAIMS / inst.slug / "claim.yaml").read_text(encoding="utf-8"))
@@ -417,7 +428,7 @@ def test_information_cutoff_is_not_before_the_runs():
         if I.has_unitary_variant(inst):
             assert max(runs.values()) <= cutoff == "2026-12-19", inst.slug
         else:
-            assert cutoff == "2026-12-11" and [rid for rid, day in runs.items() if day > cutoff] == ["pbc-2026-12"]
+            assert cutoff == "2026-12-11" and sorted(rid for rid, day in runs.items() if day > cutoff) == ["pbc-2026-12", "qlx-2026-12"]
 
 
 def test_bubble_cost_table():
@@ -438,8 +449,8 @@ def test_bubble_cost_table():
 # repository:
 #   3.5e-8, the failure QLX assigns one T state of its stock 15-to-1 factory at distance 15, from
 #       a side run of the QLX reproduction on the last part of the 6x6 circuit.
-#   2.3 percent more code cycles with the operands paired by type (Ch. 3), from a side run with
-#       a patched scheduler, which is no tool result.
+#   0.031 and 0.033, the factory term of the two Ch. 8 circuits from the scheduling part of the
+#       corrected QLX script, which is no reproduction and was run without the first part of the script.
 #   0.058 and 0.063, the T injections of the bicycle runs at 2.1e-8 per injection, the preset
 #       of the tool in its public source.
 #   The hours of the runs that stopped, the serial sums of the PBC stage times and the depth

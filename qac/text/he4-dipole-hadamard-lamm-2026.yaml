@@ -38,7 +38,7 @@ what_this_does_not_show:
   - The counts are upper bounds for these constructions, and nothing was minimized. Of the 48 rotations, 14 lie within the synthesis tolerance of a multiple of π/4 and are still counted as arbitrary rotations, 227 T gates in all.
   - The cut at 600 configurations falls inside a group of 24 configurations of equal amplitude, of which 11 are kept. Rounding in the sort decides which. The loaded state is thus not unique, and a data file made on another machine can give another QASM text and another checksum. The counts do not change.
   - Qiskit and the PBC compiler cannot take a classically controlled gate. Their reproductions ran the unitary variant of the circuit, and no bicycle or PBC figure exists for the record's circuit.
-  - QLX schedules the classically controlled gates with no wait for the measurement outcome, and its scheduler leaves 997 of the 13,508 state injections without a task. The QLX run time is not corrected for either.
+  - QLX schedules the classically controlled gates with no wait for the measurement outcome. The QLX run time is not corrected for that.
 
 finding_notes:
   logical_qubits: The circuit file holds 106 qubits. The source states 120 to 170, which is 40 system qubits and an allowance of 80 to 130 ancillas.
@@ -74,13 +74,8 @@ qlx_deviations:
     reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and no time
     used: Non-destructive Z measurements, with each classically controlled Clifford gate scheduled on every outcome and no wait for the outcome
     why: This is how the scheduler of QLX places a conditional block. The reaction time of the device does not enter the rounds of these gates, so the run time is a lower figure for a machine that must wait.
-  - aspect: Scheduled state injections
-    reported: Not stated
-    used: 12,511 of the 13,508 injections of a T or CCZ state as tasks of the schedule
-    why: The scheduler of QLX pairs the operands of a gadget on two or three qubits by position and loses a qubit. It then emits no task for later gates on that qubit. This is a defect of the tool, found in this run. results.json records the counts.
 qlx_notes:
-  - This run used the files of the pinned image outside the container, on a 32-core workstation without docker, under that machine's Python 3.10. The wrapper qac/bin/qlx-python checks a checksum of the files first. The image name in results.json says so.
-  - A side run with the scheduler's operands paired by type gave 2.3 percent more code cycles at the same code distance. It used a patched scheduler, so it is no tool result. Its code cycles are in qac/side_runs.json of the source repository and in no record.
+  - As shipped, the scheduler of QLX leaves 997 of the 13,508 state injections of this circuit without a task. With the correction every injection has a task.
 
 bicycle_deviations:
   - aspect: Circuit variant
@@ -139,7 +134,7 @@ overrides:
     that variant. The tool's own lowering gives the T-like count it schedules. The makespan is a
     logical schedule of the unitary variant on a code-surgery cost model, not a physical estimate.
     It shows how the run time depends on the supply of magic states.
-  qlx.reproduction_notes.4: The kernel holds the gates in the order of the circuit file and QLX schedules them in that order. Against a schedule that reorders commuting gates the run time is thus an upper bound. Two effects of the tool work the other way for this circuit. The schedule does not wait for a measured outcome, and 997 state injections have no task. A side run that placed every injection gave 2.3 percent more code cycles. The run time of this record is thus not an upper bound for the circuit.
+  qlx.reproduction_notes.4: The kernel holds the gates in the order of the circuit file and QLX schedules them in that order. Against a schedule that reorders commuting gates the run time is thus an upper bound. One effect of the tool works the other way for this circuit. The schedule does not wait for a measured outcome. The run time of this record is thus not an upper bound for a machine that must wait.
   qlx.reproduction_notes.5: The scheduler of QLX truncates a program at 100,000 tasks. This circuit is scheduled in eight consecutive pieces, and the synthesis field of results.json says so. The sum over the pieces is an upper bound only against a schedule that overlaps the pieces.
   tables.reproduction_notes.2: The machine holds 204 logical qubits and the circuit has 106. A smaller one would need the paper's layout rules for the transport qubits, which it does not give in closed form.
 
@@ -196,14 +191,7 @@ qdk_note: >-
 qlx_note: >-
   The file has mid-circuit measurements with feed-forward. QLX takes them as non-destructive
   measurements and schedules each classically controlled gate on every outcome, with no wait for
-  the outcome. Its run time is thus a lower figure for a machine that must wait. The schedule
-  holds {{ reproductions.[[i_qlx]].results.physical.0.tool_counts.scheduled_state_injections | n }}
-  of the {{ reproductions.[[i_qlx]].results.physical.0.tool_counts.magic_state_count | n }}
-  injections of a magic state as tasks. The scheduler of QLX loses a qubit when it pairs the
-  operands of a gadget on two or three qubits, and it then emits no task for later gates on that
-  qubit. This is a defect of the tool. A side run with the operands paired by type, which is no
-  tool result and is in no record, gave 2.3 percent more code cycles at the same distance. QLX
-  ran from the files of the pinned image outside the container, on a workstation without docker.
+  the outcome. Its run time is thus a lower figure for a machine that must wait.
 bicycle_intro: >-
   **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in
   which the logical qubits sit in blocks of a bivariate bicycle code and are measured through a
@@ -283,13 +271,6 @@ limits_paragraph: >-
   shot. The counts are upper bounds and were not minimized. The cut at 600 configurations falls
   inside a group of equal amplitudes, so the loaded state and the checksum of the file depend on
   the data file.
-qlx_reproducing: >-
-  The QLX reproduction, `reproductions/[[qlx_reproduction_id]]/reproduce.py`, runs on the QLX
-  alpha container image, which NVIDIA distributes and which is not part of the record.
-  `results.json` records the image id, `[[qlx_image_id]]`. This run used the files of that image
-  outside the container, after a check of their checksum. The script took
-  {{ reproductions.[[i_qlx]].run.duration_seconds | hours }} on one core of a 32-core
-  workstation.
 pbc_reproducing: >-
   The PBC reproduction, `reproductions/[[pbc_reproduction_id]]/reproduce.py`, needs Python 3.13
   with the packages of the compiler's `requirements-lock.txt` and a checkout of its public source

@@ -76,9 +76,15 @@ qlx_attempt:
     a failure of 3.5e-8.
     At that rate the factories alone give 0.033 against the budget of 0.01, at any code distance
     of the compute region. The scenarios, the factory and the budget are shared by all records of
-    this set and were not changed for this circuit.
+    this set and were not changed for this circuit. The run that stopped used the script before its
+    correction of the qubits that QLX loses after a gate on two or three qubits. The correction
+    does not change the stop. QLX sums the factory term over the state productions of the lowered
+    circuit before it schedules, and the correction acts on the tasks of the scheduler and on the
+    gate term. In a side run the scheduling part of the corrected script gave a factory term of
+    0.033 for the whole circuit at the first listed distance, as shipped and corrected alike.
   notes:
     - The run stopped after about 1.6 hours on one core of a 32-core workstation. No run.json exists, so that time is not in the record. The time, the failure per T state and the counts of the next note are in qac/side_runs.json of the source repository.
+    - The directory holds the corrected script. It was not run on this circuit from start to stop. Its first part, the counts of QLX for the whole circuit, takes most of the 1.6 hours and was not repeated. Its scheduling part was run on a side in the first scenario at the first listed distance, with every piece scheduled as shipped and corrected. The figures of that run are in qac/side_runs.json of the source repository.
     - In a separate run of the first step of the script, QLX counted 286 qubits, 16,960 T gates, 42,368 rotations, 4,608 Toffoli gates and 4,608 measurements for the whole circuit, equal to our own count. These counts are in no results.json.
     - Only the first scenario was reached. That the two neutral-atom scenarios stop in the same way rests on the failure per T state measured on the last part of the 6x6 circuit, not on a run of those scenarios.
 
@@ -220,7 +226,10 @@ qlx_section: >-
   ladder of 22 T gates per rotation the circuit needs 949,056 T states. QLX assigns each T state
   of its stock 15-to-1 factory a failure of 3.5e-8, a value from a side run on the 6x6 circuit, so the factories give 0.033 against a budget
   of 0.01 at any code distance. The scenarios are the same in all records of this set and were
-  not changed for this circuit. The record holds the script and its inputs, and no results.
+  not changed for this circuit. The run that stopped used the script before its correction of the
+  qubits that QLX loses after a gate on two or three qubits. The factory term does not depend on
+  that correction, and the scheduling part of the corrected script stops at the same check. The
+  record holds the corrected script and its inputs, and no results.
 bicycle_intro: >-
   **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in
   which the logical qubits sit in blocks of a bivariate bicycle code and are measured through a
@@ -298,8 +307,10 @@ limits_paragraph: >-
   and the bicycle and PBC compilers ran the unitary variant.
 qlx_reproducing: >-
   The QLX reproduction, `reproductions/[[qlx_reproduction_id]]/reproduce.py`, stops for this
-  circuit with the message given above, after about 1.6 hours on one core of a 32-core
-  workstation. The directory holds the script and its inputs.
+  circuit with the message given above. The run that stopped took about 1.6 hours on one core of
+  a 32-core workstation, with the script before its correction of the qubits QLX loses. The
+  directory holds the corrected script and its inputs. Only the scheduling part of the corrected
+  script was run on this circuit, on a side, and it stops at the same check.
 pbc_reproducing: >-
   The PBC reproduction, `reproductions/[[pbc_reproduction_id]]/reproduce.py`, needs Python 3.13
   with the packages of the compiler's `requirements-lock.txt` and a checkout of its public source

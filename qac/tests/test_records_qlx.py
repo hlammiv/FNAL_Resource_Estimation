@@ -4,9 +4,11 @@ the physical numbers of the pinned image, the run record, and the proposed schem
 Skipped per record when the reproduction has not been run. Rerunning one needs the QLX
 container image (`python -m qac.registry execute --reproduction qlx-2026-12`).
 
-The four older records were run inside the container with the script of that time, and they
-keep it. The records of Chs. 3 and 8 were run with the script of today on a 32-core workstation
-without docker, on the files of the image outside the container (qac/bin/qlx-python).
+Every record holds the script of today, which corrects the qubits QLX loses after a gadget on
+two or three qubits (qac/reproduce_qlx.py). All five were run with it on a 32-core workstation
+without docker, on the files of the image outside the container (qac/bin/qlx-python). The
+figures of a scenario are the corrected ones, and `tool_counts` holds those of QLX as shipped.
+The latter are pinned here to the results that the records held before the correction.
 """
 
 import hashlib
@@ -26,10 +28,24 @@ from qac import reproduce_qlx as X
 QLX_VERSION = "0.1.0"
 OLDER = ("su2-bt-2p1d-transport-lamm-2026", "four-nucleon-correlator-lamm-2026",
          "scalar-de-sitter-step-lamm-2026", "logdet-staggered-lamm-2026")
-OLDER_SCRIPT_SHA256 = "2105b69f380775ff260d38a15de4f946c790d1fae9973f9988b42d4b8e25daeb"
 
-# (physical qubits, seconds per shot, code distance, "n×CCZ, m×T") from the pinned image, in the order of Q.IDS.
+# (physical qubits, seconds per shot, code distance, "n×CCZ, m×T") from the pinned image with the
+# correction of the script, in the order of Q.IDS.
 PINNED = {
+    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.256518, 17, "2×CCZ, 8×T"), (241408, 282.282, 17, "3×CCZ, 7×T"),
+                                        (123136, 282.282, 11, "3×CCZ, 7×T")],
+    "four-nucleon-correlator-lamm-2026": [(92476, 0.090891, 15, "1×CCZ, 9×T"), (75824, 87.963, 15, "2×CCZ, 8×T"),
+                                          (55088, 87.963, 9, "2×CCZ, 8×T")],
+    "scalar-de-sitter-step-lamm-2026": [(275448, 0.22033, 17, "10×T"), (275448, 220.33, 17, "10×T"),
+                                        (146424, 220.33, 11, "10×T")],
+    "logdet-staggered-lamm-2026": [(91084, 0.040848, 13, "4×CCZ, 6×T"), (40052, 52.526, 13, "5×CCZ, 5×T"),
+                                   (31412, 52.526, 7, "5×CCZ, 5×T")],
+    "he4-dipole-hadamard-lamm-2026": [(205480, 0.075603, 15, "9×CCZ, 1×T"), (102340, 102.479, 15, "9×CCZ, 1×T"),
+                                      (41284, 102.479, 9, "9×CCZ, 1×T")],
+}
+# The same for QLX as shipped. These are the results the records held before the correction,
+# from runs of the earlier script: the four older records inside the container, Ch. 3 outside it.
+AS_SHIPPED = {
     "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.256506, 17, "2×CCZ, 8×T"), (241408, 282.252, 17, "3×CCZ, 7×T"),
                                         (123136, 282.252, 11, "3×CCZ, 7×T")],
     "four-nucleon-correlator-lamm-2026": [(92476, 0.090891, 15, "1×CCZ, 9×T"), (75824, 87.962, 15, "2×CCZ, 8×T"),
@@ -40,6 +56,23 @@ PINNED = {
                                    (31412, 52.526, 7, "5×CCZ, 5×T")],
     "he4-dipole-hadamard-lamm-2026": [(205480, 0.07393, 15, "9×CCZ, 1×T"), (102340, 100.815, 15, "9×CCZ, 1×T"),
                                       (41284, 100.815, 9, "9×CCZ, 1×T")],
+}
+# Failure probability of QLX as shipped in the results the records held before, same order.
+AS_SHIPPED_ERROR = {
+    "su2-bt-2p1d-transport-lamm-2026": [0.0032377321623936013, 0.003373231634880001, 0.0021736090746161904],
+    "four-nucleon-correlator-lamm-2026": [0.0018039915839680005, 0.0017722418744000005, 0.0015933435946039977],
+    "scalar-de-sitter-step-lamm-2026": [0.0033358332600000005, 0.0033358332600000005, 0.008812566906080208],
+    "logdet-staggered-lamm-2026": [0.0024984420311424003, 0.0031293843139200005, 0.009936796095928572],
+    "he4-dipole-hadamard-lamm-2026": [0.0024132470157312014, 0.003267529916210001, 0.0026598482256201665],
+}
+# (tasks scheduled as shipped, tasks required, state injections scheduled as shipped, states,
+#  gates in the gate term as shipped, gates of the circuit). The same in every scenario.
+TASKS = {
+    "su2-bt-2p1d-transport-lamm-2026": (160830, 184512, 56526, 62208, 44052, 64320),
+    "four-nucleon-correlator-lamm-2026": (62559, 67247, 25388, 25632, 11757, 16201),
+    "scalar-de-sitter-step-lamm-2026": (116586, 154368, 36447, 73344, 8842, 9984),
+    "logdet-staggered-lamm-2026": (34107, 38475, 11340, 11424, 11417, 15701),
+    "he4-dipole-hadamard-lamm-2026": (135279, 150437, 12511, 13508, 109962, 125119),
 }
 
 
@@ -75,10 +108,7 @@ def circuit(inst):
 def test_staged_inputs(inst):
     d = repro_dir(inst)
     assert (d / "circuit.qasm").read_bytes() == I.circuit_bytes(inst, Q.CIRCUIT_VARIANT)
-    if inst.slug in OLDER:
-        assert sha(d / "reproduce.py") == OLDER_SCRIPT_SHA256       # the script these four were run with
-    else:
-        assert (d / "reproduce.py").read_bytes() == (R.HERE / "reproduce_qlx.py").read_bytes()
+    assert (d / "reproduce.py").read_bytes() == (R.HERE / "reproduce_qlx.py").read_bytes()
     assert json.loads((d / "scenarios.json").read_text()) == json.loads(json.dumps(Q.SCENARIOS))
     staged = json.loads((d / "instance.json").read_text())
     assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == Q.REPRODUCTION_ID
@@ -117,14 +147,15 @@ def test_tier0_counts_equal_ours_and_the_qdk(inst, results):
 
 def test_tooling_names_the_image(inst, results):
     tooling = results["tooling"]
-    image = Q.IMAGE if inst.slug in OLDER else Q.IMAGE_OUTSIDE
-    assert tooling["container"] == {"tool": "qlx", "tool_version": QLX_VERSION, "image": image, "image_id": Q.IMAGE_ID}
+    # the version says that the script corrected the tool, and the image that it ran outside the container
+    assert X.CORRECTION == "lost qubits corrected at run time by reproduce.py"
+    assert tooling["container"] == {"tool": "qlx", "tool_version": f"{QLX_VERSION}, {X.CORRECTION}",
+                                    "image": Q.IMAGE_OUTSIDE, "image_id": Q.IMAGE_ID}
     assert set(tooling["packages"]) == set(X.PINNED) and tooling["python"].startswith("3.10.")
     lock = (repro_dir(inst) / "requirements.lock.txt").read_text().split()
     for name, version in tooling["packages"].items():
         assert f"{name}=={version}" in lock
-    # The same pip packages in every record, inside the container or outside it. Two versions
-    # of pip list them in a different order.
+    # The same pip packages in every record.
     first = repro_dir(I.BY_SLUG[OLDER[0]]) / "requirements.lock.txt"
     if first.exists():
         assert sorted(lock) == sorted(first.read_text().split())
@@ -200,26 +231,15 @@ def test_feed_forward_is_recorded(inst, results, circuit):
     gates the kernel held, and they equal our count of the file. Without any, nothing is added."""
     text, ops, _ = circuit
     ours = L.classical_control_counts(text)
+    kernel = X.classical_control(ops)
     for p in results["physical"]:
-        if ours["conditioned_gate_count"] == 0:
-            assert "tool_counts" not in p and "feed-forward" not in p["synthesis"]
-            continue
         counts = p["tool_counts"]
+        if ours["conditioned_gate_count"] == 0:
+            assert not set(counts) & set(ours) and "feed-forward" not in p["synthesis"] and kernel == {}
+            continue
         assert {key: counts[key] for key in ours} == ours
-        kernel = X.classical_control(ops)
         assert {key: counts[key] for key in kernel} == kernel
-        assert set(counts) == set(kernel) | {"scheduled_product_measurements", "magic_state_count",
-                                             "scheduled_state_productions", "scheduled_state_injections"}
-        # What the schedule itself holds. Every T and CCZ state is produced. QLX's scheduler loses
-        # a qubit after it has been the target of a two-qubit gate, so some measurements and some
-        # injections have no task (see the script). The sentence in `synthesis` gives both numbers.
-        logical = results["logical"]
-        states = logical["ccz_count"] + logical["t_count"] + p["t_states_per_rotation"] * logical["rotation_count"]
-        assert counts["magic_state_count"] == counts["scheduled_state_productions"] == states
-        assert 0 < counts["scheduled_state_injections"] <= states
-        assert 0 <= counts["scheduled_product_measurements"] <= len(X.kept_measurements(ops)) == ours["feed_forward_measurement_count"]
-        assert (f"The schedule holds {counts['scheduled_product_measurements']} of these measurements and "
-                f"{counts['scheduled_state_injections']} of the {states} injections of a T or CCZ state as tasks") in p["synthesis"]
+        assert counts["scheduled_product_measurements"] == len(X.kept_measurements(ops)) == ours["feed_forward_measurement_count"]
         assert (f"The {ours['feed_forward_measurement_count']} measurements with feed-forward are non-destructive Z "
                 "measurements") in p["synthesis"]
         assert f"The {ours['conditioned_gate_count']} classically controlled Clifford gates" in p["synthesis"]
@@ -228,6 +248,86 @@ def test_feed_forward_is_recorded(inst, results, circuit):
         # every measurement of the file is in the kernel: those with feed-forward and the final readout
         assert results["logical"]["measurement_count"] >= ours["feed_forward_measurement_count"]
         assert inst.slug not in OLDER
+
+
+CORRECTED_KEYS = {"magic_state_count", "required_tasks", "scheduled_tasks", "scheduled_state_productions",
+                  "scheduled_state_injections", "scheduled_product_measurements", "code_cycles", "gate_term_gates"}
+AS_SHIPPED_KEYS = {"as_shipped_scheduled_tasks", "as_shipped_gate_term_gates", "as_shipped_scheduled_state_productions",
+                   "as_shipped_scheduled_state_injections", "as_shipped_scheduled_product_measurements",
+                   "as_shipped_code_distance", "as_shipped_physical_qubits", "as_shipped_code_cycles",
+                   "as_shipped_runtime_seconds", "as_shipped_achieved_error"}
+
+
+def test_every_task_is_scheduled(inst, results, circuit):
+    """The corrected schedule of every scenario holds the tasks the circuit requires, counted
+    here from the circuit file: one injection and one production for every T and CCZ state, one
+    product measurement for every measurement with feed-forward, and every Clifford task. The
+    gate term is summed over the gates of the circuit."""
+    text, ops, parts = circuit
+    logical = results["logical"]
+    for p, spec in zip(results["physical"], Q.SCENARIOS):
+        counts = p["tool_counts"]
+        ladder = p["t_states_per_rotation"]
+        states = logical["ccz_count"] + logical["t_count"] + ladder * logical["rotation_count"]
+        assert set(counts) == CORRECTED_KEYS | AS_SHIPPED_KEYS | set(X.classical_control(ops))
+        assert counts["magic_state_count"] == counts["scheduled_state_injections"] == counts["scheduled_state_productions"] == states
+        required = dict.fromkeys(X.required_tasks([], ladder), 0)
+        gates = 0
+        for piece, times in X.plan(parts, ladder, spec["max_tasks_per_piece"]):
+            for task, number in X.required_tasks(piece, ladder).items():
+                required[task] += times * number
+            gates += times * sum(X.required_gates(logical["num_qubits"], piece).values())
+        assert counts["required_tasks"] == counts["scheduled_tasks"] == sum(required.values())
+        assert counts["scheduled_product_measurements"] == required["fabric.measure_product"]
+        assert required["fabric.inject"] == required["fabric.produce_resource"] == states
+        assert counts["gate_term_gates"] == gates
+        assert counts["code_cycles"] * spec["cycle_time_ns"] / 1e9 == pytest.approx(p["runtime_seconds"], rel=1e-12)
+        text_ = p["synthesis"]
+        assert "QLX ran with the correction of this script" in text_
+        assert (f"the schedule holds all {counts['required_tasks']} tasks that the gates and measurements of the circuit "
+                f"require, {states} injections of a T or CCZ state among them") in text_
+        assert f"summed over all {gates} gates, preparations and measurements of the circuit" in text_
+
+
+def test_as_shipped_figures_are_those_of_the_earlier_results(inst, results):
+    """What the script records for QLX as shipped, from the same run, is what the records held
+    before the correction: distance, qubits, run time and failure probability, to the last digit."""
+    assert len(AS_SHIPPED[inst.slug]) == len(Q.SCENARIOS)
+    tasks, required, injections, states, gates, all_gates = TASKS[inst.slug]
+    for p, (qubits, seconds, distance, factories), error in zip(results["physical"], AS_SHIPPED[inst.slug], AS_SHIPPED_ERROR[inst.slug]):
+        counts = p["tool_counts"]
+        assert (counts["as_shipped_physical_qubits"], counts["as_shipped_code_distance"]) == (qubits, distance), p["scenario_id"]
+        assert counts["as_shipped_runtime_seconds"] == pytest.approx(seconds, rel=1e-12)
+        assert counts["as_shipped_achieved_error"] == pytest.approx(error, rel=1e-12)
+        assert counts["as_shipped_code_cycles"] * p["code"]["cycle_time_ns"] / 1e9 == pytest.approx(seconds, rel=1e-12)
+        assert p["factories"] == factories                              # the split of the factories does not depend on the schedule
+        # as shipped: every state is produced, some injections and other tasks are missing
+        assert (counts["as_shipped_scheduled_tasks"], counts["required_tasks"]) == (tasks, required)
+        assert (counts["as_shipped_scheduled_state_injections"], counts["magic_state_count"]) == (injections, states)
+        assert (counts["as_shipped_gate_term_gates"], counts["gate_term_gates"]) == (gates, all_gates)
+        assert counts["as_shipped_scheduled_state_productions"] == states
+        assert tasks < required and injections < states and gates < all_gates
+        assert counts["as_shipped_scheduled_product_measurements"] <= counts["scheduled_product_measurements"]
+        # the correction adds tasks: the schedule is no shorter and the failure probability no lower
+        assert counts["code_cycles"] >= counts["as_shipped_code_cycles"]
+        assert p["achieved_error"] > counts["as_shipped_achieved_error"] or p["code"]["distance"] > distance
+        assert (f"As shipped, the scheduler holds {tasks} of the tasks and {injections} of the injections, the gate count "
+                f"holds {gates} gates, and the script then selects distance {distance} with {qubits} physical qubits, "
+                f"{counts['as_shipped_code_cycles']} code cycles and a failure probability of {error:.3g}") in p["synthesis"]
+
+
+def test_readme_states_both(inst, results):
+    """The table of qac/README.md holds, for every scenario, the figures as shipped and corrected."""
+    readme = (R.HERE / "README.md").read_text(encoding="utf-8")
+    for p in results["physical"]:
+        c = p["tool_counts"]
+        row = (f"| `{inst.slug}` | `{p['scenario_id']}` | {c['as_shipped_code_cycles']:,} | {c['code_cycles']:,} "
+               f"| {c['as_shipped_code_distance']} | {p['code']['distance']} "
+               f"| {c['as_shipped_physical_qubits']:,} | {p['physical_qubits']:,} "
+               f"| {c['as_shipped_achieved_error']:.3g} | {p['achieved_error']:.3g} "
+               f"| {c['as_shipped_scheduled_tasks']:,} of {c['required_tasks']:,} "
+               f"| {c['as_shipped_scheduled_state_injections']:,} of {c['magic_state_count']:,} |")
+        assert row in readme, row
 
 
 def test_run_record(inst):

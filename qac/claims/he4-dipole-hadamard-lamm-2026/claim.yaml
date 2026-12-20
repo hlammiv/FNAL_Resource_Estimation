@@ -160,8 +160,8 @@ assessment:
     Qiskit and the PBC compiler cannot take a classically controlled gate. Their reproductions ran the
     unitary variant of the circuit, and no bicycle or PBC figure exists for the record's circuit.
   - >-
-    QLX schedules the classically controlled gates with no wait for the measurement outcome, and its scheduler
-    leaves 997 of the 13,508 state injections without a task. The QLX run time is not corrected for either.
+    QLX schedules the classically controlled gates with no wait for the measurement outcome. The QLX run
+    time is not corrected for that.
   - >-
     The bicycle and PBC compilers synthesize the rotations themselves. The source, the QDK and QLX each
     assume a number of T gates per rotation.
