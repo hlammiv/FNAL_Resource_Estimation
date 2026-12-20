@@ -87,7 +87,7 @@
         "note": "erase_block is the index erasure of the load, step 5, in the unitary file, from the block labels of the circuit. timesteps_zero_injection is bicycle_numerics with the T injection of the 1e-3 preset set to zero duration. The busy timesteps of a module are its in-module measurements and inter-module measurements at 216 timesteps each and its automorphism instructions at 24."
       },
       "qubit_orders": {
-        "what": "The Ch. 3 input list with its qubits permuted before compilation: reversed, three random orders, the ancilla pool first, the system qubits last, the address qubits first, and the order of a local search for fewer modules per rotation, from 30 random starts and from the file order. The search found the file order best of its starts, so its two orders are the same.",
+        "what": "The Ch. 3 input list with its qubits permuted before compilation: reversed, three random orders, the ancilla pool first, the system qubits last, the address qubits first, and the order of a local search for fewer modules per rotation, from 30 random starts and from the file order. The search found the start from the file order best, so searchbest and searchfile are the same order, and there are eight distinct orders.",
         "reversed": {"in_module_measurements": 12460097, "timesteps_1e-3": 747557743, "timesteps_1e-4": 703915963},
         "random1": {"in_module_measurements": 13866047, "timesteps_1e-3": 730409664, "timesteps_1e-4": 679115037},
         "random2": {"in_module_measurements": 13679174, "timesteps_1e-3": 776797559, "timesteps_1e-4": 659976406},

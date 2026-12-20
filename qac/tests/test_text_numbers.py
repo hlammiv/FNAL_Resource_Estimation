@@ -317,7 +317,7 @@ def test_he4_bicycle_trace():
     assert erase["toffoli"] == 2 * counts["groups"]["load_step5_index_erasure"]["toffoli"]
     orders = trace["qubit_orders"]
     changes = [o["in_module_measurements"] / records[HE4.slug]["in_module_measurements"] - 1 for k, o in orders.items() if k != "what"]
-    assert len(changes) == 9
+    assert len(changes) == 9 and orders["searchbest"] == orders["searchfile"]       # eight distinct orders
     faster = [k for k, o in orders.items() if k != "what"
               and o["timesteps_1e-3"] < he["timesteps_1e-3"] and o["timesteps_1e-4"] < he["timesteps_1e-4"]]
     assert faster == []
@@ -335,7 +335,7 @@ def test_he4_bicycle_trace():
         f"is in {100 * touching[busiest] / lines:.0f} percent of the rotations. Its instructions alone take "
         f"{100 * he['busiest_module_busy_timesteps'] / he['timesteps_1e-4']:.0f} percent of the run time at the lower rate",
         f"They gave between {-100 * min(changes):.1f} percent fewer and {100 * max(changes):.0f} percent more measurements",
-        "and none was faster at both error rates",
+        "Eight other orders of the qubits were compiled in side runs", "and none was faster at both error rates",
         f"They act on {own['weight']:.0f} qubits on average and touch {own['modules']:.1f} of the 10 modules",
         f"with {own['per_touched']:.0f} measurements per module here",
         f"is in {100 * touching[busiest] / lines:.0f} percent of the rotations, and its instructions take "

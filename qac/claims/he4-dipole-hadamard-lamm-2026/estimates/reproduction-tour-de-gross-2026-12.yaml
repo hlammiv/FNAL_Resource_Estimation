@@ -115,7 +115,7 @@ deviations_from_reported:
     on the module beside the factory, which 700 of the 177,704 rotations touch, so it runs while the other
     modules measure. With an injection of zero duration the tool gives 82.0 s. One module holds ten qubits
     of the ancilla pool and is in 82 percent of the rotations. Its instructions alone take 87 percent
-    of the run time at the lower rate. Nine other orders of the qubits were compiled in side runs. They
+    of the run time at the lower rate. Eight other orders of the qubits were compiled in side runs. They
     gave between 3.5 percent fewer and 34 percent more measurements inside a module, and none was faster
     at both error rates. The rest of the run time was not decomposed. The trace inferred the measurements
     per module from the instructions and did not read the table of the tool, and which measurements the
