@@ -31,12 +31,11 @@ Chapters 11 and 12 have no model in this package and are not listed.
 
 - Benchmarks without an explicit circuit, the one-step Ch. 5 circuit, the Ch. 3 circuit at 100 configurations and the 8x8 Ch. 8 circuit at N_phi = 4 have no record.
 - The Ch. 3 record reports the register of the circuit, 106 qubits. The model provisions 120 to 170.
-- The QLX, bicycle and PBC reproductions were run before the 4-T convention. Their folds at 7 T per Toffoli are kept and not mapped onto the reported T count. The four first records also keep older bicycle and PBC scripts. A rerun with today's scripts is open.
-- The files of Chs. 2, 4 and 5 keep the ccx gates that erase an AND ancilla. A tool folds them at 4 T, so the QDK, QLX and cost-table folds of those records are above the model's figure.
+- The QLX, bicycle and PBC reproductions of Chs. 3, 7 and 8 were run before the 4-T convention. Their folds at 7 T per Toffoli are kept and not mapped onto the reported T count. The Ch. 7 record also keeps older bicycle and PBC scripts. A rerun with today's scripts is open.
 - No tool of the records charges ten microseconds per layer of measurements, so no reproduced run time includes the measurement time of the model.
 - The two Ch. 8 circuits have no QLX result. A scenario with a T factory of lower output error would be a new scenario for all seven records.
 - The 8x8 circuit has no cost-table row, since the tabulated machine holds 204 logical qubits.
-- The measured files of Chs. 3 and 8 were not run on the bicycle and PBC compilers, which take no classically controlled gate.
+- The measured files of Chs. 2, 3, 4, 5 and 8 were not run on the bicycle and PBC compilers, which take no classically controlled gate.
 - The serial PBC stage times and the stopped QLX runs are in `side_runs.json` and in the record text, not in a `run.json`.
 - A QLX release with the scheduling defect fixed, the S-gate round and injection times that the QLX device declares, a lighter Ch. 3 rewriting for the bicycle architecture, the lifted-product architecture for neutral atoms and a compiled schedule on the walking cat architecture are not done.
 

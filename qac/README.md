@@ -11,10 +11,10 @@ a larger lattice, which the chapter does not print. Nothing here has been submit
 
 | record | chapter | circuit file | steps |
 |---|---|---|---|
-| `su2-bt-2p1d-transport-lamm-2026` | 5 | `circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps.qasm` | 6 Trotter steps |
-| `four-nucleon-correlator-lamm-2026` | 2 | `circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3` | 6 evolution steps |
+| `su2-bt-2p1d-transport-lamm-2026` | 5 | `circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps_measured.qasm` | 6 Trotter steps |
+| `four-nucleon-correlator-lamm-2026` | 2 | `circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3` | 6 evolution steps |
 | `scalar-de-sitter-step-lamm-2026` | 7 | `circuits/ch07_scalar_ds_step/ch07_scalar_ds_step_4x4x4_K8.qasm` | 1 time step |
-| `logdet-staggered-lamm-2026` | 4 | `circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal.qasm` | polynomial of degree 84 |
+| `logdet-staggered-lamm-2026` | 4 | `circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal_measured.qasm` | polynomial of degree 84 |
 | `he4-dipole-hadamard-lamm-2026` | 3 | `circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured_noprepdag.qasm` | 1 shot, state loaded from 600 configurations |
 | `scalar-bubble-6x6-lamm-2026` | 8 | `circuits/ch08_scalar_bubble/bubble_6x6_nphi16_step.qasm` and `manifest.json` | 20 Trotter steps |
 | `scalar-bubble-8x8-lamm-2026` | 8 | `circuits/ch08_scalar_bubble/family_8x8_nphi16_step.qasm` and `manifest.json` | 12 Trotter steps, family row |
@@ -35,12 +35,16 @@ costs 4 T gates and its erasure by a measurement costs none. A Toffoli gate with
 costs 7, and no Toffoli gate of these circuits is of that kind. A shot takes the longer of one
 microsecond per T gate and ten microseconds per layer of its reaction depth, which is the T depth
 and the layers of mid-circuit measurements on its longest path, plus 0.1 ms. The Ch. 3 register
-is the one of the circuit. The files of Chs. 2, 4 and 5 keep the ccx gates that erase an AND
-ancilla. A tool that reads them folds each at 4 T, so its fold is above the source's figure.
+is the one of the circuit. The records of Chs. 2, 4 and 5 read measured files written after that
+ruling. In them each AND ancilla is erased by a measurement, and an AND gate that acts in place
+on a data qubit goes into an idle ancilla, which a CNOT copies onto the data qubit. Each file
+equals its model on every line item.
 
 The QDK and cost-table reproductions of all seven records were rerun on 2026-12-20 with the fold
-of that ruling. In the bicycle, PBC and QLX scripts the fold enters no physical figure, so they
-were not rerun. Their `results.json` keep a fold at 7 T per Toffoli. Where the circuit has
+of that ruling. Those of Chs. 2, 4 and 5 were rerun again on the measured files, and their
+bicycle, PBC and QLX reproductions with the scripts of today. In the bicycle, PBC and QLX scripts
+the fold enters no physical figure, so those of the other four records were not rerun. Their
+`results.json` keep a fold at 7 T per Toffoli. Where the circuit has
 Toffoli gates that fold is not mapped onto the reported T count, and a note of the reproduction
 says so.
 
@@ -67,7 +71,7 @@ published tables.
   architecture of Yoder et al. (arXiv:2506.03094), after Qiskit has rewritten the circuit as Pauli
   rotations. The code is the two-gross code at two physical error rates. The compiler is built from
   source and is not in this repository. The commit is recorded in each `results.json`. For the
-  circuits of Chs. 3 and 8 it runs the unitary file.
+  circuits of Chs. 2, 3, 4, 5 and 8 it runs the unitary file.
 - `pbc-2026-12` uses the open compiler of Anand et al. (arXiv:2612.14103) for Pauli-based
   computation on QLDPC codes. It lowers the circuit with gridsynth, rewrites it as Pauli product
   measurements and schedules them against a supply of magic states. Its last stage, which sizes
@@ -76,17 +80,17 @@ published tables.
   consecutive pieces. A circuit assembled from one Trotter step is compiled as that step, counted
   once per step, and the epilogue if it has one. Its first step differs in some angles and is
   lowered and counted but not compiled. The compiler runs from its public source, which is not in this repository.
-  The commit is recorded in each `results.json`. For the circuits of Chs. 3 and 8 it runs the
-  unitary file.
+  The commit is recorded in each `results.json`. For the circuits of Chs. 2, 3, 4, 5 and 8 it
+  runs the unitary file.
 - `vendor-tables-2026-12` is a cost table and no tool run. It applies the published numbers of the
   walking cat architecture for trapped ions (arXiv:2604.19481) to the gate counts. Its assumptions
-  are listed in `table_scenarios.py`. The measurements with feed-forward of Chs. 3 and 8 add no
+  are listed in `table_scenarios.py`. The measurements with feed-forward add no
   time and no failure term in the table. The 8x8 circuit of Ch. 8 has more qubits than the
   tabulated machine and has no row.
 
 ## Measured and unitary files
 
-The circuits of Chs. 3 and 8 each come as two files. The measured file erases each AND ancilla by a
+The circuits of Chs. 2, 3, 4, 5 and 8 each come as two files. The measured file erases each AND ancilla by a
 measurement and classically controlled Clifford gates. That is what the chapter model counts, and
 it is the record's circuit. The unitary file erases each ancilla with a second Toffoli.
 
@@ -103,15 +107,17 @@ scenario module names the file of its tool in `CIRCUIT_VARIANT`, and `stage.py` 
 | `tour-de-gross-2026-12` | unitary | Qiskit's rewriting into Pauli rotations stops at a classically controlled gate |
 | `pbc-2026-12` | unitary | The compiler takes a unitary Clifford+T circuit |
 
-The unitary file has 1.99 times the T count of the measured one for the Ch. 3 circuit and 1.02
-times for each Ch. 8 circuit. A reproduction that ran the unitary file does not map its Toffoli
+In Chs. 4 and 5 an AND gate that acts in place stays one Toffoli gate in the unitary file. The
+unitary file has 1.16 times the T count of the measured one for the Ch. 2 circuit, 1.99 times for
+Ch. 3, 1.41 times for Ch. 4, 1.04 times for Ch. 5 and 1.02 times for each Ch. 8 circuit. A reproduction that ran the unitary file does not map its Toffoli
 count, its fold and its run time onto the reported figures, since they are figures of another
 file. Its `results.json` holds them, and its deviations state them.
 
 ## Information cutoff
 
 `review.information_cutoff` of every record is 2026-12-20, the day of the ruling and of the last
-runs in the time of `run.json` (UTC).
+runs in the time of `run.json` (UTC). The records of Chs. 2, 4 and 5 have 2026-12-21, since their
+reruns on the measured files ended after midnight UTC.
 
 ## Reproductions without a result
 
@@ -165,13 +171,15 @@ its state, and on nothing else. The rule is walked from our own reading of the c
 comparison fails for the tool as shipped on most of these circuits. For circuits with gates on one
 qubit only, as shipped and corrected give the same schedule task by task. Exchanging the two qubits
 of a CZ does not change the corrected schedule and changes the one as shipped. The same rule was
-walked on the circuits of all seven records, on each of their 33 distinct pieces at the first
-distance of the first scenario, 843,739 tasks in all. The corrected schedule follows it in every
-piece. The schedule as shipped follows it in two pieces only, the ends of the two Ch. 8 circuits,
-which hold gates on one qubit only. That check is no reproduction and is in no record. For the four
-first records the figures that the new runs record for the tool as shipped equal the results the
-records held before, to the last digit. The Ch. 3 circuit changed with the ruling of 2026-12-19,
-and its run has no earlier result to compare with.
+walked on the circuits of all seven records as they were before the measured files of Chs. 2, 4
+and 5, on each of their 33 distinct pieces at the first distance of the first scenario, 843,739
+tasks in all. The corrected schedule follows it in every piece. The schedule as shipped follows it
+in two pieces only, the ends of the two Ch. 8 circuits, which hold gates on one qubit only. That
+check is no reproduction and is in no record. For the four first records the figures that the
+corrected runs recorded for the tool as shipped equal the results the records held before, to the
+last digit. Those of Chs. 2, 4 and 5 were run again on their measured files on 2026-12-20. These
+runs, and the run of the Ch. 3 circuit, which changed with the ruling of 2026-12-19, have no
+earlier result to compare with.
 
 What was not checked. The durations QLX gives a task, its placement on the device and its failure
 terms are taken as they are. NVIDIA has not seen the correction. No other release of QLX was run.
@@ -180,18 +188,18 @@ As shipped against corrected, for every scenario of the five records with a QLX 
 
 | record | scenario | code cycles as shipped | corrected | distance as shipped | corrected | physical qubits as shipped | corrected | failure probability as shipped | corrected | tasks as shipped | state injections as shipped |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `su2-bt-2p1d-transport-lamm-2026` | `qlx-surface-ten-factories` | 256,506 | 256,518 | 17 | 17 | 269,520 | 269,520 | 0.00324 | 0.00324 | 160,830 of 184,512 | 56,526 of 62,208 |
-| `su2-bt-2p1d-transport-lamm-2026` | `qlx-atoms-tricycle-ccz` | 282,252 | 282,282 | 17 | 17 | 241,408 | 241,408 | 0.00337 | 0.00337 | 160,830 of 184,512 | 56,526 of 62,208 |
-| `su2-bt-2p1d-transport-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 282,252 | 282,282 | 11 | 11 | 123,136 | 123,136 | 0.00217 | 0.00217 | 160,830 of 184,512 | 56,526 of 62,208 |
-| `four-nucleon-correlator-lamm-2026` | `qlx-surface-ten-factories` | 90,891 | 90,891 | 15 | 15 | 92,476 | 92,476 | 0.0018 | 0.00181 | 62,559 of 67,247 | 25,388 of 25,632 |
-| `four-nucleon-correlator-lamm-2026` | `qlx-atoms-tricycle-ccz` | 87,962 | 87,963 | 15 | 15 | 75,824 | 75,824 | 0.00177 | 0.00177 | 62,559 of 67,247 | 25,388 of 25,632 |
-| `four-nucleon-correlator-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 87,962 | 87,963 | 9 | 9 | 55,088 | 55,088 | 0.00159 | 0.00159 | 62,559 of 67,247 | 25,388 of 25,632 |
+| `su2-bt-2p1d-transport-lamm-2026` | `qlx-surface-ten-factories` | 227,844 | 227,880 | 17 | 17 | 269,520 | 269,520 | 0.00309 | 0.00309 | 188,943 of 218,304 | 51,474 of 61,440 |
+| `su2-bt-2p1d-transport-lamm-2026` | `qlx-atoms-tricycle-ccz` | 276,492 | 276,516 | 17 | 17 | 246,600 | 246,600 | 0.00334 | 0.00334 | 188,943 of 218,304 | 51,474 of 61,440 |
+| `su2-bt-2p1d-transport-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 276,492 | 276,516 | 11 | 11 | 128,328 | 128,328 | 0.00217 | 0.00217 | 188,943 of 218,304 | 51,474 of 61,440 |
+| `four-nucleon-correlator-lamm-2026` | `qlx-surface-ten-factories` | 78,125 | 78,126 | 13 | 13 | 84,412 | 84,412 | 0.0093 | 0.00931 | 62,560 of 66,127 | 24,268 of 24,512 |
+| `four-nucleon-correlator-lamm-2026` | `qlx-atoms-tricycle-ccz` | 79,375 | 79,381 | 13 | 13 | 72,952 | 72,952 | 0.00943 | 0.00944 | 62,560 of 66,127 | 24,268 of 24,512 |
+| `four-nucleon-correlator-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 79,375 | 79,381 | 9 | 9 | 60,280 | 60,280 | 0.00152 | 0.00152 | 62,560 of 66,127 | 24,268 of 24,512 |
 | `scalar-de-sitter-step-lamm-2026` | `qlx-surface-ten-factories` | 220,328 | 220,330 | 17 | 17 | 275,448 | 275,448 | 0.00334 | 0.00384 | 116,586 of 154,368 | 36,447 of 73,344 |
 | `scalar-de-sitter-step-lamm-2026` | `qlx-atoms-tricycle-ccz` | 220,328 | 220,330 | 17 | 17 | 275,448 | 275,448 | 0.00334 | 0.00384 | 116,586 of 154,368 | 36,447 of 73,344 |
 | `scalar-de-sitter-step-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 220,328 | 220,330 | 9 | 11 | 115,704 | 146,424 | 0.00881 | 0.00282 | 116,586 of 154,368 | 36,447 of 73,344 |
-| `logdet-staggered-lamm-2026` | `qlx-surface-ten-factories` | 40,838 | 40,848 | 13 | 13 | 91,084 | 91,084 | 0.0025 | 0.00251 | 34,107 of 38,475 | 11,340 of 11,424 |
-| `logdet-staggered-lamm-2026` | `qlx-atoms-tricycle-ccz` | 52,526 | 52,526 | 13 | 13 | 40,052 | 40,052 | 0.00313 | 0.00314 | 34,107 of 38,475 | 11,340 of 11,424 |
-| `logdet-staggered-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 52,526 | 52,526 | 7 | 7 | 31,412 | 31,412 | 0.00994 | 0.00998 | 34,107 of 38,475 | 11,340 of 11,424 |
+| `logdet-staggered-lamm-2026` | `qlx-surface-ten-factories` | 31,774 | 31,784 | 13 | 13 | 84,816 | 84,816 | 0.00203 | 0.00204 | 37,467 of 40,155 | 9,660 of 9,744 |
+| `logdet-staggered-lamm-2026` | `qlx-atoms-tricycle-ccz` | 38,236 | 38,242 | 13 | 13 | 45,244 | 45,244 | 0.00238 | 0.00239 | 37,467 of 40,155 | 9,660 of 9,744 |
+| `logdet-staggered-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 38,236 | 38,242 | 7 | 7 | 36,604 | 36,604 | 0.0074 | 0.00743 | 37,467 of 40,155 | 9,660 of 9,744 |
 | `he4-dipole-hadamard-lamm-2026` | `qlx-surface-ten-factories` | 63,208 | 65,023 | 15 | 15 | 205,480 | 205,480 | 0.00206 | 0.00212 | 134,513 of 149,641 | 12,159 of 13,156 |
 | `he4-dipole-hadamard-lamm-2026` | `qlx-atoms-tricycle-ccz` | 93,404 | 95,086 | 15 | 15 | 102,340 | 102,340 | 0.00302 | 0.00308 | 134,513 of 149,641 | 12,159 of 13,156 |
 | `he4-dipole-hadamard-lamm-2026` | `qlx-atoms-erasure-tricycle-ccz` | 93,404 | 95,086 | 9 | 9 | 41,284 | 41,284 | 0.00246 | 0.0025 | 134,513 of 149,641 | 12,159 of 13,156 |
@@ -200,8 +208,8 @@ The correction moves the code distance in one scenario. In the erasure row of th
 record distance 9 is above the budget with the correction, and the script selects distance 11
 with 146,424 physical qubits, against 115,704 as shipped. Every other scenario keeps its distance
 and its physical qubits. There the code cycles grow by at most 2.9 percent, for the Ch. 3 circuit,
-and the failure probability by 0.01 to 15 percent. Every scenario still meets its budget of 0.01. As shipped the schedules leave out 0.7 to 50
-percent of the state injections and 7 to 24 percent of all tasks.
+and the failure probability by 0.01 to 15 percent. Every scenario still meets its budget of 0.01. As shipped the schedules leave out 0.9 to 50
+percent of the state injections and 5 to 24 percent of all tasks.
 
 The QLX runs of the two Ch. 8 circuits used the corrected script from start to stop. They stop on
 the factory term, which QLX sums over the state productions of the lowered circuit before it
@@ -222,7 +230,7 @@ These figures are in `side_runs.json`.
 | `reproduce_qdk.py`, `reproduce_qlx.py`, `reproduce_bicycle.py`, `reproduce_pbc.py`, `reproduce_tables.py` | the reproduction scripts, copied unchanged into a record before it is run |
 | `bin/` | wrappers that start a reproduction in its own interpreter |
 | `build_records.py` | writes the record files from the models, the circuits and `text/` |
-| `stage.py` | lays out the inputs of one reproduction directory. A circuit of Chs. 3 and 8 has a measured and a unitary file, and each tool's scenario module names the one it is given. A script that `run.json` pins is left alone. The QLX directory of every record holds the script of today |
+| `stage.py` | lays out the inputs of one reproduction directory. A circuit of Chs. 2, 3, 4, 5 and 8 has a measured and a unitary file, and each tool's scenario module names the one it is given. A script that `run.json` pins is left alone. The QLX directory of every record holds the script of today |
 | `registry.py` | runs QAC's own tools (`qacclaims validate`, `build`, `execute`) on `claims/` |
 | `schema_proposal/` | the changes to QAC's schema v1.0 that these records need |
 | `text/` | every sentence of the records |
@@ -247,11 +255,11 @@ python -m pytest qac/tests -q
 ```
 
 A reproduction keeps the script it was run with. The scripts of the bicycle compiler, the PBC
-compiler and the cost table were extended for the circuits of Chs. 3 and 8. The four first records
-were not rerun with them, and their directories hold the earlier scripts, whose checksums their
-`run.json` pins. `build_records` does not replace a script that `run.json` pins. To rerun one of
-the four with the script of today, remove its `run.json` and results and run `build_records`, which
-then copies the script of today. For a record of Chs. 3 and 8,
+compiler and the cost table were extended for the circuits with measured and unitary files. The
+Ch. 7 record was not rerun with the bicycle and PBC scripts, and its directories hold the earlier
+scripts, whose checksums its `run.json` pins. `build_records` does not replace a script that
+`run.json` pins. To rerun it with the script of today, remove its `run.json` and results and run
+`build_records`, which then copies the script of today. For a record with two files,
 `python -m qac.stage <slug> <reproduction>` lays out the inputs of one reproduction again. The QLX
 script is the exception. It corrects a defect of the tool, so all five QLX reproductions were run
 again with it, and `python -m qac.stage <slug> qlx-2026-12` restages the QLX directory of any
@@ -271,14 +279,14 @@ commit named in `pbc_scenarios.py`. The cost table runs through `bin/tables-pyth
 standard library.
 
 The long runs were made on a 32-core workstation. A PBC run compiles one to four pieces at a time,
-and its `run.json` holds the wall time of that run: 0.4 to 1.6 hours for each of the four first
-records, 0.7 hours for Ch. 3, 2.5 hours for the 6x6 circuit and 2.5 hours for the 8x8 circuit. The
+and its `run.json` holds the wall time of that run: 0.3 to 1.6 hours for each of the four first
+records (1.4, 0.3 and 0.9 hours for the reruns of Chs. 2, 4 and 5 on 2026-12-20), 0.7 hours for Ch. 3, 2.5 hours for the 6x6 circuit and 2.5 hours for the 8x8 circuit. The
 6x6 run compiled one piece at a time. The stage times of the three new runs add up to 2.2, 2.5 and
 6.8 hours, which are the serial times on one machine. Those sums are from the timing logs of the runs. They are in `side_runs.json` and in
 the notes of the three PBC reproductions. With the corrected script, which schedules every piece
-twice, the QLX runs took 3.8 hours for Ch. 3, 1.6 hours for the SU(2) transport record, 6 minutes
-for the four-nucleon correlator, 3.6 hours for the de Sitter step and 1.5 minutes for the
-log-determinant, each on one core. The runs of the two Ch. 8 circuits stopped after 2.1 and 3.6
+twice, the QLX runs took 3.8 hours for Ch. 3, 5.5 hours for the SU(2) transport record, 5.5 minutes
+for the four-nucleon correlator, 3.6 hours for the de Sitter step and 3.4 minutes for the
+log-determinant, each on one core. The runs of Chs. 2, 4 and 5 are those on the measured files. The runs of the two Ch. 8 circuits stopped after 2.1 and 3.6
 hours on one core.
 
 ## Not yet done
@@ -293,10 +301,9 @@ hours on one core.
   compiles no circuit on it.
 - The measured files on the bicycle and PBC compilers. Neither tool takes a classically controlled
   gate, so both ran the unitary files.
-- A rerun of the bicycle, PBC and QLX reproductions with the scripts of today. The records keep
-  the scripts they were run with, which fold at 7 T per Toffoli. The four first records also keep
-  bicycle and PBC scripts older than that. In scratch copies the PBC script before the ruling gave
-  the committed results for two of the four. The bicycle script was not rerun on them.
+- A rerun of the bicycle, PBC and QLX reproductions of Chs. 3, 7 and 8 with the scripts of today.
+  These records keep the scripts they were run with, which fold at 7 T per Toffoli. The Ch. 7
+  record also keeps bicycle and PBC scripts older than that.
 - The serial times of the PBC runs and the times of the stopped QLX runs in a `run.json`. They are
   in `side_runs.json` and in the sentences of the records.
 - A run on a release of QLX in which the defect is fixed.

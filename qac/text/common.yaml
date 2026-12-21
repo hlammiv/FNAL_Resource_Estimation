@@ -64,7 +64,7 @@ publication_notes: >-
   self-assessment until QAC reviews the record.
 
 # What circuit.qasm is in a reproduction directory. `file` is the sentence in the notes of every
-# tool below. For a circuit with a measured and a unitary variant (Chs. 3 and 8) the builder
+# tool below. For a circuit with a measured and a unitary variant (Chs. 2, 3, 4, 5 and 8) the builder
 # puts one of the other four in its place.
 circuit_notes:
   file: The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json holds its checksum.
