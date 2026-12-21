@@ -27,7 +27,8 @@ qac/bin/tables-python and needs the standard library only.
 
 Before a QLX reproduction is run, `execute` makes the script's factory check from the circuit
 and the scenarios (qac/qlx_precheck.py). When it stops, the scheduler is not run, and with
---write attempt.json is written in its place. --no-precheck runs the tool anyway.
+--write attempt.json is written in its place. --no-precheck runs the tool anyway. Every run
+that `execute --write` writes is pinned in qac/run_inputs.json (qac/stale.py).
 """
 
 from __future__ import annotations
@@ -169,6 +170,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"== {repro.relative_to(CLAIMS)}\n{done.stdout}{done.stderr}", end="")
             status = status or done.returncode
             if args.write and done.returncode == 0 and (repro / "results.json").exists():
+                from .stale import pin
+                pin(repro)                     # the inputs of this run, for python -m qac.stale
                 (repro / "attempt.json").unlink(missing_ok=True)
     return status
 

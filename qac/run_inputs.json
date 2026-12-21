@@ -1,0 +1,430 @@
+{
+  "about": [
+    "The inputs each committed run of qac/claims was made from. Written by python -m qac.stale --pin and by python -m qac.registry execute --write, read by python -m qac.stale.",
+    "results_sha256 is the checksum of the results.json of the run, instance the fields of instance.json that the scripts compute with, scenarios_sha256 the checksum of scenarios.json."
+  ],
+  "runs": {
+    "four-nucleon-correlator-lamm-2026/pbc-2026-12": {
+      "results_sha256": "f24382aace41a56293d6391f32c3f1736f08bb3d90f8c906be236b6fbcbf496a",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "2e0543465c3936e1b38b57297f059a76493b6b07f46999616783b7a4f2755894",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
+      "pinned_from": "git dc2780647060"
+    },
+    "four-nucleon-correlator-lamm-2026/qdk-2026-12": {
+      "results_sha256": "6dc483d1befc3039be028c050b16676e99022f802161dca8f8c795d08e012adf",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "f09ca95ff13f6cb2fbc410fb6a8f4e35842fedce3a015e7eb7646dd0a10e91f8",
+      "pinned_from": "git dc2780647060"
+    },
+    "four-nucleon-correlator-lamm-2026/qlx-2026-12": {
+      "results_sha256": "5af2f87d39120c2d14ac798b5bdb3cbafa33f3fe19f605eea55e7e94f69e54de",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
+      "pinned_from": "git dc2780647060"
+    },
+    "four-nucleon-correlator-lamm-2026/tour-de-gross-2026-12": {
+      "results_sha256": "548e37e837179b55fd92c08b1059ee3a72469d643bd90572cc1d4e0ed3702ed3",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "2e0543465c3936e1b38b57297f059a76493b6b07f46999616783b7a4f2755894",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
+      "pinned_from": "git dc2780647060"
+    },
+    "four-nucleon-correlator-lamm-2026/vendor-tables-2026-12": {
+      "results_sha256": "cd540a548c564a1a2e4815a19d5e200deceb96709c934752764312d3a9b84c13",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "482c872a3b9c508beb019777353b92dba6159d76b3625c12f4bf610bd2ef546b",
+      "pinned_from": "git dc2780647060"
+    },
+    "he4-dipole-hadamard-lamm-2026/pbc-2026-12": {
+      "results_sha256": "7df17540af1df16a3302a6e0c64ad786bf583c6dfc4159cd92687ed12f71681b",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "113e208a0f03b67127de3cc5ed83126aa2a72ee289c2b1bd64617bd5c3b83db9",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
+      "pinned_from": "git 2b009ffbe9ea"
+    },
+    "he4-dipole-hadamard-lamm-2026/qdk-2026-12": {
+      "results_sha256": "0cccb10e79a9ecb0a74419c00c10224002207fd4f5dca480d6297300adfd5a1c",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "569338b4b9a37180a4cf4bab4ccd4f76e7c2c2aff57b97aa1b484292f9107f21",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "f09ca95ff13f6cb2fbc410fb6a8f4e35842fedce3a015e7eb7646dd0a10e91f8",
+      "pinned_from": "git 2461c374a9bf"
+    },
+    "he4-dipole-hadamard-lamm-2026/qlx-2026-12": {
+      "results_sha256": "9cddd7899e6a80591d08739ee9ec618f87a5e77c0ddf90ccf276e3f9ac234e7b",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "569338b4b9a37180a4cf4bab4ccd4f76e7c2c2aff57b97aa1b484292f9107f21",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
+      "pinned_from": "git f0b28ce79886"
+    },
+    "he4-dipole-hadamard-lamm-2026/tour-de-gross-2026-12": {
+      "results_sha256": "8fad91026398a1726b218d80826a0a2bdba42b371fccfad609740872a51ff43f",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "113e208a0f03b67127de3cc5ed83126aa2a72ee289c2b1bd64617bd5c3b83db9",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
+      "pinned_from": "git 2b009ffbe9ea"
+    },
+    "he4-dipole-hadamard-lamm-2026/vendor-tables-2026-12": {
+      "results_sha256": "aa81d521a1f9a97ba9b383abec126ff7b32becabd7417336451248c0ff5b4c74",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "569338b4b9a37180a4cf4bab4ccd4f76e7c2c2aff57b97aa1b484292f9107f21",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "482c872a3b9c508beb019777353b92dba6159d76b3625c12f4bf610bd2ef546b",
+      "pinned_from": "git 2461c374a9bf"
+    },
+    "logdet-staggered-lamm-2026/pbc-2026-12": {
+      "results_sha256": "9d02696000c76ada15c3223c6395f002e92987e4e8559169d076db53bdae80f7",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "4425627d09a950d8cd01258f7239bb5e1bbe69a049b23707558ec1633571baa8",
+        "walk_steps": 84,
+        "eps_syn": 0.00017843630188106908
+      },
+      "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
+      "pinned_from": "git dc2780647060"
+    },
+    "logdet-staggered-lamm-2026/qdk-2026-12": {
+      "results_sha256": "cd337f9005735ef1b9894f02efd3d952130ce0b8332e164facb8bc276c9b7c57",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
+        "walk_steps": 84,
+        "eps_syn": 0.00017843630188106908
+      },
+      "scenarios_sha256": "f09ca95ff13f6cb2fbc410fb6a8f4e35842fedce3a015e7eb7646dd0a10e91f8",
+      "pinned_from": "git dc2780647060"
+    },
+    "logdet-staggered-lamm-2026/qlx-2026-12": {
+      "results_sha256": "af057a6d91a76cb6b8c572e4eadb2cf3502e64ac4f4aceada60c5e3ab37f67d7",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
+        "walk_steps": 84,
+        "eps_syn": 0.00017843630188106908
+      },
+      "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
+      "pinned_from": "git dc2780647060"
+    },
+    "logdet-staggered-lamm-2026/tour-de-gross-2026-12": {
+      "results_sha256": "06b1df84bea8610d3b38cdd4f7f4ba1b562d76019354a45a5ddf125c2b0f5ae6",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "4425627d09a950d8cd01258f7239bb5e1bbe69a049b23707558ec1633571baa8",
+        "walk_steps": 84,
+        "eps_syn": 0.00017843630188106908
+      },
+      "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
+      "pinned_from": "git dc2780647060"
+    },
+    "logdet-staggered-lamm-2026/vendor-tables-2026-12": {
+      "results_sha256": "e947e8a2288fd26df56192dae31e4aa95e86defea8bc3b50429ec0a09c60ca04",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
+        "walk_steps": 84,
+        "eps_syn": 0.00017843630188106908
+      },
+      "scenarios_sha256": "482c872a3b9c508beb019777353b92dba6159d76b3625c12f4bf610bd2ef546b",
+      "pinned_from": "git dc2780647060"
+    },
+    "scalar-bubble-6x6-lamm-2026/pbc-2026-12": {
+      "results_sha256": "c23d4f61a200f988df622223ae4c5d97bafce16391fef7ed66e8102daaf4dbd9",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "946509b5a042a2c8b7fa0644821e8058218a2d44b8a1419fe1cc98f2aadf47f2",
+        "walk_steps": 20,
+        "eps_syn": 0.01,
+        "assembly": {
+          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
+          "name": "headline",
+          "statement": "The circuit is the `headline` assembly of 20 steps that circuits/ch08_scalar_bubble/manifest.json states for bubble_6x6_nphi16_step_toffoli.qasm. It is the headline circuit of that directory with each controlled-phase ancilla erased by a second Toffoli.",
+          "header_lines": 3,
+          "steps": 20,
+          "lines_per_step": 7884,
+          "first_step_changed_lines": 1692,
+          "epilogue_lines": 0
+        }
+      },
+      "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
+      "pinned_from": "git 2b009ffbe9ea"
+    },
+    "scalar-bubble-6x6-lamm-2026/qdk-2026-12": {
+      "results_sha256": "0c8a4258e3554047352f4c21c114c70a1939773792121087c998e3b54b36269c",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "6c494084d756084348097c157369456b1490f46cc1a0c3b6495674de7b036ad7",
+        "walk_steps": 20,
+        "eps_syn": 0.01,
+        "assembly": {
+          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
+          "name": "headline",
+          "statement": "The circuit is the `headline` assembly of 20 steps that circuits/ch08_scalar_bubble/manifest.json states for bubble_6x6_nphi16_step.qasm. It is the headline circuit of that directory.",
+          "header_lines": 4,
+          "steps": 20,
+          "lines_per_step": 8532,
+          "first_step_changed_lines": 1692,
+          "epilogue_lines": 0
+        }
+      },
+      "scenarios_sha256": "f09ca95ff13f6cb2fbc410fb6a8f4e35842fedce3a015e7eb7646dd0a10e91f8",
+      "pinned_from": "git 2461c374a9bf"
+    },
+    "scalar-bubble-6x6-lamm-2026/tour-de-gross-2026-12": {
+      "results_sha256": "1109d12bd8bfad15144afb819d33e7ae9c14582052e0cd8b00d127bf48924803",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "946509b5a042a2c8b7fa0644821e8058218a2d44b8a1419fe1cc98f2aadf47f2",
+        "walk_steps": 20,
+        "eps_syn": 0.01,
+        "assembly": {
+          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
+          "name": "headline",
+          "statement": "The circuit is the `headline` assembly of 20 steps that circuits/ch08_scalar_bubble/manifest.json states for bubble_6x6_nphi16_step_toffoli.qasm. It is the headline circuit of that directory with each controlled-phase ancilla erased by a second Toffoli.",
+          "header_lines": 3,
+          "steps": 20,
+          "lines_per_step": 7884,
+          "first_step_changed_lines": 1692,
+          "epilogue_lines": 0
+        }
+      },
+      "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
+      "pinned_from": "git 2b009ffbe9ea"
+    },
+    "scalar-bubble-6x6-lamm-2026/vendor-tables-2026-12": {
+      "results_sha256": "6157518c9dde79a10d560acacf891b6c59be5c7b4616972530961db6b6b907fd",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "6c494084d756084348097c157369456b1490f46cc1a0c3b6495674de7b036ad7",
+        "walk_steps": 20,
+        "eps_syn": 0.01,
+        "assembly": {
+          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
+          "name": "headline",
+          "statement": "The circuit is the `headline` assembly of 20 steps that circuits/ch08_scalar_bubble/manifest.json states for bubble_6x6_nphi16_step.qasm. It is the headline circuit of that directory.",
+          "header_lines": 4,
+          "steps": 20,
+          "lines_per_step": 8532,
+          "first_step_changed_lines": 1692,
+          "epilogue_lines": 0
+        }
+      },
+      "scenarios_sha256": "482c872a3b9c508beb019777353b92dba6159d76b3625c12f4bf610bd2ef546b",
+      "pinned_from": "git 2461c374a9bf"
+    },
+    "scalar-bubble-8x8-lamm-2026/pbc-2026-12": {
+      "results_sha256": "ea3279bd812fdf5f3dcb5550b331f4dc4658a500ba9804aa3087c29c6cb105de",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "16657888360554fb1e98e8f65cead04bb9546d70c94a3e7b668da0251dfb7b55",
+        "walk_steps": 12,
+        "eps_syn": 0.01,
+        "assembly": {
+          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
+          "name": "headline",
+          "statement": "The circuit is the `headline` assembly of 12 steps that circuits/ch08_scalar_bubble/manifest.json states for family_8x8_nphi16_step_toffoli.qasm. It is the headline circuit of that directory with each controlled-phase ancilla erased by a second Toffoli.",
+          "header_lines": 3,
+          "steps": 12,
+          "lines_per_step": 14016,
+          "first_step_changed_lines": 3008,
+          "epilogue_lines": 0
+        }
+      },
+      "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
+      "pinned_from": "git 2b009ffbe9ea"
+    },
+    "scalar-bubble-8x8-lamm-2026/qdk-2026-12": {
+      "results_sha256": "3f3229facfa84f4560be5d6fd70dadf85b2859b13a5ff42e4e6f23d3098d124b",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "33dd2f6717dcbd5772f5cab2cf5e366051c99a6aacd5011dbeb7977a587dd7e5",
+        "walk_steps": 12,
+        "eps_syn": 0.01,
+        "assembly": {
+          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
+          "name": "headline",
+          "statement": "The circuit is the `headline` assembly of 12 steps that circuits/ch08_scalar_bubble/manifest.json states for family_8x8_nphi16_step.qasm. It is the headline circuit of that directory.",
+          "header_lines": 4,
+          "steps": 12,
+          "lines_per_step": 15168,
+          "first_step_changed_lines": 3008,
+          "epilogue_lines": 0
+        }
+      },
+      "scenarios_sha256": "f09ca95ff13f6cb2fbc410fb6a8f4e35842fedce3a015e7eb7646dd0a10e91f8",
+      "pinned_from": "git 2461c374a9bf"
+    },
+    "scalar-bubble-8x8-lamm-2026/tour-de-gross-2026-12": {
+      "results_sha256": "2d7c475613df44e6fc1440e288d49897a5a4c6baee1cc9f52ab12253ea5ccfbc",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "16657888360554fb1e98e8f65cead04bb9546d70c94a3e7b668da0251dfb7b55",
+        "walk_steps": 12,
+        "eps_syn": 0.01,
+        "assembly": {
+          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
+          "name": "headline",
+          "statement": "The circuit is the `headline` assembly of 12 steps that circuits/ch08_scalar_bubble/manifest.json states for family_8x8_nphi16_step_toffoli.qasm. It is the headline circuit of that directory with each controlled-phase ancilla erased by a second Toffoli.",
+          "header_lines": 3,
+          "steps": 12,
+          "lines_per_step": 14016,
+          "first_step_changed_lines": 3008,
+          "epilogue_lines": 0
+        }
+      },
+      "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
+      "pinned_from": "git 2b009ffbe9ea"
+    },
+    "scalar-de-sitter-step-lamm-2026/pbc-2026-12": {
+      "results_sha256": "6dffc529b50cac3db22a68ff0e0bb3baf9ce0ccd67c0a7a0d0277a39db47b93e",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
+      "pinned_from": "git bcdd9df4854e"
+    },
+    "scalar-de-sitter-step-lamm-2026/qdk-2026-12": {
+      "results_sha256": "e92df83fe05f16b0f693ecc9e06614ae048d5e9f618cf78a18360fa2ef4c6b60",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "f09ca95ff13f6cb2fbc410fb6a8f4e35842fedce3a015e7eb7646dd0a10e91f8",
+      "pinned_from": "git 2461c374a9bf"
+    },
+    "scalar-de-sitter-step-lamm-2026/qlx-2026-12": {
+      "results_sha256": "d1d463bf04f61d53dea77c03bcc199df4d3347c1e344e1496f5632a959d7bb1a",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
+      "pinned_from": "git e4c1079d974d"
+    },
+    "scalar-de-sitter-step-lamm-2026/tour-de-gross-2026-12": {
+      "results_sha256": "8f6068bb18c15a9b7201da8eef960a20701a8266a173ce2e4cf911b91963cb42",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
+      "pinned_from": "git f9baef4a1fd3"
+    },
+    "scalar-de-sitter-step-lamm-2026/vendor-tables-2026-12": {
+      "results_sha256": "c2f61cd0a68791687650b77d5096e7d70410bc65595cc80c08bd2806d8020bbe",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24",
+        "walk_steps": 1,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "482c872a3b9c508beb019777353b92dba6159d76b3625c12f4bf610bd2ef546b",
+      "pinned_from": "git 2461c374a9bf"
+    },
+    "su2-bt-2p1d-transport-lamm-2026/pbc-2026-12": {
+      "results_sha256": "5fa058ba9b9f5a1857e82fe985f61540c7b1b07926ec021f4a27b739fdf1f3a6",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
+      "pinned_from": "git dc2780647060"
+    },
+    "su2-bt-2p1d-transport-lamm-2026/qdk-2026-12": {
+      "results_sha256": "014678b0852178b720ef0e32e851bd64935864cf34d0a852b3af5a4461bc2cd9",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "f09ca95ff13f6cb2fbc410fb6a8f4e35842fedce3a015e7eb7646dd0a10e91f8",
+      "pinned_from": "git dc2780647060"
+    },
+    "su2-bt-2p1d-transport-lamm-2026/qlx-2026-12": {
+      "results_sha256": "8c34a73029d6b34e87c32519089110b9ff26975cbfd2c30f769ba523629650ae",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
+      "pinned_from": "git dc2780647060"
+    },
+    "su2-bt-2p1d-transport-lamm-2026/tour-de-gross-2026-12": {
+      "results_sha256": "e7d2622e354837144aa813bd6519d23ef7f6448b5dfc29c95787e8f21af9a618",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
+      "pinned_from": "git dc2780647060"
+    },
+    "su2-bt-2p1d-transport-lamm-2026/vendor-tables-2026-12": {
+      "results_sha256": "5a9e85c3599548405bf5bc2e00fe185897d098f46ae1bff27f5181fb2c782ea4",
+      "instance": {
+        "circuit_file": "circuit.qasm",
+        "circuit_sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+        "walk_steps": 6,
+        "eps_syn": 0.01
+      },
+      "scenarios_sha256": "482c872a3b9c508beb019777353b92dba6159d76b3625c12f4bf610bd2ef546b",
+      "pinned_from": "git dc2780647060"
+    }
+  }
+}

@@ -232,6 +232,9 @@ These figures are in `side_runs.json`.
 | `build_records.py` | writes the record files from the models, the circuits and `text/` |
 | `stage.py` | lays out the inputs of one reproduction directory. A circuit of Chs. 2, 3, 4, 5 and 8 has a measured and a unitary file, and each tool's scenario module names the one it is given. A script that `run.json` pins is left alone. The QLX directory of every record holds the script of today |
 | `registry.py` | runs QAC's own tools (`qacclaims validate`, `build`, `execute`) on `claims/` |
+| `stale.py` | says for each reproduction whether its committed results still answer the inputs of today |
+| `run_inputs.json` | the inputs of every committed run that `results.json` and `run.json` do not pin: the fields of `instance.json` the scripts compute with and the checksum of `scenarios.json` |
+| `qlx_precheck.py` | the factory check of the QLX script, made from the circuit and the scenarios before the scheduler runs |
 | `schema_proposal/` | the changes to QAC's schema v1.0 that these records need |
 | `text/` | every sentence of the records |
 | `side_runs.json` | figures the sentences of the records of Chs. 3 and 8 quote from runs that are no reproduction: the stopped QLX runs, the scheduling part of the corrected QLX script on the two Ch. 8 circuits, the stage times of the PBC runs, a depth diagnostic of the QDK, the presets of the bicycle compiler and a trace of its compiled instructions |
@@ -288,6 +291,34 @@ twice, the QLX runs took 3.8 hours for Ch. 3, 5.5 hours for the SU(2) transport 
 for the four-nucleon correlator, 3.6 hours for the de Sitter step and 3.4 minutes for the
 log-determinant, each on one core. The runs of Chs. 2, 4 and 5 are those on the measured files. The runs of the two Ch. 8 circuits stopped after 2.1 and 3.6
 hours on one core.
+
+## Which results are current
+
+```bash
+python -m qac.stale                         # current, stale, unpinned or attempt, per reproduction
+python -m qac.stale --pin <slug>/<id>       # pin a run made elsewhere and copied in
+python -m qac.qlx_precheck                  # the QLX factory check of every record, in seconds
+```
+
+The physical figures of a run depend on its circuit file, on the fields of `instance.json` the
+scripts compute with, on `scenarios.json`, on the tool and on the script. `results.json` pins the
+circuit and the tool, `run.json` the script, and `run_inputs.json` the rest. `stale` compares
+these with what `stage.py` would write today and lists the input that changed. A change of the
+text, of the descriptive fields of `instance.json` or of the fold of Toffoli gates into T gates
+does not make a result stale. The cost table is the exception, since it prices the folded T
+count. A run made before the ruling of 2026-12-20 folds at 7 T per Toffoli. `stale` prints its
+fold at 4 T, which is its `hard_operations` less 3 per Toffoli. The record cannot use that number:
+it would have to be written into `results.json`, whose checksum `run.json` pins and which QAC's
+`execute` compares with a rerun of the pinned script. Such a run needs a rerun to carry the fold
+of today. `execute --write` pins every run it writes.
+
+Before it runs a QLX reproduction, `execute` makes the factory check of the script from the
+circuit and the scenarios. The factory term of QLX is the states each factory makes times the
+error of one state, so it needs no schedule. When the check stops the run, the scheduler is not
+started, and with `--write` the directory gets `attempt.json` with the line the script would stop
+with and `decided_by: pre-check`. The build checks that line against the record's text. The check
+gives the stops of the two Ch. 8 runs, at their factory terms, and passes the five records that
+ran. `--no-precheck` runs the tool anyway.
 
 ## Not yet done
 
