@@ -2,9 +2,9 @@
   "claim_id": "logdet-staggered-lamm-2026",
   "reproduction_id": "qdk-2026-12",
   "circuit_file": "circuit.qasm",
-  "circuit_sha256": "4425627d09a950d8cd01258f7239bb5e1bbe69a049b23707558ec1633571baa8",
+  "circuit_sha256": "5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
   "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
-  "source_path": "circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal.qasm",
+  "source_path": "circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal_measured.qasm",
   "walk_steps": 84,
   "walk_steps_meaning": "degree of the eigenvalue-transformation polynomial",
   "eps_syn": 0.00017843630188106908,
@@ -13,6 +13,7 @@
     "lattice": "4x4x4x4 periodic",
     "bare_mass": 0.4,
     "polynomial_degree": 84,
-    "circuit_variant": "literal"
-  }
+    "circuit_variant": "literal, measured"
+  },
+  "variant": "measured"
 }

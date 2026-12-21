@@ -102,10 +102,10 @@ def test_split_equal_t():
     assert "".join("\n".join(p.splitlines()[3:]) + "\n" for p in pieces) == "\n".join(body) + "\n"
 
 
-# ------------------------------------------------------------------ the circuits of Chs. 3 and 8
+# -------------------------------------------------------- the circuits of Chs. 2, 3, 4, 5 and 8
 
 def test_the_reproduction_is_given_the_unitary_variant():
-    assert P.CIRCUIT_VARIANT == "unitary" and [i.chapter for i in NEW] == [3, 8, 8]
+    assert P.CIRCUIT_VARIANT == "unitary" and [i.chapter for i in NEW] == [5, 2, 4, 3, 8, 8]
     for inst in NEW:
         staged = staged_instance(inst)
         assert staged["variant"] == "unitary" and staged["circuit_sha256"] == inst.unitary_sha256

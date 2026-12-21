@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "four-nucleon-correlator-lamm-2026",
   "reproduction_id": "tour-de-gross-2026-12",
-  "generated_at": "2026-12-11T19:39:03+00:00",
+  "generated_at": "2026-12-20T23:38:31+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -30,7 +30,8 @@
       "lattice": "3x3x3 periodic",
       "evolution_steps": 6,
       "current_pair": "(p0, p0), real part",
-      "preparation_layers": 8
+      "preparation_layers": 8,
+      "circuit_variant": "toffoli"
     }
   },
   "logical": {
@@ -45,8 +46,8 @@
     "toffoli_count": 2240
   },
   "derived": {
-    "hard_operations": 38948,
-    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to Qiskit's gate counts",
+    "hard_operations": 32228,
+    "hard_operations_convention": "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to Qiskit's gate counts",
     "eps_syn": 0.01
   },
   "physical": [

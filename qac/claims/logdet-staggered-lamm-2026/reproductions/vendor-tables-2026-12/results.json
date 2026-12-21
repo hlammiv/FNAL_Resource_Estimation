@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "logdet-staggered-lamm-2026",
   "reproduction_id": "vendor-tables-2026-12",
-  "generated_at": "2026-12-20T21:51:05+00:00",
+  "generated_at": "2026-12-20T23:39:43+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -16,15 +16,15 @@
   "inputs": {
     "kind": "openqasm_circuit",
     "file": "circuit.qasm",
-    "sha256": "4425627d09a950d8cd01258f7239bb5e1bbe69a049b23707558ec1633571baa8",
+    "sha256": "5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
     "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
-    "source_path": "circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal.qasm",
+    "source_path": "circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal_measured.qasm",
     "parameters": {
       "operator": "free staggered fermions",
       "lattice": "4x4x4x4 periodic",
       "bare_mass": 0.4,
       "polynomial_degree": 84,
-      "circuit_variant": "literal"
+      "circuit_variant": "literal, measured"
     }
   },
   "logical": {
@@ -33,13 +33,13 @@
     "t_count": 0,
     "rotation_count": 336,
     "rotation_depth": 336,
-    "ccz_count": 4032,
+    "ccz_count": 2352,
     "ccix_count": 0,
-    "measurement_count": 1,
-    "toffoli_count": 4032
+    "measurement_count": 2353,
+    "toffoli_count": 2352
   },
   "derived": {
-    "hard_operations": 23246,
+    "hard_operations": 16526,
     "hard_operations_convention": "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to this script's gate counts",
     "eps_syn": 0.00017843630188106908
   },
@@ -60,22 +60,24 @@
         "parameters": "Q70 [[70,6,9]]"
       },
       "factories": "9\u00d7T pairs (CH2)",
-      "synthesis": "cost table, no compilation: 23246 T gates from the source's fold of the circuit; 34xQ70 + 9xCH2 of arXiv:2604.19481 Table 5; 8.41 syndrome extraction cycles per T gate, the rate of the paper's compiled circuit on this machine (Table 29); failure probability summed by this script from the paper's rates",
+      "synthesis": "cost table, no compilation: 16526 T gates from the source's fold of the circuit; 34xQ70 + 9xCH2 of arXiv:2604.19481 Table 5; 8.41 syndrome extraction cycles per T gate, the rate of the paper's compiled circuit on this machine (Table 29); failure probability summed by this script from the paper's rates. The 2352 measurements with feed-forward and the 4704 classically controlled Clifford gates of the circuit add no time and no failure term in this table",
       "physical_qubits": 13264,
       "compute_qubits": 11707,
       "factory_qubits": 1557,
       "memory_qubits": 0,
-      "runtime_seconds": 1082.52708,
+      "runtime_seconds": 769.5891,
       "error_budget": 0.01,
-      "achieved_error": 0.0020194666167999997,
+      "achieved_error": 0.0014356763859999999,
       "logical_qubits": 204,
       "t_states_per_rotation": 21,
       "tool_counts": {
-        "syndrome_extraction_cycles": 195402,
+        "syndrome_extraction_cycles": 138915,
         "memory_blocks": 34,
-        "error_from_factories": 0.000836856,
-        "error_from_memory": 0.0011779614167999998,
-        "error_from_measurements": 4.6492e-06
+        "error_from_factories": 0.000594936,
+        "error_from_memory": 0.0008374351859999999,
+        "error_from_measurements": 3.3052e-06,
+        "feed_forward_measurement_count": 2352,
+        "conditioned_gate_count": 4704
       }
     }
   ]

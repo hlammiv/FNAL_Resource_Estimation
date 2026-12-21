@@ -127,17 +127,32 @@ deviations_from_reported:
   why: >-
     The file holds the evolution steps. The Hadamard test is not built, and the synthesis ancillas are
     not part of the logical circuit.
-- aspect: Erasure of the AND ancillas
+- aspect: Reaction depth
   reported: >-
-    768 of the 8,448 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
-    with feed-forward, at no T gate
+    6,223 layers of non-Clifford gates and measurements on the longest path, 62 ms at ten microseconds
+    each. The T gates take 83 ms and set the shot time
   used: >-
-    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
-    four T gates per Toffoli is 86,327 T gates, 1.04 times the reported figure
+    The model's value. Our walk of the record's circuit gives 6,584 layers, 1.06 times the model's
   why: >-
-    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
-    script tags each Toffoli gate by its role. It counts the 6,912 Toffoli gates that act in place as
-    an AND gate into an idle workspace qubit, a CNOT and an erasure by measurement, also at four T gates.
+    The model walks the unitary variant, which runs each AND gate that acts in place on its two controls
+    and the link qubit, with no workspace qubit. In the file each of these holds one of the 16 workspace
+    qubits until its erasure, and the 32 links share them. With 16 more workspace qubits the walk gives
+    6,261 layers. The shot time is set by the T gates either way.
+- aspect: Mid-circuit measurements
+  reported: >-
+    Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per
+    layer of measurements on the longest path
+  used: >-
+    Each of the 7,680 measurements of the file as one logical step. The classically controlled gates are
+    Clifford gates and add no count
+  why: The estimator counts every measurement of the file.
+- aspect: Rotation depth
+  reported: Not stated
+  used: 1,057 layers by the counter of the QDK, where the unitary variant has 552
+  why: >-
+    The shared workspace qubits order rotations on different links that the unitary variant runs side
+    by side. With 16 more workspace qubits our walk under the QDK's rule gives 669 layers. The run time
+    of the estimator grows with the rotation depth.
 - aspect: Toffoli gates
   reported: Four T gates per AND gate, and none for its erasure by a measurement
   used: >-
@@ -190,11 +205,13 @@ deviations_from_reported:
 interpretation:
   label: consistent_with_caveats
   statement: >-
-    The Toffoli, T and rotation counts of the circuit file agree with the source, and the source's T count
-    per shot follows from them. The physical figures are new. They depend on the factory design, the synthesis
-    and the timing model of the estimator, and the source has no physical figures to compare them with.
+    The Toffoli, T and rotation counts of the circuit file agree with the counts the source gives for
+    the circuit. They fold to the model's T count. The physical figures are new. They depend on the factory
+    design, the synthesis and the timing model of the estimator, and the source has no physical figures
+    to compare them with.
 notes:
 - Every scenario uses the same circuit file and the same logical counts.
 - >-
-  The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json
+  The reproduction reads circuit.qasm, a byte copy of the record's circuit in the source repository. That
+  is the variant that erases each ancilla by a mid-circuit measurement with feed-forward. instance.json
   holds its checksum.

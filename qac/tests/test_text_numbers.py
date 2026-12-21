@@ -522,8 +522,9 @@ def test_family_row_states_no_wall_time():
 
 
 def test_information_cutoff_is_not_before_the_runs():
-    """The cutoff of every record is the day of the ruling of 2026-12-20, which is also the day of
-    the last run of every record."""
+    """The cutoff of every record is the day of the ruling of 2026-12-20 or, for the records of
+    Chs. 2, 4 and 5, rerun on their measured files past midnight UTC, the day after. It is the day
+    of the last run of the record."""
     yaml = pytest.importorskip("yaml")
     for inst in I.INSTANCES:
         claim = yaml.safe_load((R.CLAIMS / inst.slug / "claim.yaml").read_text(encoding="utf-8"))
@@ -531,7 +532,7 @@ def test_information_cutoff_is_not_before_the_runs():
         assert cutoff == inst.information_cutoff
         runs = {run.parent.name: json.loads(run.read_text())["executed_at"][:10]
                 for run in (R.CLAIMS / inst.slug / "reproductions").glob("*/run.json")}
-        assert max(runs.values()) <= cutoff == "2026-12-20", inst.slug
+        assert max(runs.values()) <= cutoff == ("2026-12-21" if inst.chapter in (2, 4, 5) else "2026-12-20"), inst.slug
 
 
 def test_bubble_cost_table():

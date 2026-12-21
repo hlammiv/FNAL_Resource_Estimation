@@ -14,5 +14,14 @@
     "bare_mass": 0.4,
     "polynomial_degree": 84,
     "circuit_variant": "literal"
-  }
+  },
+  "variant": "unitary",
+  "record_circuit": {
+    "variant": "measured",
+    "circuit_variant": "literal, measured",
+    "circuit_sha256": "5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
+    "source_path": "circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal_measured.qasm"
+  },
+  "fold_over_record_circuit": 1.40662,
+  "fold_locator": "circuits/ch04_logdet_staggered/counts.json, variants/literal over measured/literal, each folded as estimates/common.py does"
 }

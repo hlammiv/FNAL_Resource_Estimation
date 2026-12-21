@@ -8,7 +8,9 @@ Every record holds the script of today, which corrects the qubits QLX loses afte
 two or three qubits (qac/reproduce_qlx.py). All five were run with it on a 32-core workstation
 without docker, on the files of the image outside the container (qac/bin/qlx-python). The
 figures of a scenario are the corrected ones, and `tool_counts` holds those of QLX as shipped.
-The latter are pinned here to the results that the records held before the correction.
+For the Ch. 7 record the latter are pinned here to the results it held before the correction. The
+records of Chs. 2, 4 and 5 were run again on their measured files on 2026-12-20, and their pins
+are the as-shipped figures of those runs, which have no earlier result.
 """
 
 import hashlib
@@ -28,54 +30,55 @@ from qac import reproduce_qlx as X
 from _ruling import check_script, t_per_toffoli
 
 QLX_VERSION = "0.1.0"
-OLDER = ("su2-bt-2p1d-transport-lamm-2026", "four-nucleon-correlator-lamm-2026",
-         "scalar-de-sitter-step-lamm-2026", "logdet-staggered-lamm-2026")
+# The record whose circuit has no measurement with feed-forward.
+OLDER = ("scalar-de-sitter-step-lamm-2026",)
 
 # (physical qubits, seconds per shot, code distance, "n×CCZ, m×T") from the pinned image with the
 # correction of the script, in the order of Q.IDS.
 PINNED = {
-    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.256518, 17, "2×CCZ, 8×T"), (241408, 282.282, 17, "3×CCZ, 7×T"),
-                                        (123136, 282.282, 11, "3×CCZ, 7×T")],
-    "four-nucleon-correlator-lamm-2026": [(92476, 0.090891, 15, "1×CCZ, 9×T"), (75824, 87.963, 15, "2×CCZ, 8×T"),
-                                          (55088, 87.963, 9, "2×CCZ, 8×T")],
+    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.22788, 17, "2×CCZ, 8×T"), (246600, 276.516, 17, "2×CCZ, 8×T"),
+                                        (128328, 276.516, 11, "2×CCZ, 8×T")],
+    "four-nucleon-correlator-lamm-2026": [(84412, 0.078126, 13, "1×CCZ, 9×T"), (72952, 79.381, 13, "1×CCZ, 9×T"),
+                                          (60280, 79.381, 9, "1×CCZ, 9×T")],
     "scalar-de-sitter-step-lamm-2026": [(275448, 0.22033, 17, "10×T"), (275448, 220.33, 17, "10×T"),
                                         (146424, 220.33, 11, "10×T")],
-    "logdet-staggered-lamm-2026": [(91084, 0.040848, 13, "4×CCZ, 6×T"), (40052, 52.526, 13, "5×CCZ, 5×T"),
-                                   (31412, 52.526, 7, "5×CCZ, 5×T")],
+    "logdet-staggered-lamm-2026": [(84816, 0.031784, 13, "3×CCZ, 7×T"), (45244, 38.242, 13, "4×CCZ, 6×T"),
+                                   (36604, 38.242, 7, "4×CCZ, 6×T")],
     "he4-dipole-hadamard-lamm-2026": [(205480, 0.065023, 15, "9×CCZ, 1×T"), (102340, 95.086, 15, "9×CCZ, 1×T"),
                                       (41284, 95.086, 9, "9×CCZ, 1×T")],
 }
-# The same for QLX as shipped. For the four older records these are the results the records held
-# before the correction, from runs of the earlier script inside the container. The Ch. 3 circuit
-# changed with the ruling of 2026-12-19 after those runs, and its row is the as-shipped figures
-# of the run on the new circuit, which has no earlier result.
+# The same for QLX as shipped. For the Ch. 7 record these are the results it held before the
+# correction, from a run of the earlier script inside the container. The Ch. 3 circuit changed with
+# the ruling of 2026-12-19 after those runs, and the records of Chs. 2, 4 and 5 run measured files
+# since 2026-12-20. Their rows are the as-shipped figures of the runs on the new circuits, which
+# have no earlier result.
 AS_SHIPPED = {
-    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.256506, 17, "2×CCZ, 8×T"), (241408, 282.252, 17, "3×CCZ, 7×T"),
-                                        (123136, 282.252, 11, "3×CCZ, 7×T")],
-    "four-nucleon-correlator-lamm-2026": [(92476, 0.090891, 15, "1×CCZ, 9×T"), (75824, 87.962, 15, "2×CCZ, 8×T"),
-                                          (55088, 87.962, 9, "2×CCZ, 8×T")],
+    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.227844, 17, "2×CCZ, 8×T"), (246600, 276.492, 17, "2×CCZ, 8×T"),
+                                        (128328, 276.492, 11, "2×CCZ, 8×T")],
+    "four-nucleon-correlator-lamm-2026": [(84412, 0.078125, 13, "1×CCZ, 9×T"), (72952, 79.375, 13, "1×CCZ, 9×T"),
+                                          (60280, 79.375, 9, "1×CCZ, 9×T")],
     "scalar-de-sitter-step-lamm-2026": [(275448, 0.220328, 17, "10×T"), (275448, 220.328, 17, "10×T"),
                                         (115704, 220.328, 9, "10×T")],
-    "logdet-staggered-lamm-2026": [(91084, 0.040838, 13, "4×CCZ, 6×T"), (40052, 52.526, 13, "5×CCZ, 5×T"),
-                                   (31412, 52.526, 7, "5×CCZ, 5×T")],
+    "logdet-staggered-lamm-2026": [(84816, 0.031774, 13, "3×CCZ, 7×T"), (45244, 38.236, 13, "4×CCZ, 6×T"),
+                                   (36604, 38.236, 7, "4×CCZ, 6×T")],
     "he4-dipole-hadamard-lamm-2026": [(205480, 0.063208, 15, "9×CCZ, 1×T"), (102340, 93.404, 15, "9×CCZ, 1×T"),
                                       (41284, 93.404, 9, "9×CCZ, 1×T")],
 }
 # Failure probability of QLX as shipped in the results the records held before, same order.
 AS_SHIPPED_ERROR = {
-    "su2-bt-2p1d-transport-lamm-2026": [0.0032377321623936013, 0.003373231634880001, 0.0021736090746161904],
-    "four-nucleon-correlator-lamm-2026": [0.0018039915839680005, 0.0017722418744000005, 0.0015933435946039977],
+    "su2-bt-2p1d-transport-lamm-2026": [0.0030872450921760005, 0.003343707070800001, 0.0021678280859946217],
+    "four-nucleon-correlator-lamm-2026": [0.009298274841984, 0.0094332165872, 0.0015185473236872388],
     "scalar-de-sitter-step-lamm-2026": [0.0033358332600000005, 0.0033358332600000005, 0.008812566906080208],
-    "logdet-staggered-lamm-2026": [0.0024984420311424003, 0.0031293843139200005, 0.009936796095928572],
+    "logdet-staggered-lamm-2026": [0.0020290547681664005, 0.00237788043312, 0.007403200687522698],
     "he4-dipole-hadamard-lamm-2026": [0.002059948815731201, 0.0030195215162100012, 0.0024560595538408382],
 }
 # (tasks scheduled as shipped, tasks required, state injections scheduled as shipped, states,
 #  gates in the gate term as shipped, gates of the circuit). The same in every scenario.
 TASKS = {
-    "su2-bt-2p1d-transport-lamm-2026": (160830, 184512, 56526, 62208, 44052, 64320),
-    "four-nucleon-correlator-lamm-2026": (62559, 67247, 25388, 25632, 11757, 16201),
+    "su2-bt-2p1d-transport-lamm-2026": (188943, 218304, 51474, 61440, 73719, 98592),
+    "four-nucleon-correlator-lamm-2026": (62560, 66127, 24268, 24512, 13998, 17321),
     "scalar-de-sitter-step-lamm-2026": (116586, 154368, 36447, 73344, 8842, 9984),
-    "logdet-staggered-lamm-2026": (34107, 38475, 11340, 11424, 11417, 15701),
+    "logdet-staggered-lamm-2026": (37467, 40155, 9660, 9744, 18137, 20741),
     "he4-dipole-hadamard-lamm-2026": (134513, 149641, 12159, 13156, 109900, 125027),
 }
 

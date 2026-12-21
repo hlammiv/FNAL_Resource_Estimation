@@ -14,6 +14,16 @@
     "hamiltonian": "Kogut-Susskind, pure gauge",
     "trotter_steps": 6,
     "qubits_per_link": 5,
-    "workspace_qubits": 16
-  }
+    "workspace_qubits": 16,
+    "circuit_variant": "toffoli"
+  },
+  "variant": "unitary",
+  "record_circuit": {
+    "variant": "measured",
+    "circuit_variant": "measured",
+    "circuit_sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+    "source_path": "circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps_measured.qasm"
+  },
+  "fold_over_record_circuit": 1.0369,
+  "fold_locator": "circuits/ch05_bt_link_step/counts.json, circuit/full over measured/full, each folded as estimates/common.py does"
 }

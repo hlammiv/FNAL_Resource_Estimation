@@ -54,3 +54,10 @@ def check_script(directory, today, older=()) -> None:
         assert script == now
     else:
         assert script == before_ruling(now.decode("utf-8")).encode("utf-8") or sha(script) in older
+
+
+# AND gates of a measured file that act in place on a data qubit: the AND goes into an idle
+# ancilla, a CNOT copies it onto the data qubit, and a measurement erases the ancilla. In the
+# unitary file each stays one Toffoli gate on the data qubit, so the unitary file has a second
+# Toffoli gate only for the other measured erasures (counts.json, measured, rewritten).
+IN_PLACE_ANDS = {"logdet-staggered-lamm-2026": 672, "su2-bt-2p1d-transport-lamm-2026": 6912}

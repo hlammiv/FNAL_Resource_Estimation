@@ -9,13 +9,13 @@ figures:
   t_count:
     value: 744
     unit: count
-    locator: circuits/ch02_four_nucleon/counts.json, benchmark/counts/fixed_T
+    locator: circuits/ch02_four_nucleon/counts.json, measured/counts/n_t_fixed
     note: >-
       T and T-dagger gates written in the circuit. The source's folded total is the hard_operations figure
   rotation_count:
     value: 1192
     unit: count
-    locator: circuits/ch02_four_nucleon/counts.json, benchmark/counts/rotations
+    locator: circuits/ch02_four_nucleon/counts.json, measured/counts/n_rot
   hard_operations:
     value: 27748
     unit: count
@@ -36,9 +36,9 @@ figures:
       layer of the reaction depth, which is the T depth and the layers of mid-circuit measurements on
       the longest path, plus 0.1 ms per shot
   toffoli_count:
-    value: 2240
+    value: 1120
     unit: count
-    locator: circuits/ch02_four_nucleon/counts.json, benchmark/counts/toffoli
+    locator: circuits/ch02_four_nucleon/counts.json, measured/counts/n_toffoli
 notes:
 - Read from the chapter model and from the circuit's counts.json in the source repository.
 - >-

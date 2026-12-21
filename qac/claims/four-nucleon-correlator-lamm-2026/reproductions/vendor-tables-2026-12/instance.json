@@ -2,9 +2,9 @@
   "claim_id": "four-nucleon-correlator-lamm-2026",
   "reproduction_id": "vendor-tables-2026-12",
   "circuit_file": "circuit.qasm",
-  "circuit_sha256": "2e0543465c3936e1b38b57297f059a76493b6b07f46999616783b7a4f2755894",
+  "circuit_sha256": "6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
   "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
-  "source_path": "circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3",
+  "source_path": "circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3",
   "walk_steps": 6,
   "walk_steps_meaning": "second-order evolution steps",
   "eps_syn": 0.01,
@@ -13,6 +13,8 @@
     "lattice": "3x3x3 periodic",
     "evolution_steps": 6,
     "current_pair": "(p0, p0), real part",
-    "preparation_layers": 8
-  }
+    "preparation_layers": 8,
+    "circuit_variant": "measured"
+  },
+  "variant": "measured"
 }

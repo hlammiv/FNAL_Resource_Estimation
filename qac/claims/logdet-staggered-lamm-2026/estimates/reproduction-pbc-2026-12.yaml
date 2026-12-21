@@ -65,7 +65,6 @@ figure_map:
   logical_qubits: '#/logical/num_qubits'
   t_count: '#/logical/t_count'
   rotation_count: '#/logical/rotation_count'
-  toffoli_count: '#/logical/toffoli_count'
 deviations_from_reported:
 - aspect: Logical qubits
   reported: The 18 qubits of the circuit and one ancilla for repeat-until-success synthesis
@@ -76,23 +75,21 @@ deviations_from_reported:
     A synthesis error per shot set to a tenth of the polynomial tolerance, below the report-wide one percent
   used: The same value, read from the chapter model
   why: The chapter departs from the report-wide value, and the fold follows the chapter.
-- aspect: Erasure of the AND ancillas
-  reported: >-
-    1,680 of the 4,032 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
-    with feed-forward, at no T gate
+- aspect: Circuit variant
+  reported: Each AND ancilla erased by a measurement with feed-forward
   used: >-
-    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
-    four T gates per Toffoli is 23,246 T gates, 1.41 times the reported figure
+    The unitary variant, with 4,032 Toffoli gates. It folds to 23,246 T gates, 1.41 times the record's
+    circuit
   why: >-
-    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
-    script tags each Toffoli gate by its role.
+    The compiler takes a unitary circuit and stops at a classically controlled gate. Nothing was scaled
+    back to the measured circuit.
 - aspect: T count after lowering
-  reported: 1.7 × 10⁴ T gates per shot under the source's fold
-  used: 41,056 T-like rotations after the tool's gridsynth step, 2.48 times the source's count
+  reported: 23,246 T gates for the unitary variant under the source's fold
+  used: 41,056 T-like rotations after the tool's gridsynth step, 1.77 times that fold
   why: >-
-    The tool writes each of the 4,032 Toffoli gates as seven T gates, where the source counts four per
-    AND gate and none for the 1,680 erasures. For the rotations gridsynth at the tool's worst-case budget
-    spends 38 T gates each, where the source's repeat-until-success rule spends about 21.
+    The tool writes each Toffoli gate as seven T gates, where the fold counts four. For the rotations
+    gridsynth at the tool's worst-case budget spends 38 T gates each, where the source's repeat-until-success
+    rule spends about 21.
 - aspect: Rotation synthesis
   reported: >-
     Repeat-until-success synthesis at a tolerance set by the circuit's rotation count and a one percent
@@ -152,14 +149,15 @@ deviations_from_reported:
 interpretation:
   label: consistent_with_caveats
   statement: >-
-    The script reads the same Toffoli, T and rotation counts from the circuit file as the QDK and the
-    source, and the tool's own lowering gives the T-like count it schedules. The makespan is a logical
-    schedule on a code-surgery cost model, not a physical estimate. It checks the order of the run times
-    of the other tools and shows how the run time depends on the supply of magic states.
+    The script reads the unitary variant of the circuit and finds the counts the source gives for that
+    variant. The tool's own lowering gives the T-like count it schedules. The makespan is a logical schedule
+    of the unitary variant on a code-surgery cost model, not a physical estimate. It shows how the run
+    time depends on the supply of magic states.
 notes:
 - >-
-  The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json
-  holds its checksum.
+  The reproduction reads circuit.qasm, a byte copy of the unitary variant of the record's circuit in the
+  source repository, in which a second Toffoli erases each ancilla. instance.json holds its checksum,
+  the checksum of the record's circuit, and the ratio of the T counts of the two files.
 - >-
   The compiler runs from its public source and is not a pip package. results.json records the repository
   and the commit, and the lockfile pins the packages of the compiler's requirements-lock.txt.
@@ -185,7 +183,3 @@ notes:
   frame and their Pauli weight grows. Two SU(2) Trotter steps compiled as one have a mean weight of 24.9
   against 8.1 for one step, and their makespan at fast supply is 3.4 times that of one step. Cutting at
   the steps keeps the weight per step bounded. tool_counts records the mean weight.
-- >-
-  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
-  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
-  fold, so the run was not repeated.

@@ -66,6 +66,7 @@ figure_map:
   logical_qubits: '#/logical/num_qubits'
   t_count: '#/logical/t_count'
   rotation_count: '#/logical/rotation_count'
+  hard_operations: '#/derived/hard_operations'
   runtime_seconds: '#/physical/0/runtime_seconds'
   toffoli_count: '#/logical/toffoli_count'
 deviations_from_reported:
@@ -78,16 +79,16 @@ deviations_from_reported:
     A synthesis error per shot set to a tenth of the polynomial tolerance, below the report-wide one percent
   used: The same value, read from the chapter model
   why: The chapter departs from the report-wide value, and the fold follows the chapter.
-- aspect: Erasure of the AND ancillas
+- aspect: Feed-forward
   reported: >-
-    1,680 of the 4,032 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
-    with feed-forward, at no T gate
+    Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per
+    layer of measurements on the longest path
   used: >-
-    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
-    four T gates per Toffoli is 23,246 T gates, 1.41 times the reported figure
+    Non-destructive Z measurements, with each classically controlled Clifford gate scheduled on every
+    outcome and no wait for the outcome
   why: >-
-    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
-    script tags each Toffoli gate by its role.
+    This is how the scheduler of QLX places a conditional block. The reaction time of the device does
+    not enter the rounds of these gates, so the run time is a lower figure for a machine that must wait.
 - aspect: Toffoli gates
   reported: Four T gates per AND gate, and none for its erasure by a measurement
   used: One CCZ state per Toffoli, from a catalysed CCZ factory or from a tricycle block
@@ -147,7 +148,8 @@ interpretation:
     differ from those of the QDK. The narrative compares the two.
 notes:
 - >-
-  The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json
+  The reproduction reads circuit.qasm, a byte copy of the record's circuit in the source repository. That
+  is the variant that erases each ancilla by a mid-circuit measurement with feed-forward. instance.json
   holds its checksum.
 - >-
   A QLX schedule is a number of code cycles. At another cycle time the run time is that number times the
@@ -160,8 +162,10 @@ notes:
   QLX reports a T depth and no rotation depth. The rotation depth in results.json is counted by the script
   with the layering rule of the QDK.
 - >-
-  The kernel holds the gates in the order of the circuit file and QLX schedules them in that order. Its
-  run time is thus an upper bound on a schedule that reorders commuting gates.
+  The kernel holds the gates in the order of the circuit file and QLX schedules them in that order. Against
+  a schedule that reorders commuting gates the run time is thus an upper bound. One effect of the tool
+  works the other way for this circuit. The schedule does not wait for a measured outcome. The run time
+  of this record is thus not an upper bound for a machine that must wait.
 - >-
   The scheduler of QLX truncates a program at 100,000 tasks. A larger circuit is scheduled in consecutive
   pieces, and the synthesis field of results.json says so. The summed run time is an upper bound.
@@ -214,7 +218,3 @@ notes:
   cycles. A Hadamard, an X, a Z and the injection of a state take none, and an S gate has no task. The
   round that the device declares for an S gate and the injection times it declares thus do not enter the
   run time.
-- >-
-  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
-  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
-  fold, so the run was not repeated.

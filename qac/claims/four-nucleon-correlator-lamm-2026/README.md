@@ -12,7 +12,7 @@ Chapter 2 of the Fermilab report *A Program for Scientific Quantum Utility at Fe
 > One shot of the real-time charge correlator of four nucleons on a 3x3x3 lattice needs about 2.8 × 10⁴ T gates on 37 logical qubits.
 
 The source reports 37 logical qubits and
-2.77 × 10⁴ T gates per shot. The circuit has 2,240 Toffoli gates and 744 T gates.
+2.77 × 10⁴ T gates per shot. The circuit has 1,120 Toffoli gates and 744 T gates.
 The T count is a fold of the circuit under the source's conventions: 4
 T gates per AND gate and none for its erasure by a measurement, the T gates written in the circuit,
 and repeat-until-success synthesis of the 1,192 rotations
@@ -27,18 +27,18 @@ microseconds per layer of the reaction depth, plus 0.1 ms.
 ## What we did
 
 The circuit is published as an OpenQASM 3 file,
-[`circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3`](https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3). We gave that file to the
+[`circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3`](https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3). We gave that file to the
 [QDK](https://github.com/microsoft/qdk) (version 1.33.1)
 and did not use the source's own counting code.
 
 **Logical counts.** The QDK finds 36 qubits,
-2,240 Toffoli gates,
+1,120 Toffoli gates,
 744 T gates,
 1,192 rotations and
-1 measurements over
+1,121 measurements over
 6 second-order evolution steps. The source's fold applied
-to these counts gives 32,228 T gates per shot,
-1.16× the reported figure. The Toffoli count is 1.00× the reported one. The fold is higher than the reported figure because the file writes the 1,120 erasures of AND ancillas as Toffoli gates, which the source counts as measurements at no T gate. The source provisions one more qubit than the file holds, the ancilla of repeat-until-success synthesis.
+to these counts gives 27,748 T gates per shot,
+1.00× the reported figure. The Toffoli count is 1.00× the reported one, and the fold of the circuit's counts is the reported figure. The source provisions one more qubit than the file holds, the ancilla of repeat-until-success synthesis.
 
 **Physical resources.** We ran the QDK resource estimator on the same file for one shot. The first
 two scenarios are those of QAC's
@@ -48,15 +48,15 @@ source states none.
 
 | scenario | error rate | code cycle (ns) | code distance | factories | physical qubits | run time per shot (s) |
 |---|---|---|---|---|---|---|
-| Litinski T factories | 0.001 | 1,000 | 13 | 5×T | 53,430 | 0.270686 |
-| CCX factories | 0.001 | 1,000 | 17 | 8×T, 2×CCX | 137,138 | 0.381548 |
-| Lower error rate | 0.0001 | 1,000 | 7 | 4×T | 11,970 | 0.140077 |
-| Slow clock | 0.001 | 600,000 | 13 | 5×T | 53,430 | 162.412 |
-| Source convention | 0.001 | 1,000 | 11 | 6×T | 49,410 | 0.2112 |
-| Cultivation | 0.001 | 1,000 | 13 | 3×T | 31,719 | 0.270686 |
-| Neutral atoms | 0.001 | 1,155,680 | 13 | 1×T | 34,950 | 312.826 |
-| Majorana qubits | 1e-05 | 35,000 | 7 | 13×T | 46,802 | 0.780429 |
-| Slow clock, lower error rate | 0.0001 | 600,000 | 7 | 4×T | 11,970 | 84.0462 |
+| Litinski T factories | 0.001 | 1,000 | 13 | 5×T | 53,430 | 0.209781 |
+| CCX factories | 0.001 | 1,000 | 17 | 10×T, 2×CCX | 154,114 | 0.285345 |
+| Lower error rate | 0.0001 | 1,000 | 7 | 4×T | 11,970 | 0.108423 |
+| Slow clock | 0.001 | 600,000 | 13 | 5×T | 53,430 | 125.869 |
+| Source convention | 0.001 | 1,000 | 11 | 6×T | 49,410 | 0.163251 |
+| Cultivation | 0.001 | 1,000 | 13 | 2×T | 31,256 | 0.209781 |
+| Neutral atoms | 0.001 | 1,155,680 | 13 | 1×T | 34,950 | 242.44 |
+| Majorana qubits | 1e-05 | 35,000 | 7 | 13×T | 46,802 | 0.604071 |
+| Slow clock, lower error rate | 0.0001 | 600,000 | 7 | 4×T | 11,970 | 65.0538 |
 
 Every scenario allows a failure probability of
 0.01 per shot except the source convention,
@@ -68,7 +68,7 @@ own form of the surface code. The last row is the slow clock at an error rate of
 
 **A second tool.** We also gave the file to CUDA-Q Logical (QLX), which replays it gate by gate and
 schedules every operation on a surface-code device. QLX finds
-2,240 Toffoli gates,
+1,120 Toffoli gates,
 744 T gates and
 1,192 rotations on
 36 qubits. QLX does not choose the number of
@@ -78,9 +78,9 @@ which is the source's synthesis rule rounded up.
 
 | scenario | code cycle (ns) | code distance | factories | physical qubits | run time per shot (s) |
 |---|---|---|---|---|---|
-| Ten factories | 1,000 | 15 | 1×CCZ, 9×T | 92,476 | 0.090891 |
-| Neutral atoms, tricycle CCZ blocks | 1,000,000 | 15 | 2×CCZ, 8×T | 75,824 | 87.963 |
-| Neutral atoms, erasure conversion | 1,000,000 | 9 | 2×CCZ, 8×T | 55,088 | 87.963 |
+| Ten factories | 1,000 | 13 | 1×CCZ, 9×T | 84,412 | 0.078126 |
+| Neutral atoms, tricycle CCZ blocks | 1,000,000 | 13 | 1×CCZ, 9×T | 72,952 | 79.381 |
+| Neutral atoms, erasure conversion | 1,000,000 | 9 | 1×CCZ, 9×T | 60,280 | 79.381 |
 
 Every QLX scenario allows a failure probability of
 0.01 per shot at a physical error rate of
@@ -93,26 +93,26 @@ QLX ran with a correction that the script of the record applies while it runs. T
 hands a logical qubit to a gate as a patch and its syndrome record. After a gate on two or three
 qubits its scheduler and its count of gates lose the later qubits of that gate, and later gates on
 them get no task. The script pairs the values by type, and the schedule then holds all
-67,247 tasks that the
+66,127 tasks that the
 circuit requires. As shipped it holds
-62,559 of them,
-with 25,388
-of the 25,632 injections
+62,560 of them,
+with 24,268
+of the 24,512 injections
 of a magic state. As shipped the script selects code distances
-15, 15 and
+13, 13 and
 9 for the three rows, with
-92,476,
-75,824 and
-55,088 physical qubits,
-run times per shot of 0.090891,
-87.962 and
-87.962 s and failure probabilities of
-0.00180399,
-0.00177224 and
-0.00159334. With the correction the failure
-probabilities are 0.00180532,
-0.00177359 and
-0.00159444, and the table above gives the rest.
+84,412,
+72,952 and
+60,280 physical qubits,
+run times per shot of 0.078125,
+79.375 and
+79.375 s and failure probabilities of
+0.00929827,
+0.00943322 and
+0.00151855. With the correction the failure
+probabilities are 0.00930835,
+0.00944383 and
+0.00151941, and the table above gives the rest.
 `results.json` holds both sets of figures for every row. NVIDIA has not reviewed the correction.
 
 **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which
@@ -138,8 +138,8 @@ The machine has 34 code blocks
 and 204 logical qubits at a physical error
 rate of 0.0001. It needs
 13,264 physical qubits and
-1,501 s per shot, with a failure estimate of
-0.00279976. The run time takes the paper's rate for
+1,292 s per shot, with a failure estimate of
+0.00241057. The run time takes the paper's rate for
 its own compiled factoring circuit, and the failure estimate is our sum of the paper's error rates.
 
 **A compiler for QLDPC codes.** The PBC compiler of Anand et al. (2026), for Pauli-based
@@ -173,7 +173,7 @@ qubits. The run time assumes one cycle per microsecond.
 
 The logical counts are two readings of one file, so their agreement checks the counting and the
 file. It does not check the circuit against the physics, which the source does with its own
-simulations. The run time per shot is 2.6× the
+simulations. The run time per shot is 2.0× the
 source's wall time. The source's figure comes from a rate of T gates and of layers, while the
 estimator schedules lattice surgery at distance 13 and uses
 15 T states per rotation. After layout
@@ -181,13 +181,13 @@ the 36 qubits of the circuit become
 90 logical qubits.
 
 With ten factories QLX schedules one shot in
-0.090891 s. The source's wall rule gives
+0.078126 s. The source's wall rule gives
 0.102957 s, and the QDK with at most ten factories gives
-0.2112 s. The two tools use different factory
+0.163251 s. The two tools use different factory
 models. In QLX a Toffoli consumes one CCZ state from a catalysed factory, while in the first QDK
 scenario it is built from T states. QLX needs
-92,476 physical qubits at distance
-15, of which
+84,412 physical qubits at distance
+13, of which
 60,148 are in the factories.
 
 On the two-gross code the compiler needs
@@ -197,8 +197,8 @@ one T factory, and every T gate is a measurement across the modules that takes s
 physical operations. The surface-code estimates use many factories and far more qubits.
 
 With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
-0.465563 s, against 0.270686 s
-from the QDK. The makespan is 1.7 times the QDK's run time. The compiler schedules 2.50 times the T count of the source, in part because it writes each Toffoli gate as seven T gates.
+0.465563 s, against 0.209781 s
+from the QDK. The makespan of the unitary variant is 2.2 times the QDK's run time for the record's circuit. The compiler schedules 2.15 times the T count of that variant's fold, in part because it writes each Toffoli gate as seven T gates.
 
 ## What this does not show
 
@@ -212,7 +212,7 @@ change the qubit count.
 
 The reproduction is a script, `reproductions/qdk-2026-12/reproduce.py`, which reads the
 circuit file beside it and needs only the `qdk` package. It runs in about
-5 seconds in the environment pinned by
+4 seconds in the environment pinned by
 `requirements.lock.txt` (Python 3.10.22):
 
 ```bash
@@ -226,16 +226,16 @@ The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs on the QLX 
 container image, which NVIDIA distributes and which is not part of the record. `results.json`
 records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. This run used the files of that image outside the
 container, after a check of their checksum. The script schedules every piece twice, as shipped and
-corrected, and took 6.4 minutes on one core of a
+corrected, and took 5.5 minutes on one core of a
 32-core workstation.
 
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The
-script takes about 112 seconds.
+script takes about 58 seconds.
 
 The PBC reproduction, `reproductions/pbc-2026-12/reproduce.py`, needs Python 3.13 with
 the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit
-`b88d53ff0a26`. The script took 1.5 hours on a 32-core
+`b88d53ff0a26`. The script took 1.4 hours on a 32-core
 workstation.
 
 The cost table, `reproductions/vendor-tables-2026-12/reproduce.py`, needs the Python standard

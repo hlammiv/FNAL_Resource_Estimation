@@ -6,9 +6,9 @@ Skipped per record when a reproduction has not been run. Rerunning the bicycle o
 Qiskit and IBM's compiler (see qac/bin/bicycle-python).
 
 The staged inputs, the counts, the run record and the schema are checked for every record. The
-physical numbers pinned here are those of the four circuits of Chs. 2, 4, 5 and 7. Those of
-Chs. 3 and 8, which have a measured and a unitary file, are pinned in test_bicycle_host.py and
-test_tables_host.py beside the checks of the variants.
+physical numbers pinned here are those of the Ch. 7 circuit, the one record with one file. Those
+of the records with a measured and a unitary file (Chs. 2, 3, 4, 5 and 8) are pinned in
+test_bicycle_host.py and test_tables_host.py beside the checks of the variants.
 """
 
 import hashlib
@@ -26,10 +26,11 @@ from qac import table_scenarios as T
 from qac.build_records import REPRODUCTIONS
 from qac.stage import staged_variant
 
-from _ruling import check_script, t_per_toffoli
+from _ruling import IN_PLACE_ANDS, check_script, t_per_toffoli
 
-# `older_script` is the checksum of the script the four first records were run with. Their
-# results are kept with that script (qac/stage.py), and run.json pins it.
+# `older_script` is the checksum of the script the four first records were run with. The Ch. 7
+# record keeps its results with that script (qac/stage.py), and run.json pins it. Those of
+# Chs. 2, 4 and 5 were run again with the script of today on 2026-12-20.
 KINDS = {
     B.REPRODUCTION_ID: {"module": B, "script": "reproduce_bicycle.py", "command": "bicycle-python reproduce.py",
                         "older_script": "0570becd503a2e47bf10c2411b3c245192abaf5fbfd0a79978ce077d55549d29"},
@@ -39,28 +40,22 @@ KINDS = {
 REPRO = {r["id"]: r for r in REPRODUCTIONS}
 FIRST_BATCH = [i for i in I.INSTANCES if not I.has_unitary_variant(i)]
 # Our walk makes a conditioned gate wait for its measurement and the QDK's counter does not, so
-# the rotation depth of the two Ch. 8 files differs by this much (test_records.py).
-QDK_ROTATION_DEPTH_BELOW_OURS = {"scalar-bubble-6x6-lamm-2026": 56, "scalar-bubble-8x8-lamm-2026": 43}
+# the rotation depth of the measured files of Chs. 2, 4 and 8 differs by this much (test_records.py).
+QDK_ROTATION_DEPTH_BELOW_OURS = {"four-nucleon-correlator-lamm-2026": -52, "logdet-staggered-lamm-2026": 41,
+                                 "scalar-bubble-6x6-lamm-2026": 56, "scalar-bubble-8x8-lamm-2026": 43}
 
-# Bicycle compiler 0.3.0 at the pinned commit with Qiskit 2.6.3, in the order of B.IDS:
+# Bicycle compiler 0.3.0 at the pinned commit with Qiskit 2.6.3, in the order of B.IDS. The runs of
+# Chs. 2, 4 and 5 on their unitary files are pinned in test_bicycle_host.py:
 # (modules, timesteps, T injections, physical qubits, failure probability).
 BICYCLE = {
-    "su2-bt-2p1d-transport-lamm-2026": [(16, 559104236, 203424, 12746, 0.0048896879821929955),
-                                        (16, 288971338, 203424, 30903, 8.212004599932252e-13)],
-    "four-nucleon-correlator-lamm-2026": [(4, 217040563, 83604, 3530, 0.001796236412561805),
-                                          (4, 87748802, 83604, 21687, 1.2415498999894593e-13)],
     "scalar-de-sitter-step-lamm-2026": [(18, 499180658, 207936, 14282, 0.004416538566277779),
                                         (18, 133423361, 207936, 32439, 2.5781821999891215e-13)],
-    "logdet-staggered-lamm-2026": [(2, 157128217, 49542, 1994, 0.001060347940789488),
-                                   (2, 83487197, 49542, 20151, 6.950638999914956e-14)],
 }
 # Cost table of the walking cat machine: (T gates, syndrome extraction cycles, seconds per shot).
-# Rerun at 4 T per Toffoli after the ruling of 2026-12-20. Before it (7 T): 111,671, 38,948, 72,661 and 35,342 T.
+# Rerun at 4 T per Toffoli after the ruling of 2026-12-20. Before it (7 T): 72,661 T. The runs of
+# Chs. 2, 4 and 5 on their measured files are pinned in test_tables_host.py.
 TABLES = {
-    "su2-bt-2p1d-transport-lamm-2026": (86327, 725647, 4020.08438),
-    "four-nucleon-correlator-lamm-2026": (32228, 270902, 1500.79708),
     "scalar-de-sitter-step-lamm-2026": (72661, 610774, 3383.68796),
-    "logdet-staggered-lamm-2026": (23246, 195402, 1082.52708),
 }
 
 
@@ -77,8 +72,8 @@ def variant(inst, rid):
     return staged_variant(inst, REPRO[rid])
 
 
-def test_the_pins_cover_the_first_four_records():
-    assert set(BICYCLE) == set(TABLES) == {i.slug for i in FIRST_BATCH}
+def test_the_pins_cover_the_records_with_one_file():
+    assert set(BICYCLE) == set(TABLES) == {i.slug for i in FIRST_BATCH} == {"scalar-de-sitter-step-lamm-2026"}
 
 
 @pytest.fixture(scope="module", params=[(i, rid) for rid in KINDS for i in I.INSTANCES],
@@ -136,12 +131,14 @@ def test_counts_equal_ours_and_the_qdk(case):
     other = json.loads(qdk.read_text())
     if which == "unitary":
         # The QDK read the measured file. The two files have the same qubits, T gates and
-        # rotations, and the unitary one has a second Toffoli for each measurement.
+        # rotations, and the unitary one has a second Toffoli for each measurement, except where
+        # the AND acts in place.
         assert results["inputs"]["sha256"] != other["inputs"]["sha256"]
         for key in ("num_qubits", "t_count", "rotation_count"):
             assert logical[key] == other["logical"][key], key
         erased = other["logical"]["measurement_count"] - logical["measurement_count"]
-        assert erased > 0 and logical["toffoli_count"] == other["logical"]["toffoli_count"] + erased
+        assert erased > 0
+        assert logical["toffoli_count"] == other["logical"]["toffoli_count"] + erased - IN_PLACE_ANDS.get(inst.slug, 0)
         assert derived["hard_operations"] > other["derived"]["hard_operations"]
         return
     below = QDK_ROTATION_DEPTH_BELOW_OURS.get(inst.slug, 0)
@@ -156,7 +153,7 @@ def test_bicycle_numbers_of_the_pinned_tool(case):
     inst, rid, results = case
     if rid != B.REPRODUCTION_ID:
         pytest.skip("bicycle reproduction only")
-    if inst not in FIRST_BATCH:
+    if inst.slug not in BICYCLE:
         pytest.skip("pinned in test_bicycle_host.py")
     tooling = results["tooling"]
     assert tooling["built_from_source"] == {"tool": "bicycle-architecture-compiler", "tool_version": B.COMPILER_VERSION,
@@ -193,7 +190,7 @@ def test_cost_table_numbers(case):
     inst, rid, results = case
     if rid != T.REPRODUCTION_ID:
         pytest.skip("cost-table reproduction only")
-    if inst not in FIRST_BATCH:
+    if inst.slug not in TABLES:
         pytest.skip("pinned in test_tables_host.py")
     assert results["tooling"]["packages"] == {} and results["tooling"]["published_tables"] == ["https://arxiv.org/abs/2604.19481v1"]
     assert (repro_dir(inst, rid) / "requirements.lock.txt").read_text().strip() == ""

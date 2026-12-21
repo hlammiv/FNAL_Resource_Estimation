@@ -10,13 +10,13 @@ figures:
   t_count:
     value: 3840
     unit: count
-    locator: circuits/ch05_bt_link_step/counts.json, circuit/full/n_t_fixed
+    locator: circuits/ch05_bt_link_step/counts.json, measured/full/n_t_fixed
     note: >-
       T and T-dagger gates written in the circuit. The source's folded total is the hard_operations figure
   rotation_count:
     value: 2496
     unit: count
-    locator: circuits/ch05_bt_link_step/counts.json, circuit/full/n_rot
+    locator: circuits/ch05_bt_link_step/counts.json, measured/full/n_rot
   hard_operations:
     value: 83255
     unit: count
@@ -37,9 +37,9 @@ figures:
       layer of the reaction depth, which is the T depth and the layers of mid-circuit measurements on
       the longest path, plus 0.1 ms per shot
   toffoli_count:
-    value: 8448
+    value: 7680
     unit: count
-    locator: circuits/ch05_bt_link_step/counts.json, circuit/full/n_toffoli
+    locator: circuits/ch05_bt_link_step/counts.json, measured/full/n_toffoli
 notes:
 - Read from the chapter model and from the circuit's counts.json in the source repository.
 - >-

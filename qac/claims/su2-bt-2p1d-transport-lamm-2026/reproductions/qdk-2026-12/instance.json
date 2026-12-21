@@ -2,9 +2,9 @@
   "claim_id": "su2-bt-2p1d-transport-lamm-2026",
   "reproduction_id": "qdk-2026-12",
   "circuit_file": "circuit.qasm",
-  "circuit_sha256": "48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+  "circuit_sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
   "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
-  "source_path": "circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps.qasm",
+  "source_path": "circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps_measured.qasm",
   "walk_steps": 6,
   "walk_steps_meaning": "Trotter steps",
   "eps_syn": 0.01,
@@ -14,6 +14,8 @@
     "hamiltonian": "Kogut-Susskind, pure gauge",
     "trotter_steps": 6,
     "qubits_per_link": 5,
-    "workspace_qubits": 16
-  }
+    "workspace_qubits": 16,
+    "circuit_variant": "measured"
+  },
+  "variant": "measured"
 }

@@ -3,7 +3,7 @@ compiler: the qubit count of the paper's Eq. (25), the module count, the classes
 angles, and the scenario table against the constants of the script.
 
 Also the committed results of the records whose circuit has a measured and a unitary variant
-(Chs. 3 and 8). This tool is given the unitary file, so its counts are compared with our count
+(Chs. 2, 3, 4, 5 and 8). This tool is given the unitary file, so its counts are compared with our count
 of that file and not of the record's circuit. Skipped per record until the reproduction has run.
 """
 
@@ -99,11 +99,17 @@ def test_the_tool_is_given_the_unitary_variant():
             assert L.classical_control_counts(I.circuit_text(inst))["conditioned_gate_count"] > 0
 
 
-# ------------------------------------------------------------------ committed results, Chs. 3 and 8
+# ------------------------------------------------------- committed results, Chs. 2, 3, 4, 5 and 8
 
 # Bicycle compiler 0.3.0 at the pinned commit with Qiskit 2.6.3 on the unitary file, in the order
 # of B.IDS: (modules, timesteps, T injections, physical qubits, failure probability).
 UNITARY_RUNS = {
+    "su2-bt-2p1d-transport-lamm-2026": [(16, 559104236, 203424, 12746, 0.0048896879821929955),
+                                        (16, 288971338, 203424, 30903, 8.212004599932252e-13)],
+    "four-nucleon-correlator-lamm-2026": [(4, 217040563, 83604, 3530, 0.001796236412561805),
+                                          (4, 87748802, 83604, 21687, 1.2415498999894593e-13)],
+    "logdet-staggered-lamm-2026": [(2, 157128217, 49542, 1994, 0.001060347940789488),
+                                   (2, 83487197, 49542, 20151, 6.950638999914956e-14)],
     "he4-dipole-hadamard-lamm-2026": [(10, 671168552, 178731, 8138, 0.005094647393561655),
                                       (10, 656654652, 178731, 26295, 1.5199856199766139e-12)],
     "scalar-bubble-6x6-lamm-2026": [(16, 6631857246, 2744964, 12746, 0.05863620203360274),
@@ -170,7 +176,8 @@ def test_unitary_run_counts_equal_ours(record):
     ours = L.logical_counts(I.circuit_text(inst, "unitary"), inst.walk_steps)
     assert results["logical"] == ours
     measured = L.logical_counts(I.circuit_text(inst), inst.walk_steps)
-    assert ours["toffoli_count"] == 2 * measured["toffoli_count"]
+    in_place = _ruling.IN_PLACE_ANDS.get(inst.slug, 0)
+    assert ours["toffoli_count"] == 2 * measured["toffoli_count"] - in_place
     assert {k: ours[k] for k in ("num_qubits", "t_count", "rotation_count")} == \
            {k: measured[k] for k in ("num_qubits", "t_count", "rotation_count")}
     derived = results["derived"]

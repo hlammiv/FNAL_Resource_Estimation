@@ -1,5 +1,5 @@
 """The cost-table script: its reading of the circuit files, the walking cat arithmetic against
-the paper's own numbers, the scenario table, and the runs of the records of Chs. 3 and 8.
+the paper's own numbers, the scenario table, and the runs of the records with two files.
 
 The script is run here on every circuit in a temporary directory. For a record with a committed
 results.json the fresh output must equal it, so a change to the script cannot alter a record
@@ -21,6 +21,7 @@ from qac import reproduce_tables as X
 from qac import scenarios as S
 from qac import table_scenarios as T
 from estimates import common
+import _ruling
 
 CAT = T.SCENARIOS[T.IDS.index("walking-cat-q70-ch2")]
 SCRIPT = R.HERE / "reproduce_tables.py"
@@ -32,9 +33,12 @@ OUTPUTS = ["requirements.lock.txt", "results.json", "run.json"]
 NO_ROW = {"scalar-bubble-8x8-lamm-2026": "walking-cat-q70-ch2: 286 qubits do not fit the 204 of 34xQ70 + 9xCH2"}
 # The circuit whose failure estimate is above the budget on the tabulated machine.
 ABOVE_BUDGET = {"scalar-bubble-6x6-lamm-2026"}
-# Runs of the records of Chs. 3 and 8, all on the measured file: T gates, syndrome extraction
+# Runs of the records with two files, all on the measured file: T gates, syndrome extraction
 # cycles, seconds per shot, failure estimate, measurements with feed-forward, conditioned gates.
 RUNS = {
+    "su2-bt-2p1d-transport-lamm-2026": (83255, 699825, 3877.0305, 0.0072326920300000005, 7680, 15360),
+    "four-nucleon-correlator-lamm-2026": (27748, 233244, 1292.17176, 0.0024105657296, 1120, 2240),
+    "logdet-staggered-lamm-2026": (16526, 138915, 769.5891, 0.0014356763859999999, 2352, 4704),
     "he4-dipole-hadamard-lamm-2026": (51224, 430579, 2385.40766, 0.0044500112436, 12691, 25382),
     "scalar-bubble-6x6-lamm-2026": (896492, 7535726, 41747.92204, 0.07788138101839999, 4320, 8640),
 }
@@ -58,7 +62,7 @@ def run_script(inst, tmp_path):
 
 def test_variant_is_the_records_circuit():
     """A cost table needs the gate counts only, so it takes the measured file."""
-    assert T.CIRCUIT_VARIANT == "measured" and len(NEW) == 3 and set(NO_ROW) | ABOVE_BUDGET | set(RUNS) == {i.slug for i in NEW}
+    assert T.CIRCUIT_VARIANT == "measured" and len(NEW) == 6 and set(NO_ROW) | ABOVE_BUDGET | set(RUNS) == {i.slug for i in NEW}
 
 
 @pytest.mark.parametrize("inst", I.INSTANCES, ids=lambda i: i.slug)
@@ -76,8 +80,8 @@ def test_script_reads_the_file_as_logical_py_does(inst):
     assert X.T_PER_AND == common.T_PER_TOFFOLI["and"] == 4
     fold = X.T_PER_AND * X.count(ops, "ccx") + X.count(ops, "t") + X.count(ops, "tdg") \
         + n_rot * X.t_per_rotation(n_rot, I.eps_syn(inst))
-    # The script folds every ccx of the file at 4 T. The source counts the ccx gates that erase
-    # an AND ancilla at none, and those are still in the files of Chs. 2, 4 and 5.
+    # The script folds every ccx of the file at 4 T. The source would count a ccx that erases an
+    # AND ancilla at none. No file a record runs holds one since the measured files of Chs. 2, 4 and 5.
     assert fold == pytest.approx(I.tool_fold(inst), rel=1e-12)
     erased = I.erased_toffolis(inst)
     assert fold - X.T_PER_AND * erased == pytest.approx(I.check_counts_match_model(inst)[0], rel=1e-12)
@@ -93,7 +97,8 @@ def test_script_reads_the_unitary_file_too(inst):
     assert ops == [(op.name, op.qubits, op.bit, op.condition) for op in L.parse(text)[1]]
     assert X.classical_control(ops) == {"feed_forward_measurement_count": 0, "conditioned_gate_count": 0}
     measured = X.parse(I.circuit_text(inst))[1]
-    assert X.count(ops, "ccx") == 2 * X.count(measured, "ccx") and X.count(ops, "rz") == X.count(measured, "rz")
+    in_place = _ruling.IN_PLACE_ANDS.get(inst.slug, 0)
+    assert X.count(ops, "ccx") == 2 * X.count(measured, "ccx") - in_place and X.count(ops, "rz") == X.count(measured, "rz")
     assert X.rotation_depth(n_qubits, ops) == L.logical_counts(text, inst.walk_steps)["rotation_depth"]
 
 

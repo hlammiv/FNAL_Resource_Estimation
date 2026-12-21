@@ -124,16 +124,14 @@ deviations_from_reported:
   reported: The 36 qubits of the circuit and one ancilla for repeat-until-success synthesis
   used: The 36 qubits of the circuit file
   why: The synthesis ancilla is not part of the logical circuit.
-- aspect: Erasure of the AND ancillas
+- aspect: Mid-circuit measurements
   reported: >-
-    1,120 of the 2,240 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
-    with feed-forward, at no T gate
+    Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per
+    layer of measurements on the longest path
   used: >-
-    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
-    four T gates per Toffoli is 32,228 T gates, 1.16 times the reported figure
-  why: >-
-    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
-    script tags each Toffoli gate by its role.
+    Each of the 1,121 measurements of the file as one logical step. The classically controlled gates are
+    Clifford gates and add no count
+  why: The estimator counts every measurement of the file.
 - aspect: Toffoli gates
   reported: Four T gates per AND gate, and none for its erasure by a measurement
   used: >-
@@ -186,11 +184,13 @@ deviations_from_reported:
 interpretation:
   label: consistent_with_caveats
   statement: >-
-    The Toffoli, T and rotation counts of the circuit file agree with the source, and the source's T count
-    per shot follows from them. The physical figures are new. They depend on the factory design, the synthesis
-    and the timing model of the estimator, and the source has no physical figures to compare them with.
+    The Toffoli, T and rotation counts of the circuit file agree with the counts the source gives for
+    the circuit. They fold to the model's T count. The physical figures are new. They depend on the factory
+    design, the synthesis and the timing model of the estimator, and the source has no physical figures
+    to compare them with.
 notes:
 - Every scenario uses the same circuit file and the same logical counts.
 - >-
-  The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json
+  The reproduction reads circuit.qasm, a byte copy of the record's circuit in the source repository. That
+  is the variant that erases each ancilla by a mid-circuit measurement with feed-forward. instance.json
   holds its checksum.

@@ -1,7 +1,7 @@
 """The committed reproductions: staged inputs, the QDK's logical counts, the physical numbers
 of the pinned QDK, the run record, and QAC's schemas with and without our proposal.
 
-The circuits of Chs. 3 and 8 have a measured and a unitary file. The QDK is given the measured
+The circuits of Chs. 2, 3, 4, 5 and 8 have a measured and a unitary file. The QDK is given the measured
 one, the record's circuit (qac/scenarios.py, CIRCUIT_VARIANT). It reads the conditioned gates
 and counts every measurement, so no fold ratio between the two files applies here.
 
@@ -29,17 +29,17 @@ QDK_VERSION = "1.33.1"
 # (physical qubits, seconds per shot, code distance) from qdk 1.33.1, in the order of S.IDS.
 PINNED = {
     "su2-bt-2p1d-transport-lamm-2026": [
-        (203279, 0.60768, 15), (395283, 0.61596, 15), (41977, 0.283584, 7), (203279, 364.608, 15), (159487, 0.505128, 13),
-        (177411, 0.60768, 15), (180179, 800.8736256, 15), (92263, 1.174848, 5), (41977, 170.1504, 7)],
+        (244087, 0.899487, 17), (342687, 0.825375, 15), (42527, 0.377776, 7), (244087, 539.6922, 17), (154867, 0.674102, 13),
+        (176948, 0.80952, 15), (186384, 1066.8825984, 15), (76415, 1.565072, 5), (42527, 226.6656, 7)],
     "four-nucleon-correlator-lamm-2026": [
-        (53430, 0.270686, 13), (137138, 0.381548, 17), (11970, 0.140077, 7), (53430, 162.4116, 13), (49410, 0.2112, 11),
-        (31719, 0.270686, 13), (34950, 312.82639648, 13), (46802, 0.780429, 7), (11970, 84.0462, 7)],
+        (53430, 0.209781, 13), (154114, 0.285345, 17), (11970, 0.108423, 7), (53430, 125.8686, 13), (49410, 0.163251, 11),
+        (31256, 0.209781, 13), (34950, 242.43970608, 13), (46802, 0.604071, 7), (11970, 65.0538, 7)],
     "scalar-de-sitter-step-lamm-2026": [
         (315565, 0.08907, 15), (1379345, 0.136574, 23), (61475, 0.041566, 7), (315565, 53.442, 15), (180185, 0.306384, 13),
         (153874, 0.07839, 13), (164875, 89.90265856, 13), (276729, 0.231582, 7), (61475, 24.9396, 7)],
     "logdet-staggered-lamm-2026": [
-        (34993, 0.222781, 13), (71141, 0.267135, 15), (7993, 0.117607, 7), (34993, 133.6686, 13), (34909, 0.181115, 11),
-        (17439, 0.222781, 13), (21133, 257.46354608, 13), (34361, 0.720759, 7), (7993, 70.5642, 7)],
+        (34993, 0.180375, 13), (71653, 0.24089, 17), (7183, 0.09506, 7), (34993, 108.225, 13), (30289, 0.146135, 11),
+        (17439, 0.180375, 13), (21133, 208.45578, 13), (32097, 0.52962, 7), (7183, 57.036, 7)],
     "he4-dipole-hadamard-lamm-2026": [
         (122967, 0.764625, 15), (168119, 0.764625, 15), (26001, 0.356825, 7), (122967, 458.775, 15), (100371, 0.662285, 13),
         (110033, 0.764625, 15), (113727, 1007.71458, 15), (53003, 1.478275, 5), (26001, 214.095, 7)],
@@ -55,10 +55,11 @@ LAID_OUT = {"su2-bt-2p1d-transport-lamm-2026": 391, "four-nucleon-correlator-lam
             "scalar-de-sitter-step-lamm-2026": 425, "logdet-staggered-lamm-2026": 49,
             "he4-dipole-hadamard-lamm-2026": 243, "scalar-bubble-6x6-lamm-2026": 387,
             "scalar-bubble-8x8-lamm-2026": 621}
-# Rotation depth of qdk 1.33.1 where it is not that of qac/logical.py: the two measured Ch. 8
-# files, where our walk gives 1209 and 978. The QDK layers a conditioned gate without a wait
-# for the measured bit (test_qdk_rotation_depth_has_no_classical_wait).
-QDK_ROTATION_DEPTH = {"scalar-bubble-6x6-lamm-2026": 1153, "scalar-bubble-8x8-lamm-2026": 935}
+# Rotation depth of qdk 1.33.1 where it is not that of qac/logical.py: the measured files of
+# Chs. 2, 4 and 8, where our walk gives 596, 336, 1209 and 978. The QDK layers a conditioned gate
+# without a wait for the measured bit (test_qdk_rotation_depth_has_no_classical_wait).
+QDK_ROTATION_DEPTH = {"four-nucleon-correlator-lamm-2026": 648, "logdet-staggered-lamm-2026": 295,
+                      "scalar-bubble-6x6-lamm-2026": 1153, "scalar-bubble-8x8-lamm-2026": 935}
 # Measurements of the file that are a final readout and feed no conditioned gate.
 READOUTS = {"su2-bt-2p1d-transport-lamm-2026": 0, "four-nucleon-correlator-lamm-2026": 1,
             "scalar-de-sitter-step-lamm-2026": 0, "logdet-staggered-lamm-2026": 1,
@@ -151,15 +152,18 @@ def test_qdk_rotation_depth_has_no_classical_wait(inst, results):
     Our walk makes a conditioned gate wait for the measured bit (qac/logical.py, rotation_depth).
     Without that wait the depth is the QDK's on every file, whether each conditioned gate is
     walked like a plain gate or left out. The outcome the QDK draws for a measurement thus does
-    not move its depth on these files. The wait adds layers on the two Ch. 8 files and none on
-    the Ch. 3 file.
+    not move its depth on these files. The wait adds layers on the two Ch. 8 files and the Ch. 4
+    file and none on the Ch. 3 and Ch. 5 files. On the Ch. 2 file it removes 52. The depth counts
+    the layers that hold a rotation, and the wait moves rotations into shared layers.
     """
     n_qubits, ops = parsed(inst.slug)
     walked = [dataclasses.replace(op, condition=None) for op in ops]
     left_out = [op for op in ops if op.condition is None]
     qdk = results["logical"]["rotation_depth"]
     assert L.rotation_depth(n_qubits, walked) == L.rotation_depth(n_qubits, left_out) == qdk
-    assert L.rotation_depth(n_qubits, ops) - qdk == {"scalar-bubble-6x6-lamm-2026": 56,
+    assert L.rotation_depth(n_qubits, ops) - qdk == {"four-nucleon-correlator-lamm-2026": -52,
+                                                     "logdet-staggered-lamm-2026": 41,
+                                                     "scalar-bubble-6x6-lamm-2026": 56,
                                                      "scalar-bubble-8x8-lamm-2026": 43}.get(inst.slug, 0)
 
 
@@ -194,8 +198,8 @@ def test_fold_of_the_qdk_counts(inst, results):
     assert derived["eps_syn"] == I.eps_syn(inst)
     fold = I.hard_operations(logical["toffoli_count"], logical["t_count"], logical["rotation_count"], derived["eps_syn"])
     assert derived["hard_operations"] == round(fold) and derived["hard_operations_convention"].startswith("4 T per Toffoli")
-    # The QDK counts every Toffoli of the file. The source counts the ones that erase an AND
-    # (Chs. 2, 4 and 5) at no T, so its fold of the same counts is lower by 4 T for each.
+    # The QDK counts every Toffoli of the file. The source would count one that erases an AND at
+    # no T. No file of a record holds such a Toffoli since the measured files of Chs. 2, 4 and 5.
     assert fold == pytest.approx(I.tool_fold(inst), rel=1e-12)
     assert fold - I.check_counts_match_model(inst)[0] == pytest.approx(4 * I.erased_toffolis(inst), rel=1e-12)
 

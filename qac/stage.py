@@ -21,7 +21,7 @@ a record that already has results. The command above always writes the current s
 it, or after run.json is deleted, the reproduction has to be run again with
 `python -m qac.registry execute --write`.
 
-Which circuit. A circuit of Chs. 3 and 8 has a measured and a unitary variant
+Which circuit. A circuit of Chs. 2, 3, 4, 5 and 8 has a measured and a unitary variant
 (qac/instances.py). A reproduction gets the one its tool names in `CIRCUIT_VARIANT` of its
 scenario module: "measured", the record's circuit, or "unitary". The other circuits have one
 file and every reproduction gets it.

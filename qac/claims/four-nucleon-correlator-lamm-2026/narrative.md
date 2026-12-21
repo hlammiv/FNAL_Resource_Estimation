@@ -25,7 +25,7 @@ microseconds per layer of the reaction depth, plus 0.1 ms.
 ## What we did
 
 The circuit is published as an OpenQASM 3 file,
-[`circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3`]({{ links[label=Circuit file].url }}). We gave that file to the
+[`circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3`]({{ links[label=Circuit file].url }}). We gave that file to the
 [QDK]({{ links[label=QDK (resource estimator)].url }}) (version {{ reproductions.1.results.tooling.packages.qdk }})
 and did not use the source's own counting code.
 
@@ -36,7 +36,7 @@ and did not use the source's own counting code.
 {{ reproductions.1.results.logical.measurement_count | n }} measurements over
 {{ reproductions.1.results.logical.walk_steps | n }} second-order evolution steps. The source's fold applied
 to these counts gives {{ reproductions.1.figures.hard_operations.value | n }} T gates per shot,
-{{ comparisons[aspect=hard_operations].ratio | x }} the reported figure. The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The fold is higher than the reported figure because the file writes the 1,120 erasures of AND ancillas as Toffoli gates, which the source counts as measurements at no T gate. The source provisions one more qubit than the file holds, the ancilla of repeat-until-success synthesis.
+{{ comparisons[aspect=hard_operations].ratio | x }} the reported figure. The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one, and the fold of the circuit's counts is the reported figure. The source provisions one more qubit than the file holds, the ancilla of repeat-until-success synthesis.
 
 **Physical resources.** We ran the QDK resource estimator on the same file for one shot. The first
 two scenarios are those of QAC's
@@ -196,7 +196,7 @@ physical operations. The surface-code estimates use many factories and far more 
 
 With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
 {{ reproductions.0.results.physical.1.runtime_seconds | g }} s, against {{ reproductions.1.results.physical.0.runtime_seconds | g }} s
-from the QDK. The makespan is 1.7 times the QDK's run time. The compiler schedules 2.50 times the T count of the source, in part because it writes each Toffoli gate as seven T gates.
+from the QDK. The makespan of the unitary variant is 2.2 times the QDK's run time for the record's circuit. The compiler schedules 2.15 times the T count of that variant's fold, in part because it writes each Toffoli gate as seven T gates.
 
 ## What this does not show
 

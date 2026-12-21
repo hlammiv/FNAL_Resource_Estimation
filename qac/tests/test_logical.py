@@ -10,7 +10,8 @@ from qac import instances as I
 from qac import logical as L
 
 # The reader's counts of the four circuits without classical control, as they were before the
-# reader learned mid-circuit measurement, conditioned gates and `cy`. Key order included.
+# reader learned mid-circuit measurement, conditioned gates and `cy`. Key order included. Since
+# 2026-12-20 those of Chs. 2, 4 and 5 are the unitary variants of the records' measured files.
 BEFORE_FEED_FORWARD = {
     "su2-bt-2p1d-transport-lamm-2026": {
         "walk_steps": 6, "num_qubits": 176, "t_count": 3840, "rotation_count": 2496, "rotation_depth": 552,
@@ -25,23 +26,29 @@ BEFORE_FEED_FORWARD = {
         "walk_steps": 84, "num_qubits": 18, "t_count": 0, "rotation_count": 336, "rotation_depth": 336,
         "ccz_count": 4032, "ccix_count": 0, "measurement_count": 1, "toffoli_count": 4032},
 }
-# Rotation depth the QDK (qdk 1.33.1) reports for each circuit file. test_records.py checks the
-# same numbers against the committed results.json when the reproductions are present.
-QDK_ROTATION_DEPTH = {slug: counts["rotation_depth"] for slug, counts in BEFORE_FEED_FORWARD.items()}
+# Rotation depth the QDK (qdk 1.33.1) reports for the circuit file without feed-forward.
+# test_records.py checks it against the committed results.json when the reproduction is present.
+QDK_ROTATION_DEPTH = {"scalar-de-sitter-step-lamm-2026": BEFORE_FEED_FORWARD["scalar-de-sitter-step-lamm-2026"]["rotation_depth"]}
 # Rotation depth of our walk for the circuits with feed-forward, (measured, unitary). They pin
-# the rule of `rotation_depth` for a conditioned gate. The QDK (qdk 1.33.1) reports 30, 1,156 and
-# 939 for the measured files: it does not make a conditioned gate wait for the measured bit
-# (test_records.py).
+# the rule of `rotation_depth` for a conditioned gate. The QDK (qdk 1.33.1) reports 1,057, 648,
+# 295, 30, 1,153 and 935 for the measured files: it does not make a conditioned gate wait for the
+# measured bit (test_records.py).
 OUR_ROTATION_DEPTH = {
+    "su2-bt-2p1d-transport-lamm-2026": (1057, 552),
+    "four-nucleon-correlator-lamm-2026": (596, 811),
+    "logdet-staggered-lamm-2026": (336, 336),
     "he4-dipole-hadamard-lamm-2026": (15, 15),
     "scalar-bubble-6x6-lamm-2026": (1209, 1341),
     "scalar-bubble-8x8-lamm-2026": (978, 1130),
 }
+# AND gates of the measured files that act in place on a data qubit through an ancilla and a CNOT.
+# The unitary file keeps each as one Toffoli gate.
+IN_PLACE = {"su2-bt-2p1d-transport-lamm-2026": 6912, "logdet-staggered-lamm-2026": 672}
 MEASUREMENTS = {
-    "su2-bt-2p1d-transport-lamm-2026": 0,
-    "four-nucleon-correlator-lamm-2026": 1,
+    "su2-bt-2p1d-transport-lamm-2026": 7680,
+    "four-nucleon-correlator-lamm-2026": 1121,  # 1,120 AND erasures and the readout
     "scalar-de-sitter-step-lamm-2026": 0,
-    "logdet-staggered-lamm-2026": 1,
+    "logdet-staggered-lamm-2026": 2353,         # 2,352 AND erasures and the readout
     "he4-dipole-hadamard-lamm-2026": 12692,     # 12,691 AND erasures and the readout
     "scalar-bubble-6x6-lamm-2026": 4320,
     "scalar-bubble-8x8-lamm-2026": 4608,
@@ -96,10 +103,12 @@ def test_circuit_file_is_the_pinned_one(inst):
 def test_circuits_without_feed_forward_read_as_before(inst):
     if inst.slug not in BEFORE_FEED_FORWARD:
         pytest.skip("a circuit with feed-forward")
-    assert json.dumps(read(inst.slug)[0]) == json.dumps(BEFORE_FEED_FORWARD[inst.slug])
-    assert json.dumps(L.logical_counts_file(inst.qasm_path, inst.walk_steps)) == json.dumps(BEFORE_FEED_FORWARD[inst.slug])
-    assert read(inst.slug)[1] == {"feed_forward_measurement_count": 0, "conditioned_gate_count": 0}
-    assert not I.has_unitary_variant(inst) and inst.assembly is None and inst.model_keys is None
+    variant = "unitary" if I.has_unitary_variant(inst) else "measured"
+    path = I.REPO / inst.unitary_qasm if variant == "unitary" else inst.qasm_path
+    assert json.dumps(read(inst.slug, variant)[0]) == json.dumps(BEFORE_FEED_FORWARD[inst.slug])
+    assert json.dumps(L.logical_counts_file(path, inst.walk_steps)) == json.dumps(BEFORE_FEED_FORWARD[inst.slug])
+    assert read(inst.slug, variant)[1] == {"feed_forward_measurement_count": 0, "conditioned_gate_count": 0}
+    assert (variant == "unitary") == (inst.chapter in (2, 4, 5)) and inst.assembly is None and inst.model_keys is None
 
 
 def test_counts_equal_the_circuits_own_count(inst):
@@ -148,11 +157,10 @@ def test_fold_reproduces_the_model(inst):
         assert fold == pytest.approx(model, rel=1e-12)
         assert round(model) == {20: 896492, 12: 958519}[inst.walk_steps]
     else:
-        # Since the ruling of 2026-12-20 the Toffoli gates that erase an AND cost no T. The file
-        # keeps them as Toffoli gates, so a tool's fold of the file is above the model.
+        # Since the ruling of 2026-12-20 an AND is erased by a measurement at no T. The measured
+        # files of Chs. 2, 4 and 5 do that, so a tool's fold of the file is the model.
         assert fold == pytest.approx(model, rel=1e-12)
-        erased = I.erased_toffolis(inst)
-        assert erased > 0 and I.tool_fold(inst) - fold == pytest.approx(4 * erased, rel=1e-12)
+        assert I.erased_toffolis(inst) == 0 and I.tool_fold(inst) == pytest.approx(fold, rel=1e-12)
 
 
 def test_reported_figures_have_locators(inst):
@@ -382,9 +390,10 @@ def test_unitary_variant_is_the_same_circuit_with_a_second_toffoli(dual):
     measured, control = read(dual.slug)
     unitary, none = read(dual.slug, "unitary")
     erasures = control["feed_forward_measurement_count"]
+    in_place = IN_PLACE.get(dual.slug, 0)
     assert none == {"feed_forward_measurement_count": 0, "conditioned_gate_count": 0}
     assert control["conditioned_gate_count"] == 2 * erasures and erasures == measured["toffoli_count"]
-    assert unitary["toffoli_count"] == 2 * measured["toffoli_count"]
+    assert unitary["toffoli_count"] == 2 * measured["toffoli_count"] - in_place
     assert unitary["measurement_count"] == measured["measurement_count"] - erasures
     for key in ("walk_steps", "num_qubits", "t_count", "rotation_count"):
         assert unitary[key] == measured[key], key
@@ -396,9 +405,15 @@ def test_unitary_variant_is_the_same_circuit_with_a_second_toffoli(dual):
 def test_ratio_of_the_two_folds(dual):
     counts = json.loads((I.REPO / dual.counts_json).read_text())
     ratio = I.unitary_over_measured(dual)
-    four_per_erasure = 4 * read(dual.slug)[1]["feed_forward_measurement_count"]
+    four_per_erasure = 4 * (read(dual.slug)[1]["feed_forward_measurement_count"] - IN_PLACE.get(dual.slug, 0))
     assert I.circuit_fold(dual, "unitary") - I.circuit_fold(dual) == pytest.approx(four_per_erasure, rel=1e-12)
-    if dual.chapter == 3:
+    if dual.chapter in (2, 4, 5):
+        block = counts["measured"]
+        block = block if dual.chapter == 2 else block[{4: "literal", 5: "full"}[dual.chapter]]
+        measured = block["t_total_report" if dual.chapter == 2 else "t_total"]
+        assert ratio == pytest.approx(block["t_total_tool_fold_unitary_file"] / measured, rel=1e-12)
+        assert f"{ratio:.3f}" == {2: "1.161", 4: "1.407", 5: "1.037"}[dual.chapter]
+    elif dual.chapter == 3:
         block = counts["without_prepare_dagger"]["circuit"]
         assert ratio == pytest.approx(block["D600_toffoli"]["t_total"] / block["D600_measured"]["t_total"], rel=1e-12)
         assert f"{ratio:.3f}" == "1.991"
@@ -411,7 +426,8 @@ def test_ratio_of_the_two_folds(dual):
 
 def test_what_the_instances_take_from_the_models():
     import estimates
-    he4, b6, b8 = (I.BY_SLUG[s] for s in OUR_ROTATION_DEPTH)
+    he4, b6, b8 = (I.BY_SLUG[s] for s in ("he4-dipole-hadamard-lamm-2026", "scalar-bubble-6x6-lamm-2026",
+                                          "scalar-bubble-8x8-lamm-2026"))
     # Ch. 3: the model gives a band over D. The record is its D = 600 end.
     m3 = estimates.load(3)
     a3 = m3.Assumptions()

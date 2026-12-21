@@ -24,9 +24,8 @@ def inst(request):
     return request.param
 
 
-# The four records whose circuits have no measurement with feed-forward.
-OLDER = ("su2-bt-2p1d-transport-lamm-2026", "four-nucleon-correlator-lamm-2026",
-         "scalar-de-sitter-step-lamm-2026", "logdet-staggered-lamm-2026")
+# The record whose circuit has no measurement with feed-forward.
+OLDER = ("scalar-de-sitter-step-lamm-2026",)
 HEAD = "OPENQASM 3.0;\nbit m;\nbit[2] c;\nqubit[4] q;\n"
 
 
@@ -188,8 +187,13 @@ def test_pieces_cover_the_circuit_in_order(inst, circuit):
 
 
 def test_repeated_steps_are_scheduled_once():
+    """On the unitary Ch. 5 file. In the measured file, which the record runs, each step writes
+    other bits of the erasure register, so no two steps are equal and every piece is scheduled."""
     inst = I.BY_SLUG["su2-bt-2p1d-transport-lamm-2026"]
-    _, ops = X.parse(inst.qasm_path.read_text(encoding="utf-8"))
+    _, measured = X.parse(inst.qasm_path.read_text(encoding="utf-8"))
+    ladder = math.ceil(X.t_per_rotation(X.count(measured, "rz"), I.eps_syn(inst)))
+    assert all(times == 1 for _, times in X.plan([(measured, 1)], ladder, Q.SCENARIOS[0]["max_tasks_per_piece"]))
+    _, ops = X.parse(I.circuit_text(inst, "unitary"))
     ladder = math.ceil(X.t_per_rotation(X.count(ops, "rz"), I.eps_syn(inst)))
     cut = X.pieces(ops, ladder, Q.SCENARIOS[0]["max_tasks_per_piece"])
     # six identical Trotter steps: every distinct piece is scheduled once and counted six times

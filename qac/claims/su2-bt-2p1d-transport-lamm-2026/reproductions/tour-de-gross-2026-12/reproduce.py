@@ -28,6 +28,16 @@ are read from there. Otherwise the compiler rebuilds its table on every call.
 The tool counts timesteps and does not count physical qubits. This script applies the paper's
 Eq. (25) and Table 1 for the qubits, and the duration of a timestep from scenarios.json for the
 seconds. Both are marked in the output.
+
+The circuit must be a gate list with measurements and no classical control. Qiskit's
+transformation refuses a classically controlled gate, and the compiler's input has two
+operations, a Pauli rotation and a Pauli measurement, each in a fixed basis. A circuit that
+erases an ancilla by measurement and feed-forward (Chs. 3 and 8) is thus run in its unitary
+variant, and instance.json then names the record's circuit and the ratio of the two folds.
+
+The code is imposed, so the failure probability the tool adds up can come out above the
+scenario's budget. Such a scenario is kept in the output with that probability, and its
+`synthesis` text says that it is above the budget.
 """
 
 from __future__ import annotations
@@ -46,7 +56,10 @@ from importlib import metadata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-T_PER_TOFFOLI = 7                    # the source's convention for a Toffoli
+T_PER_AND = 4                        # the source's fold: a Toffoli is an AND gate into a fresh ancilla
+                                     # at 4 T (ruling of 2026-12-20). A tool sees no erasure by measurement
+                                     # in a Toffoli of the file, so every Toffoli is folded at 4 T
+QISKIT_CCX_T = 7                     # T gates of Qiskit's own decomposition of a ccx, checked below
 RUS_SLOPE, RUS_OFFSET = 1.15, 9.2    # the source's repeat-until-success fit, T per rotation
 COMPILER_URL = "https://github.com/qiskit-community/bicycle-architecture-compiler"
 COMPILER_COMMIT = "ad97e823fc4077a9ee3d5fe57cabc25b6d9201d6"
@@ -84,7 +97,7 @@ def rotation_kind(angle: float) -> str:
 def hard_operations(toffoli: int, t_count: int, n_rot: int, eps_syn: float) -> int:
     """The source's fold of a circuit into T gates (estimates/common.py), rounded."""
     per_rotation = RUS_SLOPE * math.log2(1.0 / math.sqrt(eps_syn / n_rot)) + RUS_OFFSET if n_rot else 0.0
-    return round(T_PER_TOFFOLI * toffoli + t_count + n_rot * per_rotation)
+    return round(T_PER_AND * toffoli + t_count + n_rot * per_rotation)
 
 
 def rotation_depth(n_qubits: int, ops: list) -> int:
@@ -102,7 +115,7 @@ def rotation_depth(n_qubits: int, ops: list) -> int:
             top = max(layer[q] for q in qubits) + 1
             for q in qubits:
                 layer[q] = top
-        elif name in ("cx", "cz", "swap"):
+        elif name in ("cx", "cy", "cz", "swap"):
             top = max(layer[q] for q in qubits)
             for q in qubits:
                 layer[q] = top
@@ -210,9 +223,10 @@ def physical(n_qubits: int, kinds: dict, n_rot: int, eps_syn: float, lines: Path
     run = compile_and_add(lines, n_qubits, spec, accuracy)
     if run["rows"] != sum(kinds.values()):
         raise SystemExit(f"{spec['id']}: {run['rows']} rows for {sum(kinds.values())} Pauli instructions")
-    if run["total_error"] > spec["max_error"]:
-        raise SystemExit(f"{spec['id']}: failure probability {run['total_error']:.3g} is above the "
-                         f"budget {spec['max_error']:g}")
+    if run["total_error"] > 1:
+        raise SystemExit(f"{spec['id']}: the tool's sum of failure rates is {run['total_error']:.3g}, "
+                         f"which is no probability")
+    met = run["total_error"] <= spec["max_error"]
     n_modules = modules(n_qubits, spec["data_qubits_per_module"])
     if run["module_qubits"] != n_modules * spec["data_qubits_per_module"]:
         raise SystemExit(f"{spec['id']}: the tool laid out {run['module_qubits']} qubits, expected {n_modules} modules")
@@ -240,7 +254,8 @@ def physical(n_qubits: int, kinds: dict, n_rot: int, eps_syn: float, lines: Path
             f"{kinds['synthesized']} rotations synthesized by gridsynth to {accuracy} each, "
             f"{run['t_injs']} T injections in all; {n_modules} modules in a line; "
             f"{run['timesteps']} timesteps at {spec['timestep_ns']:g} ns (assumed); "
-            f"physical qubits from arXiv:2506.03094 Eq. (25) and Table 1"),
+            f"physical qubits from arXiv:2506.03094 Eq. (25) and Table 1"
+            + ("" if met else ". The failure probability of the shot is above the budget")),
         "physical_qubits": compute + factory,
         "compute_qubits": compute,
         "factory_qubits": factory,
@@ -280,7 +295,7 @@ def main() -> None:
     lines = HERE / "circuit.pbc.jsonl"
     try:
         kinds = write_lines(pbc, lines)
-        if kinds["clifford"] or kinds["t"] != T_PER_TOFFOLI * toffoli + t_count:
+        if kinds["clifford"] or kinds["t"] != QISKIT_CCX_T * toffoli + t_count:
             raise SystemExit(f"unexpected rotations after the transformation: {kinds}")
         version = tool_version()
         scenario_results = [physical(circuit.num_qubits, kinds, n_rot, eps_syn, lines, spec) for spec in scenarios]
@@ -325,7 +340,7 @@ def main() -> None:
         "derived": {
             "hard_operations": hard_operations(toffoli, t_count, n_rot, eps_syn),
             "hard_operations_convention": (
-                "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, "
+                "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, "
                 "eps_rot = sqrt(eps_syn / rotation_count), applied to Qiskit's gate counts"),
             "eps_syn": eps_syn,
         },

@@ -23,11 +23,12 @@ source:
 assertion:
   what_is_claimed: >-
     One shot of a Hadamard test on a degree-84 eigenvalue transformation of a block encoding of the free
-    staggered operator W on a periodic 4x4x4x4 lattice needs 4,032 Toffoli gates and 336 rotations. Of
-    the Toffoli gates 1,680 erase an AND ancilla, and the source counts each of those as an erasure by
-    a measurement. With four T gates per AND gate, none per erasure and repeat-until-success synthesis,
-    this is 1.7 × 10⁴ T gates per shot on 19 logical qubits. This count is the upper end of the source's
-    range, for the circuit as the block-encoding paper draws it.
+    staggered operator W on a periodic 4x4x4x4 lattice needs 2,352 Toffoli gates and 336 rotations. Each
+    Toffoli gate is an AND gate into an ancilla, which a measurement with feed-forward erases. Of them
+    672 act on a data qubit through the ancilla and a CNOT. With four T gates per AND gate and repeat-until-success
+    synthesis, this is 1.7 × 10⁴ T gates per shot on 19 logical qubits. The circuit folds to that figure
+    and equals the model on every line item. This count is the upper end of the source's range, for the
+    circuit as the block-encoding paper draws it.
   workload:
     system: >-
       Free staggered fermions on a periodic 4x4x4x4 lattice at bare mass 0.4, W equal to the Hermitian
@@ -121,17 +122,19 @@ assessment:
     and {{ reproductions.1.results.physical.0.runtime_seconds | g }} s.
   what_this_shows:
   - >-
-    Three further tools read the published circuit file. Each finds the Toffoli, T and rotation counts
-    that the source reports for it.
+    The QDK, QLX and the cost-table script read the record's circuit, with its mid-circuit measurements
+    and classically controlled gates. Each finds the Toffoli, T and rotation counts that the source gives
+    for the circuit. The reader of the cost-table script is a port of ours.
   - >-
-    The source's T count per shot follows from those counts and its stated rules for Toffoli gates and
-    rotations.
+    The fold of those counts under the source's synthesis rule is the circuit's own T count per shot,
+    16,526. It equals the model's figure, which the record reports.
   - >-
     The source reports no physical resources. The scenarios give physical qubits and run time for one
     shot of this circuit.
   - >-
-    A compiler for QLDPC codes gives a logical schedule of the same circuit, with its depth and makespan
-    for several supplies of magic states.
+    Qiskit and the PBC script read the unitary variant of the circuit and find its 4,032 Toffoli gates.
+    The two compilers give a schedule of that variant, with its run time for several supplies of magic
+    states.
   what_this_does_not_show:
   - >-
     The record is for the free operator. The gauged circuits of the source's later instances are not covered.
@@ -165,7 +168,7 @@ assessment:
     verdict: matches
     note: Arbitrary-angle rotations, kept as rz gates in the circuit file.
   - aspect: hard_operations
-    verdict: within_factor
+    verdict: matches
     note: The source's fold into T gates, applied to the estimator's counts.
   - aspect: runtime_seconds
     verdict: differs
@@ -189,13 +192,13 @@ review:
     github: hlammiv
   reviewed_by: []
   approved_by: []
-  information_cutoff: '2026-12-20'
+  information_cutoff: '2026-12-21'
 links:
 - label: Source repository
   url: https://github.com/hlammiv/FNAL_Resource_Estimation
 - label: Circuit file
   url: >-
-    https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal.qasm
+    https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal_measured.qasm
 - label: Chapter model
   url: >-
     https://github.com/hlammiv/FNAL_Resource_Estimation/blob/main/estimates/ch04_hybrid_lqcd.py

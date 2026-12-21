@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "four-nucleon-correlator-lamm-2026",
   "reproduction_id": "qdk-2026-12",
-  "generated_at": "2026-12-20T21:49:55+00:00",
+  "generated_at": "2026-12-20T23:39:33+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -15,15 +15,16 @@
   "inputs": {
     "kind": "openqasm_circuit",
     "file": "circuit.qasm",
-    "sha256": "2e0543465c3936e1b38b57297f059a76493b6b07f46999616783b7a4f2755894",
+    "sha256": "6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
     "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
-    "source_path": "circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3",
+    "source_path": "circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3",
     "parameters": {
       "nucleons": 4,
       "lattice": "3x3x3 periodic",
       "evolution_steps": 6,
       "current_pair": "(p0, p0), real part",
-      "preparation_layers": 8
+      "preparation_layers": 8,
+      "circuit_variant": "measured"
     }
   },
   "logical": {
@@ -31,14 +32,14 @@
     "num_qubits": 36,
     "t_count": 744,
     "rotation_count": 1192,
-    "rotation_depth": 811,
-    "ccz_count": 2240,
+    "rotation_depth": 648,
+    "ccz_count": 1120,
     "ccix_count": 0,
-    "measurement_count": 1,
-    "toffoli_count": 2240
+    "measurement_count": 1121,
+    "toffoli_count": 1120
   },
   "derived": {
-    "hard_operations": 32228,
+    "hard_operations": 27748,
     "hard_operations_convention": "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to the QDK's counts",
     "eps_syn": 0.01
   },
@@ -63,9 +64,9 @@
       "compute_qubits": 30330,
       "factory_qubits": 23100,
       "memory_qubits": 0,
-      "runtime_seconds": 0.270686,
+      "runtime_seconds": 0.209781,
       "error_budget": 0.01,
-      "achieved_error": 0.008937883465317018,
+      "achieved_error": 0.0074713334653170186,
       "logical_qubits": 90,
       "t_states_per_rotation": 15
     },
@@ -83,17 +84,17 @@
         "distance_source": "selected_by_tool",
         "cycle_time_ns": 1000
       },
-      "factories": "8\u00d7T, 2\u00d7CCX",
+      "factories": "10\u00d7T, 2\u00d7CCX",
       "synthesis": "PSSPC with CCX and T magic states; round-based T factory feeding GSJ24 8T->CCX factory; lattice surgery",
-      "physical_qubits": 137138,
+      "physical_qubits": 154114,
       "compute_qubits": 51930,
-      "factory_qubits": 85208,
+      "factory_qubits": 102184,
       "memory_qubits": 0,
-      "runtime_seconds": 0.381548,
+      "runtime_seconds": 0.285345,
       "error_budget": 0.01,
-      "achieved_error": 0.008752601652839493,
+      "achieved_error": 0.009363131701881895,
       "logical_qubits": 90,
-      "t_states_per_rotation": 17
+      "t_states_per_rotation": 16
     },
     {
       "scenario_id": "litinski19-t-factories-p1e4",
@@ -115,9 +116,9 @@
       "compute_qubits": 8730,
       "factory_qubits": 3240,
       "memory_qubits": 0,
-      "runtime_seconds": 0.140077,
+      "runtime_seconds": 0.108423,
       "error_budget": 0.01,
-      "achieved_error": 0.009373901653022217,
+      "achieved_error": 0.009054687653022218,
       "logical_qubits": 90,
       "t_states_per_rotation": 14
     },
@@ -141,9 +142,9 @@
       "compute_qubits": 30330,
       "factory_qubits": 23100,
       "memory_qubits": 0,
-      "runtime_seconds": 162.4116,
+      "runtime_seconds": 125.8686,
       "error_budget": 0.01,
-      "achieved_error": 0.008937883465317018,
+      "achieved_error": 0.0074713334653170186,
       "logical_qubits": 90,
       "t_states_per_rotation": 15
     },
@@ -167,9 +168,9 @@
       "compute_qubits": 21690,
       "factory_qubits": 27720,
       "memory_qubits": 0,
-      "runtime_seconds": 0.2112,
+      "runtime_seconds": 0.163251,
       "error_budget": 0.11,
-      "achieved_error": 0.08134730371660047,
+      "achieved_error": 0.06937640371660046,
       "logical_qubits": 90,
       "t_states_per_rotation": 13
     },
@@ -187,15 +188,15 @@
         "distance_source": "selected_by_tool",
         "cycle_time_ns": 1000
       },
-      "factories": "3\u00d7T",
+      "factories": "2\u00d7T",
       "synthesis": "PSSPC with T magic states; GSJ24 magic state cultivation; lattice surgery",
-      "physical_qubits": 31719,
+      "physical_qubits": 31256,
       "compute_qubits": 30330,
-      "factory_qubits": 1389,
+      "factory_qubits": 926,
       "memory_qubits": 0,
-      "runtime_seconds": 0.270686,
+      "runtime_seconds": 0.209781,
       "error_budget": 0.01,
-      "achieved_error": 0.009591436566873491,
+      "achieved_error": 0.009709343017369417,
       "logical_qubits": 90,
       "t_states_per_rotation": 15
     },
@@ -220,9 +221,9 @@
       "compute_qubits": 30330,
       "factory_qubits": 4620,
       "memory_qubits": 0,
-      "runtime_seconds": 312.82639648,
+      "runtime_seconds": 242.43970608,
       "error_budget": 0.01,
-      "achieved_error": 0.008937883465317018,
+      "achieved_error": 0.0074713334653170186,
       "logical_qubits": 90,
       "t_states_per_rotation": 15
     },
@@ -247,9 +248,9 @@
       "compute_qubits": 17370,
       "factory_qubits": 29432,
       "memory_qubits": 0,
-      "runtime_seconds": 0.780429,
+      "runtime_seconds": 0.604071,
       "error_budget": 0.01,
-      "achieved_error": 0.007712525222101722,
+      "achieved_error": 0.007705631828996514,
       "logical_qubits": 90,
       "t_states_per_rotation": 14
     },
@@ -273,9 +274,9 @@
       "compute_qubits": 8730,
       "factory_qubits": 3240,
       "memory_qubits": 0,
-      "runtime_seconds": 84.0462,
+      "runtime_seconds": 65.0538,
       "error_budget": 0.01,
-      "achieved_error": 0.009373901653022217,
+      "achieved_error": 0.009054687653022218,
       "logical_qubits": 90,
       "t_states_per_rotation": 14
     }

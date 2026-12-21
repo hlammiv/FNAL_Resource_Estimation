@@ -5,13 +5,15 @@ schema.
 Skipped per record when the reproduction has not been run. Rerunning one needs the compiler's
 source and Python (see qac/bin/pbc-python) and takes hours for the larger circuits.
 
-The circuits of Chs. 3 and 8 are run in their unitary variant, because the compiler refuses
-classical control. Their counts are compared with ours for that file, and with the QDK's, which
+The circuits of Chs. 2, 3, 4, 5 and 8 are run in their unitary variant, because the compiler
+refuses classical control. Their counts are compared with ours for that file, and with the QDK's, which
 reads the record's measured circuit, only where the two variants agree.
 
-The four records of the first batch hold the script they were run with. The later script adds
-the gate cy and the step layout of an assembled circuit, which none of those four circuits has,
-so their results stand. Either script is accepted for them, and run.json pins which one it is.
+The Ch. 7 record holds the script the first batch of four records was run with. The later script
+adds the gate cy and the step layout of an assembled circuit, which that circuit does not have,
+so its result stands. Either script is accepted for it, and run.json pins which one it is. The
+other three records of the first batch, Chs. 2, 4 and 5, were run again with the script of today
+on their unitary files on 2026-12-20.
 """
 
 import hashlib
@@ -26,7 +28,7 @@ from qac import pbc_scenarios as P
 from qac import registry as R
 from qac import reproduce_pbc as X
 
-from _ruling import check_script, t_per_toffoli
+from _ruling import IN_PLACE_ANDS, check_script, t_per_toffoli
 
 # Compiler at the pinned commit: (pieces, T-like after lowering, depth, makespan in cycles of
 # the headline scenario, T gates per rotation). None: the field is left out (see reproduce_pbc.py).
@@ -45,7 +47,7 @@ PINNED_STEPS = {
     "scalar-bubble-6x6-lamm-2026": (2393136, 119520, 119664, 0, 6, 6),
     "scalar-bubble-8x8-lamm-2026": (2572032, 213632, 214400, 0, 11, 11),
 }
-# The script the four records of the first batch were run with.
+# The script the four records of the first batch were run with. The Ch. 7 record still holds it.
 FIRST_BATCH = tuple(i.slug for i in I.INSTANCES if not I.has_unitary_variant(i))
 FIRST_BATCH_SCRIPT = "f21774b3d65cf7c7f7b2f50401976d1c4ef680abd863194f72701464131da4e7"
 
@@ -88,8 +90,10 @@ def test_staged_inputs(inst):
 
 
 def test_first_batch_is_the_circuits_with_one_file():
-    assert set(FIRST_BATCH) | set(PINNED_STEPS) | {"he4-dipole-hadamard-lamm-2026"} == set(PINNED) == set(I.BY_SLUG)
-    assert len(FIRST_BATCH) == 4 and FIRST_BATCH_SCRIPT != sha(R.HERE / "reproduce_pbc.py")
+    assert FIRST_BATCH == ("scalar-de-sitter-step-lamm-2026",) and set(PINNED) == set(I.BY_SLUG)
+    assert {i.slug for i in I.INSTANCES if I.has_unitary_variant(i) and i.assembly is None} | set(FIRST_BATCH) \
+        | set(PINNED_STEPS) == set(PINNED)
+    assert FIRST_BATCH_SCRIPT != sha(R.HERE / "reproduce_pbc.py")
 
 
 def test_reproduction_holds_no_local_trace(inst):
@@ -122,13 +126,14 @@ def test_counts_equal_ours_and_the_qdk(inst, results):
         if per == t_per_toffoli(qdk):
             assert results["derived"]["hard_operations"] == qdk["derived"]["hard_operations"]
         return
-    # The unitary file: twice the Toffolis of the record's circuit, no erasure measurement,
-    # and otherwise the same counts. The fold ratio is the one instance.json states.
+    # The unitary file: twice the Toffolis of the record's circuit less those that act in place,
+    # no erasure measurement, and otherwise the same counts. The fold ratio is the one
+    # instance.json states.
     measured = L.logical_counts(I.circuit_text(inst), inst.walk_steps)
     control = L.classical_control_counts(I.circuit_text(inst))
     for key in ("walk_steps", "num_qubits", "t_count", "rotation_count", "ccix_count"):
         assert ours[key] == measured[key], key
-    assert ours["toffoli_count"] == ours["ccz_count"] == 2 * measured["toffoli_count"]
+    assert ours["toffoli_count"] == ours["ccz_count"] == 2 * measured["toffoli_count"] - IN_PLACE_ANDS.get(inst.slug, 0)
     assert measured["measurement_count"] - ours["measurement_count"] == control["feed_forward_measurement_count"]
     assert results["inputs"]["parameters"]["circuit_variant"] == inst.unitary_variant
     staged = json.loads((repro_dir(inst) / "instance.json").read_text())

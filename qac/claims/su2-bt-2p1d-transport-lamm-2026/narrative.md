@@ -25,7 +25,7 @@ microseconds per layer of the reaction depth, plus 0.1 ms.
 ## What we did
 
 The circuit is published as an OpenQASM 3 file,
-[`circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps.qasm`]({{ links[label=Circuit file].url }}). We gave that file to the
+[`circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps_measured.qasm`]({{ links[label=Circuit file].url }}). We gave that file to the
 [QDK]({{ links[label=QDK (resource estimator)].url }}) (version {{ reproductions.1.results.tooling.packages.qdk }})
 and did not use the source's own counting code.
 
@@ -36,7 +36,7 @@ and did not use the source's own counting code.
 {{ reproductions.1.results.logical.measurement_count | n }} measurements over
 {{ reproductions.1.results.logical.walk_steps | n }} Trotter steps. The source's fold applied
 to these counts gives {{ reproductions.1.figures.hard_operations.value | n }} T gates per shot,
-{{ comparisons[aspect=hard_operations].ratio | x }} the reported figure. The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one. The fold is higher than the reported figure because the file writes the 768 erasures of AND ancillas as Toffoli gates, which the source counts as measurements at no T gate. The circuit has {{ comparisons[aspect=logical_qubits].ratio | pctabs }} fewer qubits than the source provisions, because the Hadamard test and the synthesis ancillas are not in the file.
+{{ comparisons[aspect=hard_operations].ratio | x }} the reported figure. The Toffoli count is {{ comparisons[aspect=toffoli_count].ratio | x }} the reported one, and the fold of the circuit's counts is the reported figure. The circuit has {{ comparisons[aspect=logical_qubits].ratio | pctabs }} fewer qubits than the source provisions, because the Hadamard test and the synthesis ancillas are not in the file.
 
 **Physical resources.** We ran the QDK resource estimator on the same file for one shot. The first
 two scenarios are those of QAC's
@@ -196,7 +196,7 @@ physical operations. The surface-code estimates use many factories and far more 
 
 With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
 {{ reproductions.0.results.physical.1.runtime_seconds | g }} s, against {{ reproductions.1.results.physical.0.runtime_seconds | g }} s
-from the QDK. The two run times agree to about ten percent, although the compiler schedules 2.1 times as many T gates as the source counts. Of its batches, 38 percent are in the highest surgery tier.
+from the QDK. The makespan of the unitary variant is 0.75 times the QDK's run time for the record's circuit, although the compiler schedules 2.05 times as many T gates as the fold of that variant. The QDK's run time follows the rotation depth of the record's circuit, which is 1.9 times that of the unitary variant. Of the compiler's batches, 38 percent are in the highest surgery tier.
 
 ## What this does not show
 

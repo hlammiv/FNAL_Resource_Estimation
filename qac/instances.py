@@ -4,11 +4,14 @@ The 2028 benchmarks that have an explicit gate-level circuit under circuits/. On
 circuit. Every reported figure is read from the chapter model or from the circuit's counts.json
 at build time, with a locator into this repository, so a record cannot drift from the model.
 
-The circuits of Chs. 3 and 8 exist in two variants. The record's circuit is the measured one:
-it erases each AND or controlled-phase ancilla by a mid-circuit measurement and classically
-controlled Clifford gates, which is what the chapter model counts. The unitary one erases with
-a second Toffoli. A tool that cannot take feed-forward runs the unitary variant, and its
-reproduction states that with the ratio of the two folds (`unitary_over_measured`).
+The circuits of Chs. 2, 3, 4, 5 and 8 exist in two variants. The record's circuit is the
+measured one: it erases each AND or controlled-phase ancilla by a mid-circuit measurement and
+classically controlled Clifford gates, which is what the chapter model counts. The unitary one
+erases with a second Toffoli. A tool that cannot take feed-forward runs the unitary variant,
+and its reproduction states that with the ratio of the two folds (`unitary_over_measured`). The
+measured files of Chs. 2, 4 and 5 were added after the ruling of 2026-12-20. In the unitary
+files of Chs. 4 and 5 a ccx onto a data qubit stays in place, and in the measured file it is an
+AND into an idle ancilla, a CNOT onto the data qubit and a measured erasure.
 
 The Ch. 3 record's circuit is the D = 600 shot without PREPARE-dagger, the model's Hadamard-test
 shot since the ruling of 2026-12-19 (the `_noprepdag` files of its circuit directory).
@@ -66,11 +69,12 @@ class Instance:
     precision_locator: str
     classical_status: str         # QAC enum
     parameters: dict              # instance parameters recorded in results.json inputs
-    # A circuit that erases by mid-circuit measurement (Chs. 3 and 8) also names its variants.
+    # A circuit that erases by mid-circuit measurement (Chs. 2, 3, 4, 5 and 8) also names its variants.
     variant: str | None = None                 # name of the record's circuit in its circuit directory
     unitary_qasm: str | None = None            # the unitary variant, as `qasm`
     unitary_sha256: str | None = None          # as `qasm_sha256`
     unitary_counts_path: tuple[str, ...] | None = None
+    unitary_counts_keys: tuple[str, str, str] | None = None   # as counts_keys, if the unitary block names them otherwise
     unitary_variant: str | None = None         # its name in the circuit directory
     # (manifest.json, name under full_circuits): `qasm` and `unitary_qasm` are then one step, and
     # the record's circuit is that assembly of walk_steps steps.
@@ -84,16 +88,17 @@ class Instance:
     # Toffoli gates of the circuit file that the source counts as the erasure of an AND ancilla by
     # a measurement with feed-forward, at no T gate (ruling of 2026-12-20). A key of the counts
     # block, "half" for a file in which every AND is erased by a second, equal Toffoli, or None.
-    # The measured files of Chs. 3 and 8 erase by a measurement and hold no such Toffoli.
+    # The measured files erase by a measurement and hold no such Toffoli.
     erased_toffolis: str | None = None
     # Where the model's reaction depth D_R of the shot is (T-depth plus the layers of mid-circuit
-    # measurements on the longest path): ("model", intermediate) or ("counts", key of the counts
-    # block). The shot time is max(N_T t_gate, D_R t_r) + t_0 (ruling of 2026-12-20).
-    reaction_depth: tuple[str, str] | None = None
+    # measurements on the longest path): ("model", intermediate), ("counts", key of the counts
+    # block) or ("counts", key, keys down to another block of counts.json). The shot time is
+    # max(N_T t_gate, D_R t_r) + t_0 (ruling of 2026-12-20).
+    reaction_depth: tuple | None = None
     # A model intermediate (lo, hi) that replaces the model's lq as the register of this circuit.
     lq_key: str | None = None
     # QAC's `review.information_cutoff`: the day of the model rulings of 2026-12-20 that every
-    # record follows, and of the last run of the records of Chs. 3 and 8.
+    # record follows, or the day of its last run in the time of run.json (UTC) if that is later.
     information_cutoff: str = "2026-12-20"
 
     @property
@@ -121,13 +126,14 @@ CH08_STEPS = "Trotter steps of (K V)^(n-1) K V^(1/2), the second-order product w
 INSTANCES: tuple[Instance, ...] = (
     Instance(
         slug="su2-bt-2p1d-transport-lamm-2026",
+        information_cutoff="2026-12-21",      # the reruns on the measured file ended after midnight UTC
         chapter=5,
-        qasm="circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps.qasm",
-        qasm_sha256="48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+        qasm="circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps_measured.qasm",
+        qasm_sha256="27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
         walk_steps=6,
         walk_steps_meaning="Trotter steps",
         counts_json="circuits/ch05_bt_link_step/counts.json",
-        counts_path=("circuit", "full"),
+        counts_path=("measured", "full"),
         counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
         hard_ops_end=1,
         eps_syn_key=None,
@@ -137,19 +143,26 @@ INSTANCES: tuple[Instance, ...] = (
         parameters={"gauge_group": "binary tetrahedral 2T", "lattice": "4x4 periodic, 2+1D",
                     "hamiltonian": "Kogut-Susskind, pure gauge", "trotter_steps": 6,
                     "qubits_per_link": 5, "workspace_qubits": 16},
-        erased_toffolis="n_and_uncompute",
-        reaction_depth=("counts", "reaction_depth"),
+        variant="measured",
+        unitary_qasm="circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps.qasm",
+        unitary_sha256="48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+        unitary_counts_path=("circuit", "full"),
+        unitary_variant="toffoli",
+        # The source's D_R is the walk of count.py on the unitary file, with each in-place AND and each
+        # erasure on its own qubits. The measured file's own walk is longer (counts.json, measured/full).
+        reaction_depth=("counts", "reaction_depth", ("circuit", "full")),
     ),
     Instance(
         slug="four-nucleon-correlator-lamm-2026",
+        information_cutoff="2026-12-21",      # the reruns on the measured file ended after midnight UTC
         chapter=2,
-        qasm="circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3",
-        qasm_sha256="2e0543465c3936e1b38b57297f059a76493b6b07f46999616783b7a4f2755894",
+        qasm="circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3",
+        qasm_sha256="6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
         walk_steps=6,
         walk_steps_meaning="second-order evolution steps",
         counts_json="circuits/ch02_four_nucleon/counts.json",
-        counts_path=("benchmark", "counts"),
-        counts_keys=("toffoli", "rotations", "fixed_T"),
+        counts_path=("measured", "counts"),
+        counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
         hard_ops_end=1,
         eps_syn_key=None,
         precision=0.02,
@@ -157,7 +170,12 @@ INSTANCES: tuple[Instance, ...] = (
         classical_status="solved_classically",
         parameters={"nucleons": 4, "lattice": "3x3x3 periodic", "evolution_steps": 6,
                     "current_pair": "(p0, p0), real part", "preparation_layers": 8},
-        erased_toffolis="half",
+        variant="measured",
+        unitary_qasm="circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0.qasm3",
+        unitary_sha256="2e0543465c3936e1b38b57297f059a76493b6b07f46999616783b7a4f2755894",
+        unitary_counts_path=("benchmark", "counts"),
+        unitary_counts_keys=("toffoli", "rotations", "fixed_T"),
+        unitary_variant="toffoli",
         reaction_depth=("model", "reaction_depth_2028"),
     ),
     Instance(
@@ -182,13 +200,14 @@ INSTANCES: tuple[Instance, ...] = (
     ),
     Instance(
         slug="logdet-staggered-lamm-2026",
+        information_cutoff="2026-12-21",      # the reruns on the measured file ended after midnight UTC
         chapter=4,
-        qasm="circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal.qasm",
-        qasm_sha256="4425627d09a950d8cd01258f7239bb5e1bbe69a049b23707558ec1633571baa8",
+        qasm="circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal_measured.qasm",
+        qasm_sha256="5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
         walk_steps=84,
         walk_steps_meaning="degree of the eigenvalue-transformation polynomial",
         counts_json="circuits/ch04_logdet_staggered/counts.json",
-        counts_path=("variants", "literal"),
+        counts_path=("measured", "literal"),
         counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
         hard_ops_end=1,
         eps_syn_key="eps_syn",
@@ -196,8 +215,12 @@ INSTANCES: tuple[Instance, ...] = (
         precision_locator="estimates/ch04_hybrid_lqcd.py, Assumptions.target_rel_2028",
         classical_status="solved_classically",
         parameters={"operator": "free staggered fermions", "lattice": "4x4x4x4 periodic",
-                    "bare_mass": 0.4, "polynomial_degree": 84, "circuit_variant": "literal"},
-        erased_toffolis="n_erase",
+                    "bare_mass": 0.4, "polynomial_degree": 84, "circuit_variant": "literal, measured"},
+        variant="literal, measured",
+        unitary_qasm="circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal.qasm",
+        unitary_sha256="4425627d09a950d8cd01258f7239bb5e1bbe69a049b23707558ec1633571baa8",
+        unitary_counts_path=("variants", "literal"),
+        unitary_variant="literal",
         reaction_depth=("model", "reaction_depth_per_shot"),
     ),
     Instance(
@@ -400,7 +423,8 @@ def circuit_counts(inst: Instance, variant: str = "measured") -> dict[str, int]:
     node = json.loads((REPO / inst.counts_json).read_text(encoding="utf-8"))
     for key in _of_variant(inst, variant)[2]:
         node = node[key]
-    tof, rot, fixed = (int(node[k]) for k in inst.counts_keys)
+    keys = inst.unitary_counts_keys if variant == "unitary" and inst.unitary_counts_keys else inst.counts_keys
+    tof, rot, fixed = (int(node[k]) for k in keys)
     return {"toffoli": tof, "rotations": rot, "fixed_t": fixed}
 
 
@@ -435,15 +459,16 @@ def model_figures(inst: Instance) -> dict:
 def reaction_depth(inst: Instance) -> tuple[float, str]:
     """(D_R of one shot at this instance's end, locator): the T-depth and the layers of
     mid-circuit measurements on the longest path, as the model or the circuit's walk gives it."""
-    where, key = inst.reaction_depth
+    where, key = inst.reaction_depth[:2]
     if where == "model":
         value = model_result(inst)[2].intermediates[key]
         value = value[inst.hard_ops_end] if isinstance(value, tuple) else value
         return float(value), f"estimates/{inst.model_name}.py, model(Assumptions(), '2028').intermediates['{key}']"
+    path = inst.reaction_depth[2] if len(inst.reaction_depth) > 2 else inst.counts_path
     node = json.loads((REPO / inst.counts_json).read_text(encoding="utf-8"))
-    for k in inst.counts_path:
+    for k in path:
         node = node[k]
-    return float(node[key]), f"{inst.counts_json}, {'/'.join(inst.counts_path)}/{key}"
+    return float(node[key]), f"{inst.counts_json}, {'/'.join(path)}/{key}"
 
 
 def shot_seconds(inst: Instance) -> float:

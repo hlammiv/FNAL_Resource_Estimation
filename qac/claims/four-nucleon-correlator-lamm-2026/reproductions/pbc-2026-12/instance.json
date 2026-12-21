@@ -13,6 +13,16 @@
     "lattice": "3x3x3 periodic",
     "evolution_steps": 6,
     "current_pair": "(p0, p0), real part",
-    "preparation_layers": 8
-  }
+    "preparation_layers": 8,
+    "circuit_variant": "toffoli"
+  },
+  "variant": "unitary",
+  "record_circuit": {
+    "variant": "measured",
+    "circuit_variant": "measured",
+    "circuit_sha256": "6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
+    "source_path": "circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3"
+  },
+  "fold_over_record_circuit": 1.16145,
+  "fold_locator": "circuits/ch02_four_nucleon/counts.json, benchmark/counts over measured/counts, each folded as estimates/common.py does"
 }

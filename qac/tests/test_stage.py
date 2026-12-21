@@ -1,8 +1,8 @@
 """The inputs of the reproduction directories, as qac/stage.py lays them out.
 
-For the four records without a second variant the layout must stay what is committed. For the
-records of Chs. 3 and 8 each reproduction holds the measured or the unitary file, as its tool's
-scenario module says.
+For the record without a second variant the layout must stay what is committed. For the
+records of Chs. 2, 3, 4, 5 and 8 each reproduction holds the measured or the unitary file, as its
+tool's scenario module says.
 """
 
 import hashlib
@@ -42,7 +42,7 @@ def test_variant_table():
         "pbc-2026-12": BR.P.CIRCUIT_VARIANT, "qdk-2026-12": BR.S.CIRCUIT_VARIANT, "qlx-2026-12": BR.Q.CIRCUIT_VARIANT,
         "tour-de-gross-2026-12": BR.B.CIRCUIT_VARIANT, "vendor-tables-2026-12": BR.T.CIRCUIT_VARIANT}
     assert all(r["variant"] in I.VARIANTS for r in BR.REPRODUCTIONS)
-    old = I.BY_SLUG["su2-bt-2p1d-transport-lamm-2026"]
+    old = I.BY_SLUG["scalar-de-sitter-step-lamm-2026"]
     assert {stage.staged_variant(old, r) for r in BR.REPRODUCTIONS} == {"measured"}
     with pytest.raises(SystemExit):
         stage.staged_variant(I.BY_SLUG["scalar-bubble-6x6-lamm-2026"], {"id": "x", "variant": "toffoli"})
@@ -143,10 +143,10 @@ def test_stage_command_touches_one_directory(tmp_path, monkeypatch, capsys):
            sorted(f"{slug}/reproductions/{rid}/{name}" for name in STAGED)
     # a record with one circuit file is not restaged by this command
     for bad in ([slug], [slug, "no-such-reproduction"], ["no-such-record", rid], [],
-                ["logdet-staggered-lamm-2026", rid]):
+                ["scalar-de-sitter-step-lamm-2026", rid]):
         with pytest.raises(SystemExit):
             stage.main(bad)
-    assert not (tmp_path / "logdet-staggered-lamm-2026").exists()
+    assert not (tmp_path / "scalar-de-sitter-step-lamm-2026").exists()
     # except its QLX reproduction, which holds the script of today in every record
     assert stage.RESTAGED_IN_EVERY_RECORD == (BR.Q.REPRODUCTION_ID,)
     assert stage.main(["logdet-staggered-lamm-2026", BR.Q.REPRODUCTION_ID]) == 0
@@ -156,11 +156,13 @@ def test_stage_command_touches_one_directory(tmp_path, monkeypatch, capsys):
 
 
 def test_number_slots_of_a_record_with_two_variants():
-    old = BR.number_slots(I.BY_SLUG["logdet-staggered-lamm-2026"])
-    assert sorted(old) == ["and_count", "erased", "fixed_t", "hard_ops", "lq", "lq_range", "rotations", "toffoli",
-                           "tool_fold", "tool_ratio"]
-    # Ch. 4 keeps its erasing ccx gates in the file: a tool folds them at 4 T, the model at none
-    assert (old["erased"], old["and_count"], old["tool_fold"], old["tool_ratio"]) == ("1,680", "2,352", "23,246", "1.41")
+    old = BR.number_slots(I.BY_SLUG["scalar-de-sitter-step-lamm-2026"])
+    assert sorted(old) == ["fixed_t", "hard_ops", "lq", "lq_range", "rotations", "toffoli"]
+    # Ch. 4 has a measured file since 2026-12-20. Its 672 AND gates that act in place stay one
+    # Toffoli gate each in the unitary file, so that file has 1,680 more Toffoli gates and not 2,352.
+    ch4 = BR.number_slots(I.BY_SLUG["logdet-staggered-lamm-2026"])
+    assert (ch4["toffoli"], ch4["circuit_fold"], ch4["hard_ops_exact"]) == ("2,352", "16,526", "16,526")
+    assert (ch4["unitary_toffoli"], ch4["unitary_fold"], ch4["unitary_ratio"]) == ("4,032", "23,246", "1.41")
     new = BR.number_slots(I.BY_SLUG["scalar-bubble-6x6-lamm-2026"])
     assert {"fixed_t", "hard_ops", "lq", "lq_range", "rotations", "toffoli"} < set(new)
     assert (new["hard_ops_exact"], new["circuit_fold"], new["unitary_fold"]) == ("896,492", "896,492", "913,772")

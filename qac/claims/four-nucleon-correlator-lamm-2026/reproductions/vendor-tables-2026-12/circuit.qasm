@@ -1,6 +1,7 @@
 OPENQASM 3.0;
 include "stdgates.inc";
 bit[1] m;
+bit[11] c;
 qubit[24] pos;
 qubit[11] work;
 qubit[1] anc;
@@ -238,11 +239,26 @@ ccx work[1], pos[9], work[2];
 ccx work[2], pos[10], work[3];
 ccx work[3], pos[11], work[4];
 rz(0.2707886763050179) work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -273,11 +289,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(0.2707886763050179) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -308,11 +339,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(0.2707886763050179) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -343,11 +389,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(0.2707886763050179) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -378,11 +439,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(0.2707886763050179) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -413,11 +489,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(0.2707886763050179) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -466,17 +557,50 @@ ccx work[7], pos[15], work[8];
 ccx work[8], pos[16], work[9];
 ccx work[9], pos[17], work[10];
 rz(-0.35242549859525574) work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -537,17 +661,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-0.35242549859525574) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -608,17 +765,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-0.35242549859525574) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -679,17 +869,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-0.35242549859525574) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -1272,11 +1495,26 @@ ccx work[1], pos[9], work[2];
 ccx work[2], pos[10], work[3];
 ccx work[3], pos[11], work[4];
 rz(0.661798331975307) work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -1307,11 +1545,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(0.661798331975307) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -1342,11 +1595,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(0.661798331975307) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -1377,11 +1645,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(0.661798331975307) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -1412,11 +1695,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(0.661798331975307) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -1447,11 +1745,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(0.661798331975307) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -1500,17 +1813,50 @@ ccx work[7], pos[15], work[8];
 ccx work[8], pos[16], work[9];
 ccx work[9], pos[17], work[10];
 rz(-0.8613159541914868) work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -1571,17 +1917,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-0.8613159541914868) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -1642,17 +2021,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-0.8613159541914868) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -1713,17 +2125,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-0.8613159541914868) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -2306,11 +2751,26 @@ ccx work[1], pos[9], work[2];
 ccx work[2], pos[10], work[3];
 ccx work[3], pos[11], work[4];
 rz(0.9403147795374934) work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -2341,11 +2801,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(0.9403147795374934) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -2376,11 +2851,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(0.9403147795374934) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -2411,11 +2901,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(0.9403147795374934) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -2446,11 +2951,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(0.9403147795374934) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -2481,11 +3001,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(0.9403147795374934) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -2534,17 +3069,50 @@ ccx work[7], pos[15], work[8];
 ccx work[8], pos[16], work[9];
 ccx work[9], pos[17], work[10];
 rz(-1.2237989768881934) work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -2605,17 +3173,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.2237989768881934) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -2676,17 +3277,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.2237989768881934) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -2747,17 +3381,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.2237989768881934) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -3340,11 +4007,26 @@ ccx work[1], pos[9], work[2];
 ccx work[2], pos[10], work[3];
 ccx work[3], pos[11], work[4];
 rz(1.0947874543978828) work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -3375,11 +4057,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.0947874543978828) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -3410,11 +4107,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.0947874543978828) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -3445,11 +4157,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.0947874543978828) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -3480,11 +4207,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.0947874543978828) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -3515,11 +4257,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.0947874543978828) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -3568,17 +4325,50 @@ ccx work[7], pos[15], work[8];
 ccx work[8], pos[16], work[9];
 ccx work[9], pos[17], work[10];
 rz(-1.4248417612463322) work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -3639,17 +4429,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.4248417612463322) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -3710,17 +4533,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.4248417612463322) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -3781,17 +4637,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.4248417612463322) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -4374,11 +5263,26 @@ ccx work[1], pos[9], work[2];
 ccx work[2], pos[10], work[3];
 ccx work[3], pos[11], work[4];
 rz(1.1790724329346844) work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -4409,11 +5313,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.1790724329346844) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -4444,11 +5363,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.1790724329346844) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -4479,11 +5413,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.1790724329346844) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -4514,11 +5463,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.1790724329346844) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -4549,11 +5513,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.1790724329346844) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -4602,17 +5581,50 @@ ccx work[7], pos[15], work[8];
 ccx work[8], pos[16], work[9];
 ccx work[9], pos[17], work[10];
 rz(-1.5345368045924717) work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -4673,17 +5685,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.5345368045924717) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -4744,17 +5789,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.5345368045924717) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -4815,17 +5893,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.5345368045924717) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -5408,11 +6519,26 @@ ccx work[1], pos[9], work[2];
 ccx work[2], pos[10], work[3];
 ccx work[3], pos[11], work[4];
 rz(1.2370018369535871) work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -5443,11 +6569,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.2370018369535871) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -5478,11 +6619,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.2370018369535871) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -5513,11 +6669,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.2370018369535871) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -5548,11 +6719,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.2370018369535871) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -5583,11 +6769,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.2370018369535871) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -5636,17 +6837,50 @@ ccx work[7], pos[15], work[8];
 ccx work[8], pos[16], work[9];
 ccx work[9], pos[17], work[10];
 rz(-1.6099306481359563) work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -5707,17 +6941,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.6099306481359563) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -5778,17 +7045,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.6099306481359563) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -5849,17 +7149,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.6099306481359563) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -6442,11 +7775,26 @@ ccx work[1], pos[9], work[2];
 ccx work[2], pos[10], work[3];
 ccx work[3], pos[11], work[4];
 rz(1.2588574001092017) work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -6477,11 +7825,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.2588574001092017) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -6512,11 +7875,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.2588574001092017) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -6547,11 +7925,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.2588574001092017) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -6582,11 +7975,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.2588574001092017) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -6617,11 +8025,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.2588574001092017) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -6670,17 +8093,50 @@ ccx work[7], pos[15], work[8];
 ccx work[8], pos[16], work[9];
 ccx work[9], pos[17], work[10];
 rz(-1.6383751822549586) work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -6741,17 +8197,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.6383751822549586) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -6812,17 +8301,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.6383751822549586) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -6883,17 +8405,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.6383751822549586) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -7476,11 +9031,26 @@ ccx work[1], pos[9], work[2];
 ccx work[2], pos[10], work[3];
 ccx work[3], pos[11], work[4];
 rz(1.0446469470822994) work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -7511,11 +9081,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.0446469470822994) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -7546,11 +9131,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.0446469470822994) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -7581,11 +9181,26 @@ ccx work[1], pos[15], work[2];
 ccx work[2], pos[16], work[3];
 ccx work[3], pos[17], work[4];
 rz(1.0446469470822994) work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -7616,11 +9231,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.0446469470822994) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -7651,11 +9281,26 @@ ccx work[1], pos[21], work[2];
 ccx work[2], pos[22], work[3];
 ccx work[3], pos[23], work[4];
 rz(1.0446469470822994) work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -7704,17 +9349,50 @@ ccx work[7], pos[15], work[8];
 ccx work[8], pos[16], work[9];
 ccx work[9], pos[17], work[10];
 rz(-1.3595849952262897) work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -7775,17 +9453,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.3595849952262897) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -7846,17 +9557,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.3595849952262897) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -7917,17 +9661,50 @@ ccx work[7], pos[21], work[8];
 ccx work[8], pos[22], work[9];
 ccx work[9], pos[23], work[10];
 rz(-1.3595849952262897) work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -8529,7 +10306,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[0], pos[1], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[0], pos[1]; }
+if (c[0]) { x work[0]; }
 x pos[0];
 x pos[1];
 sdg pos[1];
@@ -8576,7 +10356,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[2], pos[3], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[2], pos[3]; }
+if (c[0]) { x work[0]; }
 x pos[2];
 x pos[3];
 sdg pos[3];
@@ -8623,7 +10406,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[4], pos[5], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[4], pos[5]; }
+if (c[0]) { x work[0]; }
 x pos[4];
 x pos[5];
 sdg pos[5];
@@ -8670,7 +10456,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[6], pos[7], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[6];
 x pos[7];
 sdg pos[7];
@@ -8717,7 +10506,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[8], pos[9], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[8], pos[9]; }
+if (c[0]) { x work[0]; }
 x pos[8];
 x pos[9];
 sdg pos[9];
@@ -8764,7 +10556,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[10], pos[11], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[10], pos[11]; }
+if (c[0]) { x work[0]; }
 x pos[10];
 x pos[11];
 sdg pos[11];
@@ -8811,7 +10606,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[12], pos[13], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[12];
 x pos[13];
 sdg pos[13];
@@ -8858,7 +10656,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[14], pos[15], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[14], pos[15]; }
+if (c[0]) { x work[0]; }
 x pos[14];
 x pos[15];
 sdg pos[15];
@@ -8905,7 +10706,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[16], pos[17], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[16], pos[17]; }
+if (c[0]) { x work[0]; }
 x pos[16];
 x pos[17];
 sdg pos[17];
@@ -8952,7 +10756,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[18], pos[19], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[18];
 x pos[19];
 sdg pos[19];
@@ -8999,7 +10806,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[20], pos[21], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[20], pos[21]; }
+if (c[0]) { x work[0]; }
 x pos[20];
 x pos[21];
 sdg pos[21];
@@ -9046,7 +10856,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[22], pos[23], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[22], pos[23]; }
+if (c[0]) { x work[0]; }
 x pos[22];
 x pos[23];
 sdg pos[23];
@@ -9090,11 +10903,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -9129,11 +10957,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -9168,11 +11011,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -9207,11 +11065,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -9246,11 +11119,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -9285,11 +11173,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -9342,17 +11245,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -9417,17 +11353,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -9492,17 +11461,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -9567,17 +11569,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -9628,7 +11663,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[0], pos[1], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[0], pos[1]; }
+if (c[0]) { x work[0]; }
 x pos[0];
 x pos[1];
 sdg pos[1];
@@ -9675,7 +11713,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[2], pos[3], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[2], pos[3]; }
+if (c[0]) { x work[0]; }
 x pos[2];
 x pos[3];
 sdg pos[3];
@@ -9722,7 +11763,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[4], pos[5], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[4], pos[5]; }
+if (c[0]) { x work[0]; }
 x pos[4];
 x pos[5];
 sdg pos[5];
@@ -9769,7 +11813,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[6], pos[7], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[6];
 x pos[7];
 sdg pos[7];
@@ -9816,7 +11863,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[8], pos[9], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[8], pos[9]; }
+if (c[0]) { x work[0]; }
 x pos[8];
 x pos[9];
 sdg pos[9];
@@ -9863,7 +11913,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[10], pos[11], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[10], pos[11]; }
+if (c[0]) { x work[0]; }
 x pos[10];
 x pos[11];
 sdg pos[11];
@@ -9910,7 +11963,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[12], pos[13], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[12];
 x pos[13];
 sdg pos[13];
@@ -9957,7 +12013,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[14], pos[15], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[14], pos[15]; }
+if (c[0]) { x work[0]; }
 x pos[14];
 x pos[15];
 sdg pos[15];
@@ -10004,7 +12063,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[16], pos[17], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[16], pos[17]; }
+if (c[0]) { x work[0]; }
 x pos[16];
 x pos[17];
 sdg pos[17];
@@ -10051,7 +12113,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[18], pos[19], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[18];
 x pos[19];
 sdg pos[19];
@@ -10098,7 +12163,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[20], pos[21], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[20], pos[21]; }
+if (c[0]) { x work[0]; }
 x pos[20];
 x pos[21];
 sdg pos[21];
@@ -10145,7 +12213,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[22], pos[23], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[22], pos[23]; }
+if (c[0]) { x work[0]; }
 x pos[22];
 x pos[23];
 sdg pos[23];
@@ -10189,11 +12260,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -10228,11 +12314,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -10267,11 +12368,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -10306,11 +12422,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -10345,11 +12476,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -10384,11 +12530,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -10441,17 +12602,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -10516,17 +12710,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -10591,17 +12818,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -10666,17 +12926,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -10727,7 +13020,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[0], pos[1], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[0], pos[1]; }
+if (c[0]) { x work[0]; }
 x pos[0];
 x pos[1];
 sdg pos[1];
@@ -10774,7 +13070,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[2], pos[3], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[2], pos[3]; }
+if (c[0]) { x work[0]; }
 x pos[2];
 x pos[3];
 sdg pos[3];
@@ -10821,7 +13120,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[4], pos[5], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[4], pos[5]; }
+if (c[0]) { x work[0]; }
 x pos[4];
 x pos[5];
 sdg pos[5];
@@ -10868,7 +13170,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[6], pos[7], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[6];
 x pos[7];
 sdg pos[7];
@@ -10915,7 +13220,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[8], pos[9], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[8], pos[9]; }
+if (c[0]) { x work[0]; }
 x pos[8];
 x pos[9];
 sdg pos[9];
@@ -10962,7 +13270,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[10], pos[11], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[10], pos[11]; }
+if (c[0]) { x work[0]; }
 x pos[10];
 x pos[11];
 sdg pos[11];
@@ -11009,7 +13320,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[12], pos[13], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[12];
 x pos[13];
 sdg pos[13];
@@ -11056,7 +13370,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[14], pos[15], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[14], pos[15]; }
+if (c[0]) { x work[0]; }
 x pos[14];
 x pos[15];
 sdg pos[15];
@@ -11103,7 +13420,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[16], pos[17], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[16], pos[17]; }
+if (c[0]) { x work[0]; }
 x pos[16];
 x pos[17];
 sdg pos[17];
@@ -11150,7 +13470,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[18], pos[19], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[18];
 x pos[19];
 sdg pos[19];
@@ -11197,7 +13520,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[20], pos[21], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[20], pos[21]; }
+if (c[0]) { x work[0]; }
 x pos[20];
 x pos[21];
 sdg pos[21];
@@ -11244,7 +13570,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[22], pos[23], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[22], pos[23]; }
+if (c[0]) { x work[0]; }
 x pos[22];
 x pos[23];
 sdg pos[23];
@@ -11288,11 +13617,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -11327,11 +13671,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -11366,11 +13725,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -11405,11 +13779,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -11444,11 +13833,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -11483,11 +13887,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -11540,17 +13959,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -11615,17 +14067,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -11690,17 +14175,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -11765,17 +14283,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -11826,7 +14377,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[0], pos[1], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[0], pos[1]; }
+if (c[0]) { x work[0]; }
 x pos[0];
 x pos[1];
 sdg pos[1];
@@ -11873,7 +14427,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[2], pos[3], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[2], pos[3]; }
+if (c[0]) { x work[0]; }
 x pos[2];
 x pos[3];
 sdg pos[3];
@@ -11920,7 +14477,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[4], pos[5], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[4], pos[5]; }
+if (c[0]) { x work[0]; }
 x pos[4];
 x pos[5];
 sdg pos[5];
@@ -11967,7 +14527,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[6], pos[7], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[6];
 x pos[7];
 sdg pos[7];
@@ -12014,7 +14577,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[8], pos[9], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[8], pos[9]; }
+if (c[0]) { x work[0]; }
 x pos[8];
 x pos[9];
 sdg pos[9];
@@ -12061,7 +14627,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[10], pos[11], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[10], pos[11]; }
+if (c[0]) { x work[0]; }
 x pos[10];
 x pos[11];
 sdg pos[11];
@@ -12108,7 +14677,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[12], pos[13], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[12];
 x pos[13];
 sdg pos[13];
@@ -12155,7 +14727,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[14], pos[15], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[14], pos[15]; }
+if (c[0]) { x work[0]; }
 x pos[14];
 x pos[15];
 sdg pos[15];
@@ -12202,7 +14777,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[16], pos[17], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[16], pos[17]; }
+if (c[0]) { x work[0]; }
 x pos[16];
 x pos[17];
 sdg pos[17];
@@ -12249,7 +14827,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[18], pos[19], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[18];
 x pos[19];
 sdg pos[19];
@@ -12296,7 +14877,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[20], pos[21], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[20], pos[21]; }
+if (c[0]) { x work[0]; }
 x pos[20];
 x pos[21];
 sdg pos[21];
@@ -12343,7 +14927,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[22], pos[23], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[22], pos[23]; }
+if (c[0]) { x work[0]; }
 x pos[22];
 x pos[23];
 sdg pos[23];
@@ -12387,11 +14974,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -12426,11 +15028,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -12465,11 +15082,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -12504,11 +15136,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -12543,11 +15190,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -12582,11 +15244,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -12639,17 +15316,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -12714,17 +15424,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -12789,17 +15532,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -12864,17 +15640,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -12925,7 +15734,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[0], pos[1], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[0], pos[1]; }
+if (c[0]) { x work[0]; }
 x pos[0];
 x pos[1];
 sdg pos[1];
@@ -12972,7 +15784,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[2], pos[3], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[2], pos[3]; }
+if (c[0]) { x work[0]; }
 x pos[2];
 x pos[3];
 sdg pos[3];
@@ -13019,7 +15834,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[4], pos[5], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[4], pos[5]; }
+if (c[0]) { x work[0]; }
 x pos[4];
 x pos[5];
 sdg pos[5];
@@ -13066,7 +15884,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[6], pos[7], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[6];
 x pos[7];
 sdg pos[7];
@@ -13113,7 +15934,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[8], pos[9], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[8], pos[9]; }
+if (c[0]) { x work[0]; }
 x pos[8];
 x pos[9];
 sdg pos[9];
@@ -13160,7 +15984,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[10], pos[11], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[10], pos[11]; }
+if (c[0]) { x work[0]; }
 x pos[10];
 x pos[11];
 sdg pos[11];
@@ -13207,7 +16034,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[12], pos[13], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[12];
 x pos[13];
 sdg pos[13];
@@ -13254,7 +16084,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[14], pos[15], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[14], pos[15]; }
+if (c[0]) { x work[0]; }
 x pos[14];
 x pos[15];
 sdg pos[15];
@@ -13301,7 +16134,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[16], pos[17], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[16], pos[17]; }
+if (c[0]) { x work[0]; }
 x pos[16];
 x pos[17];
 sdg pos[17];
@@ -13348,7 +16184,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[18], pos[19], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[18];
 x pos[19];
 sdg pos[19];
@@ -13395,7 +16234,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[20], pos[21], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[20], pos[21]; }
+if (c[0]) { x work[0]; }
 x pos[20];
 x pos[21];
 sdg pos[21];
@@ -13442,7 +16284,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[22], pos[23], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[22], pos[23]; }
+if (c[0]) { x work[0]; }
 x pos[22];
 x pos[23];
 sdg pos[23];
@@ -13486,11 +16331,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -13525,11 +16385,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -13564,11 +16439,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -13603,11 +16493,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -13642,11 +16547,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -13681,11 +16601,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -13738,17 +16673,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -13813,17 +16781,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -13888,17 +16889,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -13963,17 +16997,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -14024,7 +17091,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[0], pos[1], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[0], pos[1]; }
+if (c[0]) { x work[0]; }
 x pos[0];
 x pos[1];
 sdg pos[1];
@@ -14071,7 +17141,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[2], pos[3], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[2], pos[3]; }
+if (c[0]) { x work[0]; }
 x pos[2];
 x pos[3];
 sdg pos[3];
@@ -14118,7 +17191,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[4], pos[5], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[4], pos[5]; }
+if (c[0]) { x work[0]; }
 x pos[4];
 x pos[5];
 sdg pos[5];
@@ -14165,7 +17241,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[6], pos[7], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[6];
 x pos[7];
 sdg pos[7];
@@ -14212,7 +17291,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[8], pos[9], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[8], pos[9]; }
+if (c[0]) { x work[0]; }
 x pos[8];
 x pos[9];
 sdg pos[9];
@@ -14259,7 +17341,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[10], pos[11], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[10], pos[11]; }
+if (c[0]) { x work[0]; }
 x pos[10];
 x pos[11];
 sdg pos[11];
@@ -14306,7 +17391,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[12], pos[13], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[12];
 x pos[13];
 sdg pos[13];
@@ -14353,7 +17441,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[14], pos[15], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[14], pos[15]; }
+if (c[0]) { x work[0]; }
 x pos[14];
 x pos[15];
 sdg pos[15];
@@ -14400,7 +17491,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[16], pos[17], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[16], pos[17]; }
+if (c[0]) { x work[0]; }
 x pos[16];
 x pos[17];
 sdg pos[17];
@@ -14447,7 +17541,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[18], pos[19], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[18];
 x pos[19];
 sdg pos[19];
@@ -14494,7 +17591,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[20], pos[21], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[20], pos[21]; }
+if (c[0]) { x work[0]; }
 x pos[20];
 x pos[21];
 sdg pos[21];
@@ -14541,7 +17641,10 @@ rz(0.0793455) work[0];
 cx anc[0], work[0];
 rz(-0.0793455) work[0];
 cx anc[0], work[0];
-ccx pos[22], pos[23], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[22], pos[23]; }
+if (c[0]) { x work[0]; }
 x pos[22];
 x pos[23];
 sdg pos[23];
@@ -14585,11 +17688,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[11];
 cx pos[5], pos[11];
 x pos[10];
@@ -14624,11 +17742,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -14663,11 +17796,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -14702,11 +17850,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[11], pos[17];
 x pos[16];
@@ -14741,11 +17904,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -14780,11 +17958,26 @@ rz(0.24556637774999998) work[4];
 cx anc[0], work[4];
 rz(-0.24556637774999998) work[4];
 cx anc[0], work[4];
-ccx work[3], pos[23], work[4];
-ccx work[2], pos[22], work[3];
-ccx work[1], pos[21], work[2];
-ccx work[0], pos[20], work[1];
-ccx pos[18], pos[19], work[0];
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[23]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[22]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[21]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[20]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[17], pos[23];
 x pos[22];
@@ -14837,17 +18030,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[17], work[10];
-ccx work[8], pos[16], work[9];
-ccx work[7], pos[15], work[8];
-ccx work[6], pos[14], work[7];
-ccx work[5], pos[13], work[6];
-ccx work[4], pos[12], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[17]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[16]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[15]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[14]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[13]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[12]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[17];
 cx pos[5], pos[17];
 x pos[16];
@@ -14912,17 +18138,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[11], work[4];
-ccx work[2], pos[10], work[3];
-ccx work[1], pos[9], work[2];
-ccx work[0], pos[8], work[1];
-ccx pos[6], pos[7], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[11]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[10]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[9]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[8]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -14987,17 +18246,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[5], pos[23];
 x pos[22];
@@ -15062,17 +18354,50 @@ rz(-0.3195992325) work[10];
 cx anc[0], work[10];
 rz(0.3195992325) work[10];
 cx anc[0], work[10];
-ccx work[9], pos[23], work[10];
-ccx work[8], pos[22], work[9];
-ccx work[7], pos[21], work[8];
-ccx work[6], pos[20], work[7];
-ccx work[5], pos[19], work[6];
-ccx work[4], pos[18], work[5];
-ccx work[3], pos[17], work[4];
-ccx work[2], pos[16], work[3];
-ccx work[1], pos[15], work[2];
-ccx work[0], pos[14], work[1];
-ccx pos[12], pos[13], work[0];
+h work[10];
+c[10] = measure work[10];
+if (c[10]) { cz work[9], pos[23]; }
+if (c[10]) { x work[10]; }
+h work[9];
+c[9] = measure work[9];
+if (c[9]) { cz work[8], pos[22]; }
+if (c[9]) { x work[9]; }
+h work[8];
+c[8] = measure work[8];
+if (c[8]) { cz work[7], pos[21]; }
+if (c[8]) { x work[8]; }
+h work[7];
+c[7] = measure work[7];
+if (c[7]) { cz work[6], pos[20]; }
+if (c[7]) { x work[7]; }
+h work[6];
+c[6] = measure work[6];
+if (c[6]) { cz work[5], pos[19]; }
+if (c[6]) { x work[6]; }
+h work[5];
+c[5] = measure work[5];
+if (c[5]) { cz work[4], pos[18]; }
+if (c[5]) { x work[5]; }
+h work[4];
+c[4] = measure work[4];
+if (c[4]) { cz work[3], pos[17]; }
+if (c[4]) { x work[4]; }
+h work[3];
+c[3] = measure work[3];
+if (c[3]) { cz work[2], pos[16]; }
+if (c[3]) { x work[3]; }
+h work[2];
+c[2] = measure work[2];
+if (c[2]) { cz work[1], pos[15]; }
+if (c[2]) { x work[2]; }
+h work[1];
+c[1] = measure work[1];
+if (c[1]) { cz work[0], pos[14]; }
+if (c[1]) { x work[1]; }
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[23];
 cx pos[11], pos[23];
 x pos[22];
@@ -15123,7 +18448,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[0], pos[1], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[0], pos[1]; }
+if (c[0]) { x work[0]; }
 x pos[0];
 x pos[1];
 sdg pos[1];
@@ -15170,7 +18498,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[2], pos[3], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[2], pos[3]; }
+if (c[0]) { x work[0]; }
 x pos[2];
 x pos[3];
 sdg pos[3];
@@ -15217,7 +18548,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[4], pos[5], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[4], pos[5]; }
+if (c[0]) { x work[0]; }
 x pos[4];
 x pos[5];
 sdg pos[5];
@@ -15264,7 +18598,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[6], pos[7], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[6], pos[7]; }
+if (c[0]) { x work[0]; }
 x pos[6];
 x pos[7];
 sdg pos[7];
@@ -15311,7 +18648,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[8], pos[9], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[8], pos[9]; }
+if (c[0]) { x work[0]; }
 x pos[8];
 x pos[9];
 sdg pos[9];
@@ -15358,7 +18698,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[10], pos[11], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[10], pos[11]; }
+if (c[0]) { x work[0]; }
 x pos[10];
 x pos[11];
 sdg pos[11];
@@ -15405,7 +18748,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[12], pos[13], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[12], pos[13]; }
+if (c[0]) { x work[0]; }
 x pos[12];
 x pos[13];
 sdg pos[13];
@@ -15452,7 +18798,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[14], pos[15], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[14], pos[15]; }
+if (c[0]) { x work[0]; }
 x pos[14];
 x pos[15];
 sdg pos[15];
@@ -15499,7 +18848,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[16], pos[17], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[16], pos[17]; }
+if (c[0]) { x work[0]; }
 x pos[16];
 x pos[17];
 sdg pos[17];
@@ -15546,7 +18898,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[18], pos[19], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[18], pos[19]; }
+if (c[0]) { x work[0]; }
 x pos[18];
 x pos[19];
 sdg pos[19];
@@ -15593,7 +18948,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[20], pos[21], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[20], pos[21]; }
+if (c[0]) { x work[0]; }
 x pos[20];
 x pos[21];
 sdg pos[21];
@@ -15640,7 +18998,10 @@ rz(0.03967275) work[0];
 cx anc[0], work[0];
 rz(-0.03967275) work[0];
 cx anc[0], work[0];
-ccx pos[22], pos[23], work[0];
+h work[0];
+c[0] = measure work[0];
+if (c[0]) { cz pos[22], pos[23]; }
+if (c[0]) { x work[0]; }
 x pos[22];
 x pos[23];
 sdg pos[23];

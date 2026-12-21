@@ -44,16 +44,16 @@ deviations_from_reported:
     A synthesis error per shot set to a tenth of the polynomial tolerance, below the report-wide one percent
   used: The same value, read from the chapter model
   why: The chapter departs from the report-wide value, and the fold follows the chapter.
-- aspect: Erasure of the AND ancillas
+- aspect: Feed-forward
   reported: >-
-    1,680 of the 4,032 Toffoli gates erase an AND ancilla. The source counts each as an erasure by a measurement
-    with feed-forward, at no T gate
+    Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per
+    layer of measurements on the longest path
   used: >-
-    The circuit file writes each as a Toffoli gate. A tool counts it as one, so its fold of the file at
-    four T gates per Toffoli is 23,246 T gates, 1.41 times the reported figure
+    No time and no failure term for the 2,352 measurements with feed-forward and the 4,704 classically
+    controlled gates
   why: >-
-    The file was written before the ruling of 2026-12-20 and keeps the Toffoli gate. The source's counting
-    script tags each Toffoli gate by its role.
+    The table has a rate per T gate from the paper's compiled factoring circuit. Whether that rate contains
+    the time of measurement and feed-forward was not checked.
 - aspect: Method
   reported: A count of T gates and a rate of T gates
   used: The tables of an architecture paper applied to the gate counts
@@ -102,7 +102,8 @@ interpretation:
     machine under the assumptions listed with the scenario.
 notes:
 - >-
-  The reproduction reads circuit.qasm, a byte copy of the circuit file in the source repository. instance.json
+  The reproduction reads circuit.qasm, a byte copy of the record's circuit in the source repository. That
+  is the variant that erases each ancilla by a mid-circuit measurement with feed-forward. instance.json
   holds its checksum.
 - >-
   Every number of the paper is in scenarios.json, and qac/table_scenarios.py in the source repository
@@ -118,3 +119,5 @@ notes:
   covers circuits of Clifford and Toffoli gates and offers T states at an error near one in a million,
   which is too high for three of the four circuits of Chs. 2, 4, 5 and 7. The circuits of Chs. 3 and 8
   were not checked against it.
+- >-
+  The script counts the circuit with a port of our own reader, so its counts are not independent of ours.
