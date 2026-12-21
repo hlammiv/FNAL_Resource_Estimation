@@ -1,0 +1,398 @@
+[
+ {
+  "id": "M00",
+  "what": "unmutated",
+  "file": "-",
+  "a_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "caught_a": false,
+  "caught_b": false
+ },
+ {
+  "id": "M01",
+  "what": "erasure without the CZ fix-up",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M02",
+  "what": "CZ fix-up on a control and the ancilla",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M03",
+  "what": "ancilla not reset after outcome 1",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M04",
+  "what": "Z-basis measurement (no H before it)",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M05",
+  "what": "CZ conditioned on the next bit of the register",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M06",
+  "what": "in place: CNOT from the data qubit onto the AND qubit",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M07",
+  "what": "in place: the AND may go into an ancilla that holds one",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": false
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": false
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M08",
+  "what": "in place: the erasure acts on the data qubit",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "b_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M09",
+  "what": "in place: the AND reads the data qubit for a control",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M10",
+  "what": "a computed AND is not marked as held",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M11",
+  "what": "an erased AND stays marked as held",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M12",
+  "what": "erasure register one bit short",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M13",
+  "what": "in place: always the ancilla free first (another valid choice of spare)",
+  "file": "circuits/measured_erasure.py",
+  "a_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M14",
+  "what": "Ch. 2: the last workspace qubit not taken as an ancilla",
+  "file": "circuits/ch02_four_nucleon/build.py",
+  "a_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M15",
+  "what": "Ch. 2: measured T count with 7 T per AND",
+  "file": "circuits/ch02_four_nucleon/count.py",
+  "a_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": true,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "caught_a": false,
+  "caught_b": true
+ },
+ {
+  "id": "M16",
+  "what": "Ch. 4: the signal qubit not taken as an ancilla",
+  "file": "circuits/ch04_logdet_staggered/build.py",
+  "a_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": false
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": true,
+   "ch05_bt_link_step": false
+  },
+  "caught_a": true,
+  "caught_b": true
+ },
+ {
+  "id": "M17",
+  "what": "Ch. 5: the first workspace qubit taken as a link qubit",
+  "file": "circuits/ch05_bt_link_step/build.py",
+  "a_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": true
+  },
+  "regeneration_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": false
+  },
+  "b_failed": {
+   "ch02_four_nucleon": false,
+   "ch04_logdet_staggered": false,
+   "ch05_bt_link_step": true
+  },
+  "caught_a": true,
+  "caught_b": true
+ }
+]
