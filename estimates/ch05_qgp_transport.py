@@ -12,10 +12,9 @@ terms at H_KS from the papers' tables (ruling R2, 2026-09-28; PAPER_COSTS.md), p
 at 7 T per Toffoli and the full fit 1.15 log2(1/eps) + 9.2 per rotation (n_rot = the paper's log coefficient / 1.15;
 numbers below are at E20, r18 Ch. 5 apply), eps set per circuit
 by ruling R-TOL (eps_rot = sqrt(1e-2 / N_rot), common.eps_rot_for; 2028 7.628e-4, 2033 reference shot 7.99e-6).
-The 2033 fermion hop and mass (r17, 2026-10-01) are priced from the Fermion_Primitives draft's gate tables at
-the full fit 1.15 log2(1/eps) + 9.2, at the same circuit eps. Since r19 (author ruling E21 (1), 2026-10-01) the
-hop holds the color squish and parity flags once per link (share="link") with the frame undo kept (undo=True);
-the r17 per-application recompute (share="draft") is a conservative sensitivity.
+The 2033 fermion hop and mass are counted from the gate tables of arXiv:2612.19261 (aligned 2026-12-21) at
+the full fit 1.15 log2(1/eps) + 9.2, at the same circuit eps: squish and flags per field (FP's N_f copies,
+share="field"), the frame undo kept as the model's addition (undo=True); share="link" (E21 (1)) is a sensitivity.
 Every primitive cost comes from groups.py (magnetic_per_link and the primitives
 table); nothing is retyped here.
 
@@ -63,12 +62,10 @@ INPUTS AND SOURCES
   Sigma(72x3) electric term per link-step                2 x U_FFT LOWER BOUND (532 + 448 rot, arxiv_2511_17437 :905)
                                                           + U_phi (256 rot) = 3.39e4 T at the full fit; no FFT exists, a floor
   N_stag=3, N_c=3                                        app03:72,138
-  staggered hop per link-step (FP draft, r17; E21)       groups.hop_link_cost("S216x3", 3): 20,068 Toffoli + 792 T + 4,925
-                                                          rotations at the full fit = 2.838e5 T at eps=6.79e-6 (unpublished
-                                                          gate counts, FermionPrimitives_unpub, its Sigma(216x3) row since card
-                                                          RF3-ch5-s216, 2026-11-12; was the Sigma(72x3) row as a placeholder,
-                                                          3,672 + 360 + 2,933, 1.101e5 T; squish held per link, E21 (1);
-                                                          frame undo ESTIMATED here: FP draws V_C^dag but does not count it)
+  staggered hop per link-step (arXiv:2612.19261)        groups.hop_link_cost("S216x3", 3): 3,232 AND + 126,972 T + 3,101
+                                                          rotations at the full fit = 2.257e5 T at eps=1.46e-5 (Cited
+                                                          arxiv_2612_19261 Tabs. 5, 9-12; squish and flags per field, FP's
+                                                          N_f copies; frame undo ESTIMATED here, the model's addition)
   staggered mass per site-step (r17, option M-B)          groups.staggered_mass_site(3, 3): one HWP(9) = 4 rot + 7 Toffoli
   dt = a_t/10 = 0.01 fm/c; t_max = 4 fm/c is the reference shot (per-step prices); each priced shot runs only to
                                                           its own fit time (r25, R4)
@@ -145,30 +142,21 @@ WHAT IS NOT DERIVED HERE
   eta/s = 0.15: Stated (ch05-eta-s-tau); the hydrodynamic tau = T/((eta/s) k^2) = 0.069-0.092 fm/c at 225-300 MeV is a
     record (the chapter says it has no basis at this k).
   The 2033 staggered hop (app03:85 'Trotter evolution of the electric, magnetic, and fermion-hopping
-    terms') is priced from the unpublished gate counts of the Fermion_Primitives draft (FermionPrimitives_unpub,
-    r17 ruling (e), H. Lamm 2026-10-01: "adopt the fermion primitive numbers ... estimate or approximate the
-    missing pieces"), through the shared groups.hop_link_cost("S216x3", n_stag=3) with its defaults
-    (share="link", undo=True, mcx="mbu", phasing="hwp"; E21 (1), 2026-10-01, "make the switch"). Card RF3-ch5-s216
-    (2026-11-12): the draft's own Sigma(216x3) row (groups.FERMION_DRAFT["S216x3"], file:line there) replaces the
-    Sigma(72x3) placeholder. Per link per
-    step the color squish (2 x 7,881 Toffoli at MBU, compute + uncompute) and parity flags (1,402) computed ONCE
-    and held through V_g(x), V_g(y), hop, V_g^dag(x), V_g^dag(y) (17,164 Toffoli); 4 color-frame applications
-    x 3 fields x 278 color rotations (2 N_angles, E21 (3); 3,336 rotations), the V_g^dag half ESTIMATED HERE
-    (FP draws V_C^dag in big_fig_group_agnostic.pdf, section_hamiltonian.tex:86-91, but its 2 C^G is two sites
-    forward only, resources.tex:15,37-41); the hop squish + flags once per link (2 x (1,224 + 220) = 2,888
-    Toffoli); 2 x 22 classes x 3 colors x 3 fields = 396 controlled diagonalizers (792 T + 1,584 rotations); one
-    HWP(18) phasing group (16 Toffoli + 5 rotations). In all 20,068 Toffoli + 792 T + 4,925 rotations per
-    link-step, 2.838e5 T at the 2033 eps 6.790e-6 (18.3x the retired R-HOP 1.554e4 at the same eps, now with the
-    Sigma(216x3) U_mul). The undo is 1,668 rotations, 4.83e4 T.
-    Sensitivities at the same eps: share="draft" (the r17 headline, squish + parity per frame application and
-    hop squish per field: 77,336 Toffoli) 6.847e5, reference shot 3.434e10; no undo (the draft's 2 C^G
-    rotation layers, squish per link) 2.355e5.
-    With the Sigma(72x3) placeholder (before 2026-11-12): 3,672 Toffoli + 360 T + 2,933 rotations, 1.101e5 T,
-    link-step 4.846e5 (hop 23%), deepest shot 6.7e9-2.4e10, first result 3.3-11 yr, campaign 271-999 yr.
-    Squish scratch: the draft's Sigma(216x3) color squish lists 29 ancilla (su3_diag.tex:105; 24 for Sigma(72x3)),
-    groups.FP_SQUISH_ANCILLA. The register is not resized: N_anc is the Stated 100-200 allowance and the depth
-    schedule reads no ancilla count (step_depth_2033), as before; 29 + 16 (HWP(18)) fit one link's hop in it.
-  The staggered mass (r17, option M-B): one R_Z per color-flavor copy per site (FP section_mass.tex:3-10), the
+    terms') is counted from arXiv:2612.19261 (Hidalgo, Murairi, Lamm, Gustafson), its Sigma(216x3) row (Tabs. 5,
+    9-12), through groups.hop_link_cost("S216x3", n_stag=3, share="field", undo=True, phasing="hwp"). Ruling
+    H. Lamm 2026-12-21 ("full alignment with the citation"): the squish T as printed (2 x 18,778 per field,
+    compute + inverse), the color flags as ANDs into scratch at 4 T with measured uncompute, the squish and flags
+    per field (FP's N_f copies; supersedes E21 (1)), color rotations per frame application (4 x 3 x 126), the hop
+    squish and flags per field, 132 diagonalizers per field (2 T + 4 rotations each, C_VH = 38.8 + 4.6 L), one
+    HWP(18) phasing group. In all 3,232 AND + 126,972 T + 3,101 rotations per link-step, 2.257e5 T at the 2033
+    eps 1.462e-5. The V_C^dag half (the undo, 2.60e4 T) is the model's addition: FP's 2 C_G counts the two
+    forward applications. Sensitivities at the same eps: share="link" (squish held once per link, the E21
+    reading) 1.398e5; no undo 1.997e5. Until 2026-12-20 the hop used the unpublished draft's Sigma(216x3) row
+    (20,068 Toffoli + 792 T + 4,925 rotations, 2.186e5 T), before 2026-11-12 the Sigma(72x3) row as a placeholder.
+    Register: the hop's peak workspace (groups.hop_workspace) is the 32-bit angle register beside the 251-qubit
+    color-squish scratch, 283 qubits. It exceeds the Stated 100-200 allowance, so the ancilla is max(N_anc, 283)
+    and the LQ is 619 (was 436-536).
+  The staggered mass (r17, option M-B): one R_Z per color-flavor copy per site (FP Eq. 51), the
     9 copies on a site as one HWP(9) group, 4 rotations + 7 Toffoli = 163 T per site-step, 4.4e3 T per step
     (0.02% of the step). mu_B N_B commutes with H and folds into the same angle at no cost.
   The 2033 breakdown is ONE shot at a_s = 0.2 fm at the deepest fit point of the slow end (tau = 1/(2 pi T), c =
@@ -211,7 +199,7 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               MEAS_LAYER_TIME_S, MEAS_LAYER_SRC, T_PER_TOFFOLI)
 from estimates.groups import (GROUPS, PRIMCOST, MAGNETIC, magnetic_per_link, electric_per_link,
                               rhop_link, fermion_hop_counts, hop_link_cost, staggered_mass_site,
-                              FP_KEY, FP_DIR, FERMION_DRAFT, FP_SQUISH_ANCILLA, PrimitiveCost)
+                              FP_KEY, FP_DIR, FERMION_PRIMITIVES, hop_workspace, PrimitiveCost)
 
 ETH_KEYS = ("arxiv_cond-mat_9403051,arxiv_0708_1324,arxiv_1509_06411,arxiv_0902_0927,arxiv_2303_14264,"
             "arxiv_2308_16202,arxiv_2011_09814")
@@ -391,12 +379,11 @@ class Assumptions:
     group_2033: Tagged = Stated("S216x3", f"{TEX}:137", "s648 ruling (2026-10-05): Sigma(216x3) subset SU(3), |G| = 648, "
                                                          "11 qubits/link in the published qubit encoding (arxiv_2611_08161, "
                                                          "Table 11). Was Sigma(72x3), |G| = 216, 9 qubits/link")
-    hop_group_2033: Tagged = Cited("S216x3", "FermionPrimitives_unpub",
-                                   "card RF3-ch5-s216 (2026-11-12): the unpublished Fermion_Primitives draft prints a "
-                                   "complete Sigma(216x3) row (su3_diag.tex:91, :105, :126, :134, :198, :213; "
-                                   "hopping.tex:63-75, :264, :279, :347; resources.tex:41, :67), now "
-                                   "groups.FERMION_DRAFT['S216x3']. The 2033 hop uses it. Was Assumed 'S72x3', the "
-                                   "Sigma(72x3) counts as a placeholder (s648, 2026-10-05)")
+    hop_group_2033: Tagged = Cited("S216x3", "arxiv_2612_19261",
+                                   "the Sigma(216x3) row of arxiv_2612_19261 (Tab. 5, 9-12; groups.FERMION_PRIMITIVES"
+                                   "['S216x3']; ruling 2026-12-21, 'full alignment with the citation'). The 2033 hop "
+                                   "uses it. From card RF3-ch5-s216 (2026-11-12) to 2026-12-20 the authors' earlier draft's "
+                                   "Sigma(216x3) row; before that the Sigma(72x3) counts as a placeholder")
     # s648 (author ruling 2026-10-05, (2)): freezing from the literature, not Monte Carlo
     beta_f_S72x3: Tagged = Cited(3.18, "arxiv_2511_17437", "isotropic Wilson 3+1D freezing beta_f = 3.18(3); g^2_f = 6 / "
                                                             "beta_f = 1.89")
@@ -415,15 +402,16 @@ class Assumptions:
                                              "arxiv_1906_11213,arxiv_2203_02330")
     n_stag: Tagged = Stated(3, f"{TEX}:138", "3 staggered fields (N_f = 4+2 tastes)")
     n_c: Tagged = Stated(3, f"{TEX}:72", "N_c = 3 colors per staggered field per site")
-    hop_rule: Tagged = Stated("FP-draft", f"{TEX}:85; {FP_KEY} ({FP_DIR}); apply_log/r17_core.md",
+    hop_rule: Tagged = Stated("FP", f"{TEX}:85; {FP_KEY} ({FP_DIR})",
                               "the 2033 staggered hop, per link per Trotter step, by the shared groups.hop_link_cost "
-                              "from the unpublished Fermion_Primitives gate counts (r17 ruling (e), H. Lamm 2026-10-01), "
-                              "defaults share='link' (E21 (1): squish + parity held per link), undo=True (V_g^dag ESTIMATED: drawn in "
-                              "FP, not counted), mcx='mbu', phasing='hwp'; share='draft' is a sensitivity")
-    fermion_synthesis: Tagged = Cited("rus", f"{FP_KEY} section_resources.tex:7-10; apply_log/r17_core.md rule 11",
-                                      "fermion hop and mass rotations at the full fit 1.15 log2(1/eps) + 9.2, as the draft "
+                              "from the counts of arxiv_2612_19261 (ruling 2026-12-21): squish and flags per field "
+                              "(the paper's N_f copies, share='field'), undo=True (the V_C^dag rotations and flags, "
+                              "the model's addition), phasing='hwp'; share='link' (squish shared by the fields, the "
+                              "paper's Sec. IX) is a sensitivity")
+    fermion_synthesis: Tagged = Cited("rus", f"{FP_KEY} Sec. VIII",
+                                      "fermion hop and mass rotations at the full fit 1.15 log2(1/eps) + 9.2, as the paper "
                                       "prices them; never the slope-only variant for new prices (r17)")
-    mass_rule: Tagged = Stated("HWP-site", f"{FP_KEY} section_mass.tex:3-10; apply_log/r17_core.md rule 12",
+    mass_rule: Tagged = Stated("HWP-site", f"{FP_KEY} Eq. 51; apply_log/r17_core.md rule 12",
                                "staggered mass: the N_c N_stag equal-angle R_Z per site as one HWP group (option M-B); "
                                "mu_B N_B folds into the same angle")
     anc_2033: Tagged = Stated((100, 200), f"{TEX}:144", "+ 100--200 ancilla")
@@ -668,9 +656,19 @@ def fermion_qubits(L: int, dim: int, n_c: int, n_stag: int) -> int:
 
 
 def lq_range(L: int, dim: int, qubits_per_link: int, n_c: int, n_stag: int,
-             anc: Tagged) -> tuple[float, float]:
+             anc: Tagged, hop_ws: int = 0) -> tuple[float, float]:
+    """Gauge + fermion register + ancillas. The ancilla allowance must hold one link's hop workspace `hop_ws`; where
+    it is smaller, the register grows to the workspace (max)."""
     base = gauge_qubits(L, dim, qubits_per_link) + fermion_qubits(L, dim, n_c, n_stag)
-    return (base + anc.lo, base + anc.hi)
+    return (base + max(anc.lo, hop_ws), base + max(anc.hi, hop_ws))
+
+
+def hop_ws_2033(a: Assumptions) -> int:
+    """Clean workspace of one link's hop, one field at a time (groups.hop_workspace, arxiv_2612_19261 Tab. 5, 10):
+    the Sigma(216x3) angle register (32) held beside the color squish's 251 scratch, 283. Since 2026-12-21 the
+    register's ancillas are max(N_anc, 283): the Stated N_anc = 100-200 (Gauss-law checks, Hadamard test, BE
+    workspace) is reused by the hop and is smaller than its workspace."""
+    return hop_workspace(hop_group(a, a.group_2033.value))["peak"]
 
 
 # --------------------------------------------------------------------------- #
@@ -705,20 +703,19 @@ def ham_for(a: Assumptions, group: str) -> str:
 
 
 def hop_group(a: Assumptions, group: str) -> str:
-    """The Fermion_Primitives entry a gauge group's hop is counted from: the group's own row. Since card
-    RF3-ch5-s216 (2026-11-12) Sigma(216x3) has one (hop_group_2033 = 'S216x3'; the Sigma(72x3) placeholder is
-    retired); the hop_group_2033 branch only serves a 2033 group without a row."""
-    if group in FERMION_DRAFT:
+    """The arxiv_2612_19261 row a gauge group's hop is counted from: the group's own row (Sigma(216x3) has one);
+    the hop_group_2033 branch only serves a 2033 group without a row."""
+    if group in FERMION_PRIMITIVES:
         return group
     if group == a.group_2033.value:
         return a.hop_group_2033.value
-    raise KeyError(f"no Fermion_Primitives counts for {group!r}")
+    raise KeyError(f"no {FP_KEY} counts for {group!r}")
 
 
 def hop_link(a: Assumptions, group: str, eps: float, **kw) -> dict:
     """The staggered hop per link per Trotter step (r17): the shared groups.hop_link_cost with this chapter's
-    N_stag at the circuit's tolerance `eps` (R-TOL), from the unpublished Fermion_Primitives gate counts, rotations
-    at the full fit. Keyword arguments (share, undo, mcx, phasing) pass through for sensitivities."""
+    N_stag at the circuit's tolerance `eps` (R-TOL), from the counts of arxiv_2612_19261, rotations at the full
+    fit. Keyword arguments (share, undo, phasing) pass through for sensitivities."""
     return hop_link_cost(hop_group(a, group), int(a.n_stag.lo), eps=eps, synthesis=a.fermion_synthesis.value,
                          toffoli_convention=a.toffoli_convention.value, **kw)
 
@@ -743,8 +740,8 @@ def hop_primitives(a: Assumptions, group: str, links: int, steps: float, eps: fl
     out = []
     for it in hl["items"]:
         out.append(Primitive(f"hop_{it['name']}_{group}", links * steps, it["t"], it["status"], it["src"],
-                             f"from unpublished gate counts (Fermion_Primitives draft), per link-step: "
-                             f"{it['toffoli']} Toffoli + {it['t_direct']} T + {it['n_rot']} rotations at "
+                             f"from the counts of {FP_KEY}, per link-step: "
+                             f"{it['toffoli']} AND + {it['t_direct']:g} T + {it['n_rot']} rotations at "
                              f"{hl['t_rot']:.4g} T (full fit, eps={eps:.4g}); {it['note']}"))
     if sites:
         ms = mass_site(a, eps)
@@ -757,7 +754,7 @@ def hop_primitives(a: Assumptions, group: str, links: int, steps: float, eps: fl
 def rotations_per_link_step(a: Assumptions, group: str, d: int, hop: bool) -> float:
     """Synthesized (arbitrary-angle) rotations per link per Trotter step (ruling R-TOL's N_rot per
     link-step). Each paper primitive contributes its implied rotation count PrimitiveCost.rot
-    (= t_log / 1.15) times its tab:primcost multiplicity; with hop=True the Fermion_Primitives hop adds its
+    (= t_log / 1.15) times its tab:primcost multiplicity; with hop=True the arxiv_2612_19261 hop adds its
     rotations (groups.fermion_hop_counts) and the staggered mass adds one HWP(N_c N_stag) group per site, i.e.
     its rotations / d per link (sites = links / d). The 7-T Toffolis and any exact T are not rotations.
     Independent of eps, so the tolerance follows from it without iteration."""
@@ -949,7 +946,8 @@ def rus_in_flight_2028(a: Assumptions) -> dict:
 def step_depth_2033(a: Assumptions, t_rot: float) -> tuple[float, float]:
     """T-depth of one 2033 Trotter step, (low, high): factory.json's Ch. 5 schedule. low (200 ancilla): 5 plaquette
     classes, 7 hop matchings, packed rotations; high (100 ancilla): 11 classes, 17 hop rounds, serial chains, the 3
-    fields of a hop in parallel. 4.68e4 / 6.05e5 per step at t_rot = 28.54 (factory.json).
+    fields of a hop one after another (since 2026-12-21: each field has its own squish, arxiv_2612_19261, and the
+    hop workspace holds one; was in parallel). 4.68e4 / 6.05e5 per step at t_rot = 28.54 (factory.json, before).
     S648: this schedule reads no ancilla count and no T-width. It runs the electric layer on all links at once, which
     fit the draft's 1 clean ancilla per U_FFT and U_Ph (81 against 100); arxiv_2611_08161 Table 11 prints 9 and 18."""
     gk = a.group_2033.value
@@ -966,21 +964,26 @@ def step_depth_2033(a: Assumptions, t_rot: float) -> tuple[float, float]:
     sq, rot, fl, dg, ph = (it[k] for k in ("colour_squish_and_parity", "colour_rotations", "hop_squish_and_flags",
                                           "hop_diagonalizers", "hop_phasing_hwp"))
     nf = SCHED_2033["n_fields_parallel"]
-    rot_per_frame = rot["n_rot"] / (4 * nf)                 # 184 color rotations per frame application per field
-    n_diag = dg["t_direct"] // 2                            # 180 controlled diagonalizers (2 T + 4 rotations each)
+    rot_per_frame = rot["n_rot"] / (4 * nf)                 # 126 color rotations per frame application per field
+    n_diag = dg["t_direct"] // 2                            # 396 controlled diagonalizers (2 T + 4 rotations each)
+    # 2026-12-21 (arxiv_2612_19261): the squish circuits are T counts (7-T Toffolis, coherent); one layer per
+    # Toffoli-equivalent (T / 7), as every other Toffoli of the schedule. The squish runs per field (the paper's N_f
+    # copies) and the hop workspace holds one field at a time (hop_workspace), so the high end runs the fields
+    # serially; the low end keeps the packed widths of factory.json's schedule
+    sq_lay, fl_lay = sq["t_direct"] / 7 + sq["toffoli"], fl["t_direct"] / 7 + fl["toffoli"]
     ms = staggered_mass_site(int(a.n_c.lo), int(a.n_stag.lo), eps=1e-3)
     S = SCHED_2033
     plaq_lo = (r_mul * S["mul_tree"] * mul.toffoli / S["tof_width"] + r_inv * 2 * inv.toffoli / S["inv_width"]
                + r_tr * (tr.toffoli / S["tof_width"] + S["tr_rot_layers_lo"] * t_rot))
     elec_lo = (n_f * (fft.toffoli / S["fft_tof_width"] + fft.n_rot / S["rot_width"] * t_rot)
                + n_ph * phi.n_rot / S["rot_width"] * t_rot)
-    hop_lo = ((sq["toffoli"] + fl["toffoli"]) / nf + (2 * rot_per_frame / nf) * t_rot
+    hop_lo = ((sq_lay + fl_lay) / nf + (2 * rot_per_frame / nf) * t_rot
               + n_diag / (3 * nf) * (2 + 2 * t_rot) + (5 + t_rot))
     mass_lo = 4 + t_rot
     plaq_hi = r_mul * 6 * mul.toffoli + r_inv * 6 * inv.toffoli + r_tr * (tr.toffoli + tr.n_rot * t_rot)
     elec_hi = n_f * (fft.toffoli + fft.n_rot * t_rot) + n_ph * (phi.toffoli + phi.n_rot * t_rot)
-    hop_hi = (sq["toffoli"] + fl["toffoli"] + ph["toffoli"] + 4 * rot_per_frame * t_rot
-              + n_diag / nf * (2 + 4 * t_rot) + ph["n_rot"] * t_rot)
+    hop_hi = (sq_lay + fl_lay + ph["toffoli"] + 4 * nf * rot_per_frame * t_rot
+              + n_diag * (2 + 4 * t_rot) + ph["n_rot"] * t_rot)
     mass_hi = ms["n_toffoli"] + ms["n_rot"] * t_rot
     return (elec_lo + S["classes_lo"] * plaq_lo + S["hop_rounds_lo"] * hop_lo + mass_lo,
             elec_hi + S["classes_hi"] * plaq_hi + S["hop_rounds_hi"] * hop_hi + mass_hi)
@@ -995,9 +998,9 @@ def step_meas_layers_2033(a: Assumptions) -> tuple[float, float]:
         the ANDs run one at a time, high), with rotations at weight 0. Was one layer per Toffoli layer.
       U_phi flags (17 computed, 17 uncomputed per call): a computed AND brings no measurement, each measured
         uncompute one layer (no merge credited, though the circuit's flag uncomputes leave its path). Was 34.
-      hop (the FP color and hop squish and flags, the phasing HWP) and mass HWP: one layer per Toffoli layer, as
-        before. The squish is a table of C^nX gates at n - 1 Toffolis, whose n - 2 temporaries are erased one
-        after another and touch the controls the next C^nX reads, so no erase leaves the serial chain.
+      hop (the FP color and hop flags, the phasing HWP) and mass HWP: one layer per AND, each flag uncomputed by
+        measurement. Since 2026-12-21 the squish circuits are arxiv_2612_19261's T counts, uncomputed coherently, and
+        bring none (was one per C^nX Toffoli of the draft's tables). Fields as in step_depth_2033 (high serial).
     The U_FFT (held at 7 T, unitary), the direct T and the rotations bring none. An upper bound in the hop."""
     gk = a.group_2033.value
     g = GROUPS[gk].primitives
@@ -1453,7 +1456,7 @@ def _common_2033(a: Assumptions) -> dict:
     plaq = n_plaquettes(L, d)
     gq = gauge_qubits(L, d, g.link_qubits)
     fq = fermion_qubits(L, d, nc, ns)
-    lq = lq_range(L, d, g.link_qubits, nc, ns, a.anc_2033)
+    lq = lq_range(L, d, g.link_qubits, nc, ns, a.anc_2033, hop_ws=hop_ws_2033(a))
 
     dt = a.dt_over_at_2033.lo * a.a_t_fm.lo
     steps = a.t_max_2033_fm.lo / dt
@@ -1463,7 +1466,7 @@ def _common_2033(a: Assumptions) -> dict:
     n_rot = n_rot_link_step * links * steps
     eps = eps_rot_for(n_rot, a.eps_syn.lo)
     evol_prims, pc = link_step_primitives(a, gk, d, links, steps, eps)
-    # the staggered hop from the unpublished Fermion_Primitives gate counts (r17), app03:85, and the staggered
+    # the staggered hop from the counts of arxiv_2612_19261, app03:85, and the staggered
     # mass (one HWP group per site); 2028 is pure gauge and has neither
     hl = hop_link(a, gk, eps)
     ms = mass_site(a, eps)
@@ -1474,8 +1477,8 @@ def _common_2033(a: Assumptions) -> dict:
     t_per_step = links * pc["per_link"]
     t_evol = t_per_step * steps
     # sensitivities of the hop reading at the same eps (not the box)
-    hop_share_draft = hop_link(a, gk, eps, share="draft")["t"]     # r17 headline, E21 sensitivity
-    t_evol_share_draft = links * (pc["gauge_per_link"] + hop_share_draft + mass_per_link) * steps
+    hop_share_link = hop_link(a, gk, eps, share="link")["t"]     # squish shared by the fields (the paper's Sec. IX)
+    t_evol_share_link = links * (pc["gauge_per_link"] + hop_share_link + mass_per_link) * steps
     hop_no_undo = hop_link(a, gk, eps, undo=False)["t"]
     rhop_old = rhop_link_legacy(a, gk, eps)["t"]
     # the conjectured qubitized BE (app03 route (a) / budget split) is a different circuit: 10x fewer operations, read here as
@@ -1512,9 +1515,9 @@ def _common_2033(a: Assumptions) -> dict:
 
     # register extensions and volume requirements (app03:77,79,162)
     Lx = int(a.L_ext.lo)
-    lq_12 = lq_range(Lx, d, g.link_qubits, nc, ns, a.anc_2033)
+    lq_12 = lq_range(Lx, d, g.link_qubits, nc, ns, a.anc_2033, hop_ws=hop_ws_2033(a))
     Lx4 = int(a.L_ext_small.lo)
-    lq_4 = lq_range(Lx4, d, g.link_qubits, nc, ns, a.anc_2033)
+    lq_4 = lq_range(Lx4, d, g.link_qubits, nc, ns, a.anc_2033, hop_ws=hop_ws_2033(a))
     m_pi_mid = 0.5 * (a.m_pi_MeV.lo + a.m_pi_MeV.hi)
     L_mpiL4 = a.m_pi_L_target.lo * a.hbarc.lo / m_pi_mid
     kmin_at_L_ext_fm = 2 * math.pi * a.hbarc.lo / a.L_ext_fm.lo
@@ -1531,8 +1534,8 @@ def _common_2033(a: Assumptions) -> dict:
                 n_grid=n_grid, shots=shots,
                 tau_at_eta_s=tau_at_eta_s, n_decay_at_eta_s=n_decay_at_eta_s, t0=t0,
                 mag_fid=mag_fid, elec_fid=elec_fid, hop_fid=hop_fid, t_evol_fid=t_evol_fid, hl=hl, ms=ms,
-                sites=sites, hop_share_draft=hop_share_draft,
-                t_evol_share_draft=t_evol_share_draft, hop_no_undo=hop_no_undo, rhop_old=rhop_old,
+                sites=sites, hop_share_link=hop_share_link,
+                t_evol_share_link=t_evol_share_link, hop_no_undo=hop_no_undo, rhop_old=rhop_old,
                 n_calls=n_calls, gate_s=gate_s, lq_12=lq_12, lq_4=lq_4, m_pi_mid=m_pi_mid, L_mpiL4=L_mpiL4,
                 kmin_at_L_ext_fm=kmin_at_L_ext_fm, kmin_at_12cubed=kmin_at_12cubed,
                 L_kmin_eq_T=L_kmin_eq_T, q360=q360, q360_dense=q360_dense)
@@ -1574,20 +1577,21 @@ def _intermediates_2033(a: Assumptions, c: dict) -> dict:
         "electric_over_magnetic_2033": pc["electric_per_link"] / pc["magnetic_per_link"],   # 1.80
         "fft_compiled_2033": pc["fft_compiled"],                         # False: no Sigma(72x3) FFT
         "gauge_t_per_link_step_2033": pc["gauge_per_link"],              # 5.281e4 (magnetic + electric floor)
-        "hop_t_per_link_step_2033": pc["hop_per_link"],                  # 2.838e5 (FP draft Sigma(216x3) counts, squish per link, full fit; 1.101e5 with the Sigma(72x3) placeholder)
-        "hop_toffoli_per_link_step_2033": c["hl"]["toffoli"],            # 20,068 (E21: 77,336 at share='draft')
-        "hop_t_direct_per_link_step_2033": c["hl"]["t_direct"],          # 792
-        "hop_n_rot_per_link_step_2033": c["hl"]["n_rot"],                # 4,925
-        "hop_t_toffoli_per_link_step_2033": c["hl"]["t_toffoli"],        # 140,476
-        "hop_t_rotations_per_link_step_2033": c["hl"]["t_rotations"],    # 142,547
+        "hop_t_per_link_step_2033": pc["hop_per_link"],                  # 2.257e5 (arXiv:2612.19261 Sigma(216x3) counts, squish per field, full fit)
+        "hop_toffoli_per_link_step_2033": c["hl"]["toffoli"],            # 3,232 AND (flags; the squish is T)
+        "hop_t_direct_per_link_step_2033": c["hl"]["t_direct"],          # 126,972
+        "hop_n_rot_per_link_step_2033": c["hl"]["n_rot"],                # 3,101
+        "hop_t_toffoli_per_link_step_2033": c["hl"]["t_toffoli"],        # 12,928
+        "hop_t_rotations_per_link_step_2033": c["hl"]["t_rotations"],    # 85,807
         "hop_items_t_per_link_step_2033": {it["name"]: it["t"] for it in c["hl"]["items"]},
-        "hop_undo_t_per_link_step_2033": pc["hop_per_link"] - c["hop_no_undo"],   # 4.828e4, the ESTIMATED V_g^dag (1,668 rotations)
-        "hop_t_per_link_step_2033_share_draft": c["hop_share_draft"],    # 6.847e5 (r17 headline, per-application squish)
-        "t_per_shot_2033_mu0_evolution_share_draft": c["t_evol_share_draft"],   # 3.434e10 (gap bullet "3.4e10")
-        "hop_t_per_link_step_2033_no_undo": c["hop_no_undo"],            # 2.355e5 (the draft's 2 C^G, squish per link)
-        "rhop_t_per_link_step_2033_retired": c["rhop_old"],              # 1.554e4 (R-HOP, slope-only, same eps, Sigma(216x3) U_mul)
+        "hop_undo_t_per_link_step_2033": pc["hop_per_link"] - c["hop_no_undo"],   # 2.603e4, the ESTIMATED V_C^dag (756 rotations + flags)
+        "hop_t_per_link_step_2033_share_link": c["hop_share_link"],      # squish + hop squish shared by the 3 fields
+        "t_per_shot_2033_mu0_evolution_share_link": c["t_evol_share_link"],   # the gap bullet's "sharing the register map"
+        "hop_t_per_link_step_2033_no_undo": c["hop_no_undo"],            # 1.997e5 (FP's literal 2 C_G)
+        "rhop_t_per_link_step_2033_retired": c["rhop_old"],              # 1.549e4 (R-HOP, slope-only, same eps, Sigma(216x3) U_mul)
         "hop_over_rhop_2033": pc["hop_per_link"] / c["rhop_old"],        # 18.3
-        "hop_squish_ancilla_2033": FP_SQUISH_ANCILLA.get(hop_group(a, a.group_2033.value)),   # 29 (su3_diag.tex:105; inside 100-200, register not resized)
+        "hop_workspace_2033": hop_workspace(hop_group(a, a.group_2033.value)),   # 32 angle + 251 squish scratch = 283 (Tab. 5)
+        "hop_workspace_lq_2033": hop_ws_2033(a),                         # added to the register beside N_anc
         "hop_phasing_hwp_ancilla_2033": hwp_ancilla(2 * int(a.n_c.lo) * int(a.n_stag.lo)),   # 16 = 18 - w(18) (E26, r22; was 21), inside 100-200
         "hop_t_per_step_2033": c["links"] * pc["hop_per_link"],          # 2.299e7
         "hop_t_per_shot_2033": c["links"] * pc["hop_per_link"] * c["steps"],   # 9.196e9
@@ -1672,13 +1676,11 @@ _NOTES_2033 = (
     "rotation): multiplication / inversion / trace 2.859e5 + 4 U_FFT + 2 U_Ph 8.909e4 = 3.750e5, '3.7e5' (= Table 14's "
     "closed form, groups.c_t_full). The paper builds every level of its U_FFT and states the total as an upper bound; "
     "no dense / fast split remains (electric_dense == electric). H_KS for the same group would be 1.186e5 (3.2x less).",
-    "Staggered hop (card RF3-ch5-s216, 2026-11-12): the Sigma(216x3) row of the unpublished Fermion_Primitives draft "
-    "(hop_group_2033, groups.FERMION_DRAFT['S216x3']; su3_diag.tex:91, :105, :126, :134, :198, :213; hopping.tex:63-75, "
-    ":264, :279, :347): 20,068 Toffoli + 792 T + 4,925 rotations = 2.8381e5 T per link-step (undo 4.828e4); "
-    "share='draft' 6.847e5, reference shot 3.434e10. Mass one HWP(9) per site, 164.8 T. Link-step 3.750e5 + 2.8381e5 + "
-    "54.9 = 6.589e5, '6.6e5'; hop 43%. Before 2026-11-12 the hop carried the Sigma(72x3) row as a placeholder: 3,672 "
-    "Toffoli + 360 T + 2,933 rotations = 1.1010e5 T, link-step 4.846e5, hop 23%. Squish scratch 29 qubits "
-    "(su3_diag.tex:105), inside the 100-200 allowance; the register is not resized.",
+    "Staggered hop (ruling 2026-12-21): the Sigma(216x3) row of arXiv:2612.19261 (hop_group_2033, "
+    "groups.FERMION_PRIMITIVES['S216x3'], Tabs. 5, 9-12): 3,232 AND + 126,972 T + 3,101 rotations = 2.2571e5 T per "
+    "link-step (undo 2.603e4); share='link' 1.398e5. Mass one HWP(9) per site. Hop 52% of the step. The hop's peak "
+    "workspace is 283 qubits (32-bit angle register + 251-qubit color-squish scratch), above the 100-200 allowance, "
+    "so the ancilla is 283 and the LQ 619. Until 2026-12-20 the unpublished draft's row, 2.186e5 T.",
     "Reference shot (mu_B=0, 400 steps of 0.01 fm/c, every shot to 4 fm/c; records) = 81 x 6.589e5 x 400 = 2.135e10, "
     "'2.1e10'; the step rule would need 1914 steps. BE (N_rot / 10 at its own eps) 2.093e9, '2.1e9'.",
     "Trotter step rule at H_I (trotter_dispersion_2033 = 'I'): Lambda_sd = 45.79 a_s^-3 on the tree-level improved "
@@ -1892,7 +1894,7 @@ def _referee_intermediates_2033(a: Assumptions, o: dict) -> dict:
     out["fixed_volume_4cubed_a_s_fm"] = a4s
     a4 = _replace(a, L_2033=Stated(4, "fixed-volume second spacing"), a_s_fm=Stated(a4s, "fixed-volume second spacing"))
     o4 = own_depth_2033(a4, _nested=True)
-    out["fixed_volume_4cubed_lq"] = lq_range(4, d, GROUPS[gk].link_qubits, int(a.n_c.lo), int(a.n_stag.lo), a.anc_2033)
+    out["fixed_volume_4cubed_lq"] = lq_range(4, d, GROUPS[gk].link_qubits, int(a.n_c.lo), int(a.n_stag.lo), a.anc_2033, hop_ws=hop_ws_2033(a))
     out["fixed_volume_4cubed_t_deepest"] = (o4["r"][0]["t_shot_max"], o4["r"][1]["t_shot_max"])   # with the quench prep
     # T3 (verifier): the second spacing at its own step (Delta t = a_t/10 with a_t scaled at fixed anisotropy, i.e.
     # Delta t ||H|| held): the slow-decay fit times need 4/3 the steps, and so does the quench (c / T at a finer step).
@@ -2150,7 +2152,7 @@ PUBLISHED = {
                           "each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T "
                           "per AND (ruling 2026-12-20). Exact 1.326e4 / 8.326e4; tol 0.05 covers the rounding and 185-186.",
                       rel_tol=0.05),
-    "2033": Published(lq=(436, 536), hard_ops=(1.7e9, 6.2e9),   # ruling 2026-12-20 (4 T per AND, U_FFT at 7): was (2.3e9, 8.4e9); CIRC1118-1: was (2.5e9, 9.4e9)
+    "2033": Published(lq=(619, 619), hard_ops=(1.7e9, 6.3e9),   # 2026-12-21 (arXiv:2612.19261 hop): was (436, 536), (1.7e9, 6.2e9); ruling 2026-12-20 (4 T per AND, U_FFT at 7): was (2.3e9, 8.4e9); CIRC1118-1: was (2.5e9, 9.4e9)
                       src="app03:2033 box (staggered ruling 2026-11-13: periodic staggered fields need an even side, "
                           "4^3 is 2788-2888 LQ, so the box drops to 2^3: '~490 (436-536)', '2.5e9-9.4e9', exact "
                           "(2.547e9, 9.407e9); the 3^3 box below was (1234, 1334), (9.1e9, 3.2e10). "
@@ -2163,7 +2165,7 @@ PUBLISHED = {
                           "'6.7e9-2.4e10', with the Sigma(72x3) placeholder). Was (1.051e10, 3.142e10) at T = 160 MeV. "
                           "tol 0.05: two figures.",
                       rel_tol=0.05),
-    "codesign": Published(lq=(436, 536), hard_ops=(4.0e8, 4.0e8),   # 2026-12-20 (4 T per AND): was 5.5e8. CIRC1118-1: was 6.1e8
+    "codesign": Published(lq=(619, 619), hard_ops=(4.1e8, 4.1e8),   # 2026-12-21 (arXiv:2612.19261 hop): was (436, 536), 4.0e8; 2026-12-20 (4 T per AND): was 5.5e8. CIRC1118-1: was 6.1e8
                           src="NOT A BOX. 2^3 since the staggered ruling 2026-11-13 ('~6.1e8'; was 2.1e9 on 3^3). "
                               "app03 route (a) '~2.1e9 T/shot ... if it is 10x cheaper than Trotter' on the "
                               "400-step reference shot (s648: Sigma(216x3) / H_I; 1.5e9 with the Sigma(72x3) placeholder "
@@ -2193,7 +2195,7 @@ def INSTANCE_ROWS(a: Assumptions, era: str, r: Result):
         return [
             ("Sigma(216x3)+3 stag, H_I, 2^3, quench-prepared thermal state, deepest shot at a_s = 0.2 fm (quench "
              "ramp + c/T thermalization + Trotter to its own fit time; primitives arxiv_2611_08161, hop from the "
-             "unpublished Fermion_Primitives draft's Sigma(216x3) row)",
+             "Sigma(216x3) row of arXiv:2612.19261)",
              r.lq, i["t_deepest"],
              {"group": "S216x3", "hamiltonian": "I", "lattice": "2^3", "route": "quench (ETH)",
               "electric": "Sigma(216x3) FFT (arxiv_2611_08161)",

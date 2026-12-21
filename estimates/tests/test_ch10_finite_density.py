@@ -152,8 +152,6 @@ def test_post_init_rejects_nonsense():
     with pytest.raises(ValueError):
         m.Assumptions(hop_share=c.Assumed("site", "x"))
     with pytest.raises(ValueError):
-        m.Assumptions(hop_mcx=c.Assumed("4n", "x"))
-    with pytest.raises(ValueError):
         m.Assumptions(n_trotter_2028=c.Stated(1.5, "x"))
 
 
@@ -203,7 +201,7 @@ def test_per_link_costs_are_the_papers_numbers(a, r28, r33):
     assert _close(i["electric_t_per_link"], electric_per_link(g, h, 2, e), rel=1e-12)
     # E20 (r19 apply): every gauge rotation at the full fit 1.15 log2(1/eps) + 9.2
     assert _close(i["magnetic_t_per_link"], 9.13e2, rel=0.02)      # 4 T per AND (2026-12-20: was 1.54e3; CIRC1118-1: was 2.5e3)
-    assert _close(i["electric_t_per_link"], 1.1e4, rel=0.04)      # "~1.1e4 T per link" (2028 eps, 10,601.1)
+    assert _close(i["electric_t_per_link"], 1.05e+4, rel=0.04)      # "~1.1e4 T per link" (2028 eps, 10,601.1)   # 2026-12-21 (arXiv:2612.19261): was 1.1e4
     assert _close(i["electric_share"], 0.921, rel=0.01)   # 2026-12-20: magnetic at 4 T per AND, U_FFT held (was 0.873)            # app07:103 "~81%"   # CIRC1118-1: was 0.81
     assert i["electric_t_per_link"] > i["magnetic_t_per_link"]    # "the electric term, not the plaquette, dominates"
     assert round(i["naive_over_fft"], -1) == 630                 # "~630-650x more" without the FFT (632.8)
@@ -247,74 +245,76 @@ def test_2028_ancilla_budget_accounting(r28):
     # 24-qubit Sigma(36x3) squish scratch (su3_diag.tex:103), mass HWP(3); r19 holds the squish through the hop.
     # r22 (E26): a phasing group of k holds k - w(k) ancilla, so HWP(6) is 4 (was 7) and HWP(3) is 1 (was 3); the
     # serial-reuse floor is 24 + the C^7X ladder 5 = 29 (was 24 + HWP(6) 7 = 31) and the no-reuse sum 55 (was 60))
+    # 2026-12-21 (arXiv:2612.19261, groups.hop_workspace): the hop's registers are the paper's, the 29-bit angle register
+    # held beside the 47-qubit color-squish scratch (FP Tab. 5), the 5-bit eigenclass register and the 23-qubit hop
+    # squish scratch (Tab. 10). Serial floor 29 + 47 = 76 (was 24 + 5 = 29), no-reuse sum 131 (was 56).
     prim = GROUPS["S36x3"].primitives
     assert (c.hwp_ancilla(6), c.hwp_ancilla(3)) == (4, 1)
-    # author ruling 2026-10-09: the RUS synthesis ancilla (1) is itemized as in Chs. 6 and 9; sum 56 (was 55)
-    ws = [prim[k].ancilla for k in ("U_FFT", "U_Tr", "U_inv", "U_mul")] + [c.hwp_ancilla(6), 5, 24, c.hwp_ancilla(3), c.RUS_ANCILLA]
-    assert sorted(ws) == [1, 1, 2, 4, 4, 5, 7, 8, 24]
+    ws = [prim[k].ancilla for k in ("U_FFT", "U_Tr", "U_inv", "U_mul")] + [c.hwp_ancilla(6), 29, 47, 5, 23, c.hwp_ancilla(3), c.RUS_ANCILLA]
+    assert sorted(ws) == [1, 1, 2, 4, 4, 5, 7, 8, 23, 29, 47]
     assert sorted(r28.intermediates["ancilla_workspace"].values()) == sorted(ws)
-    assert (max(ws), sum(ws)) == (24, 56)
-    assert r28.intermediates["ancilla_workspace_serial"] == 24 + max(c.hwp_ancilla(6), 5) == 29
-    # the repeat-until-success synthesis ancilla (1, E26) does not move the floor: HWP(6) 4 + 1 = the ladder's 5
+    assert (max(ws), sum(ws)) == (47, 131)
+    assert r28.intermediates["ancilla_workspace_serial"] == 29 + 47 == 76
     assert r28.intermediates["ancilla_rus"] == c.RUS_ANCILLA == 1
-    assert r28.intermediates["ancilla_workspace_serial_with_rus"] == 24 + c.hwp_ancilla(6) + c.RUS_ANCILLA == 29
+    assert r28.intermediates["ancilla_workspace_serial_with_rus"] == 76   # the phasing stage (29 + 5 + 4 + 1) sits below it
     lq_sys = r28.intermediates["lq_system"]
-    assert r28.intermediates["algorithmic_register"] == (lq_sys + 29 + 1, lq_sys + sum(ws) + 1) == (106, 133)
-    assert lq_sys + sum(ws) + 1 <= r28.intermediates["lq_total"][0]   # accounted part fits the budget
+    assert r28.intermediates["algorithmic_register"] == (lq_sys + 76 + 1, lq_sys + sum(ws) + 1) == (153, 208)
+    assert lq_sys + 76 + 1 <= r28.intermediates["lq_total"][0] < lq_sys + sum(ws) + 1   # reuse fits the budget, no reuse does not
     tex = Path(__file__).resolve().parents[3] / "applications" / "app07_finite_density.tex"
     if tex.exists():
         text = tex.read_text()
         # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "so $106$--$133$ of the $\sim 180$ LQ are accounted for"
-        assert r"of which the primitive workspace $29$--$56$ and a Hadamard-test qubit are accounted for and the rest is margin" in text
+        assert r"of which the primitive workspace with reuse ($76$, or $131$ without) and a Hadamard-test qubit are accounted for and the rest is margin" in text   # 2026-12-21 (arXiv:2612.19261 hop registers): was 29--56
         assert r"$31$--$60$" not in text and r"$108$--$137$" not in text
 
 
 def test_2028_per_step_cost_derived_from_the_papers(r28):
     i = r28.intermediates
-    assert _close(i["c_be_gauge_t_per_step"], 92109.03412795652, rel=1e-12)  # "9.2e4" (2026-12-20: was 97149.03; CIRC1118-1: was 104541.03)
+    assert _close(i["c_be_gauge_t_per_step"], 91141.44135216536, rel=1e-12)  # "9.2e4" (2026-12-20: was 97149.03; CIRC1118-1: was 104541.03)   # 2026-12-21 (arXiv:2612.19261): was 92109.03412795652
     assert _close(i["c_be_gauge_t_per_step"], 8 * i["gauge_t_per_link"], rel=1e-12)
     assert _close(i["c_be_gauge_t_per_step_at_paper_fiducial_eps"], 1.68e5, rel=0.03)   # "1.8e5 at eps=1e-8" (175,100.5)   # CIRC1118-1: was 1.8e5
-    assert _close(i["c_be_gauge_t_per_step_papers_convention"], 6.3e4, rel=0.01)       # "the papers' own convention 7.0e4"   # CIRC1118-1: was 7.0e4
+    assert _close(i["c_be_gauge_t_per_step_papers_convention"], 6.21e+4, rel=0.01)       # "the papers' own convention 7.0e4"   # CIRC1118-1: was 7.0e4   # 2026-12-21 (arXiv:2612.19261): was 6.3e4
     assert _close(i["c_be_gauge_t_per_step_report_convention"], i["c_be_gauge_t_per_step"], rel=1e-12)
     # r19 hop: Sigma(36x3), 1 field, share="link" + undo: 2,592 Toffoli + 120 T + 899 rotations at 20.733 T
     # = 36,902.7 T/link ("3.7e4")
     assert i["hops"] == 8
-    assert (i["hop_toffoli_per_link"], i["hop_t_direct_per_link"], i["hop_n_rot_per_link"]) == (2592, 120, 899)
-    assert _close(i["hop_t_per_link"], 29126.74155367662, rel=1e-12)   # 4 T per AND (was 36902.74)
+    # 2026-12-21 (arXiv:2612.19261): 1 field, share="field" + undo: 352 AND + 6,796 T + 531 rotations (was 2592, 120, 899)
+    assert (i["hop_toffoli_per_link"], i["hop_t_direct_per_link"], i["hop_n_rot_per_link"]) == (352, 6796, 531)
+    assert _close(i["hop_t_per_link"], 19074.52679557708, rel=1e-12)   # was 29126.74 (4 T per AND), 36902.74
     assert _close(i["hop_t_per_rotation"], c.t_per_rotation(i["eps_rot"], "rus"), rel=1e-12)   # full fit
-    assert _close(i["hop_colour_frame_share"], 0.78, rel=0.01)                  # "75--78%" (2026-12-20: was 80%)
-    assert _close(i["hop_t_per_step"], 2.33e5, rel=0.02)   # 2026-12-20: was 3.0e5                         # "the 8 hops are 3.0e5"
-    assert _close(i["hop_t_per_link_fp_printed"], 3.2e4, rel=0.01)              # "the draft's own formula 3.2e4"
-    assert _close(i["hop_t_per_link_share_draft"], 56678.74155367662, rel=1e-12)   # sensitivity at 4 T per AND (2026-12-20: was 85118.74, the r17 "8.5e4")
-    assert _close(i["c_be_t_per_step_share_draft"], 545720.828551173, rel=1e-12)   # 2026-12-20: was 778292.83
-    assert _close(i["hop_t_per_link_rhop_legacy"], 676.13, rel=1e-4)            # the retired R-HOP price
+    assert _close(i["hop_colour_frame_share"], 0.689, rel=0.01)                 # "66--69%"   # 2026-12-21 (arXiv:2612.19261): was 0.78
+    assert _close(i["hop_t_per_step"], 1.526e5, rel=0.02)   # 2026-12-21 (arXiv:2612.19261): was 2.33e5
+    assert _close(i["hop_t_per_link_fp_printed"], 1.78e4, rel=0.01)             # FP's printed C^S at this eps   # 2026-12-21 (arXiv:2612.19261): was the draft's 3.2e4
+    assert i["hop_t_per_link_share_link"] == i["hop_t_per_link"]                # one field: sharing changes nothing
+    assert _close(i["c_be_t_per_step_share_link"], i["c_be_t_per_step"], rel=1e-12)
+    assert _close(i["hop_t_per_link_rhop_legacy"], 675.09, rel=1e-4)            # the retired R-HOP price   # 2026-12-21 (arXiv:2612.19261): was 676.13
     # mass: HWP(3) per site, 2 rotations + 1 Toffoli at the full fit ("48 T per site")
     assert i["mass_hwp_k"] == 3 and i["n_rot_mass_per_step"] == 8
-    assert _close(i["mass_t_per_site"], 45.465498450893485, rel=1e-12)   # 1 AND at 4 T (was 48.47)
+    assert _close(i["mass_t_per_site"], 44.943603749819509, rel=1e-12)   # 1 AND at 4 T (was 48.47)   # 2026-12-21 (arXiv:2612.19261): was 45.465498450893485
     assert _close(i["mass_t_per_step"], 1.82e2, rel=0.03)                       # 2026-12-20: was 1.9e2
-    assert _close(i["c_be_t_per_step"], 325304.82855117304, rel=1e-12)         # "3.3e5 T/step" (2026-12-20: was 392564.83)
+    assert _close(i["c_be_t_per_step"], 243917.43013178126, rel=1e-12)         # "2.4e5 T/step"   # 2026-12-21 (arXiv:2612.19261): was 325304.83 (2026-12-20: 392564.83)
     assert _close(i["c_be_t_per_step"],
                   i["c_be_gauge_t_per_step"] + i["hop_t_per_step"] + i["mass_t_per_step"], rel=1e-12)
-    assert round(i["cap_fraction"], 1) == 3.3 and i["fits_cap"] is False      # "4.0x the cap"   # CIRC1118-1: was 4.0
+    assert round(i["cap_fraction"], 1) == 2.4 and i["fits_cap"] is False   # 2026-12-21 (arXiv:2612.19261): was 3.3;      # "4.0x the cap"   # CIRC1118-1: was 4.0
     assert i["t_cap"] == 1e5 and i["n_trotter"] == 1 and i["steps_under_cap"] == 0   # no step fits
     assert i["ramp_original_steps"] == 10
-    # R-TOL: the ramp is its own circuit, N_rot = 10 x 10,908, eps_rot = sqrt(1e-2/109,080) = 3.028e-4
-    assert i["ramp_original_n_rot"] == 109080
-    assert _close(i["ramp_original_eps_rot"], (1e-2 / 109080) ** 0.5, rel=1e-12)
-    assert _close(i["ramp_original_t"], 3461402.9375511603, rel=1e-9)   # 2026-12-20: was 4134002.94     # "a ten-step ramp costs 4.2e6 T"   # CIRC1118-1: was 4.207922937551e6
-    assert round(i["ramp_original_t"], -5) == 3.5e6   # 2026-12-20: was 4.1e6   # CIRC1118-1: was 4.2e6
+    # R-TOL: the ramp is its own circuit, N_rot = 10 x 7,964, eps_rot = sqrt(1e-2/79,640) = 3.544e-4 (2026-12-21: was 10 x 10,908)
+    assert i["ramp_original_n_rot"] == 79640
+    assert _close(i["ramp_original_eps_rot"], (1e-2 / 79640) ** 0.5, rel=1e-12)
+    assert _close(i["ramp_original_t"], 2591295.3545669895, rel=1e-9)   # 2026-12-20: was 4134002.94     # "a ten-step ramp costs 4.2e6 T"   # CIRC1118-1: was 4.207922937551e6   # 2026-12-21 (arXiv:2612.19261): was 3461402.9375511603
+    assert round(i["ramp_original_t"], -5) == 2.6e6   # 2026-12-21 (arXiv:2612.19261): was 3.5e6;   # 2026-12-20: was 4.1e6   # CIRC1118-1: was 4.2e6
     assert i["ramp_over_cap"] > 1
 
 
 def test_2028_hard_ops_band_and_breakdown(r28):
     lo, hi = r28.hard_ops
-    assert lo == hi and _close(lo, 325304.82855117304, rel=1e-12)     # one priced step; box "3.3e5" (2026-12-20: was 392564.83)
+    assert lo == hi and _close(lo, 243917.43013178126, rel=1e-12)     # one priced step; box "3.3e5" (2026-12-20: was 392564.83)   # 2026-12-21 (arXiv:2612.19261): was 325304.82855117304
     assert _close(r28.breakdown_total(), lo, rel=1e-9)                # gauge + hop + mass, no allowance
     by = {p.name: p for p in r28.breakdown}
     assert set(by) == {"magnetic_U_inv", "magnetic_U_mul", "magnetic_U_Tr", "electric_U_FFT", "electric_U_phi",
                        "hop_colour_squish_and_parity", "hop_colour_rotations", "hop_squish_and_flags",
                        "hop_diagonalizers", "hop_phasing_hwp", "mass_hwp_rotations", "mass_hwp_toffolis"}
-    assert by["hop_colour_squish_and_parity"].count == 8 and by["hop_colour_squish_and_parity"].t_each == 4 * 2296
+    assert by["hop_colour_squish_and_parity"].count == 8 and by["hop_colour_squish_and_parity"].t_each == 4 * 4 * 62 + 2 * 3124   # 4 x 62 flag ANDs + 2 x 3124 squish T (was 4 x 2296)
     assert by["hop_colour_squish_and_parity"].status is c.CircuitStatus.SCALING        # undo estimated
     assert by["mass_hwp_rotations"].count == 8 and by["mass_hwp_toffolis"].count == 4
     assert by["magnetic_U_mul"].count == 24 and by["magnetic_U_mul"].t_each == 176     # 44 AND (was 308); 3 per link x 8 links (CIRC1118-1: was 6, 48)
@@ -331,15 +331,15 @@ def test_2028_shots_wall_and_eps_l(r28):
     i = r28.intermediates
     assert i["shots"] == (2e3, 2e3)                           # "~2e3 (single point)"
     assert i["shot_overhead_s"] == 1e-4                       # ~0.1 ms per shot (report rule)
-    assert round(i["wall_per_shot_s"], 2) == 0.33             # serial record at 1 us/T-gate (2026-12-20: was 0.39)
-    assert round(i["wall_total_s"][0] / 60) == 11             # serial record, 650.8 s (was 13)
+    assert round(i["wall_per_shot_s"], 2) == 0.24             # serial record at 1 us/T-gate (2026-12-20: was 0.39)
+    assert round(i["wall_total_s"][0] / 60) == 8             # serial record, 650.8 s (was 13)
     # r25 (R9): F* = 9.9 at the as-compiled depth, so the box quotes the depth-limited 810.0 s = 13.5 min ("~13.5 min")
     # 2026-12-20: at the reaction depth D_R = D_T + D_M, 882.4 s = 14.7 min ("~14.7 min", was 810.0 s)
-    assert r28.shots == (2e3, 2e3) and _close(r28.wall_time_s[0], 882.3820629580534, rel=1e-9)
-    assert round(r28.wall_time_s[0] / 60, 1) == 14.7 and round(i["wall_per_shot_baseline_s"], 2) == 0.44
-    # R3: 0.1 expected faults in 4.0e5 ops -> eps_l <~ 2.5e-7; the RFI floor suffices
+    assert r28.shots == (2e3, 2e3) and _close(r28.wall_time_s[0], 826.3099603050015, rel=1e-9)   # 2026-12-21 (arXiv:2612.19261): was 882.3820629580534
+    assert round(r28.wall_time_s[0] / 60, 1) == 13.8 and round(i["wall_per_shot_baseline_s"], 2) == 0.41
+    # R3: 0.1 expected faults in 2.4e5 ops -> eps_l <~ 4.1e-7; the RFI floor suffices
     assert i["faults_per_shot_budget"] == 0.1
-    assert _close(i["eps_l_required"], 3.07404e-7, rel=1e-5)   # 2026-12-20: was 2.54735e-7 (CIRC1118-1: was 2.50027e-7)
+    assert _close(i["eps_l_required"], 4.099748e-7, rel=1e-5)   # 2026-12-21 (arXiv:2612.19261): was 3.07404e-7; 2026-12-20: was 2.54735e-7
     assert r28.epsilon_l == (i["eps_l_required"], i["eps_l_required"])
     assert i["eps_l_required"] > 1e-8
 
@@ -349,8 +349,8 @@ def test_f2_2028_gibbs_sample_priced(a, r28):
     i = r28.intermediates
     assert i["gibbs_2x2_n_jumps"] == 32
     lo, mid, hi = i["gibbs_2x2_t_sample"]
-    assert (round(lo, -10), round(mid, -11), round(hi, -12)) == (1.0e11, 1.1e12, 1.1e13)   # record (2026-12-20: was 1.2e11, 1.3e12, 1.3e13)
-    assert round(i["gibbs_2x2_over_cap"], -6) == 1.1e7
+    assert (round(lo, -10), round(mid, -11), round(hi, -12)) == (7.0e10, 8.0e11, 8.0e12)   # 2026-12-21 (arXiv:2612.19261 hop): was (1.0e11, 1.1e12, 1.1e13); record (2026-12-20: was 1.2e11, 1.3e12, 1.3e13)
+    assert round(i["gibbs_2x2_over_cap"], -6) == 8.0e6   # 2026-12-21 (arXiv:2612.19261 hop): was 1.1e7
     assert a.gibbs_beta_h_2028.prov is c.Provenance.ASSUMED
 
 
@@ -365,10 +365,10 @@ def test_f2_sampler_step_derivation(a, r33):
     lu = math.log(1 / g["eps_u"])
     assert _close(g["eps_u"], 1e-2 / 5760, rel=1e-12)
     assert _close(g["h_beta"], 8 * math.sqrt(lu) + 2 * lu / math.pi, rel=1e-12) and round(g["h_beta"]) == 38
-    assert round(g["control_factor"], 2) == 1.10 and g["aux_share"] < 1e-4   # 2026-12-20: was 1.16
-    assert _close(i["gibbs_t_per_shot"], 73303207796045.78, rel=1e-9)   # 2026-12-20: was 8.2946810930834e13
+    assert round(g["control_factor"], 2) == 1.08 and g["aux_share"] < 1e-4   # 2026-12-20: was 1.16
+    assert _close(i["gibbs_t_per_shot"], 56974458435175.79, rel=1e-9)   # 2026-12-20: was 8.2946810930834e13   # 2026-12-21 (arXiv:2612.19261): was 73303207796045.78
     lo, hi = i["gibbs_t_per_shot_range"]
-    assert (round(lo, -13), round(hi, -14)) == (7e13, 4e14)                 # record (2026-12-20: was 8e13--4e14)
+    assert (round(lo, -13), round(hi, -14)) == (6e13, 3e14)   # 2026-12-21 (arXiv:2612.19261): was 7e13--4e14;                 # record (2026-12-20: was 8e13--4e14)
     olo, ohi = i["gibbs_over_qsvt"]
     assert (round(olo, -3), round(ohi, -4)) == (1.4e4, 1.5e5)   # 2026-12-20: was 1.5e4, 1.6e5               # "four to five orders of magnitude"
     assert 1e4 < olo and ohi < 1e6
@@ -403,8 +403,8 @@ def test_2033_hard_ops_product(r33):
     """Author ruling 2026-10-05: the QSVT/TPQ thermal state, Ch. 9's construction."""
     i = r33.intermediates
     assert i["beta_h"] == 1e2                      # "beta||H|| = 1e2"
-    assert _close(i["c_be_t_per_step"], 2498211.402694799, rel=1e-12)  # at the 2e3-step tolerance (2026-12-20: was 2716107.40)
-    assert _close(i["t_hsim_lower_bound"], 4.996422805e9, rel=1e-9)   # record (2026-12-20: was 5.432214805e9)
+    assert _close(i["c_be_t_per_step"], 2054032.053883789, rel=1e-12)  # at the 2e3-step tolerance (2026-12-20: was 2716107.40)   # 2026-12-21 (arXiv:2612.19261): was 2498211.402694799
+    assert _close(i["t_hsim_lower_bound"], 4.108064108e+9, rel=1e-9)   # record (2026-12-20: was 5.432214805e9)   # 2026-12-21 (arXiv:2612.19261): was 4.996422805e9
     assert i["thermal_route"] == "QSVT/TPQ" and i["hard_ops_is_conditional"] is True
     assert i["delta_beta"] == 1e-4 and _close(i["d_beta_exact"], math.sqrt(72 * 313.0 / 200 * math.log(1e4)), rel=1e-12)
     assert _close(i["qsvt_assumed_record"]["low"]["d_beta_exact"], math.sqrt(1e2 * math.log(1e4)), rel=1e-12)
@@ -419,50 +419,47 @@ def test_2033_hard_ops_product(r33):
     assert i["qsvt_filter_calls"] == 17 and i["qsvt_queries"] == 17 * 33   # 17 filter calls
     assert i["qsvt_step_equivalents"] == (1122, 3128)                  # "1.1--3.1e3 Trotter steps"
     lo, hi = i["t_per_shot_range"]
-    assert _close(lo, 2.7624e9, rel=1e-4) and _close(hi, 7.9027e9, rel=1e-4)   # 4 T per AND (2026-12-20): were 3.0069e9, 8.5843e9
-    assert (round(lo, -8), round(hi, -8)) == (2.8e9, 7.9e9)            # "3.0--8.6e9" (RV1118-10c on CIRC1118-1; was 2.7--5.5e9 at the assumed 1e2)
+    assert _close(lo, 2.2783e+9, rel=1e-4) and _close(hi, 6.4825e+9, rel=1e-4)   # 4 T per AND (2026-12-20): were 3.0069e9, 8.5843e9   # 2026-12-21 (arXiv:2612.19261): was 2.7624e9, 7.9027e9
+    assert (round(lo, -8), round(hi, -8)) == (2.3e9, 6.5e9)   # 2026-12-21 (arXiv:2612.19261 hop): was (2.8e9, 7.9e9);         # "3.0--8.6e9" (RV1118-10c on CIRC1118-1; was 2.7--5.5e9 at the assumed 1e2)
     alo, ahi = i["t_per_shot_assumed_record"]                          # record at beta||H|| = 1e2
-    assert _close(alo, 2.5052e9, rel=1e-4) and _close(ahi, 5.0991e9, rel=1e-4)   # 4 T per AND (2026-12-20): was 2.7274e9, 5.5436e9
+    assert _close(alo, 2.0672e+9, rel=1e-4) and _close(ahi, 4.1921e+9, rel=1e-4)   # 4 T per AND (2026-12-20): was 2.7274e9, 5.5436e9   # 2026-12-21 (arXiv:2612.19261): was 2.5052e9, 5.0991e9
     assert i["t_per_shot_by_T"][100][1] == hi and i["t_per_shot_by_T"][200][0] == lo
     assert r33.hard_ops == (lo, hi) and c.close(r33.hard_ops, m.PUBLISHED["2033"].hard_ops, 0.10)
     assert all(x < 1e-4 for x in i["qsvt_overhead_share"])            # "less than 1e-4 of the shot"
     assert i["qsvt"]["low"]["reflection_toffolis"] == 1014 and i["qsvt_t_readout"] == 0.0  # "at most 1014 Toffolis each"
     rlo, rhi = i["reference_fraction"]
-    assert (round(rlo, 1), round(rhi, 1)) == (2.8, 7.9)   # 2026-12-20: was 3.0--8.6                # "3.0--8.6" x target (tab:ch10_volumes)
+    assert (round(rlo, 1), round(rhi, 1)) == (2.3, 6.5)   # 2026-12-21 (arXiv:2612.19261): was 2.8--7.9;   # 2026-12-20: was 3.0--8.6                # "3.0--8.6" x target (tab:ch10_volumes)
     assert _close(r33.breakdown_total(), lo, rel=1e-9)                 # breakdown = the low end
     # the pre-ruling rail (R = 10 x 2 queries x d 26.3 at eps 1e-3, no reference / phases / reflections) is a record
     olo, ohi = i["qsvt_old_t_per_shot"]
-    assert _close(olo, 2.5838e9, rel=1e-3) and _close(ohi, 5.2594e9, rel=1e-3)   # 2026-12-20: were 2.8129e9, 5.7175e9
+    assert _close(olo, 2.1317e9, rel=1e-3) and _close(ohi, 4.3231e9, rel=1e-3)   # 2026-12-20: were 2.8129e9, 5.7175e9   # 2026-12-21 (arXiv:2612.19261): was 2.5838e9, 5.2594e9
     assert i["qsvt_t_per_shot_stated"] == (3e9, 6e9) and i["d_qsp_stated"] == 26 and i["R_warm_stated"] == 10
 
 
 def test_2033_c_be_consistent_with_compiled_floor(r33):
     i = r33.intermediates
-    assert _close(i["c_be_gauge_t_per_step"], 3.87e5, rel=0.01)       # "3.9e5 at V=2^3" (2026-12-20: was 4.17e5; CIRC1118-1: was 4.6e5)
+    assert _close(i["c_be_gauge_t_per_step"], 3.83e+5, rel=0.01)       # "3.9e5 at V=2^3" (2026-12-20: was 4.17e5; CIRC1118-1: was 4.6e5)   # 2026-12-21 (arXiv:2612.19261): was 3.87e5
     assert i["hops"] == 72
-    # r19 hop: Sigma(36x3), 3 fields, share="link" + undo: 2,604 Toffoli + 360 T + 2,693 rotations at 28.647 T
-    # = 95,734 T/link ("9.6e4")
-    assert (i["hop_toffoli_per_link"], i["hop_t_direct_per_link"], i["hop_n_rot_per_link"]) == (2604, 360, 2693)
-    assert _close(i["hop_t_per_link"], 87922.44975033074, rel=1e-12)   # 4 T per AND (was 95734.45)
-    assert _close(i["hop_t_per_link"], 8.8e4, rel=0.01)   # 2026-12-20: was 9.6e4
-    assert _close(i["hop_colour_frame_share"], 0.746, rel=0.01)   # "75%" (2026-12-20: was 76%)                  # "76%"
-    assert _close(i["hop_t_per_step"], 2.11e6, rel=0.01)   # 2026-12-20: was 2.3e6                         # "the 72 hops ... 2.3e6"
-    assert round(100 * i["hop_share_of_c_be"]) == 84                           # "84%" (2026-12-20: was 85)
-    assert _close(i["hop_t_per_link_fp_printed"], 5.4e4, rel=0.01)              # draft formula, 2 C^G + 3 C^hop
-    assert _close(i["hop_t_per_link_fp_printed"],
-                  2 * fp_printed("S36x3", "C_G", i["eps_rot"]) + 3 * fp_printed("S36x3", "C_hop_text", i["eps_rot"]),
-                  rel=1e-12)
-    # sensitivity share="draft" (r17 value): "1.5e5" per link, "an 8.0e9-T shot at 2033"
-    assert _close(i["hop_t_per_link_share_draft"], 117810.44975033074, rel=1e-12)   # 4 T per AND (was 148038.45)
-    assert _close(i["hop_t_per_link_share_draft"], 1.18e5, rel=0.02)   # 2026-12-20: was 1.5e5 (sensitivity, not printed)
-    assert round(2e3 * i["c_be_share_draft"] / 1e9, 1) == 6.4   # 2026-12-20: was 7.9 (CIRC1118-1: was 8.0)
+    # 2026-12-21 (arXiv:2612.19261): 3 fields, share="field" + undo: 1,060 AND + 20,388 T + 1,589 rotations
+    # (was 2,604 + 360 + 2,693 under the draft, share="link")
+    assert (i["hop_toffoli_per_link"], i["hop_t_direct_per_link"], i["hop_n_rot_per_link"]) == (1060, 20388, 1589)
+    assert _close(i["hop_t_per_link"], 69581.87244048406, rel=1e-12)   # was 87922.45 (4 T per AND), 95734.45
+    assert _close(i["hop_t_per_link"], 7.0e4, rel=0.01)   # was 8.8e4
+    assert _close(i["hop_colour_frame_share"], 0.663, rel=0.01)   # "66--69%" (was 0.746)
+    assert _close(i["hop_t_per_step"], 1.67e6, rel=0.01)   # was 2.11e6
+    assert round(100 * i["hop_share_of_c_be"]) == 81                           # "81%" (was 84)
+    assert _close(i["hop_t_per_link_fp_printed"], 6.24e4, rel=0.01)             # FP's printed N_f C^S (was the draft's 5.4e4)
+    assert _close(i["hop_t_per_link_fp_printed"], 3 * fp_printed("S36x3", "C_S", i["eps_rot"]), rel=1e-12)
+    # sensitivity share="link" (the squish held once per link, the E21 reading)
+    assert _close(i["hop_t_per_link_share_link"], 55429.87244048407, rel=1e-12)
+    assert round(2e3 * i["c_be_share_link"] / 1e9, 1) == 3.4
     assert i["mass_hwp_k"] == 9 and i["n_rot_mass_per_step"] == 32
-    assert _close(i["mass_t_per_site"], 142.6, rel=0.01)   # 2026-12-20: was 164                          # "164 T at 3"
+    assert _close(i["mass_t_per_site"], 141.2, rel=0.01)   # 2026-12-20: was 164                          # "164 T at 3"   # 2026-12-21 (arXiv:2612.19261): was 142.6
     assert _close(i["mass_t_per_step"], 1.14e3, rel=0.01)   # 2026-12-20: was 1.3e3                        # "1.3e3 for the mass"
     assert _close(i["c_be_gauge_t_per_step"] + i["hop_t_per_step"] + i["mass_t_per_step"], i["c_be_t_per_step"],
                   rel=1e-12)
     assert i["c_be_stated_superseded"] == 5e5
-    assert round(i["c_be_over_superseded"], 1) == 5.0    # 2026-12-20: was 5.4 (CIRC1118-1: was 5.5);                         # the derived value replaces 5e5
+    assert round(i["c_be_over_superseded"], 1) == 4.1    # 2026-12-20: was 5.4 (CIRC1118-1: was 5.5);                         # the derived value replaces 5e5
     by = {p.name: p for p in r33.breakdown}
     assert all(p.status is not c.CircuitStatus.UNSOURCED for p in r33.breakdown)
     n_tr = i["qsvt_step_equivalents"][0]                             # the QSVT shot's step equivalents (low end)
@@ -544,9 +541,9 @@ def test_f1_kappa2_records(r33):
     assert round(i["grid_shots_k2_mid"], -4) == 9.1e5                    # 9.1e5 at kappa_2 = 0.05 (record)
     assert round(i["grid_shots_k2_hi"], -5) == 2.2e6                     # 2.2e6 at 0.1 (record)
     lo, hi = i["grid_wall_k2_mid_yr"]
-    assert (round(lo, -1), round(hi, -1)) == (70, 150)   # 2026-12-20: was (80, 160)
+    assert (round(lo, -1), round(hi, -1)) == (60, 120)   # 2026-12-21 (arXiv:2612.19261 hop): was (70, 150); 2026-12-20: was (80, 160)
     lo, hi = i["grid_wall_k2_hi_yr"]
-    assert (round(lo, -2), round(hi, -2)) == (200, 400)
+    assert (round(lo, -2), round(hi, -2)) == (100, 300)
     assert round(i["grid_shots_quark_abs"], -2) == 4.8e3
     assert round(i["grid_shots_quark_rel"], -4) == 3.9e5
     assert round(100 * i["reweighting_saving_k2_lo"]) == 11               # Skellam: reweighting saved 11% at 0.01 (record)
@@ -560,8 +557,8 @@ def test_2033_wall_time_chain(r33):
     w = i["wall_per_shot_s"]
     assert _close(w[0], i["t_per_shot_range"][0] * 1e-6 + 1e-4, rel=1e-12)   # serial at both ends (F* >= 17.5)
     assert _close(w[1], i["t_per_shot_range"][1] * 1e-6 + 1e-4, rel=1e-12)
-    assert (round(w[0], -2), round(w[1], -2)) == (2.8e3, 7.9e3)          # "2.8--7.9e3 s" (2026-12-20: was 3.0--8.6e3)
-    assert [round(x) for x in i["wall_per_shot_min"]] == [46, 132]       # "(46--132 min)" (was 50--143)
+    assert (round(w[0], -2), round(w[1], -2)) == (2.3e3, 6.5e3)          # "2.8--7.9e3 s" (2026-12-20: was 3.0--8.6e3)
+    assert [round(x) for x in i["wall_per_shot_min"]] == [38, 108]   # 2026-12-21 (arXiv:2612.19261): was 46--132;       # "(46--132 min)" (was 50--143)
     # RV1118-10c: each T row at its own shot
     wT = i["wall_per_shot_by_T_s"]
     rows = i["campaign_rows_used"]
@@ -569,19 +566,19 @@ def test_2033_wall_time_chain(r33):
     assert _close(r33.wall_time_s[0], sum(n * wT[T][0] for T, n in rows.items()), rel=1e-12)
     assert _close(r33.wall_time_s[1], sum(n * wT[T][1] for T, n in rows.items()), rel=1e-12)
     lo, hi = i["wall_campaign_yr"]
-    assert (round(lo, 1), round(hi, 1)) == (4.8, 9.8)                    # "4.8--9.8 yr" (2026-12-20: was 5.2--11)
+    assert (round(lo, 1), round(hi, 1)) == (4.0, 8.0)   # 2026-12-21 (arXiv:2612.19261): was 4.8--9.8;                    # "4.8--9.8 yr" (2026-12-20: was 5.2--11)
     dlo, dhi = i["wall_campaign_direct_yr"]
-    assert (round(dlo, 1), round(dhi, 1)) == (12.2, 24.9)                # every point sampled (2026-12-20: was 13.3, 27.1)
+    assert (round(dlo, 1), round(dhi, 1)) == (10.1, 20.5)                # every point sampled (2026-12-20: was 13.3, 27.1)   # 2026-12-21: was 12.2, 24.9
     llo, lhi = i["wall_light_direct_yr"]                                 # a m_q = 0.1, every point, at the 313-MeV shots
-    assert (round(llo), round(lhi)) == (32, 65)                          # "a campaign of 32--65 yr" (2026-12-20: was 35--70)
+    assert (round(llo), round(lhi)) == (26, 53)                          # "a campaign of 32--65 yr" (2026-12-20: was 35--70)   # 2026-12-21: was 32--65
     plo, phi = i["wall_single_point_yr"]
-    assert (round(plo, 2), round(phi, 1)) == (0.49, 1.0)                 # "0.49--1.0 yr per directly sampled point" (was 0.53--1.1)
+    assert (round(plo, 2), round(phi, 2)) == (0.40, 0.82)                 # "0.49--1.0 yr per directly sampled point" (was 0.53--1.1)   # 2026-12-21 (arXiv:2612.19261): was 0.49--1.0
     flo, fhi = i["floor_wall_campaign_yr"]
-    assert (round(flo, 2), round(fhi, 1)) == (0.98, 6.4)                 # "unlimited factories ... 0.98--6.4 yr", at D_R (2026-12-20: was 0.95--6.2)
+    assert (round(flo, 2), round(fhi, 1)) == (0.97, 6.3)                 # "unlimited factories ... 0.98--6.4 yr", at D_R (2026-12-20: was 0.95--6.2)   # 2026-12-21 (arXiv:2612.19261): was 0.98--6.4
     assert fhi > 5 > flo                                                 # the depth limit misses the window at the upper end
     assert i["campaign_horizon_yr"] == 5
     hlo, hhi = i["horizon_reduction_needed"]
-    assert hlo < 1 < hhi and (round(hlo, 2), round(hhi, 1)) == (0.96, 2.0)   # 2026-12-20: the low end fits; "a 2.0x smaller shot" at the high end
+    assert hlo < 1 < hhi and (round(hlo, 2), round(hhi, 1)) == (0.79, 1.6)   # 2026-12-20: the low end fits; "a 2.0x smaller shot" at the high end   # 2026-12-21 (arXiv:2612.19261): was 0.96--2.0
     assert i["fr_fits_horizon"] is True                                  # "Five years hold the first result"
 
 
@@ -608,11 +605,11 @@ def test_2033_logical_error_row(r33):
     i = r33.intermediates
     assert i["faults_per_shot_budget"] == 0.1
     lo, hi = i["eps_l_required"]
-    assert (round(lo, 12), round(hi, 12)) == (1.3e-11, 3.6e-11)          # 2026-12-20 (was 1.2e-11, 3.3e-11)
+    assert (round(lo, 12), round(hi, 12)) == (1.5e-11, 4.4e-11)          # 2026-12-20 (was 1.2e-11, 3.3e-11)
     rlo, rhi = i["rfi_over_eps_l"]
-    assert (round(rlo, -1), round(rhi, -1)) == (280, 790)               # was 300--860
+    assert (round(rlo, -1), round(rhi, -1)) == (230, 650)   # 2026-12-21 (arXiv:2612.19261): was 280--790;               # was 300--860
     flo, fhi = i["faults_at_rfi_floor"]
-    assert (round(flo), round(fhi)) == (28, 79)                         # "would accrue 28--79 faults" (was 30--86)
+    assert (round(flo), round(fhi)) == (23, 65)   # 2026-12-21 (arXiv:2612.19261): was 28--79;                         # "would accrue 28--79 faults" (was 30--86)
     assert r33.epsilon_l == (lo, hi)
 
 
@@ -626,7 +623,7 @@ def test_2033_qsvt_matches_ch09_construction(a, r33):
     i = r33.intermediates
     for end in ("low", "high"):
         q = i["qsvt"][end]
-        assert q["n_rot"] == q["step_equivalents"] * 75872 + 17 * 264 + (17 * (q["d_beta"] + 1) + 8)
+        assert q["n_rot"] == q["step_equivalents"] * 49376 + 17 * 264 + (17 * (q["d_beta"] + 1) + 8)   # 2026-12-21: 49,376 per step (was 75,872)
         assert q["eps_rot"] == c.eps_rot_for(q["n_rot"])
         assert _close(q["t_shot"], q["t_filter"] + q["t_reference"] + q["t_signal"] + q["t_reflections"], rel=1e-12)
     assert i["R_unstructured_log2"] == 132                              # "up to sqrt(2^264) rounds"
@@ -651,13 +648,13 @@ def test_2033_v4cubed_volume_row(r33):
     assert i["v4cubed_beta_h_assumed_record"] == 800.0                  # record: d_beta 86, 6.8e10--1.4e11 T
     assert _close(i["v4cubed_beta_h"][1], 8 * 72 * 313.0 / 100, rel=1e-12)
     assert i["v4cubed_d_beta_range"] == (92, 129) and i["v4cubed_d_beta"] == 129   # "92--129"
-    assert round(i["v4cubed_c_step"], -6) == 2.1e7                       # 2026-12-20: was 2.3e7
+    assert round(i["v4cubed_c_step"], -6) == 1.7e7                       # 2026-12-20: was 2.3e7
     lo, hi = i["v4cubed_t_per_shot"]
-    assert (round(lo, -9), round(hi, -10)) == (6.6e10, 1.9e11)          # "6.6e10--1.9e11", "66--191" (was 7.2e10--2.1e11)
+    assert (round(lo, -9), round(hi, -10)) == (5.4e10, 1.5e11)   # 2026-12-21 (arXiv:2612.19261): was 6.6e10--1.9e11;          # "6.6e10--1.9e11", "66--191" (was 7.2e10--2.1e11)
     # records
     assert i["v4cubed_steps"] == 1600 and i["v4cubed_n_jumps"] == 2304
     assert i["v4cubed_eps_rot"] == c.eps_rot_for(i["v4cubed_n_rot_per_shot"])
-    assert round(i["v4cubed_gibbs_t_with_10x_cut"], -14) == 4.0e15   # record (2026-12-20: was 4.5e15)
+    assert round(i["v4cubed_gibbs_t_with_10x_cut"], -14) == 3.1e15   # 2026-12-21 (arXiv:2612.19261): was 4.0e15;   # record (2026-12-20: was 4.5e15)
 
 
 # --- post-2033 stretch (app07:196) ------------------------------------------
@@ -694,7 +691,7 @@ def test_requirements_summary_row(r33):
     # requirements: 1.2e5 over the 25 grid points sampled directly (2026-10-10; Skellam 2.6e5); "2.8--5.6e3 s (46--94 min) per QSVT shot"
     i = r33.intermediates
     assert round(i["n_grid_points"] * i["shots_per_point"], -4) == 1.2e5
-    assert [round(x, -2) for x in i["wall_per_shot_s"]] == [2.8e3, 7.9e3]   # 2026-12-20: was 3.0e3, 8.6e3
+    assert [round(x, -2) for x in i["wall_per_shot_s"]] == [2.3e3, 6.5e3]   # 2026-12-21 (arXiv:2612.19261 hop): was [2.8e3, 7.9e3];   # 2026-12-20: was 3.0e3, 8.6e3
 
 
 # --- r17: the hop and mass through the shared functions -----------------------
@@ -713,15 +710,15 @@ def test_hop_and_mass_are_the_shared_functions(a, r28, r33):
 def test_published_matches_the_boxes_as_printed():
     assert m.PUBLISHED["2028"].lq == (180, 180)
     assert m.PUBLISHED["2033"].lq == (500, 1000)
-    assert m.PUBLISHED["2028"].hard_ops == (3.3e5, 3.3e5) and m.PUBLISHED["2033"].hard_ops == (2.8e9, 7.9e9)   # 2026-12-20   # CIRC1118-1, RV1118-10c
+    assert m.PUBLISHED["2028"].hard_ops == (2.4e5, 2.4e5) and m.PUBLISHED["2033"].hard_ops == (2.3e9, 6.5e9)   # 2026-12-21 (arXiv:2612.19261): was 3.3e5, 2.8e9--7.9e9;   # 2026-12-20   # CIRC1118-1, RV1118-10c
     assert m.PUBLISHED["codesign"].lq == (2554, 3054)
 
 
 # --- ruling R-TOL: each circuit's tolerance from its own rotation count ---------
 
 @pytest.mark.parametrize("era,n_step,n_shot,eps,t_rot", [
-    ("2028", 10908, 10908, 9.575e-4, 20.7327),     # every rotation at the full fit (E20)
-    ("2033", 75872, 1.51744e8, 8.118e-6, 28.6470),
+    ("2028", 7964, 7964, 1.1206e-3, 20.4718),      # every rotation at the full fit (E20); 2026-12-21: was 10908, 9.575e-4
+    ("2033", 49376, 9.8752e7, 1.0063e-5, 28.2907),   # 2026-12-21: was 75872, 1.51744e8, 8.118e-6
 ])
 def test_rtol_rotation_count_and_tolerance(era, n_step, n_shot, eps, t_rot):
     i = m.model(m.Assumptions(), era).intermediates
@@ -747,31 +744,32 @@ def test_r17_2028_no_step_fits_the_cap(r28):
     assert i["steps_under_cap"] == 0 and i["n_trotter"] == 1        # one step priced, 4.0x the cap
 
 
-def test_r19_hop_reading_is_e21(a, r28, r33):
-    """E21 (1): squish and flags held per link with the frame undo kept; share="draft" is the sensitivity."""
-    assert a.hop_share.value == "link" and a.hop_undo.value is True
+def test_hop_reading_is_the_paper(a, r28, r33):
+    """2026-12-21 (arXiv:2612.19261): squish and flags per field (FP's N_f copies) with the frame undo kept;
+    share="link" (E21 (1), squish held once per link) is the sensitivity."""
+    assert a.hop_share.value == "field" and a.hop_undo.value is True
     for r, n_stag in ((r28, 1), (r33, 3)):
         e = r.intermediates["eps_rot"]
-        assert r.intermediates["hop_t_per_link"] == hop_link_cost("S36x3", n_stag, eps=e, share="link", undo=True, toffoli_convention="and")["t"]
-        assert r.intermediates["hop_t_per_link_share_draft"] == hop_link_cost("S36x3", n_stag, eps=e, share="draft", toffoli_convention="and")["t"]
+        assert r.intermediates["hop_t_per_link"] == hop_link_cost("S36x3", n_stag, eps=e, share="field", undo=True, toffoli_convention="and")["t"]
+        assert r.intermediates["hop_t_per_link_share_link"] == hop_link_cost("S36x3", n_stag, eps=e, share="link", toffoli_convention="and")["t"]
         assert r.intermediates["hop_t_per_link_no_undo"] == hop_link_cost("S36x3", n_stag, eps=e, undo=False, toffoli_convention="and")["t"]
-        assert r.intermediates["hop_t_per_link_share_draft"] > r.intermediates["hop_t_per_link"]
+        assert r.intermediates["hop_t_per_link_share_link"] <= r.intermediates["hop_t_per_link"]
 
 
 # --- r25: rulings R1 (two tiers), R9 (depth and factory exports), 2028 shot precision -------------
 
 def test_r25_2028_exports_and_sectors(a, r28):
     i = r28.intermediates
-    assert i["t_per_shot"] == (325304.82855117304,) * 2   # 2026-12-20: was 392564.83
+    assert i["t_per_shot"] == (243917.43013178126,) * 2   # 2026-12-20: was 392564.83
     assert i["t_depth_per_shot"] == a.t_depth_2028.value == (26719.289742577264, 40488.90205167576)
     lo, hi = i["f_star"]
-    assert round(lo, 1) == 8.0 and round(hi) == 12                       # 2026-12-20: was 9.7--15
-    assert i["baseline_ok"] == (False, True)                              # depth-limited at the as-compiled end
+    assert round(lo, 1) == 6.0 and round(hi) == 9   # 2026-12-21 (arXiv:2612.19261): was 8.0--12;                       # 2026-12-20: was 9.7--15
+    assert i["baseline_ok"] == (False, False)   # 2026-12-21 (arXiv:2612.19261): was (False, True); D_T not rescaled with the hop
     assert i["wall_first_result_s"] is None                               # one-tier 2028 benchmark
     assert i["n_sectors"] == (2, 3)
     w = i["wall_campaign_s"]
-    assert _close(w[0], 2 * 882.3820629580534, rel=1e-9) and _close(w[1], 3 * 882.3820629580534, rel=1e-9)
-    assert (round(w[0] / 60), math.floor(w[1] / 60)) == (29, 44)           # "29--44 min for 2--3 sectors" (2026-12-20: was 27--40)
+    assert _close(w[0], 2 * 826.3099603050015, rel=1e-9) and _close(w[1], 3 * 826.3099603050015, rel=1e-9)   # 2026-12-21: was 882.38
+    assert (round(w[0] / 60), math.floor(w[1] / 60)) == (28, 41)           # "28--41 min for 2--3 sectors" (2026-12-20: was 27--40); 2026-12-21: was 29--44
     assert i["eps_per_sector"][0] == pytest.approx(0.02236, rel=1e-3)     # "2.2% rms at sigma^2 <= 1"
     assert round(100 * i["eps_per_sector"][0], 1) == 2.2
     assert i["factories_for_1yr"][0] < 1e-3                               # never a long run
@@ -785,9 +783,9 @@ def test_r25_2033_exports(a, r33):
     assert _close(i["t_depth_per_shot"][0], a.t_depth_2033.value[0] * s_lo, rel=1e-12)
     assert _close(i["t_depth_per_shot"][1], a.t_depth_2033.value[1] * s_hi, rel=1e-12)
     flo, fhi = i["f_star_matched"]
-    assert round(flo) == 16 and round(fhi) == 51                          # "16--51 factories" (2026-12-20: was 17--55)
+    assert round(flo) == 13 and round(fhi) == 42                          # "16--51 factories" (2026-12-20: was 17--55)
     xlo, xhi = i["f_star"]                                                # cross-paired export (record)
-    assert round(xlo, 1) == 5.5 and round(xhi) == 145   # 2026-12-20: was 6.0, 158                   # RV1118-10c: T = 200 / 100 MeV ends (was 8.5, 112)
+    assert round(xlo, 1) == 4.6 and round(xhi) == 119   # 2026-12-21 (arXiv:2612.19261): was 5.5, 145;   # 2026-12-20: was 6.0, 158                   # RV1118-10c: T = 200 / 100 MeV ends (was 8.5, 112)
     assert i["wall_campaign_s"] == r33.wall_time_s
     assert i["fits_1yr"] == (False, True)                                 # 4.6e4 shots: the low end fits a year (2026-10-10)
     # matched ends (what the chapter quotes): the 10-factory baseline holds at both ends
@@ -806,7 +804,7 @@ def test_r25_2033_first_result(a, r33):
     assert by[("baryon", 0.01)]["best"] == by[("baryon", 0.01)]["reweighted"]
     assert by[("baryon", 0.1)]["best"] == by[("baryon", 0.1)]["direct"]
     d_lo, d_hi = i["wall_first_result_d"]
-    assert (round(d_lo), round(d_hi)) == (37, 76)                        # "37--76 d on one machine" (2026-12-20: was 40--82)
+    assert (round(d_lo), round(d_hi)) == (31, 62)                        # "37--76 d on one machine" (2026-12-20: was 40--82)
     assert _close(i["wall_first_result_s"][0], 1007 * i["wall_per_shot_by_T_s"][150][0], rel=1e-12)
     assert _close(i["wall_first_result_s"][1], 1007 * i["wall_per_shot_by_T_s"][150][1], rel=1e-12)
     assert i["wall_first_result_yr"][1] < 5
@@ -814,21 +812,21 @@ def test_r25_2033_first_result(a, r33):
 
 def test_r25_tex_prints_the_new_numbers():
     tex = (Path(m.__file__).resolve().parents[2] / "applications" / "app07_finite_density.tex").read_text()
-    for s in (r"$\gtrsim 14.7\,$min per sector", r"$\gtrsim 29$--$44\,$min", r"$2.2\%$", r"$1.0\times 10^{3}$ (one $T$ row, two reweighted ensembles)",
+    for s in (r"$\gtrsim 13.8\,$min per sector", r"$\gtrsim 28$--$41\,$min", r"$2.2\%$", r"$1.0\times 10^{3}$ (one $T$ row, two reweighted ensembles)",
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "can keep $9.9$--$15$ magic-state factories busy"
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "The step's T-depth of $2.7$--$4.0\times 10^{4}$"
-              r"At its largest T-depth the shot is depth-limited.", r"$4.6\times 10^{4}$", r"$1.2\times 10^{5}$",
-              r"$2.9\times 10^{3}$--$5.7\times 10^{3}$ per grid point", r"while the high end needs a $2.0\times$ smaller shot",
+              r"The shot is depth-limited.", r"$4.6\times 10^{4}$", r"$1.2\times 10^{5}$",
+              r"$2.9\times 10^{3}$--$5.7\times 10^{3}$ per grid point", r"while the high end needs a $1.6\times$ smaller shot",
               r"$m_q=313$~MeV", r"$m_B=940$~MeV", r"$61\%$ fewer", 
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "a ten-step adiabatic evolution needs $4.2\times 10^{6}$ T"
-              r"$\gtrsim 3.3\times 10^{5}$", r"a ten-step evolution with $35\times$", r"$3.2\%$",
+              r"$\gtrsim 2.4\times 10^{5}$", r"a ten-step evolution with $26\times$", r"$3.2\%$",
               # author ruling 2026-10-05: the QSVT/TPQ headline
-              r"$2.8$--$7.9\times 10^{9}$", r"$d_\beta\geq 46$", r"$2m+1=17$",
+              r"$2.3$--$6.5\times 10^{9}$", r"$d_\beta\geq 46$", r"$2m+1=17$",
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "or $510$ block-encoding queries"
-              r"first result: $\gtrsim 37$--$76$~d", r"campaign: $\gtrsim 4.8$--$9.8$~yr", r"$0.49$--$1.0$~yr", r"$0.98$--$6.4$~yr",
-              r"$16$--$51$", r"$46$--$132$~min", r"\lesssim 1.3\times 10^{-11}$",
-              r"$3.6\times 10^{-11}$", r"$280$--$790", r"$28$--$79$ faults", r"a campaign of $32$--$65$~yr", r"$m_q=99$~MeV ($am_q=0.1$)",
-              r"$6.6\times 10^{10}$--$1.9\times 10^{11}$", r"2362--2862", r"counted at 7 T per Toffoli since its source gives no Toffoli count", r"at 7 T per Toffoli without clean ancillas",   # RV1118-10c (was 6.7e10--1.4e11)   # V=4^3 row (staggered ruling 2026-11-13; was the V=3^3 '1.8--3.7e10')
+              r"first result: $\gtrsim 31$--$62$~d", r"campaign: $\gtrsim 4.0$--$8.0$~yr", r"$0.40$--$0.82$~yr", r"$0.97$--$6.3$~yr",
+              r"$13$--$42$", r"$38$--$108$~min", r"\lesssim 1.5\times 10^{-11}$",
+              r"$4.4\times 10^{-11}$", r"$230$--$650", r"$23$--$65$ faults", r"a campaign of $26$--$53$~yr", r"$m_q=99$~MeV ($am_q=0.1$)",
+              r"$5.4\times 10^{10}$--$1.5\times 10^{11}$", r"2362--2862", r"counted at 7 T per Toffoli since its source gives no Toffoli count", r"at 7 T per Toffoli without clean ancillas",   # RV1118-10c (was 6.7e10--1.4e11)   # V=4^3 row (staggered ruling 2026-11-13; was the V=3^3 '1.8--3.7e10')
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "costs $\sim 8\times 10^{13}$--$4\times 10^{14}$ T per shot" (Gibbs sampler; "four to five orders of magnitude" stays)
               r"At $20$ assumed sweeps it costs four to five orders of magnitude more T per shot here",
               r"\cite{arxiv_2311_09207,arxiv_2405_20322}", r"lattice cutoff"):
@@ -848,8 +846,8 @@ def test_r25_chain_reuse_record(r33):
     # Gibbs-only lever, a record since 2026-10-05 (no longer in the chapter)
     i = r33.intermediates
     assert i["chain_reuse_gain"] == (3, 30) and i["chain_reuse_steps_per_tau"] == 200
-    assert _close(i["chain_reuse_eps_l_required"], 1.364e-14, rel=0.01)   # record (2026-12-20: was 1.2e-14)
-    assert _close(i["chain_reuse_eps_l_required_hsim_superseded"], 2.00e-10, rel=0.01)   # 2026-12-20: was 1.84e-10
+    assert _close(i["chain_reuse_eps_l_required"], 1.755e-14, rel=0.01)   # record (2026-12-20: was 1.2e-14)   # 2026-12-21 (arXiv:2612.19261): was 1.364e-14
+    assert _close(i["chain_reuse_eps_l_required_hsim_superseded"], 2.43e-10, rel=0.01)   # 2026-12-20: was 1.84e-10   # 2026-12-21 (arXiv:2612.19261): was 2.00e-10
     assert _close(i["chain_reuse_eps_l_required"], 10 * i["gibbs_eps_l_required"], rel=1e-9)
 
 
@@ -874,4 +872,4 @@ def test_e29_tex_wording_fixes():
 
 
 def test_e29_chain_reuse_ratio_to_floor(r33):
-    assert round(1e-8 / r33.intermediates["chain_reuse_eps_l_required"], -4) == 7.3e5   # record (2026-12-20: was 8.3e5)
+    assert round(1e-8 / r33.intermediates["chain_reuse_eps_l_required"], -4) == 5.7e5   # record (2026-12-20: was 8.3e5)

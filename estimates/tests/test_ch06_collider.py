@@ -84,10 +84,10 @@ LOG = "apply_log/ch06_roundD.md (APPLY, needs author)"
 # ruling R-TOL: eps_rot = sqrt(eps_syn / N_rot) per circuit, eps_syn = 1e-2 (written out here, not read from common)
 EPS_SYN = 1e-2
 N28 = 3 * 1264                                   # 2028: 3 steps x 1264 synthesized rotations (r18)
-N33 = (500 * 261792, 2500 * 261792)              # 2033 (r26 J1): (300 + 2 x 1e2) and (500 + 2 x 1e3) steps x 261,792
-N33_R25 = (400 * 261792, 1500 * 261792)          # the r25 circuit (no readout ramp), record
-N33_R23 = (1100 * 261792, 2000 * 261792)         # the r23 circuit, t = 100 a (record)
-N3D = 1000 * 785920                              # 3+1D: 1e3 steps x 785,920
+N33 = (500 * 175776, 2500 * 175776)              # 2033 (r26 J1): (300 + 2 x 1e2) and (500 + 2 x 1e3) steps x 175,776 (2026-12-21, arXiv:2612.19261 hop 1589 rotations per link: was 261,792 at 2933)
+N33_R25 = (400 * 175776, 1500 * 175776)          # the r25 circuit (no readout ramp), record
+N33_R23 = (1100 * 175776, 2000 * 175776)         # the r23 circuit, t = 100 a (record)
+N3D = 1000 * 527872                              # 3+1D: 1e3 steps x 527,872 (2026-12-21: was 785,920)
 N28_PRE = 3 * 1264                               # the pre-r17 2028 circuit (3 steps, slope-only), record
 N28_R17 = 2 * 1264                               # the r17 2028 circuit (2 steps), record
 EPS = math.sqrt(EPS_SYN / N28)                   # 1.624e-3 (2028)
@@ -129,7 +129,7 @@ def near(x, y, rel):
 def test_stage_and_conventions(a, r28, r33, r3d):
     assert m.STAGE == "r26"
     assert all(r.intermediates["stage"] == "r26" for r in (r28, r33, r3d))
-    assert a.hop_share.value == "link"                         # E21 (1): squish held once per link
+    assert a.hop_share.value == "field"                        # 2026-12-21: FP's N_f copies (was 'link', E21 (1))
     assert a.link_width_source.value == "compiled"              # R1
     assert a.toffoli_convention.value == "and"                  # 2026-12-20: 4 T per AND (was R5, 7 T)
     assert c.toffoli_t(1, a.toffoli_convention.value) == 4
@@ -143,7 +143,7 @@ def test_stage_and_conventions(a, r28, r33, r3d):
     near(r28.intermediates["eps_rot"], c.eps_rot_for(N28), 1e-12)
     near(r33.intermediates["eps_rot"][0], EPS33[0], 1e-12); near(r33.intermediates["eps_rot"][1], EPS33[1], 1e-12)
     near(r3d.intermediates["eps_rot"], EPS3D, 1e-12)
-    near(EPS, 1.624e-3, 1e-3); near(EPS33[0], 8.741e-6, 1e-3); near(EPS33[1], 3.909e-6, 1e-3); near(EPS3D, 3.567e-6, 1e-3)
+    near(EPS, 1.624e-3, 1e-3); near(EPS33[0], 1.067e-5, 1e-3); near(EPS33[1], 4.770e-6, 1e-3); near(EPS3D, 4.352e-6, 1e-3)   # 2026-12-21 (arXiv:2612.19261): was 8.741e-6, 3.909e-6, 3.567e-6
     assert a.t_gate_s.value == 1e-6                             # R8: 1 us per T-gate (main-overview:47); R9 name
     assert not hasattr(a, "gate_time_s")
     assert a.clean_shot_faults.value == 0.1                     # R3
@@ -152,12 +152,12 @@ def test_stage_and_conventions(a, r28, r33, r3d):
     near(r28.intermediates["t_per_rotation_report"], 1.15 * L2 + 9.2, 1e-12)   # every rotation (E20)
     near(r28.intermediates["t_per_rotation_papers"], 10.656, 1e-4)             # legacy record (slope-only), not printed
     near(r28.intermediates["t_per_rotation_report"], 19.856, 1e-4)             # '19.9 T per rotation'
-    near(r33.intermediates["t_per_rotation_papers"][0], 19.324, 1e-4)         # legacy record
-    near(r33.intermediates["t_per_rotation_papers"][1], 20.660, 1e-4)
-    near(r33.intermediates["t_per_rotation_report"][0], 28.524, 1e-4)         # '28.5--29.9 T' (r26; r25 28.3--29.4)
-    near(r33.intermediates["t_per_rotation_report"][1], 29.860, 1e-4)
-    near(r3d.intermediates["t_per_rotation_papers"], 20.811, 1e-4)            # legacy record
-    near(r3d.intermediates["t_per_rotation_report"], 30.011, 1e-4)            # '30.0 T'
+    near(r33.intermediates["t_per_rotation_papers"][0], 18.994, 1e-4)         # legacy record   # 2026-12-21 (arXiv:2612.19261): was 19.324
+    near(r33.intermediates["t_per_rotation_papers"][1], 20.329, 1e-4)   # 2026-12-21 (arXiv:2612.19261): was 20.660
+    near(r33.intermediates["t_per_rotation_report"][0], 28.194, 1e-4)         # '28.5--29.9 T' (r26; r25 28.3--29.4)   # 2026-12-21 (arXiv:2612.19261): was 28.524
+    near(r33.intermediates["t_per_rotation_report"][1], 29.529, 1e-4)   # 2026-12-21 (arXiv:2612.19261): was 29.860
+    near(r3d.intermediates["t_per_rotation_papers"], 20.481, 1e-4)            # legacy record   # 2026-12-21 (arXiv:2612.19261): was 20.811
+    near(r3d.intermediates["t_per_rotation_report"], 29.681, 1e-4)            # '30.0 T'   # 2026-12-21 (arXiv:2612.19261): was 30.011
     assert a.synthesis_errors.value == "incoherent"             # randomized synthesis, N eps^2 (E2, R-TOL)
 
 
@@ -191,7 +191,7 @@ def test_working_assumptions_are_tagged_assumed(a):
     assert a.hadamard_amplitude.prov is c.Provenance.ASSUMED and a.hadamard_amplitude.value == (0.05, 0.2)
     # what is not the chapter's is tagged as such
     assert a.lambda_qcd_GeV.prov is c.Provenance.ASSUMED and "NOT IN THE CHAPTER" in a.lambda_qcd_GeV.note
-    assert a.draft_hop_S72x3_t_const.prov is c.Provenance.UNCITED and "UNPUBLISHED DRAFT" in a.draft_hop_S72x3_t_const.note
+    assert a.fp_cs_S72x3_t_const.prov is c.Provenance.CITED and a.fp_cs_S72x3_t_const.src.startswith("arxiv_2612_19261")
     assert not hasattr(a, "z3_fourier_alt_rotations")                   # round E: the transform is the headline
     assert a.eps_rot_before_round_e.prov is c.Provenance.UNCITED and "SUPERSEDED" in a.eps_rot_before_round_e.note
     assert a.twosteps_n_trot_2028.prov is c.Provenance.UNCITED and a.twosteps_n_trot_2028.value == 1
@@ -752,17 +752,17 @@ def test_2033_register_uncut_and_cut(r33):
     assert i["q_G_S72x3"] == g.link_qubits == 9
     assert i["q_G_S72x3_printed_before_R1"] == int(g.link_qubits_chapter.lo) == 8
     assert i["ceil_log2_order_S72x3"] == 8                  # 'the dense floor, but no circuit has been built on it'
-    assert (i["V_uncut"], i["lq_gauge_uncut"], i["lq_fermion_uncut"], i["lq_anc_2033"]) == (64, 1152, 576, 100)
-    assert i["lq_uncut_2033"] == 1828
-    near(i["lq_uncut_over_marker"], 1.83, 0.002)            # '1.8x'
+    assert (i["V_uncut"], i["lq_gauge_uncut"], i["lq_fermion_uncut"], i["lq_anc_2033"]) == (64, 1152, 576, 115)   # 2026-12-21: N_anc = max(100, hop workspace 115)
+    assert i["lq_uncut_2033"] == 1843   # was 1828
+    near(i["lq_uncut_over_marker"], 1.84, 0.002)            # '1.8x'   # 2026-12-21 (arXiv:2612.19261): was 1.83
     assert i["V_cut"] == (32, 40)
     assert i["lq_gauge_cut"] == (576, 720)
     assert i["lq_fermion_cut"] == (288, 360)                # app10:30 '288--360 fermion qubits cut, 576 on the uncut'
-    assert i["lq_cut_2033"] == (964, 1180)                  # 1180: the L_par=10 parenthetical
-    assert i["lq_priced_2033"] == 964 == 9 * 32 * 2 + 3 * 3 * 32 + 100 and r33.lq == (964, 964)
-    assert i["lq_priced_2033_over_marker"] == 0.964         # 'at the 1000-LQ marker'
-    assert i["lq_cut_2033_over_marker"] == (0.964, 1.18)
-    assert i["lq_cut_2033_mid"] == 1072
+    assert i["lq_cut_2033"] == (979, 1195)                  # 1180: the L_par=10 parenthetical   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was (964, 1180)
+    assert i["lq_priced_2033"] == 979 == 9 * 32 * 2 + 3 * 3 * 32 + 115 and r33.lq == (979, 979)   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 964 (+ 100)
+    assert i["lq_priced_2033_over_marker"] == 0.979         # 'at the 1000-LQ marker'
+    assert i["lq_cut_2033_over_marker"] == (0.979, 1.195)   # 2026-12-21 (arXiv:2612.19261: N_anc 115): was (0.964, 1.18)
+    assert i["lq_cut_2033_mid"] == 1087   # 2026-12-21 (N_anc 115): was 1072
     assert i["lq_cut_2033_sampling_ancilla_only"] == (872, 1088)   # the 2028 phasing + synthesis 8, not 100 (record)
 
 
@@ -783,72 +783,65 @@ def test_2033_gauge_terms_come_from_groups(a, r33):
     near(i["magnetic_t_per_link_2033"], 3 * 364 + 3 * 640 + 0.5 * (808 + F(8.05)), 1e-12)   # 4 T per AND (2026-12-20: 637, 1120, 1414 at 7 T); CIRC1118-1: 3 U_mul
     near(i["electric_floor_t_per_link_2033"], 2 * (532 + F(515.2)) + F(294.4), 1e-12)
     near(i["magnetic_t_per_link_2033"], 3515.8, 0.001)    # '9.4e3'   # CIRC1118-1: was 9.4372e3   # 4 T/AND (2026-12-20): was 6.0778e3
-    near(i["electric_floor_t_per_link_2033"], 3.3924e4, 0.001)  # '3.4e4'
-    near(i["electric_dense_t_per_link_2033"], 9.2492e6, 0.001)  # the compiled dense transform (not printed)
-    near(i["t_per_link_2033"], 37440, 0.001)             # '4.3--4.4e4' (low end)   # CIRC1118-1: was 4.3362e4   # 4 T/AND (2026-12-20): was 4.0002e4
-    near(i["t_gauge_per_step_2033"], 2.3962e+06, 0.001)   # CIRC1118-1: was 2.7752e6   # 4 T/AND (2026-12-20): was 2.5601e6
-    near(i["electric_floor_share_of_step_2033"], 0.24904, 0.002)   # CIRC1118-1: was 0.2212   # 4 T/AND (2026-12-20): was 0.2264
+    near(i["electric_floor_t_per_link_2033"], 3.3543e+4, 0.001)  # '3.4e4'   # 2026-12-21 (arXiv:2612.19261): was 3.3924e4
+    near(i["electric_dense_t_per_link_2033"], 9.1421e+6, 0.001)  # the compiled dense transform (not printed)   # 2026-12-21 (arXiv:2612.19261): was 9.2492e6
+    near(i["t_per_link_2033"], 37058.2, 0.001)             # '4.3--4.4e4' (low end)   # CIRC1118-1: was 4.3362e4   # 4 T/AND (2026-12-20): was 4.0002e4   # 2026-12-21 (arXiv:2612.19261): was 37440
+    near(i["t_gauge_per_step_2033"], 2.3717e+6, 0.001)   # CIRC1118-1: was 2.7752e6   # 4 T/AND (2026-12-20): was 2.5601e6   # 2026-12-21 (arXiv:2612.19261): was 2.3962e+06
+    near(i["electric_floor_share_of_step_2033"], 0.27308, 0.002)   # CIRC1118-1: was 0.2212   # 4 T/AND (2026-12-20): was 0.2264   # 2026-12-21 (arXiv:2612.19261): was 0.24904
     near(i["magnetic_report_over_papers_2033"], 1.0, 1e-12)  # E20: the report price IS the headline
     near(i["electric_report_over_papers_2033"], 1.0, 1e-12)
-    near(i["report_convention_t_gauge_per_step_2033"], 2.3962e+06, 0.001)   # CIRC1118-1: was 2.7752e6   # 4 T/AND (2026-12-20): was 2.5601e6
+    near(i["report_convention_t_gauge_per_step_2033"], 2.3717e+6, 0.001)   # CIRC1118-1: was 2.7752e6   # 4 T/AND (2026-12-20): was 2.5601e6   # 2026-12-21 (arXiv:2612.19261): was 2.3962e+06
     # the papers' slope-only price, legacy record
     near(m.gauge_step(dataclasses.replace(a, eps_rot=c.Stated(EPS33[0], "app10:88", "test")), "S72x3", 2)["electric_papers"],
-         2.3326e4, 0.001)
+         2.2945e4, 0.001)   # 2026-12-21: at the new eps (was 2.3326e4)
     # the high ramp end, at its own eps: '4.3--4.4e4'
     hi = dataclasses.replace(a, eps_rot=c.Stated(EPS33[1], "app10:88", "test"))
-    near(m.gauge_step(hi, "S72x3", 2)["per_link"], 3.8983e4, 0.001)   # 4 T per AND magnetic (2026-12-20: was 4.1545e4); CIRC1118-1: was 4.4905e4
+    near(m.gauge_step(hi, "S72x3", 2)["per_link"], 3.8601e+4, 0.001)   # 4 T per AND magnetic (2026-12-20: was 4.1545e4); CIRC1118-1: was 4.4905e4   # 2026-12-21 (arXiv:2612.19261): was 3.8983e4
 
 
-def test_2033_hop_from_the_draft(a, r33):
-    """r19, app10:95: 'The hop uses the unpublished gate counts ... The color register map and parity flags are computed
-    once per link and held through both frames, the hop and both undos. ... the draft draws it but does not count it, so
-    its cost is our estimate ... The hop is 1.1e5 T per link (3672 Toffolis, 360 T, 2933 rotations), 8.6e4 T of it the
-    color frame; recomputing the map for each frame would give 1.8e5 T'; 'the step is 1.0e7 T, 72% of it the hop'.
-    groups.hop_link_cost defaults since r19 (E21 (1)): frame undo on, share='link', MBU ladders, HWP phasing, full fit
-    at the circuit's R-TOL eps."""
+def test_2033_hop_from_the_paper(a, r33):
+    """2026-12-21 (ruling H. Lamm, "full alignment with the citation"): the Sigma(72x3) hop is groups.hop_link_cost on
+    the arXiv:2612.19261 counts (was the unpublished draft): squish T as printed, flags as ANDs at 4 T, squish and flags
+    per field (FP's N_f copies), the frame undo kept, one HWP phasing group, full fit at the circuit's R-TOL eps."""
     from estimates.groups import hop_link_cost
     i = r33.intermediates
-    assert a.hop_share.value == "link" and a.hop_share.prov is c.Provenance.STATED
-    ref = hop_link_cost("S72x3", 3, eps=EPS33[0], legacy=False)
-    assert ref["share"] == "link" and ref["undo"] is True
+    assert a.hop_share.value == "field" and a.hop_share.prov is c.Provenance.STATED
+    ref = hop_link_cost("S72x3", 3, eps=EPS33[0], legacy=False, toffoli_convention="and")
+    assert ref["share"] == "field" and ref["undo"] is True
     assert (i["hop_toffoli_per_link_2033"], i["hop_t_direct_per_link_2033"], i["hop_rotations_per_link_2033"]) \
-        == (ref["toffoli"], ref["t_direct"], ref["n_rot"]) == (3672, 360, 2933)
-    near(i["t_hop_per_link_2033"], 4 * 3672 + 360 + 2933 * (1.15 * L2_33 + 9.2), 1e-12)   # 4 T per AND (2026-12-20)
-    near(i["t_hop_per_link_2033"], 98710.149, 1e-6)          # '1.1e5'   # 4 T/AND (2026-12-20): was 109726.15
-    near(i["t_hop_per_link_2033_hi_end"], 102626.02, 1e-6)   # 4 T/AND (2026-12-20): was 113642.02
+        == (ref["toffoli"], ref["t_direct"], ref["n_rot"]) == (1060, 36666, 1589)
+    near(i["t_hop_per_link_2033"], 4 * 1060 + 36666 + 1589 * (1.15 * L2_33 + 9.2), 1e-12)
+    near(i["t_hop_per_link_2033"], 85706.24, 1e-6)          # app10 '8.6e4'
+    near(i["t_hop_per_link_2033_hi_end"], 87827.73, 1e-6)
     it = i["hop_items_2033"]
-    assert it["colour_squish_and_parity"][0] == 2 * 1219 + 892 == 3330   # once per link (E21), was 13,320
-    assert it["colour_rotations"][2] == 2208 == 12 * 184     # 4 frame applications x 3 fields x 2 N_angles (E21 (3))
-    frame = 4 * it["colour_squish_and_parity"][0] + it["colour_rotations"][2] * (1.15 * L2_33 + 9.2)
-    near(frame, 76302, 0.001)                             # '8.6e4 T of it the color frame'   # 4 T/AND (2026-12-20): was 8.6292e4
-    near(frame / i["t_hop_per_link_2033"], 0.77299, 0.002)   # 4 T/AND (2026-12-20): was 0.787
+    assert it["colour_squish_and_parity"][:2] == (4 * 3 * 62, 3 * 2 * 5708)   # flags per frame application and field; squish per field
+    assert it["colour_rotations"][2] == 864 == 12 * 72       # 4 frame applications x 3 fields x 2 x N_B
     assert set(i["hop_estimated_items_2033"]) == {"colour_squish_and_parity", "colour_rotations", "hop_phasing_hwp"}
-    near(i["hop_over_rhop_2033"], 14.243, 0.002)              # vs the retired R-HOP (slope-only)   # 4 T/AND (2026-12-20): was 15.74
+    near(i["hop_over_rhop_2033"], 12.371, 0.002)              # vs the retired R-HOP (slope-only)
     v = i["hop_variant_t_per_link_2033"]                     # sensitivities, not the headline
-    near(v["share_draft"], 184220.15, 1e-6)                  # '1.8e5 T' (the r17-r18 headline)
-    near(v["no_undo"], 7.8235e4, 0.001); near(v["draft_mcx"], 1.1859e5, 0.001)
-    near(v["share_draft_no_undo"], 1.0611e5, 0.001)          # the draft's literal 2 C^G, per-application squish
+    near(v["share_link"], 60702.24, 1e-6)                    # squish held once per link (the E21 reading)
+    near(v["no_undo"], 7.2038e4, 0.001)
+    near(v["share_link_no_undo"], 4.7034e4, 0.001)
     near(i["t_hop_per_step_2033"], 64 * i["t_hop_per_link_2033"], 1e-12)
-    near(i["t_mass_per_step_2033"], 4547.127, 1e-5)          # '5.2--5.3e3' (low end)   # 4 T/AND (2026-12-20): was 5219.13
-    near(i["hopping_share_of_step_2033"], 0.72463, 0.002)     # '72% of it the hop'   # CIRC1118-1: was 0.7164   # 4 T/AND (2026-12-20): was 0.7324
-    near(i["hop_over_retired_2033"], 18.581, 0.002)   # 4 T/AND (2026-12-20): was 20.65
+    near(i["t_mass_per_step_2033"], 4504.83, 1e-5)
+    near(i["hopping_share_of_step_2033"], 0.69774, 0.002)     # app10 '70%'
+    near(i["hop_over_retired_2033"], 16.133, 0.002)
     rows = {p.name: p for p in r33.breakdown}
     assert not any("move" in n for n in rows)                # the U_mul color move is retired
     cs = rows["hop_colour_squish_and_parity_S72x3_evolution_toffoli"]
-    assert cs.status is c.CircuitStatus.SCALING and "FermionPrimitives_unpub" in cs.src and "ESTIMATED" in cs.note
-    assert "share='link'" in cs.note
-    assert (cs.count, cs.t_each) == (3330 * 64 * 300, 4)    # R4: 300 evolution steps at the low end; 4 T per AND
-    # the switch is a single input: share='draft' gives back the r18 shot
-    rd = m.model(dataclasses.replace(a, hop_share=c.Stated("draft", "app10:95", "test")), "2033")
-    near(rd.hard_ops[0], 5.721254e+09, 1e-5); near(rd.hard_ops[1], 2.948007e+10, 1e-5)   # t2e: top point pa = pi/2 at 500 steps (4.65 GeV at 575: 3.8435519e10)   # CIRC1118-1: was 7.285238e9   # 4 T/AND (2026-12-20): was 7.177718e9
+    assert cs.status is c.CircuitStatus.SCALING and "arxiv_2612_19261" in cs.src
+    assert (cs.count, cs.t_each) == (744 * 64 * 300, 4)      # R4: 300 evolution steps at the low end; 4 T per AND
+    # the switch is a single input: share='link' is the sensitivity at the same rotation count
+    rd = m.model(dataclasses.replace(a, hop_share=c.Stated("link", "app10:95", "test")), "2033")
+    near(rd.hard_ops[0], 3.130585e+09, 1e-5); near(rd.hard_ops[1], 1.623963e+10, 1e-5)
     assert rd.intermediates["eps_rot"] == i["eps_rot"]       # same rotation count, same R-TOL eps
     assert rows["hop_hop_diagonalizers_S72x3_evolution_rotations"].status is c.CircuitStatus.COMPILED
 
 
-def test_2028_z3_hop_does_not_move_with_e21(a, r28):
-    """E21 (1) moves only the g-only squish/parity Toffolis; the Z3 hop (R-HOP structure, diagonal link) has none, so the
-    2028 shot is the same under share='link' and share='draft' (132,174.9 T, 1.32x; left as is pending the author)."""
-    rd = m.model(dataclasses.replace(a, hop_share=c.Stated("draft", "app10:95", "test")), "2028")
+def test_2028_z3_hop_does_not_move_with_sharing(a, r28):
+    """The Z3 hop (R-HOP structure, diagonal link) has no squish, so the 2028 shot is the same under share='field' and
+    share='link' (103,518.9 T)."""
+    rd = m.model(dataclasses.replace(a, hop_share=c.Stated("link", "app10:95", "test")), "2028")
     assert rd.hard_ops == r28.hard_ops
     near(r28.hard_ops[0], 103518.88, 1e-6)   # CIRC1118-1: was 132174.88   # 4 T/AND (2026-12-20): was 124110.88
 
@@ -872,51 +865,51 @@ def test_2033_t_count_chain(r33):
     i = r33.intermediates
     assert (i["V_priced_2033"], i["n_links_2033"], i["n_plaq_2033"]) == (32, 64, 32)
     near(i["t_per_step_2033"][0], i["t_gauge_per_step_2033"] + i["t_hop_per_step_2033"] + i["t_mass_per_step_2033"], 1e-12)
-    near(i["t_per_step_2033"][0], 8718155, 1e-5)         # '1.0e7'   # CIRC1118-1: was 9.802859e6   # 4 T/AND (2026-12-20): was 9.587819e6
-    near(i["t_per_step_2033"][1], 9067676, 1e-5)   # CIRC1118-1: was 1.015238e7   # 4 T/AND (2026-12-20): was 9.937340e6
+    near(i["t_per_step_2033"][0], 7.86143e+06, 1e-5)         # '1.0e7'   # CIRC1118-1: was 9.802859e6   # 4 T/AND (2026-12-20): was 9.587819e6   # 2026-12-21 (arXiv:2612.19261): was 8718155
+    near(i["t_per_step_2033"][1], 8.09611e+06, 1e-5)   # CIRC1118-1: was 1.015238e7   # 4 T/AND (2026-12-20): was 9.937340e6   # 2026-12-21 (arXiv:2612.19261): was 9067676
     assert i["n_trot_2033"] == 1e3                          # the r23 window, record
     assert i["window_over_a"] == (30, 50) and i["n_evo_2033"] == (300, 500)
     assert i["n_ramps_2033"] == 2 and i["n_steps_2033"] == (500, 2500)       # r26: prep + backward readout ramp
     assert i["n_steps_2033_r25"] == (400, 1500)
     assert i["window_fm"] == (3.0, 5.0) and i["window_over_L_par"] == (3.75, 6.25)
-    near(i["t_evolution_2033"][0], 2.615447e+09, 1e-5)        # '2.9e9'   # CIRC1118-1: was 2.940858e9   # 4 T/AND (2026-12-20): was 2.876346e9
-    near(i["t_evolution_2033"][1], 4.533838e+09, 1e-5)        # '5.1e9'   # CIRC1118-1: was 5.076190e9   # 4 T/AND (2026-12-20): was 4.968670e9
+    near(i["t_evolution_2033"][0], 2.358428e+9, 1e-5)        # '2.9e9'   # CIRC1118-1: was 2.940858e9   # 4 T/AND (2026-12-20): was 2.876346e9   # 2026-12-21 (arXiv:2612.19261): was 2.615447e+09
+    near(i["t_evolution_2033"][1], 4.048053e+9, 1e-5)        # '5.1e9'   # CIRC1118-1: was 5.076190e9   # 4 T/AND (2026-12-20): was 4.968670e9   # 2026-12-21 (arXiv:2612.19261): was 4.533838e+09
     assert i["ramp_steps_2033"] == (1e2, 1e3)
-    near(i["t_ramp_2033"][0], 8.718155e+08, 1e-5)             # one ramp   # CIRC1118-1: was 9.802859e8   # 4 T/AND (2026-12-20): was 9.587819e8
-    near(i["t_ramp_2033"][1], 9.067676e+09, 1e-5)   # CIRC1118-1: was 1.015238e10   # 4 T/AND (2026-12-20): was 9.937340e9
-    near(i["t_ramps_2033"][0], 1.743631e+09, 1e-5)            # '2.0e9' (both ramps)   # CIRC1118-1: was 1.960572e9   # 4 T/AND (2026-12-20): was 1.917564e9
-    near(i["t_ramps_2033"][1], 1.813535e+10, 1e-5)           # '2.0e10'   # CIRC1118-1: was 2.030476e10   # 4 T/AND (2026-12-20): was 1.987468e10
+    near(i["t_ramp_2033"][0], 7.861426e+8, 1e-5)             # one ramp   # CIRC1118-1: was 9.802859e8   # 4 T/AND (2026-12-20): was 9.587819e8   # 2026-12-21 (arXiv:2612.19261): was 8.718155e+08
+    near(i["t_ramp_2033"][1], 8.096106e+9, 1e-5)   # CIRC1118-1: was 1.015238e10   # 4 T/AND (2026-12-20): was 9.937340e9   # 2026-12-21 (arXiv:2612.19261): was 9.067676e+09
+    near(i["t_ramps_2033"][0], 1.572285e+9, 1e-5)            # '2.0e9' (both ramps)   # CIRC1118-1: was 1.960572e9   # 4 T/AND (2026-12-20): was 1.917564e9   # 2026-12-21 (arXiv:2612.19261): was 1.743631e+09
+    near(i["t_ramps_2033"][1], 1.619221e+10, 1e-5)           # '2.0e10'   # CIRC1118-1: was 2.030476e10   # 4 T/AND (2026-12-20): was 1.987468e10   # 2026-12-21 (arXiv:2612.19261): was 1.813535e+10
     near(i["t_total_2033"][0], 500 * i["t_per_step_2033"][0], 1e-12)
     near(i["t_total_2033"][1], 2500 * i["t_per_step_2033"][1], 1e-12)
-    near(i["t_total_2033"][0], 4.359078e+09, 1e-5)           # '4.9e9'   # CIRC1118-1: was 4.9014296e9   # 4 T/AND (2026-12-20): was 4.7939096e9
-    near(i["t_total_2033"][1], 2.266919e+10, 1e-5)          # the 500-step shot (1.55 and 3.1 GeV points)   # CIRC1118-1: was 2.5380950e10   # 4 T/AND (2026-12-20): was 2.4843350e10
+    near(i["t_total_2033"][0], 3.930713e+9, 1e-5)           # '4.9e9'   # CIRC1118-1: was 4.9014296e9   # 4 T/AND (2026-12-20): was 4.7939096e9   # 2026-12-21 (arXiv:2612.19261): was 4.359078e+09
+    near(i["t_total_2033"][1], 2.024027e+10, 1e-5)          # the 500-step shot (1.55 and 3.1 GeV points)   # CIRC1118-1: was 2.5380950e10   # 4 T/AND (2026-12-20): was 2.4843350e10   # 2026-12-21 (arXiv:2612.19261): was 2.266919e+10
     # step rule (2026-10-04) at the top trend point; t2e (2026-11-13): pa = pi/2 meets it at 500 steps (phase 0.059), so
     # hard_ops = (low end, the 500-step shot); the 4.65 GeV point ran 575 steps, 2.6158908e10, until t2e
     assert i["step_rule_top_mode"]["n"] == 500 and i["step_rule_top_mode"]["phase"] <= 0.1
-    near(i["t_shot_top_mode_2033"], 2.266919e+10, 1e-5)     # '2.5e10' (t2e; was 2.6e10)   # CIRC1118-1: was 2.5380950e10   # 4 T/AND (2026-12-20): was 2.4843350e10
+    near(i["t_shot_top_mode_2033"], 2.024027e+10, 1e-5)     # '2.5e10' (t2e; was 2.6e10)   # CIRC1118-1: was 2.5380950e10   # 4 T/AND (2026-12-20): was 2.4843350e10   # 2026-12-21 (arXiv:2612.19261): was 2.266919e+10
     assert r33.hard_ops == (i["t_total_2033"][0], i["t_shot_top_mode_2033"])
-    near(i["t_total_2033_over_cap"][0], 4.3591, 0.001)       # '4.9--25x' (t2e; was 26x)   # CIRC1118-1: was 4.901   # 4 T/AND (2026-12-20): was 4.794
-    near(r33.hard_ops[1] / 1e9, 22.669, 0.001)   # CIRC1118-1: was 25.38   # 4 T/AND (2026-12-20): was 24.84
-    near(i["t_total_2033_r25"][0], 3.467878e+09, 1e-5)       # the r25 headline, a record   # CIRC1118-1: was 3.9017597e9   # 4 T/AND (2026-12-20): was 3.8157437e9
-    near(i["t_total_2033_r25"][1], 1.343511e+10, 1e-5)   # CIRC1118-1: was 1.5062166e10   # 4 T/AND (2026-12-20): was 1.4739606e10
-    near(i["t_total_2033_r23"][0], 9.778322e+09, 1e-5)      # the r23 headline, a record (no longer printed)   # CIRC1118-1: was 1.0971497e10   # 4 T/AND (2026-12-20): was 1.0734953e10
-    near(i["t_total_2033_r23"][1], 1.803843e+10, 1e-5)   # CIRC1118-1: was 2.0207840e10   # 4 T/AND (2026-12-20): was 1.9777760e10
+    near(i["t_total_2033_over_cap"][0], 3.9307, 0.001)       # '4.9--25x' (t2e; was 26x)   # CIRC1118-1: was 4.901   # 4 T/AND (2026-12-20): was 4.794   # 2026-12-21 (arXiv:2612.19261): was 4.3591
+    near(r33.hard_ops[1] / 1e9, 20.240, 0.001)   # CIRC1118-1: was 25.38   # 4 T/AND (2026-12-20): was 24.84   # 2026-12-21 (arXiv:2612.19261): was 22.669
+    near(i["t_total_2033_r25"][0], 3.131555e+9, 1e-5)       # the r25 headline, a record   # CIRC1118-1: was 3.9017597e9   # 4 T/AND (2026-12-20): was 3.8157437e9   # 2026-12-21 (arXiv:2612.19261): was 3.467878e+09
+    near(i["t_total_2033_r25"][1], 1.203243e+10, 1e-5)   # CIRC1118-1: was 1.5062166e10   # 4 T/AND (2026-12-20): was 1.4739606e10   # 2026-12-21 (arXiv:2612.19261): was 1.343511e+10
+    near(i["t_total_2033_r23"][0], 8.774034e+9, 1e-5)      # the r23 headline, a record (no longer printed)   # CIRC1118-1: was 1.0971497e10   # 4 T/AND (2026-12-20): was 1.0734953e10   # 2026-12-21 (arXiv:2612.19261): was 9.778322e+09
+    near(i["t_total_2033_r23"][1], 1.612714e+10, 1e-5)   # CIRC1118-1: was 2.0207840e10   # 4 T/AND (2026-12-20): was 1.9777760e10   # 2026-12-21 (arXiv:2612.19261): was 1.803843e+10
     near(i["pre_r17_t_total_2033"][0], 2.527575e+09, 1e-5)     # the R-TOL print (r23 window), record   # CIRC1118-1: was 2.76781e9   # 4 T/AND (2026-12-20): was 2.53127e9
     near(i["pre_r17_t_total_2033"][1], 4.669576e+09, 1e-5)   # CIRC1118-1: was 5.10638e9   # 4 T/AND (2026-12-20): was 4.67630e9
     near(i["t_total_2033_round_e"][0], 1.914133e+09, 1e-5)     # round E's fixed 1e-3, record   # CIRC1118-1: was 2.15437e9   # 4 T/AND (2026-12-20): was 1.91783e9
     near(i["t_total_2033_round_e"][1], 3.480242e+09, 1e-5)   # CIRC1118-1: was 3.91704e9   # 4 T/AND (2026-12-20): was 3.48696e9
-    near(i["applied_stage_t_per_step_2033"], 2.7362e+06, 0.001)   # the pre-round-D hop figure on this gauge step   # CIRC1118-1: was 3.1152e6   # 4 T/AND (2026-12-20): was 2.9001e6
-    near(i["t_total_2033_qubitized"][0], 4.3591e+08, 0.001)   # CIRC1118-1: was 4.9014e8   # 4 T/AND (2026-12-20): was 4.7939e8
-    assert c.tex_hard_ops(*r33.hard_ops) == r"$4.4{\times}10^{9}$--$2.3{\times}10^{10}$"   # 2026-12-20: was 4.8e9--2.5e10; CIRC1118-1: was 4.9. Table 1.1 spelling (t2e; was 2.6)
+    near(i["applied_stage_t_per_step_2033"], 2.7117e+6, 0.001)   # the pre-round-D hop figure on this gauge step   # CIRC1118-1: was 3.1152e6   # 4 T/AND (2026-12-20): was 2.9001e6   # 2026-12-21 (arXiv:2612.19261): was 2.7362e+06
+    near(i["t_total_2033_qubitized"][0], 3.9307e+8, 0.001)   # CIRC1118-1: was 4.9014e8   # 4 T/AND (2026-12-20): was 4.7939e8   # 2026-12-21 (arXiv:2612.19261): was 4.3591e+08
+    assert c.tex_hard_ops(*r33.hard_ops) == r"$3.9{\times}10^{9}$--$2{\times}10^{10}$"   # 2026-12-21 (arXiv:2612.19261): was 4.4e9--2.3e10; 2026-12-20: was 4.8e9--2.5e10; CIRC1118-1: was 4.9. Table 1.1 spelling (t2e; was 2.6)
     # the same rules at V = 40 (L_par = 10, 1180 LQ), its own N_rot and eps: a sensitivity, not printed since r26
-    near(i["t_total_2033_at_V_hi"][0], 5.47913e+09, 1e-4)   # CIRC1118-1: was 6.15707e9   # 4 T/AND (2026-12-20): was 6.02267e9
-    near(i["t_total_2033_at_V_hi"][1], 2.84879e+10, 1e-4)   # CIRC1118-1: was 3.18776e10   # 4 T/AND (2026-12-20): was 3.12056e10
+    near(i["t_total_2033_at_V_hi"][0], 4.93373e+9, 1e-4)   # CIRC1118-1: was 6.15707e9   # 4 T/AND (2026-12-20): was 6.02267e9   # 2026-12-21 (arXiv:2612.19261): was 5.47913e+09
+    near(i["t_total_2033_at_V_hi"][1], 2.54020e+10, 1e-4)   # CIRC1118-1: was 3.18776e10   # 4 T/AND (2026-12-20): was 3.12056e10   # 2026-12-21 (arXiv:2612.19261): was 2.84879e+10
 
 
 def test_2033_readout_map_and_source_r26(r33):
     """Referee J1/J2 (r26): the backward ramp is in the shot; the electric-basis Fourier layer (< 1e-3 of the shot) and the
     gauge-invariant source (~1% of a step while on) are recorded, not added; the 0.8 fm axis recollides at 0.4 fm/c and
-    separation through 1/Lambda_QCD needs L_par = 20 sites, 2260 LQ."""
+    separation through 1/Lambda_QCD needs L_par = 20 sites, 2275 LQ (2026-12-21: N_anc 115, was 2260)."""
     i = r33.intermediates
     near(i["t_readout_fourier_2033"], 64 * GROUPS["S72x3"].primitives["U_FFT"].t(i["eps_rot"][0]), 1e-12)
     assert i["t_readout_fourier_share"] < 1e-3
@@ -925,8 +918,8 @@ def test_2033_readout_map_and_source_r26(r33):
     # J2 v2: the wave-packet source, L_par separations at the full 8-link bilocal price: '< 2% of a step'
     near(i["t_source_wavepacket_2033"], 8 * i["insertion_t_S72x3"], 1e-12)
     assert 0.009 < i["t_source_wavepacket_share_of_step"] < 0.02   # 0.0096 at 4 T per AND (was 0.015)
-    assert i["recollision_time_fm"] == 0.4 and i["L_par_for_separation"] == 20 and i["lq_separation_volume"] == 2260
-    assert 9 * 80 * 2 + 9 * 80 + 100 == 2260
+    assert i["recollision_time_fm"] == 0.4 and i["L_par_for_separation"] == 20 and i["lq_separation_volume"] == 2275
+    assert 9 * 80 * 2 + 9 * 80 + 115 == 2275
 
 
 def test_2033_synthesis_budget_is_reported(a, r33, r3d):
@@ -934,28 +927,29 @@ def test_2033_synthesis_budget_is_reported(a, r33, r3d):
     3.6e-6 and 30.0 T' (E20: one price for every rotation; R4 window; r26 readout ramp). At round E's 1e-3 N eps^2 would
     be 131--654 (record)."""
     i = r33.intermediates
-    assert i["synth_rotations_per_step_2033"] == 261792 == 64 * (i["hop_rotations_per_link_2033"] + 1155.5) + 32 * 4
+    assert i["synth_rotations_per_step_2033"] == 175776 == 64 * (i["hop_rotations_per_link_2033"] + 1155.5) + 32 * 4   # 2026-12-21: hop 1589 (was 261792 at 2933)
     assert i["pre_r17_n_rot_per_step_2033"] == 74592
     assert i["synth_rotations_per_shot_2033"] == N33
     near(i["synthesis_error_2033"][0], EPS_SYN, 1e-12)
     near(i["synthesis_error_2033"][1], EPS_SYN, 1e-12)
-    near(i["synthesis_error_2033_round_e"][0], 130.896, 1e-4)
-    near(i["synthesis_error_2033_round_e"][1], 654.48, 1e-4)
-    near(i["eps_rot_for_budget_2033"][0], 1.2361e-5, 0.001)  # record: the whole 0.1
-    near(i["eps_rot_for_budget_2033"][1], 2.7640e-5, 0.001)
-    assert [round(x * 1e6, 1) for x in i["eps_rot"]] == [8.7, 3.9]   # '8.7--3.9e-6' (r26; r25 9.8--5.0e-6)
-    assert [round(x, 1) for x in i["t_per_rotation_papers"]] == [19.3, 20.7]
-    assert [round(x, 1) for x in i["t_per_rotation_report"]] == [28.5, 29.9]
-    assert round(i["synth_rotations_per_shot_2033"][0] / 1e8, 1) == 1.3 and round(N33[1] / 1e8, 1) == 6.5
+    near(i["synthesis_error_2033_round_e"][0], 87.888, 1e-4)   # 2026-12-21 (arXiv:2612.19261): was 130.896
+    near(i["synthesis_error_2033_round_e"][1], 439.44, 1e-4)   # 2026-12-21 (arXiv:2612.19261): was 654.48
+    near(i["eps_rot_for_budget_2033"][0], 1.5085e-5, 0.001)  # record: the whole 0.1   # 2026-12-21 (arXiv:2612.19261): was 1.2361e-5
+    near(i["eps_rot_for_budget_2033"][1], 3.3731e-5, 0.001)   # 2026-12-21 (arXiv:2612.19261): was 2.7640e-5
+    assert [round(x * 1e6, 1) for x in i["eps_rot"]] == [10.7, 4.8]   # '8.7--3.9e-6' (r26; r25 9.8--5.0e-6)   # 2026-12-21 (hop rotations 1589/link): was [8.7, 3.9]
+    assert [round(x, 1) for x in i["t_per_rotation_papers"]] == [19.0, 20.3]   # 2026-12-21: at the new eps (was [19.3, 20.7])
+    assert [round(x, 1) for x in i["t_per_rotation_report"]] == [28.2, 29.5]   # 2026-12-21: was [28.5, 29.9]
+    assert round(i["synth_rotations_per_shot_2033"][0] / 1e8, 2) == 0.88 and round(N33[1] / 1e8, 1) == 4.4   # 2026-12-21: was 1.3, 6.5
     # the total synthesis error is a knob: a tighter budget tightens every rotation
     b = dataclasses.replace(a, eps_syn=c.Stated(1e-4, "app10:88", "test"))
     near(m.model(b, "2033").intermediates["eps_rot"][1], math.sqrt(1e-4 / N33[1]), 1e-12)
     assert m.model(b, "2033").hard_ops[0] > r33.hard_ops[0]
     assert r3d.intermediates["synth_rotations_per_shot_3d"] == N3D
     near(r3d.intermediates["synthesis_error_3d"], EPS_SYN, 1e-12)
-    near(r3d.intermediates["synthesis_error_3d_round_e"], 785.92, 1e-6)
-    assert round(r3d.intermediates["eps_rot"] * 1e6, 1) == 3.6 and round(r3d.intermediates["t_per_rotation_papers"], 1) == 20.8
-    assert round(r3d.intermediates["t_per_rotation_report"], 1) == 30.0 and round(N3D / 1e8, 1) == 7.9
+    near(r3d.intermediates["synthesis_error_3d_round_e"], 527.872, 1e-6)   # 2026-12-21 (arXiv:2612.19261): was 785.92
+    # 2026-12-21 (arXiv:2612.19261 hop, 1589 rotations per link): was 3.6e-6, 20.8, 30.0, 7.9e8
+    assert round(r3d.intermediates["eps_rot"] * 1e6, 1) == 4.4 and round(r3d.intermediates["t_per_rotation_papers"], 1) == 20.5
+    assert round(r3d.intermediates["t_per_rotation_report"], 1) == 29.7 and round(N3D / 1e8, 1) == 5.3
 
 
 def test_2033_breakdown_sums_and_statuses(r33):
@@ -963,7 +957,8 @@ def test_2033_breakdown_sums_and_statuses(r33):
     tags = ("evolution", "ramp", "readout_ramp")                 # r26 (J1): the backward ramp of the readout map
     gauge = {f"{p}_S72x3_{tag}" for p in ("U_inv", "U_mul", "U_Tr", "U_FFT", "U_phi") for tag in tags}
     hop = {f"hop_{it}_S72x3_{tag}_{k}" for tag in tags for it, k in
-           (("colour_squish_and_parity", "toffoli"), ("colour_rotations", "rotations"), ("hop_squish_and_flags", "toffoli"),
+           (("colour_squish_and_parity", "toffoli"), ("colour_squish_and_parity", "t"), ("colour_rotations", "rotations"),
+            ("hop_squish_and_flags", "toffoli"), ("hop_squish_and_flags", "t"),
             ("hop_diagonalizers", "t"), ("hop_diagonalizers", "rotations"), ("hop_phasing_hwp", "toffoli"),
             ("hop_phasing_hwp", "rotations"))}
     mass = {f"{p}_{tag}" for p in ("mass_hwp_rotations", "mass_hwp_toffolis") for tag in tags}
@@ -979,7 +974,7 @@ def test_2033_breakdown_sums_and_statuses(r33):
         elif name.startswith("U_"):
             assert p.status is c.CircuitStatus.COMPILED
         elif name.startswith("hop_"):
-            assert "FermionPrimitives_unpub" in p.src or "arxiv_1709_06648" in p.src
+            assert "arxiv_2612_19261" in p.src or "arxiv_1709_06648" in p.src
 
 
 def test_2033_ramp_may_be_a_product_state_start(a):
@@ -1023,10 +1018,10 @@ def test_2033_logical_faults(r33):
     """R3: 'At eps_l = 1e-8 the 2+1D shot incurs 49--250 logical faults ...; the report's criterion of 0.1 expected
     faults per shot needs eps_l <~ 3.9e-12--2.0e-11' (r26: with the readout ramp; r25 39--150, 6.6e-12--2.6e-11)."""
     i = r33.intermediates
-    near(i["faults_per_shot_2033_at_rfi_eps_l"][0], 43.591, 0.001)   # '49' (r26)   # CIRC1118-1: was 49.014   # 4 T/AND (2026-12-20): was 47.939
-    near(i["faults_per_shot_2033_at_rfi_eps_l"][1], 226.69, 0.001)   # '250' (t2e; 261.59 '260' at the 4.65 GeV point)   # CIRC1118-1: was 253.81   # 4 T/AND (2026-12-20): was 248.43
-    near(i["eps_l_required_2033"][0], 4.4113e-12, 0.001)    # '3.9e-12' (t2e; 3.8e-12 at the 4.65 GeV point)   # CIRC1118-1: was 3.9400e-12   # 4 T/AND (2026-12-20): was 4.0252e-12
-    near(i["eps_l_required_2033"][1], 2.2941e-11, 0.001)    # '2.0e-11' (r26)   # CIRC1118-1: was 2.0402e-11   # 4 T/AND (2026-12-20): was 2.0860e-11
+    near(i["faults_per_shot_2033_at_rfi_eps_l"][0], 39.307, 0.001)   # '49' (r26)   # CIRC1118-1: was 49.014   # 4 T/AND (2026-12-20): was 47.939   # 2026-12-21 (arXiv:2612.19261): was 43.591
+    near(i["faults_per_shot_2033_at_rfi_eps_l"][1], 202.40, 0.001)   # '250' (t2e; 261.59 '260' at the 4.65 GeV point)   # CIRC1118-1: was 253.81   # 4 T/AND (2026-12-20): was 248.43   # 2026-12-21 (arXiv:2612.19261): was 226.69
+    near(i["eps_l_required_2033"][0], 4.9406e-12, 0.001)    # '3.9e-12' (t2e; 3.8e-12 at the 4.65 GeV point)   # CIRC1118-1: was 3.9400e-12   # 4 T/AND (2026-12-20): was 4.0252e-12   # 2026-12-21 (arXiv:2612.19261): was 4.4113e-12
+    near(i["eps_l_required_2033"][1], 2.5441e-11, 0.001)    # '2.0e-11' (r26)   # CIRC1118-1: was 2.0402e-11   # 4 T/AND (2026-12-20): was 2.0860e-11   # 2026-12-21 (arXiv:2612.19261): was 2.2941e-11
     assert r33.epsilon_l == i["eps_l_required_2033"]
 
 
@@ -1040,21 +1035,21 @@ def test_2033_sampling_shots_and_wall_time(a, r33):
     assert i["delta_first_2033"] == 0.30
     near(i["wall_per_shot_serial_2033_s"][0], r33.hard_ops[0] * 1e-6 + 1e-4, 1e-12)
     near(i["wall_per_shot_serial_2033_s"][1], i["t_total_2033"][1] * 1e-6 + 1e-4, 1e-12)
-    near(i["wall_shot_top_mode_2033_s"], 42522.48, 1e-5)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;    # '3.6e4' (t2e: the top point is the 500-step circuit; 37480.6 at 575)   # 4 T/AND (2026-12-20): was 36364.2
-    near(i["wall_per_shot_2033_s"][0], 4359.078, 1e-5)       # '4.9e3' (F* >= 10 at the low end: the serial time)   # CIRC1118-1: was 4901.43   # 4 T/AND (2026-12-20): was 4793.91
-    near(i["wall_per_shot_2033_s"][1], 42522.48, 1e-5)      # '3.6e4' (D_T x 10 us + 0.1 ms)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;   # 4 T/AND (2026-12-20): was 36364.2
-    near(i["wall_per_shot_2033_s"][1], 42522.48, 1e-5)      # the 500-step circuit, depth-bound   # 4 T/AND (2026-12-20): was 36364.2
-    near(i["depth_penalty_2033"][1], 1.87578, 1e-4)          # "up to 1.9x" (2026-12-21: was 1.87766)   # CIRC1118-1: was 1.4327   # 4 T/AND (2026-12-20): was 1.46374
-    assert i["depth_penalty_2033"][0] == 1.0
+    near(i["wall_shot_top_mode_2033_s"], 68022.95, 1e-5)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;    # '3.6e4' (t2e: the top point is the 500-step circuit; 37480.6 at 575)   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48
+    near(i["wall_per_shot_2033_s"][0], 4894.878, 1e-5)       # '4.9e3' (F* >= 10 at the low end: the serial time)   # CIRC1118-1: was 4901.43   # 4 T/AND (2026-12-20): was 4793.91   # 2026-12-21 (arXiv:2612.19261): was 4359.078
+    near(i["wall_per_shot_2033_s"][1], 68022.95, 1e-5)      # '3.6e4' (D_T x 10 us + 0.1 ms)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48
+    near(i["wall_per_shot_2033_s"][1], 68022.95, 1e-5)      # the 500-step circuit, depth-bound   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48
+    near(i["depth_penalty_2033"][1], 3.36077, 1e-4)          # "up to 1.9x" (2026-12-21: was 1.87766)   # CIRC1118-1: was 1.4327   # 4 T/AND (2026-12-20): was 1.46374   # 2026-12-21 (arXiv:2612.19261): was 1.87578
+    near(i["depth_penalty_2033"][0], 1.24529, 1e-4)          # 2026-12-21 (arXiv:2612.19261 hop layers): the low end is depth-bound too (was 1.0)
     for k in (0, 1):
         near(i["wall_first_2033_s"][k], i["shots_first_2033"][k] * i["wall_per_shot_2033_s"][k], 1e-12)
-    near(i["wall_first_2033_days"][0], 11.772, 1e-3)         # '13 d' (was 6.9)   # CIRC1118-1: was 13.24   # 4 T/AND (2026-12-20): was 12.947
-    near(i["wall_first_2033_days"][1], 120.31, 1e-3)         # "120 d" (2026-12-21: was 120.43)   # 4 T/AND (2026-12-20): was 102.9
+    near(i["wall_first_2033_days"][0], 13.219, 1e-3)         # '13 d' (was 6.9)   # CIRC1118-1: was 13.24   # 4 T/AND (2026-12-20): was 12.947   # 2026-12-21 (arXiv:2612.19261): was 11.772
+    near(i["wall_first_2033_days"][1], 192.45, 1e-3)         # "120 d" (2026-12-21: was 120.43)   # 4 T/AND (2026-12-20): was 102.9   # 2026-12-21 (arXiv:2612.19261): was 120.31
     assert i["wall_first_result_s"] == i["wall_first_2033_s"]
     # the r23 accounting is kept as the record
     near(i["shots_sampling_from_eq"][0], 1e3, 1e-9); near(i["shots_sampling_from_eq"][1], 4e3, 1e-9)
     assert i["shots_sampling_printed"] == (1e3, 4e3)
-    near(i["wall_sampling_s_r23"][0], 9.7783e+06, 0.001); near(i["wall_sampling_s_r23"][1], 7.2154e+07, 0.001)   # CIRC1118-1: was 1.0971e7   # 4 T/AND (2026-12-20): was 1.0735e7
+    near(i["wall_sampling_s_r23"][0], 8.7740e+6, 0.001); near(i["wall_sampling_s_r23"][1], 6.4509e+7, 0.001)   # CIRC1118-1: was 1.0971e7   # 4 T/AND (2026-12-20): was 1.0735e7   # 2026-12-21 (arXiv:2612.19261): was 9.7783e+06, 7.2154e+07
 
 
 def test_2033_sampling_campaign_on_one_machine(a, r33):
@@ -1078,9 +1073,9 @@ def test_2033_sampling_campaign_on_one_machine(a, r33):
     # step rule: the top trend point (pa = pi/2) runs the 500-step circuit, so the high end is the plain shot (t2e)
     near(i["wall_trend_2033_s"][1], i["shots_trend_2033"][1] * (i["wall_per_shot_2033_s"][1]
                                                                   + i["wall_shot_top_mode_2033_s"]) / 2, 1e-12)
-    near(i["wall_trend_2033_yr"][0], 1.67083, 1e-4)          # t2e: the trend alone, 1.9--15 yr (three points: 2.818--22.126)   # CIRC1118-1: was 1.8787   # 4 T/AND (2026-12-20): was 1.8375
-    near(i["wall_trend_2033_yr"][1], 17.075, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;   # 4 T/AND (2026-12-20): was 14.602
-    near(i["trend_over_horizon"][1], 3.4184, 1e-3)           # t2e (was 4.425)   # 4 T/AND (2026-12-20): was 2.920
+    near(i["wall_trend_2033_yr"][0], 1.87620, 1e-4)          # t2e: the trend alone, 1.9--15 yr (three points: 2.818--22.126)   # CIRC1118-1: was 1.8787   # 4 T/AND (2026-12-20): was 1.8375   # 2026-12-21 (arXiv:2612.19261): was 1.67083
+    near(i["wall_trend_2033_yr"][1], 27.315, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;   # 4 T/AND (2026-12-20): was 14.602   # 2026-12-21 (arXiv:2612.19261): was 17.075
+    near(i["trend_over_horizon"][1], 5.4629, 1e-3)           # t2e (was 4.425)   # 4 T/AND (2026-12-20): was 2.920   # 2026-12-21 (arXiv:2612.19261): was 3.4184
     # t2e record: 25% scaled by ln E from the nominal 1.55-4.65 GeV span (not applied): 7.9% change, 1.9% points, ~10x shots
     lg = i["trend_log_scaled_record"]
     near(lg["trend"], 0.0789, 2e-3); near(lg["delta_per_point"], 0.0186, 2e-3)
@@ -1092,18 +1087,18 @@ def test_2033_sampling_campaign_on_one_machine(a, r33):
         near(i["wall_campaign_2033_s"][k], i["wall_trend_2033_s"][k] + i["wall_box_check_one_mode_s"][k], 1e-12)
     near(i["shots_campaign_2033"][0], 18144, 1e-9); near(i["shots_campaign_2033"][1], 19008, 1e-9)   # '1.8e4--1.9e4' (t2e; was 2.4--2.5e4)
     assert (round(i["shots_campaign_2033"][0] / 1e4, 1), round(i["shots_campaign_2033"][1] / 1e4, 1)) == (1.8, 1.9)   # t2e
-    near(i["wall_campaign_2033_yr"][0], 2.0813, 1e-3)       # '2.3' (t2e; was 3.3)   # CIRC1118-1: was 2.3412   # 4 T/AND (2026-12-20): was 2.2897
-    near(i["wall_campaign_2033_yr"][1], 21.394, 1e-3)   # 2026-12-21: was 21.42;       # '18' (t2e; was 26)   # 4 T/AND (2026-12-20): was 18.294
-    assert (round(i["wall_campaign_2033_yr"][0], 1), round(i["wall_campaign_2033_yr"][1])) == (2.1, 21)   # 2026-12-20: was (2.3, 18)
-    near(i["campaign_over_horizon"][1], 4.2789, 1e-3)        # 2026-12-21: was 4.284; '3.7x' (t2e; was 5.2x)   # 4 T/AND (2026-12-20): was 3.659
-    assert round(i["campaign_over_horizon"][1], 1) == 4.3   # 2026-12-20: was 3.7
-    near(i["configurations_in_horizon"][0], 0.58507, 1e-3)    # "0.68 of one of its two" configurations (t2e; 0.6779 of three)   # 4 T/AND (2026-12-20): was 0.6848
+    near(i["wall_campaign_2033_yr"][0], 2.3541, 1e-3)       # '2.3' (t2e; was 3.3)   # CIRC1118-1: was 2.3412   # 4 T/AND (2026-12-20): was 2.2897   # 2026-12-21 (arXiv:2612.19261): was 2.0813
+    near(i["wall_campaign_2033_yr"][1], 34.143, 1e-3)   # 2026-12-21: was 21.42;       # '18' (t2e; was 26)   # 4 T/AND (2026-12-20): was 18.294   # 2026-12-21 (arXiv:2612.19261): was 21.394
+    assert (round(i["wall_campaign_2033_yr"][0], 1), round(i["wall_campaign_2033_yr"][1])) == (2.4, 34)   # 2026-12-20: was (2.3, 18)   # 2026-12-21 (arXiv:2612.19261 hop layers): was (2.1, 21)
+    near(i["campaign_over_horizon"][1], 6.8286, 1e-3)        # 2026-12-21: was 4.284; '3.7x' (t2e; was 5.2x)   # 4 T/AND (2026-12-20): was 3.659   # 2026-12-21 (arXiv:2612.19261): was 4.2789
+    assert round(i["campaign_over_horizon"][1], 1) == 6.8   # 2026-12-21 (arXiv:2612.19261 hop layers): was 4.3; 2026-12-20: was 3.7
+    near(i["configurations_in_horizon"][0], 0.36610, 1e-3)    # "0.68 of one of its two" configurations (t2e; 0.6779 of three)   # 4 T/AND (2026-12-20): was 0.6848   # 2026-12-21 (arXiv:2612.19261): was 0.58507
     near(i["wall_campaign_two_spacings_yr"][0], 3 * i["wall_trend_2033_yr"][0], 1e-12)   # 'triples the trend'
-    assert i["lq_second_spacing_fixed_volume"] == 3556      # '3.6e3 LQ'
+    assert i["lq_second_spacing_fixed_volume"] == 3571      # '3.6e3 LQ'
     assert r33.shots == i["shots_campaign_2033"] and r33.wall_time_s == i["wall_campaign_2033_s"]
     assert i["wall_campaign_s"] == i["wall_campaign_2033_s"]
     # the r23 six-configuration record
-    near(i["campaign_sampling_yr_at_10pct_r23"][0], 1.85914, 1e-4); near(i["campaign_sampling_yr_at_5pct_r23"][1], 13.7185, 1e-4)   # CIRC1118-1: was 2.0858   # 4 T/AND (2026-12-20): was 2.041
+    near(i["campaign_sampling_yr_at_10pct_r23"][0], 1.66819, 1e-4); near(i["campaign_sampling_yr_at_5pct_r23"][1], 12.2649, 1e-4)   # CIRC1118-1: was 2.0858   # 4 T/AND (2026-12-20): was 2.041   # 2026-12-21 (arXiv:2612.19261): was 1.85914, 13.7185
 
 
 def test_2033_depth_exports(a, r33):
@@ -1112,10 +1107,10 @@ def test_2033_depth_exports(a, r33):
     the per-circuit band is 7.0--18.5."""
     i = r33.intermediates
     d = i["t_depth_per_step_2033"]
-    near(d["lo_circuit_lo_est"], 530108.22, 1e-6)           # '5.3e5'
-    near(d["hi_circuit_hi_est"], 1454568.03, 1e-6)          # '1.5e6' (r26; r25 1.4e6)
-    near(i["f_star_per_circuit_2033"][0][0], 6.22447, 1e-4); near(i["f_star_per_circuit_2033"][0][1], 16.446, 1e-4)   # CIRC1118-1: was 6.9989   # 4 T/AND (2026-12-20): was 6.8454
-    near(i["f_star_per_circuit_2033"][1][0], 6.23393, 1e-4)   # CIRC1118-1: was 6.9797   # 4 T/AND (2026-12-20): was 6.8318
+    near(d["lo_circuit_lo_est"], 944248.12, 1e-6)           # '5.3e5'   # 2026-12-21 (arXiv:2612.19261): was 530108.22
+    near(d["hi_circuit_hi_est"], 2649435.01, 1e-6)          # '1.5e6' (r26; r25 1.4e6)   # 2026-12-21 (arXiv:2612.19261): was 1454568.03
+    near(i["f_star_per_circuit_2033"][0][0], 3.08411, 1e-4); near(i["f_star_per_circuit_2033"][0][1], 8.326, 1e-4)   # CIRC1118-1: was 6.9989   # 4 T/AND (2026-12-20): was 6.8454   # 2026-12-21 (arXiv:2612.19261): was 6.22447, 16.446
+    near(i["f_star_per_circuit_2033"][1][0], 3.05579, 1e-4)   # CIRC1118-1: was 6.9797   # 4 T/AND (2026-12-20): was 6.8318   # 2026-12-21 (arXiv:2612.19261): was 6.23393
     near(i["t_depth_per_shot"][0], 500 * d["lo_circuit_lo_est"], 1e-12)
     near(i["t_depth_per_shot"][1], i["d_campaign_mean_2033"][1], 1e-12)   # step rule: campaign mean (t2e: every point 500 steps)
     near(i["t_depth_per_shot"][1], 2500 * d["hi_circuit_hi_est"], 1e-12)   # t2e (was > with one 575-step point)
@@ -1125,12 +1120,12 @@ def test_2033_depth_exports(a, r33):
         assert i[k] == dx[k], k
     assert i["floor_wall_s"][1] > dx["floor_wall_s"][1]       # 2026-12-21: the floor takes D_R (was D_T)
     assert i["baseline_ok"] == (False, True)
-    near(i["factories_for_1yr"][0], 16.7083, 1e-4); near(i["factories_for_1yr"][1], 91.0285, 1e-4)   # t2e: two trend points (three: 28.181, 154.44)   # CIRC1118-1: was 18.787   # 4 T/AND (2026-12-20): was 18.375
+    near(i["factories_for_1yr"][0], 15.0664, 1e-4); near(i["factories_for_1yr"][1], 81.2751, 1e-4)   # t2e: two trend points (three: 28.181, 154.44)   # CIRC1118-1: was 18.787   # 4 T/AND (2026-12-20): was 18.375   # 2026-12-21 (arXiv:2612.19261): was 16.7083, 91.0285
     # the trend's high end is depth-bound: the D_R floor plus 0.1 ms a shot (2026-12-21; the D_T floor was below it
     # by the measurement layers)
     near(i["wall_trend_2033_s"][1], i["floor_wall_s"][1] + 12672 * 1e-4, 1e-9)
     near(i["reaction_depth_per_shot_2033"][1], i["t_depth_per_shot"][1] + i["meas_depth_per_shot_2033"][1], 1e-12)
-    near(i["wall_trend_2033_s"][0], i["wall_serial_s"][0], 1e-12)                 # the low end at the T-count
+    assert i["wall_trend_2033_s"][0] > i["wall_serial_s"][0]                 # 2026-12-21: the low end is depth-bound (was equal to the T-count time)
 
 
 def test_2033_fragmentation_shots_and_wall_time(r33):
@@ -1144,19 +1139,19 @@ def test_2033_fragmentation_shots_and_wall_time(r33):
     near(i["shots_ff_from_eq"][0], 7.5e4, 1e-9)
     near(i["shots_ff_from_eq"][1], 1.2e6, 1e-9)
     assert i["shots_ff_printed"] == (7.5e4, 1.2e6)
-    near(i["wall_ff_yr"][0], 10.3598, 1e-4)                  # '12' (r26)   # CIRC1118-1: was 11.648   # 4 T/AND (2026-12-20): was 11.393
-    near(i["wall_ff_yr"][1], 1616.95, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 1618.56;                  # '1400' (r26)   # 4 T/AND (2026-12-20): was 1382.7
+    near(i["wall_ff_yr"][0], 11.6332, 1e-4)                  # '12' (r26)   # CIRC1118-1: was 11.648   # 4 T/AND (2026-12-20): was 11.393   # 2026-12-21 (arXiv:2612.19261): was 10.3598
+    near(i["wall_ff_yr"][1], 2586.62, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 1618.56;                  # '1400' (r26)   # 4 T/AND (2026-12-20): was 1382.7   # 2026-12-21 (arXiv:2612.19261): was 1616.95
     for k in (0, 1):
         near(i["wall_ff_s"][k], i["shots_ff_from_eq"][k] * i["wall_per_shot_2033_s"][k], 1e-12)
         near(i["ff_cost_reduction_for_horizon"][k], i["wall_ff_yr"][k] / i["campaign_horizon_yr"], 1e-12)
-    near(i["ff_cost_reduction_for_horizon"][0], 2.07196, 1e-4)   # '2.3' (r26)   # CIRC1118-1: was 2.3296   # 4 T/AND (2026-12-20): was 2.2786
-    near(i["ff_cost_reduction_for_horizon"][1], 323.389, 1e-4)   # 2026-12-21: was 323.713;   # '280' (r26)   # 4 T/AND (2026-12-20): was 276.53
-    near(i["ff_shots_in_horizon"][0], 3710.696, 1e-5)        # 2026-12-21: was 3706.991; '4.3e3' (r26; 4339.43 at the old 3.156e7 s/yr)   # 4 T/AND (2026-12-20): was 4339.10
-    near(i["ff_shots_in_horizon"][1], 36197.57, 1e-5)   # 2026-10-09: common.SECONDS_PER_YEAR (was 32194.7 at 3.156e7 s/yr)        # '3.2e4' (r26)   # CIRC1118-1: was 32192.24   # 4 T/AND (2026-12-20): was 32914.26
+    near(i["ff_cost_reduction_for_horizon"][0], 2.32664, 1e-4)   # '2.3' (r26)   # CIRC1118-1: was 2.3296   # 4 T/AND (2026-12-20): was 2.2786   # 2026-12-21 (arXiv:2612.19261): was 2.07196
+    near(i["ff_cost_reduction_for_horizon"][1], 517.324, 1e-4)   # 2026-12-21: was 323.713;   # '280' (r26)   # 4 T/AND (2026-12-20): was 276.53   # 2026-12-21 (arXiv:2612.19261): was 323.389
+    near(i["ff_shots_in_horizon"][0], 2319.629, 1e-5)        # 2026-12-21: was 3706.991; '4.3e3' (r26; 4339.43 at the old 3.156e7 s/yr)   # 4 T/AND (2026-12-20): was 4339.10   # 2026-12-21 (arXiv:2612.19261): was 3710.696
+    near(i["ff_shots_in_horizon"][1], 32235.33, 1e-5)   # 2026-10-09: common.SECONDS_PER_YEAR (was 32194.7 at 3.156e7 s/yr)        # '3.2e4' (r26)   # CIRC1118-1: was 32192.24   # 4 T/AND (2026-12-20): was 32914.26   # 2026-12-21 (arXiv:2612.19261): was 36197.57
     assert i["ff_shots_in_horizon"][1] < i["shots_ff_from_eq"][0]   # five years do not hold even the low-end budget
     near(i["ff_shots_per_call"][0], 625, 1e-9); near(i["ff_shots_per_call"][1], 1e4, 1e-9)
-    near(i["ff_calls_in_horizon"][0], 0.371070, 1e-4)   # 2026-12-21: was 0.370699; 4 T/AND (2026-12-20): was 0.43394
-    near(i["ff_calls_in_horizon"][1], 57.9161, 1e-4)   # CIRC1118-1: was 51.512   # 4 T/AND (2026-12-20): was 52.663
+    near(i["ff_calls_in_horizon"][0], 0.231963, 1e-4)   # 2026-12-21: was 0.370699; 4 T/AND (2026-12-20): was 0.43394   # 2026-12-21 (arXiv:2612.19261): was 0.371070
+    near(i["ff_calls_in_horizon"][1], 51.5765, 1e-4)   # CIRC1118-1: was 51.512   # 4 T/AND (2026-12-20): was 52.663   # 2026-12-21 (arXiv:2612.19261): was 57.9161
 
 
 def test_2033_dipole_rows(a, r33):
@@ -1174,7 +1169,7 @@ def test_2033_dipole_rows(a, r33):
     assert all(x <= 0.1 for v in i["dipole_sd_err_rule"].values() for x in v)
     assert i["dipole_static_group"] == ("S216x3", "I")
     assert ds["lq"] == 995 == 11 * 81 + 100 + 4 and dl["lq"] == 912 == 6 * 135 + 100 + 2   # was 833 = 9 x 81 + 104
-    assert i["s648_static_lq_if_kept_S72x3"] == 833 and i["s648_species_lq_if_switched"] == 1092 == 11 * 64 + 288 + 100
+    assert i["s648_static_lq_if_kept_S72x3"] == 833 and i["s648_species_lq_if_switched"] == 1107 == 11 * 64 + 288 + 115   # 2026-12-21: N_anc 115 (was 1092)
     assert GROUPS["2O"].link_qubits == 6
     # q1: the quench preparation, 1 a coupling ramp + c/T at 0.01 fm/c, aT = 0.446
     import math as _m
@@ -1215,7 +1210,7 @@ def test_2033_dipole_rows(a, r33):
     per = sum(0.5 * (t * 1e-6 + 1e-4) for t in ds["t_shot_by_c"][0])
     near(ds["wall_first_s"][0], ds["shots_per_T"][0] * per, 1e-12)
     rows = m.INSTANCE_ROWS(a, "2033", r33)
-    assert [r[1] for r in rows] == [(964, 964), (995, 995), (912, 912)]
+    assert [r[1] for r in rows] == [(979, 979), (995, 995), (912, 912)]   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 964
     assert [tuple(round(x / 1e8) for x in r[2]) for r in rows[1:]] == [(47, 133), (1, 3)]   # 2026-12-20: 2O at 4 T per AND (was (1, 4)); CIRC1118-1: was [(59, 164), (2, 6)]
     assert "quench-prepared" in rows[1][3]["note"] and "quench-prepared" in rows[2][3]["note"]
 
@@ -1261,9 +1256,9 @@ def test_requirements_table(r28, r33):
     near(i["n_subroutine_calls"], 130, 0.02)                # t2e: 128 -> '~130' (tolerance 0.01 -> 0.02)
     assert round(r28.intermediates["wall_per_shot_2028_s"], 2) == 0.15   # '~0.15 s (2028)' (2026-12-20: was 0.12)
     near(r28.hard_ops[0], 1.0352e+05, 0.02)                      # '1.3e5 T (2028)'   # CIRC1118-1: was 1.3e5   # 4 T/AND (2026-12-20): was 1.24e5
-    near(r33.hard_ops[0], 4.3591e+09, 0.01); near(r33.hard_ops[1], 2.2669e+10, 0.02)   # '4.9e9--2.5e10 T (2033)' (t2e; was 2.6e10)   # CIRC1118-1: was 4.9e9   # 4 T/AND (2026-12-20): was 4.8e9
-    assert round(i["wall_per_shot_2033_s"][0], -2) == 4400 and round(i["wall_shot_top_mode_2033_s"], -3) == 43000   # 2026-12-20: was 4800, 36000   # t2e (was 37000)   # CIRC1118-1: was 4900
-    assert r33.lq == (964, 964) and r28.lq == (230, 230)    # 'Size 230 LQ (2028) / 964 LQ (2033; dipoles 833--912)'
+    near(r33.hard_ops[0], 3.9307e+9, 0.01); near(r33.hard_ops[1], 2.0240e+10, 0.02)   # '4.9e9--2.5e10 T (2033)' (t2e; was 2.6e10)   # CIRC1118-1: was 4.9e9   # 4 T/AND (2026-12-20): was 4.8e9   # 2026-12-21 (arXiv:2612.19261): was 4.3591e+09, 2.2669e+10
+    assert round(i["wall_per_shot_2033_s"][0], -2) == 4900 and round(i["wall_shot_top_mode_2033_s"], -3) == 68000   # 2026-12-20: was 4800, 36000   # t2e (was 37000)   # CIRC1118-1: was 4900   # 2026-12-21: was 4400, 43000
+    assert r33.lq == (979, 979) and r28.lq == (230, 230)   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 964;    # 'Size 230 LQ (2028) / 964 LQ (2033; dipoles 833--912)'
 
 
 def test_systematics_are_planning_values_not_combined(a, r33):
@@ -1284,11 +1279,11 @@ def test_draft_printed_hop_is_recorded(r33, r3d):
     """The draft's printed staggered C^S for Sigma(72x3) (FP resources.tex:40): 46243.6 + 690.2 log2(1/eps) T per link
     PER FIELD, kept as a record beside the r17 model (which adds the frame undo and prices MBU ladders and the full fit)."""
     i = r33.intermediates
-    near(i["draft_hop_t_per_link_S72x3"], 46243.6 + 690.2 * L2_33, 1e-12)
-    near(i["draft_hop_t_per_step_2033"], 3.7019e6, 0.001)
-    near(i["draft_hop_t_per_step_2033_3fields"], 1.1106e7, 0.001)
-    near(i["draft_printed_3fields_over_model_2033"], 1.7579, 0.002)   # r19: the model is below 3 x printed C^S   # 4 T/AND (2026-12-20): was 1.5814
-    near(r3d.intermediates["draft_hop_t_per_step_3d_3fields"], 3.3831e7, 0.001)
+    near(i["fp_printed_hop_t_per_link_S72x3"], 18890.8 + 441.6 * L2_33, 1e-12)   # 2026-12-21: FP Tab. 12 C^S (was the draft's 46243.6 + 690.2 L)
+    near(i["fp_printed_hop_t_per_step_2033"], 1.6758e+6, 0.001)   # 2026-12-21 (arXiv:2612.19261): was 3.7019e6
+    near(i["fp_printed_hop_t_per_step_2033_3fields"], 5.0274e+6, 0.001)   # 2026-12-21 (arXiv:2612.19261): was 1.1106e7
+    near(i["fp_printed_3fields_over_model_2033"], 0.9165, 0.002)   # r19: the model is below 3 x printed C^S   # 4 T/AND (2026-12-20): was 1.5814   # 2026-12-21 (arXiv:2612.19261): was 1.7579
+    near(r3d.intermediates["fp_printed_hop_t_per_step_3d_3fields"], 1.5411e+7, 0.001)   # 2026-12-21 (arXiv:2612.19261): was 3.3831e7
 
 
 # --- 3+1D extension (plug-in prose app10:90; era 'codesign') -----------------------------
@@ -1299,27 +1294,27 @@ def test_3d_extension_register_and_depth(r3d):
     E20, eps = 3.6e-6)."""
     i = r3d.intermediates
     assert (i["V_3d"], i["n_links_3d"], i["n_plaq_3d"]) == (64, 192, 192)
-    assert (i["lq_gauge_3d"], i["lq_fermion_3d"], i["lq_anc_3d"]) == (1728, 576, 100)
-    assert i["lq_3d"] == 2404 and r3d.lq == (2404, 2404)
-    near(i["lq_3d_over_marker"], 2.4, 0.002)
+    assert (i["lq_gauge_3d"], i["lq_fermion_3d"], i["lq_anc_3d"]) == (1728, 576, 115)   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 100
+    assert i["lq_3d"] == 2419 and r3d.lq == (2419, 2419)   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 2404
+    near(i["lq_3d_over_marker"], 2.419, 0.002)   # 2026-12-21 (N_anc 115): was 2.404
     near(i["magnetic_t_per_link_3d"], mag_and("S72x3", 3, EPS3D), 1e-12)
-    near(i["t_per_link_3d"], 42679, 0.001)               # '5.5e4 gauge'   # CIRC1118-1: was 5.4523e4   # 4 T/AND (2026-12-20): was 4.7803e4
-    near(i["t_per_link_3d"] + i["t_hop_per_link_3d"], 1.4575e+05, 0.001)   # '1.7e5 T per link per step'   # CIRC1118-1: was 1.6861e5   # 4 T/AND (2026-12-20): was 1.6189e5
-    near(i["t_hop_per_link_3d"], 103071.31, 1e-6)           # '1.1e5 T hop': the staggered hop does not depend on d   # 4 T/AND (2026-12-20): was 114087.31
-    assert (i["hop_toffoli_per_link_3d"], i["hop_rotations_per_link_3d"]) == (3672, 2933)
-    near(i["t_hop_per_step_3d"], 1.978969e+07, 1e-5)   # 4 T/AND (2026-12-20): was 2.19048e7
-    near(i["t_mass_per_step_3d"], 9474.907, 1e-5)           # '1.1e4 T of mass'   # 4 T/AND (2026-12-20): was 10818.91
-    near(i["t_per_step_3d"], 2.7994e+07, 0.001)               # '3.2e7'   # CIRC1118-1: was 3.2384e7   # 4 T/AND (2026-12-20): was 3.1094e7
-    near(i["t_total_3d"], 2.7994e+10, 0.001)                 # '3.2e10'   # CIRC1118-1: was 3.2384e10   # 4 T/AND (2026-12-20): was 3.1094e10
+    near(i["t_per_link_3d"], 42296.5, 0.001)               # '5.5e4 gauge'   # CIRC1118-1: was 5.4523e4   # 4 T/AND (2026-12-20): was 4.7803e4   # 2026-12-21 (arXiv:2612.19261): was 42679
+    near(i["t_per_link_3d"] + i["t_hop_per_link_3d"], 1.3037e+5, 0.001)   # '1.7e5 T per link per step'   # CIRC1118-1: was 1.6861e5   # 4 T/AND (2026-12-20): was 1.6189e5   # 2026-12-21 (arXiv:2612.19261): was 1.4575e+05
+    near(i["t_hop_per_link_3d"], 88069.42, 1e-6)           # '1.1e5 T hop': the staggered hop does not depend on d   # 4 T/AND (2026-12-20): was 114087.31   # 2026-12-21 (arXiv:2612.19261): was 103071.31
+    assert (i["hop_toffoli_per_link_3d"], i["hop_rotations_per_link_3d"]) == (1060, 1589)   # 2026-12-21 (arXiv:2612.19261): was (3672, 2933)
+    near(i["t_hop_per_step_3d"], 1.690933e+7, 1e-5)   # 4 T/AND (2026-12-20): was 2.19048e7   # 2026-12-21 (arXiv:2612.19261): was 1.978969e+07
+    near(i["t_mass_per_step_3d"], 9390.386, 1e-5)           # '1.1e4 T of mass'   # 4 T/AND (2026-12-20): was 10818.91   # 2026-12-21 (arXiv:2612.19261): was 9474.907
+    near(i["t_per_step_3d"], 2.5040e+7, 0.001)               # '3.2e7'   # CIRC1118-1: was 3.2384e7   # 4 T/AND (2026-12-20): was 3.1094e7   # 2026-12-21 (arXiv:2612.19261): was 2.7994e+07
+    near(i["t_total_3d"], 2.5040e+10, 0.001)                 # '3.2e10'   # CIRC1118-1: was 3.2384e10   # 4 T/AND (2026-12-20): was 3.1094e10   # 2026-12-21 (arXiv:2612.19261): was 2.7994e+10
     assert r3d.hard_ops == (i["t_total_3d"], i["t_total_3d"])
-    near(i["t_3d_over_cap"], 27.994, 0.002)                  # '32x'   # CIRC1118-1: was 32.38   # 4 T/AND (2026-12-20): was 31.09
+    near(i["t_3d_over_cap"], 25.040, 0.002)                  # '32x'   # CIRC1118-1: was 32.38   # 4 T/AND (2026-12-20): was 31.09   # 2026-12-21 (arXiv:2612.19261): was 27.994
     near(i["pre_r17_t_total_3d"], 8.2377e+09, 0.001)          # the R-TOL print, record   # CIRC1118-1: was 9.5374e9   # 4 T/AND (2026-12-20): was 8.2471e9
     near(i["t_total_3d_round_e"], 6.3735e+09, 0.001)          # round E's fixed 1e-3, record   # CIRC1118-1: was 7.6731e9   # 4 T/AND (2026-12-20): was 6.3829e9
     assert i["ramp_priced_3d"] is False
     near(r3d.breakdown_total(), i["t_total_3d"], 1e-12)
-    near(i["eps_l_required_3d"], 3.5722e-12, 0.001)   # CIRC1118-1: was 3.0879e-12   # 4 T/AND (2026-12-20): was 3.2161e-12
-    near(i["hop_over_retired_3d"], 9.7008, 0.002)   # 4 T/AND (2026-12-20): was 10.738
-    near(i["applied_stage_t_total_3d"], 1.0234e+10, 0.001)  # the retired figure on this gauge step   # CIRC1118-1: was 1.25084e10   # 4 T/AND (2026-12-20): was 1.12182e10
+    near(i["eps_l_required_3d"], 3.9937e-12, 0.001)   # CIRC1118-1: was 3.0879e-12   # 4 T/AND (2026-12-20): was 3.2161e-12   # 2026-12-21 (arXiv:2612.19261): was 3.5722e-12
+    near(i["hop_over_retired_3d"], 8.2889, 0.002)   # 4 T/AND (2026-12-20): was 10.738   # 2026-12-21 (arXiv:2612.19261): was 9.7008
+    near(i["applied_stage_t_total_3d"], 1.0161e+10, 0.001)  # the retired figure on this gauge step   # CIRC1118-1: was 1.25084e10   # 4 T/AND (2026-12-20): was 1.12182e10   # 2026-12-21 (arXiv:2612.19261): was 1.0234e+10
 
 
 def test_3d_cross_reference_to_ch10(r3d):
@@ -1343,16 +1338,16 @@ def test_legacy_numbers(a, r28, r33, r3d):
     near(i28["legacy_t_total_2028"], 4.423e5, 0.001)          # APPLY: '20 steps of 2.5e4 T cost 5.0e5 T'   # CIRC1118-1: was 4.96e5
     assert i28["legacy_t_total_2028_derive"] == 1e5          # DERIVE: '<~1e5: ~5e3/step x ~20 steps + ramp'
     i = r33.intermediates
-    assert i["legacy_lq_cut_2033"] == (900, 1100)
+    assert i["legacy_lq_cut_2033"] == (915, 1115)   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was (900, 1100)
     assert i["legacy_t_per_plaquette_S72x3"] == float(GROUPS["S72x3"].plaquette_t) == 5e3
     assert i["legacy_t_per_step_2033"] == 5e5
     assert i["legacy_t_total_2033"] == (5.5e8, 1e9)
-    assert r3d.intermediates["legacy_lq_3d"] == 2212
+    assert r3d.intermediates["legacy_lq_3d"] == 2227   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 2212
     assert r3d.intermediates["legacy_t_per_step_3d"] == 3e6 and r3d.intermediates["legacy_t_total_3d"] == 3e9
     b = dataclasses.replace(a, link_width_source=c.Stated("chapter", "app10:90", "test"))
     rb = m.model(b, "2033")
-    assert rb.intermediates["lq_cut_2033"] == (900, 1100) and rb.lq == (900, 900)   # R11 (A): the box quotes V = 32
-    assert m.model(b, "codesign").lq == (2212, 2212)
+    assert rb.intermediates["lq_cut_2033"] == (915, 1115) and rb.lq == (915, 915)   # 2026-12-21 (arXiv:2612.19261: N_anc 115): was (900, 1100);   # R11 (A): the box quotes V = 32
+    assert m.model(b, "codesign").lq == (2227, 2227)   # 2026-12-21 (arXiv:2612.19261: N_anc 115): was 2212
     assert m.model(b, "2028").lq == (230, 230)              # Z3: 2 either way
 
 
@@ -1402,8 +1397,8 @@ def test_published_is_the_boxes_as_printed():
     p = m.PUBLISHED
     assert set(p) == {"2028", "2033", "codesign"}
     assert (p["2028"].lq, p["2028"].hard_ops) == ((230, 230), (1.0e5, 1.0e5))   # 2026-12-20: was 1.2e5. CIRC1118-1: was 1.3e5
-    assert (p["2033"].lq, p["2033"].hard_ops) == ((964, 964), (4.4e9, 2.3e10))   # 2026-12-20: was (4.8e9, 2.5e10). CIRC1118-1: was 4.9e9;   # t2e (2.6e10 while the 4.65 GeV point ran 575 steps)
-    assert (p["codesign"].lq, p["codesign"].hard_ops) == ((2400, 2400), (2.8e10, 2.8e10))   # 2026-12-20: was 3.1e10. CIRC1118-1: was 3.2e10
+    assert (p["2033"].lq, p["2033"].hard_ops) == ((979, 979), (3.9e9, 2.0e10))   # 2026-12-21 (arXiv:2612.19261): was 964, (4.4e9, 2.3e10); 2026-12-20: was (4.8e9, 2.5e10). CIRC1118-1: was 4.9e9;   # t2e (2.6e10 while the 4.65 GeV point ran 575 steps)
+    assert (p["codesign"].lq, p["codesign"].hard_ops) == ((2400, 2400), (2.5e10, 2.5e10))   # 2026-12-21: was 2.8e10; 2026-12-20: was 3.1e10. CIRC1118-1: was 3.2e10
     assert "NOT A BOX" in p["codesign"].src
     assert all(x.rel_tol <= 0.035 for x in p.values())
     assert not getattr(m, "DISPUTED", {})
@@ -1424,19 +1419,19 @@ def test_instance_rows_describe_the_rewrite(a):
     assert "R-TOL" in l28[3]["note"] and "R-TOL" in l3d[3]["note"] and "3 steps (1 ramp + 2 evolution)" in l28[3]["note"]
     assert "accepted overshoot" in l28[3]["note"] and "E20" in l28[3]["note"] and "E20" in l33[3]["note"]
     assert "R-HOP" not in json.dumps(rows) and "working figure" not in json.dumps(rows)
-    assert "unpublished" in l33[3]["note"] and "unpublished" in l3d[3]["note"]
-    assert r"\Sigma(72{\times}3)" in l33[0] and l33[1] == (964, 964)
-    near(l33[2][0], 4.3591e+09, 0.001); near(l33[2][1], 2.2669e+10, 0.001)   # t2e (2.6159e10 with the 575-step point)   # CIRC1118-1: was 4.9014e9   # 4 T/AND (2026-12-20): was 4.7939e9
+    assert "arXiv:2612.19261" in l33[3]["note"] and "arXiv:2612.19261" in l3d[3]["note"]   # 2026-12-21: was 'unpublished'
+    assert r"\Sigma(72{\times}3)" in l33[0] and l33[1] == (979, 979)   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 964
+    near(l33[2][0], 3.9307e+9, 0.001); near(l33[2][1], 2.0240e+10, 0.001)   # t2e (2.6159e10 with the 575-step point)   # CIRC1118-1: was 4.9014e9   # 4 T/AND (2026-12-20): was 4.7939e9   # 2026-12-21 (arXiv:2612.19261): was 4.3591e+09, 2.2669e+10
     assert "readout map" in l33[3]["note"] and "quench-prepared" in rows["2033"][1][3]["note"]
-    assert "once per link (E21)" in l33[3]["note"] and "1.1e5 T per link, 72% of the step" in l33[3]["note"]
+    assert "squish and flags per field" in l33[3]["note"] and "8.6e4 T per link, 70% of the step" in l33[3]["note"]   # 2026-12-21: was once per link (E21), 1.1e5, 72%
     r33 = m.model(a, "2033")
     assert l33[3]["shots_campaign"] == [18144, 19008] == [round(x) for x in r33.shots]   # trend + L_par = 4 check (t2e; was 24192, 25344)
     assert l33[3]["shots_first_result"] == [233, 244]
     assert l33[3]["shots_fragmentation"] == [7.5e4, 1.2e6]
     assert l33[3]["wall_time_s_campaign"] == [round(x) for x in r33.wall_time_s]
     assert [rows["2033"][k][1] for k in (1, 2)] == [(995, 995), (912, 912)]
-    assert l3d[1] == (2404, 2404)
-    near(l3d[2][0], 2.7994e+10, 0.001)   # CIRC1118-1: was 3.2384e10   # 4 T/AND (2026-12-20): was 3.1094e10
+    assert l3d[1] == (2419, 2419)   # 2026-12-21 (arXiv:2612.19261: N_anc 115): was 2404
+    near(l3d[2][0], 2.5040e+10, 0.001)   # CIRC1118-1: was 3.2384e10   # 4 T/AND (2026-12-20): was 3.1094e10   # 2026-12-21 (arXiv:2612.19261): was 2.7994e+10
     blob = json.dumps(rows)
     for retired in ("2T", "167"):
         assert retired not in blob, retired
@@ -1446,11 +1441,11 @@ def test_resources_rows_build_in_memory():
     """The generator accepts the rows (nothing is written: the coordinator regenerates resources.json)."""
     from estimates.__main__ import resources_json
     inst = resources_json([6])["instances"]
-    assert [(r["era"], r["lq"]) for r in inst] == [("2028", [230, 230]), ("2033", [964, 964]), ("2033", [995, 995]),
-                                                   ("2033", [912, 912]), ("codesign", [2404, 2404])]
+    assert [(r["era"], r["lq"]) for r in inst] == [("2028", [230, 230]), ("2033", [979, 979]), ("2033", [995, 995]),
+                                                   ("2033", [912, 912]), ("codesign", [2419, 2419])]   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 964, 2404
     near(inst[0]["t"][0], 103518.88, 1e-6)   # CIRC1118-1: was 132174.88   # 4 T/AND (2026-12-20): was 124110.88
-    near(inst[1]["t"][1], 2.2669e+10, 0.001)                 # t2e (2.6159e10 with the 575-step point)   # CIRC1118-1: was 2.5381e10   # 4 T/AND (2026-12-20): was 2.4843e10
-    near(inst[4]["t"][0], 2.7994e+10, 0.001)   # CIRC1118-1: was 3.2384e10   # 4 T/AND (2026-12-20): was 3.1094e10
+    near(inst[1]["t"][1], 2.0240e+10, 0.001)                 # t2e (2.6159e10 with the 575-step point)   # CIRC1118-1: was 2.5381e10   # 4 T/AND (2026-12-20): was 2.4843e10   # 2026-12-21 (arXiv:2612.19261): was 2.2669e+10
+    near(inst[4]["t"][0], 2.5040e+10, 0.001)   # CIRC1118-1: was 3.2384e10   # 4 T/AND (2026-12-20): was 3.1094e10   # 2026-12-21 (arXiv:2612.19261): was 2.7994e+10
 
 
 def test_assumption_guards(a):
@@ -1548,7 +1543,7 @@ PHRASES = [
     # r19 (E21 (1)): the color squish held per link; the undo drawn in the draft but not counted there
     # R3
     r"Required $\epsilon_l$ & $\lesssim 1\times 10^{-6}$ \\",   # 2026-12-20: was 8e-7   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
-    r"Required $\epsilon_l$ & $\lesssim 4.4\times 10^{-12}$--$2.3\times 10^{-11}$ \\",   # 2026-12-20: was 4.0e-12--2.1e-11   # t2e (2026-11-13): 3.8 -> 3.9e-12
+    r"Required $\epsilon_l$ & $\lesssim 4.9\times 10^{-12}$--$2.5\times 10^{-11}$ \\",   # 2026-12-20: was 4.0e-12--2.1e-11   # t2e (2026-11-13): 3.8 -> 3.9e-12
     # R4
     r"$\mathcal{A}\sim 0.05$--$0.2$",
     r"systematics not quantified, against Lund-string tunes",   # referee SR-ch6-2 (2026-11-09): the 32--36% / 38--42% quadrature bands are retired
@@ -1562,21 +1557,21 @@ PHRASES = [
     r"\textbf{Wall time} & $\sim 2.5$ min ($\sim 0.15$ s/shot, depth-limited; Ch.~\ref{ch:overview})",   # 2026-12-20: was ~2 min, ~0.12 s
     r"quench-injected source; one adiabatic ramp step, two evolution steps",
     r"Setup & 2+1D SU(3) via $\Sigma(72{\times}3)$ ($q_G{=}9$~\cite{arxiv_2511_17437}), $4{\times}8$, $a{\approx}0.1$ fm",
-    r"Logical qubits & $964$ \\",   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
-    r"Per-shot T & $4.4\times 10^{9}$--$2.3\times 10^{10}$ (window $+$ two ramps) \\",   # 2026-12-20: was 4.8e9--2.5e10   # t2e (2026-11-13): 2.6 -> 2.5e10
+    r"Logical qubits & $979$ \\",   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
+    r"Per-shot T & $3.9\times 10^{9}$--$2.0\times 10^{10}$ (window $+$ two ramps) \\",   # 2026-12-20: was 4.8e9--2.5e10   # t2e (2026-11-13): 2.6 -> 2.5e10
     # R16 sweep: the 2033 step breakdown moved from the box to the plug-in prose
     # E27 (2026-10-02): one machine, shots in series; the horizon gap is a cost reduction, not a machine count
-    r"First result & $\approx 240$ shots, $12$--$120$ d \\",   # 2026-12-20: was 13--103 d   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
-    r"Campaign & trend $+\,L_\parallel{=}4$ check: $1.8$--$1.9\times 10^{4}$ shots, $2.1$--$21$ yr, the high end $4.3\times$ the five-year window \\",   # 2026-12-20: was 2.3--18 yr, 3.7x   # MD1117-20b 2026-11-17: was '... $2.3$--$18$ yr on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview}), ...';   # t2e (2026-11-13): two trend energies
+    r"First result & $\approx 240$ shots, $13$--$190$ d \\",   # 2026-12-20: was 13--103 d   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
+    r"Campaign & trend $+\,L_\parallel{=}4$ check: $1.8$--$1.9\times 10^{4}$ shots, $2.4$--$34$ yr, the high end $6.8\times$ the five-year window \\",   # 2026-12-20: was 2.3--18 yr, 3.7x   # MD1117-20b 2026-11-17: was '... $2.3$--$18$ yr on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview}), ...';   # t2e (2026-11-13): two trend energies
     # cut pass 2026-10-06: the gap paragraph's one-machine sentence restated the campaign box row (pinned above) and is cut
     # requirements
     r"Subroutine calls & $\sim 130$",
-    r"\textbf{Wall time} & $4.4\times 10^{3}$--$4.3\times 10^{4}$ s per shot",   # 2026-12-20: was 4.8e3--3.6e4   # t2e: 3.7 -> 3.6e4 (no 575-step point)
+    r"\textbf{Wall time} & $4.9\times 10^{3}$--$6.8\times 10^{4}$ s per shot",   # 2026-12-20: was 4.8e3--3.6e4   # t2e: 3.7 -> 3.6e4 (no 575-step point)
     # cut pass 2026-10-06: the Hard-op row restated the box Per-shot T and is cut; the Size row is back (template rows kept for cross-chapter consistency)
     r"$3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $653$ shots",
     r"$3{\times}3{\times}5$: $912$ LQ, $1.1$--$3.0\times 10^{8}$ T, $405$ shots",   # 2026-12-20: was 1.4--4.0e8
     r"Per-shot T & $1.0\times 10^{5}$ (1 ramp $+$ 2 evolution steps",
-    r"Per-shot T & $4.4\times 10^{9}$--$2.3\times 10^{10}$ (window $+$ two ramps",   # t2e
+    r"Per-shot T & $3.9\times 10^{9}$--$2.0\times 10^{10}$ (window $+$ two ramps",   # t2e
     # r25 (R1, R2, R4, R7, R10)
     r"baryon-number conservation pairs baryons, while a strange baryon can balance a kaon's strangeness",   # RN-P2-07 2026-11-14
     # q1 (2026-10-05, rulings A/B): quench-prepared media, E-rho-OQ dropped
@@ -1584,7 +1579,7 @@ PHRASES = [
     r"subgroup difference $5\%$ assumed at $\Sigma(72{\times}3)$",   # re-pinned 2026-11-09 (referee cards): the 5% now sits in the Systematics box row as an assumption
     r"Static dipole $\mathrm{Im}\,V$ & $\Sigma(216{\times}3)$ $H_I$ $3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $653$ shots, $50$--$86$ d \\",   # MD1117-21 2026-11-17: was 'First: $\mathrm{Im}\,V$, one temperature & static dipole, ...';   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
     r"Light-like dipole $\hat q$ & $2O$ $3{\times}3{\times}5$: $912$ LQ, $1.1$--$3.0\times 10^{8}$ T, $405$ shots, $0.7$--$1.2$ d \\",   # 2026-12-20: was 1.4--4.0e8 T, 0.9--1.6 d   # MD1117-21 2026-11-17: was 'First: $\hat q$, one temperature & light-like, ...';
-    r"$7.5\times 10^{4}$--$1.2\times 10^{6}$ shots, ${\geq}\,10$--$1600$ yr \\",   # 2026-12-20: was 11--1400 yr   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
+    r"$7.5\times 10^{4}$--$1.2\times 10^{6}$ shots, ${\geq}\,12$--$2600$ yr \\",   # 2026-12-20: was 11--1400 yr   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
     r"$\sim 130$: $2$ sampling configurations ($2$ pair energies, one spacing); $120$ fragmentation ($10{\cdot}4{\cdot}3$); $2$ dipole rows $\times$ $3$ temperatures \\",
 ]
 
@@ -1886,8 +1881,8 @@ def test_tex_states_the_conventions():
     assert text.count(r"\cite{arxiv_2409_17349}") == 1      # round-E ruling E1: the published structure
     assert r"s/shot, depth-limited; Ch.~\ref{ch:overview})" in text   # 2026-12-20: was 'at 1 us per T gate; Ch. 1)'
     # MD1117-20b 2026-11-17: retired r"on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview})," (campaign box row); E27 lives in Ch. 1
-    assert r"$2.1$--$21$ yr, the high end $4.3\times$ the five-year window" in text   # 2026-12-20: was 2.3--18 yr, 3.7x   # E27: serial, one machine; VP2-ch6 2026-11-15
-    assert text.count(r"\cite{FermionPrimitives_unpub}") == 2   # r17: 2028 hop scope, 2033 hop (r25: box row cut for length)
+    assert r"$2.4$--$34$ yr, the high end $6.8\times$ the five-year window" in text   # 2026-12-21 (arXiv:2612.19261): was 2.1--21 yr, 4.3x;   # 2026-12-20: was 2.3--18 yr, 3.7x   # E27: serial, one machine; VP2-ch6 2026-11-15
+    assert text.count(r"\cite{arxiv_2612_19261}") == 2 and "FermionPrimitives_unpub" not in text   # 2028 hop scope, 2033 hop (2026-12-21: was FermionPrimitives_unpub)
     assert "our estimate" in text                           # the frame undo is labeled as ours
     assert text.count(r"\cite{arxiv_2108_13305}") == 1      # the basis sentence
 
@@ -1939,9 +1934,9 @@ def test_2033_colour_frame_count_is_the_drafts(r33):
 def test_2033_t_covers_the_register_range(r33):
     """Item 6 CLOSED by R11 option (A): the box register is quoted at the volume the T-count prices (V = 32)."""
     i = r33.intermediates
-    assert i["V_priced_2033"] == 32 and r33.lq == (i["lq_priced_2033"],) * 2 == (964, 964)
+    assert i["V_priced_2033"] == 32 and r33.lq == (i["lq_priced_2033"],) * 2 == (979, 979)   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 964
     assert i["lq_priced_2033"] == i["lq_cut_2033"][0]
-    near(i["t_total_2033_at_V_hi"][0], 5.4791e+09, 0.02); near(i["t_total_2033_at_V_hi"][1], 2.8488e+10, 0.02)   # the L_par = 10 sensitivity   # CIRC1118-1: was 6.2e9   # 4 T/AND (2026-12-20): was 6.0e9
+    near(i["t_total_2033_at_V_hi"][0], 4.9337e+9, 0.02); near(i["t_total_2033_at_V_hi"][1], 2.5402e+10, 0.02)   # the L_par = 10 sensitivity   # CIRC1118-1: was 6.2e9   # 4 T/AND (2026-12-20): was 6.0e9   # 2026-12-21 (arXiv:2612.19261): was 5.4791e+09, 2.8488e+10
 
 
 # --------------------------------------------------------------------------- #
@@ -2040,12 +2035,12 @@ def test_r27_j2_box_term_and_check(r33):
     assert i["L_par_three_energies_with_2033_points"] == 16                 # t2e: 'a three-energy trend starts at L_par = 16'
     e16 = i["pair_energies_GeV_by_L_par"]
     assert len(e16[8]) == 2 and len(e16[16]) == 4 and len(e16[10]) == 2 and len(e16[4]) == 1
-    assert i["box_check_L_par_all_modes"] == 16 and i["lq_box_check_all_modes"] == 1828
-    assert i["box_check_L_par_one_mode"] == 4 and i["box_check_shared_modes_one"] == (2,) and i["lq_box_check_one_mode"] == 532
-    near(i["t_total_box_check_one_mode"][0], 2.1419e+09, 1e-3); near(i["t_total_box_check_one_mode"][1], 1.1146e+10, 1e-3)   # CIRC1118-1: was 2.413e9   # 4 T/AND (2026-12-20): was 2.359e9
-    near(i["wall_box_check_one_mode_yr"][0], 0.4105, 1e-2); near(i["wall_box_check_one_mode_yr"][1], 4.3279, 1e-2)   # CIRC1118-1: was 0.4625   # 4 T/AND (2026-12-20): was 0.4522
+    assert i["box_check_L_par_all_modes"] == 16 and i["lq_box_check_all_modes"] == 1843   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 1828
+    assert i["box_check_L_par_one_mode"] == 4 and i["box_check_shared_modes_one"] == (2,) and i["lq_box_check_one_mode"] == 547
+    near(i["t_total_box_check_one_mode"][0], 1.9401e+9, 1e-3); near(i["t_total_box_check_one_mode"][1], 9.9938e+9, 1e-3)   # CIRC1118-1: was 2.413e9   # 4 T/AND (2026-12-20): was 2.359e9   # 2026-12-21 (arXiv:2612.19261): was 2.1419e+09, 1.1146e+10
+    near(i["wall_box_check_one_mode_yr"][0], 0.4779, 1e-2); near(i["wall_box_check_one_mode_yr"][1], 6.8281, 1e-2)   # CIRC1118-1: was 0.4625   # 4 T/AND (2026-12-20): was 0.4522   # 2026-12-21 (arXiv:2612.19261): was 0.4105, 4.3279
     assert 0.24 < i["box_check_over_campaign"][0] < 0.26 and 0.24 < i["box_check_over_campaign"][1] < 0.26   # t2e (was 0.16-0.17)
-    near(i["wall_trend_2033_yr"][1], 17.075, 1e-3)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;                       # the trend alone (t2e; was 22.13)   # 4 T/AND (2026-12-20): was 14.60
+    near(i["wall_trend_2033_yr"][1], 27.315, 1e-3)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;                       # the trend alone (t2e; was 22.13)   # 4 T/AND (2026-12-20): was 14.60   # 2026-12-21 (arXiv:2612.19261): was 17.075
     near(i["wall_campaign_2033_yr"][1], i["wall_trend_2033_yr"][1] + i["wall_box_check_one_mode_yr"][1], 1e-9)   # the campaign includes the check
 
 
@@ -2109,7 +2104,7 @@ def test_pair_convention_and_baseline_2026_10_12(a, r33):
         for frag in ("after $\\big(2/\\bar n_s+1/\\bar n_M\\big)/\\delta_{\\rm rel}^2$ shots.  Here $\\bar n_s$ counts $B+\\bar B$",   # VP2-ch6 2026-11-15 split
                      "$1.1$--$1.5$ for $b/\\bar n_s=0.002$--$0.04$. This factor is not included below.",
                      # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "($6.0$--$6.3\\times 10^{3}$ shots each)"
-                     "so an assumed $25\\%$ change at $3\\sigma$ needs $5.9\\%$ points.", "First result & $\\approx 240$ shots, $12$--$120$ d",
-                     "$1.8$--$1.9\\times 10^{4}$ shots, $2.1$--$21$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):
+                     "so an assumed $25\\%$ change at $3\\sigma$ needs $5.9\\%$ points.", "First result & $\\approx 240$ shots, $13$--$190$ d",
+                     "$1.8$--$1.9\\times 10^{4}$ shots, $2.4$--$34$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):
             assert frag in tex, frag
 

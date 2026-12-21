@@ -216,24 +216,26 @@ NDOV_SQ = 5 * N_BOUND + TPQ_R25                           # 811,490 (RN-P3-02 20
 NQ_SQ = NDOV_SQ * 691                                 # 560,739,590 BE queries (RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 287,604,565)
 LCU_SITE = 3 * 2 * 2 * 2 + 4 * 2 + (4 * 2) * (4 + 1)  # 24 hop + 8 on-site + 40 Higgs = 72
 C_TOFF = 7 * 27 * LCU_SITE                            # 13,608
-LINK_MUX = 7 * (4 * 3 + 40) + (4 * 18 + 32)           # 4 multiplexers (3 Tof + 18 T) + spinor frame = 468
+LINK_MUX = 7 * (4 * 3) + (4 * 18 + 32)                # 4 multiplexers (3 Tof + 18 T) + spinor frame (2 x 16 T, FP Eq. 39) = 188 (was 468)
 N33_SQ = 25 * NQ_SQ                                   # 25 rotations per query
 T33_SQ = fit(N33_SQ)                                  # 32.402 (RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 31.848)
-C_BE33 = C_TOFF + 81 * LINK_MUX + 27 * 392 + 25 * T33_SQ  # 62,910.0 (RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 62,896.2)
-# the draft's diagonalizing frame at the same query count
-LINK_CT, LINK_ROT = 7 * 384 + 144, 704                # 2O Wilson d=3 hop per link per query (r19: squish per link)
-LINK_CT_DRAFT = 7 * 1182 + 144                        # r17 per-application squish (share="draft"), 8418
-NROTQ = 25 + 81 * LINK_ROT                            # 57,049
-T33D = fit(NROTQ * NQ_SQ)                             # 38.816 (RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 38.262)
+C_BE33 = C_TOFF + 81 * LINK_MUX + 27 * 392 + 25 * T33_SQ  # 40,230.0 (2026-12-21: was 62,910.0; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 62,896.2)
+# the fermion-primitive diagonalizing frame at the same query count (arXiv:2612.19261 since 2026-12-21): 4 spinor
+# components (Eq. 54), each with its own BO squish (2 x 281 T) and hop squish (2 x 66 T), 4 x 28 diagonalizers (2 T +
+# 4 rotations), the spinor frame 32 T; colour rotations 4 applications x 4 components x 28
+LINK_CT, LINK_ROT = 4 * (2 * 281 + 2 * 66) + 2 * 112 + 32, 896      # 3032, 896 (r19-r20 draft: 2832, 704)
+LINK_CT_SHARE = 2 * 281 + 2 * 66 + 2 * 112 + 32                      # squish shared by the components (share="link"), 950
+NROTQ = 25 + 81 * LINK_ROT                            # 72,601 (was 57,049)
+T33D = fit(NROTQ * NQ_SQ)                             # 39.016 (2026-12-21: was 38.816) (RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 38.262)
 EPS33D = math.sqrt(1e-2 / (NROTQ * NQ_SQ))
-C_BE33D = C_TOFF + 81 * (LINK_CT + LINK_ROT * T33D) + 27 * 392 + 25 * T33D    # 2,468,012.4 (RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 2,436,414.9)
+C_BE33D = C_TOFF + 81 * (LINK_CT + LINK_ROT * T33D) + 27 * 392 + 25 * T33D    # 3,102,401.3 (2026-12-21: was 2,468,012.4; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 2,436,414.9)
 # records: the pre-r21 query count (30 x 5 + 240 = 390 D_ov) and the 1.7e3-term LCU line
 NQ_PRE = 390 * 691                                    # 269,490
 T_PRE = fit(NROTQ * NQ_PRE)                           # 32.478
-C_BE_R20 = 11900 + 81 * LINK_CT + 27 * 392 + NROTQ * T_PRE        # 2,104,718.8 (the r19-r20 center)
+C_BE_R20 = 11900 + 81 * LINK_CT + 27 * 392 + NROTQ * T_PRE        # 2,640,536.7 (the r19-r20 center at the FP counts; was 2,104,718.8)
 T_PRE_F = fit(25 * NQ_PRE)                            # 26.063
 C_FLOOR_ZERO = 11900 + 25 * T_PRE_F                   # 12,551.6 (pre-r20 zero-T floor)
-C_FLOOR = 11900 + 81 * LINK_MUX + 27 * 392 + 25 * T_PRE_F          # 61,043.6 (the r20 floor)
+C_FLOOR = 11900 + 81 * LINK_MUX + 27 * 392 + 25 * T_PRE_F          # 38,363.6 (the r20 floor; was 61,043.6)
 
 
 # --- PUBLISHED is the box as printed (rule 1) -------------------------------
@@ -639,7 +641,7 @@ def test_2033_lq_components_exact(r33):
     assert i["lq_dwf_backup_L5_16"] == 7715 and rel(7715, 7.7e3) <= 0.01
     # record: the retired second-quantized construction
     assert i["sq_lq_ancilla"] == 33 and i["sq_lq_total"] == 1005
-    assert i["sq_lq_ancilla_draft_frame"] == 43 and i["sq_lq_total_draft_frame"] == 1015
+    assert i["sq_lq_ancilla_draft_frame"] == 50 and i["sq_lq_total_draft_frame"] == 1022   # 2026-12-21: was 43, 1015
 
 
 # --- 2033: the single-particle overlap kernel (r22, E26 (i)) ------------------
@@ -1176,7 +1178,7 @@ def test_2033_hard_ops_is_one_headline_and_responds_to_inputs(a, r33):
     assert lo == hi == i["t_per_shot"] and round(lo, -5) == 4.35584e10          # rn_est v2 2026-11-14, counting term counted (was 4.14704e10); 2026-10-10 (2Q: 1.89085e10, core 1.85967e10)
     # the record parameters of the second-quantized construction do not move the headline
     for b in (dataclasses.replace(a, hop_frame_undo=c.Assumed(False, "test")),
-              dataclasses.replace(a, hop_share=c.Assumed("draft", "test")),
+              dataclasses.replace(a, hop_share=c.Assumed("link", "test")),
               dataclasses.replace(a, link_frame=c.Cited("draft", "test"))):
         assert m.model(b, "2033").hard_ops == r33.hard_ops and m.model(b, "2033").lq == r33.lq
     # the Toffoli convention moves everything except the U_x primitive
@@ -1405,17 +1407,17 @@ def test_2033_second_quantized_construction_is_a_record(a, r33, r33_c375):
     assert rec["valid"] is False and rec["per_step"] == 5
     assert rec["n_dov"] == NDOV_SQ == 811490 and rec["n_queries"] == NQ_SQ == i["sq_n_queries"]
     assert i["sq_n_rot_shot"] == N33_SQ and math.isclose(i["sq_t_per_rot"], T33_SQ) and round(T33_SQ, 3) == 32.402   # RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 416,215 and 31.848
-    assert math.isclose(rec["c_be"], C_BE33) and round(rec["c_be"], 1) == 62910.0   # RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 62,896.2
-    assert rel(i["sq_c_be"], i["sq_c_be_stated"]) <= 0.01                       # r21 'c_be ~ 6.3e4'
-    assert math.isclose(rec["t_per_dov"], 691 * C_BE33) and rel(rec["t_per_dov"], i["sq_t_per_dov_stated"]) <= 0.02
-    assert math.isclose(rec["t_per_shot"], NQ_SQ * C_BE33) and rel(rec["t_per_shot"], 3.5276e13) <= 1e-4   # RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 1.8089e13
-    assert rel(r33_c375.intermediates["second_quantized_record"]["t_per_shot"], i["sq_t_per_shot_stated"]) <= 0.01            # r21 box '~1.8e13' (record at 3.75; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was checked at the default)
+    assert math.isclose(rec["c_be"], C_BE33) and round(rec["c_be"], 1) == 40230.0   # 2026-12-21: was 62,910.0; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 62,896.2
+    assert rel(i["sq_c_be"], i["sq_c_be_stated"]) > 0.3                         # r21 printed 'c_be ~ 6.3e4' with the draft's spinor frame; 4.0e4 since 2026-12-21
+    assert math.isclose(rec["t_per_dov"], 691 * C_BE33)   # the r21 print '4.3e7' predates the 2026-12-21 spinor frame
+    assert math.isclose(rec["t_per_shot"], NQ_SQ * C_BE33) and rel(rec["t_per_shot"], 2.2559e13) <= 1e-4   # 2026-12-21: was 3.5276e13; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 1.8089e13
+    assert rel(r33_c375.intermediates["second_quantized_record"]["t_per_shot"], 1.1566e13) <= 1e-4            # r21 box '~1.8e13' (record at 3.75; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was checked at the default)
     assert (rec["lq_ancilla"], rec["lq_total"]) == (33, 1005)
     by = rec["t_per_shot_by_trotter_rule"]
     assert math.isclose(by["bound"], rec["t_per_shot"])
-    assert rel(by["step"], 2.274e11) <= 1e-3 and rel(by["stated"], 1.691e10) <= 1e-3      # the r21 comparison prints
-    # at equal step count the valid construction is 14.2x cheaper per application and per shot
-    assert rel(rec["over_single_particle_per_application"], 14.18) <= 1e-3
+    assert rel(by["step"], 1.4529e11) <= 1e-3 and rel(by["stated"], 1.0799e10) <= 1e-3    # the r21 comparison prints were 2.274e11, 1.691e10 (draft spinor frame)
+    # at equal step count the valid construction is 9.1x cheaper (14.2x before 2026-12-21) per application and per shot
+    assert rel(rec["over_single_particle_per_application"], 9.0647) <= 1e-3
     assert math.isclose(rec["over_single_particle_per_application"], 691 * C_BE33 / price_sp(4 * N_BOUND + TPQ_R25, 691, n_sgn=1, record=True)["t_dov"])   # 649,240: the r22 bound at its own 4 per step (RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 416215 at 5 per step)
     assert math.isclose(rec["over_single_particle_per_shot"], rec["over_single_particle_per_application"] * NDOV_SQ / (4 * N_BOUND + TPQ_R25))   # 17.7: 5 against 4 applications per step (RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was equal to per application, 5 per step each)
     # sgn of the many-body operator is not the bilinear with kernel sgn(h): they agree on the one-particle sector only,
@@ -1477,10 +1479,10 @@ def test_2033_record_link_term_multiplexer(a, r33):
     i = r33.intermediates
     assert a.link_frame.value == "multiplexer" == i["link_frame"] and "RECORD" in a.link_frame.note
     assert (i["mux_toffoli"], i["mux_t_direct"], i["mux_ancilla"]) == (3, 18, 1) and i["mux_t_report"] == 39
-    assert i["mux_link_n_mux"] == 4 and (i["mux_link_toffoli"], i["mux_link_t_direct"]) == (12 + 40, 72 + 32)
-    assert i["mux_link_t"] == LINK_MUX == 468
+    assert i["mux_link_n_mux"] == 4 and (i["mux_link_toffoli"], i["mux_link_t_direct"]) == (12, 72 + 32)   # 2026-12-21: the spinor frame is 32 T, no Toffoli
+    assert i["mux_link_t"] == LINK_MUX == 188
     assert i["sq_n_rot_per_query"] == 25
-    assert math.isclose(i["sq_c_be_hop_T"], 81 * 468) and i["sq_c_be_hop_T"] == 37908
+    assert math.isclose(i["sq_c_be_hop_T"], 81 * 188) and i["sq_c_be_hop_T"] == 15228
     assert i["sq_c_be_higgs_T"] == 10584 and math.isclose(i["sq_c_be_rot_T"], 25 * T33_SQ)
     with pytest.raises(ValueError):
         dataclasses.replace(a, link_frame=c.Cited("zero", "test"))
@@ -1488,43 +1490,42 @@ def test_2033_record_link_term_multiplexer(a, r33):
 
 def test_2033_record_draft_frame(a, r33, r33_c375):
     # r17 (e) + r19 (E21): one 2O Wilson d=3 link per BE query of the second-quantized construction, frame applied and
-    # undone, squish and parity held per link (share="link"), n_spin = 2, MBU, no phasing. A record since r22.
+    # undone, no phasing. A record since r22. Since 2026-12-21 (arXiv:2612.19261) the counts are the paper's: 4 spinor
+    # components (Eq. 54), each with its own squish (share="field"); share="link" shares it.
     i = r33.intermediates
-    h = fermion_hop_counts("2O", 1, fermion="wilson", d=3, undo=True, share="link", mcx="mbu", n_spin=2,
-                           phasing="none")
-    assert (h["toffoli"], h["t_direct"], h["n_rot"]) == (384, 144, 704)
-    hd = fermion_hop_counts("2O", 1, fermion="wilson", d=3, undo=True, share="draft", mcx="mbu", n_spin=2,
-                            phasing="none")
-    assert (hd["toffoli"], hd["t_direct"], hd["n_rot"]) == (1182, 144, 704)               # r17 sensitivity
+    h = fermion_hop_counts("2O", 1, fermion="wilson", d=3, undo=True, share="field", n_spin=4, phasing="none")
+    assert (h["toffoli"], h["t_direct"], h["n_rot"]) == (0, LINK_CT, LINK_ROT) == (0, 3032, 896)
+    hd = fermion_hop_counts("2O", 1, fermion="wilson", d=3, undo=True, share="link", n_spin=4, phasing="none")
+    assert (hd["toffoli"], hd["t_direct"], hd["n_rot"]) == (0, LINK_CT_SHARE, 896) == (0, 950, 896)   # sensitivity
     items = {n: (tf, td, nr) for n, tf, td, nr in i["hop_items"]}
-    assert items["colour_squish_and_parity"] == (2 * 105 + 56, 0, 0) == (266, 0, 0)       # once per link, MBU squish 105
-    assert items["colour_rotations"] == (0, 0, 4 * 2 * 60)                                    # 480
-    assert items["hop_squish_and_flags"] == (2 * 39, 0, 0)                                    # MBU hop squish 39
-    assert items["hop_diagonalizers"] == (0, 2 * 56, 4 * 56)                                  # 2 x 7 x 2 x 2 = 56
-    assert items["spinor_frame"] == (2 * 4 * 5, 2 * 16, 0)                                    # N x 4 W x (5 Tof, 4 T)
-    assert i["hop_clifford_t_per_link"] == LINK_CT == 2832 and i["hop_n_rot_per_link"] == LINK_ROT
-    assert math.isclose(i["hop_t_per_link"], LINK_CT + LINK_ROT * T33D) and round(i["hop_t_per_link"], 1) == 30158.6   # RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 29768.7
-    assert i["hop_undo"] is True and i["hop_n_spin"] == 2 and i["hop_mcx"] == "mbu" and i["hop_share"] == "link"
+    assert items["colour_squish_and_parity"] == (0, 4 * 2 * 281, 0) == (0, 2248, 0)          # BO squish 281 T (Tab. 5), no flags
+    assert items["colour_rotations"] == (0, 0, 4 * 4 * 28)                                    # 448
+    assert items["hop_squish_and_flags"] == (0, 4 * 2 * 66, 0)                                # hop squish 66 T (Tab. 10)
+    assert items["hop_diagonalizers"] == (0, 2 * 112, 4 * 112)                                # 4 x 28 (Tab. 12)
+    assert items["spinor_frame"] == (0, 2 * 16, 0)                                            # 8 ceil(d/2) N = 16 T, twice (Eq. 39)
+    assert i["hop_clifford_t_per_link"] == LINK_CT == 3032 and i["hop_n_rot_per_link"] == LINK_ROT
+    assert math.isclose(i["hop_t_per_link"], LINK_CT + LINK_ROT * T33D) and round(i["hop_t_per_link"], 1) == 37990.5   # 2026-12-21: was 30158.6
+    assert i["hop_undo"] is True and i["hop_n_spin"] == 4 and i["hop_share"] == "field"
     assert a.hop_frame_undo.prov is c.Provenance.CITED and "E21 (1)" in a.hop_frame_undo.src
-    assert "OUR ESTIMATE" in a.hop_frame_undo.note and "does not count it" in a.hop_frame_undo.note
-    assert a.hop_share.prov is c.Provenance.CITED and a.hop_share.value == "link" and "E21 (1)" in a.hop_share.src
+    assert "OUR ESTIMATE" in a.hop_frame_undo.note and "2 C_G holds the rotations of V_C" in a.hop_frame_undo.note
+    assert a.hop_share.prov is c.Provenance.CITED and a.hop_share.value == "field" and "2026-12-21" in a.hop_share.src
     assert a.hop_n_spin.prov is c.Provenance.CITED and "E21 (2)" in a.hop_n_spin.src
-    hl = hop_link_cost("2O", 1, 3, eps=EPS33D, fermion="wilson", undo=True, n_spin=2, phasing="none", legacy=False)
+    hl = hop_link_cost("2O", 1, 3, eps=EPS33D, fermion="wilson", undo=True, n_spin=4, phasing="none", legacy=False)
     assert math.isclose(hl["t"], i["hop_t_per_link"])
-    assert math.isclose(i["draft_over_mux_per_link"], i["hop_t_per_link"] / 468)
-    assert rel(i["draft_over_mux_per_link"], i["draft_over_mux_per_link_stated"]) <= 0.01
+    assert math.isclose(i["draft_over_mux_per_link"], i["hop_t_per_link"] / 188)
+    assert round(i["draft_over_mux_per_link"]) == 202                                       # the r21 print '64 times' used the draft's counts
     assert i["sq_draft_frame_n_rot_shot"] == NROTQ * NQ_SQ and math.isclose(i["sq_draft_frame_t_per_rot"], T33D)
-    assert math.isclose(i["sq_c_be_draft_frame"], C_BE33D) and round(C_BE33D, 1) == 2468012.4   # RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 2436414.9
-    assert rel(r33_c375.intermediates["sq_c_be_draft_frame"], i["sq_c_be_draft_frame_stated"]) <= 0.02             # r21 '2.4e6' (record at 3.75; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was checked at the default)
+    assert math.isclose(i["sq_c_be_draft_frame"], C_BE33D) and round(C_BE33D, 1) == 3102401.3   # 2026-12-21: was 2468012.4; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was 2436414.9
+    assert rel(r33_c375.intermediates["sq_c_be_draft_frame"], 3.0622e6) <= 1e-4             # r21 '2.4e6' (record at 3.75; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was checked at the default)
     assert math.isclose(i["sq_t_per_shot_draft_frame"], NQ_SQ * C_BE33D)
-    assert rel(r33_c375.intermediates["sq_t_per_shot_draft_frame"], i["sq_t_per_shot_draft_frame_stated"]) <= 0.01  # r21 '7.0e14' (record at 3.75; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was checked at the default)
-    assert rel(i["draft_over_mux_shot"], i["draft_over_mux_shot_stated"]) <= 0.01             # 38.7 -> '39 times'
+    assert rel(r33_c375.intermediates["sq_t_per_shot_draft_frame"], 8.807e14) <= 1e-3  # r21 '7.0e14' (record at 3.75; RN-P3-02 2026-11-14: casimir_max_2O 3.75 -> 12; was checked at the default)
+    assert round(i["draft_over_mux_shot"]) == 77                                              # the r21 print '39 times' used the draft's counts
     # the frame switch moves the record only
     b = dataclasses.replace(a, link_frame=c.Cited("draft", "test"))
     rb = m.model(b, "2033")
     assert rb.hard_ops == r33.hard_ops and rb.lq == (1235, 1235)
     assert math.isclose(rb.intermediates["second_quantized_record"]["t_per_shot"], NQ_SQ * C_BE33D)
-    assert rb.intermediates["sq_lq_total"] == 1015
+    assert rb.intermediates["sq_lq_total"] == 1022   # 2026-12-21: was 1015
 
 
 def test_2033_records_of_earlier_and_alternative_centres(r33):
@@ -1534,31 +1535,32 @@ def test_2033_records_of_earlier_and_alternative_centres(r33):
     assert i["n_queries_pre_r21"] == NQ_PRE == 269490
     assert rel(rec["vertex_1_umult_pre_r17"], 1.4792e10) <= 1e-4               # the old headline
     assert rel(rec["rhop_2_umult_per_link"], 2.335e10) <= 1e-3                  # R-HOP literal (2033-B)
-    assert rel(rec["draft_w1_no_undo"], 4.342e11) <= 1e-3                       # the draft's W1 without the undo
-    # r19 (E21 (1)): the r17 center is the conservative sensitivity (squish recomputed at each application)
-    assert math.isclose(rec["share_draft_r17_centre"], NQ_PRE * (11900 + 81 * LINK_CT_DRAFT + 27 * 392 + NROTQ * T_PRE))
-    assert rel(rec["share_draft_r17_centre"], 6.891e11) <= 1e-4
-    assert rel(rec["share_link_no_undo"], 3.935e11) <= 1e-3
-    assert rel(rec["w1u_n_spin_1"], 3.120e11) <= 1e-3                           # r19-r20 center at n_spin = 1
-    assert rel(rec["w1u_mcx_2n_3"], 5.981e11) <= 1e-3
-    # the r20 box: center (draft frame), floor (multiplexer), top (the draft's W2), and the pre-r20 zero-T floor
-    assert math.isclose(i["c_be_r20_centre_draft_frame"], C_BE_R20) and round(C_BE_R20, 1) == 2104718.8
-    assert math.isclose(rec["r20_centre_draft_frame"], NQ_PRE * C_BE_R20) and rel(rec["r20_centre_draft_frame"], 5.672e11) <= 1e-4
-    assert math.isclose(i["c_be_r20_floor_multiplexer"], C_FLOOR) and round(C_FLOOR, 1) == 61043.6
-    assert rel(rec["r20_floor_multiplexer"], 1.645e10) <= 1e-3
+    # 2026-12-21 (arXiv:2612.19261): the frame records take the paper's counts (Eq. 54, 57); the r17-r20 prints
+    # (4.342e11, 6.891e11, 3.935e11, 3.120e11, 5.981e11, 5.672e11, 1.645e10, 1.2952e12) used the draft's
+    assert rel(rec["fp_no_undo"], 5.4831e11) <= 1e-4                            # the frame without the undo
+    # the squish shared by the 4 components (share="link") is the sensitivity
+    assert math.isclose(rec["share_link"], NQ_PRE * (11900 + 81 * LINK_CT_SHARE + 27 * 392 + NROTQ * T_PRE))
+    assert rel(rec["share_link"], 6.6615e11) <= 1e-4
+    assert rel(rec["share_link_no_undo"], 5.0287e11) <= 1e-4
+    assert rel(rec["fp_n_spin_2"], 3.5366e11) <= 1e-4                           # 2 components (n_D/2) in place of 4
+    # the r20 box: center (FP frame), floor (multiplexer), top (W2), and the pre-r20 zero-T floor
+    assert math.isclose(i["c_be_r20_centre_draft_frame"], C_BE_R20) and round(C_BE_R20, 1) == 2640536.7
+    assert math.isclose(rec["r20_centre_draft_frame"], NQ_PRE * C_BE_R20) and rel(rec["r20_centre_draft_frame"], 7.1160e11) <= 1e-4
+    assert math.isclose(i["c_be_r20_floor_multiplexer"], C_FLOOR) and round(C_FLOOR, 1) == 38363.6
+    assert rel(rec["r20_floor_multiplexer"], 1.0339e10) <= 1e-3
     assert math.isclose(i["c_be_floor_zero_record"], C_FLOOR_ZERO) and round(C_FLOOR_ZERO, 1) == 12551.6
     assert round(rec["pre_r20_floor_zero_T"], -6) == 3.383e9
-    # W2 = 4 C^S + 148 N, C^S(BO) = 9234.4 + 266.8 L; 266.8 / 1.15 = 232 rotations
-    assert i["w2_rot_per_link"] == 4 * 232 == 928
-    assert math.isclose(i["w2_t_per_link"], 4 * (9234.4 - 232 * 9.2) + 148 * 2) and round(i["w2_t_per_link"]) == 28696
-    nq_top = 25 + 81 * 928
-    t_top = fit(nq_top * NQ_PRE)                                                 # 32.707
+    # W2 = C^W = 4 [C^S + 4N] (FP Eq. 57), C^S(BO) = 2295.6 + 193.2 L (Eq. 55); 193.2 / 1.15 = 168 rotations
+    assert i["w2_rot_per_link"] == 4 * 168 == 672
+    assert math.isclose(i["w2_t_per_link"], 4 * (2295.6 - 168 * 9.2) + 16 * 2) and round(i["w2_t_per_link"]) == 3032
+    nq_top = 25 + 81 * 672
+    t_top = fit(nq_top * NQ_PRE)                                                 # 32.440
     assert math.isclose(i["w2_t_per_rot"], t_top)
-    assert math.isclose(i["c_be_r20_top_draft_w2"], 11900 + 81 * 28696 + 10584 + nq_top * t_top)   # 4,806,210.4
-    assert round(rec["r20_top_draft_w2"], -8) == 1.2952e12
-    # record (r19 prose, retired r20): the draft's frame without its rotation synthesis, not a realizable circuit
-    assert math.isclose(i["c_be_rotation_free"], C_FLOOR_ZERO + 81 * 2832 + 10584)
-    assert rel(i["ratio_centre_to_rotation_free"], 8.33) <= 0.01
+    assert math.isclose(i["c_be_r20_top_draft_w2"], 11900 + 81 * 3032 + 10584 + nq_top * t_top)   # 2,034,635.0
+    assert rel(rec["r20_top_draft_w2"], 5.4831e11) <= 1e-4
+    # record (r19 prose, retired r20): the frame without its rotation synthesis, not a realizable circuit
+    assert math.isclose(i["c_be_rotation_free"], C_FLOOR_ZERO + 81 * 3032 + 10584)
+    assert rel(i["ratio_centre_to_rotation_free"], 9.83) <= 0.01   # 2026-12-21: was 8.33
     assert i["c_be_before_round_b"] == 1700 * 4 + 108 * 190 + 25 * 30 == 28070
     assert rel(i["t_per_shot_before_round_b"], 8e9) <= 0.06
 
@@ -1592,7 +1594,7 @@ def test_uncited_and_stated_inputs_are_tagged_as_such(a):
     assert a.g2_bare.prov is c.Provenance.ASSUMED and a.casimir_max_2O.prov is c.Provenance.ASSUMED
     assert a.m0_wilson.prov is c.Provenance.ASSUMED and a.eps_qsp.prov is c.Provenance.ASSUMED
     assert a.gibbs_sampler_T.prov is c.Provenance.STATED
-    assert "FermionPrimitives_unpub" in a.onsite_term_2028.src and "arxiv_2505_20419" in a.onsite_term_2028.src
+    assert "arxiv_2612_19261" in a.onsite_term_2028.src and "arxiv_2505_20419" in a.onsite_term_2028.src
     assert a.anc_rus.prov is c.Provenance.CITED and a.anc_rus.value == c.RUS_ANCILLA == 1 and "E26" in a.anc_rus.src
     assert a.fpaa_reflection_ancilla.prov is c.Provenance.CITED and "arxiv_2407_17966" in a.fpaa_reflection_ancilla.src
     # every record of the retired second-quantized construction says so
@@ -1613,7 +1615,7 @@ def test_breakdown_statuses(a, r33):
     assert all(v is c.CircuitStatus.SCALING for k, v in st.items() if not k.startswith("sp_query_")
                or k == "sp_query_rotations")
     assert all("DERIVED HERE" in p.src for p in r33.breakdown if p.name in ("sp_query_toffoli", "sp_query_direct_T"))
-    assert not any("FermionPrimitives_unpub" in p.src for p in r33.breakdown)     # no unpublished input at 2033
+    assert not any("FermionPrimitives_unpub" in p.src for p in r33.breakdown)     # the retired key stays out
     by = {p.name: p for p in r33.breakdown}
     assert by["sp_query_toffoli"].count == 601 * NQ and by["sp_query_rotations"].count == 6 * NQ
     assert by["lift_toffoli"].count == 1726 * NDOV and by["higgs_select_toffoli"].count == 2160 * NDOV
@@ -1829,12 +1831,12 @@ def test_2033_ancilla_itemized_at_peak(a, r33):
     # record: the second-quantized construction (r21: 7 + 22 + 4 = 33; the draft frame's link term 14, 43)
     assert sum(i["sq_ancilla_stack"].values()) == 7
     assert i["sq_ancilla_be"] == {"lcu_address": 11, "unary_and_ladder": 10, "unary_control": 1}
-    assert i["sq_ancilla_term"] == {"link_multiplexer": 1, "spinor_frame": 2, "rus": 1, "higgs_umult": 4}
+    assert i["sq_ancilla_term"] == {"link_multiplexer": 1, "spinor_frame": 0, "rus": 1, "higgs_umult": 4}   # FP Sec. V.C (was 2)
     assert i["sq_lq_ancilla"] == 7 + 22 + 4 == 33
-    assert i["sq_ancilla_link_draft_frame"] == {"pq_registers": 6, "hop_eigen_register": 3, "parity": 1,
-                                                "largest_transient": 4}
-    assert i["sq_ancilla_link_transients"] == {"mcx_ladder": 4, "rus": 1, "spinor_frame": 2}
-    assert i["sq_lq_ancilla_draft_frame"] == 7 + 22 + 14 == 43
+    assert i["sq_ancilla_link_draft_frame"] == {"pq_registers": 7, "hop_eigen_register": 3, "parity": 0,
+                                                "largest_transient": 11}      # 2026-12-21 (FP Tab. 5): was 6, 3, 1, 4
+    assert i["sq_ancilla_link_transients"] == {"squish_scratch": 11, "rus": 1, "spinor_frame": 0}
+    assert i["sq_lq_ancilla_draft_frame"] == 7 + 22 + 21 == 50
 
 
 # --- r22 E26 (i): the single-particle architecture, checked circuit by circuit --------------------------------

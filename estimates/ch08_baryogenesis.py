@@ -118,9 +118,9 @@ WHAT IS NOT DERIVED HERE
   The 3-4x reduction (development target); the box banks 3.3 exactly, printed results rounded once (R4).
   R17 (c): the chapter states it as an assumed development target, neither derived nor cited; 'derived here'
   in the box applies to c_T only.
-R17 (e) CHECK: the Fermion_Primitives (FP) hop prices gauge-covariant hops; Ch.8 has no gauge field, so no
+R17 (e) CHECK: the Fermion_Primitives (FP, arxiv_2612_19261) hop prices gauge-covariant hops; Ch.8 has no gauge field, so no
   color squish or diagonalizer enters and groups.hop_link_cost does not apply. Mass + Wilson term: 4 R_Z per
-  site-step = FP section_mass.tex 2N at d = 2, N = N_c N_f = 2 (groups.wilson_mass_rotations(1, 2, 2)).
+  site-step = FP (arxiv_2612_19261) Eq. 52, 2N at d = 2, N = N_c N_f = 2 (groups.wilson_mass_rotations(1, 2, 2)).
   Spinor basis change: FP's 8N T per link (W+ and W- at the two ends) would give 32 T per site-step; Ch.8 uses
   16 T because at r = 1 the hop is rank one with the same vector at both ends, so one pi/4 Givens per site per
   direction (in and out) serves every link of that direction. At FP's count c_T(2033) would rise by 16 T

@@ -71,7 +71,7 @@ INPUTS AND SOURCES
   spatial hop                      R-HOP, groups.rhop_link (DERIVED HERE, Ch. 6 round D; ruled report-wide):
                                    Z3 diagonal -> no color move; 8 strings per copy; k = 12 passed by Ch. 9
   hop rotation price               full fit (r17 e; R-HOP's slope-only price kept as the record hop_synthesis_legacy)
-  on-site term 2028                arXiv:2505.20419 (m + r(1+d)); 2N R_Z per site, FermionPrimitives_unpub section_mass.tex:12
+  on-site term 2028                arXiv:2505.20419 (m + r(1+d)); 2N R_Z per site, arxiv_2612_19261 Eq. 52
   Pauli strings per electric = 3   Stated app06 ('three diagonal Z-strings per two-qubit link')
   grouping                         Stated app06 ('color+s': 2 x k=72, 64 x k=12, 3 x k=8)
   HWP chunk size k <= 32           Stated app06
@@ -271,7 +271,9 @@ Round B rulings (H. Lamm, 2026-09-28) applied here:
           2033: the 81 link terms per BE query priced by groups.hop_link_cost('2O', Wilson, d=3): the
                authors' unpublished gate counts, color frame applied and undone (ESTIMATED), n_spin = 2
                (ESTIMATED), MBU ladders, no Trotter phasing; Higgs one U_x per site. Band top = the draft's W2.
-               [Hop sharing superseded by r19 below.]
+               [Hop sharing superseded by r19 below; every count of the draft frame superseded on 2026-12-21: the
+               records now take arxiv_2612_19261's counts, 4 spinor components each with its own squish (Eq. 54),
+               spinor frame 32 T and no Toffoli, W2 = 4 [C^S + 4N]. No printed number of the chapter uses them.]
 
   r19     (H. Lamm 2026-10-01, rulings E21 (1)-(3); apply_log/r19_core.md, r19_ch09.md)
           (1) "make the switch": the color squish and parity flags are computed once per link and held through
@@ -402,13 +404,15 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               REACTION_TIME_S, FACTORY_BASELINE, DEPTH_EXPORTS,
                               MEAS_LAYER_TIME_S, MEAS_LAYER_SRC)
 from estimates.groups import (GROUPS, PRIMCOST, RHOP_SRC, RHOP_N_PAULI_DIAGONAL, rhop_link, hop_link_cost,
-                              wilson_mass_rotations, FERMION_DRAFT, FP_KEY, FP_DIR)
+                              wilson_mass_rotations, FERMION_PRIMITIVES, FP_KEY, FP_DIR)
 
 TEX = "app06"
 SEC_PER_YR = 3.156e7
 _GROUPINGS = ("color", "color+s", "color+site")
 SINGLET_DIRAC_FIELDS = {"two_dirac_singlets": 2, "one_dirac_singlet": 1, "none": 0}   # ruling r26-yukawa (2026-11-06)
 # Assumptions fields whose value is a signed number or a list, not a positive (lo, hi) range (CH91121 redraft)
+# records whose arxiv_2612_19261 value is 0 (2026-12-21)
+_MAY_BE_ZERO_FIELDS = frozenset({"anc_link_parity", "anc_spinor"})
 _SIGNED_OR_LIST_FIELDS = frozenset({"inflow_M_trivial", "inflow_field_rows", "inflow_campaign_charges", "ladder_charges",
                                     "ladder_shots_campaign"})
 INSTANCES_2028 = ("inflow", "domain_wall")
@@ -463,7 +467,7 @@ def colour_multiplexer_2O() -> dict:
     """W = sum_g |g><g| (x) M(U_g) on one site's two color modes (one spinor component), DERIVED HERE (r20).
 
     M(U) is the Jordan-Wigner image of the color rotation psi -> U psi: identity on |00>, |11> and U on the singly
-    occupied pair (|01>, |10>) (FermionPrimitives_unpub section_su2_diag.tex:27-60). The 2O register uses the ordered
+    occupied pair (|01>, |10>) (arxiv_2612_19261 Sec. IV.A). The 2O register uses the ordered
     product g = (-1)^x1 j^x2 k^x3 u^(2x4+x5) t^x6 of arXiv:2312.10285, so M(U_g) is a product of six singly controlled
     generator matchgates. A CNOT (q2 -> q1) turns q1 into the odd-occupancy flag and q2 into the color qubit of the
     singly occupied sector, so each factor is the generator on q2 doubly controlled by (x_i, flag):
@@ -510,7 +514,7 @@ def lcu_terms_per_site(d: int, n_spin: int, n_c: int, n_f: int, strings_per_bili
             multiplexer). On a Z3 link the phase omega^g multiplies the bilinear and enters as Z strings on the link
             register: 8 strings per copy (groups.RHOP_N_PAULI_DIAGONAL, derived in Ch. 6 round D).
     onsite  the Wilson on-site term psi^dag gamma^0 (m + r d) psi: 2 N (d <= 2) or 4 N (d = 3) number operators, one
-            Z string each (groups.wilson_mass_rotations; FermionPrimitives_unpub section_mass.tex:12).
+            Z string each (groups.wilson_mass_rotations; arxiv_2612_19261 Eq. 52).
     higgs   the Higgs vertex: the same on-site bilinear, dressed by the Higgs group element (the frame the U_x line
             prices) and weighted by the radial mode rho = c_0 - sum_j c_j Z_j on its log2 N_rho qubits:
             onsite x radial_terms strings (radial_terms = log2 N_rho + 1; 0 where there is no Higgs).
@@ -1337,17 +1341,17 @@ class Assumptions:
         "per link and Pauli string: $64$ groups of $k=12$' (ruling R6, proposal ch09-2028-grouping 'grouping C'). "
         "'color' is the pre-R6 sentence (k=Nc per hop), 'color+site' also groups the sites (k=Nc*V*L5)")
     hop_synthesis: Tagged = Cited("rus", "r17 ruling (e), H. Lamm 2026-10-01 (apply_log/r17_core.md, r17_ch09.md); "
-                                         "FermionPrimitives_unpub section_resources.tex:7-10",
+                                         "arxiv_2612_19261 Sec. VIII",
                                   "the Z3 spatial hop's rotations at the full fit 1.15 log2(1/eps) + 9.2, the chapter's own "
-                                  "price and the draft's convention for every fermion rotation; replaces R-HOP's slope-only "
+                                  "price and the fermion-primitive paper's convention for every fermion rotation; replaces R-HOP's slope-only "
                                   "1.15 log2(1/eps) (author's 'do 1', 2026-09-29), now a legacy record. The 8 strings per "
-                                  "copy and C_W = 0 still come from the R-HOP structure (Z3 has no draft entry; "
+                                  "copy and C_W = 0 still come from the R-HOP structure (Z3 has no FP entry; "
                                   "groups.hop_link_cost('Z3', ...) uses the same structure)")
     hop_synthesis_legacy: Tagged = Cited("rus-slope", "TRACKED_CHANGES.md 'RULING, R-HOP report-wide' (H. Lamm 2026-09-29)",
                                          "RETIRED by r17 ruling (e): R-HOP's slope-only price, kept so the 2.0e5 record "
                                          "stays reproducible")
     onsite_term_2028: Tagged = Cited(
-        "wilson", "arxiv_2505_20419; FermionPrimitives_unpub section_mass.tex:12",
+        "wilson", "arxiv_2505_20419; arxiv_2612_19261 Eq. 52",
         "r17 ruling (f), H. Lamm 2026-10-01: the on-site part of h_DW = gamma^0 D_W, coefficient r(1+d) - m_0 with m_0 "
         "the domain-wall height of Eq. Dov (= 2 - m_0 at d=1, r=1; non-zero across the topological window 0 < m_0 < 2; "
         "the chapter's m = -m_0 before 2026-11-09), missing before r17. "
@@ -1480,17 +1484,19 @@ class Assumptions:
     # RECORDS of the retired second-quantized construction (r20-r21): its stack, block-encoding and link-term registers
     anc_unary_control: Tagged = Assumed(1, "RECORD (second-quantized construction, r20): the control qubit of SELECT's unary "
                                            "iteration (Babbush_PRX_2018); the AND ladder holds ceil(log2 L) - 1 temporaries")
-    anc_link_pq: Tagged = Cited(6, "FermionPrimitives_unpub section_su2_diag.tex:188 (BO row, 'Ancilla 6')",
-                                "RECORD (second-quantized construction, draft frame): the p, q angle registers of the 2O "
-                                "color squish, held through V, hop, V^dag (share='link')")
-    anc_link_hop_register: Tagged = Cited(3, "FermionPrimitives_unpub section_hopping.tex:154",
-                                          "RECORD (second-quantized construction, draft frame): 'at most a 3-qubit ancilla "
-                                          "register for the eigenvalue computations', held with p, q")
-    anc_link_parity: Tagged = Cited(1, "FermionPrimitives_unpub section_su2_diag.tex:206",
-                                    "RECORD (second-quantized construction, draft frame): 'compute the parity of the p,q "
-                                    "register on to another clean ancilla'")
-    anc_spinor: Tagged = Cited(2, "FermionPrimitives_unpub section_spin_diag.tex:280",
-                               "RECORD (second-quantized construction): 'requires 2 spare clean ancilla' (the d=3 spinor frame)")
+    anc_link_pq: Tagged = Cited(7, "arxiv_2612_19261 Tab. 5 (BO, N_B = 7)",
+                                "RECORD (second-quantized construction, FP frame): the 2O angle register, one indicator bit "
+                                "per base angle, held through V, hop, V^dag. Was 6 (the unpublished draft's p, q registers) "
+                                "until 2026-12-21")
+    anc_link_hop_register: Tagged = Cited(3, "arxiv_2612_19261 Sec. VI.A, Tab. 8",
+                                          "RECORD (second-quantized construction, FP frame): 'at most a 3-qubit ancilla "
+                                          "register for the eigenvalue computations', held with the angle register")
+    anc_link_parity: Tagged = Cited(0, "arxiv_2612_19261 Sec. IV.C",
+                                    "RECORD (second-quantized construction, FP frame): with base-angle codes each SU(2) "
+                                    "rotation is controlled on one bit and needs no flag. Was 1 (the draft's parity ancilla)")
+    anc_spinor: Tagged = Cited(0, "arxiv_2612_19261 Sec. V.C",
+                               "RECORD (second-quantized construction): the d=3 spinor frame's rotations are singly controlled "
+                               "and exact, no ancilla. Was 2 (the draft's 'requires 2 spare clean ancilla')")
     L5_backup: Tagged = Assumed((8, 16), "app06 route selection 'L5 factor (8-16 for the back-up here, 16-32 in production)'")
     kappa_2033: Tagged = Assumed(30, "r24 (H. Lamm 2026-10-02, 'lower kappa is ok'): app06 'kappa = 30 (a heavier, "
                                      "coarse-mass regime)'; was 1e2 (r17-r23). Since r22 kappa = alpha / Delta, alpha the "
@@ -1527,29 +1533,28 @@ class Assumptions:
     link_frame: Tagged = Cited("multiplexer", "r21 ruling (1), H. Lamm 2026-10-01 ('promote'); DERIVED HERE r20 "
                                               "(colour_multiplexer_2O; arxiv_2312_10285 ordered-product encoding)",
                                "RECORD (second-quantized construction): the link-dressed Fock-space hop as the 2O color "
-                               "multiplexer W and W^dag on the far site plus the draft's spinor frame, 468 T per link per "
-                               "query; 'draft' = the general diagonalizing frame of the unpublished counts")
+                               "multiplexer W and W^dag on the far site plus the spinor frame; 'draft' = the general "
+                               "diagonalizing frame of the fermion-primitive counts (arxiv_2612_19261 since 2026-12-21)")
     hop_fermion_2033: Tagged = Stated("wilson", "app06 2033 derivation", "the overlap kernel H_W is the Wilson operator")
     hop_frame_undo: Tagged = Cited(True, "ruling E21 (1), H. Lamm 2026-10-01 (apply_log/r19_core.md); "
-                                         "FermionPrimitives_unpub section_hamiltonian.tex:86-91, su2_diag.tex:238, "
-                                         "section_resources.tex:15",
-                                   "RECORD (second-quantized, draft frame). OUR ESTIMATE, ruled in: the color frame V_g is "
-                                   "applied AND undone on both sites of every link in every BE query. The draft draws V_C^dag "
-                                   "(fig. da_diagonalizer) but does not count it: its 2 C^G is V_C on the two sites only")
-    hop_share: Tagged = Cited("link", "ruling E21 (1), H. Lamm 2026-10-01 ('make the switch'; apply_log/r19_core.md)",
-                              "RECORD (second-quantized, draft frame): the color squish and parity flags are computed once per "
-                              "link and held through V(x), V(y), hop, V^dag(x), V^dag(y); 'draft' recomputes them")
-    hop_mcx: Tagged = Cited("mbu", "groups.mcx_toffolis (r17 core)", "C^nX ladders at n-1 Toffolis: the n-2 AND temporaries "
-                                                                    "uncomputed by measurement (the report's rule)")
-    hop_n_spin: Tagged = Cited(2, "ruling E21 (2), H. Lamm 2026-10-01 (author-confirmed); FermionPrimitives_unpub "
-                                  "section_hamiltonian.tex:77-80",
-                               "spinor components that hop after the spinor frame, n_D/2 = 2 at d=3, r=1. Sets the hop norm "
-                               "N_c n_spin = 4 of the worst-case Trotter bound, and the second-quantized record's link term")
+                                         "arxiv_2612_19261 Fig. 1, Eq. 53",
+                                   "RECORD (second-quantized, FP frame). OUR ESTIMATE, ruled in: the color frame V_g is "
+                                   "applied AND undone on both sites of every link in every BE query. FP draws V_C^dag "
+                                   "but its 2 C_G holds the rotations of V_C on the two sites only")
+    hop_share: Tagged = Cited("field", "ruling 2026-12-21 ('full alignment with the citation'); arxiv_2612_19261 Eq. 54",
+                              "RECORD (second-quantized, FP frame): the color squish and flags repeated per spinor "
+                              "component, as FP counts them; 'link' shares them (FP Sec. IX, the E21 (1) reading)")
+    hop_n_spin: Tagged = Cited(2, "ruling E21 (2), H. Lamm 2026-10-01 (author-confirmed); arxiv_2612_19261 Sec. II",
+                               "spinor components that hop after the spinor frame, n_D/2 = 2 at d=3, r=1 (1 - gamma^0 has "
+                               "rank 2). Sets the hop norm N_c n_spin = 4 of the worst-case Trotter bound and the "
+                               "multiplexer record's link term. The FP frame record counts FP's 2 ceil(d/2) = 4 components "
+                               "(Eq. 54; ruling 2026-12-21), not this")
     hop_phasing_be: Tagged = Stated("none", "app06 (r21)", "RECORD (second-quantized, draft frame): a block-encoding query "
                                                            "carries no Trotter phasing")
-    w2_cs_multiplicity: Tagged = Stated(4, "FermionPrimitives_unpub section_resources.tex:50-53",
-                                        "RECORD (the r17-r20 band top): the draft's 3d/4d Wilson hop 4 C^S + 148 N per link")
-    w2_spinor_t_per_colour: Tagged = Stated(148, "FermionPrimitives_unpub section_resources.tex:50-53", "RECORD: '+148N'")
+    w2_cs_multiplicity: Tagged = Cited(4, "arxiv_2612_19261 Eq. 57",
+                                       "RECORD (the r17-r20 band top): FP's d = 3 Wilson hop C^W = 4 [C^S + 4N] per link "
+                                       "(the draft printed 4 C^S + 148 N)")
+    w2_spinor_t_per_colour: Tagged = Cited(16, "arxiv_2612_19261 Eq. 57", "RECORD: '4 x 4N' (the draft's '+148N')")
     n_rot_be: Tagged = Stated(25, "app06 (r21)", "RECORD (second-quantized construction): '~25 synthesized rotations in "
                                                  "PREPARE and the QSP phases' per query")
     c_be_stated: Tagged = Stated(6.3e4, "app06 (r21)", "RECORD (second-quantized construction): 'c_be ~ 6.3e4 T-gates' (62,896)")
@@ -1954,7 +1959,7 @@ class Assumptions:
                 if v.lo <= 0:
                     raise ValueError(f"{f.name}: non-positive range")
             elif isinstance(v.value, (int, float)) and not isinstance(v.value, bool):
-                if v.value <= 0:
+                if v.value < 0 or (v.value == 0 and f.name not in _MAY_BE_ZERO_FIELDS):
                     raise ValueError(f"{f.name}: must be positive")
         if self.fermion_content_2033.value not in SINGLET_DIRAC_FIELDS:
             raise ValueError(f"fermion_content_2033 must be one of {tuple(SINGLET_DIRAC_FIELDS)}")
@@ -1983,8 +1988,8 @@ class Assumptions:
             raise ValueError("fifth_boundary must be 'open' or 'periodic'")
         if self.clifford_2O.value != "clifford":
             raise ValueError("clifford_2O is a fact, not a switch")
-        if self.hop_share.value not in ("link", "draft"):
-            raise ValueError("hop_share must be 'link' or 'draft'")
+        if self.hop_share.value not in ("field", "link"):
+            raise ValueError("hop_share must be 'field' or 'link'")
         if self.hop_fermion_2033.value != "wilson":
             raise ValueError("the 2033 overlap kernel is the Wilson operator")
         if self.yukawa_placement.value not in ("inside", "outside"):
@@ -2069,11 +2074,11 @@ def _hwp_groups_2028(a: Assumptions, grouping: str) -> list[tuple[str, int, int,
     groups.append(("electric", n_el, ps_el, CircuitStatus.SCALING,
                    "'three diagonal Z-strings per two-qubit link, each grouped across the eight links'", False))
     if a.onsite_term_2028.value == "wilson":
-        # r17 (f): on-site m + r(1+d) of h_DW, 2N R_Z per site (FP section_mass.tex:12) on V L5 sites, one group
+        # r17 (f): on-site m + r(1+d) of h_DW, 2N R_Z per site (FP Eq. 52) on V L5 sites, one group
         k_os = wilson_mass_rotations(Nc, int(a.Nf_2028.value), D) * V * L5     # 6 x 32 = 192
         groups.append(("onsite_dw", k_os, 1, CircuitStatus.SCALING,
                        "on-site psi^dag gamma^0 (m + r(1+d)) psi of h_DW (arxiv_2505_20419), 2N Z per site "
-                       f"({FP_KEY} section_mass.tex:12), diagonal gamma^0: one lattice-wide equal-|angle| group "
+                       f"({FP_KEY} Eq. 52), diagonal gamma^0: one lattice-wide equal-|angle| group "
                        "(signs Clifford); DERIVED HERE r17", False))
     return groups
 
@@ -2532,7 +2537,7 @@ def _model_2028(a: Assumptions) -> Result:
         f"{rh_sp['hwp']['n_toffoli']} Toffolis = {rh_sp['hwp']['t']:.2f} T per string, {rh_sp['t']:.2f} T per link "
         f"(= groups.hop_link_cost('Z3')), {step['t_rhop']:.1f} T per step on {D * V} links. At R-HOP's retired "
         f"slope-only price the pre-r17 step gave {t_shot_pre_r17[0]:.0f}-{t_shot_pre_r17[1]:.0f} T/shot.",
-        f"On-site term (r17 f): m + r(1+d) of h_DW (arXiv:2505.20419), 2N R_Z per site (FP section_mass.tex:12) on "
+        f"On-site term (r17 f): m + r(1+d) of h_DW (arXiv:2505.20419), 2N R_Z per site (FP Eq. 52) on "
         f"{V * L5} sites = {n_onsite_rot} equal-|angle| Z rotations, one HWP group (8 synthesized + 190 Toffolis; "
         f"chunked 6 x k=32). Without it the shot is {t_shot_no_onsite[0]:.0f}-{t_shot_no_onsite[1]:.0f} T.",
         f"R-TOL: total synthesis error per shot {eps_syn:g}, tolerance from the circuit's own count. "
@@ -2607,7 +2612,7 @@ def _model_2033(a: Assumptions) -> Result:
     n_spin = int(a.hop_n_spin.value)                  # 2
     frame = a.link_frame.value                        # record parameter of the second-quantized construction
     arch = a.sgn_architecture.value                   # 'single_particle_lift' (E26 (i))
-    fd = FERMION_DRAFT[a.gauge_group_2033.value]
+    fd = FERMION_PRIMITIVES[a.gauge_group_2033.value]
 
     # r22 (E26 (i)): the single-particle kernel. H = psi^dag h_ov[U] psi, h_ov = gamma^0 + sgn(H_W[U]); H_W[U] is a
     # Q x Q matrix of link operators, promoted to an index register (color, spin, coordinates) and the link registers.
@@ -2837,18 +2842,18 @@ def _model_2033(a: Assumptions) -> Result:
     per_step_sq = int(a.n_dov_per_step_bound_stated.value)        # 5
     n_rot_be = float(a.n_rot_be.value)                # 25 (PREPARE + QSP phases)
     hop_kw = dict(fermion=a.hop_fermion_2033.value, undo=bool(a.hop_frame_undo.value), share=a.hop_share.value,
-                  mcx=a.hop_mcx.value, n_spin=n_spin, phasing=a.hop_phasing_be.value,
+                  phasing=a.hop_phasing_be.value,
                   synthesis=a.rot_synthesis.value, toffoli_convention=tc, legacy=False)
 
     def _hop(eps, **over):
         return hop_link_cost(a.gauge_group_2033.value, Nf, D, eps=eps, **{**hop_kw, **over})
     hop0 = _hop(1e-4)                                 # counts only (eps-free)
-    n_rot_link_draft = hop0["n_rot"]                  # 704 = 480 color + 224 diagonalizer
+    n_rot_link_draft = hop0["n_rot"]                  # 896 = 4 spinor x (112 color + 112 diagonalizer)
     spinor_item = next(x for x in hop0["items"] if x["name"] == "spinor_frame")
     mux = colour_multiplexer_2O()
     ml = multiplexer_link_2O(n_spin, spinor_item)     # 52 Toffoli + 104 T
     t_link_mux = toffoli_t(ml["toffoli"], tc) + ml["t_direct"]     # 468
-    # record: the draft's own Wilson hop W2 = 4 C^S + 148 N per link (section_resources.tex:50-53), the r17-r20 band top
+    # record: the paper's own Wilson hop C^W = 4 [C^S + 4N] per link (FP Eq. 54; was the draft's 4 C^S + 148 N), the r17-r20 band top
     cs_a, cs_b = fd.printed["C_S"]
     w2_mult = int(a.w2_cs_multiplicity.value)
     w2_rot_link = round(w2_mult * cs_b / 1.15)                                         # 928
@@ -2882,7 +2887,7 @@ def _model_2033(a: Assumptions) -> Result:
     SQ_draft = SQ if frame == "draft" else SQ_alt
     SQ_mux = SQ if frame == "multiplexer" else SQ_alt
     hop = SQ_draft["hop"]                             # the draft hop at its own tolerance
-    t_link_clifford_t = hop["t_toffoli"] + hop["t_direct"]         # 2832 = 7 x 384 + 144
+    t_link_clifford_t = hop["t_toffoli"] + hop["t_direct"]         # 3016 direct T (squish, diagonalizers, spinor)
     n_trot_by_rule_r22 = {"bound": tb_r22["n_steps"],
                           "step": math.ceil(round(float(a.t_evol_fm_r22.value) / float(a.dt_empirical_fm.value), 9)),
                           "stated": n_trot_pre}
@@ -2930,8 +2935,8 @@ def _model_2033(a: Assumptions) -> Result:
                  "unary_control": int(a.anc_unary_control.value)}                 # 22
     sq_anc_term_mux = {"link_multiplexer": mux["ancilla"], "spinor_frame": int(a.anc_spinor.value), "rus": anc_rus,
                        "higgs_umult": umult_ancilla}                              # 1, 2, 1, 4 -> 4
-    mcx_tmp = max(max(fd.col_squish_mcx), max(fd.hop_squish_mcx)) - 2              # C^6X under MBU: 4 temporaries
-    transient = {"mcx_ladder": mcx_tmp, "rus": anc_rus, "spinor_frame": int(a.anc_spinor.value)}
+    sq_scratch = max(fd.col_squish_ns, fd.hop_squish_ns)                             # 11 (FP Tab. 5, 2O color squish)
+    transient = {"squish_scratch": sq_scratch, "rus": anc_rus, "spinor_frame": int(a.anc_spinor.value)}
     anc_link_draft = {"pq_registers": int(a.anc_link_pq.value), "hop_eigen_register": int(a.anc_link_hop_register.value),
                       "parity": int(a.anc_link_parity.value), "largest_transient": max(transient.values())}   # 14
     sq_anc_base = sum(sq_anc_stack.values()) + sum(sq_anc_be.values())           # 29
@@ -2956,11 +2961,10 @@ def _model_2033(a: Assumptions) -> Result:
         return c_toff_pre + (n_links * n_per_link + V) * t_umult + n_rot_be * t_per_rotation(e, a.rot_synthesis.value)
     c_be_records = {"vertex_1_umult_pre_r17": _c_be_vertex(1),          # 54,887.6
                     "rhop_2_umult_per_link": _c_be_vertex(2),            # 86,639.6
-                    "draft_w1_no_undo": _price_sq(n_trot_pre, "draft", c_toff_=c_toff_pre, undo=False, share="draft")["c_be"],
-                    "share_draft_r17_centre": _price_sq(n_trot_pre, "draft", c_toff_=c_toff_pre, share="draft")["c_be"],
+                    "fp_no_undo": _price_sq(n_trot_pre, "draft", c_toff_=c_toff_pre, undo=False)["c_be"],
+                    "share_link": _price_sq(n_trot_pre, "draft", c_toff_=c_toff_pre, share="link")["c_be"],
                     "share_link_no_undo": _price_sq(n_trot_pre, "draft", c_toff_=c_toff_pre, undo=False, share="link")["c_be"],
-                    "w1u_n_spin_1": _price_sq(n_trot_pre, "draft", c_toff_=c_toff_pre, n_spin=1)["c_be"],
-                    "w1u_mcx_2n_3": _price_sq(n_trot_pre, "draft", c_toff_=c_toff_pre, mcx="2n-3")["c_be"]}
+                    "fp_n_spin_2": _price_sq(n_trot_pre, "draft", c_toff_=c_toff_pre, n_spin=2)["c_be"]}
     t_shot_records = {k: n_queries_pre * v for k, v in c_be_records.items()}
     t_shot_records.update({"r20_centre_draft_frame": R_draft["t_shot"], "r20_floor_multiplexer": R_mux["t_shot"],
                            "r20_top_draft_w2": R_w2["t_shot"], "pre_r20_floor_zero_T": R_zero["t_shot"]})
@@ -3386,7 +3390,7 @@ def _model_2033(a: Assumptions) -> Result:
         "hop_items": tuple((x["name"], x["toffoli"], x["t_direct"], x["n_rot"]) for x in hop["items"]),
         "hop_toffoli_per_link": hop["toffoli"], "hop_t_direct_per_link": hop["t_direct"],
         "hop_n_rot_per_link": n_rot_link_draft, "hop_clifford_t_per_link": t_link_clifford_t,
-        "hop_t_per_link": SQ_draft["t_link"], "hop_n_spin": hop["n_spin"], "hop_undo": hop["undo"], "hop_mcx": hop["mcx"],
+        "hop_t_per_link": SQ_draft["t_link"], "hop_n_spin": hop["n_spin"], "hop_undo": hop["undo"],
         "hop_share": a.hop_share.value,
         "draft_over_mux_per_link": SQ_draft["t_link"] / t_link_mux,
         "draft_over_mux_per_link_stated": float(a.draft_over_mux_link_stated.value),
