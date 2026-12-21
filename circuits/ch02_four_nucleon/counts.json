@@ -668,5 +668,81 @@
    "baseline_ok": false,
    "wall_s": 16586.65205245071
   }
+ },
+ "measured": {
+  "file": "ch02_3x3x3_steps6_re_p0p0_measured.qasm3",
+  "rewritten": {
+   "and": 1120,
+   "erase": 1120,
+   "in_place": 0,
+   "spares": {},
+   "measurements": 1120,
+   "toffoli": 1120,
+   "bits": 11
+  },
+  "logical_qubits": 36,
+  "counts": {
+   "n_toffoli": 1120,
+   "n_t_fixed": 744,
+   "n_rot": 1192,
+   "n_measure": 1121,
+   "n_measure_feed_forward": 1120,
+   "n_conditioned": 2240,
+   "qubits_touched": 36
+  },
+  "eps_rot": 0.0028964222318174616,
+  "t_per_rotation": 18.896239208386206,
+  "t_total_report": 27748.317136396356,
+  "depth": {
+   "t_depth_report": 9183.731749897019,
+   "t_depth_toffoli_one_layer": 8975.731749897011,
+   "reaction_depth_report": 10285.731749897046,
+   "reaction_depth_toffoli_one_layer": 10077.73174989704,
+   "measurement_layers_alone": 1120.0
+  },
+  "t_total_tool_fold_unitary_file": 32228.317136396356,
+  "model_source": "estimates/ch02_nu_nucleus.py counts('2028', 6) (Toffoli / 2 ANDs), circuit(a, '2028', 6), model(a, '2028').intermediates['reaction_depth_2028'] and lq",
+  "comparison": {
+   "and_gates": {
+    "circuit": 1120,
+    "model": 1120.0,
+    "ratio": 1.0
+   },
+   "measured_erasures": {
+    "circuit": 1120,
+    "model": 1120.0,
+    "ratio": 1.0
+   },
+   "rotations": {
+    "circuit": 1192,
+    "model": 1192,
+    "ratio": 1.0
+   },
+   "fixed_T": {
+    "circuit": 744,
+    "model": 744,
+    "ratio": 1.0
+   },
+   "t_total": {
+    "circuit": 27748.317136396356,
+    "model": 27748.317136396356,
+    "ratio": 1.0
+   },
+   "reaction_depth_report": {
+    "circuit": 10285.731749897046,
+    "model": 10285.731749897046,
+    "ratio": 1.0
+   },
+   "reaction_depth_toffoli_one_layer": {
+    "circuit": 10077.73174989704,
+    "model": 10077.73174989704,
+    "ratio": 1.0
+   },
+   "qubits": {
+    "circuit": 36,
+    "model": 37,
+    "ratio": 0.972972972972973
+   }
+  }
  }
 }

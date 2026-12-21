@@ -1055,5 +1055,236 @@
    }
   }
  },
- "g2_placeholder": 1.0
+ "g2_placeholder": 1.0,
+ "measured": {
+  "first": {
+   "rewritten": {
+    "and": 128,
+    "erase": 128,
+    "in_place": 1152,
+    "spares": {
+     "q[161]": 120,
+     "q[163]": 80,
+     "q[165]": 72,
+     "q[167]": 66,
+     "q[169]": 54,
+     "q[160]": 112,
+     "q[162]": 52,
+     "q[164]": 53,
+     "q[171]": 115,
+     "q[173]": 95,
+     "q[175]": 95,
+     "q[166]": 56,
+     "q[168]": 39,
+     "q[170]": 30,
+     "q[172]": 31,
+     "q[174]": 82
+    },
+    "measurements": 1280,
+    "toffoli": 1280,
+    "bits": 16
+   },
+   "logical_qubits": 176,
+   "qubits_declared": 176,
+   "n_toffoli": 1280,
+   "n_t_fixed": 640,
+   "n_rot": 416,
+   "n_measure": 1280,
+   "n_measure_feed_forward": 1280,
+   "n_conditioned": 2560,
+   "qubits_touched": 176,
+   "eps_rot": 0.004902903378454601,
+   "c_t": 18.022970147051595,
+   "t_total": 13257.555581173463,
+   "t_depth": 988.0106864702707,
+   "reaction_depth": 1106.9647461761674,
+   "measurement_layers_alone": 166.0,
+   "t_total_tool_fold_unitary_file": 13769.555581173463,
+   "comparison": {
+    "t_depth": {
+     "circuit": 988.0106864702707,
+     "reference": 929.0106864702708,
+     "ratio": 1.0635084190733772,
+     "source": "count.py reaction_walk of the unitary file, w_measure 0"
+    },
+    "reaction_depth": {
+     "circuit": 1106.9647461761674,
+     "reference": 986.0106864702708,
+     "ratio": 1.1226701306239275,
+     "source": "count.py reaction_walk of the unitary file, w_measure 1"
+    },
+    "logical_qubits": {
+     "circuit": 176,
+     "reference": 176,
+     "ratio": 1.0,
+     "source": "qubits of the unitary file"
+    },
+    "and_gates": {
+     "circuit": 1280,
+     "reference": 1280.0,
+     "ratio": 1.0,
+     "source": "intermediates (n_toffoli - n_and_uncompute) per link-step x links x steps"
+    },
+    "measured_erasures": {
+     "circuit": 1280,
+     "reference": 1280.0,
+     "ratio": 1.0,
+     "source": "one per AND (ruling 2026-12-20)"
+    },
+    "n_rot": {
+     "circuit": 416,
+     "reference": 416.0,
+     "ratio": 1.0,
+     "source": "intermediates n_rot_per_link_step_2028 x links"
+    },
+    "t_total": {
+     "circuit": 13257.555581173463,
+     "reference": 13257.555581173463,
+     "ratio": 1.0,
+     "source": "intermediates t_first_result_shot_2028"
+    }
+   },
+   "file": "bt_4x4_first_result_1step_measured.qasm"
+  },
+  "full": {
+   "rewritten": {
+    "and": 768,
+    "erase": 768,
+    "in_place": 6912,
+    "spares": {
+     "q[161]": 510,
+     "q[163]": 394,
+     "q[165]": 450,
+     "q[167]": 430,
+     "q[169]": 286,
+     "q[160]": 611,
+     "q[162]": 385,
+     "q[164]": 368,
+     "q[171]": 533,
+     "q[173]": 524,
+     "q[175]": 588,
+     "q[166]": 344,
+     "q[168]": 307,
+     "q[170]": 287,
+     "q[172]": 374,
+     "q[174]": 521
+    },
+    "measurements": 7680,
+    "toffoli": 7680,
+    "bits": 16
+   },
+   "logical_qubits": 176,
+   "qubits_declared": 176,
+   "n_toffoli": 7680,
+   "n_t_fixed": 3840,
+   "n_rot": 2496,
+   "n_measure": 7680,
+   "n_measure_feed_forward": 7680,
+   "n_conditioned": 15360,
+   "qubits_touched": 176,
+   "eps_rot": 0.0020016019225635893,
+   "c_t": 19.509323584966257,
+   "t_total": 83255.27166807579,
+   "t_depth": 6090.461426431101,
+   "reaction_depth": 6584.368190581438,
+   "measurement_layers_alone": 1018.0,
+   "t_total_tool_fold_unitary_file": 86327.27166807579,
+   "comparison": {
+    "t_depth": {
+     "circuit": 6090.461426431101,
+     "reference": 5916.461426431101,
+     "ratio": 1.0294094708743768,
+     "source": "count.py reaction_walk of the unitary file, w_measure 0"
+    },
+    "reaction_depth": {
+     "circuit": 6584.368190581438,
+     "reference": 6223.461426431101,
+     "ratio": 1.057991323384373,
+     "source": "count.py reaction_walk of the unitary file, w_measure 1"
+    },
+    "logical_qubits": {
+     "circuit": 176,
+     "reference": 176,
+     "ratio": 1.0,
+     "source": "qubits of the unitary file"
+    },
+    "and_gates": {
+     "circuit": 7680,
+     "reference": 7680.0,
+     "ratio": 1.0,
+     "source": "intermediates (n_toffoli - n_and_uncompute) per link-step x links x steps"
+    },
+    "measured_erasures": {
+     "circuit": 7680,
+     "reference": 7680.0,
+     "ratio": 1.0,
+     "source": "one per AND (ruling 2026-12-20)"
+    },
+    "n_rot": {
+     "circuit": 2496,
+     "reference": 2496.0,
+     "ratio": 1.0,
+     "source": "intermediates n_rot_per_shot_2028"
+    },
+    "t_total": {
+     "circuit": 83255.27166807579,
+     "reference": 83255.27166807577,
+     "ratio": 1.0000000000000002,
+     "source": "intermediates t_per_shot_2028"
+    }
+   },
+   "file": "bt_4x4_full_benchmark_6steps_measured.qasm"
+  },
+  "single_plaquette_step": {
+   "rewritten": {
+    "and": 16,
+    "erase": 16,
+    "in_place": 72,
+    "spares": {
+     "q[21]": 44,
+     "q[20]": 28
+    },
+    "measurements": 88,
+    "toffoli": 88,
+    "bits": 2
+   },
+   "logical_qubits": 22,
+   "qubits_declared": 22,
+   "n_toffoli": 88,
+   "n_t_fixed": 80,
+   "n_rot": 44,
+   "n_measure": 88,
+   "n_measure_feed_forward": 88,
+   "n_conditioned": 176,
+   "qubits_touched": 22,
+   "eps_rot": 0.01507556722888818,
+   "c_t": 16.159390489836913,
+   "t_total": 1143.013181552824,
+   "t_depth": 681.7380576341294,
+   "reaction_depth": 716.7380576341294,
+   "measurement_layers_alone": 58.0,
+   "t_total_tool_fold_unitary_file": 1207.013181552824,
+   "comparison": {
+    "t_depth": {
+     "circuit": 681.7380576341294,
+     "reference": 687.7380576341294,
+     "ratio": 0.9912757481814509,
+     "source": "count.py reaction_walk of the unitary file, w_measure 0"
+    },
+    "reaction_depth": {
+     "circuit": 716.7380576341294,
+     "reference": 721.7380576341294,
+     "ratio": 0.9930722788591888,
+     "source": "count.py reaction_walk of the unitary file, w_measure 1"
+    },
+    "logical_qubits": {
+     "circuit": 22,
+     "reference": 22,
+     "ratio": 1.0,
+     "source": "qubits of the unitary file"
+    }
+   },
+   "file": "bt_single_plaquette_1step_measured.qasm"
+  }
+ }
 }

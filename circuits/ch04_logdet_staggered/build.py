@@ -540,6 +540,41 @@ def benchmark_circuit(variant: str = "literal", site: int = 0, measure: bool = F
     return hadamard_test_circuit(inst, benchmark_polynomial()["phases_reflection"], site=site, measure=measure)
 
 
+# --------------------------------------------------------------------------- #
+# Measured erasure (ruling of 2026-12-20)
+# --------------------------------------------------------------------------- #
+# The files above erase each AND with a second ccx and keep the last ccx of a C^nX ladder in place on a
+# site qubit. The measured file is the same gate list with each erasure done by H, a measurement and a
+# classically controlled CZ and X, and each in-place ccx done as an AND into an idle work or signal qubit,
+# a CNOT onto the site qubit and a measured erasure (circuits/measured_erasure.py). That is the model's
+# count: 4 T per AND, none per erasure. Every other line is the line of the unitary file.
+
+MEASURED_VARIANTS = ("literal", "merged")
+
+
+def qasm_file(variant: str, measured: bool = False) -> str:
+    return f"logdet_4x4x4x4_d84_{variant}{'_measured' if measured else ''}.qasm"
+
+
+def and_ancillas(qc: QuantumCircuit) -> list[int]:
+    """Flat indices of the qubits that hold ANDs: the work register and the signal qubit."""
+    return [qc.find_bit(q).index for r in qc.qregs if r.name in ("work", "sig") for q in r]
+
+
+def measured_text(qc: QuantumCircuit) -> tuple[str, dict]:
+    """(OpenQASM 3 text of the measured circuit, what was rewritten) for a circuit built here."""
+    from qiskit import qasm3
+    if str(REPO / "circuits") not in sys.path:
+        sys.path.insert(0, str(REPO / "circuits"))
+    import measured_erasure
+    return measured_erasure.measured_text(qc, qasm3.dumps(qc), and_ancillas(qc))
+
+
+def benchmark_measured_text(variant: str = "literal", site: int = 0) -> tuple[str, dict]:
+    """The measured file of the 2028 shot, with the final readout of the Hadamard-test ancilla."""
+    return measured_text(benchmark_circuit(variant, site=site, measure=True))
+
+
 if __name__ == "__main__":
     data = benchmark_polynomial(regenerate="--regenerate" in sys.argv)
     print(f"polynomial d = {data['d']}, LP error {data['lp_error']:.4e}, QSP residual {data['qsp_residual']:.1e}")

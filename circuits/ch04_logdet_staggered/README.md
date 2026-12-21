@@ -47,16 +47,18 @@ Register order in the circuit and in the QASM files: `site[8]`, `col[4]`, `flag`
 | `qsp.py` | QSP phase solver for a real polynomial of definite parity, and the two phase conventions |
 | `polynomial_d84.json` | LP coefficients and phases of the benchmark polynomial (`python build.py --regenerate` recomputes them) |
 | `count.py`, `counts.json` | counts walked from the circuit, per block and total, next to the model's line items |
-| `test_circuit.py` | pytest suite, 86 tests |
+| `test_circuit.py` | pytest suite, 95 tests |
 | `sim.py` | statevector helper (qiskit-aer, 4 threads) |
 | `synthesis_sensitivity.py`, `synthesis_sensitivity.json` | response of the result to rotation-angle errors (Section 7) |
 | `logdet_4x4x4x4_d84_{literal,merged,compact}.qasm` | OpenQASM 3 of the full benchmark shot, site 0, with the final measurement. 173 kB, 96 kB, 81 kB |
+| `logdet_4x4x4x4_d84_{literal,merged}_measured.qasm` | the same shot with every AND erased by a measurement with feed-forward (Section 5a). 358 kB, 178 kB. The literal one is the circuit of the QAC record |
+| `measured_check.json` | the checks of the measured files against the unitary ones (`../measured_check.py`) |
 
 Run from the repository root:
 
 ```
 OMP_NUM_THREADS=4 python -m pytest circuits/ch04_logdet_staggered/test_circuit.py -q
-python circuits/ch04_logdet_staggered/count.py --qasm     # tables, counts.json, the three QASM files
+python circuits/ch04_logdet_staggered/count.py --qasm     # tables, counts.json, the five QASM files
 ```
 
 Run this test file by itself. The sibling directories under `circuits/` use the same module names (`build`, `count`, `test_circuit`), and pytest stops at collection when two of them are given in one session.
@@ -140,6 +142,38 @@ The `compact` variant has 1168 Toffolis (752 ANDs), 335 rotations, 10104.4 T per
 **Verdict on the comparison.** No T or rotation line item differs. The model's count is confirmed for both ends of its band. The model's structural T-depth is 1.2% above the walk.
 
 One line item differs by more than 20%: **qubits touched by a gate, 14 against the 18-qubit register**. Both numbers are right and they answer different questions. The register is 18, as the model says, and the circuit and QASM files allocate 18. But free `W` only couples sites two hops apart, so the low bit of each of the four coordinates is never the target or control of any gate. At V = 4^4 the matrix is 16 identical blocks, each `(m0^2 + 2K^2) - (K^2/2) sum_mu X_mu` on the four high coordinate bits (test `test_low_coordinate_bits_are_never_acted_on`). The benchmark as specified can run on 14 logical qubits with the same T-count. This holds for free `W` at any even L, and stops holding once links are loaded.
+
+## 5a. Measured files
+
+The unitary files keep the ccx gates, so a tool that folds `logdet_4x4x4x4_d84_literal.qasm` at 4 T per ccx gets 23,246.4 T, 1.41 times the model's 16,526.4. Since 2026-12-20 `count.py --qasm` also writes the shot as the model counts it (`build.measured_text`, `../measured_erasure.py`). Each erasing ccx becomes
+
+    h t;  c[k] = measure t;  if (c[k]) { cz a, b; }  if (c[k]) { x t; }
+
+and each last ccx of a C^nX ladder, onto a site bit, becomes an AND into an idle work or signal qubit, a CNOT onto the site bit and the same erasure:
+
+    ccx a, b, s;  cx s, d;  h s;  c[k] = measure s;  if (c[k]) { cz a, b; }  if (c[k]) { x s; }
+
+This is the construction and the text of the Ch. 8 file. The register `c` has one bit per work or signal qubit. Every other line is the line of the unitary file, and the unitary files did not change. The idle qubit is picked by a schedule of the text written so far (see `../measured_erasure.py`). In the literal shot it is `work[2]` 664 times and `sig` 8 times. No qubit is added.
+
+Counted from the text with `qac/logical.py` (`counts.json` key `measured`), against the model's line items (`model(Assumptions(), '2028')`):
+
+| item | literal measured | model, literal end | merged measured | model, merged end |
+|---|---|---|---|---|
+| ccx, each an AND into a clean qubit | 2,352 | 2,352 | 1,008 | 1,008 |
+| measurements with feed-forward | 2,352 | 2,352 | 1,008 | 1,008 |
+| conditioned gates | 4,704 | | 2,016 | |
+| rotations / exact T | 336 / 0 | 336 / 0 | 336 / 0 | 336 / 0 |
+| T per shot at 4 T per ccx | 16,526.4 | 16,526.4 | 11,150.4 | 11,150.4 |
+| reaction depth, commuting walk | 8,095.2 | 8,095.2 | 7,455.4 | 7,455.4 |
+| T-depth, commuting walk | 7,286.4 | 7,370.4 | 7,286.4 | 7,370.4 |
+
+The ANDs are the model's `be_queries x oc_ands_per_query + projector_phases x projector_ands_each`. The walks of the measured files (`../measured_erasure.walk`, a measurement one layer, a conditioned gate waiting for its bit) give the same depths as the walk of the unitary files in `count.py`. The T-depth gap to the model is the one of Section 5. The final readout is one more measurement, which no condition reads.
+
+What was checked (`python ../measured_check.py ch04`, `measured_check.json`, and the tests named `measured`):
+
+- Structure. Read back with a parser that shares no code with the generator, each measured file turns into its unitary file byte for byte when each measurement block is replaced by a ccx (a block with a CNOT by the ccx onto the CNOT's target).
+- Statevector, at full size. Both measured files (18 qubits, d = 84) were run from the site-0 input of the shot next to their unitary files. The final states agree on every amplitude to 6e-14 or better, with sampled outcomes, every outcome 0 and every outcome 1, and every one of the 2,352 or 1,008 mid-circuit outcomes has probability 1/2. With four QET phases the same holds from a random state of the site, column, flag and Hadamard-test qubits (1.3e-16).
+- Fault injection (`../measured_mutations/`): 17 edits of the shared rewrite and of the build and count code, run on 2026-12-20. The 14 that touch this circuit are each caught by its tests. The other 3 leave its files byte-identical.
 
 ## 6. Choices the circuit forced that the model leaves open
 

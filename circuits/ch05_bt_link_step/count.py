@@ -145,6 +145,44 @@ def circuit_row(qc, n_links: int, steps: int) -> dict:
     )
 
 
+def measured_row(qc, unitary_row: dict, model_tier: dict | None, ands_per_link_step: float | None) -> dict:
+    """Counts of the measured file of a circuit (build.measured_qasm), read back from its OpenQASM text with
+    qac/logical.py (the second reading of the circuit files). Every ccx of the file is an AND into a clean
+    workspace qubit at 4 T, and each is erased by one measurement with feed-forward. Next to the model's line
+    items of the headline model (estimates/ch05_qgp_transport.py at its default counting, the circuit) when
+    `model_tier` is given, and to the walk of the unitary file (the record of the reaction depth)."""
+    sys.path.append(os.path.dirname(HERE))
+    import measured_erasure as me
+    from qac.logical import parse
+    text, rec = B.measured_qasm(qc)
+    n, ops = parse(text)
+    c = me.counts(ops)
+    eps = eps_rot_for(c["n_rot"], EPS_SYN)
+    c_t = t_per_rotation(eps)
+    t = toffoli_t(c["n_toffoli"], TOFFOLI_CONVENTION) + c["n_rot"] * c_t + c["n_t_fixed"]
+    row = dict(rewritten=rec, logical_qubits=c["qubits_touched"], qubits_declared=n, **c, eps_rot=eps, c_t=c_t,
+               t_total=t, t_depth=me.walk(ops, n, c_t, 0.0), reaction_depth=me.walk(ops, n, c_t, 1.0),
+               measurement_layers_alone=me.walk(ops, n, 0.0, 1.0, w_t=0.0),
+               t_total_tool_fold_unitary_file=toffoli_t(unitary_row["n_toffoli"], TOFFOLI_CONVENTION)
+               + unitary_row["n_rot"] * c_t + unitary_row["n_t_fixed"])
+    ref = dict(t_depth=(unitary_row["t_depth"], "count.py reaction_walk of the unitary file, w_measure 0"),
+               reaction_depth=(unitary_row["reaction_depth"], "count.py reaction_walk of the unitary file, w_measure 1"),
+               logical_qubits=(unitary_row["logical_qubits"], "qubits of the unitary file"))
+    if model_tier is not None:
+        links_steps = unitary_row["n_links"] * unitary_row["steps"]
+        ref.update(
+            and_gates=(ands_per_link_step * links_steps, "intermediates (n_toffoli - n_and_uncompute) per link-step "
+                       "x links x steps"),
+            measured_erasures=(ands_per_link_step * links_steps, "one per AND (ruling 2026-12-20)"),
+            n_rot=model_tier["n_rot"], t_total=model_tier["t_total"])
+    circ = dict(and_gates=c["n_toffoli"], measured_erasures=c["n_measure_feed_forward"], n_rot=c["n_rot"],
+                t_total=t, t_depth=row["t_depth"], reaction_depth=row["reaction_depth"],
+                logical_qubits=c["qubits_touched"])
+    row["comparison"] = {k: dict(circuit=circ[k], reference=v[0], ratio=ratio(circ[k], v[0]), source=v[1])
+                         for k, v in ref.items()}
+    return row
+
+
 def model_values() -> dict:
     """The chapter model's line items, each from a named function or record of the model code. Since card
     CIRC1118-2 the model's 2028 headline is this circuit's count, so the comparison column is the model's count
@@ -250,6 +288,21 @@ def main() -> dict:
             n_rot=ratio(cp["per_call"]["n_rot"], mp["n_rot"]),
             calls_per_link_step=ratio(cp["calls_per_link_step"], mp["calls_per_link_step"]))
 
+    mi = M.model(M.Assumptions(), "2028").intermediates
+    ands = mi["n_toffoli_per_link_step_2028"] - mi["n_and_uncompute_per_link_step_2028"]
+    measured = {}
+    links = model["n_links"]
+    headline = {"first": dict(n_rot=(mi["n_rot_per_link_step_2028"] * links, "intermediates n_rot_per_link_step_2028 x links"),
+                              t_total=(mi["t_first_result_shot_2028"], "intermediates t_first_result_shot_2028")),
+                "full": dict(n_rot=(mi["n_rot_per_shot_2028"], "intermediates n_rot_per_shot_2028"),
+                             t_total=(mi["t_per_shot_2028"], "intermediates t_per_shot_2028"))}
+    for tier in ("first", "full"):
+        measured[tier] = measured_row(B.benchmark_circuit(tier), circuit[tier], headline[tier], ands)
+        measured[tier]["file"] = B.MEASURED_FILES[{"first": "bt_4x4_first_result_1step.qasm",
+                                                   "full": "bt_4x4_full_benchmark_6steps.qasm"}[tier]]
+    measured["single_plaquette_step"] = measured_row(B.single_plaquette_step(te, tb), plaq, None, None)
+    measured["single_plaquette_step"]["file"] = B.MEASURED_FILES["bt_single_plaquette_1step.qasm"]
+
     out = dict(
         instance="Ch. 5 2028 benchmark: 2+1D SU(2) -> 2T, 4x4 periodic lattice, H_KS, pure gauge; "
                  "first = one step, full = six steps; order-1 step (one electric + one magnetic layer), "
@@ -264,7 +317,7 @@ def main() -> dict:
                                        "erase of an in-place AND, on its two controls)"),
         model=model, circuit=circuit, circuit_at_model_c_t=at_model_ct, ratios_circuit_over_model=ratios,
         primitive_ratios_circuit_over_model=prim_ratio, variants=variants, single_plaquette_step=plaq,
-        g2_placeholder=B.G2_PLACEHOLDER,
+        g2_placeholder=B.G2_PLACEHOLDER, measured=measured,
     )
     with open(os.path.join(HERE, "counts.json"), "w") as fh:
         json.dump(out, fh, indent=1, default=float)
@@ -317,6 +370,13 @@ if __name__ == "__main__":
     for name, v in o["variants"].items():
         print(f"{name:44s} LQ {v['logical_qubits']:4d}  Tof {v['n_toffoli']:6d}  rot {v['n_rot']:5d}  "
               f"T {v['n_t_fixed']:5d}  T_total {v['t_total']:.4g}  T-depth {v['t_depth']:.4g}")
+    print("\nMEASURED FILES")
+    for name, mrow in o["measured"].items():
+        print(f"{mrow['file']}: AND {mrow['n_toffoli']}, measurements {mrow['n_measure']}, T {mrow['t_total']:.1f} "
+              f"(unitary file folded at 4 T per ccx {mrow['t_total_tool_fold_unitary_file']:.1f})")
+        for k, row in mrow["comparison"].items():
+            print(f"   {k:20s} circuit {_fmt(float(row['circuit'])):>10s}  reference {_fmt(float(row['reference'])):>10s}"
+                  f"  ratio {_fmt(row['ratio'])}")
     v = o["single_plaquette_step"]
     print(f"{'single plaquette step (22 qubits)':44s} LQ {v['logical_qubits']:4d}  Tof {v['n_toffoli']:6d}  "
           f"rot {v['n_rot']:5d}  T {v['n_t_fixed']:5d}  T_total {v['t_total']:.4g}  T-depth {v['t_depth']:.4g}")

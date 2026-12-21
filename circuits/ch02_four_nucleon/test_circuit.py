@@ -660,3 +660,84 @@ def error_report():
 
 if __name__ == "__main__":
     error_report()
+
+
+# --------------------------------------------------------------------------- #
+# The measured file (ruling of 2026-12-20)
+# --------------------------------------------------------------------------- #
+
+def _measured_tools():
+    """circuits/measured_check.py (unmeasure, statevector comparison) and qac/logical.py."""
+    for p in (str(HERE.parent), str(HERE.parents[1])):
+        if p not in sys.path:
+            sys.path.append(p)
+    import measured_check
+    from qac import logical
+    return measured_check, logical
+
+
+def test_measured_file_equals_a_fresh_export(tmp_path):
+    B.export_measured_qasm3(B.build_circuit(B.benchmark_instance(6)), tmp_path / "m.qasm3")
+    assert (tmp_path / "m.qasm3").read_bytes() == (HERE / B.MEASURED_FILE).read_bytes()
+
+
+def test_measured_file_is_the_unitary_file_with_measured_erasures():
+    """Read back with an independent parser, the measured file is the unitary file with each erasing ccx
+    replaced by H, a measurement and a classically controlled CZ and X on the same three qubits."""
+    mc, _ = _measured_tools()
+    measured = (HERE / B.MEASURED_FILE).read_text()
+    assert mc.unmeasure(measured) == (HERE / "ch02_3x3x3_steps6_re_p0p0.qasm3").read_text()
+    assert measured.count(" = measure ") == 1121 and measured.count("if (c[") == 2 * 1120
+
+
+def test_measured_counts_are_the_model_line_items():
+    mc, L = _measured_tools()
+    n, ops = L.parse((HERE / B.MEASURED_FILE).read_text())
+    work = set(range(24, 35))
+    live = set()
+    for op in ops:                                   # every ccx writes a fresh AND into a clean workspace qubit
+        if op.name == "ccx":
+            assert op.qubits[2] in work and op.qubits[2] not in live
+            live.add(op.qubits[2])
+        elif op.name == "measure" and op.qubits[0] in work:
+            live.discard(op.qubits[0])
+    assert not live
+    row = json.loads((HERE / "counts.json").read_text())["measured"]
+    m = CNT.model_items(6)
+    assert row["counts"]["n_toffoli"] == m["toffoli"] // 2 == 1120
+    assert row["counts"]["n_measure_feed_forward"] == 1120 and row["counts"]["n_conditioned"] == 2240
+    assert (row["counts"]["n_rot"], row["counts"]["n_t_fixed"]) == (m["rotations"], m["fixed_T"])
+    assert row["t_total_report"] == pytest.approx(m["t_total"], rel=1e-12)
+    assert row["t_total_tool_fold_unitary_file"] / row["t_total_report"] == pytest.approx(1.1615, abs=1e-4)
+    for k, r in row["comparison"].items():
+        if k != "qubits":
+            assert r["ratio"] == pytest.approx(1.0, rel=1e-12), k
+    logical = L.logical_counts((HERE / B.MEASURED_FILE).read_text(), 6)
+    assert (logical["ccz_count"], logical["t_count"], logical["rotation_count"]) == (1120, 744, 1192)
+
+
+@pytest.mark.parametrize("kw", [dict(dim=1, steps=1), dict(dim=1, steps=2, component="im", current_pair=(1, 0))])
+def test_measured_circuit_acts_as_the_unitary_one(kw):
+    """Small instances (12 qubits): the same final state for sampled outcomes and for every outcome forced
+    to 0 or to 1, from a random state of the position and ancilla qubits."""
+    mc, _ = _measured_tools()
+    from qiskit import qasm3
+    kw = dict(kw)
+    inst = B.benchmark_instance(kw.pop("steps"), **kw)
+    built = B.build_circuit(inst, measure=False)
+    qc = built.circuit.copy()
+    qc.global_phase = 0.0
+    measured, rec = B.measured_qasm3(built)
+    psi = mc._random_state(qc.num_qubits, list(range(inst.n_pos)) + [inst.anc], seed=3)
+    r = mc.compare_texts(measured, qasm3.dumps(qc), psi)
+    assert r["ok"] and r["measurements"] == rec["erase"] > 0, r
+
+
+def test_measured_check_record():
+    rec = json.loads((HERE / "measured_check.json").read_text())
+    s = rec["structure"][B.MEASURED_FILE]
+    assert s["unmeasure_equals_unitary"]
+    assert s["sha256"] == __import__("hashlib").sha256((HERE / B.MEASURED_FILE).read_bytes()).hexdigest()
+    assert len(rec["statevector"]) == 3
+    for name, r in rec["statevector"].items():
+        assert r["ok"] and r["max_error"] < TOL and r["unmeasure_equals_unitary"], name

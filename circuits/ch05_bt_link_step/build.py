@@ -690,6 +690,37 @@ def export_qasm(path: str, qc: QuantumCircuit) -> int:
     return len(text)
 
 
+# --------------------------------------------------------------------------------------------------
+# Measured erasure (ruling of 2026-12-20)
+# --------------------------------------------------------------------------------------------------
+# The files above erase each AND of a workspace qubit with a second ccx and keep the ccx gates of u_inv and u_mul in
+# place on link qubits. The measured file is the same gate list with each erasure done by H, a measurement and a
+# classically controlled CZ and X, and each in-place ccx done as an AND into an idle workspace qubit, a CNOT onto the
+# link qubit and a measured erasure (circuits/measured_erasure.py). That is the model's count: 4 T per AND, none per
+# erasure. Every other line is the line of the unitary file.
+
+MEASURED_FILES = {"bt_4x4_full_benchmark_6steps.qasm": "bt_4x4_full_benchmark_6steps_measured.qasm",
+                  "bt_4x4_first_result_1step.qasm": "bt_4x4_first_result_1step_measured.qasm",
+                  "bt_single_plaquette_1step.qasm": "bt_single_plaquette_1step_measured.qasm"}
+
+
+def workspace_qubits(qc: QuantumCircuit) -> list[int]:
+    """The workspace qubits, after the 5 qubits of each link."""
+    return list(range(LINK_QUBITS * qc.metadata["n_links"], qc.num_qubits))
+
+
+def measured_qasm(qc: QuantumCircuit) -> tuple[str, dict]:
+    """(OpenQASM 3 text of the measured circuit, what was rewritten) for a circuit of trotter_circuit."""
+    import os
+    import sys
+    from qiskit import qasm3
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if here not in sys.path:
+        sys.path.append(here)
+    import measured_erasure
+    return measured_erasure.measured_text(qc, qasm3.dumps(qc), workspace_qubits(qc))
+
+
 if __name__ == "__main__":
     import os
     here = os.path.dirname(os.path.abspath(__file__))
@@ -702,3 +733,8 @@ if __name__ == "__main__":
     for name, qc in jobs.items():
         size = export_qasm(os.path.join(here, name), qc)
         print(f"{name}: {qc.num_qubits} qubits, {len(qc.data)} gates, {size / 1e6:.2f} MB")
+        text, rec = measured_qasm(qc)
+        with open(os.path.join(here, MEASURED_FILES[name]), "w") as fh:
+            fh.write(text)
+        print(f"{MEASURED_FILES[name]}: {rec['toffoli']} AND, {rec['measurements']} measured erasures, "
+              f"{len(text) / 1e6:.2f} MB")

@@ -248,6 +248,46 @@ def summarize(inst):
     return built, out
 
 
+def measured_row(deep, res):
+    """Counts of the measured file (build.MEASURED_FILE), read back from its OpenQASM text with qac/logical.py (the
+    second reading of the circuit files), next to the model's line items. Every ccx of the file is an AND into a
+    clean workspace qubit at 4 T, and each is erased by one measurement with feed-forward."""
+    from build import MEASURED_FILE, measured_qasm3
+    if str(REPO / "circuits") not in sys.path:
+        sys.path.append(str(REPO / "circuits"))
+    import measured_erasure as me
+    from qac.logical import parse
+    text, rec = measured_qasm3(build_circuit(benchmark_instance(6)))
+    n, ops = parse(text)
+    c = me.counts(ops)
+    eps = eps_rot_for(c["n_rot"], EPS_SYN)
+    c_t = t_per_rotation(eps, "rus")
+    t = toffoli_t(c["n_toffoli"], "and") + c["n_rot"] * c_t + c["n_t_fixed"]
+    depth = dict(
+        t_depth_report=me.walk(ops, n, c_t, 0.0, and_mode="gadget"),
+        t_depth_toffoli_one_layer=me.walk(ops, n, c_t, 0.0),
+        reaction_depth_report=me.walk(ops, n, c_t, 1.0, and_mode="gadget"),
+        reaction_depth_toffoli_one_layer=me.walk(ops, n, c_t, 1.0),
+        measurement_layers_alone=me.walk(ops, n, 0.0, 1.0, w_t=0.0))
+    m = model_items(6)
+    m_and = m["toffoli"] / 2
+    circ = dict(and_gates=c["n_toffoli"], measured_erasures=c["n_measure_feed_forward"], rotations=c["n_rot"],
+                fixed_T=c["n_t_fixed"], t_total=t, reaction_depth_report=depth["reaction_depth_report"],
+                reaction_depth_toffoli_one_layer=depth["reaction_depth_toffoli_one_layer"],
+                qubits=c["qubits_touched"])
+    mod = dict(and_gates=m_and, measured_erasures=m_and, rotations=m["rotations"], fixed_T=m["fixed_T"],
+               t_total=m["t_total"], reaction_depth_report=res.intermediates["reaction_depth_2028"][1],
+               reaction_depth_toffoli_one_layer=res.intermediates["reaction_depth_2028"][0], qubits=res.lq[0])
+    return dict(
+        file=MEASURED_FILE, rewritten=rec, logical_qubits=n, counts=c, eps_rot=eps, t_per_rotation=c_t,
+        t_total_report=t, depth=depth,
+        t_total_tool_fold_unitary_file=deep["counts"]["toffoli"] * toffoli_t(1, "and") + deep["counts"]["rotations"] * c_t
+        + deep["counts"]["fixed_T"],
+        model_source="estimates/ch02_nu_nucleus.py counts('2028', 6) (Toffoli / 2 ANDs), circuit(a, '2028', 6), "
+                     "model(a, '2028').intermediates['reaction_depth_2028'] and lq",
+        comparison={k: dict(circuit=circ[k], model=mod[k], ratio=ratio(circ[k], mod[k])) for k in circ})
+
+
 def main():
     a = model.Assumptions()
     res = model.model(a, "2028")
@@ -344,6 +384,8 @@ def main():
             wall_serial_s=dx["wall_serial_s"][0], baseline_ok=dx["baseline_ok"][0],
             wall_s=shots * (max(nt * tg, dr * REACTION_TIME_S) + t0))
 
+    out["measured"] = measured_row(deep, res)
+
     (HERE / "counts.json").write_text(json.dumps(out, indent=1) + "\n")
 
     # ---- printed table -------------------------------------------------------------------------------------
@@ -366,6 +408,12 @@ def main():
     print(" depth exports:", json.dumps(out["depth_exports"], indent=1))
     print(" workspace at rotations:", deep["rus_workspace"])
     print(" all eight Hadamard tests have the same count:", out["all_eight_tests_same_count"])
+    mr = out["measured"]
+    print(f" measured file {mr['file']}: AND {mr['counts']['n_toffoli']}, measurements {mr['counts']['n_measure']} "
+          f"({mr['counts']['n_measure_feed_forward']} with feed-forward), T {mr['t_total_report']:.1f} (the unitary file "
+          f"folded at 4 T per ccx: {mr['t_total_tool_fold_unitary_file']:.1f})")
+    for k, row in mr["comparison"].items():
+        print(f"  {k:34s} circuit {row['circuit']:12.6g}  model {row['model']:12.6g}  ratio {row['ratio']:.6f}")
 
 
 if __name__ == "__main__":

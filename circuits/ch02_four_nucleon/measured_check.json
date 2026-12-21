@@ -1,0 +1,111 @@
+{
+ "structure": {
+  "ch02_3x3x3_steps6_re_p0p0_measured.qasm3": {
+   "unitary": "ch02_3x3x3_steps6_re_p0p0.qasm3",
+   "sha256": "6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
+   "unitary_sha256": "2e0543465c3936e1b38b57297f059a76493b6b07f46999616783b7a4f2755894",
+   "unmeasure_equals_unitary": true
+  }
+ },
+ "statevector": {
+  "dim1_4particles_2steps": {
+   "max_error": 5.9667709664401874e-15,
+   "max_prob_minus_half": 0.0,
+   "runs": [
+    {
+     "outcomes": "sampled",
+     "max_error": 5.9667709664401874e-15,
+     "measurements": 192,
+     "ones": 90,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "0",
+     "max_error": 5.9667709664401874e-15,
+     "measurements": 192,
+     "ones": 0,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "1",
+     "max_error": 5.9667709664401874e-15,
+     "measurements": 192,
+     "ones": 192,
+     "max_prob_minus_half": 0.0
+    }
+   ],
+   "measurements": 192,
+   "ok": true,
+   "qubits": 12,
+   "ands": 192,
+   "seconds": 0.8,
+   "unmeasure_equals_unitary": true
+  },
+  "dim2_3particles_1step": {
+   "max_error": 2.365117336698973e-15,
+   "max_prob_minus_half": 0.0,
+   "runs": [
+    {
+     "outcomes": "sampled",
+     "max_error": 2.365117336698973e-15,
+     "measurements": 156,
+     "ones": 71,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "0",
+     "max_error": 2.365117336698973e-15,
+     "measurements": 156,
+     "ones": 0,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "1",
+     "max_error": 2.365117336698973e-15,
+     "measurements": 156,
+     "ones": 156,
+     "max_prob_minus_half": 0.0
+    }
+   ],
+   "measurements": 156,
+   "ok": true,
+   "qubits": 20,
+   "ands": 156,
+   "seconds": 141.3,
+   "unmeasure_equals_unitary": true
+  },
+  "dim1_4particles_1step_im_p0p1": {
+   "max_error": 5.4934669114907304e-15,
+   "max_prob_minus_half": 0.0,
+   "runs": [
+    {
+     "outcomes": "sampled",
+     "max_error": 5.4934669114907304e-15,
+     "measurements": 170,
+     "ones": 79,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "0",
+     "max_error": 5.4934669114907304e-15,
+     "measurements": 170,
+     "ones": 0,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "1",
+     "max_error": 5.4934669114907304e-15,
+     "measurements": 170,
+     "ones": 170,
+     "max_prob_minus_half": 0.0
+    }
+   ],
+   "measurements": 170,
+   "ok": true,
+   "qubits": 12,
+   "ands": 170,
+   "seconds": 0.6,
+   "unmeasure_equals_unitary": true
+  }
+ }
+}

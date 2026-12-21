@@ -673,3 +673,86 @@ def test_qasm_export_round_trips():
             assert [loaded.find_bit(q).index for q in a.qubits] == [built.find_bit(q).index for q in b.qubits]
             assert np.allclose([float(p) for p in a.operation.params], [float(p) for p in b.operation.params],
                                rtol=0, atol=1e-12)
+
+
+# --------------------------------------------------------------------------- #
+# The measured files (ruling of 2026-12-20)
+# --------------------------------------------------------------------------- #
+
+def _measured_tools():
+    """circuits/measured_check.py (unmeasure, statevector comparison) and qac/logical.py."""
+    for p in (str(HERE.parent), str(REPO)):
+        if p not in sys.path:
+            sys.path.append(p)
+    import measured_check
+    from qac import logical
+    return measured_check, logical
+
+
+@pytest.mark.parametrize("variant", build.MEASURED_VARIANTS)
+def test_measured_file_equals_a_fresh_export(variant):
+    text, _ = build.benchmark_measured_text(variant)
+    assert text == (HERE / build.qasm_file(variant, measured=True)).read_text()
+
+
+@pytest.mark.parametrize("variant", build.MEASURED_VARIANTS)
+def test_measured_file_is_the_unitary_file_with_measured_erasures(variant):
+    """Read back with an independent parser, the measured file is the unitary file with each erasing ccx
+    replaced by H, a measurement and a classically controlled CZ and X, and each ccx onto a site qubit by an
+    AND into an idle work or signal qubit, a CNOT onto the site qubit and the same erasure."""
+    mc, _ = _measured_tools()
+    measured = (HERE / build.qasm_file(variant, measured=True)).read_text()
+    assert mc.unmeasure(measured) == (HERE / build.qasm_file(variant)).read_text()
+
+
+@pytest.mark.parametrize("variant", build.MEASURED_VARIANTS)
+def test_measured_counts_are_the_model_line_items(variant):
+    mc, L = _measured_tools()
+    n, ops = L.parse((HERE / build.qasm_file(variant, measured=True)).read_text())
+    anc = set(range(13, 17))                         # sig and the three work qubits
+    live = set()
+    for op in ops:                                   # every ccx writes a fresh AND into a clean ancilla
+        if op.name == "ccx":
+            assert op.qubits[2] in anc and op.qubits[2] not in live
+            live.add(op.qubits[2])
+        elif op.name == "measure" and op.qubits[0] in anc:
+            live.discard(op.qubits[0])
+    assert not live
+    data = json.loads((HERE / "counts.json").read_text())
+    row, unitary = data["measured"][variant], data["variants"][variant]
+    assert row["n_toffoli"] == unitary["n_and"] + unitary["n_inplace"] == row["n_measure_feed_forward"]
+    assert row["n_conditioned"] == 2 * row["n_toffoli"] and row["n_measure"] == row["n_toffoli"] + 1
+    assert row["t_total"] == pytest.approx(unitary["t_report_convention_model_eps_syn"]["t_total"], rel=1e-12)
+    for item in row["comparison"]:
+        if item["item"] != "t_depth":
+            assert item["circuit"] == pytest.approx(item["model"], rel=1e-12), item
+    assert row["reaction_depth"] == pytest.approx(unitary["reaction_depth"]["commuting"]["t_depth"], rel=1e-12)
+    assert row["t_depth"] == pytest.approx(unitary["t_depth"]["commuting"]["t_depth"], rel=1e-12)
+    ratio = {"literal": 1.4066, "merged": 1.2411}[variant]
+    assert row["t_total_tool_fold_unitary_file"] / row["t_total"] == pytest.approx(ratio, abs=1e-4)
+
+
+@pytest.mark.parametrize("variant", build.MEASURED_VARIANTS)
+def test_measured_circuit_acts_as_the_unitary_one(variant):
+    """Four QET phases, 18 qubits: the same final state for sampled outcomes and for every outcome forced to
+    0 or to 1, from a random state of the site, column, flag and Hadamard-test qubits."""
+    mc, _ = _measured_tools()
+    from qiskit import qasm3
+    inst = build.Instance(**build.BENCHMARK, variant=variant)
+    qc = build.hadamard_test_circuit(inst, build.benchmark_polynomial()["phases_reflection"][:4])
+    measured, rec = build.measured_text(qc)
+    data = [qc.find_bit(q).index for r in qc.qregs if r.name in ("site", "col", "flag", "had") for q in r]
+    r = mc.compare_texts(measured, qasm3.dumps(qc), mc._random_state(qc.num_qubits, data, seed=2))
+    assert r["ok"] and r["measurements"] == rec["erase"] + rec["in_place"] and rec["in_place"] > 0, r
+
+
+def test_measured_check_record():
+    import hashlib
+    rec = json.loads((HERE / "measured_check.json").read_text())
+    for variant in build.MEASURED_VARIANTS:
+        name = build.qasm_file(variant, measured=True)
+        s = rec["structure"][name]
+        assert s["unmeasure_equals_unitary"]
+        assert s["sha256"] == hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+        assert rec["statevector"][name]["ok"] and rec["statevector"][name]["max_error"] < TOL
+    assert len(rec["statevector"]) == 4 and all(r["ok"] for r in rec["statevector"].values())

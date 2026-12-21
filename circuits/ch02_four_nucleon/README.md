@@ -11,8 +11,10 @@ model does not have: a T-depth, and the number of qubits once the rotations are 
 
 Toffoli convention (ruling R1, H. Lamm, 2026-12-20). Every ccx in the circuit either writes into a clean workspace
 qubit or erases what an earlier ccx wrote there. The first is a temporary AND at 4 T (arXiv:1709.06648), the second
-its uncompute by measurement and a CZ on the controls, 0 T. So the 2,240 ccx are 1,120 ANDs at 4,480 T. The QASM keeps
-the ccx gates. Before this ruling every ccx counted 7 T (38,948 T at 6 steps).
+its uncompute by measurement and a CZ on the controls, 0 T. So the 2,240 ccx are 1,120 ANDs at 4,480 T. The unitary
+QASM files keep the ccx gates. Before this ruling every ccx counted 7 T (38,948 T at 6 steps). Since 2026-12-20 the
+measured file `ch02_3x3x3_steps6_re_p0p0_measured.qasm3` writes each erasure as a measurement with feed-forward, so a
+tool that reads it finds the model's count (see "Measured file" below).
 
 ## Files
 
@@ -25,13 +27,15 @@ the ccx gates. Before this ruling every ccx counted 7 T (38,948 T at 6 steps).
 | `verification.json` | the errors observed in the complete-circuit checks |
 | `ch02_3x3x3_steps6_re_p0p0.qasm3` | OpenQASM 3 of the deepest benchmark circuit (0.27 MB, 15,671 gates) |
 | `ch02_3x3x3_steps6_re_p0p0_merged.qasm3` | the same circuit with the ancilla phase gates merged (variant, see below) |
+| `ch02_3x3x3_steps6_re_p0p0_measured.qasm3` | the benchmark circuit with each AND erased by a measurement with feed-forward (0.34 MB, 1,120 mid-circuit measurements). The circuit of the QAC record |
+| `measured_check.json` | the checks of the measured file against the unitary one (`../measured_check.py`) |
 | `independent_check.py` | second check, added in the verification pass: its own QASM parser, recount and depth, an exact simulation of the full 36-qubit file, and its own reference. It imports neither `count.py` nor `test_circuit.py`. |
 | `independent_check.json` | what that check found for the 6-step circuits (`independent_check_steps2.json` and `independent_check_steps4.json` for the shorter ones) |
 
 ```
 python build.py                 # QASM 3 exports
 python count.py                 # counts.json and the comparison table
-python -m pytest test_circuit.py -q    # 39 tests, 70 to 90 s on one machine with 4 threads
+python -m pytest test_circuit.py -q    # 45 tests, 6 to 7 min on one machine at 2 threads beside other jobs
 python test_circuit.py          # verification.json
 python independent_check.py --count    # recount of the QASM text, seconds
 python independent_check.py --pairs    # full 36-qubit check of all four current pairs, 6 to 7 min, 1.5 GB
@@ -219,6 +223,44 @@ those rotations use ancilla-free synthesis.
 
 Wall time. See the T-depth section. The serial 1.3 h assumes ten factories are kept busy. With F* = 3.0 they are
 not, and the campaign takes 4.6-4.7 h on one machine with the measurement layers. The chapter prints both.
+
+## Measured file
+
+`ch02_3x3x3_steps6_re_p0p0_measured.qasm3` is the unitary benchmark file with each erasing ccx replaced by
+
+    h t;  c[k] = measure t;  if (c[k]) { cz a, b; }  if (c[k]) { x t; }
+
+on the same three qubits, the construction and the text of the Ch. 8 file (arXiv:1709.06648 Fig. 3). The register `c`
+has one bit per workspace qubit. Every other line is the line of the unitary file. `build.py` writes it with
+`../measured_erasure.py`, which takes the roles of the ccx gates from the circuit as `count.py` does and stops if a
+gate touches a workspace qubit that holds no AND. The unitary files did not change.
+
+Counted from its text with `qac/logical.py` (`count.py`, `counts.json` key `measured`):
+
+| item | measured file | model | ratio |
+|---|---|---|---|
+| ccx, each an AND into a clean workspace qubit | 1,120 | 1,120 (2,240 / 2) | 1 |
+| measurements with feed-forward / conditioned gates | 1,120 / 2,240 | 1,120 erasures | 1 |
+| rotations / other T | 1,192 / 744 | 1,192 / 744 | 1 |
+| T per shot at 4 T per ccx | 27,748.3 | 27,748.3 | 1 |
+| reaction depth, AND as Gidney's gadget / as one layer | 10,285.7 / 10,077.7 | 10,285.7 / 10,077.7 | 1 |
+| qubits | 36 | 37 | 0.97 |
+
+The T-depths and the 1,120 measurement layers on the longest path are those of the walk of the unitary file. A tool
+that folds the unitary file at 4 T per ccx gets 32,228.3 T, 1.16 times the model. On the measured file it gets the
+model's count. The qubit difference is the repeat-until-success ancilla (see below).
+
+What was checked (`python ../measured_check.py ch02`, `measured_check.json`, and the tests named `measured`):
+
+- Structure, at full size. Read back with a parser that shares no code with the generator, the measured file turns
+  into the unitary file byte for byte when each measurement block is replaced by a ccx on its three qubits.
+- Statevector. On three smaller instances from `build.py`, the measured and the unitary circuit were run from one
+  random state of the position and ancilla qubits. Two are in one dimension with four nucleons on 12 qubits, one with
+  two steps and one with one step, the imaginary part and another current pair. The third is in two dimensions with
+  three nucleons and one step on 20 qubits. The final
+  states agree on every amplitude to 6e-15 or better, with sampled outcomes, every outcome 0 and every outcome 1,
+  and every mid-circuit outcome has probability 1/2. The 36-qubit file was not run with its measurements.
+- Fault injection (`../measured_mutations/`): 17 edits of the shared rewrite and of the build and count code, run on 2026-12-20. The 10 that touch this circuit are each caught by its tests. Nine are caught on the committed files. The tenth, a T count at 7 T per AND, is caught after `counts.json` is rewritten. The other 7 leave its files byte-identical.
 
 ## Variant built here: merged ancilla phases
 

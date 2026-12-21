@@ -813,5 +813,193 @@
     }
    }
   }
+ },
+ "measured": {
+  "literal": {
+   "file": "logdet_4x4x4x4_d84_literal_measured.qasm",
+   "rewritten": {
+    "and": 1680,
+    "erase": 1680,
+    "in_place": 672,
+    "spares": {
+     "sig[0]": 8,
+     "work[2]": 664
+    },
+    "measurements": 2352,
+    "toffoli": 2352,
+    "bits": 4
+   },
+   "logical_qubits": 18,
+   "n_toffoli": 2352,
+   "n_t_fixed": 0,
+   "n_rot": 336,
+   "n_measure": 2353,
+   "n_measure_feed_forward": 2352,
+   "n_conditioned": 4704,
+   "qubits_touched": 14,
+   "eps_rot": 0.0007287389259982525,
+   "t_per_rotation": 21.185656873096697,
+   "t_toffoli": 9408,
+   "t_total": 16526.380709360492,
+   "t_total_tool_fold_unitary_file": 23246.380709360492,
+   "depth": {
+    "commuting": {
+     "t_depth": 7286.380709360452,
+     "reaction_depth": 8095.190354680222,
+     "measurement_layers_alone": 2268.0
+    },
+    "as_written": {
+     "t_depth": 9344.380709360437,
+     "reaction_depth": 11571.380709360426,
+     "measurement_layers_alone": 2268.0
+    }
+   },
+   "t_depth": 7286.380709360452,
+   "reaction_depth": 8095.190354680222,
+   "comparison": [
+    {
+     "item": "and_gates",
+     "circuit": 2352,
+     "model": 2352,
+     "ratio": 1.0,
+     "model_source": "be_queries x oc_ands_per_query + projector_phases x projector_ands_each"
+    },
+    {
+     "item": "measured_erasures",
+     "circuit": 2352,
+     "model": 2352,
+     "ratio": 1.0,
+     "model_source": "one per AND (R1, 2026-12-20)"
+    },
+    {
+     "item": "n_rot",
+     "circuit": 336,
+     "model": 336,
+     "ratio": 1.0,
+     "model_source": "intermediates rotations_per_shot"
+    },
+    {
+     "item": "n_t_fixed",
+     "circuit": 0,
+     "model": 0,
+     "ratio": null,
+     "model_source": "no exact T in the model"
+    },
+    {
+     "item": "t_total",
+     "circuit": 16526.380709360492,
+     "model": 16526.38070936049,
+     "ratio": 1.0000000000000002,
+     "model_source": "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').hard_ops"
+    },
+    {
+     "item": "t_depth",
+     "circuit": 7286.380709360452,
+     "model": 7370.38070936049,
+     "ratio": 0.9886030310627839,
+     "model_source": "intermediates t_depth_per_shot"
+    },
+    {
+     "item": "reaction_depth",
+     "circuit": 8095.190354680222,
+     "model": 8095.190354680222,
+     "ratio": 1.0,
+     "model_source": "intermediates reaction_depth_per_shot"
+    }
+   ]
+  },
+  "merged": {
+   "file": "logdet_4x4x4x4_d84_merged_measured.qasm",
+   "rewritten": {
+    "and": 672,
+    "erase": 672,
+    "in_place": 336,
+    "spares": {
+     "sig[0]": 4,
+     "work[1]": 332
+    },
+    "measurements": 1008,
+    "toffoli": 1008,
+    "bits": 4
+   },
+   "logical_qubits": 18,
+   "n_toffoli": 1008,
+   "n_t_fixed": 0,
+   "n_rot": 336,
+   "n_measure": 1009,
+   "n_measure_feed_forward": 1008,
+   "n_conditioned": 2016,
+   "qubits_touched": 14,
+   "eps_rot": 0.0007287389259982525,
+   "t_per_rotation": 21.185656873096697,
+   "t_toffoli": 4032,
+   "t_total": 11150.38070936049,
+   "t_total_tool_fold_unitary_file": 13838.38070936049,
+   "depth": {
+    "commuting": {
+     "t_depth": 7286.380709360452,
+     "reaction_depth": 7455.380709360451,
+     "measurement_layers_alone": 924.0
+    },
+    "as_written": {
+     "t_depth": 7286.380709360452,
+     "reaction_depth": 7455.380709360451,
+     "measurement_layers_alone": 924.0
+    }
+   },
+   "t_depth": 7286.380709360452,
+   "reaction_depth": 7455.380709360451,
+   "comparison": [
+    {
+     "item": "and_gates",
+     "circuit": 1008,
+     "model": 1008,
+     "ratio": 1.0,
+     "model_source": "be_queries x oc_ands_per_query + projector_phases x projector_ands_each"
+    },
+    {
+     "item": "measured_erasures",
+     "circuit": 1008,
+     "model": 1008,
+     "ratio": 1.0,
+     "model_source": "one per AND (R1, 2026-12-20)"
+    },
+    {
+     "item": "n_rot",
+     "circuit": 336,
+     "model": 336,
+     "ratio": 1.0,
+     "model_source": "intermediates rotations_per_shot"
+    },
+    {
+     "item": "n_t_fixed",
+     "circuit": 0,
+     "model": 0,
+     "ratio": null,
+     "model_source": "no exact T in the model"
+    },
+    {
+     "item": "t_total",
+     "circuit": 11150.38070936049,
+     "model": 11150.38070936049,
+     "ratio": 1.0,
+     "model_source": "estimates.ch04_hybrid_lqcd.model(Assumptions(), '2028').hard_ops"
+    },
+    {
+     "item": "t_depth",
+     "circuit": 7286.380709360452,
+     "model": 7370.38070936049,
+     "ratio": 0.9886030310627839,
+     "model_source": "intermediates t_depth_per_shot"
+    },
+    {
+     "item": "reaction_depth",
+     "circuit": 7455.380709360451,
+     "model": 7455.380709360451,
+     "ratio": 1.0,
+     "model_source": "intermediates reaction_depth_per_shot"
+    }
+   ]
+  }
  }
 }

@@ -462,3 +462,104 @@ def test_single_plaquette_step_with_the_independent_checker(tmp_path):
     path = _fresh_export(B.single_plaquette_step(te, tb), tmp_path, "bt_single_plaquette_1step.qasm")
     r = V.check_single_plaquette_file(path, *V.angles(0.045))
     assert r["error"] < TOL and r["norm_outside"] < TOL
+
+
+# --------------------------------------------------------------------------------------------------
+# The measured files (ruling of 2026-12-20)
+# --------------------------------------------------------------------------------------------------
+
+def _measured_tools():
+    """circuits/measured_check.py (unmeasure, statevector comparison) and qac/logical.py."""
+    for p in (os.path.dirname(HERE), os.path.dirname(os.path.dirname(HERE))):
+        if p not in sys.path:
+            sys.path.append(p)
+    import measured_check
+    from qac import logical
+    return measured_check, logical
+
+
+def _exports():
+    te, tb = B.couplings(B.G2_PLACEHOLDER, B.BENCHMARK["dt_first_fm"] / B.BENCHMARK["a_s_fm"])
+    return {"bt_4x4_first_result_1step.qasm": B.benchmark_circuit("first"),
+            "bt_4x4_full_benchmark_6steps.qasm": B.benchmark_circuit("full"),
+            "bt_single_plaquette_1step.qasm": B.single_plaquette_step(te, tb)}
+
+
+def test_measured_files_equal_a_fresh_export():
+    for name, qc in _exports().items():
+        text, _ = B.measured_qasm(qc)
+        with open(os.path.join(HERE, B.MEASURED_FILES[name])) as fh:
+            assert fh.read() == text, name
+
+
+def test_measured_files_are_the_unitary_files_with_measured_erasures():
+    """Read back with an independent parser, each measured file is its unitary file with each erasing ccx
+    replaced by H, a measurement and a classically controlled CZ and X, and each ccx onto a link qubit by
+    an AND into an idle workspace qubit, a CNOT onto the link qubit and the same erasure."""
+    mc, _ = _measured_tools()
+    for unitary, measured in B.MEASURED_FILES.items():
+        with open(os.path.join(HERE, measured)) as fm, open(os.path.join(HERE, unitary)) as fu:
+            assert mc.unmeasure(fm.read()) == fu.read(), measured
+
+
+def test_measured_counts_are_the_model_line_items():
+    mc, L = _measured_tools()
+    with open(os.path.join(HERE, B.MEASURED_FILES["bt_4x4_full_benchmark_6steps.qasm"])) as fh:
+        n, ops = L.parse(fh.read())
+    work = set(range(160, 176))
+    live = set()
+    for op in ops:                                   # every ccx writes a fresh AND into a clean workspace qubit
+        if op.name == "ccx":
+            assert op.qubits[2] in work and op.qubits[2] not in live
+            live.add(op.qubits[2])
+        elif op.name == "measure":
+            live.discard(op.qubits[0])
+    assert not live
+    with open(os.path.join(HERE, "counts.json")) as fh:
+        data = json.load(fh)
+    for tier in ("first", "full"):
+        row, unitary = data["measured"][tier], data["circuit"][tier]
+        assert row["n_toffoli"] == unitary["n_and_compute"] + unitary["n_in_place"] == row["n_measure_feed_forward"]
+        assert row["n_measure"] == row["n_toffoli"] and row["n_conditioned"] == 2 * row["n_toffoli"]
+        assert (row["n_rot"], row["n_t_fixed"]) == (unitary["n_rot"], unitary["n_t_fixed"])
+        assert row["t_total"] == pytest.approx(unitary["t_total"], rel=1e-12)
+        for k in ("and_gates", "measured_erasures", "n_rot", "t_total", "logical_qubits"):
+            assert row["comparison"][k]["ratio"] == pytest.approx(1.0, rel=1e-12), (tier, k)
+    full = data["measured"]["full"]
+    assert full["n_toffoli"] == 7680 and full["t_total_tool_fold_unitary_file"] / full["t_total"] == pytest.approx(1.0369, abs=1e-4)
+    # The walk of the measured file is longer than that of the unitary file: each in-place AND takes an idle
+    # workspace qubit (see README). Pinned so that a change shows.
+    assert full["reaction_depth"] == pytest.approx(6584.368190581438, abs=1e-6)
+    assert full["comparison"]["reaction_depth"]["reference"] == pytest.approx(6223.461426431101, abs=1e-6)
+
+
+def test_measured_circuit_acts_as_the_unitary_one():
+    """Two links and two workspace qubits (12 qubits): u_mul, u_inv and an electric step, the in-place ccx
+    gates and the AND erasures of both layers. The same final state for sampled outcomes and for every outcome
+    forced to 0 or to 1, from a random state of the link qubits."""
+    mc, _ = _measured_tools()
+    from qiskit import qasm3
+    qc = QuantumCircuit(12)
+    qc.metadata = {"n_links": 2}
+    l0, l1 = B.link_qubits(0), B.link_qubits(1)
+    B.u_mul(qc, l0, l1)
+    B.u_inv(qc, l0)
+    B.electric_link(qc, l1, 10, 11, 0.3)
+    B.u_mul_dagger(qc, l0, l1)
+    measured, rec = B.measured_qasm(qc)
+    assert rec["in_place"] > 0 and rec["erase"] > 0
+    r = mc.compare_texts(measured, qasm3.dumps(qc), mc._random_state(12, list(range(10)), seed=4))
+    assert r["ok"] and r["measurements"] == rec["erase"] + rec["in_place"], r
+
+
+def test_measured_check_record():
+    import hashlib
+    with open(os.path.join(HERE, "measured_check.json")) as fh:
+        rec = json.load(fh)
+    for name in B.MEASURED_FILES.values():
+        s = rec["structure"][name]
+        with open(os.path.join(HERE, name), "rb") as fh:
+            assert s["unmeasure_equals_unitary"] and s["sha256"] == hashlib.sha256(fh.read()).hexdigest()
+    r = rec["statevector"]["bt_single_plaquette_1step_measured.qasm"]
+    assert r["ok"] and r["error"] < TOL and r["norm_outside"] < TOL and r["vs_unitary"]["max_error"] < TOL
+    assert {x["outcomes"] for x in r["runs"]} == {"sampled", "0", "1"}

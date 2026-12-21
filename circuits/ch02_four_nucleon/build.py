@@ -406,11 +406,38 @@ def export_qasm3(built, path):
     return len(text)
 
 
+# Measured erasure (ruling of 2026-12-20). Every ccx of the circuit computes an AND into a clean workspace qubit
+# or erases it again. The measured file is the same gate list with each erasure done by H, a measurement and a
+# classically controlled CZ and X (circuits/measured_erasure.py). That is the model's count: 4 T per AND, none per
+# erasure. Every other line is the line of the unitary file.
+
+MEASURED_FILE = "ch02_3x3x3_steps6_re_p0p0_measured.qasm3"
+
+
+def measured_qasm3(built):
+    """(OpenQASM 3 text of the measured circuit, what was rewritten), from the text export_qasm3 writes."""
+    import sys
+    from qiskit import qasm3
+    if str(REPO / "circuits") not in sys.path:
+        sys.path.append(str(REPO / "circuits"))
+    import measured_erasure
+    qc = built.circuit.copy()
+    qc.global_phase = 0.0
+    return measured_erasure.measured_text(qc, qasm3.dumps(qc), built.instance.work)
+
+
+def export_measured_qasm3(built, path):
+    text, _ = measured_qasm3(built)
+    Path(path).write_text(text)
+    return len(text)
+
+
 def main():
     out = {}
     for name, inst in (("ch02_3x3x3_steps6_re_p0p0.qasm3", benchmark_instance(6)),
                        ("ch02_3x3x3_steps6_re_p0p0_merged.qasm3", benchmark_instance(6, merge_ancilla_phases=True))):
         out[name] = export_qasm3(build_circuit(inst), HERE / name)
+    out[MEASURED_FILE] = export_measured_qasm3(build_circuit(benchmark_instance(6)), HERE / MEASURED_FILE)
     for name, size in out.items():
         print(f"{name}: {size / 1e6:.3f} MB")
 

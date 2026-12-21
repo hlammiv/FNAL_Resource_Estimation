@@ -274,6 +274,47 @@ def count_variant(variant: str, mdl: dict) -> dict:
     return out
 
 
+def count_measured(variant: str, mdl: dict) -> dict:
+    """Counts of the measured file of a variant, read back from its OpenQASM text with qac/logical.py (the
+    second reading of the circuit files), next to the model's line items. Every ccx of the file is an AND
+    into a clean work or signal qubit at 4 T, and each is erased by one measurement with feed-forward."""
+    if str(REPO / "circuits") not in sys.path:
+        sys.path.append(str(REPO / "circuits"))
+    import measured_erasure as me
+    from qac.logical import parse
+    text, rec = build.benchmark_measured_text(variant)
+    n, ops = parse(text)
+    c = me.counts(ops)
+    eps = eps_rot_for(c["n_rot"], mdl["eps_syn"])
+    t_rot = t_per_rotation(eps)
+    t = toffoli_t(c["n_toffoli"], TOFFOLI_CONVENTION) + c["n_rot"] * t_rot + c["n_t_fixed"]
+    depth = {o: {"t_depth": me.walk(ops, n, t_rot, 0.0, ordering=o),
+                 "reaction_depth": me.walk(ops, n, t_rot, 1.0, ordering=o),
+                 "measurement_layers_alone": me.walk(ops, n, 0.0, 1.0, w_t=0.0, ordering=o)}
+             for o in ("commuting", "as_written")}
+    out = {"file": build.qasm_file(variant, measured=True), "rewritten": rec, "logical_qubits": n, **c,
+           "eps_rot": eps, "t_per_rotation": t_rot, "t_toffoli": toffoli_t(c["n_toffoli"], TOFFOLI_CONVENTION),
+           "t_total": t, "t_total_tool_fold_unitary_file": None, "depth": depth,
+           "t_depth": depth["commuting"]["t_depth"], "reaction_depth": depth["commuting"]["reaction_depth"]}
+    if variant in mdl["ends"]:
+        m = mdl["ends"][variant]
+        k = ("merged", "literal").index(variant)
+        r = model(Assumptions(), "2028")
+        i = r.intermediates
+        ands = i["be_queries"] * i["oc_ands_per_query"][k] + i["projector_phases"] * i["projector_ands_each"]
+        circ = {"and_gates": c["n_toffoli"], "measured_erasures": c["n_measure_feed_forward"], "n_rot": c["n_rot"],
+                "n_t_fixed": c["n_t_fixed"], "t_total": t, "t_depth": out["t_depth"],
+                "reaction_depth": out["reaction_depth"]}
+        mod = {"and_gates": (ands, "be_queries x oc_ands_per_query + projector_phases x projector_ands_each"),
+               "measured_erasures": (ands, "one per AND (R1, 2026-12-20)"),
+               "n_rot": m["n_rot"], "n_t_fixed": (0, "no exact T in the model"), "t_total": m["t_total"],
+               "t_depth": m["t_depth"], "reaction_depth": m["reaction_depth"]}
+        out["comparison"] = [{"item": key, "circuit": circ[key], "model": mod[key][0],
+                              "ratio": None if not mod[key][0] else circ[key] / mod[key][0],
+                              "model_source": mod[key][1]} for key in circ]
+    return out
+
+
 def main(write_qasm: bool = False) -> dict:
     mdl = model_items()
     inst = build.Instance(**build.BENCHMARK)
@@ -296,13 +337,20 @@ def main(write_qasm: bool = False) -> dict:
         },
         "model": mdl,
         "variants": {v: count_variant(v, mdl) for v in build.VARIANTS},
+        "measured": {v: count_measured(v, mdl) for v in build.MEASURED_VARIANTS},
     }
+    for v, row in result["measured"].items():
+        u = result["variants"][v]
+        row["t_total_tool_fold_unitary_file"] = (toffoli_t(u["n_toffoli"], TOFFOLI_CONVENTION)
+                                                 + row["n_rot"] * row["t_per_rotation"] + u["n_t_fixed"])
     (HERE / "counts.json").write_text(json.dumps(result, indent=1) + "\n")
     if write_qasm:
         from qiskit import qasm3
         for v in build.VARIANTS:
             qc = build.benchmark_circuit(v, measure=True)
             (HERE / f"logdet_4x4x4x4_d84_{v}.qasm").write_text(qasm3.dumps(qc))
+        for v in build.MEASURED_VARIANTS:
+            (HERE / build.qasm_file(v, measured=True)).write_text(build.benchmark_measured_text(v)[0])
     return result
 
 
@@ -323,6 +371,14 @@ def _print(result: dict) -> None:
         for row in c.get("comparison", []):
             print(f"   {row['item']:20s} circuit {row['circuit']:10.4g}  model {row['model']:10.4g}  "
                   f"ratio {row['ratio']:.4f}")
+    for v, c in result["measured"].items():
+        print(f"\n== {c['file']}: {c['logical_qubits']} qubits, AND {c['n_toffoli']}, measurements "
+              f"{c['n_measure']} ({c['n_measure_feed_forward']} with feed-forward), rot {c['n_rot']}, "
+              f"T {c['t_total']:.1f} (the unitary file folded at 4 T per ccx: "
+              f"{c['t_total_tool_fold_unitary_file']:.1f})")
+        for row in c.get("comparison", []):
+            r = "-" if row["ratio"] is None else f"{row['ratio']:.4f}"
+            print(f"   {row['item']:20s} circuit {row['circuit']:10.4g}  model {row['model']:10.4g}  ratio {r}")
 
 
 if __name__ == "__main__":

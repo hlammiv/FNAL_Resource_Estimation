@@ -13,7 +13,9 @@ What is checked:
      exhaust the file and are each checked on the whole physical domain of the qubits they touch, the
      file as a whole is the product  prod_steps [prod_plaq exp(i theta_b Re Tr) prod_links exp(-i theta_e E^2)]
      on the physical subspace, up to a global phase.
-  B. The 22-qubit single-plaquette file is run as a statevector on a random state of the gauge register.
+  B. The 22-qubit single-plaquette file is run as a statevector on a random state of the gauge register. So is its
+     measured file (mid-circuit measurements with feed-forward, read with qac/logical.py), with sampled outcomes,
+     every outcome 0 and every outcome 1.
   C. Counts: qubits touched, ccx, rz that are not multiples of pi/4, t and tdg, and an as-soon-as-possible
      non-Clifford depth (Toffoli 1 layer, T 1 layer, rotation c_T layers), all from the QASM text.
 
@@ -426,6 +428,44 @@ def check_single_plaquette_file(path, theta_e, theta_b):
     return dict(error=phase_error(out, ref), norm_outside=outside)
 
 
+def check_single_plaquette_measured(path, theta_e, theta_b):
+    """B for the measured single-plaquette file (mid-circuit measurements with feed-forward). The text is read by
+    circuits/qasm_statevector.py (qac/logical.py's parser, no code of build.py) and run from the random gauge state
+    of check_single_plaquette_file with sampled outcomes, with every outcome 0 and with every outcome 1. Each final
+    state is compared with the same reference. Returns the largest error and norm outside, and the input state."""
+    sys.path.insert(0, os.path.dirname(HERE))
+    import qasm_statevector as qs
+    text = open(path).read()
+    rng = np.random.default_rng(3)
+    amp = rng.normal(size=(24,) * 4) + 1j * rng.normal(size=(24,) * 4)
+    amp /= np.linalg.norm(amp)
+    full = np.zeros((32,) * 4, dtype=complex)                # [v0, v1, v2, v3], register values of the links
+    full[np.ix_(IDX, IDX, IDX, IDX)] = amp
+    # qubit 5k + b is bit b of link k, qubit q is bit q of the basis index: index = sum_k v_k 2^(5k)
+    psi = np.zeros(2 ** 22, dtype=complex)
+    psi[:2 ** 20] = np.transpose(full, (3, 2, 1, 0)).reshape(-1)
+    u_e = expm_herm(laplacian(), theta_e)
+    ref = amp
+    for axis in range(4):
+        ref = np.moveaxis(np.tensordot(u_e, ref, axes=([1], [axis])), 0, axis)
+    ref = np.exp(1j * theta_b * plaquette_retr()) * ref
+    worst = dict(error=0.0, norm_outside=0.0, runs=[])
+    for which in ("sampled", 0, 1):
+        r = qs.run_text(text, psi, rng=np.random.default_rng(9)) if which == "sampled" else \
+            qs.run_text(text, psi, forced=which)
+        out_full = np.transpose(r["state"][:2 ** 20].reshape((32,) * 4), (3, 2, 1, 0))
+        out = out_full[np.ix_(IDX, IDX, IDX, IDX)].copy()
+        out_full[np.ix_(IDX, IDX, IDX, IDX)] = 0.0
+        outside = math.hypot(float(np.linalg.norm(r["state"][2 ** 20:])), float(np.linalg.norm(out_full)))
+        err = phase_error(out, ref)
+        worst["runs"].append(dict(outcomes=str(which), error=err, norm_outside=outside, measurements=len(r["outcomes"]),
+                                  ones=int(sum(r["outcomes"])), max_prob_minus_half=max(abs(p - 0.5) for p in r["probs"])))
+        worst["error"] = max(worst["error"], err)
+        worst["norm_outside"] = max(worst["norm_outside"], outside)
+    worst["input_state"] = psi
+    return worst
+
+
 # ------------------------------------------------------------------------------------------------
 
 EXPORTS = {"first": ("bt_4x4_first_result_1step.qasm", 0.045, 1),
@@ -449,6 +489,10 @@ def main():
     r = check_single_plaquette_file(os.path.join(HERE, "bt_single_plaquette_1step.qasm"), *angles(0.045))
     assert r["error"] < TOL and r["norm_outside"] < TOL, r
     res["bt_single_plaquette_1step.qasm, statevector"] = r
+    r = check_single_plaquette_measured(os.path.join(HERE, "bt_single_plaquette_1step_measured.qasm"), *angles(0.045))
+    r.pop("input_state")
+    assert r["error"] < TOL and r["norm_outside"] < TOL, r
+    res["bt_single_plaquette_1step_measured.qasm, statevector, sampled and forced outcomes"] = r
     for name, dt, steps in EXPORTS.values():
         path = os.path.join(HERE, name)
         res[name] = check_lattice_file(path, L_BENCH, *angles(dt), steps)

@@ -20,11 +20,13 @@ Headline (before the ruling of 2026-12-20): the circuit needs 1.80e4 T for the o
 | `bt_4x4_first_result_1step.qasm` | OpenQASM 3, the 4x4 lattice, one step (176 qubits, 10,080 gates, 0.16 MB). |
 | `bt_4x4_full_benchmark_6steps.qasm` | OpenQASM 3, the 4x4 lattice, six steps (60,480 gates, 0.97 MB). |
 | `bt_single_plaquette_1step.qasm` | OpenQASM 3, one open plaquette, one step (22 qubits, 1,048 gates). This is the instance the tests check against the exact unitary. |
+| `*_measured.qasm` | the same three circuits with each AND erased by a measurement with feed-forward and each in-place Toffoli written as an AND into an idle workspace qubit (section 6a). The full benchmark one (7,680 mid-circuit measurements, 1.77 MB) is the circuit of the QAC record. |
+| `measured_check.json` | the checks of the measured files against the unitary ones (`../measured_check.py`) |
 
 Run from the repository root:
 
 ```
-python circuits/ch05_bt_link_step/build.py        # writes the QASM files
+python circuits/ch05_bt_link_step/build.py        # writes the QASM files, unitary and measured
 python circuits/ch05_bt_link_step/count.py        # writes counts.json, prints the tables
 python -m pytest circuits/ch05_bt_link_step/test_circuit.py -q -p no:cacheprovider
 python circuits/ch05_bt_link_step/verify_independent.py   # the exported files, block by block, and a recount
@@ -88,7 +90,7 @@ Tests that fail for a wrong circuit: the opposite sign of theta_b (error 1.2e-2 
 
 The block-by-block rows were added by the independent review. Before them, a generator fault that changed the electric angle only on links 4 and up of the lattice passed all 26 tests, because the lattice electric layer was checked by block count only. With them it fails. Since every block is checked on the whole physical domain of the qubits it touches, with ancillas in zero before and after, and the blocks are contiguous and exhaust the gate list, the 176-qubit circuit is the first-order product of the block operators on the physical subspace, up to a global phase. The same review ran eleven single-fault mutations of `build.py` (a flipped sign, a dropped Z-string, a changed angle, a wrong Toffoli control, a dropped CNOT, a wrong link in a plaquette, a skipped block, a dropped uncompute). Each fails at least one test.
 
-Result of the last run: 29 passed.
+Result of the last run: 34 passed.
 
 ## 5. What was not verified
 
@@ -187,6 +189,39 @@ Every T line item differs by more than 20 percent. Which side I believe, item by
 7. **T-depth.** The circuit's 936 layers for one step lie below the model's low schedule (1,626). The model's schedule uses the published Toffoli and rotation counts, so this follows from items 1 to 4.
 
 Taken together: the model's 2028 line items quote the published tables correctly as far as I could check, with the U_mul multiplicity as the one place where the published table and the published figures disagree. An explicit circuit built for this Hamiltonian is about five times smaller. The six-step full benchmark is then 1.12 times the 1e5 T reference count, not 5.9 times, and 0.83 times at 4 T per AND (2026-12-20). The circuit was not adjusted toward the model at any point.
+
+## 6a. Measured files
+
+The unitary files keep the ccx gates. A tool that folds `bt_4x4_full_benchmark_6steps.qasm` at 4 T per ccx gets 86,327.3 T, 1.04 times the model's 83,255.3, because 768 of its 8,448 ccx are the erasures of electric flags. Since 2026-12-20 `build.py` also writes each circuit as the model counts it (`build.measured_qasm`, `../measured_erasure.py`). Each erasing ccx becomes
+
+    h t;  c[k] = measure t;  if (c[k]) { cz a, b; }  if (c[k]) { x t; }
+
+and each in-place ccx onto a link qubit becomes an AND into an idle workspace qubit, a CNOT onto the link qubit and the same erasure:
+
+    ccx a, b, s;  cx s, d;  h s;  c[k] = measure s;  if (c[k]) { cz a, b; }  if (c[k]) { x s; }
+
+This is the construction and the text of the Ch. 8 file. The register `c` has one bit per workspace qubit. Every other line is the line of the unitary file, and the unitary files did not change. No qubit is added. The idle workspace qubit is picked by an as-soon-as-possible schedule of the text written so far: among the idle qubits that are free by the time the two controls are, the one free latest, else the one free first.
+
+Counted from the text with `qac/logical.py` (`counts.json` key `measured`), against the headline model (`model(Assumptions(), '2028').intermediates`):
+
+| item | full, measured | model | first result, measured | model |
+|---|---|---|---|---|
+| ccx, each an AND into a clean workspace qubit | 7,680 | 7,680 (40 per link-step) | 1,280 | 1,280 |
+| of which in place on a link qubit | 6,912 | | 1,152 | |
+| measurements with feed-forward | 7,680 | 7,680 | 1,280 | 1,280 |
+| conditioned gates | 15,360 | | 2,560 | |
+| rotations / T | 2,496 / 3,840 | 2,496 / 3,840 | 416 / 640 | 416 / 640 |
+| T at 4 T per ccx | 83,255.3 | 83,255.3 | 13,257.6 | 13,257.6 |
+| T-depth | 6,090.5 | 5,916.5 | 988.0 | 929.0 |
+| reaction depth | 6,584.4 | 6,223.5 | 1,107.0 | 986.0 |
+
+Every count equals the model's line item. The depths do not. The model's depth is the walk of `count.py` on the unitary file, which runs each in-place AND on the two controls and the link qubit with no workspace qubit. In the measured file each in-place AND holds a workspace qubit until its erasure, and the 16 workspace qubits are shared by all 32 links. When the file was rewritten with 16 more workspace qubits, the reaction depth of the full circuit fell to 6,261.5, so 323 of the 361 extra layers come from that sharing. The other 38 come from the erasure, which in the file waits for the link qubit through the CNOT. The shot time does not change: at one microsecond per T gate the T count gives 83.3 ms, and 6,584 layers at ten microseconds give 65.8 ms. The QAC record keeps the model's reaction depth.
+
+What was checked (`python ../measured_check.py ch05`, `measured_check.json`, `verify_independent.py`, and the tests named `measured`):
+
+- Structure. Read back with a parser that shares no code with the generator, each measured file turns into its unitary file byte for byte when each measurement block is replaced by a ccx (a block with a CNOT by the ccx onto the CNOT's target).
+- Statevector. The measured single-plaquette file (22 qubits, 88 mid-circuit measurements) was run from the random gauge state of check B of `verify_independent.py`, with sampled outcomes, every outcome 0 and every outcome 1. Each final state matches that check's reference to 1.8e-17 (amplitudes of order 2e-3) and the unitary file's final state to 1.4e-16, with no weight outside the gauge register or on the workspace, and every outcome has probability 1/2. A 12-qubit circuit of `u_mul`, `u_inv`, an electric step and `u_mul_dagger` on two links is checked the same way in the tests. The 176-qubit files were not run with their measurements.
+- Fault injection (`../measured_mutations/`): 17 edits of the shared rewrite and of the build and count code, run on 2026-12-20. The 13 that touch this circuit are each caught by its tests. One of them picks another valid workspace qubit and is caught by the pinned depths. The other 4 leave its files byte-identical.
 
 ## 7. Choices the circuit forced
 

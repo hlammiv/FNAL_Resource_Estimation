@@ -1,0 +1,150 @@
+{
+ "structure": {
+  "logdet_4x4x4x4_d84_literal_measured.qasm": {
+   "unitary": "logdet_4x4x4x4_d84_literal.qasm",
+   "sha256": "5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
+   "unitary_sha256": "4425627d09a950d8cd01258f7239bb5e1bbe69a049b23707558ec1633571baa8",
+   "unmeasure_equals_unitary": true
+  },
+  "logdet_4x4x4x4_d84_merged_measured.qasm": {
+   "unitary": "logdet_4x4x4x4_d84_merged.qasm",
+   "sha256": "e02bf8a859dbd752fe768871adc9b244a5dc1de8016de68229cd167e1cba9ac2",
+   "unitary_sha256": "20eec90d9203cbad1db5b9bcff6ee301725d298e592725d71a167367407fdb05",
+   "unmeasure_equals_unitary": true
+  }
+ },
+ "statevector": {
+  "logdet_4x4x4x4_d84_literal_measured.qasm": {
+   "max_error": 5.939512248951525e-14,
+   "max_prob_minus_half": 0.0,
+   "runs": [
+    {
+     "outcomes": "sampled",
+     "max_error": 5.939512248951525e-14,
+     "measurements": 2352,
+     "ones": 1176,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "0",
+     "max_error": 5.939512248951525e-14,
+     "measurements": 2352,
+     "ones": 0,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "1",
+     "max_error": 5.939512248951525e-14,
+     "measurements": 2352,
+     "ones": 2352,
+     "max_prob_minus_half": 0.0
+    }
+   ],
+   "measurements": 2352,
+   "ok": true,
+   "qubits": 18,
+   "input": "site 0 (the input of the shot)",
+   "seconds": 96.4
+  },
+  "logdet_4x4x4x4_d84_merged_measured.qasm": {
+   "max_error": 5.94171614089474e-14,
+   "max_prob_minus_half": 0.0,
+   "runs": [
+    {
+     "outcomes": "sampled",
+     "max_error": 5.94171614089474e-14,
+     "measurements": 1008,
+     "ones": 505,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "0",
+     "max_error": 5.94171614089474e-14,
+     "measurements": 1008,
+     "ones": 0,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "1",
+     "max_error": 5.94171614089474e-14,
+     "measurements": 1008,
+     "ones": 1008,
+     "max_prob_minus_half": 0.0
+    }
+   ],
+   "measurements": 1008,
+   "ok": true,
+   "qubits": 18,
+   "input": "site 0 (the input of the shot)",
+   "seconds": 60.0
+  },
+  "literal, four phases, random input": {
+   "max_error": 1.300464237268769e-16,
+   "max_prob_minus_half": 0.0,
+   "runs": [
+    {
+     "outcomes": "sampled",
+     "max_error": 1.300464237268769e-16,
+     "measurements": 112,
+     "ones": 53,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "0",
+     "max_error": 1.300464237268769e-16,
+     "measurements": 112,
+     "ones": 0,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "1",
+     "max_error": 1.300464237268769e-16,
+     "measurements": 112,
+     "ones": 112,
+     "max_prob_minus_half": 0.0
+    }
+   ],
+   "measurements": 112,
+   "ok": true,
+   "qubits": 18,
+   "input": "random state of site, col, flag and had",
+   "phases": 4,
+   "ands": 112,
+   "unmeasure_equals_unitary": true
+  },
+  "merged, four phases, random input": {
+   "max_error": 1.302314116208532e-16,
+   "max_prob_minus_half": 0.0,
+   "runs": [
+    {
+     "outcomes": "sampled",
+     "max_error": 1.302314116208532e-16,
+     "measurements": 48,
+     "ones": 23,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "0",
+     "max_error": 1.302314116208532e-16,
+     "measurements": 48,
+     "ones": 0,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "1",
+     "max_error": 1.302314116208532e-16,
+     "measurements": 48,
+     "ones": 48,
+     "max_prob_minus_half": 0.0
+    }
+   ],
+   "measurements": 48,
+   "ok": true,
+   "qubits": 18,
+   "input": "random state of site, col, flag and had",
+   "phases": 4,
+   "ands": 48,
+   "unmeasure_equals_unitary": true
+  }
+ }
+}

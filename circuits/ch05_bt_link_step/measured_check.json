@@ -1,0 +1,86 @@
+{
+ "structure": {
+  "bt_4x4_full_benchmark_6steps_measured.qasm": {
+   "unitary": "bt_4x4_full_benchmark_6steps.qasm",
+   "sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+   "unitary_sha256": "48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+   "unmeasure_equals_unitary": true
+  },
+  "bt_4x4_first_result_1step_measured.qasm": {
+   "unitary": "bt_4x4_first_result_1step.qasm",
+   "sha256": "ca9a2716564e8d6d41345e9d0d32b197f611a55682da734407890bc7fdd94af6",
+   "unitary_sha256": "091440b03b1a318bb86d7666fd2b283402027629fd156b75d8c3c089920e513e",
+   "unmeasure_equals_unitary": true
+  },
+  "bt_single_plaquette_1step_measured.qasm": {
+   "unitary": "bt_single_plaquette_1step.qasm",
+   "sha256": "047e6a6367515a38701ace8be1828a5dcc872f391180aed6c431de0cbf8fe6a0",
+   "unitary_sha256": "671d46b27e219beaad14d4bd13c53c7f6a79dd348982004427ca90a7b6412c3a",
+   "unmeasure_equals_unitary": true
+  }
+ },
+ "statevector": {
+  "bt_single_plaquette_1step_measured.qasm": {
+   "error": 1.7924455806711332e-17,
+   "norm_outside": 2.4578403561422074e-16,
+   "runs": [
+    {
+     "outcomes": "sampled",
+     "error": 1.7924455806711332e-17,
+     "norm_outside": 2.4578403561422074e-16,
+     "measurements": 88,
+     "ones": 35,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "0",
+     "error": 1.7924455806711332e-17,
+     "norm_outside": 2.4578403561422074e-16,
+     "measurements": 88,
+     "ones": 0,
+     "max_prob_minus_half": 0.0
+    },
+    {
+     "outcomes": "1",
+     "error": 1.7924455806711332e-17,
+     "norm_outside": 2.4578403561422074e-16,
+     "measurements": 88,
+     "ones": 88,
+     "max_prob_minus_half": 0.0
+    }
+   ],
+   "vs_unitary": {
+    "max_error": 1.3694705235913343e-16,
+    "max_prob_minus_half": 0.0,
+    "runs": [
+     {
+      "outcomes": "sampled",
+      "max_error": 1.3694705235913343e-16,
+      "measurements": 88,
+      "ones": 41,
+      "max_prob_minus_half": 0.0
+     },
+     {
+      "outcomes": "0",
+      "max_error": 1.3694705235913343e-16,
+      "measurements": 88,
+      "ones": 0,
+      "max_prob_minus_half": 0.0
+     },
+     {
+      "outcomes": "1",
+      "max_error": 1.3694705235913343e-16,
+      "measurements": 88,
+      "ones": 88,
+      "max_prob_minus_half": 0.0
+     }
+    ],
+    "measurements": 88,
+    "ok": true
+   },
+   "qubits": 22,
+   "seconds": 355.0,
+   "ok": true
+  }
+ }
+}
