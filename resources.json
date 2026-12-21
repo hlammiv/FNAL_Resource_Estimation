@@ -77,15 +77,15 @@
     174
    ],
    "t": [
-    955909413.4187076,
-    1953880855.5800245
+    955446494.8490883,
+    1951991375.5772872
    ],
    "codesign": false,
    "src": "app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', '1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, '<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8). RV1118-3d (2026-11-18): 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9)",
    "fits": false,
    "multiple": [
-    0.9559094134187076,
-    1.9538808555800244
+    0.9554464948490883,
+    1.9519913755772873
    ],
    "note": "near miss at the USDB gap (RV1118-3d, 2026-11-18; x1.1-4.7 at the generic band)"
   },
@@ -408,15 +408,15 @@
    ],
    "wall_time_s_first_result": [
     1017118,
-    10404772
+    10394383
    ],
    "wall_time_s_campaign": [
     65681653,
-    675961301
+    675153497
    ],
    "wall_time_s_fragmentation": [
     326930828,
-    51077970878
+    51026973169
    ],
    "note": "window 30-50 a plus a 1e2-1e3-step ramp and the same ramp backwards for the species readout map (R4; r26 J1); electric term at the Sigma(72x3) fast-transform lower bound, a floor; hop from the authors' unpublished color-diagonalized gate counts (FermionPrimitives_unpub), color squish and parity held once per link (E21), 1.1e5 T per link, 72% of the step; walls on one machine with the T-depth correction (F* 7.0-18.5); eps at the two ramp ends from R-TOL; every rotation at the full fit (E20)"
   },
