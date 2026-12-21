@@ -464,7 +464,7 @@ def build_reproduction(inst: I.Instance, common_text: dict, text: dict, results:
     }
 
 
-def build_attempt(inst: I.Instance, common_text: dict, text: dict, repro: dict) -> dict:
+def build_attempt(inst: I.Instance, common_text: dict, text: dict, repro: dict, claims: Path = CLAIMS) -> dict:
     """The record of a reproduction that was run and stopped without results. Strings only.
 
     Kind `attempt` of the schema proposal. It names the tool, the scenarios the script was
@@ -475,12 +475,21 @@ def build_attempt(inst: I.Instance, common_text: dict, text: dict, repro: dict) 
     are the one on the circuit file and those of the attempt. The sentences of the tool's block
     that say how a run turns the circuit into figures are left out, because this run gave none
     and several of them name a results.json.
+
+    attempt.json beside the script, which qac/qlx_precheck.py writes for a run it stops before
+    the scheduler, must name the line of the text.
     """
     tool_text = _tool_text(common_text, repro)
     attempt = text.get(f"{repro['name']}_attempt")
     if not attempt:
         raise SystemExit(f"{inst.slug}: reproductions/{repro['id']}/ has no results.json. A reproduction that "
                          f"stopped needs `{repro['name']}_attempt` (message, reason) in qac/text/{inst.slug}.yaml")
+    decided = claims / inst.slug / "reproductions" / repro["id"] / "attempt.json"
+    if decided.exists():
+        line = json.loads(decided.read_text(encoding="utf-8"))["outcome"]["message"]
+        if line != attempt["message"]:
+            raise SystemExit(f"{inst.slug}: attempt.json of {repro['id']} stops with {line!r}, the text with "
+                             f"{attempt['message']!r}")
     return {
         "schema_version": SCHEMA_VERSION,
         "kind": "attempt",
@@ -555,7 +564,7 @@ def build(inst: I.Instance, claims: Path = CLAIMS) -> Path:
             dump_yaml(done, build_reproduction(inst, common_text, text, all_results[repro["id"]], repro))
             stopped.unlink(missing_ok=True)
         else:
-            dump_yaml(stopped, build_attempt(inst, common_text, text, repro))
+            dump_yaml(stopped, build_attempt(inst, common_text, text, repro, claims))
             done.unlink(missing_ok=True)
     template = apply_blocks((TEXT / "narrative.md.in").read_text(encoding="utf-8"), text)
     slots = {key: value for key, value in text.items() if isinstance(value, str)}

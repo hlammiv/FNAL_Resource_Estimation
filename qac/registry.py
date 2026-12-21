@@ -24,6 +24,10 @@ with Qiskit and the binaries of IBM's compiler (see that file). A Pauli-based-co
 reproduction runs through qac/bin/pbc-python, which needs the Python and a checkout of the
 compiler of arXiv:2612.14103 (see that file). A cost-table reproduction runs through
 qac/bin/tables-python and needs the standard library only.
+
+Before a QLX reproduction is run, `execute` makes the script's factory check from the circuit
+and the scenarios (qac/qlx_precheck.py). When it stops, the scheduler is not run, and with
+--write attempt.json is written in its place. --no-precheck runs the tool anyway.
 """
 
 from __future__ import annotations
@@ -44,6 +48,7 @@ HERE = Path(__file__).resolve().parent
 CLAIMS = HERE / "claims"
 PATCH = HERE / "schema_proposal" / f"qac-claims-{QAC_COMMIT[:7]}.patch"
 REPRODUCTION_ID = "qdk-2026-12"
+QLX_REPRODUCTION_ID = "qlx-2026-12"
 BIN = HERE / "bin"
 # Reproductions that do not run in a pip environment: reproduction id -> interpreter in qac/bin.
 INTERPRETERS = {"pbc-2026-12": "pbc-python", "qlx-2026-12": "qlx-python", "tour-de-gross-2026-12": "bicycle-python",
@@ -121,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
     p_execute.add_argument("--write", action="store_true")
     p_execute.add_argument("--python", default="python", help="interpreter of the pinned environment")
     p_execute.add_argument("--operator", default=None)
+    p_execute.add_argument("--no-precheck", action="store_true",
+                           help="run a QLX reproduction even when qac/qlx_precheck.py says it stops")
     args = parser.parse_args(argv)
     checkout = qac_checkout(args.qac)
 
@@ -142,6 +149,16 @@ def main(argv: list[str] | None = None) -> int:
         for repro in reproduction_dirs(args.slugs):
             if args.reproduction and repro.name != args.reproduction:
                 continue
+            if repro.name == QLX_REPRODUCTION_ID and not args.no_precheck:
+                from .qlx_precheck import decide_dir, write_attempt
+                decision = decide_dir(repro)
+                if decision["stops"]:
+                    print(f"== {repro.relative_to(CLAIMS)}\npre-check: {decision['message']}\n"
+                          "the scheduler is not run (qac/qlx_precheck.py)", end="\n")
+                    if args.write:
+                        print("wrote", write_attempt(repro, decision).relative_to(CLAIMS))
+                    status = status or 1
+                    continue
             call = ["execute", str(root / "claims" / repro.relative_to(CLAIMS)),
                     "--python", INTERPRETERS.get(repro.name, args.python), "--timeout", str(args.timeout)]
             if args.write:
@@ -151,6 +168,8 @@ def main(argv: list[str] | None = None) -> int:
             done = qacclaims(root, *call, env=env)
             print(f"== {repro.relative_to(CLAIMS)}\n{done.stdout}{done.stderr}", end="")
             status = status or done.returncode
+            if args.write and done.returncode == 0 and (repro / "results.json").exists():
+                (repro / "attempt.json").unlink(missing_ok=True)
     return status
 
 
