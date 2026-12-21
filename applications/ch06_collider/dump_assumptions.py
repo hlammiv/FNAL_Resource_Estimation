@@ -34,7 +34,7 @@ TAG = {Provenance.CITED: "Cited", Provenance.ASSUMED: "Assumed",
        Provenance.STATED: "Stated-not-derived", Provenance.UNCITED: "Uncited"}
 
 # Valid alternatives for the string-valued switches (the guards in Assumptions.__post_init__ list them).
-ALT = {"link_width_source": "chapter", "synthesis_errors": "coherent", "hop_share": "draft",
+ALT = {"link_width_source": "chapter", "synthesis_errors": "coherent", "hop_share": "link",
        "trotter_rule": "grid", "hamiltonian_dipole_static": "KS", "group_2028": "S72x3",
        "group_2033": "S216x3", "group_dipole_static": "S72x3", "hamiltonian": "I",
        "synthesis_model": "rus-slope", "fermion_synthesis": "rus-slope", "toffoli_convention": "other",
@@ -95,7 +95,7 @@ SECTIONS = [
         ("window_over_a", "evolution window 30-50 a: 300-500 steps at 0.1 a"),
         ("ramp_steps_2033", "adiabatic ramp steps; each end of the range is its own circuit"),
         ("readout_ramps_2033", "the ramp is run backwards once per shot for the species map N_h = U Pi_h U^dag"),
-        ("hop_share", "colour register map and parity flags computed once per link and held ('draft' recomputes them)"),
+        ("hop_share", "squish and flags computed for each field, as arXiv:2612.19261 counts them ('link' computes them once per link)"),
         ("n_pauli_hop_moved", "2 strings (XX+YY) of an undressed hop; read only by a comparison hop rule"),
         ("moves_per_field", "group multiplications per field; read by the current-insertion count"),
         ("insertion_links", "8-link Wilson line of the bilocal insertion: 2 x 7 + 2 = 16 U_mul"),
@@ -181,8 +181,8 @@ SECTIONS = [
         ("retired_n_trot_2028", "a 20-step 2028 variant"),
         ("round_d_n_trot_2028", "a 1 ramp + 3 evolution 2028 variant"),
         ("twosteps_n_trot_2028", "a 1 ramp + 1 evolution 2028 variant at eps = 1e-4"),
-        ("draft_hop_S72x3_t_const", "printed per-link, per-field hop constant of the unpublished gate-count draft"),
-        ("draft_hop_S72x3_t_log", "its log2(1/eps) coefficient; the model builds the hop from the draft's gate tables instead"),
+        ("fp_cs_S72x3_t_const", "printed per-link, per-field staggered C^S of arXiv:2612.19261 Tab. 12"),
+        ("fp_cs_S72x3_t_log", "its log2(1/eps) coefficient; the model builds the hop from the paper's component tables instead"),
     ]),
 ]
 

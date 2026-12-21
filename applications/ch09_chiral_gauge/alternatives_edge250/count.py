@@ -24,7 +24,8 @@ def hwp(k):
 def wilson_sweep(n, species=1):
     """One sweep (each term once) of the 2-component Wilson Hamiltonian on an open n x n square, per species.
     on-site: 2 Z rotations per site, equal |angle| (groups.wilson_mass_rotations, d=2: 2N).
-    hop: spinor frame (groups.spinor_counts(2,1): 16 T per link and field) then ONE mode pair per link
+    hop: spinor frame (groups.spinor_counts(2,1): 8 T per link and field since 2026-12-21, arXiv:2612.19261 Eq. 39;
+         16 T when count.out and count_strip.out were written) then ONE mode pair per link
          (the hop matrix gamma_0(gamma_mu + r)/2 has rank 1 at r=1) = 2 Pauli strings (XX+YY) of equal angle.
     Commuting sublayers: x-even, x-odd, y-even, y-odd."""
     rot = tof = 0

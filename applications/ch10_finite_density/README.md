@@ -54,10 +54,9 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `toffoli_convention` | and | Cited | arxiv_1709_06648; ruling H. Lamm 2026-12-20 | 4 T per Toffoli (temporary AND, measured uncompute at 0 T) where a spare qubit exists |
 | `hold_convention` | textbook | Cited | arxiv_2405_05973 | 7 T per Toffoli for the Sigma(36x3) U_FFT (source gives no Toffoli split) and the QSVT reflections (no clean ancillas) |
 | `meas_layer_s` | 1e-5 | Assumed | common.MEAS_LAYER_SRC | one reaction time per layer of measured uncomputations |
-| `hop_synthesis` | rus | Assumed | apply_log/r17_core.md; FermionPrimitives_unpub resources.tex:7-10 | every hop and mass rotation at the full fit 1.15 log2(1/eps) + 9.2 (r17 rule 7; the draft prices 9.2 + 1.15 L too) |
-| `hop_undo` | True | Assumed | groups.fermion_hop_counts; E21 (1), apply_log/r19_core.md | V_g^dag on both sites after the diagonal hop (ESTIMATED; the draft draws it, PD/section_hamiltonian.tex:86-91, but its 2 C^G counts only the 2 forward applications, PD/section_su2_diag.tex:238, section_resources.tex:15) |
-| `hop_share` | link | Assumed | groups.fermion_hop_counts; apply_log/r19_core.md | color squish + parity computed once per link and held through V(x), V(y), hop, V^dag(x), V^dag(y) (E21 (1) 'make the switch'); 'draft' (recompute per frame application) is the conservative sensitivity, reported beside it |
-| `hop_mcx` | mbu | Assumed | groups.mcx_toffolis | C^nX ladders at n-1 Toffolis (measurement-based uncompute, report rule) |
+| `hop_synthesis` | rus | Assumed | apply_log/r17_core.md; arxiv_2612_19261 Sec. III | every hop and mass rotation at the full fit 1.15 log2(1/eps) + 9.2 (r17 rule 7; FP prices 9.2 + 1.15 L too) |
+| `hop_undo` | True | Assumed | groups.fermion_hop_counts; E21 (1), apply_log/r19_core.md | V_C^dag on both sites after the diagonal hop (the model's addition: FP's 2 C_G counts the two forward applications) |
+| `hop_share` | field | Assumed | groups.fermion_hop_counts; arxiv_2612_19261 Sec. IX | FP's N_f copies: color squish and flags per field (ruling H. Lamm 2026-12-21 'full alignment with the citation'; supersedes E21 (1)); 'link' (squish held once per link) is the sensitivity, reported beside it |
 | `hop_phasing` | hwp | Assumed | groups.fermion_hop_counts; arxiv_1709_06648 | the 2 N_c N_stag equal-angle Rz of the diagonal hop as one HWP group (derived here) |
 
 #### Shared: wall time and logical error
@@ -206,19 +205,19 @@ Rotations per Trotter step (`n_rot_per_step`): 10,908 at 2028 (3,708 gauge + 7,1
 
 The electric term is 81% of the 2028 gauge cost (`electric_share`). Without the FFT it would be 633 (2028) to 651 (2033) times larger (`naive_over_fft`).
 
-**Staggered hop** (`_hop_link`, lines 555-562; `groups.fermion_hop_counts` and `groups.hop_link_cost`, `groups.py` lines 811-1073). The gate counts come from an unpublished draft on gauge-covariant fermion primitives (bibliography key `FermionPrimitives_unpub`). A hop on a link applies a color frame V on both sites, a diagonal hop, and V^dag on both sites. Per link per step, at the chapter's readings (`hop_undo` True, `hop_share` "link", `hop_mcx` "mbu", `hop_phasing` "hwp"):
+**Staggered hop** (`_hop_link`; `groups.fermion_hop_counts` and `groups.hop_link_cost`). The gate counts come from arXiv:2612.19261 (bibliography key `arxiv_2612_19261`, `groups.FERMION_PRIMITIVES["S36x3"]`; ruling 2026-12-21, "full alignment with the citation"). A hop on a link applies a color frame V on both sites, a diagonal hop, and V^dag on both sites. Per link per step, at the chapter's readings (`hop_undo` True, `hop_share` "field", `hop_phasing` "hwp"; 4 T per AND with measured uncompute):
 
 | piece | 2028 (N_stag = 1) | 2033 (N_stag = 3) | how it is counted |
 |---|---|---|---|
-| color squish and parity | 2,296 Toffoli = 16,072 T | same | 2 x 759 squish + 778 parity/flag Toffolis, computed once per link and held through the hop |
-| color rotations | 656 rotations = 13,600.7 T | 1,968 = 56,377.4 T | 164 per frame application x 4 applications (V and V^dag on both sites) x N_stag |
-| hop squish and flags | 292 Toffoli = 2,044 T | same | 2 x (46 + 100), compute and uncompute |
-| diagonalizers | 60 x (2 T + 4 rot) = 5,095.9 T | 180 x (2 T + 4 rot) = 20,985.9 T | 2 x 10 classes x 3 colors x N_stag |
-| phasing | HWP(6): 3 rot + 4 Toffoli = 90.2 T | HWP(18): 5 rot + 16 Toffoli = 255.2 T | the 2 N_c N_stag equal-angle Rz as one Hamming-weight-phasing group |
-| **per link** (`hop_t_per_link`) | 2,592 Toffoli + 120 T + 899 rot = **36,902.7** | 2,604 + 360 + 2,693 = **95,734.4** | |
-| per step (`hop_t_per_step`) | x 8 = 295,221.9 | x 24 = 2,297,626.8 | |
+| color squish and flags | 7,240 T | 21,720 T | per field: 2 x 3,124 squish T + 4 x 62 flag ANDs (V and V^dag on both sites) |
+| color rotations | 288 rotations = 5,895.9 T | 864 = 24,443.1 T | 72 per frame application x 4 applications x N_stag |
+| hop squish and flags | 828 T | 2,484 T | per field: 2 x 214 squish T + 100 flag ANDs |
+| diagonalizers | 60 x (2 T + 4 rot) = 5,033.2 T | 180 x (2 T + 4 rot) = 20,729.3 T | 2 x 10 classes x 3 colors x N_stag |
+| phasing | HWP(6): 3 rot + 4 AND = 77.4 T | HWP(18): 5 rot + 16 AND = 205.5 T | the 2 N_c N_stag equal-angle Rz as one Hamming-weight-phasing group |
+| **per link** (`hop_t_per_link`) | 352 AND + 6,796 T + 531 rot = **19,074.5** | 1,060 + 20,388 + 1,589 = **69,581.9** | |
+| per step (`hop_t_per_step`) | x 8 = 152,596.2 | x 24 = 1,669,964.9 | |
 
-The color frame (first two rows) is 80% of the 2028 hop and 76% of the 2033 hop (`hop_colour_frame_share`). The model also carries the alternative readings at the same tolerance: recomputing the squish at every frame application (`hop_t_per_link_share_draft`, 85,118.7 and 148,038.4 T/link), dropping the frame undo (`hop_t_per_link_no_undo`, 30,102.4 at 2028), and the draft's own printed formula (`hop_t_per_link_fp_printed`, 32,297.9 at 2028). These are pinned in `test_2028_per_step_cost_derived_from_the_papers`, `test_2033_c_be_consistent_with_compiled_floor` and `test_r19_hop_reading_is_e21`.
+The color frame (first two rows) is 69% of the 2028 hop and 66% of the 2033 hop (`hop_colour_frame_share`). The model also carries the alternative readings: the squish shared by the fields (`hop_t_per_link_share_link`, 55,429.9 T/link at 2033; the same at 2028), dropping the frame undo (`hop_t_per_link_no_undo`, 15,630.6 at 2028), and the paper's printed N_f C^S (`hop_t_per_link_fp_printed`, 17,793.2 at 2028). These are pinned in `test_2028_per_step_cost_derived_from_the_papers`, `test_2033_c_be_consistent_with_compiled_floor` and `test_hop_reading_is_the_paper`.
 
 **Staggered mass** (`_mass_site`, lines 565-568; `groups.staggered_mass_site`, `groups.py` lines 1076-1090). One Rz per color and field on each site, the N_c N_stag equal angles grouped as one HWP group. Because N_B commutes with H, the mu_B N_B term adds the same angle to every copy on a site and folds in at no cost. HWP(3) is 2 rotations + 1 Toffoli = 48.47 T per site (x 4 sites = 193.9 T); HWP(9) is 4 rotations + 7 Toffolis = 163.6 T per site (x 8 = 1,308.7 T).
 
@@ -360,10 +359,10 @@ From `docs/CIRCUIT_STATUS.md` (generated by `python -m estimates --status`). COM
 | magnetic_U_inv, magnetic_U_mul, magnetic_U_Tr | COMPILED | arXiv:2405.05973 gate tables |
 | electric_U_FFT | COMPILED | arXiv:2408.00075 |
 | electric_U_phi | COMPILED | arXiv:2405.05973 |
-| hop_squish_and_flags, hop_diagonalizers | COMPILED | gate tables of the fermion-primitives draft (unpublished) |
+| hop_squish_and_flags, hop_diagonalizers | COMPILED | gate tables of arXiv:2612.19261 |
 | mass_hwp_toffolis | COMPILED | Hamming-weight-phasing adders, arXiv:1709.06648, arXiv:1902.10673 |
-| hop_colour_squish_and_parity | SCALING | the SU(3) squish uncompute is estimated here; the draft counts one squish |
-| hop_colour_rotations | SCALING | the V^dag half of the frame is drawn in the draft but not counted there; added here |
+| hop_colour_squish_and_parity | SCALING | the squish T counts of arXiv:2612.19261 Tab. 5; the circuits are not compiled here |
+| hop_colour_rotations | SCALING | the V^dag half of the frame is not counted in arXiv:2612.19261; added here |
 | hop_phasing_hwp, mass_hwp_rotations | SCALING | grouping of equal-angle rotations into one HWP group, derived here |
 | qsvt_reference_rotations, qsvt_signal_rotations, qsvt_reflection_toffolis (2033 only) | SCALING | the QSVT wrapper, priced by counting |
 
@@ -379,9 +378,9 @@ From `docs/OPEN_ITEMS.md` and the chapter's own gap list.
 - **The chi_4/chi_2 target may be the wrong one.** It is an absolute 0.1 (the first result's +-0.3 absolute since 2026-10-10, because the strong-coupling ratio crosses zero along the T = 150 MeV row); at small kappa_2 the ratio is pinned near 1 by the baryon content, so the precision on the deviation from that baseline may be what matters.
 - **The 2028 count is a lower bound.** One ramp step is priced; the executed circuit is the N-step ramp plus the grouped energy readout (a ten-step ramp is 4.2e6 T). lambda, mu_c/lambda, the readout grouping, the ramp length and the term variances behind the 2e3 shots are open. The step itself is 4.0x the cap and needs a substantially cheaper color frame for the hop before it can run.
 - **The 5% pressure target is not separately costed.** It references the classical mu_B = 0 pressure of this exact Hamiltonian; if that is not available, p needs an energy channel that is not priced.
-- **The hop comes from an unpublished draft.** The frame undo, the SU(3) squish uncompute, the per-field color rotations, the C^nX convention (n - 1 Toffolis) and 4 T per flag Toffoli (compute and uncompute each) are this package's readings where the draft is silent; the recompute-per-application reading would raise the 2028 step to 7.9x the cap.
+- **The hop frame undo is the model's addition.** arXiv:2612.19261 counts the two forward frame applications; the V^dag half and 4 T per flag AND are this package's readings. At 2028 one step is 2.4x the cap.
 - **2033 depth is scaled, not scheduled.** The T-depth is the 2e3-step factory band scaled by each end's T ratio (F* 17.5-56, Assumed).
-- **Ancillas.** The 2033 band of 250-750 is Stated, not sized. The 2028 itemization does not list the synthesis ancilla as its own line, and the draft's separate flag and parity registers are not sized.
+- **Ancillas.** The 2033 band of 250-750 is Stated, not sized. The 2028 itemization does not list the synthesis ancilla as its own line, and the hop workspace (76 qubits with reuse, 131 without) comes from the registers of arXiv:2612.19261.
 - **Average phase of the digitized path integral.** The 0.94-1, 0.02-0.19 and <0.03 values the chapter quotes are unpublished exploratory numerics; the script is not in this repository (2026-11-09).
 - **Physics systematics outside the cost model.** Sigma(36x3) truncation (5-10%, a conjecture), O(a^2) discretization at one spacing (~20-30%), uncontrolled finite volume (m_pi L <~ 1), and the 4+2 taste content, which shifts the universality class and the critical point. The digitized Sigma(36x3) path integral has its own sign problem at mu_B = 0, so the classical-comparator verdict is not established.
 - **Fault budget.** 0.1 expected faults per shot counts T gates only; Clifford, idle, measurement and injection faults are excluded.

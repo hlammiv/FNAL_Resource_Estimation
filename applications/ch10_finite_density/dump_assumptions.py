@@ -24,7 +24,7 @@ GROUPS = (
      ("nc", "group", "ham")),
     ("Shared: synthesis, Toffoli and hop readings",
      ("eps_syn", "rot_synthesis_paper", "toffoli_convention", "hop_synthesis", "hop_undo", "hop_share",
-      "hop_mcx", "hop_phasing")),
+      "hop_phasing")),
     ("Shared: wall time and logical error",
      ("t_gate_s", "shot_overhead_s", "faults_per_shot", "eps_l_floor")),
     ("2028 benchmark: 2+1D SU(3), V = 2^2, ground state at mu_B > 0",

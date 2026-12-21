@@ -40,7 +40,7 @@ def layer_groups(n, merged, dressed_rows=2, chunk=32, drop_final_onsite=False):
 
 
 def frames_T(n, convention):
-    if convention == "FP16":      # designer: groups.spinor_counts(2,1) = 16 T per link
+    if convention == "FP16":      # designer: 16 T per link (groups.spinor_counts(2,1) before 2026-12-21; now 8, Eq. 39)
         return n * 16 * (W * L + L * (W - 1))
     if convention == "ch8":       # one pi/4 Givens (2 T) per site per direction, in and out
         return n * 2 * SITES * 4

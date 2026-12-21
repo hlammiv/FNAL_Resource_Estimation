@@ -11,7 +11,7 @@ Chapters 11 and 12 have no model in this package and are not listed.
 ## Shared across chapters
 
 - The fault budget of 0.1 expected faults per shot counts T gates only (`eps_l = 0.1 / N_T`). Clifford, idle, measurement and injection faults are not counted. Only Ch. 7 bounds the bias on its observable.
-- The staggered and Wilson hops of Chs. 5, 6, 9 and 10 come from an unpublished gate-count draft (`groups.hop_link_cost`). The frame undo, the SU(3) squish uncompute, the per-field color rotations, the C^nX convention, the diagonalizer slope and the Sigma(72x3) class count are this package's readings where the draft is silent. Ch. 6 keeps a strict xfail on the color-frame count.
+- The staggered and Wilson hops of Chs. 5, 6, 9 and 10 use the gate counts of arXiv:2612.19261 (`groups.FERMION_PRIMITIVES`, `groups.hop_link_cost`; ruling 2026-12-21). The frame undo, 4 T per flag AND and the Hamming-weight phasing are this package's additions. The paper counts the SU(2) diagonalizers as n_cls N for BT and Q8 but 2 n_cls N for BO and SU(3), and the model follows it. The register takes the larger of the chapter's ancilla allowance and the hop workspace peak, and the squish adds T/7 layers to the depth; both readings are open. Ch. 6 keeps a strict xfail on the color-frame count.
 - Rotation synthesis is the `common.py` fit applied to the rotation count. The fit was not checked against compiled sequences at the same tolerance, and the synthesis error budget was not simulated.
 
 ## Explicit circuits (`circuits/`)
@@ -73,7 +73,7 @@ Chapters 11 and 12 have no model in this package and are not listed.
 
 - The crossover temperature of the simulated theory is unknown (`Tc_lat_2033_MeV`, `T_corners_MeV`), and the in-situ diagnostic gives energy, not temperature.
 - Thermal preparation by a quench assumes eigenstate thermalization (`quench_c`, `quench_ramp_a_s`), checked only on small solvable lattices. A coarser preparation step is not counted.
-- The non-freezing H_I trajectory for Sigma(216x3) is assumed by analogy. The hop row is from an unpublished draft (`hop_group_2033`).
+- The non-freezing H_I trajectory for Sigma(216x3) is assumed by analogy. The hop row is the Sigma(216x3) row of arXiv:2612.19261 (`hop_group_2033`).
 - The electric term uses the compiled group Fourier transform (`U_FFT`, `fft_compiled_2033`), which the source states as an upper bound.
 - The fit design (`design_A_over_B`, `design_C_over_B`), the normalized correlator Cbar and the decay band (`tau_band_fm`) are inputs.
 - The campaign is above the five-year window (`campaign_two_spacings_yr_own`, `campaign_reduction_needed_own`), and the options that would shorten it are not counted.
