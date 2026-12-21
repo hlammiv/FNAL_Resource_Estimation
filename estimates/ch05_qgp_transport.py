@@ -32,9 +32,13 @@ circuit's 7-T count (tiers_2028), scaled by the circuit walk's T-depth and react
 Ruling H. Lamm 2026-12-20 (R1, R4): 4 T per AND with measured uncompute wherever a spare qubit exists
 (toffoli_convention "and"): the 2028 circuit, the 2033 FP hop, mass and HWP and the Sigma(216x3) table primitives
 (t_report). Held at 7 T: the Sigma(216x3) U_FFT, whose Toffoli split is derived here (fft_hold_convention). 2033 per
-shot 1.669e9-6.199e9 (was 2.266e9-8.381e9). Each AND layer on the 2033 schedule's longest path brings one measurement
-layer (step_meas_layers_2033, an upper bound), and every 2033 shot pays max(N_T t_gate, D_R t_r) with D_R = D_T + D_M:
-F* = N_T / D_T = 6.7, first result 2.2-6.4 yr (was 1.5-4.4), campaign 181-558 yr (was 125-388). The 2033 target keeps the tables, since the circuit's
+shot 1.669e9-6.199e9 (was 2.266e9-8.381e9). Every 2033 shot pays max(N_T t_gate, D_R t_r) with D_R = D_T + D_M:
+F* = N_T / D_T = 6.7. D_M (step_meas_layers_2033) was one measurement layer per AND layer of the schedule, an upper
+bound (first result 2.2-6.4 yr, campaign 181-558 yr; 1.5-4.4 and 125-388 before the ruling). Since 2026-12-21 the
+plaquette chain counts only the erasures that the 2028 circuit's walk leaves on its longest path (0.68 of them one
+gate at a time, 0.85 of its packed layers; erasure_on_path_*_2028) and the U_phi flags one layer per measured
+uncompute, while the hop keeps one per Toffoli: D_M per step 6.14e4-5.70e5 (was 6.41e4-6.76e5), first result
+2.1-6.1 yr, campaign 172-531 yr. The depth floor (floor_wall_s) is shots x D_R x t_r, as in Ch. 10. The 2033 target keeps the tables, since the circuit's
 irrep-sorting transform is exact only for the Kogut-Susskind electric term. The 2028 numbers quoted below this
 paragraph are the tables count's.
 
@@ -288,6 +292,20 @@ class Assumptions:
                                    "feed-forward (AND uncompute, erase of an in-place AND): one reaction time; "
                                    "independent measurements in one layer count once (ruling 2026-12-20)",
                                    MEAS_LAYER_SRC)
+    erasure_on_path_packed_2028: Tagged = Assumed(
+        60 / 71,
+        "COMPUTED, 2028 circuit (2026-12-21): the share of in-place-AND erasures on the longest path in the circuit's "
+        "own packed schedule, 60 of the 71 in-place AND layers of the one-step path (0.85; six steps 0.75), with "
+        "rotations at weight 0 so no erase hides behind one. An erase leaves the path when the next AND uses neither "
+        "of its controls. step_meas_layers_2033 applies it to the low-end plaquette chain, whose table primitives the "
+        "model reads as in-place ANDs like the circuit's U_mul and U_inv",
+        "circuits/ch05_bt_link_step/counts.json circuit.first.erasures_on_path.asap (count.py erasures_on_path)")
+    erasure_on_path_serial_2028: Tagged = Assumed(
+        785 / 1152,
+        "COMPUTED, 2028 circuit (2026-12-21): the same share with one non-Clifford gate at a time, as in the 2033 high "
+        "schedule: 785 of the 1152 erasures of one step (0.68; six steps 4705 of 6912, 0.68). Applied to the high-end "
+        "plaquette chain",
+        "circuits/ch05_bt_link_step/counts.json circuit.first.erasures_on_path.serial (count.py erasures_on_path)")
     circuit_depth_ratio_first_2028: Tagged = Assumed(
         (929.0106864702708 / 936.0106864702708, 986.0106864702708 / 936.0106864702708),
         "COMPUTED, one-step circuit: (T-depth, reaction depth) over the walk before the ruling; see the six-step "
@@ -970,12 +988,17 @@ def step_depth_2033(a: Assumptions, t_rot: float) -> tuple[float, float]:
 
 def step_meas_layers_2033(a: Assumptions) -> tuple[float, float]:
     """Measurement layers D_M on the longest path of one 2033 Trotter step, (low, high), in the schedule of
-    step_depth_2033 (ruling 2026-12-20). Every Toffoli layer of that schedule except the U_FFT's (held at 7 T, a
-    unitary Toffoli) is an AND layer: an FP squish AND, an in-place Toffoli made AND + CNOT + measured erase, a table
-    primitive's Toffoli made the same way, a flag, an HWP adder. Each brings at most one layer of measurements
-    (independent erasures in one layer count once), so D_M is the count of those Toffoli layers: an upper bound,
-    since erasures off the critical path overlap later gates. The direct T of the diagonalizers and the rotations
-    bring none."""
+    step_depth_2033 (ruling 2026-12-20; tightened 2026-12-21). Per kind of AND in that schedule:
+      plaquette chain (U_mul, U_inv, U_Tr of the table, read as in-place ANDs): each erase is one layer, but it
+        leaves the path when the next AND uses neither of its controls. The share left on the path is the 2028
+        circuit's walk (erasure_on_path_*_2028: 0.85 of the in-place layers in its own packed schedule, low; 0.68 of
+        the ANDs run one at a time, high), with rotations at weight 0. Was one layer per Toffoli layer.
+      U_phi flags (17 computed, 17 uncomputed per call): a computed AND brings no measurement, each measured
+        uncompute one layer (no merge credited, though the circuit's flag uncomputes leave its path). Was 34.
+      hop (the FP color and hop squish and flags, the phasing HWP) and mass HWP: one layer per Toffoli layer, as
+        before. The squish is a table of C^nX gates at n - 1 Toffolis, whose n - 2 temporaries are erased one
+        after another and touch the controls the next C^nX reads, so no erase leaves the serial chain.
+    The U_FFT (held at 7 T, unitary), the direct T and the rotations bring none. An upper bound in the hop."""
     gk = a.group_2033.value
     g = GROUPS[gk].primitives
     mul, inv, tr, phi = (g[k] for k in ("U_mul", "U_inv", "U_Tr", "U_phi"))
@@ -987,14 +1010,15 @@ def step_meas_layers_2033(a: Assumptions) -> tuple[float, float]:
     sq, fl, ph = it["colour_squish_and_parity"], it["hop_squish_and_flags"], it["hop_phasing_hwp"]
     nf = SCHED_2033["n_fields_parallel"]
     ms = staggered_mass_site(int(a.n_c.lo), int(a.n_stag.lo), eps=1e-3)
+    f_lo, f_hi = a.erasure_on_path_packed_2028.lo, a.erasure_on_path_serial_2028.lo
     S = SCHED_2033
     plaq_lo = r_mul * S["mul_tree"] * mul.toffoli / S["tof_width"] + r_inv * 2 * inv.toffoli / S["inv_width"] \
         + r_tr * tr.toffoli / S["tof_width"]
     hop_lo = (sq["toffoli"] + fl["toffoli"]) / nf + 5
     plaq_hi = r_mul * 6 * mul.toffoli + r_inv * 6 * inv.toffoli + r_tr * tr.toffoli
     hop_hi = sq["toffoli"] + fl["toffoli"] + ph["toffoli"]
-    return (S["classes_lo"] * plaq_lo + S["hop_rounds_lo"] * hop_lo + 4,
-            n_ph * phi.toffoli + S["classes_hi"] * plaq_hi + S["hop_rounds_hi"] * hop_hi + ms["n_toffoli"])
+    return (f_lo * S["classes_lo"] * plaq_lo + S["hop_rounds_lo"] * hop_lo + 4,
+            n_ph * phi.toffoli / 2 + f_hi * S["classes_hi"] * plaq_hi + S["hop_rounds_hi"] * hop_hi + ms["n_toffoli"])
 
 
 def fisher_shots(cbar: float, xs, fs, target: float) -> float:
@@ -1085,7 +1109,7 @@ def own_depth_2033(a: Assumptions, _nested: bool = False) -> dict:
     The cheap corner is (T hi = 300 MeV, tau = 1/k, c = 2), the expensive one (T lo = 225 MeV, tau = 1/(2 pi T), c =
     2 pi); the other six corners are records. The in-situ T_c^lat diagnostic (tc_diag_*) is priced per corner as
     prep-only shots (ramp + t_th, no fit evolution) read out in the computational basis.
-    Walls: one machine, 1 us per T and 0.1 ms per shot, each shot max(N_T t_gate, D_T t_r) (contract rule 12)."""
+    Walls: one machine, 1 us per T and 0.1 ms per shot, each shot max(N_T t_gate, D_R t_r) with D_R = D_T + D_M (contract rule 12; ruling 2026-12-20)."""
     tg, t0, tr = a.t_gate_s.lo, a.shot_overhead_s.lo, REACTION_TIME_S
     hb = a.hbarc.lo
     T_lo, T_hi = a.T_2033()
@@ -1147,6 +1171,7 @@ def own_depth_2033(a: Assumptions, _nested: bool = False) -> dict:
         shots_sp = sum(w_ for w_, _ in rows)
         t_avg = sum(w_ * p["t"] for w_, p in rows) / shots_sp
         d_avg = tuple(sum(w_ * p["depth"][k] for w_, p in rows) / shots_sp for k in (0, 1))
+        r_avg = tuple(sum(w_ * p["rdepth"][k] for w_, p in rows) / shots_sp for k in (0, 1))
         last = pts[-1]
         # in-situ T_c^lat diagnostic: prep-only circuit (ramp + t_th at this corner's c and T) at its own R-TOL eps
         e_diag = evolution_2033(a, q["prep"])
@@ -1161,7 +1186,7 @@ def own_depth_2033(a: Assumptions, _nested: bool = False) -> dict:
             pt_s=pt_s, per_spacing_s=per_sp, campaign_s=a.n_spacings.lo * per_sp,
             campaign_s_baseline=a.n_spacings.lo * n_pts * wall(n_camp, base=True),
             shots_per_spacing=shots_sp, shots_campaign=a.n_spacings.lo * shots_sp,
-            t_avg=t_avg, d_avg=d_avg, f_star_min_shot_hi=min(p["t"] / p["depth"][1] for p in pts),
+            t_avg=t_avg, d_avg=d_avg, r_avg=r_avg, f_star_min_shot_hi=min(p["t"] / p["depth"][1] for p in pts),
             eps_l=a.faults_per_shot.lo / last["t"], campaign_yr=a.n_spacings.lo * per_sp / yr,
             diag_shots=n_diag, diag_t_shot=e_diag["t"], diag_s=diag_s, diag_over_first=diag_s / first_s,
         )
@@ -1184,6 +1209,7 @@ def own_depth_2033(a: Assumptions, _nested: bool = False) -> dict:
             s1, s2 = r["shots_per_spacing"], r2["shots_per_spacing"]
             r["t_avg"] = (s1 * r["t_avg"] + s2 * r2["t_avg"]) / (s1 + s2)          # exports over both spacings
             r["d_avg"] = tuple((s1 * x + s2 * y) / (s1 + s2) for x, y in zip(r["d_avg"], r2["d_avg"]))
+            r["r_avg"] = tuple((s1 * x + s2 * y) / (s1 + s2) for x, y in zip(r["r_avg"], r2["r_avg"]))
             r["f_star_min_shot_hi"] = min(r["f_star_min_shot_hi"], r2["f_star_min_shot_hi"])
             r["shots_campaign"] = r["shots_per_spacing"] + r2["shots_per_spacing"]
             r["campaign_yr"] = r["campaign_s"] / yr
@@ -1263,6 +1289,9 @@ def _model_2028(a: Assumptions, counting: str | None = None) -> Result:
     shots = full["shots"]
     wall_s = full["wall_s"]
     exp = depth_exports(full["t_avg"], full["d_avg"], shots, a.t_gate_s, a.shot_overhead_s)
+    # the depth floor is shots x D_R x t_r, the overview's bound (D_R = D_T + D_M), as in Ch. 10 (2026-12-21)
+    exp["floor_wall_s"] = depth_exports(full["t_avg"], full["r_avg"], shots, a.t_gate_s,
+                                        a.shot_overhead_s)["floor_wall_s"]
     from dataclasses import replace as _replace
     # F* of one step, from the tables count and its schedule; the circuit count holds it (tiers_2028)
     tab_step, tab_rot = links * tab["pc"]["per_link"], tab["t_rot"]
@@ -1709,6 +1738,9 @@ def _own_intermediates_2033(a: Assumptions, o: dict) -> dict:
     hz = a.campaign_horizon_yr.lo * yr
     pair = lambda k: (lo[k], hi[k])
     exp = depth_exports(lo["t_avg"], lo["d_avg"], lo["shots_campaign"], a.t_gate_s, a.shot_overhead_s)
+    # the depth floor is shots x D_R x t_r, the overview's bound (D_R = D_T + D_M), as in Ch. 10 (2026-12-21)
+    exp["floor_wall_s"] = depth_exports(lo["t_avg"], lo["r_avg"], lo["shots_campaign"], a.t_gate_s,
+                                        a.shot_overhead_s)["floor_wall_s"]
     q = (lo["quench"], hi["quench"])
     T2 = o["second"]["r"] if o.get("second") else None
     return {
@@ -1770,6 +1802,10 @@ def _own_intermediates_2033(a: Assumptions, o: dict) -> dict:
         "n_points_campaign": o["n_pts"], "n_points_mu0": o["n_mu0"], "n_points_mupos": o["n_mup"],   # 16, 4, 12
         "wall_first_result_d": (lo["first_s"] / 86400, hi["first_s"] / 86400),   # 1139, 3924 d (20/80 shot weights)
         "wall_first_result_yr": (lo["first_s"] / yr, hi["first_s"] / yr),        # 4.52, 15.56 yr: box "4.5-16 yr"
+        # the box's "shot 0.9-3.5 h": the first result's mean shot, each at max(N_T t_gate, D_R t_r) + t0 (2026-12-21;
+        # the box printed 0.5-1.7 h before, the T time N_T x 1 us, which no shot is charged at F* < 10)
+        "wall_per_shot_first_result_2033_h": (lo["first_s"] / lo["n_first"] / 3600, hi["first_s"] / hi["n_first"] / 3600),
+        "meas_layers_per_step_2033": step_meas_layers_2033(a),                 # D_M per step, (low, high) schedule
         "wall_first_result_d_baseline": (lo["first_s_baseline"] / 86400, hi["first_s_baseline"] / 86400),
         "first_result_over_horizon": (lo["first_s"] / hz, hi["first_s"] / hz),   # 0.62, 2.1: the cheap corner fits 5 yr
         "campaign_per_spacing_yr_own": (lo["per_spacing_s"] / yr, hi["per_spacing_s"] / yr),   # 112, 387 (first spacing)

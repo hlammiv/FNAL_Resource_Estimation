@@ -251,8 +251,9 @@ def test_machine_time_bullet():
     # RV1118-10c (2026-11-18): with the filter degree from the mass-term bound, Ch. 10's depth floor at the upper end
     # (6.2 yr) also exceeds the window, so no miss closes with more factories there (was 'every range but Ch. 10's')
     assert [ch for ch in misses if x(ch, "2033", "floor_wall_s") <= WINDOW_S] == []
-    assert ("At the upper end of every range the depth bound alone (the shots times $D_T\\times 10\\,\\mu$s) exceeds "
-            "five years, so more factories do not close these gaps.") in text   # VP2-ch1-a 2026-11-15 split;   # re-pinned 2026-11-12 (batch 6): the sentence now continues with Ch. 8's scan  # NUM1117-1 2026-11-17: was 'At the upper end of every range but Ch.~\\ref{ch:finite_density}'s, ...'
+    # 2026-12-21: the floor is shots x D_R x t_r in Chs. 5, 6 and 10 alike, the bound of the overview's rule (was D_T)
+    assert ("At the upper end of every range the depth bound alone (the shots times $(D_T+D_M)\\times 10\\,\\mu$s) "
+            "exceeds five years, so more factories do not close these gaps.") in text   # VP2-ch1-a 2026-11-15 split;   # re-pinned 2026-11-12 (batch 6): the sentence now continues with Ch. 8's scan  # NUM1117-1 2026-11-17: was 'At the upper end of every range but Ch.~\\ref{ch:finite_density}'s, ...'
     assert f"{float(f'{campaign_over_window(5):.2g}'):.0f}\\times$ (Ch." in text
     lo, hi = result(8, "2033").intermediates["nucleation_scan_yr_with_prep_band"]      # batch 6, 2026-11-12: new clause, Ch. 8 model (7.81-50.2 yr at 10 temperatures, card RF3-ch8-M3; 78.1-501.9 at 100 points)
     assert f"scan reaches ${lo:.2g}$--${hi:.2g}$ yr with Gibbs preparation" in text

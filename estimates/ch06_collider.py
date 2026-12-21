@@ -333,8 +333,9 @@ class Assumptions:
                                                       "uncompute, erase of an in-place AND) is one reaction time. Reaction "
                                                       "depth D_R = D_T + D_M with D_M = the Toffoli/AND layers of the "
                                                       "factory.json schedules (2028: magnetic U_mul, hop and mass adders; "
-                                                      "2033: everything but the electric U_FFT floor), an upper bound: "
-                                                      "each such layer brings one measurement layer. Shot time "
+                                                      "2033: everything but the electric U_FFT floor), each such layer "
+                                                      "one measurement layer, except the 2033 magnetic layers, of which "
+                                                      "the Ch. 5 circuit's share counts (erasure_on_path_*_2028). Shot time "
                                                       "max(N_T t_gate, D_R t_r) + t0; F* stays N_T / D_T",
                                    src=MEAS_LAYER_SRC)
     hamiltonian: Tagged = Stated("KS", f"{TEX}:30,56,88", "'per link per Trotter step of H_KS'; groups.PRIMCOST key")
@@ -609,6 +610,17 @@ class Assumptions:
                                                       "same schedule", src="factory.json")
     depth_step_const_2033: Tagged = Assumed((874, 5495), "per-step Toffoli layers outside the hop: electric 152, magnetic "
                                                          "718 to 5,336, mass 4 to 7", src="factory.json")
+    erasure_on_path_packed_2028: Tagged = Assumed(
+        60 / 71,
+        "COMPUTED (2026-12-21), the Ch. 5 2028 circuit walk: share of in-place-AND erasures on the longest path in the "
+        "circuit's packed schedule, 60 of 71 in-place layers (0.85; rotations at weight 0). Applied to the low-end 2033 "
+        "magnetic Toffoli layers of depth_step_const_2033 in D_M; the hop and mass keep one measurement layer each",
+        "circuits/ch05_bt_link_step/counts.json circuit.first.erasures_on_path.asap; ch05 erasure_on_path_packed_2028")
+    erasure_on_path_serial_2028: Tagged = Assumed(
+        785 / 1152,
+        "COMPUTED (2026-12-21), the same walk with one non-Clifford gate at a time: 785 of 1152 erasures on the path "
+        "(0.68). Applied to the high-end (serial) 2033 magnetic Toffoli layers",
+        "circuits/ch05_bt_link_step/counts.json circuit.first.erasures_on_path.serial; ch05 erasure_on_path_serial_2028")
     depth_step_rot_2033: Tagged = Assumed((1155, 1170), "per-step rotation layers outside the hop: electric 1,152 (serial "
                                                         "rotations, 9-way U_phi needs 576 RUS ancilla), magnetic 2 to 14, "
                                                         "mass 1 to 4", src="factory.json")
@@ -1047,12 +1059,17 @@ def depth_2033_step(a: Assumptions, t_rot: float, n_links: int, est: int, meas: 
     rotations in series. est = 0 (low: log-tree squish) / 1 (high: serial ladders)."""
     pick = lambda v: (v.lo, v.hi)[est]
     if meas:   # D_M: Toffoli/AND layers outside the electric U_FFT floor (held, no measured uncomputes)
-        return pick(a.depth_step_const_2033) - ELECTRIC_TOFFOLI_LAYERS_2033 + n_links * pick(a.depth_link_const_2033)
+        # 2026-12-21: the magnetic table primitives are in-place ANDs, and only the share of their erasures that the
+        # Ch. 5 2028 circuit walk leaves on the longest path counts (erasure_on_path_*_2028); hop and mass one each
+        mag = pick(a.depth_step_const_2033) - ELECTRIC_TOFFOLI_LAYERS_2033 - MASS_TOFFOLI_LAYERS_2033[est]
+        return ((a.erasure_on_path_packed_2028, a.erasure_on_path_serial_2028)[est].lo * mag + MASS_TOFFOLI_LAYERS_2033[est]
+                + n_links * pick(a.depth_link_const_2033))
     return (pick(a.depth_step_const_2033) + pick(a.depth_step_rot_2033) * t_rot
             + n_links * (pick(a.depth_link_const_2033) + pick(a.depth_link_rot_2033) * t_rot))
 
 
 ELECTRIC_TOFFOLI_LAYERS_2033 = 152   # depth_step_const_2033's electric part (factory.json)
+MASS_TOFFOLI_LAYERS_2033 = (4, 7)    # depth_step_const_2033's mass part (factory.json); the magnetic part is the rest
 
 
 def wall_corrected(shots: float, n_t: float, d_t: float, t_gate: float, t0: float) -> float:
@@ -1244,6 +1261,8 @@ def _model_2028(a: Assumptions) -> Result:
     m_shot = (depth_2028(a, t_rot_f, n_links, V, n_steps, n_conc, 0, meas=True),
               depth_2028(a, t_rot_f, n_links, V, n_steps, n_conc, 1, meas=True))
     r_shot = (d_shot[0] + m_shot[0], d_shot[1] + m_shot[1])
+    # the depth floor is shots x D_R x t_r, the overview's bound (D_R = D_T + D_M), as in Ch. 10 (2026-12-21)
+    dx["floor_wall_s"] = depth_exports(t_total, r_shot, shots, gate, t0)["floor_wall_s"]
     wall_shot = max(t_total * gate, d_shot[1] * REACTION_TIME_S + m_shot[1] * t_meas) + t0
     wall = shots * wall_shot                                              # serial on one machine
     wall_c = wall_corrected(shots, t_total, r_shot[1], gate, t0)
@@ -2003,6 +2022,8 @@ def _model_2033(a: Assumptions) -> Result:
     t_camp_mean = (t_total[0], ((n_mom_ - 1) * t_total[1] + t_top) / n_mom_)
     d_camp_mean = (d_shot[0], ((n_mom_ - 1) * d_shot[1] + d_top) / n_mom_)
     dx = depth_exports(t_camp_mean, d_camp_mean, shots_trend, gate, t0)   # the trend run on 4x8 (the check is its own circuit)
+    r_camp_mean = (r_shot[0], ((n_mom_ - 1) * r_shot[1] + r_top) / n_mom_)
+    dx["floor_wall_s"] = depth_exports(t_camp_mean, r_camp_mean, shots_trend, gate, t0)["floor_wall_s"]   # D_R floor
 
     ramp_lo = ramp[0]      # breakdown at the low end of the ramp range (the first quoted total, 4.9e9)
     breakdown = (gauge_primitives(a, gk, D, n_links, n_evo, "evolution")

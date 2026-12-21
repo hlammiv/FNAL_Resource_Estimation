@@ -541,9 +541,11 @@ def test_2028_depth_exports(a, r28):
     near(i["f_star"][0], 8.6207, 1e-4); near(i["f_star"][1], 9.72906, 1e-4)   # '11--12x'   # CIRC1118-1: was 11.007   # 4 T/AND (2026-12-20): was 10.3355
     assert i["baseline_ok"] == (False, False)                 # 2026-12-20: F* < 10, so the shot is depth-limited
     dx = c.depth_exports(r28.hard_ops, i["t_depth_per_shot"], i["shots_2028"], a.t_gate_s, a.shot_overhead_s)
-    for k in ("t_per_shot", "t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr"):
+    for k in ("t_per_shot", "t_depth_per_shot", "f_star", "factories_for_1yr"):
         assert i[k] == dx[k], k
-    near(i["floor_wall_s"][1], 120.08, 1e-4)
+    # 2026-12-21: the floor is shots x D_R x t_r, the overview's bound, as in Ch. 10 (was 120.08, D_T)
+    near(i["floor_wall_s"][1], 151.52, 1e-4)
+    near(i["floor_wall_s"][1], i["wall_campaign_s"][1] - i["shots_2028"] * 1e-4, 1e-9)   # every shot depth-bound
     near(i["factories_for_1yr"][0], 3.2803e-05, 1e-3)   # CIRC1118-1: was 4.188e-5   # 4 T/AND (2026-12-20): was 3.933e-5
     assert i["wall_first_result_s"] is None                 # one tier
     near(i["wall_campaign_s"][0], 151.6217, 1e-5)            # = the serial wall: F* >= 10   # CIRC1118-1: was 132.275   # 4 T/AND (2026-12-20): was 124.211
@@ -1038,16 +1040,16 @@ def test_2033_sampling_shots_and_wall_time(a, r33):
     assert i["delta_first_2033"] == 0.30
     near(i["wall_per_shot_serial_2033_s"][0], r33.hard_ops[0] * 1e-6 + 1e-4, 1e-12)
     near(i["wall_per_shot_serial_2033_s"][1], i["t_total_2033"][1] * 1e-6 + 1e-4, 1e-12)
-    near(i["wall_shot_top_mode_2033_s"], 42564.98, 1e-5)    # '3.6e4' (t2e: the top point is the 500-step circuit; 37480.6 at 575)   # 4 T/AND (2026-12-20): was 36364.2
+    near(i["wall_shot_top_mode_2033_s"], 42522.48, 1e-5)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;    # '3.6e4' (t2e: the top point is the 500-step circuit; 37480.6 at 575)   # 4 T/AND (2026-12-20): was 36364.2
     near(i["wall_per_shot_2033_s"][0], 4359.078, 1e-5)       # '4.9e3' (F* >= 10 at the low end: the serial time)   # CIRC1118-1: was 4901.43   # 4 T/AND (2026-12-20): was 4793.91
-    near(i["wall_per_shot_2033_s"][1], 42564.98, 1e-5)      # '3.6e4' (D_T x 10 us + 0.1 ms)   # 4 T/AND (2026-12-20): was 36364.2
-    near(i["wall_per_shot_2033_s"][1], 42564.98, 1e-5)      # the 500-step circuit, depth-bound   # 4 T/AND (2026-12-20): was 36364.2
-    near(i["depth_penalty_2033"][1], 1.87766, 1e-4)          # 'up to 1.43x'   # CIRC1118-1: was 1.4327   # 4 T/AND (2026-12-20): was 1.46374
+    near(i["wall_per_shot_2033_s"][1], 42522.48, 1e-5)      # '3.6e4' (D_T x 10 us + 0.1 ms)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;   # 4 T/AND (2026-12-20): was 36364.2
+    near(i["wall_per_shot_2033_s"][1], 42522.48, 1e-5)      # the 500-step circuit, depth-bound   # 4 T/AND (2026-12-20): was 36364.2
+    near(i["depth_penalty_2033"][1], 1.87578, 1e-4)          # "up to 1.9x" (2026-12-21: was 1.87766)   # CIRC1118-1: was 1.4327   # 4 T/AND (2026-12-20): was 1.46374
     assert i["depth_penalty_2033"][0] == 1.0
     for k in (0, 1):
         near(i["wall_first_2033_s"][k], i["shots_first_2033"][k] * i["wall_per_shot_2033_s"][k], 1e-12)
     near(i["wall_first_2033_days"][0], 11.772, 1e-3)         # '13 d' (was 6.9)   # CIRC1118-1: was 13.24   # 4 T/AND (2026-12-20): was 12.947
-    near(i["wall_first_2033_days"][1], 120.43, 1e-3)         # '103 d'   # 4 T/AND (2026-12-20): was 102.9
+    near(i["wall_first_2033_days"][1], 120.31, 1e-3)         # "120 d" (2026-12-21: was 120.43)   # 4 T/AND (2026-12-20): was 102.9
     assert i["wall_first_result_s"] == i["wall_first_2033_s"]
     # the r23 accounting is kept as the record
     near(i["shots_sampling_from_eq"][0], 1e3, 1e-9); near(i["shots_sampling_from_eq"][1], 4e3, 1e-9)
@@ -1077,7 +1079,7 @@ def test_2033_sampling_campaign_on_one_machine(a, r33):
     near(i["wall_trend_2033_s"][1], i["shots_trend_2033"][1] * (i["wall_per_shot_2033_s"][1]
                                                                   + i["wall_shot_top_mode_2033_s"]) / 2, 1e-12)
     near(i["wall_trend_2033_yr"][0], 1.67083, 1e-4)          # t2e: the trend alone, 1.9--15 yr (three points: 2.818--22.126)   # CIRC1118-1: was 1.8787   # 4 T/AND (2026-12-20): was 1.8375
-    near(i["wall_trend_2033_yr"][1], 17.092, 1e-4)   # 4 T/AND (2026-12-20): was 14.602
+    near(i["wall_trend_2033_yr"][1], 17.075, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;   # 4 T/AND (2026-12-20): was 14.602
     near(i["trend_over_horizon"][1], 3.4184, 1e-3)           # t2e (was 4.425)   # 4 T/AND (2026-12-20): was 2.920
     # t2e record: 25% scaled by ln E from the nominal 1.55-4.65 GeV span (not applied): 7.9% change, 1.9% points, ~10x shots
     lg = i["trend_log_scaled_record"]
@@ -1091,9 +1093,9 @@ def test_2033_sampling_campaign_on_one_machine(a, r33):
     near(i["shots_campaign_2033"][0], 18144, 1e-9); near(i["shots_campaign_2033"][1], 19008, 1e-9)   # '1.8e4--1.9e4' (t2e; was 2.4--2.5e4)
     assert (round(i["shots_campaign_2033"][0] / 1e4, 1), round(i["shots_campaign_2033"][1] / 1e4, 1)) == (1.8, 1.9)   # t2e
     near(i["wall_campaign_2033_yr"][0], 2.0813, 1e-3)       # '2.3' (t2e; was 3.3)   # CIRC1118-1: was 2.3412   # 4 T/AND (2026-12-20): was 2.2897
-    near(i["wall_campaign_2033_yr"][1], 21.42, 1e-3)       # '18' (t2e; was 26)   # 4 T/AND (2026-12-20): was 18.294
+    near(i["wall_campaign_2033_yr"][1], 21.394, 1e-3)   # 2026-12-21: was 21.42;       # '18' (t2e; was 26)   # 4 T/AND (2026-12-20): was 18.294
     assert (round(i["wall_campaign_2033_yr"][0], 1), round(i["wall_campaign_2033_yr"][1])) == (2.1, 21)   # 2026-12-20: was (2.3, 18)
-    near(i["campaign_over_horizon"][1], 4.284, 1e-3)        # '3.7x' (t2e; was 5.2x)   # 4 T/AND (2026-12-20): was 3.659
+    near(i["campaign_over_horizon"][1], 4.2789, 1e-3)        # 2026-12-21: was 4.284; '3.7x' (t2e; was 5.2x)   # 4 T/AND (2026-12-20): was 3.659
     assert round(i["campaign_over_horizon"][1], 1) == 4.3   # 2026-12-20: was 3.7
     near(i["configurations_in_horizon"][0], 0.58507, 1e-3)    # "0.68 of one of its two" configurations (t2e; 0.6779 of three)   # 4 T/AND (2026-12-20): was 0.6848
     near(i["wall_campaign_two_spacings_yr"][0], 3 * i["wall_trend_2033_yr"][0], 1e-12)   # 'triples the trend'
@@ -1119,12 +1121,14 @@ def test_2033_depth_exports(a, r33):
     near(i["t_depth_per_shot"][1], 2500 * d["hi_circuit_hi_est"], 1e-12)   # t2e (was > with one 575-step point)
     dx = c.depth_exports(i["t_campaign_mean_2033"], i["d_campaign_mean_2033"], i["shots_trend_2033"], a.t_gate_s,
                          a.shot_overhead_s)   # step rule: campaign shot-averages at the high end
-    for k in ("t_per_shot", "t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr"):
+    for k in ("t_per_shot", "t_depth_per_shot", "f_star", "factories_for_1yr"):
         assert i[k] == dx[k], k
+    assert i["floor_wall_s"][1] > dx["floor_wall_s"][1]       # 2026-12-21: the floor takes D_R (was D_T)
     assert i["baseline_ok"] == (False, True)
     near(i["factories_for_1yr"][0], 16.7083, 1e-4); near(i["factories_for_1yr"][1], 91.0285, 1e-4)   # t2e: two trend points (three: 28.181, 154.44)   # CIRC1118-1: was 18.787   # 4 T/AND (2026-12-20): was 18.375
-    # the trend's high end sits above the T-depth floor by the measurement layers (D_R = D_T + D_M, 2026-12-20)
-    assert i["wall_trend_2033_s"][1] > i["floor_wall_s"][1] + 12672 * 1e-4
+    # the trend's high end is depth-bound: the D_R floor plus 0.1 ms a shot (2026-12-21; the D_T floor was below it
+    # by the measurement layers)
+    near(i["wall_trend_2033_s"][1], i["floor_wall_s"][1] + 12672 * 1e-4, 1e-9)
     near(i["reaction_depth_per_shot_2033"][1], i["t_depth_per_shot"][1] + i["meas_depth_per_shot_2033"][1], 1e-12)
     near(i["wall_trend_2033_s"][0], i["wall_serial_s"][0], 1e-12)                 # the low end at the T-count
 
@@ -1141,17 +1145,17 @@ def test_2033_fragmentation_shots_and_wall_time(r33):
     near(i["shots_ff_from_eq"][1], 1.2e6, 1e-9)
     assert i["shots_ff_printed"] == (7.5e4, 1.2e6)
     near(i["wall_ff_yr"][0], 10.3598, 1e-4)                  # '12' (r26)   # CIRC1118-1: was 11.648   # 4 T/AND (2026-12-20): was 11.393
-    near(i["wall_ff_yr"][1], 1618.56, 1e-4)                  # '1400' (r26)   # 4 T/AND (2026-12-20): was 1382.7
+    near(i["wall_ff_yr"][1], 1616.95, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 1618.56;                  # '1400' (r26)   # 4 T/AND (2026-12-20): was 1382.7
     for k in (0, 1):
         near(i["wall_ff_s"][k], i["shots_ff_from_eq"][k] * i["wall_per_shot_2033_s"][k], 1e-12)
         near(i["ff_cost_reduction_for_horizon"][k], i["wall_ff_yr"][k] / i["campaign_horizon_yr"], 1e-12)
     near(i["ff_cost_reduction_for_horizon"][0], 2.07196, 1e-4)   # '2.3' (r26)   # CIRC1118-1: was 2.3296   # 4 T/AND (2026-12-20): was 2.2786
-    near(i["ff_cost_reduction_for_horizon"][1], 323.713, 1e-4)   # '280' (r26)   # 4 T/AND (2026-12-20): was 276.53
-    near(i["ff_shots_in_horizon"][0], 3706.991, 1e-5)        # '4.3e3' (r26; 4339.43 at the old 3.156e7 s/yr)   # 4 T/AND (2026-12-20): was 4339.10
+    near(i["ff_cost_reduction_for_horizon"][1], 323.389, 1e-4)   # 2026-12-21: was 323.713;   # '280' (r26)   # 4 T/AND (2026-12-20): was 276.53
+    near(i["ff_shots_in_horizon"][0], 3710.696, 1e-5)        # 2026-12-21: was 3706.991; '4.3e3' (r26; 4339.43 at the old 3.156e7 s/yr)   # 4 T/AND (2026-12-20): was 4339.10
     near(i["ff_shots_in_horizon"][1], 36197.57, 1e-5)   # 2026-10-09: common.SECONDS_PER_YEAR (was 32194.7 at 3.156e7 s/yr)        # '3.2e4' (r26)   # CIRC1118-1: was 32192.24   # 4 T/AND (2026-12-20): was 32914.26
     assert i["ff_shots_in_horizon"][1] < i["shots_ff_from_eq"][0]   # five years do not hold even the low-end budget
     near(i["ff_shots_per_call"][0], 625, 1e-9); near(i["ff_shots_per_call"][1], 1e4, 1e-9)
-    near(i["ff_calls_in_horizon"][0], 0.370699, 1e-4)   # 4 T/AND (2026-12-20): was 0.43394
+    near(i["ff_calls_in_horizon"][0], 0.371070, 1e-4)   # 2026-12-21: was 0.370699; 4 T/AND (2026-12-20): was 0.43394
     near(i["ff_calls_in_horizon"][1], 57.9161, 1e-4)   # CIRC1118-1: was 51.512   # 4 T/AND (2026-12-20): was 52.663
 
 
@@ -2041,7 +2045,7 @@ def test_r27_j2_box_term_and_check(r33):
     near(i["t_total_box_check_one_mode"][0], 2.1419e+09, 1e-3); near(i["t_total_box_check_one_mode"][1], 1.1146e+10, 1e-3)   # CIRC1118-1: was 2.413e9   # 4 T/AND (2026-12-20): was 2.359e9
     near(i["wall_box_check_one_mode_yr"][0], 0.4105, 1e-2); near(i["wall_box_check_one_mode_yr"][1], 4.3279, 1e-2)   # CIRC1118-1: was 0.4625   # 4 T/AND (2026-12-20): was 0.4522
     assert 0.24 < i["box_check_over_campaign"][0] < 0.26 and 0.24 < i["box_check_over_campaign"][1] < 0.26   # t2e (was 0.16-0.17)
-    near(i["wall_trend_2033_yr"][1], 17.092, 1e-3)                       # the trend alone (t2e; was 22.13)   # 4 T/AND (2026-12-20): was 14.60
+    near(i["wall_trend_2033_yr"][1], 17.075, 1e-3)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;                       # the trend alone (t2e; was 22.13)   # 4 T/AND (2026-12-20): was 14.60
     near(i["wall_campaign_2033_yr"][1], i["wall_trend_2033_yr"][1] + i["wall_box_check_one_mode_yr"][1], 1e-9)   # the campaign includes the check
 
 
