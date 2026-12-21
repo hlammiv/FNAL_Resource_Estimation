@@ -50,3 +50,19 @@ def test_figures_follow_their_models():
 def test_circuit_tests():
     assert T.circuit_tests(["circuits/ch05_bt_link_step/counts.json", "circuits/README.md"]) == [
         "circuits/ch05_bt_link_step/test_circuit.py"]
+
+
+def test_figures_run_where_resources_json_is(tmp_path, monkeypatch):
+    # The runner used paper_tools/ as the working directory, which has no resources.json, so the
+    # figures that read it failed. They run in the scratch tree's scripts/, as in sync_paper.sh.
+    paper = tmp_path / "paper"
+    (paper / "Figures").mkdir(parents=True)
+    (paper / "main.tex").write_text("")
+    scripts = T.assemble_tree(paper, tmp_path / "tree")
+    assert (scripts / "resources.json").exists() and not (T.TOOLS / "resources.json").exists()
+    probe = scripts / "fig_probe.py"
+    probe.write_text("import json, os, pathlib\nimport resources\njson.load(open('resources.json'))\n"
+                     "pathlib.Path(os.environ['FNALFIG_DIR'], 'probe.pdf').write_bytes(b'%PDF-1.4')\n")
+    monkeypatch.setattr(T, "TOOLS", scripts)        # figure_args reads the script from TOOLS
+    new, failed = T.run_figures(["fig_probe.py"], tmp_path / "out", paper / "Figures", scripts)
+    assert failed == [] and new == ["probe.pdf"]

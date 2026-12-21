@@ -304,16 +304,18 @@ def figure_args(script: str, outdir: Path) -> list[str]:
     return []
 
 
-def run_figures(scripts: list[str], outdir: Path, paper_figures: Path) -> tuple[list[str], list[str]]:
+def run_figures(scripts: list[str], outdir: Path, paper_figures: Path, where: Path) -> tuple[list[str], list[str]]:
     """(files that differ from the paper's Figures/, scripts that failed). The scripts run from
-    paper_tools/ of this repository, with estimates/ and applications/ beside them, and write
-    into `outdir` only. A file differs when the paper has no such PDF or a different one. Side
+    `where`, the scripts/ directory of the scratch tree (assemble_tree), as sync_paper.sh runs
+    them: estimates/, applications/ and resources.json sit beside them there, which paper_tools/
+    of this repository lacks (resources.json is at the repository root). They write into
+    `outdir` only. A file differs when the paper has no such PDF or a different one. Side
     outputs the paper does not hold (a PNG preview) are not reported."""
     outdir.mkdir(parents=True, exist_ok=True)
     env = {"FNALFIG_DIR": str(outdir), "MPLBACKEND": "Agg", "SOURCE_DATE_EPOCH": "0",
-           "PYTHONPATH": os.pathsep.join([str(REPO), str(TOOLS), os.environ.get("PYTHONPATH", "")])}
+           "PYTHONPATH": os.pathsep.join([str(where), os.environ.get("PYTHONPATH", "")])}
     failed = [script for script in scripts
-              if run([sys.executable, script, *figure_args(script, outdir)], TOOLS, env, quiet=True).returncode]
+              if run([sys.executable, script, *figure_args(script, outdir)], where, env, quiet=True).returncode]
     differ = []
     for made in sorted(outdir.iterdir()):
         theirs = paper_figures / made.name
@@ -418,7 +420,7 @@ def main(argv: list[str] | None = None) -> int:
             if figures:
                 t0 = time.monotonic()
                 figdir = tmp / "figures-made"
-                new, failed = run_figures(figures, figdir, paper / "Figures")
+                new, failed = run_figures(figures, figdir, paper / "Figures", scripts)
                 if args.write_figures:
                     for name in new:
                         shutil.copy2(figdir / name, paper / "Figures" / name)
