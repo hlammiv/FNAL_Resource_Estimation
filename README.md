@@ -48,6 +48,7 @@ paper_tools/            figure scripts and table checks for the paper (fig_*.py,
                         test_table.py for the chapter table, test_results_table.py for the results table),
                         and ch11_loss_gauss.py (the Ch. 11 photon-loss / Gauss's-law calculation)
 sync_paper.sh           checks a checkout of the paper against the models (suite and table check)
+tools/iterate.py        reruns what an edit touches: models, figures, tests, the paper build
 RELEASE.md              the paper/models commit pairs that sync_paper.sh certified
 ```
 
@@ -66,6 +67,31 @@ python -m estimates --status               # regenerate docs/CIRCUIT_STATUS.md
 ```
 
 Some tests check that a chapter's text quotes the model's numbers. They need the paper source and skip without it (`./sync_paper.sh <paper-checkout>` runs them); section 2 ("How to run") of each chapter README says which tests these are and what they check before they skip.
+
+### Iterating on an edit
+
+`python -m tools.iterate <paper-checkout>` reruns only what the current edit touches, in both
+repositories. It diffs each against a base ref (`--base`, `--paper-base`, default `HEAD`, untracked
+files included). A changed model regenerates `resources.json` and `docs/CIRCUIT_STATUS.md`. In a
+scratch tree laid out as `sync_paper.sh` lays it out, it reruns the figure scripts whose inputs
+changed and the tests the change reaches: a model's tests and those that import it, a chapter's
+`.tex` and the tests that read it, the table tests when `main-overview.tex` or
+`table_standalone.tex` changed, and every test when `common.py` or `groups.py` changed. A changed
+circuit runs its `test_circuit.py` and `python -m qac.stale`, and a change under `qac/` runs
+`qac/tests` (`tools/` has its own, `python -m pytest tools`). Tests run on up to four pytest-xdist
+workers (`--workers`), under `nice` with `OMP_NUM_THREADS=2`. `verify_table.py` runs when the table
+or a model changed.
+
+```
+python -m tools.iterate ../FNAL_2026_QC_WP                  # what changed since HEAD
+python -m tools.iterate ../FNAL_2026_QC_WP --dry-run        # only list what would run
+python -m tools.iterate ../FNAL_2026_QC_WP --write-figures  # copy changed figures into the paper
+python -m tools.iterate ../FNAL_2026_QC_WP --build          # also build the paper, report pages and undefined refs
+python -m tools.iterate ../FNAL_2026_QC_WP --full           # the whole suite and the table check
+```
+
+It writes into the paper checkout only with `--write-figures` (its `Figures/`) or `--build` (its
+`main.pdf`). The tests write no files, so they run in parallel safely.
 
 ## Applications
 
