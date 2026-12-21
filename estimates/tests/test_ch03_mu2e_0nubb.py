@@ -491,9 +491,11 @@ def test_2028_oracle_load_is_printed_separately(r28, tex):
     # re-pinned 2026-12-19 with the chapter (ruling R1 to R3), and 2026-12-20 (4-T AND)
     # R16 sweep: box shows final numbers only
     # style pass 2026-10-08: box wording follows rule 10/12 (numbers unchanged)
+    # 2026-12-21: the low end adds up at printed precision (591 + 5856 + 498 = 6945; was 5.9e2 + 5.9e3 + 5.0e2)
     assert ("$6.9\\times 10^{3}$--$5.1\\times 10^{4}$: $5.9\\times 10^{2}$ (insertion) $+$ "
-            "$5.9\\times 10^{3}$--$5.0\\times 10^{4}$ (state preparation, $D=10^{2}$--$600$) $+$ "
-            "$5.0\\times 10^{2}$--$6.4\\times 10^{2}$ (amplitude rotations)") in tex
+            "$5.86\\times 10^{3}$--$5.0\\times 10^{4}$ (state preparation, $D=10^{2}$--$600$) $+$ "
+            "$4.98\\times 10^{2}$--$6.4\\times 10^{2}$ (amplitude rotations)") in tex
+    assert round(i["t_insertion"][0], -1) + round(i["load_t_range"][0], -1) + round(i["load_angle_t"][0]) < 6950
     # cut pass 2026-10-06: the requirements rows that restated the boxes are gone; one row points at the boxes
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
     assert "$91$--$106$ LQ as built, $123$ under amplitude estimation" in tex   # ruling 2026-12-20: was 'peak $88$ LQ'
@@ -906,21 +908,23 @@ def test_2033_al_sd_cell(r33):
     # R15 ruling 4: one controlled query, Gamma = 12900 (selection rules) / 49140 (dense), in the prep circuit
     assert i["gamma_ins_sd"] == (12900, 49140)
     lo, hi = i["insertion_sd_counts"]
-    assert (lo["k"], lo["n_rot"], lo["n_toffoli"]) == (14, 2 * 16383, 12899)
-    assert (hi["k"], hi["n_rot"], hi["n_toffoli"]) == (16, 2 * 65535, 49139)
-    _is(lo["n_rot_circuit"], ch3.survey(ch3.Assumptions())["al_sd"]["n_rot"][0] + 2 * 16383)
+    # ruling 2026-12-19 (R2) applied to the 2033 shot (2026-12-21): one state's element, no PREPARE^dag (was 2 x)
+    assert (lo["k"], lo["n_rot"], lo["n_toffoli"], lo["unprepare"]) == (14, 16383, 12899, False)
+    assert (hi["k"], hi["n_rot"], hi["n_toffoli"], hi["unprepare"]) == (16, 65535, 49139, False)
+    _is(lo["n_rot_circuit"], ch3.survey(ch3.Assumptions())["al_sd"]["n_rot"][0] + 16383)
     _is(lo["eps_rot"], math.sqrt(1e-2 / lo["n_rot_circuit"]))
-    _rng(i["insertion_sd"], (9.5e5, 3.9e6), 0.02)                  # "9.5e5-3.9e6 T" at 4 T per AND (2026-12-20, was 9.9e5-4.0e6); RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 9.9e5-4.1e6)
+    _rng(i["insertion_sd"], (5.0e5, 2.0e6), 0.02)                  # "5.0e5-2.0e6 T", no PREPARE^dag (2026-12-21, was 9.5e5-3.9e6); "9.5e5-3.9e6 T" at 4 T per AND (2026-12-20, was 9.9e5-4.0e6); RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 9.9e5-4.1e6)
     _rng(i["t_per_shot"], (9.6e8, 2.0e9), 0.05)                    # box "9.6e8-2.0e9 T"; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 1.1e9-4.7e9)
-    _rng(i["t_per_shot"], (9.55948e8, 1.954028e9), 1e-3)           # was 1.11760e9-4.65696e9 (2026-11-13); 1.0537e8-4.4036e8
+    _rng(i["t_per_shot"], (9.55446e8, 1.951991e9), 1e-3)           # no PREPARE^dag 2026-12-21 (was 9.55948e8-1.954028e9); was 1.11760e9-4.65696e9 (2026-11-13); 1.0537e8-4.4036e8
     _rng(i["fraction_of_envelope_total"], (0.96, 2.0), 0.05)       # "0.96-2.0x the 2033 target"; was 1.1-4.7
-    # insertion share of the shot: "preparation + 0.1-0.2% for the insertion query" (was 0.09%)
+    # insertion share of the shot: "preparation + 0.05-0.1% for the insertion query" (2026-12-21: was 0.1-0.2%
+    # with PREPARE^dag; 0.09% before)
     share = tuple(t / p - 1 for t, p in zip(i["t_per_shot"], i["prep_al_sd"]))
-    assert (ch3.round_sig(100 * share[0], 1), ch3.round_sig(100 * share[1], 1)) == (0.1, 0.2)
+    assert (ch3.round_sig(100 * share[0], 1), ch3.round_sig(100 * share[1], 1)) == (0.05, 0.1)
     assert 1e9 < r33.hard_ops[1] < 3e9                             # RV1118-3d: near (within 3x), was 4.7x
     assert r33.hard_ops == i["t_per_shot"]
     _is(r33.breakdown_total(), i["t_per_shot"][0])
-    _rng(i["eps_l"], (5.1176e-11, 1.04608e-10), 1e-3)                # "5.1e-11-1.0e-10"; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 2.1-8.9e-11)
+    _rng(i["eps_l"], (5.1230e-11, 1.04663e-10), 1e-3)                # "5.1e-11-1.0e-10"; no PREPARE^dag 2026-12-21 (was 5.1176e-11, 1.04608e-10); RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV (was 2.1-8.9e-11)
     assert r33.epsilon_l == i["eps_l"]
 
 
@@ -1119,9 +1123,9 @@ def test_2033_tiers_depth_and_walls(a, r33, tex):
     assert a.trotter_concurrency.value == 12
     # T-depth = N_rot c_T / G + insertion tail; G = 1 returns the T-count; G = 10: 1.12e8-4.66e8 (re-pinned 2026-11-13 (Pauli-string Trotter step); old in comments)
     _rng(i["t_depth_gate_by_gate"], r33.hard_ops, 1e-9)
-    assert tuple(ch3.round_sig(x, 3) for x in i["t_depth_g10"]) == (9.57e7, 1.96e8)     # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 1.12e8, 4.66e8
+    assert tuple(ch3.round_sig(x, 3) for x in i["t_depth_g10"]) == (9.55e7, 1.95e8)     # no PREPARE^dag 2026-12-21 (was 9.57e7, 1.96e8); RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 1.12e8, 4.66e8
     assert tuple(ch3.round_sig(x) for x in i["t_depth_per_shot"]) == (8.0e7, 1.6e8)     # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 9.3e7, 3.9e8
-    assert all(11.9 < f < 12.0 for f in i["f_star_per_end"])         # >= 10: the baseline holds (was 11.7-11.9)
+    assert all(12.0 < f < 12.01 for f in i["f_star_per_end"])        # >= 10: the baseline holds (2026-12-21, no P^dag tail: was 11.9-12.0; 11.7-11.9 before)
     # walls: shots x (max(N_T t_g, D_T t_r) + 0.1 ms); here the T supply binds
     for key, shots in (("wall_first_result_s", i["shots_first_result"]), ("wall_campaign_s", i["shots_campaign"])):
         _rng(i[key], (shots[0] * i["t_shot_s"][0], shots[1] * i["t_shot_s"][1]), 1e-12)
@@ -1142,7 +1146,7 @@ def test_2033_tiers_depth_and_walls(a, r33, tex):
     ex = c.depth_exports(r33.hard_ops, i["t_depth_per_shot"], i["shots_campaign"], a.t_gate_s, a.shot_overhead_s)
     for k in ("t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr"):
         assert i[k] == ex[k], k
-    assert tuple(round(x, 2) for x in i["factories_for_1yr"]) == (2.97, 9.11)     # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 3.47, 21.70
+    assert tuple(round(x, 2) for x in i["factories_for_1yr"]) == (2.97, 9.10)     # 2026-12-21 (no P^dag tail): was 2.97, 9.11; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 3.47, 21.70
     if tex is None:
         pytest.skip("chapter .tex not on disk")
     for frag in ("one $\\hat H_k$, $5\\%$ on the spin-dependent element: $\\approx 54$--$110$ days \\\\",   # RV1118-3d   # MD1117-8/-20 2026-11-17: was 'one Hamiltonian, ... days on one machine'
@@ -1430,7 +1434,7 @@ def test_printed_strings_are_in_the_tex(a, tex):
         "insertion_share_near_miss:217": "0.007$--$0.03\\%",
         "insertion_jj44:143": "$4.0$--$4.2\\times 10^{6}$",           # 4-T AND (2026-12-20): was 4.1-4.3e6
         "insertion_jj44_dense:143": "$6.5$--$6.7\\times 10^{7}$",     # was 6.7-7.0e7
-        "insertion_sd:143": "$9.5\\times 10^{5}$--$3.9\\times 10^{6}$",   # was 9.9e5-4.0e6
+        "insertion_sd:143": "$5.0\\times 10^{5}$--$2.0\\times 10^{6}$",   # no PREPARE^dag 2026-12-21; was 9.5e5-3.9e6, 9.9e5-4.0e6
         "t_per_shot_sd:209,243": "$9.6\\times 10^{8}$--$2.0\\times 10^{9}$",
         # r23: the single-machine serial campaign as a share of the 5-year horizon
         "wall_fraction_of_horizon_max:149": "at most $18\\%$",
@@ -1691,7 +1695,7 @@ def test_referee_g2_m3_load_angle_rotations(a, r28, tex):
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
     for frag in ("with amplitude-angle rotations as phase-gradient additions~\\cite{arxiv_1812_00954}",
                  "(fits to $D=1075$; schematic $^4$He needs $77$--$103$ at fidelity $0.999$)",
-                 "$+$ $5.0\\times 10^{2}$--$6.4\\times 10^{2}$ (amplitude rotations)",
+                 "$+$ $4.98\\times 10^{2}$--$6.4\\times 10^{2}$ (amplitude rotations)",   # 2026-12-21: was 5.0e2
                  "dipole insertion by Hadamard test, $N_{\\rm orb}\\sim 10$]"):
         assert frag in tex, frag
     assert "Size (2028 benchmark)" not in tex          # cut pass 2026-10-06: row restated the box
@@ -1758,7 +1762,7 @@ def test_referee_m3_he4_data_size(a, r28, tex):
     if tex is None:
         pytest.skip("chapter .tex not on disk")
     # style pass 2026-10-08: the 0.99 / D = 15-17 and 1% steps are cut (rule 2); 77-103 is in the box
-    for frag in ("the Minnesota potential~\\cite{Minnesota_NN_1977} with a Lawson term",
+    for frag in ("the Minnesota potential~\\cite{Minnesota_NN_1977} with a center-of-mass Lawson term",   # 2026-12-21: was 'with a Lawson term holding ...'
                  "schematic $^4$He needs $77$--$103$ at fidelity $0.999$",
                  "and a chiral one may need more."):   # re-pinned 2026-11-14 (7Li)
         assert frag in tex, frag

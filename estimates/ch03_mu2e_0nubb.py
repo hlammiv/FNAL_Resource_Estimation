@@ -306,6 +306,11 @@ RULING 2026-12-20, 4-T AND (H. Lamm, R1 and R3):
   count or 2033 total moves at the printed precision. The records (superseded_*, ruling_2026_12_19_steps and
   the R11b-M3 records) are computed at 7 T (at_7t) and keep their values. superseded_and4_2026_12_20 holds
   what this ruling replaces.
+2026-12-21: R2 of 2026-12-19 (no PREPARE^dag when only one state's element is read) now holds for the 2033 27Al
+  shot too (insertion_in_circuit(unprepare=False); depth_2033 drops the pipelined P^dag of its tail). The 27Al
+  insertion is 5.0e5-2.0e6 T [9.5e5-3.9e6], 0.05-0.1% of the preparation [0.1-0.2%], the shot 9.554e8-1.952e9
+  [9.559e8-1.954e9], printed 9.6e8-2.0e9 as before. The 0nubb pairs project onto the daughter after the query and
+  keep the pair. No other printed 2033 number moves.
 """
 
 from __future__ import annotations
@@ -1702,12 +1707,14 @@ HAMILTONIAN_STRINGS_STORED: dict = {"emax8": 1944122242,      # 660 modes, 97 s 
                                      "emax10": 14842974100}    # 1144 modes, 303 s (286^4 = 6.7e9)
 
 
-def insertion_in_circuit(a: Assumptions, gamma: int, n_rot_prep: float) -> dict:
+def insertion_in_circuit(a: Assumptions, gamma: int, n_rot_prep: float, unprepare: bool = True) -> dict:
     """One controlled BE query of a Gamma-string LCU inside a circuit that already holds n_rot_prep
-    rotations: the R-TOL tolerance is set by the whole circuit's rotation count (R15 ruling 4)."""
+    rotations: the R-TOL tolerance is set by the whole circuit's rotation count (R15 ruling 4).
+    `unprepare` as in insertion_cost (ruling 2026-12-19, R2): the 27Al shot reads one state's element and drops
+    PREPARE^dag (2026-12-21); the 0nubb pairs project onto the daughter after the query and keep the pair."""
     k = math.ceil(math.log2(gamma))
-    n_rot_ins = 2 * (2 ** k - 1)
-    q = insertion_cost(a, gamma, 1, budget_rotations=n_rot_prep + n_rot_ins)
+    n_rot_ins = (2 if unprepare else 1) * (2 ** k - 1)
+    q = insertion_cost(a, gamma, 1, budget_rotations=n_rot_prep + n_rot_ins, unprepare=unprepare)
     return dict(q, n_rot_circuit=n_rot_prep + n_rot_ins)
 
 
@@ -1770,7 +1777,7 @@ def survey(a: Assumptions) -> dict:
     for k in list(shells) + ["al_sd"]:
         c = cells[k]
         for tag, gm in (("ins", c["gamma_ins"]["gamma"]), ("ins_dense", c["gamma_ins_dense"]["gamma"])):
-            q = tuple(insertion_in_circuit(a, gm, n) for n in c["n_rot"])
+            q = tuple(insertion_in_circuit(a, gm, n, unprepare=k != "al_sd") for n in c["n_rot"])
             c[f"{tag}_counts"] = q
             c[f"t_{tag}"] = (q[0]["t"], q[1]["t"])
             # the whole circuit: prep and insertion rotations at the shared tolerance, plus the Toffolis
@@ -1871,13 +1878,13 @@ def depth_2028_mlae(a: Assumptions, gamma: int, d_amp: float, load_angles: bool 
 
 def depth_2033(a: Assumptions, cnt: dict, gamma: int, conc: float) -> float:
     """T-depth of one 2033 shot (factory.json): N_rot,prep c_T / G for the Trotter prep with G commuting
-    rotations in flight, plus the insertion tail (SELECT Gamma - 1 ANDs and one pipelined P^dag; PREPARE
-    overlaps the prep). G = 1 returns the full T-count (gate by gate)."""
+    rotations in flight, plus the insertion tail (SELECT Gamma - 1 ANDs and one pipelined P^dag, none in a shot
+    without PREPARE^dag; PREPARE overlaps the prep). G = 1 returns the full T-count (gate by gate)."""
     t_all = cnt["n_rot_circuit"] * cnt["c_T"] + cnt["t_toffoli"]
     if conc <= 1:
         return t_all
     n_rot_prep = cnt["n_rot_circuit"] - cnt["n_rot"]
-    tail = (gamma - a.select_and_deficit.value) + 2 ** (cnt["k"] - 1) * cnt["c_T"]
+    tail = (gamma - a.select_and_deficit.value) + (2 ** (cnt["k"] - 1) * cnt["c_T"] if cnt["unprepare"] else 0.0)
     return n_rot_prep * cnt["c_T"] / conc + tail
 
 
@@ -2874,8 +2881,8 @@ def _model_2033(a: Assumptions) -> Result:
                   f"{al['ins_counts'][0]['c_T']:.3f} T (prep alone {al['c_T'][0]:.3f})"),
         Primitive("operator_insertion_sd_rotations", al["ins_counts"][0]["n_rot"], al["ins_counts"][0]["c_T"],
                   CircuitStatus.COMPILED, "derived here",
-                  f"one controlled BE query, Gamma = {al['gamma_ins']['gamma']} (selection-rule count): PREPARE + "
-                  "PREPARE^dag rotation trees at the circuit's R-TOL tolerance"),
+                  f"one controlled BE query, Gamma = {al['gamma_ins']['gamma']} (selection-rule count): the PREPARE "
+                  "rotation tree at the circuit's R-TOL tolerance, no PREPARE^dag (R2, since 2026-12-21)"),
         Primitive("operator_insertion_sd_select", al["ins_counts"][0]["n_toffoli"], a.insertion_t_per_toffoli.value,
                   CircuitStatus.COMPILED, "Babbush_PRX_2018", "controlled unary iteration, Gamma - 1 Toffolis"),
     )
@@ -3172,7 +3179,7 @@ def printed(a: Assumptions) -> dict:
             round_sig(100 * r33["insertion_fraction_near_miss"][1], 1)),                  # 0.06$--$0.2\% (R16: pf)
         "insertion_jj44:143": fmt_t(r33["insertion_jj44"]),                           # $4.0$--$4.1\times 10^{6}$
         "insertion_jj44_dense:143": fmt_t(r33["insertion_jj44_dense"]),               # $6.5$--$6.8\times 10^{7}$
-        "insertion_sd:143": fmt_t(r33["insertion_sd"]),                               # $9.3\times 10^{5}$--$3.9\times 10^{6}$
+        "insertion_sd:143": fmt_t(r33["insertion_sd"]),                               # $5.0\times 10^{5}$--$2.0\times 10^{6}$
         "t_per_shot_sd:209,243": "${}\\times 10^{{{}}}$--${}\\times 10^{{{}}}$".format(
             *mant(r33["t_per_shot"][0]), *mant(r33["t_per_shot"][1])),                  # box spelling, both exponents
         "eps_l_mo_ru_row:246": fmt_t(r33["eps_l_mo_ru"]),
