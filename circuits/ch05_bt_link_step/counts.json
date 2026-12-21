@@ -119,6 +119,26 @@
    "t_depth": 929.0106864702708,
    "reaction_depth": 986.0106864702708,
    "measurement_layers_alone": 67.0,
+   "erasures_on_path": {
+    "n_in_place": 1152,
+    "n_uncompute": 128,
+    "asap": {
+     "in_place_on_path": 60.0,
+     "uncompute_on_path": 7.0,
+     "in_place_layers": 71.0,
+     "in_place_per_layer": 0.8450704225352113,
+     "in_place_per_and": 0.052083333333333336,
+     "uncompute_per_uncompute": 0.0546875
+    },
+    "serial": {
+     "in_place_on_path": 785.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 1152.0,
+     "in_place_per_layer": 0.6814236111111112,
+     "in_place_per_and": 0.6814236111111112,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
    "t_depth_unitary_uncompute": 936.0106864702708,
    "non_clifford_layers_unit_rotation": 187.0,
    "blocks": {
@@ -231,6 +251,26 @@
    "t_depth": 5916.461426431101,
    "reaction_depth": 6223.461426431101,
    "measurement_layers_alone": 367.0,
+   "erasures_on_path": {
+    "n_in_place": 6912,
+    "n_uncompute": 768,
+    "asap": {
+     "in_place_on_path": 320.0,
+     "uncompute_on_path": 47.0,
+     "in_place_layers": 424.0,
+     "in_place_per_layer": 0.7547169811320755,
+     "in_place_per_and": 0.046296296296296294,
+     "uncompute_per_uncompute": 0.061197916666666664
+    },
+    "serial": {
+     "in_place_on_path": 4705.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 6912.0,
+     "in_place_per_layer": 0.6807002314814815,
+     "in_place_per_and": 0.6807002314814815,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
    "t_depth_unitary_uncompute": 5963.4614264311,
    "non_clifford_layers_unit_rotation": 1077.0,
    "blocks": {
@@ -409,6 +449,26 @@
    "t_depth": 925.0106864702708,
    "reaction_depth": 984.0106864702708,
    "measurement_layers_alone": 63.0,
+   "erasures_on_path": {
+    "n_in_place": 1024,
+    "n_uncompute": 128,
+    "asap": {
+     "in_place_on_path": 56.0,
+     "uncompute_on_path": 7.0,
+     "in_place_layers": 59.0,
+     "in_place_per_layer": 0.9491525423728814,
+     "in_place_per_and": 0.0546875,
+     "uncompute_per_uncompute": 0.0546875
+    },
+    "serial": {
+     "in_place_on_path": 737.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 1024.0,
+     "in_place_per_layer": 0.7197265625,
+     "in_place_per_and": 0.7197265625,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
    "t_depth_unitary_uncompute": 932.0106864702708,
    "non_clifford_layers_unit_rotation": 183.0,
    "blocks": {
@@ -521,6 +581,26 @@
    "t_depth": 1292.7305065703638,
    "reaction_depth": 1400.7305065703636,
    "measurement_layers_alone": 128.0,
+   "erasures_on_path": {
+    "n_in_place": 2304,
+    "n_uncompute": 128,
+    "asap": {
+     "in_place_on_path": 120.0,
+     "uncompute_on_path": 8.0,
+     "in_place_layers": 142.0,
+     "in_place_per_layer": 0.8450704225352113,
+     "in_place_per_and": 0.052083333333333336,
+     "uncompute_per_uncompute": 0.0625
+    },
+    "serial": {
+     "in_place_on_path": 1569.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 2304.0,
+     "in_place_per_layer": 0.6809895833333334,
+     "in_place_per_and": 0.6809895833333334,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
    "t_depth_unitary_uncompute": 1300.7305065703638,
    "non_clifford_layers_unit_rotation": 266.0,
    "blocks": {
@@ -633,6 +713,26 @@
    "t_depth": 4964.512835292391,
    "reaction_depth": 5077.512835292391,
    "measurement_layers_alone": 123.0,
+   "erasures_on_path": {
+    "n_in_place": 1152,
+    "n_uncompute": 128,
+    "asap": {
+     "in_place_on_path": 60.0,
+     "uncompute_on_path": 63.0,
+     "in_place_layers": 71.0,
+     "in_place_per_layer": 0.8450704225352113,
+     "in_place_per_and": 0.052083333333333336,
+     "uncompute_per_uncompute": 0.4921875
+    },
+    "serial": {
+     "in_place_on_path": 785.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 1152.0,
+     "in_place_per_layer": 0.6814236111111112,
+     "in_place_per_and": 0.6814236111111112,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
    "t_depth_unitary_uncompute": 5027.512835292391,
    "non_clifford_layers_unit_rotation": 942.0,
    "blocks": {
@@ -745,6 +845,26 @@
    "t_depth": 496.52831338218647,
    "reaction_depth": 547.5283133821865,
    "measurement_layers_alone": 61.0,
+   "erasures_on_path": {
+    "n_in_place": 1152,
+    "n_uncompute": 128,
+    "asap": {
+     "in_place_on_path": 60.0,
+     "uncompute_on_path": 1.0,
+     "in_place_layers": 71.0,
+     "in_place_per_layer": 0.8450704225352113,
+     "in_place_per_and": 0.052083333333333336,
+     "uncompute_per_uncompute": 0.0078125
+    },
+    "serial": {
+     "in_place_on_path": 785.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 1152.0,
+     "in_place_per_layer": 0.6814236111111112,
+     "in_place_per_and": 0.6814236111111112,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
    "t_depth_unitary_uncompute": 497.52831338218647,
    "non_clifford_layers_unit_rotation": 106.0,
    "blocks": {
@@ -857,6 +977,26 @@
    "t_depth": 5907.4614264311,
    "reaction_depth": 6221.461426431101,
    "measurement_layers_alone": 338.0,
+   "erasures_on_path": {
+    "n_in_place": 6144,
+    "n_uncompute": 768,
+    "asap": {
+     "in_place_on_path": 296.0,
+     "uncompute_on_path": 42.0,
+     "in_place_layers": 352.0,
+     "in_place_per_layer": 0.8409090909090909,
+     "in_place_per_and": 0.048177083333333336,
+     "uncompute_per_uncompute": 0.0546875
+    },
+    "serial": {
+     "in_place_on_path": 4417.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 6144.0,
+     "in_place_per_layer": 0.7189127604166666,
+     "in_place_per_and": 0.7189127604166666,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
    "t_depth_unitary_uncompute": 5949.4614264311,
    "non_clifford_layers_unit_rotation": 1063.0,
    "blocks": {
@@ -970,6 +1110,26 @@
   "t_depth": 687.7380576341294,
   "reaction_depth": 721.7380576341294,
   "measurement_layers_alone": 39.0,
+  "erasures_on_path": {
+   "n_in_place": 72,
+   "n_uncompute": 16,
+   "asap": {
+    "in_place_on_path": 32.0,
+    "uncompute_on_path": 7.0,
+    "in_place_layers": 38.0,
+    "in_place_per_layer": 0.8421052631578947,
+    "in_place_per_and": 0.4444444444444444,
+    "uncompute_per_uncompute": 0.4375
+   },
+   "serial": {
+    "in_place_on_path": 50.0,
+    "uncompute_on_path": 0.0,
+    "in_place_layers": 72.0,
+    "in_place_per_layer": 0.6944444444444444,
+    "in_place_per_and": 0.6944444444444444,
+    "uncompute_per_uncompute": 0.0
+   }
+  },
   "t_depth_unitary_uncompute": 694.7380576341294,
   "non_clifford_layers_unit_rotation": 149.0,
   "blocks": {

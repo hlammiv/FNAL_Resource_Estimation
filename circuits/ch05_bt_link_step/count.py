@@ -91,6 +91,58 @@ def reaction_walk(qc, c_t: float, w_measure: float) -> float:
     return max(free)
 
 
+def erasure_walk(qc, c_t: float, w_in_place: float, w_uncompute: float, serial: bool,
+                 in_place_layers: bool = False) -> float:
+    """reaction_walk with the two kinds of measurement weighted apart (w_in_place for the erase of an in-place AND,
+    w_uncompute for a measured AND uncompute). serial=True runs one non-Clifford gate at a time (T, AND, rotation),
+    the serial chains of the 2033 high schedules; a measurement does not wait for that queue. in_place_layers=True
+    returns instead the number of in-place AND layers on the longest path (every other gate weight 0)."""
+    roles = and_roles(qc)
+    w = {"clifford": 0.0, "t": 1.0, "toffoli": 1.0, "rot": c_t}
+    free = [0.0] * qc.num_qubits
+    idx = {q: i for i, q in enumerate(qc.qubits)}
+    queue = 0.0
+    for inst, role in zip(qc.data, roles):
+        qs = [idx[q] for q in inst.qubits]
+        start = max(free[q] for q in qs)
+        kind = B.classify(inst)
+        gated = serial and kind in ("t", "toffoli", "rot") and role != "uncompute"
+        if gated:
+            start = max(start, queue)
+        if in_place_layers:
+            end = start + (1.0 if role == "in_place" else 0.0)
+        elif role == "uncompute":
+            end = start + w_uncompute
+        else:
+            end = start + w[kind]
+        if gated:
+            queue = end
+        for q in qs:
+            free[q] = end
+        if role == "in_place" and not in_place_layers:
+            for q in qs[:2]:
+                free[q] = end + w_in_place
+    return max(free + [queue])
+
+
+def erasures_on_path(qc) -> dict:
+    """How many of the circuit's measurements lie on its longest path, by kind, with rotations at weight 0 (no
+    erase is hidden behind a rotation). asap: the circuit's own schedule; serial: one non-Clifford gate at a time.
+    The 2033 schedules of Chs. 5 and 6 take their in-place fractions from here (ruling 2026-12-20)."""
+    roles = and_roles(qc)
+    n_ip, n_unc = roles.count("in_place"), roles.count("uncompute")
+    out = dict(n_in_place=n_ip, n_uncompute=n_unc)
+    for sched, ser in (("asap", False), ("serial", True)):
+        base = erasure_walk(qc, 0.0, 0.0, 0.0, ser)
+        ip = erasure_walk(qc, 0.0, 1.0, 0.0, ser) - base
+        unc = erasure_walk(qc, 0.0, 0.0, 1.0, ser) - base
+        layers = erasure_walk(qc, 0.0, 0.0, 0.0, ser, in_place_layers=True)
+        out[sched] = dict(in_place_on_path=ip, uncompute_on_path=unc, in_place_layers=layers,
+                          in_place_per_layer=ip / layers, in_place_per_and=ip / n_ip,
+                          uncompute_per_uncompute=unc / n_unc)
+    return out
+
+
 def uncompute_by_block(qc) -> dict:
     roles = and_roles(qc)
     out = {}
@@ -139,6 +191,7 @@ def circuit_row(qc, n_links: int, steps: int) -> dict:
         t_depth=reaction_walk(qc, c_t, 0.0),
         reaction_depth=reaction_walk(qc, c_t, 1.0),
         measurement_layers_alone=reaction_walk(qc, 0.0, 1.0) - reaction_walk(qc, 0.0, 0.0),
+        erasures_on_path=erasures_on_path(qc),
         t_depth_unitary_uncompute=B.weighted_depth(qc, 1.0, 1.0, c_t),
         non_clifford_layers_unit_rotation=B.weighted_depth(qc, 1.0, 1.0, 1.0),
         blocks=per,
