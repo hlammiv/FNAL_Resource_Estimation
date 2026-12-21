@@ -163,7 +163,9 @@ def test_ranges_on_2028_inputs_propagate():
     # r25: per sector at the 10-factory baseline, depth-limited at the as-compiled end; since 2026-12-20 at the
     # reaction depth D_R = D_T (1 + Toffoli share of the serial step)
     d_r = r.intermediates["reaction_depth_2028"][1]
-    assert _close(d_r, 40488.90205167576 * (1 + r.intermediates["toffoli_layer_share_2028"]["share"]), rel=1e-12)
+    # 2026-12-21: D_T is the factory.json band scaled by T_now / T_ref (399,956.8 T, the r25 step)
+    d_t = 40488.90205167576 * r.hard_ops[0] / 399956.82855117304
+    assert _close(d_r, d_t * (1 + r.intermediates["toffoli_layer_share_2028"]["share"]), rel=1e-12)
     w = max(r.hard_ops[0] * 1e-6, d_r * 1e-5) + 1e-4
     assert _close(r.wall_time_s[0], 1e3 * w, rel=1e-9) and _close(r.wall_time_s[1], 3e3 * w, rel=1e-9)
 
@@ -335,8 +337,10 @@ def test_2028_shots_wall_and_eps_l(r28):
     assert round(i["wall_total_s"][0] / 60) == 8             # serial record, 650.8 s (was 13)
     # r25 (R9): F* = 9.9 at the as-compiled depth, so the box quotes the depth-limited 810.0 s = 13.5 min ("~13.5 min")
     # 2026-12-20: at the reaction depth D_R = D_T + D_M, 882.4 s = 14.7 min ("~14.7 min", was 810.0 s)
-    assert r28.shots == (2e3, 2e3) and _close(r28.wall_time_s[0], 826.3099603050015, rel=1e-9)   # 2026-12-21 (arXiv:2612.19261): was 882.3820629580534
-    assert round(r28.wall_time_s[0] / 60, 1) == 13.8 and round(i["wall_per_shot_baseline_s"], 2) == 0.41
+    # 2026-12-21 (depth rescaled to the hop's T count): 504.0 s = 8.4 min, still depth-limited at D_R (0.252 s > 0.244 s)
+    assert r28.shots == (2e3, 2e3) and _close(r28.wall_time_s[0], 504.0109219282457, rel=1e-9)   # was 826.31 (arXiv:2612.19261, depth not rescaled), 882.38
+    assert round(r28.wall_time_s[0] / 60, 1) == 8.4 and round(i["wall_per_shot_baseline_s"], 2) == 0.25
+    assert i["wall_per_shot_baseline_s"] > r28.hard_ops[0] * 1e-6 + 1e-4   # depth-limited
     # R3: 0.1 expected faults in 2.4e5 ops -> eps_l <~ 4.1e-7; the RFI floor suffices
     assert i["faults_per_shot_budget"] == 0.1
     assert _close(i["eps_l_required"], 4.099748e-7, rel=1e-5)   # 2026-12-21 (arXiv:2612.19261): was 3.07404e-7; 2026-12-20: was 2.54735e-7
@@ -574,8 +578,8 @@ def test_2033_wall_time_chain(r33):
     plo, phi = i["wall_single_point_yr"]
     assert (round(plo, 2), round(phi, 2)) == (0.40, 0.82)                 # "0.49--1.0 yr per directly sampled point" (was 0.53--1.1)   # 2026-12-21 (arXiv:2612.19261): was 0.49--1.0
     flo, fhi = i["floor_wall_campaign_yr"]
-    assert (round(flo, 2), round(fhi, 1)) == (0.97, 6.3)                 # "unlimited factories ... 0.98--6.4 yr", at D_R (2026-12-20: was 0.95--6.2)   # 2026-12-21 (arXiv:2612.19261): was 0.98--6.4
-    assert fhi > 5 > flo                                                 # the depth limit misses the window at the upper end
+    assert (round(flo, 2), round(fhi, 1)) == (0.72, 4.7)                 # "unlimited factories ... 0.72--4.7 yr" (2026-12-21 depth rescale: was 0.97--6.3; 2026-12-20: was 0.95--6.2)
+    assert fhi < 5                                                       # 2026-12-21: the depth limit fits the window at both ends (was missed at the upper end)
     assert i["campaign_horizon_yr"] == 5
     hlo, hhi = i["horizon_reduction_needed"]
     assert hlo < 1 < hhi and (round(hlo, 2), round(hhi, 1)) == (0.79, 1.6)   # 2026-12-20: the low end fits; "a 2.0x smaller shot" at the high end   # 2026-12-21 (arXiv:2612.19261): was 0.96--2.0
@@ -761,15 +765,20 @@ def test_hop_reading_is_the_paper(a, r28, r33):
 def test_r25_2028_exports_and_sectors(a, r28):
     i = r28.intermediates
     assert i["t_per_shot"] == (243917.43013178126,) * 2   # 2026-12-20: was 392564.83
-    assert i["t_depth_per_shot"] == a.t_depth_2028.value == (26719.289742577264, 40488.90205167576)
+    # 2026-12-21 (ruling: rescale): the factory.json band times T_now / T_ref, T_ref the r25 step it was scheduled for
+    assert a.t_depth_2028.value == (26719.289742577264, 40488.90205167576) and a.t_depth_2028_ref_t.lo == 399956.82855117304
+    sc = 243917.43013178126 / 399956.82855117304
+    assert i["depth_scale_2028"] == sc
+    assert _close(i["t_depth_per_shot"][0], 26719.289742577264 * sc, rel=1e-12)
+    assert _close(i["t_depth_per_shot"][1], 40488.90205167576 * sc, rel=1e-12)
     lo, hi = i["f_star"]
-    assert round(lo, 1) == 6.0 and round(hi) == 9   # 2026-12-21 (arXiv:2612.19261): was 8.0--12;                       # 2026-12-20: was 9.7--15
-    assert i["baseline_ok"] == (False, False)   # 2026-12-21 (arXiv:2612.19261): was (False, True); D_T not rescaled with the hop
+    assert round(lo, 1) == 9.9 and round(hi) == 15   # the schedule's F* (2026-12-21: was 6.0--9.1 unscaled)
+    assert i["baseline_ok"] == (False, True)
     assert i["wall_first_result_s"] is None                               # one-tier 2028 benchmark
     assert i["n_sectors"] == (2, 3)
     w = i["wall_campaign_s"]
-    assert _close(w[0], 2 * 826.3099603050015, rel=1e-9) and _close(w[1], 3 * 826.3099603050015, rel=1e-9)   # 2026-12-21: was 882.38
-    assert (round(w[0] / 60), math.floor(w[1] / 60)) == (28, 41)           # "28--41 min for 2--3 sectors" (2026-12-20: was 27--40); 2026-12-21: was 29--44
+    assert _close(w[0], 2 * 504.0109219282457, rel=1e-9) and _close(w[1], 3 * 504.0109219282457, rel=1e-9)   # 2026-12-21 depth rescale: was 826.31
+    assert (round(w[0] / 60), math.floor(w[1] / 60)) == (17, 25)           # "17--25 min for 2--3 sectors" (2026-12-21 depth rescale: was 28--41)
     assert i["eps_per_sector"][0] == pytest.approx(0.02236, rel=1e-3)     # "2.2% rms at sigma^2 <= 1"
     assert round(100 * i["eps_per_sector"][0], 1) == 2.2
     assert i["factories_for_1yr"][0] < 1e-3                               # never a long run
@@ -783,9 +792,10 @@ def test_r25_2033_exports(a, r33):
     assert _close(i["t_depth_per_shot"][0], a.t_depth_2033.value[0] * s_lo, rel=1e-12)
     assert _close(i["t_depth_per_shot"][1], a.t_depth_2033.value[1] * s_hi, rel=1e-12)
     flo, fhi = i["f_star_matched"]
-    assert round(flo) == 13 and round(fhi) == 42                          # "16--51 factories" (2026-12-20: was 17--55)
+    assert round(flo) == 17 and round(fhi) == 56                          # "17--56 factories" (2026-12-21: T_ref fixed, was 13--42)
+    assert i["t_depth_ref_t_2033"] == a.t_depth_2033_ref_t.lo == 5520918805.389598
     xlo, xhi = i["f_star"]                                                # cross-paired export (record)
-    assert round(xlo, 1) == 4.6 and round(xhi) == 119   # 2026-12-21 (arXiv:2612.19261): was 5.5, 145;   # 2026-12-20: was 6.0, 158                   # RV1118-10c: T = 200 / 100 MeV ends (was 8.5, 112)
+    assert round(xlo, 1) == 6.1 and round(xhi) == 160   # 2026-12-21 depth rescale: was 4.6, 119; (arXiv:2612.19261): was 5.5, 145;   # 2026-12-20: was 6.0, 158                   # RV1118-10c: T = 200 / 100 MeV ends (was 8.5, 112)
     assert i["wall_campaign_s"] == r33.wall_time_s
     assert i["fits_1yr"] == (False, True)                                 # 4.6e4 shots: the low end fits a year (2026-10-10)
     # matched ends (what the chapter quotes): the 10-factory baseline holds at both ends
@@ -812,7 +822,7 @@ def test_r25_2033_first_result(a, r33):
 
 def test_r25_tex_prints_the_new_numbers():
     tex = (Path(m.__file__).resolve().parents[2] / "applications" / "app07_finite_density.tex").read_text()
-    for s in (r"$\gtrsim 13.8\,$min per sector", r"$\gtrsim 28$--$41\,$min", r"$2.2\%$", r"$1.0\times 10^{3}$ (one $T$ row, two reweighted ensembles)",
+    for s in (r"$\gtrsim 8.4\,$min per sector", r"$\gtrsim 17$--$25\,$min", r"$2.2\%$", r"$1.0\times 10^{3}$ (one $T$ row, two reweighted ensembles)",
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "can keep $9.9$--$15$ magic-state factories busy"
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "The step's T-depth of $2.7$--$4.0\times 10^{4}$"
               r"The shot is depth-limited.", r"$4.6\times 10^{4}$", r"$1.2\times 10^{5}$",
@@ -823,8 +833,8 @@ def test_r25_tex_prints_the_new_numbers():
               # author ruling 2026-10-05: the QSVT/TPQ headline
               r"$2.3$--$6.5\times 10^{9}$", r"$d_\beta\geq 46$", r"$2m+1=17$",
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "or $510$ block-encoding queries"
-              r"first result: $\gtrsim 31$--$62$~d", r"campaign: $\gtrsim 4.0$--$8.0$~yr", r"$0.40$--$0.82$~yr", r"$0.97$--$6.3$~yr",
-              r"$13$--$42$", r"$38$--$108$~min", r"\lesssim 1.5\times 10^{-11}$",
+              r"first result: $\gtrsim 31$--$62$~d", r"campaign: $\gtrsim 4.0$--$8.0$~yr", r"$0.40$--$0.82$~yr", r"$0.72$--$4.7$~yr",
+              r"$17$--$56$", r"$38$--$108$~min", r"\lesssim 1.5\times 10^{-11}$",
               r"$4.4\times 10^{-11}$", r"$230$--$650", r"$23$--$65$ faults", r"a campaign of $26$--$53$~yr", r"$m_q=99$~MeV ($am_q=0.1$)",
               r"$5.4\times 10^{10}$--$1.5\times 10^{11}$", r"2362--2862", r"counted at 7 T per Toffoli since its source gives no Toffoli count", r"at 7 T per Toffoli without clean ancillas",   # RV1118-10c (was 6.7e10--1.4e11)   # V=4^3 row (staggered ruling 2026-11-13; was the V=3^3 '1.8--3.7e10')
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "costs $\sim 8\times 10^{13}$--$4\times 10^{14}$ T per shot" (Gibbs sampler; "four to five orders of magnitude" stays)
@@ -853,7 +863,7 @@ def test_r25_chain_reuse_record(r33):
 
 def test_r25_depth_bands_and_t_per_shot_scalar(r28, r33):
     t28, d28 = r28.intermediates["t_per_shot"], r28.intermediates["t_depth_per_shot"]
-    assert (round(d28[0], -2), round(d28[1], -2)) == (2.67e4, 4.05e4)
+    assert (round(d28[0], -2), round(d28[1], -2)) == (1.63e4, 2.47e4)   # 2026-12-21 depth rescale: was 2.67e4, 4.05e4
     d33 = r33.intermediates["t_depth_per_shot"]
     assert _close(d33[0] / r33.intermediates["depth_scale"][0], 98454105.32846098, rel=1e-12)
     assert t28[0] == r28.intermediates["t_per_shot_value"]
