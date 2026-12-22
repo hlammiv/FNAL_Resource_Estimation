@@ -21,7 +21,8 @@ for ax,y,z,title in ((axes[0],C,v,'Full charge correlator'),(axes[1],C-pole,v-d[
     ax.scatter(x*197.32698,z.real,color='#176b99',marker='o',s=10,label='Budgeted circuit')
     ax.scatter(x*197.32698,z.imag,color='#b45309',marker='o',s=10)
     ax.axhline(0,color='0.75',lw=.6);ax.set(xlabel='Time (fm/c)',ylabel='Norm. correlator',title=title)
-axes[0].legend(fontsize=7,frameon=False,handlelength=1.4,borderaxespad=0.2)
+# The legend sits below the panels. Inside the left panel its marker lay on the zero line and read as a data point.
+fig.legend(*axes[0].get_legend_handles_labels(),loc='outside lower center',ncols=3,fontsize=7,frameon=False,handlelength=1.4)
 axes[2].plot(np.array([4,6,8])*1.4,[d['L4_energy_same_couplings'],d['ground_energy'],d['L8_energy_same_couplings']],'o-',color='#7251a2')
 axes[2].annotate('Fitted here',(8.4,d['ground_energy']),xytext=(7,-12),arrowprops=dict(arrowstyle='->'),fontsize=7)
 axes[2].set(xlabel='Box side (fm)',ylabel='Ground energy (MeV)',title='Same couplings: volume')

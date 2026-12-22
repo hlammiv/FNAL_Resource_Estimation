@@ -127,7 +127,7 @@ NOTE_EDITS = {
     "trotter_g2": [("G7: ", "")],
     "trotter_n_adj": [("G7: ", "")],
     "trotter_dispersion_2033": [("s648: ", "")],
-    "sigma72_emax_over_fund": [(" (G7). NORMALIZATION (2026-10-04, Claude's decision, NEEDS_AUTHOR closed; stated at "
+    "sigma72_emax_over_fund": [(" (G7). NORMALIZATION (2026-10-04, confirmed by the author 2026-12-21, NEEDS_AUTHOR closed; stated at "
                                 "app03 eq:Hks)", ". Normalization (stated at app03 eq:Hks)"),
                                ("the workflow's string-tension tuning", "the string-tension tuning")],
     "fit_x": [(" (NEEDS_AUTHOR: which transient the fit excludes)", "; which transient the fit excludes is open")],

@@ -369,6 +369,7 @@ def without_prepare_dagger(res: dict, r, a) -> dict:
                 reaction_depth=B.weighted_depth(c, 1.0, 1.0, tt["c_t"], w_measure=1.0),
                 measurement_layers_alone=B.weighted_depth(c, 0.0, 0.0, 0.0, w_measure=1.0),
                 t_depth_toffoli_layers_only=B.weighted_depth(c, 1.0, 0.0, 0.0),
+                n_rot_within_eps_rot_of_quarter_pi=near_quarter_multiples(c, tt["eps_rot"]),
                 t_saved=full["t_total"] - tt["t_total"],
                 t_saved_fraction=(full["t_total"] - tt["t_total"]) / full["t_total"],
                 t_over_model=tt["t_total"] / r.hard_ops[0 if d == B.D_LO else 1],

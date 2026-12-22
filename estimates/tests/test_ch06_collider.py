@@ -1973,7 +1973,7 @@ def _staggered_step(dims, m_lat, dt):
 
 
 def test_g7_2033_step_numbers(r33):
-    """Step rule (2026-10-04, Claude's decision on G7). app10:73: the window evolves the ramp-prepared vacuum, an eigenstate
+    """Step rule (2026-10-04, confirmed by the author 2026-12-21, G7). app10:73: the window evolves the ramp-prepared vacuum, an eigenstate
     whose error does not grow (free field 0.04-0.05 with the fermions), so the state-dependent estimate applies to the
     injected pair: a gluon phase of 0.06 at 3.1 GeV by 50 a, the top trend point since t2e (2026-11-13), so the rule
     keeps 500 steps (until t2e the 4.65 GeV point, 0.13, ran 575 steps there, 0.0997). The literal connected-variance estimate on the vacuum (4.5-7.5, 2.0-4.3e3 steps) is a record: it counts the

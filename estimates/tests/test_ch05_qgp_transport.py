@@ -1346,7 +1346,7 @@ def test_g7_fermions_negligible_in_2033_check():
 
 
 def test_eham_normalization():
-    """eq:Hks normalization (2026-10-04, Claude's decision): for Sigma(72x3), E^a E^a is the Cayley-graph Laplacian
+    """eq:Hks normalization (2026-10-04, confirmed by the author 2026-12-21): for Sigma(72x3), E^a E^a is the Cayley-graph Laplacian
     f(rho) = |Gamma| - Re sum_Gamma chi_rho / dim rho of arxiv_2511_17437 (Gamma = elements of maximal Re Tr), scaled
     so the 3 carries C_F = 4/3. Built from the paper's generators: |G| = 216, Gamma = 54 elements of trace 1,
     f(3) = 36 and f(8) = 54 as in tab:eham, so f(8)/f(3) = 1.5 (not the Casimir 9/4) is a property of the group.

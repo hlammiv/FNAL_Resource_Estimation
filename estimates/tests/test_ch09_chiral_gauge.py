@@ -251,7 +251,9 @@ def test_2028_printed_physics(i28):
     assert i28["anomaly_arithmetic"] == 0 == 9 + 16 - 25
     assert max(i28["linearity"]) - min(i28["linearity"]) < 1e-3   # 'The response is linear in q theta'
     assert r(i28["theta_common"] / math.pi, 1) == "0.4"           # 2 pi / 5
-    assert (i28["quantization_error"], i28["ramp_time_error"], i28["trotter_error_frac"]) == (0.05, 0.04, 0.02)
+    # card R4-ch09-N04 (2026-12-21): the split is emulated (exact H at this ramp against the slow limit, v8.out and
+    # v3.out, and the circuit against exact H, v8.out). It was stated as 4% and 2%.
+    assert (i28["quantization_error"], r(i28["ramp_time_error"], 3), r(i28["trotter_error_frac"], 3)) == (0.05, "0.026", "0.012")
     assert i28["ramp_time_x_level_spacing"] == 1.6 and i28["ramp_time"] == 5.0
 
 
@@ -582,7 +584,7 @@ def test_text_2033_prose(tex, i33):
         r"Published DMRG reaches $40\times 2$ sites at bond dimension $6000$--$8000$",
         r"and $8\times 4$ at up to $17500$",
         r"while the ladder has $n_c=4$ flavors and a $\mathbb{Z}_{256}$ holonomy on $N_\theta=8$ qubits",
-        rf"We assume a ramp time of ${i33['ramp_time_per_column']}\,L/t_1$, which we have not emulated",
+        rf"The assumed ramp time of ${i33['ramp_time_per_column']}\,L/t_1$ is not emulated",
         r"in groups of at most $32$",
         rf"make up ${i33['share_hops'] * 100:.0f}\%$ and ${i33['share_coulomb'] * 100:.0f}\%$ of the sweep, and the "
         rf"six-fermion terms ${i33['share_six_fermion'] * 100:.0f}\%$",

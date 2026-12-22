@@ -588,7 +588,7 @@ class Assumptions:
                                             "and state-dependent evaluations take T = 0; the pair enters through the "
                                             "dispersion phase of its quanta (trotter_check_2033)")
 
-    trotter_rule: Tagged = Assumed("state", "STEP RULE (2026-10-04, Claude's decision on the G7 item, NEEDS_AUTHOR "
+    trotter_rule: Tagged = Assumed("state", "STEP RULE (2026-10-04, confirmed by the author 2026-12-21, G7 item, NEEDS_AUTHOR "
                                             "closed; as Ch. 5 and Ch. 9): the state-dependent second-order estimate at "
                                             "eps = 0.1 sets the step, the exact free-field error is the check, the "
                                             "worst-case bound is quoted once. The 2033 window evolves the ramp-prepared "
@@ -2319,7 +2319,7 @@ def _model_2033(a: Assumptions) -> Result:
         "sqrt_z_sample_ratio": math.sqrt(float(a.n_z_fcc) / float(a.n_z_lep)),               # 594; the chapter cites ~300
     }
     notes = (
-        "Step rule (2026-10-04, Claude's decision on G7, NEEDS_AUTHOR closed): the state-dependent estimate at eps = 0.1 "
+        "Step rule (2026-10-04, confirmed by the author 2026-12-21, G7, NEEDS_AUTHOR closed): the state-dependent estimate at eps = 0.1 "
         "sets the step. The window evolves the ramp-prepared vacuum (an eigenstate; its error is the bounded free-field "
         f"0.04-0.05), so the rule binds on the injected pair: the top trend point (pa = pi/2) at 50 a runs {top['n']} steps (phase "
         f"{top['phase']:.4f}), {t_top:.4g} T per shot, the box's upper end. The thermal dipole rows take the literal "

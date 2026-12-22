@@ -27,7 +27,7 @@ INPUTS AND SOURCES
         ('textbook', 7 T), which Ch. 6 reads. R-TOL eps_rot = sqrt(1e-2 / N_rot) with the full RUS fit, eps_l = 0.1 / N_T.
 
 WHAT IS NOT DERIVED HERE
-  2028: the 5% quantization caveat (4% ramp time, 2% Trotter) and the ramp-time x level-spacing 1.6 (INFLOW_STATED,
+  2028: the 5% quantization caveat and the ramp-time x level-spacing 1.6 (INFLOW_STATED,
   verifyS/SUMMARY.md). 2033: the mirror gap (not computed by anyone; the target is conditional on it), the ramp
   length, the shot counts 40 and 1900 and the 6% / 11% precisions (target2033/SUMMARY.md), the exact 4 x 2
   diagonalization with six-fermion terms (3.5e7 states, constants from ed_table.py), the quantum-holonomy 4 x 2
@@ -3682,9 +3682,8 @@ INFLOW_EMULATION = {
 }
 # Stated without a model behind them (verifyS/SUMMARY.md caveats 5 and 7)
 INFLOW_STATED = {
-    "quantization_error": _si(0.05, "SUMMARY.md caveat 5", "'Quantized to about 5% (ramp time 4%, Trotter 2%)'"),
-    "ramp_time_error":    _si(0.04, "SUMMARY.md caveat 5", "ramp time 4%"),
-    "trotter_error_frac": _si(0.02, "SUMMARY.md caveat 5", "Trotter 2%"),
+    "quantization_error": _si(0.05, "SUMMARY.md caveat 5", "'Quantized to about 5% (ramp time 4%, Trotter 2%)'. The split "
+                                                           "in that sentence is retired, see ramp_time_error below"),
     "ramp_time_x_level_spacing": _si(1.6, "SUMMARY.md caveat 7", "'non-adiabatic linear Hall response, ramp time x level "
                                                                  "spacing = 1.6'"),
 }
@@ -3882,6 +3881,10 @@ def _model_2028_inflow(a: Assumptions) -> Result:
     phys = inflow_physics()
     inter = {
         **phys, **{k: v.value for k, v in INFLOW_STATED.items()},
+        # card R4-ch09-N04 (2026-12-21): the split of the quantization caveat comes from the emulation, 3% and 1%.
+        # It was stated as 4% and 2% (SUMMARY.md caveat 5) with no run behind it.
+        "ramp_time_error": abs(INFLOW_EMULATION["exact_pw_wall"].value - INFLOW_EMULATION["slow_exact_wall"].value),
+        "trotter_error_frac": abs(INFLOW_EMULATION["signal_rows"].value[0] - INFLOW_EMULATION["exact_pw_wall"].value),
         "instance": "inflow", "L": L, "W": W, "n_modes": n_modes, "n_fermions": L * W,
         "n_sweeps": sig["n"], "dt": float(a.inflow_dt.value), "ramp_time": sig["n"] * float(a.inflow_dt.value),
         "M": float(a.inflow_M.value), "r": float(a.inflow_r.value), "field_rows": tuple(a.inflow_field_rows.value),

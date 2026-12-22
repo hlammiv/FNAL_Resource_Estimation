@@ -122,7 +122,7 @@ WHAT IS NOT DERIVED HERE
     levers give 3-10x, so only the upper part of that range closes it. Since r25 the one-step first result fits.
     At 2033 each shot runs only to its own fit time (3-52 steps; the slow-end late shot takes 52 rather than its 36
     grid steps under the step rule, 2026-10-04); the 400-step 4 fm/c shot is a reference for per-step prices only.
-  Step rule (2026-10-04, Claude's decision on the G7 item): the state-dependent second-order estimate at eps = 0.1
+  Step rule (2026-10-04, confirmed by the author 2026-12-21, G7 item): the state-dependent second-order estimate at eps = 0.1
     sets the step (trotter_check, trotter_check_2028); 2028 runs six steps of a_t/4 to 0.15 fm/c and a one-step first
     result of 0.045 fm/c, at the same T as before.
   Quench thermalization time c / T with c in [2, 2 pi] (quench_c, Assumed): ETH at the chapter's couplings on 3^3,
@@ -317,7 +317,7 @@ class Assumptions:
     tc_over_sqrt_sigma: Tagged = Cited(1.12, "arxiv_0803_2128", "T_c ~ 1.12 sqrt(sigma) for 2+1D SU(2)")
     T_over_Tc_2028: Tagged = Stated(1.5, f"{TEX}:112", "T = 1.5 T_c ~ 740 MeV")
     trotter_steps_2028: Tagged = Stated(6, f"{TEX}:122", "x 6 2nd-order Trotter steps")
-    dt_over_at_2028: Tagged = Assumed(0.25, "step rule (2026-10-04, Claude's decision on the G7 item, recorded in "
+    dt_over_at_2028: Tagged = Assumed(0.25, "step rule (2026-10-04, confirmed by the author 2026-12-21, G7 item, recorded in "
                                             "NEEDS_AUTHOR): the state-dependent second-order estimate (trotter_check_2028) "
                                             "at eps = 0.1 sets the step; six steps of a_t/4 reach t_max = 0.15 fm/c at "
                                             "0.083 (was Delta t = a_t, 6 steps to 0.6 fm/c, free-field error 0.78). Same "
@@ -328,7 +328,7 @@ class Assumptions:
     dt_over_at_2033: Tagged = Stated(0.1, f"{TEX}:74,147", "the 2033 box takes Delta t = a_t/10: the grid of the fit "
                                      "times and the step of every shot that meets the step rule at it; the slow-end late "
                                      "shot takes more steps (trotter_rule_2033, own_depth_2033)")
-    trotter_rule_2033: Tagged = Assumed("state", "STEP RULE (2026-10-04, Claude's decision on the G7 item, NEEDS_AUTHOR "
+    trotter_rule_2033: Tagged = Assumed("state", "STEP RULE (2026-10-04, confirmed by the author 2026-12-21, G7 item, NEEDS_AUTHOR "
                                                  "closed): each fit shot runs max(t / (a_t/10), N_sd) steps, N_sd = ceil("
                                                  "sqrt(Lambda_sd t^3 / eps)) the fewest steps at which the state-dependent "
                                                  "second-order estimate (connected variance, Ch. 9) meets eps = 0.1. Only the "
@@ -497,7 +497,7 @@ class Assumptions:
     sigma72_emax_over_fund: Tagged = Cited(2.0, "arxiv_2511_17437", "tab:eham: the Sigma(72x3) electric eigenvalues "
                                            "f(rho) run to 72 against 36 for the faithful 3; with the 3 normalized to the "
                                            "SU(3) Casimir 4/3 the top of the electric spectrum is (g^2/2) 8/3 (G7). "
-                                           "NORMALIZATION (2026-10-04, Claude's decision, NEEDS_AUTHOR closed; stated at "
+                                           "NORMALIZATION (2026-10-04, confirmed by the author 2026-12-21, NEEDS_AUTHOR closed; stated at "
                                            "app03 eq:Hks): E^a E^a -> (4/3) f(rho) / f(3). f is the Cayley-graph Laplacian "
                                            "f = |Gamma| - Re sum_Gamma chi/dim (arxiv_2511_17437 eq:electric, Gamma from the "
                                            "transfer matrix); Gamma is the 54 elements of trace 1 (checked: the group built "
@@ -2009,7 +2009,7 @@ def free_gauge_trotter_error(dims, n_adj: int, dt: float, n: int, temp: float, h
 
 
 def trotter_check(a: Assumptions, o: dict) -> dict:
-    """G7 / step rule for the 2033 box. STEP RULE (2026-10-04, Claude's decision, NEEDS_AUTHOR closed item): the
+    """G7 / step rule for the 2033 box. STEP RULE (2026-10-04, confirmed by the author 2026-12-21, NEEDS_AUTHOR closed item): the
     state-dependent second-order estimate (ii) at eps = 0.1 sets the step; the exact free-field error (iii) is the
     check; the worst-case bound (i) is quoted once as the worst case. Evaluated for the deepest fit shot of each corner
     at that corner's temperature (19 steps over 0.18 fm/c at the fast end, T a_s = 0.30; 32 steps over 0.26 fm/c at the

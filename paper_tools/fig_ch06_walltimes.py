@@ -11,19 +11,37 @@ import estimates
 import fnalfig as ff
 
 
+def sig2(x):
+    """Two significant figures, as the chapter prints its wall times ($18$, $3.2$, $0.64$, $3200$)."""
+    from math import floor, log10
+    e = floor(log10(abs(x)))
+    v = round(x, 1 - e)
+    return f"{v:.{max(0, 1 - e)}f}"
+
+
+def span(pair, unit, bound=False):
+    """Label of a bar, from the same pair of values the bar is drawn from."""
+    return (r"$\geq " if bound else "$") + f"{sig2(pair[0])}$–${sig2(pair[1])}$ {unit}"
+
+
 def data():
     m = estimates.load(6)
     i = m.model(m.Assumptions(), "2033").intermediates
     yr = m.SECONDS_PER_YEAR
     d_per_yr = yr / 86400
     first = tuple(x / d_per_yr for x in i["wall_first_2033_days"])
+    static = tuple(x / yr for x in i["dipole_static"]["wall_scan_s"])
+    lightlike = tuple(x / yr for x in i["dipole_lightlike"]["wall_scan_s"])
+    ff_red = i["ff_cost_reduction_for_horizon"]
     return i, [
-        (r"$B/M$ first result", first, True, r"$12$–$120$ d", ""),
-        (r"$B/M$ campaign (trend + $L_\parallel=4$ check)", i["wall_campaign_2033_yr"], True, r"$2.1$–$21$ yr", r"high end $4.3\times$ window"),
-        (r"$L_\parallel=4$ check", i["wall_box_check_one_mode_yr"], True, r"$0.41$–$4.3$ yr", ""),
-        (r"Static dipole Im$\,V$, three temperatures", tuple(x / yr for x in i["dipole_static"]["wall_scan_s"]), False, r"$0.41$–$0.71$ yr", ""),
-        (r"Light-like dipole $\hat q$, three temperatures", tuple(x / yr for x in i["dipole_lightlike"]["wall_scan_s"]), False, r"$2.0$–$3.7$ d", ""),
-        (r"Fragmentation function (FCC era)", i["wall_ff_yr"], True, r"$\geq 10$–$1600$ yr", r"$2.1$–$320\times$ window"),
+        (r"$B/M$ first result", first, True, span(i["wall_first_2033_days"], "d"), ""),
+        (r"$B/M$ campaign (trend + $L_\parallel=4$ check)", i["wall_campaign_2033_yr"], True, span(i["wall_campaign_2033_yr"], "yr"),
+         rf"high end ${sig2(i['campaign_over_horizon'][1])}\times$ window"),
+        (r"$L_\parallel=4$ check", i["wall_box_check_one_mode_yr"], True, span(i["wall_box_check_one_mode_yr"], "yr"), ""),
+        (r"Static dipole Im$\,V$, three temperatures", static, False, span(static, "yr"), ""),
+        (r"Light-like dipole $\hat q$, three temperatures", lightlike, False, span(tuple(x * d_per_yr for x in lightlike), "d"), ""),
+        (r"Fragmentation function (FCC era)", i["wall_ff_yr"], True, span(i["wall_ff_yr"], "yr", bound=True),
+         rf"${sig2(ff_red[0])}$–${sig2(ff_red[1])}\times$ window"),
     ]
 
 

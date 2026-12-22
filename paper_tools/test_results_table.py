@@ -258,7 +258,7 @@ def test_machine_time_bullet():
             "Ch.~\\ref{ch:finite_density}'s gap.") in text   # VP2-ch1-a 2026-11-15 split;   # re-pinned 2026-11-12 (batch 6): the sentence now continues with Ch. 8's scan  # NUM1117-1 2026-11-17: was 'At the upper end of every range but Ch.~\\ref{ch:finite_density}'s, ...'
     assert f"{float(f'{campaign_over_window(5):.2g}'):.0f}\\times$ (Ch." in text
     lo, hi = result(8, "2033").intermediates["nucleation_scan_yr_with_prep_band"]      # batch 6, 2026-11-12: new clause, Ch. 8 model (7.81-50.2 yr at 10 temperatures, card RF3-ch8-M3; 78.1-501.9 at 100 points)
-    assert f"scan reaches ${lo:.2g}$--${hi:.2g}$ yr with Gibbs preparation" in text
+    assert f"scan reaches ${{\\gtrsim}}\\,{lo:.2g}$--${hi:.2g}$ yr with Gibbs preparation" in text   # card R4-ch08-N09: a lower bound
     assert lo * YEAR > WINDOW_S                      # the clause says the scan misses the window
 
 

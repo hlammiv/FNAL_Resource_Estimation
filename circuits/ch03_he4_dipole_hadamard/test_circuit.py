@@ -1162,6 +1162,31 @@ def test_rotations_near_a_multiple_of_quarter_pi(bench):
 
 
 @pytest.mark.parametrize("variant", B.VARIANTS)
+def test_rotations_near_a_multiple_of_quarter_pi_without_prepare_dagger(variant):
+    """The executed Hadamard-test shot has 29 rz and a looser eps_rot = sqrt(eps_syn / 29) = 0.0186. 12 of the 29
+    are within it of a Clifford or T gate: the 6 smallest of the Fourier state and 6 in PREPARE. This is the 12 of
+    the paper's 'counting 12 near-Clifford+T rotations as arbitrary'. Read from the exported text and from
+    counts.json."""
+    import count as C
+    parsed = V.parse_qasm((HERE / B.qasm_name(B.D_HI, variant, unprepare=False)).read_text())
+    eps = common.eps_rot_for(29, common.EPS_SYN)
+    near, n_rz = {}, 0
+    for lab, sts in parsed["blocks"]:
+        for st in sts:
+            if st[0] == "g" and st[1] == "rz":
+                n_rz += 1
+                k = st[3] / (math.pi / 4)
+                if abs(k - round(k)) * (math.pi / 4) / 2 < eps:
+                    near[lab] = near.get(lab, 0) + 1
+    assert n_rz == 29 and near == {"fourier_state": 6, "insertion.prepare": 6}
+    rec = json.loads((HERE / "counts.json").read_text())["without_prepare_dagger"]["circuit"]
+    assert all(w["n_rot_within_eps_rot_of_quarter_pi"] == 12 for w in rec.values())
+    for d in (B.D_LO, B.D_HI):
+        c = B.benchmark_circuit(d, variant, unprepare=False).circuit
+        assert C.near_quarter_multiples(c, eps) == 12
+
+
+@pytest.mark.parametrize("variant", B.VARIANTS)
 @pytest.mark.parametrize("case", [SMALL[0], SMALL[2]], ids=lambda c: f"D{c['d']}_b{c['b']}_n{c['n_modes']}")
 def test_shot_without_unprepare_small_dense(case, variant):
     """PREPARE-dagger acts on the address register after the controlled SELECT. The shot built without it
