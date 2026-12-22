@@ -1547,7 +1547,7 @@ PHRASES = [
     # 2033
     r"The magnetic term is $3.5\times 10^{3}$ T per link per step~\cite{arxiv_2511_17437}",   # 2026-12-20: was 6.1e3
     r"With no circuit it stays at 7 T per Toffoli.",   # 2026-12-20: the held electric floor
-    r"and with no spare qubits it stays at 7 T per Toffoli",   # 2026-12-20: the held static dipole
+    r"and we keep it at 7 T per Toffoli",   # 2026-12-20: the held static dipole. Card R4-ch06-N08-F dropped "no spare qubits"
     r"whose compiled Fourier transform we keep at 7 T per Toffoli",   # 2026-12-20: the 2O U_FFT (216 T, not whole Toffolis)
     # r19 (E21 (1)): the color squish held per link; the undo drawn in the draft but not counted there
     # R3
@@ -2111,7 +2111,7 @@ def test_pair_convention_and_baseline_2026_10_12(a, r33):
     if TEX.exists():
         tex = TEX.read_text()
         for frag in ("after $\\big(2/\\bar n_s+1/\\bar n_M\\big)/\\delta_{\\rm rel}^2$ shots.  Here $\\bar n_s$ counts $B+\\bar B$",   # VP2-ch6 2026-11-15 split
-                     "$1.1$--$1.5$ for $b/\\bar n_s=0.002$--$0.04$. This factor is not included below.",
+                     "$1.1$--$1.5$ for an assumed $b/\\bar n_s=0.002$--$0.04$ and not included below.",
                      # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "($6.0$--$6.3\\times 10^{3}$ shots each)"
                      "so an assumed $25\\%$ change at $3\\sigma$ needs $5.9\\%$ points.", "First result & $\\approx 240$ shots, $18$--$240$ d",
                      "$1.8$--$1.9\\times 10^{4}$ shots, $3.2$--$43$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):

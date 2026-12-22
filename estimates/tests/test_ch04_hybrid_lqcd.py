@@ -757,7 +757,7 @@ def test_2033_banks_casher_demonstration():
     assert rows[1][2] == t and "Banks-Casher" in rows[1][0]
     assert ("$1.8$--$2.7\\times 10^{8}$ T per shot, $1.1$--$1.7\\times 10^{4}$ shots; $58$--$136\\,$d "   # MD1117-9 2026-11-17: was 'T gates per shot'
             "($29$--$272\\,$d within the $2\\times$ on $P$)") in TEX
-    assert "we find 18--27 modes below $\\Lambda$" in TEX and "$\\sin(\\pi/16)=0.195$" in TEX
+    assert "four tastes give 18--27 modes below $\\Lambda$" in TEX and "$\\sin(\\pi/16)=0.195$" in TEX
     assert abs(math.sin(math.pi / 16) - 0.195) < 5e-4
 
 

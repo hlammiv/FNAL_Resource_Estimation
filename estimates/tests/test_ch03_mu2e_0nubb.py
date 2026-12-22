@@ -1110,7 +1110,8 @@ def test_2033_shots_as_printed(a, r33, tex):
     assert ch3.printed(a)["t_shot_min_2033:box"] in tex
     assert "converged $^{27}$Al at $e_{\\max}{=}8$--$10$ $\\times 2.3\\times 10^{5}$--$7.5\\times 10^{6}$ \\\\" in tex   # re-pinned 2026-11-12 (batch 6): the box row says 'system qubits', was 'LQ'; box row; multiple_flagship is in retired
     # MD1117-7 2026-11-17: was 'Flagship $^{27}$Al & $e_{\max}{=}8$--$10$: $\approx 700$--$1100$ system qubits, $\times ...$ the 2033 target'; the qubits stay in the prose
-    assert "at $e_{\\max}=8$--$10$ needs $\\approx 700$--$1100$ system qubits" in tex
+    # card R4-ch03-N04-F, 2026-12-22: the sentence cites the 27Al calculation that fixes e_max = 10
+    assert "at $e_{\\max}=8$--$10$~\\cite{arxiv_2412_04545} needs $\\approx 700$--$1100$ system qubits" in tex
     assert "(all six categories at the dipole's shot factor)" not in tex and "estimand;" not in tex
     assert "per basis scan" not in tex
     assert "2$--$8\\times 10^{3}$ across the survey" not in tex

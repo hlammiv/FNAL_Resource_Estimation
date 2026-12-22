@@ -274,6 +274,7 @@ def assemble_tree(paper: Path, tree: Path) -> Path:
     for name in ("CONTRACT.md", "CIRCUIT_STATUS.md", "PAPER_COSTS.md"):
         shutil.copy2(REPO / "docs" / name, scripts / "estimates" / name)
     (scripts / "applications").symlink_to(REPO / "applications", target_is_directory=True)
+    (scripts / "circuits").symlink_to(REPO / "circuits", target_is_directory=True)   # as sync_paper.sh does
     return scripts
 
 
