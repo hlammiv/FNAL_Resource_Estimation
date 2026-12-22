@@ -742,7 +742,7 @@ def test_twopi_leading_order_comparator(a):
     if TEX.exists():
         tex = TEX.read_text()
         assert r"we thus treat the $5^3$ instance as a cross-check and claim no advantage" in tex
-        assert "Neither the two-loop truncation nor a 3D lattice was run" in tex
+        assert "No two-loop truncation, larger $K$ or 3D lattice was run" in tex
         assert "within reach of 2PI" not in tex
         assert "contingent on that error exceeding" not in tex
 

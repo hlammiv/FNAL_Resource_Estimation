@@ -594,11 +594,11 @@ def test_text_2033_prose(tex, i33):
         r"The flavor numbers of edge A change in the ratio $3:4:-5$ per winding",
         rf"the gauge charge of the far row by ${r(i33['far_row_slope_af'], 3)}$, against ${r(i33['far_row_slope_control'], 2)}$ "
         r"in the control",
-        rf"$R$ falls from ${gaps[0][1]:.0f}$ to ${r(gaps[3][1], 1)}$ once the mirror gap reaches ${r(gaps[3][0], 2)}\,t_1$",
-        rf"gives $R={r(ed[('af', 6)], 1)}$ at $g=6$, against ${r(ed[('ctl', 6)], 1)}$ in the control",
+        rf"$R\propto\partial_\theta^2E_0$ falls from ${gaps[0][1]:.0f}$ to ${r(gaps[3][1], 1)}$ once the mirror gap reaches ${r(gaps[3][0], 2)}\,t_1$",
+        rf"gives static $R={r(ed[('af', 6)], 1)}$ at $g=6$, against ${r(ed[('ctl', 6)], 1)}$ in the control",
         rf"which requires a mirror gap above ${r(i33['mirror_gap_needed'], 2)}\,t_1$ at $48$ columns",
         rf"A $16\times 4$ ladder at ${v16['lq']}$ LQ and ${sci(v16['t_per_shot'])}$ T checks the circuit but needs an "
-        rf"unreachable mirror gap of ${r(v16['mirror_gap_needed'], 2)}\,t_1$, and a $64\times 4$ ladder needs "
+        rf"unreachable mirror gap of ${r(v16['mirror_gap_needed'], 2)}\,t_1$. A $64\times 4$ ladder needs "
         rf"${r(v64['mirror_gap_needed'], 2)}\,t_1$ at ${v64['lq']}$ LQ and ${sci(v64['t_per_shot'])}$ T, "
         rf"${r(v64['over_target'], 1)}$ times the 2033 target",   # CUT9-3 2026-11-22: one sentence
         rf"Its assumed ${i33['n_ramp_sweeps']}$ sweeps are most of the 2033 shot",

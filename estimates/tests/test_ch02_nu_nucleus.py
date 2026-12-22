@@ -144,4 +144,4 @@ def test_2033_campaign_at_the_2028_depth_ratio():
     assert round(i['wall_campaign_at_2028_depth_ratio_yr'], 1) == 2.5 and i['wall_campaign_at_2028_depth_ratio_yr'] < 5
     tex = Path(m.__file__).resolve().parents[2] / 'applications' / 'app01_neutrino_nucleus.tex'
     if tex.exists():
-        assert "the campaign fits the window at about $2.5$ yr" in tex.read_text()
+        assert "the 2033 campaign fits the window at about $2.5$ yr" in tex.read_text()

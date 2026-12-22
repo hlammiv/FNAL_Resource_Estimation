@@ -984,7 +984,7 @@ def test_bad_inputs_rejected(a):
     r"each $1.0\times 10^{7}$ T ($4.4\times 10^{5}$ per link-step), or $4.2\times 10^{9}$ T in total.",   # 2026-12-21: was 4.3e5, 4.1e9   # ruling 2026-12-20: was 1.4e7, 5.8e5, 5.6e9   # staggered ruling 2026-11-13 (2^3); VP2-ch5 2026-11-15 wording
     r"so the longest shot is $1.7$--$6.3$ times the 2033 target of $10^{9}$ T",   # 2026-12-21: was 1.7-6.2   # ruling 2026-12-20: was 2.3-8.4   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
     r"puts every 2033 shot $1.7$--$6.3$ times above the 2033 target.",   # 2026-12-21: was 1.7-6.2   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
-    r"the campaign is $41$--$128$ times the five-year window",   # 2026-12-21 (arXiv:2612.19261): was 34-106   # 2026-12-21: was 36-112   # ruling 2026-12-20: was 25-78
+    r"the campaign is $52$--$162$ times the five-year window",   # 2026-12-21 (arXiv:2612.19261): was 34-106   # 2026-12-21: was 36-112   # ruling 2026-12-20: was 25-78
     r"the first result fits the five-year window only at the fast end of the band.",   # ruling 2026-12-20: 2.2-6.4 yr   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
     r"the 4 fm/$c$ reference circuit would be $\sim 4.1\times 10^{8}$ T.",   # 2026-12-21: was 4.0e8   # ruling 2026-12-20: was 5.5e8   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
     r"The $\Sigma(216\times 3)$ hop is $52\%$ of the 2033 step.  Sharing its register map among the three fields gives $3.4\times 10^{9}$ T at 4 fm/$c$.  The inverse color basis change ($2.6\times 10^{4}$ T per link-step) may be unnecessary.",   # 2026-12-21 (arXiv:2612.19261): was 51%, recomputing ... 6.3e9, 4.7e4;   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
@@ -994,13 +994,13 @@ def test_bad_inputs_rejected(a):
 
     # E27 (2026-10-02): one machine, serial; the excess over the horizon is an algorithmic reduction, never a machine count
     # referee verifier 2026-10-04 (T3, G8)
-    r"so $\Sigma(72\times 3)$ under $H_{\rm KS}$ would sit on a coarse, confined lattice.",
+    r"so $\Sigma(72\times 3)$ under $H_{\rm KS}$ would give a coarse, confined lattice.",
     r"The Hamiltonian limit moves freezing to stronger coupling, and freezing persists in that limit~\cite{arxiv_2609_07886}, so",   # AUD1121-5b 2026-11-21: the paper shows persistence only; the direction is uncited by ruling (E)
     # quench thermal route (author ruling 2026-10-05)
     r"\cite{arxiv_cond-mat_9403051,arxiv_0708_1324,arxiv_1509_06411,arxiv_0902_0927}",
-    r"\cite{arxiv_2303_14264,arxiv_2308_16202}",
+    r"\cite{arxiv_2303_14264,arxiv_2308_16202,arxiv_2610_36608,Vaia_2026_D3_ETH}",
     r"$Z_2$ gauge theory up to $5\times 3$, $2T$ up to $2\times 2$ and a $Z_2$-plus-staggered-fermion chain of $16$ sites",
-    r"reproduces canonical local observables to $1$--$4\%$ ($6\%$ on $3\times 3$) within $t\approx 0.6$--$2.5/T$",
+    r"reproduce canonical local observables to $1$--$4\%$ ($6\%$ on $3\times 3$) and the $k_{\min}$ decay rate",
 ])
 def test_tex_still_states_the_inputs(phrase):
     text = TEX.read_text()

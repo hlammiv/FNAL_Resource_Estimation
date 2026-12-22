@@ -1537,7 +1537,7 @@ PHRASES = [
     r"Its $22$ ancillas apply the hopping term on two links at once",
     # 2033
     r"The magnetic term is $3.5\times 10^{3}$ T per link per step~\cite{arxiv_2511_17437}",   # 2026-12-20: was 6.1e3
-    r"at 7 T per Toffoli without a circuit",   # 2026-12-20: the held electric floor
+    r"With no circuit it stays at 7 T per Toffoli.",   # 2026-12-20: the held electric floor
     r"and with no spare qubits it stays at 7 T per Toffoli",   # 2026-12-20: the held static dipole
     r"whose compiled Fourier transform we keep at 7 T per Toffoli",   # 2026-12-20: the 2O U_FFT (216 T, not whole Toffolis)
     # r19 (E21 (1)): the color squish held per link; the undo drawn in the draft but not counted there
@@ -1548,7 +1548,7 @@ PHRASES = [
     r"$\mathcal{A}\sim 0.05$--$0.2$",
     r"systematics not quantified, against Lund-string tunes",   # referee SR-ch6-2 (2026-11-09): the 32--36% / 38--42% quadrature bands are retired
     r"20\%/bin stat., systematics not quantified;",   # referee SR-ch6-2: box FCC row
-    r"planning values, not error bars: $\mathcal{O}(a^2)$ $\sim 10$--$20\%$ at $a{=}0.1$ fm, $\sim 30\%$ at transverse extent $L_\perp{=}4a$",   # referee SR-ch6-2: box Systematics line
+    r"planning values: $\mathcal{O}(a^2)$ $\sim 10$--$20\%$ at $a{=}0.1$ fm, trend $\mathcal{O}(1)$, $\sim 30\%$ at transverse extent $L_\perp{=}4a$",   # referee SR-ch6-2: box Systematics line
     # boxes
     r"Logical qubits & $230$ \\",   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
     # R16 sweep: the 2028 register split and step breakdown live in the plug-in prose (pinned above)
@@ -1579,7 +1579,7 @@ PHRASES = [
     r"subgroup difference $5\%$ assumed at $\Sigma(72{\times}3)$",   # re-pinned 2026-11-09 (referee cards): the 5% now sits in the Systematics box row as an assumption
     r"Static dipole $\mathrm{Im}\,V$ & $\Sigma(216{\times}3)$ $H_I$ $3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $653$ shots, $50$--$86$ d \\",   # MD1117-21 2026-11-17: was 'First: $\mathrm{Im}\,V$, one temperature & static dipole, ...';   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
     r"Light-like dipole $\hat q$ & $2O$ $3{\times}3{\times}5$: $912$ LQ, $1.1$--$3.0\times 10^{8}$ T, $405$ shots, $0.7$--$1.2$ d \\",   # 2026-12-20: was 1.4--4.0e8 T, 0.9--1.6 d   # MD1117-21 2026-11-17: was 'First: $\hat q$, one temperature & light-like, ...';
-    r"$7.5\times 10^{4}$--$1.2\times 10^{6}$ shots, ${\geq}\,12$--$2600$ yr \\",   # 2026-12-20: was 11--1400 yr   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
+    r"$7.5\times 10^{4}$--$1.2\times 10^{6}$ shots, ${\geq}\,16$--$3200$ yr \\",   # 2026-12-20: was 11--1400 yr   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
     r"$\sim 130$: $2$ sampling configurations ($2$ pair energies, one spacing); $120$ fragmentation ($10{\cdot}4{\cdot}3$); $2$ dipole rows $\times$ $3$ temperatures \\",
 ]
 
@@ -1876,7 +1876,7 @@ def test_tex_states_the_conventions():
     assert text.count("7 T per Toffoli") == 3               # the held electric floor, static dipole and 2O U_FFT (2026-12-20)
     assert text.count(r"$1.15\log_2(1/\epsilon)$ T per rotation") == 0   # E20: no slope-only price anywhere
     assert text.count("papers' convention") == 0             # R16 sweep: the convention lives in the plug-in sentence
-    assert "stated lower bound for one" in text   # r26: 'floor' -> 'lower bound' (editorial); the box tag moved to the omission sentence (style pass 2026-10-08)
+    assert "the lower bound that paper states for one" in text   # r26: 'floor' -> 'lower bound' (editorial); the box tag moved to the omission sentence (style pass 2026-10-08)
     assert text.count(r"$1\,\mu$s per T gate") == 0   # 2026-12-20: the 2028 box wall is depth-limited and drops it; re-pinned 2026-11-12 (batch 6): 'T-gate' -> 'T gate' in the three pins here  # MD1117-20b 2026-11-17: was == 2, the campaign row dropped it
     assert text.count(r"\cite{arxiv_2409_17349}") == 1      # round-E ruling E1: the published structure
     assert r"s/shot, depth-limited; Ch.~\ref{ch:overview})" in text   # 2026-12-20: was 'at 1 us per T gate; Ch. 1)'

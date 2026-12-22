@@ -540,7 +540,7 @@ def test_2028_depth_and_factories():
     # style pass 2026-10-08: the T-depth arithmetic and the box's 'single-config demo' wording went (prose anchors retired)
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "A shot can thus feed at most $2.6$--$4.8$ factories"
     # retired 2026-11-18: 'A shot thus cannot feed the ten factories ...' cut by RV1118-4c (depth-bound pointer instead)
-    for s_ in ("a shot is depth-bound at $75$--$81\\,$ms",
+    for s_ in ("a shot is depth-limited at $75$--$81\\,$ms",
                "$6.5$--$7.1$ h with two to three factories and $9.7$--$14$ h with one"):   # re-pinned 2026-11-12 (batch 6): sentence reworded, numbers unchanged
         assert s_ in tex, s_
 
@@ -605,7 +605,7 @@ def test_2033_per_shot_t():
     assert near(R33.epsilon_l[0], 0.1 / R33.hard_ops[0], 1e-12)           # 4.695e-10, printed '<~ 4.7e-10'
     assert near(R33.epsilon_l[0], 4.7e-10, 0.002)
     # style pass 2026-10-08: box row is now the number only; '(derived here)' anchor retired
-    assert "$\\lesssim 4.7\\times 10^{-10}$ ($3.7\\times 10^{-10}$ for the Banks--Casher row) \\\\" in TEX   # MD1117-9 2026-11-17: was '...row; 0.1 expected faults per shot)'
+    assert "$\\lesssim 4.7\\times 10^{-10}$ ($3.7\\times 10^{-10}$ for the Banks--Casher row) if faulty shots fail, else $3\\times 10^{-13}$ \\\\" in TEX   # MD1117-9 2026-11-17: was '...row; 0.1 expected faults per shot)'
     # E29 verifier: the box eps_l covers the Banks-Casher row at d = 640 (INSTANCE_ROWS value)
     assert round(0.1 / I33["bc_t_per_shot"][1], 11) == 3.7e-10
     assert "on a coarser $a\\!\\approx\\!0.15\\,$fm ensemble of the same $8^3{\\times}16$ size, five configurations at $30\\%$:" in TEX   # MD1117-13 2026-11-17: was 'at $a\\!\\approx\\!0.15\\,$fm, five ...'
@@ -771,7 +771,7 @@ def test_e27_no_multiple_machines_in_tex_or_model():
     # 'machines' survives only as the successive hardware generations ('10^3- and 10^4-LQ machines')
     assert all(low[max(0, i.start() - 3):i.start()] == "lq " for i in re.finditer(r"\bmachines\b", low))
     assert low.count("machines") <= 1
-    assert "The campaign runs serially on one machine and is depth-bound" in TEX   # re-pinned 2026-11-12 (batch 6): reworded, F* definition appended
+    assert "The campaign runs serially on one machine and is depth-limited" in TEX   # re-pinned 2026-11-12 (batch 6): reworded, F* definition appended
     assert "\\textbf{Wall time} & $75$--$81\\,$ms per shot; $6.5$--$7.1$ h for one configuration \\\\" in TEX                  # boxes carry final numbers only (E29)  # MD1117-20 2026-11-17: was '$6.5$ h on one machine for ...'
     # style pass 2026-10-08: 'horizon' sentence went (prose anchor retired)
     s = m.Assumptions()
@@ -796,7 +796,7 @@ def test_2033_qme_alternative():
 
 
 def test_2033_uncertainty_budget():
-    assert "one configuration, $30\\%$ on $P$" in TEX and "three configurations, $20\\%$ on $P$" in TEX
+    assert "one configuration, $30\\%$ on $P$" in TEX and "three configurations at $20\\%$ each" in TEX
     assert I33["rel_first"] == 0.30 and I33["rel_campaign"] == 0.20
     assert I33["n_cfg_first"] == 1 and I33["n_cfg_campaign"] == 3
 
@@ -1039,7 +1039,7 @@ def test_referee_h2_svt_readout_identity_and_hvp_estimate():
     assert np.allclose(svt, p0 * am * Minv)
     P = np.mean(np.sum(np.abs(svt) ** 2, axis=0))
     assert near(P, p0 ** 2 * am * c, 1e-10)
-    assert "Normality alone is not enough" in TEX and "nothing is postselected" in TEX
+    assert "Normality alone does not give this identity" in TEX and "nothing is postselected" in TEX
     # HVP: noise-matched loops need V_F var / (p0 am)^2 per configuration, ~8e12 at 48^3x96, kappa = 1e3
     assert near(ICD["am_production"], 4 / 999, 1e-12) and ICD["v_f_production"] == 3 * 48 ** 3 * 96
     assert near(ICD["hvp_noise_matched_shots_per_cfg"], 7.95e12, 0.001)

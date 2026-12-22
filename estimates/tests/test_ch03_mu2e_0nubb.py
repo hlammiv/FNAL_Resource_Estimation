@@ -600,7 +600,7 @@ def test_2028_shots_and_wall_time(r28, tex):
         assert "$\\sim 5$--$32$ min (Hadamard test) or $\\ge 28$ s (MLAE bound, $D=10^{2}$);" in tex   # 4-T AND and cap: was 45 s (4--29 min, 35 s)
         assert "$\\sim 0.18\\,$s per MLAE circuit" in tex                     # 4-T AND and cap: was 0.11 (0.086)
         assert ("Wall times assume AND trees, with $10\\,\\mu$s per layer of uncomputation measurements. "
-                "The explicit circuit's ladders give $10$--$83$ min.") in tex    # 2026-12-20: was F^*=7 and 5--42 min   # MD1117-20 2026-11-17: was '... $D=10^{2}$) on one machine' (stated once in Ch. 1)
+                "The explicit circuit uses Toffoli ladders instead, which gives $10$--$83$ min.") in tex    # 2026-12-20: was F^*=7 and 5--42 min   # MD1117-20 2026-11-17: was '... $D=10^{2}$) on one machine' (stated once in Ch. 1)
         # restructure 2026-10-22: the timing convention parenthetical left the box row; the sentence after the box carries it
         # the 0.1 ms is sourced in the chapter (r17 verifier); the 1 ms bound is retired (r25)
         # CUT-pinned (H. Lamm 2026-11-11): the wall-time sentence restating the overview schedule was cut (anchor retired)
@@ -830,13 +830,13 @@ def test_mlae_as_printed(tex):
     # E30 cap pass: the Grover-iterate and reflection-register itemization is condensed to its totals
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "$3$ above $D=128$"
-    for frag in ("the T budget allows $m_{\\max}=13$ at "
+    for frag in ("the 2028 target allows $m_{\\max}=13$ at "
                  "$D=10^{2}$ and only the plain test above $D=418$",   # re-pinned 2026-12-20 (4-T AND)
                  "MLAE circuits at $D=10^{2}$ ($m_{\\max}=11$, $8.3\\times 10^{4}$ T each)",   # longest circuit, now box only
                  # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "$0.035$ rad from the edge"
                  # R3 (2026-12-20): the one-branch bound holds at m = 11 and not at 13, so the cap
-                 "The bound on $\\langle\\hat{\\mathcal{O}}\\rangle$ does so at $m=11$ but not $13$, so we cap "
-                 "$m_{\\max}$ at $11$.",
+                 "The bound on $\\langle\\hat{\\mathcal{O}}\\rangle$ does so at $m=11$ but not $13$, so we limit "
+                 "$m_{\\max}$ to $11$.",
                  "$(\\lambda/|\\langle\\hat{\\mathcal{O}}\\rangle|)^2(\\epsilon\\,m_{\\max})^{-2}$ circuits per operator",
                  "\\cite{arxiv_1904_10246,arxiv_2012_03348}"):
         assert frag in tex, frag
@@ -1204,8 +1204,8 @@ def test_simplified_0nubb_rows(a, r33, tex):
     # follow the vocabulary of rule 12 (readout -> estimate, resonant drive -> resonant transition); numbers unchanged
     for frag in ("are $5.17$ and $4.26$ MeV, against the measured $4.28$ and $3.00$ MeV~\\cite{ENSDF}",
                  "KB3G is the conservative choice in the truncated spaces", "\\cite{arxiv_nucl-th_0012077}",   # MD1117-7 2026-11-17: was 'so KB3G is the conservative choice'
-                 "$74$--$174$ LQ, $0.72$--$1.5\\times 10^{9}$ T, projection estimate: $2.5$--$5.1$ years",   # re-pinned 2026-11-13
-                 "At the KB3G gaps the full $pf$ pair needs $\\times 6.5$--$13$ the 2033 target per shot",   # MD1117-7 2026-11-17: was the box '($\\times 6.5$--$13$ at the model $0^+$ gaps)'; the prose carries it
+                 "$74$--$174$ LQ, $0.72$--$1.5\\times 10^{9}$ T, no filter factor: $2.5$--$5.1$ years",   # re-pinned 2026-11-13
+                 "At the KB3G gaps the full $pf$ pair needs $6.5$--$13$ times the 2033 target per shot",   # MD1117-7 2026-11-17: was the box '($\\times 6.5$--$13$ at the model $0^+$ gaps)'; the prose carries it
                  "with $\\lambda/|M|\\approx 197$ and an overlap of $0.98$",
                  "$\\lambda/|M|\\approx 1.4\\times 10^{3}$ and thus $30\\%$ on $|M|$ takes at least $5.5\\times 10^{6}$ shots, or $1100$--$2300$ years",
                  "With per-shot variance $0.45$ in the same ground state",   # 2026-10-09: computed in USDB
@@ -1577,7 +1577,7 @@ def test_insertion_share_and_moru_wording(a, tex):
         # $^{82}$Se/Kr: $\\times 9.9$--$41$', '$^{100}$Mo/Ru: $\\times 51$--$100$ ...') became one row pointing to Table 3.1;
         # tex checks retired, the multiples stay pinned on the model (printed() above) and in the survey-table test
         assert "Above the 2033 target & valence-space $0\\nu\\beta\\beta$ pairs $\\times 9.9$--$170$ on state prep (Table~\\ref{tab:ch03_survey})" in tex
-        assert "measured $0^+$ gaps of $0.70$ and $1.13$ MeV~\\cite{ENSDF} put it at $\\times 51$--$100$" in tex
+        assert "measured $0^+$ gaps of $0.70$ and $1.13$ MeV~\\cite{ENSDF} put it at $51$--$100$ times" in tex
         assert "co-design target at every plausible spectral gap" not in tex and "$\\times 880$" not in tex
 
 

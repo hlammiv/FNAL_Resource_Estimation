@@ -981,7 +981,7 @@ def test_ruling_2026_10_11_text_hooks():
     assert "$10$ temperatures, all at $\\Delta\\theta_C=0.1$" in tex and "100$-point" not in tex and "$(T,\\Delta\\theta_C)$ scan" not in tex   # card RF3-ch8-M3, 2026-11-12
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "to a $\sim 2.6$~yr campaign at $r=1$ ($m_{\max}=16$)"
     assert r"$\Delta n$ wall times grow roughly as $(1+r)^2$" in tex and "5.5$~yr" not in tex
-    assert r"nucleation scan and first result ${\gtrsim}\,0.33$ yr; campaign ${\gtrsim}\,0.84$ yr, all without Gibbs preparation" in tex and r"scan $7.7$--$50$ yr" in tex and "$78$--$500$" not in tex and "3.8$ yr" not in tex and "$70$ yr" not in tex and "$14$ times" not in tex
+    assert r"nucleation scan and first result ${\gtrsim}\,0.33$ yr; campaign ${\gtrsim}\,0.84$ yr, all without Gibbs preparation" in tex and r"scan ${\gtrsim}\,7.7$--$50$ yr" in tex and "$78$--$500$" not in tex and "3.8$ yr" not in tex and "$70$ yr" not in tex and "$14$ times" not in tex
     assert r"$S_{\rm int}=1.6\times 10^{-2}$ on the 15-site axis at $t_{\max}$" in tex and r"$2.6\times 10^{3}$ queries" in tex
     # card RV1118-8a rev 3 (2026-11-20): the nucleation circuits moved to a lattice that holds a critical bubble
     assert r"\lambda\approx 0.085\,m_\phi" in tex and r"periodic $12\times 10$ lattice at $a m_\phi=1$" in tex
@@ -989,7 +989,7 @@ def test_ruling_2026_10_11_text_hooks():
     assert "stays finite at $T_c$" not in tex and r"\sigma\approx 1.3" not in tex and "that of this coarse lattice" in tex
     assert r"nucleation on periodic $12\times 10$, $a m_\phi{=}1$" in tex and r"$\Gamma/V$ to 20\% at two supercooled points" in tex
     assert r"($6\times 10^{4}$ at the second point) at two times per point" in tex
-    assert r"first result $2.3$--$15$ yr" in tex and "at two supercooled points, with exponential decay assumed" in tex
+    assert r"first result ${\gtrsim}\,2.3$--$15$ yr" in tex and "at two supercooled points, with exponential decay assumed" in tex
     assert "$3$--$20$ sweeps" in tex and "the mixing time is unknown" not in tex
 
 
