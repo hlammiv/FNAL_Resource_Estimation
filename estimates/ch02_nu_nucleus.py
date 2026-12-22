@@ -4,6 +4,7 @@ Reproduces applications/app01_neutrino_nucleus.tex after the accepted 2026-10-04
 INPUTS AND SOURCES
 2028: explicit 36-qubit circuits in applications/ch02_neutrino_nucleus/neutrino_feasibility.
 2033: 908-qubit construction in applications/ch02_neutrino_nucleus/2033_model_study/TRITON.md.
+The exported registers are 37 and 909 LQ: each study register plus one synthesis ancilla (REGISTER_STUDY below).
 Both include deterministic preparation. Since the ruling of 2026-12-20 (R1) every Toffoli is a temporary AND at
 4 T with measured uncompute at 0 T where the register has the clean qubit (toffoli_T below). Since the 2026-10-12 ruling the
 rotations are priced with the report convention (randomized BRS fit at eps_syn = 1e-2 per circuit,
@@ -42,6 +43,27 @@ class Assumptions(legacy.Assumptions):
     coherent_synthesis_allowance: Tagged = Assumed(.005, "The chapter authors' study convention (sensitivity only since the "
         "2026-10-12 ruling): coherent leading Ross-Selinger synthesis, delta_syn = 0.005 shared among N_R rotations; "
         "reproduces the study files' T_RS_leading_estimate / leading_T", "app01:eq:nu_synthesis (pre-2026-10-12)")
+    fault_bias_tolerance: Tagged = Assumed(.02, "The 2033 target holds the fault bias to the statistical tolerance of "
+        "one estimate, eta = 0.02. The bias model assumes that a hard fault anywhere in a shot randomizes the Hadamard "
+        "ancilla, so a faulty shot reads +1 or -1 with mean zero. No fault-propagation or noise simulation backs this. "
+        "Card R4-ch02-N02, 2026-12-21", "app01:2033 target, 'to hold the fault bias below +-0.02'")
+
+
+# Card R4-ch02-N02 (2026-12-21): the second error rate of the 2033 target, "<~ 1.5e-10 to hold the fault bias below
+# +-0.02". Assumption (fault_bias_tolerance above): a hard fault randomizes the Hadamard ancilla. A shot has a fault
+# with probability p = N_T eps_l to first order, so the measured mean is (1 - p) C and the complex fault bias is
+# p |C|. Holding it below eta needs eps_l <= eta / (|C| N_T) at each time. |C| is the exact finite-volume correlator
+# of the study, applications/ch02_neutrino_nucleus/2033_model_study/triton_results.json (rows at dt = 0.002, key
+# 'exact', by step count). The test compares these constants with that file. Using |C| for one component is
+# conservative, since |Re C| and |Im C| are at most |C|.
+TRITON_EXACT_CORRELATOR = {25: (0.8770216686677054, -0.33754379946385143),     # tau = 0.05 MeV^-1
+                           50: (0.666322244710466, -0.5301204101711212),       # tau = 0.10
+                           100: (0.26461165649797885, -0.5925906468155218)}    # tau = 0.20
+
+
+def fault_bias_eps_l(eta, c_abs, n_t):
+    """Largest eps_l that keeps the fault bias N_T eps_l |C| below eta (card R4-ch02-N02, 2026-12-21)."""
+    return eta / (c_abs * n_t)
 
 
 def counts(era, steps):
@@ -149,6 +171,15 @@ def model(a,era):
         depth_ratio_2028=CIRCUIT_DEPTH_WALL_2028_S[1]/CIRCUIT_SERIAL_WALL_2028_S
         inter.update(depth_ratio_2028_circuit=depth_ratio_2028,
                      wall_campaign_at_2028_depth_ratio_yr=wall_campaign*depth_ratio_2028/(365.25*86400))
+        # R4-ch02-N02 (2026-12-21): eps_l that holds the fault bias below eta at each time. The deepest circuit binds.
+        eta=a.fault_bias_tolerance.lo
+        c_abs=[math.hypot(*TRITON_EXACT_CORRELATOR[n]) for n in steps]                 # 0.9397, 0.8515, 0.6490
+        eps_bias=[fault_bias_eps_l(eta,c,t) for c,t in zip(c_abs,costs)]               # 3.03e-10, 2.04e-10, 1.49e-10
+        inter.update(fault_bias_tolerance=eta,correlator_abs_by_time=c_abs,eps_l_fault_bias_by_time=eps_bias,
+                     eps_l_fault_bias=min(eps_bias),
+                     fault_bias_at_fault_budget=a.fault_budget.lo*c_abs[-1],          # 0.065 at eps_l = 0.1/N_T
+                     fault_bias_model='a hard fault randomizes the Hadamard ancilla: bias = N_T eps_l |C| '
+                                      '(first order, exact |C| of triton_results.json). Card R4-ch02-N02, 2026-12-21')
         nfirst=2*math.ceil(2*math.log(4/.05)/.05**2)
         first_T=nfirst*costs[1]
         inter.update(first_result_shots=nfirst,first_result_T=first_T,

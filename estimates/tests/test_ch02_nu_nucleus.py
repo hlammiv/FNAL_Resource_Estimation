@@ -145,3 +145,38 @@ def test_2033_campaign_at_the_2028_depth_ratio():
     tex = Path(m.__file__).resolve().parents[2] / 'applications' / 'app01_neutrino_nucleus.tex'
     if tex.exists():
         assert "the 2033 campaign fits the window at about $2.5$ yr" in tex.read_text()
+
+
+def test_2033_fault_bias_threshold():
+    """Card R4-ch02-N02 (2026-12-21): the 2033 target's '<~ 1.5e-10 to hold the fault bias below +-0.02' is
+    eta / (|C| N_T) with eta = 0.02, on the assumption that a hard fault randomizes the Hadamard ancilla. |C| is the
+    exact correlator of the stored study run (triton_results.json, dt = 0.002) and N_T the model's count at each time."""
+    a = m.Assumptions()
+    r = m.model(a, '2033'); i = r.intermediates
+    d = read('editorial_review/2033_model_study/triton_results.json')
+    exact = {row['steps']: row['exact'] for row in d['rows'] if row['dt'] == .002}
+    assert sorted(exact) == list(i['steps']) == sorted(m.TRITON_EXACT_CORRELATOR)
+    assert a.fault_bias_tolerance.prov.value == 'assumed' and i['fault_bias_tolerance'] == .02
+    for n, c, nt, e in zip(i['steps'], i['correlator_abs_by_time'], i['costs_by_time'], i['eps_l_fault_bias_by_time']):
+        assert m.TRITON_EXACT_CORRELATOR[n] == pytest.approx(tuple(exact[n]), rel=1e-12)
+        assert c == pytest.approx(math.hypot(*exact[n]), rel=1e-12)
+        assert e == pytest.approx(.02 / (c * nt), rel=1e-12)
+    # the deepest circuit binds: 3.03e-10, 2.04e-10, 1.49e-10
+    assert [round(e / 1e-10, 2) for e in i['eps_l_fault_bias_by_time']] == [3.03, 2.04, 1.49]
+    assert i['eps_l_fault_bias'] == min(i['eps_l_fault_bias_by_time']) == i['eps_l_fault_bias_by_time'][-1]
+    assert i['eps_l_fault_bias'] == pytest.approx(1.4912e-10, rel=1e-4) and round(i['eps_l_fault_bias'] / 1e-10, 1) == 1.5
+    assert i['correlator_abs_by_time'][-1] == pytest.approx(0.64899, rel=1e-4)
+    # tighter than the 0.1-fault rate 4.8e-10, where the same model gives a bias of 0.065
+    assert i['eps_l_fault_bias'] < r.epsilon_l[0]
+    assert round(i['fault_bias_at_fault_budget'], 3) == 0.065
+    assert i['fault_bias_at_fault_budget'] == pytest.approx(r.epsilon_l[0] * r.hard_ops[0] * i['correlator_abs_by_time'][-1])
+    # the first-order form and the Poisson form 1 - exp(-N_T eps_l) print the same value
+    poisson = -math.log(1 - .02 / i['correlator_abs_by_time'][-1]) / r.hard_ops[0]
+    assert round(poisson / 1e-10, 1) == 1.5
+    # the threshold responds to the tolerance input and leaves the headline alone
+    b = m.model(m.Assumptions(fault_bias_tolerance=m.Assumed(.01)), '2033')
+    assert b.intermediates['eps_l_fault_bias'] == pytest.approx(i['eps_l_fault_bias'] / 2)
+    assert b.hard_ops == r.hard_ops and b.epsilon_l == r.epsilon_l
+    tex = Path(m.__file__).resolve().parents[2] / 'applications' / 'app01_neutrino_nucleus.tex'
+    if tex.exists():
+        assert r"{\lesssim}1.5\times10^{-10}$ to hold the fault bias below $\pm0.02$" in tex.read_text()

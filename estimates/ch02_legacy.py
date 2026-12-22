@@ -1,6 +1,15 @@
 # HISTORICAL MODEL: superseded 2028/2033 instances; only codesign scaling remains active.
-"""Ch. 2 — Neutrino–nucleus response (DUNE). Reproduces the LQ and hard-op numbers of
+"""Ch. 2: neutrino-nucleus response (DUNE). The model behind an earlier text of
 applications/app01_neutrino_nucleus.tex.
+
+STATUS (card R4-ch02-N06, 2026-12-21)
+  The chapter's 2028 benchmark and 2033 target are computed in ch02_nu_nucleus.py (37 and 909 LQ, 2.77e4 and
+  2.07e8 T). The 2028 and 2033 sections of this file describe the superseded instances (170 and 141 LQ) and are
+  history. Only the codesign era is read by the report: ch02_nu_nucleus.model(a, 'codesign') calls
+  _model_codesign here. It exports 800-1000 LQ and 9.53e12-2.83e13 T per shot for converged-basis 12C, with the
+  two-body Pauli strings counted as Ch. 3 counts them (converged_strings, card RV1118-2b, 2026-11-18). The earlier
+  N_orb^4/2 count gave 1.69e12-5.51e12 T and is retired for this row. The app01:NNN line references below point at
+  the earlier chapter text and do not line up with the present file.
 
 Three eras, three routes:
   2028      route (i)   second-quantized chiral EFT, JW, Trotter; DERIVED in prose
@@ -18,8 +27,9 @@ Three eras, three routes:
                         (R12, apply_log/r12_ch02.md).
                         Every composed T number (insertion/amplification schedule) stays STATED:
                         the chapter says it is the authors' composition, not itemized.
-  codesign  route (i)   converged-basis 12C, N_orb 150-200; DERIVED in prose with the
-                        same per-step formula and N_Trotter = 200.
+  codesign  route (i)   converged-basis 12C, N_orb 150-200 (Assumed), N_Trotter = 200 (Assumed). Strings
+                        per step from the Ch. 3 structured counts (converged_strings), then the same
+                        rotation count and synthesis rule as route (i).
 
 Revised after the adversarial verification pass (see NEEDS_AUTHOR.md): the 12C
 lambda scaling now starts from the stated lambda = 19.1 GeV (not from the 29.3 MeV bin,
@@ -35,14 +45,19 @@ Stated-vs-derived diffs) is emitted in `intermediates`.
 
 INPUTS AND SOURCES
   N_orb (2028)            10          app01:125,196  active 0s-0p-1s0d on A=4 (Stated)
-  Pauli strings / step    N_orb^4/2   arxiv_2312_05344 via app01:106 (Cited)
+  Pauli strings / step    N_orb^4/2   arxiv_2312_05344 via app01:106 (Cited). Used by the superseded 2028
+                          instance, the N_orb = 20 exploratory space and the route-(i) 40Ar comparison.
+                          Converged 12C (codesign) instead uses converged_strings(N_orb): the Ch. 3 counts
+                          1,944,122,242 at 165 orbitals (e_max = 8) and 14,842,974,100 at 286 orbitals
+                          (e_max = 10), interpolated as N_orb^3.696. That gives 1.367e9 strings at N_orb = 150
+                          and 3.958e9 at 200, which is 5.4 and 4.9 times N_orb^4/2 (RV1118-2b, 2026-11-18).
   T per R_Z               RUS fit 1.15 log2(1/eps_rot) + 9.2   bocharovRoettelerSvore2015,campbell2017
                                       (the chapter's formula, common.t_per_rotation "rus"; Cited).
   eps_rot                 sqrt(eps_syn / N_rot) per circuit, eps_syn = 1e-2 per shot: ruling R-TOL
                           (H. Lamm, 2026-09-29; common.eps_rot_for). N_rot = synthesized rotations in
                           ONE shot of that circuit: 5e3 (2028 chiral) -> 1.414e-3, 20.086 T;
                           3e3 (pionless, implied 1e3/step x 3) -> 1.826e-3, 19.662 T;
-                          5.0625e10-1.6e11 (codesign) -> 4.444e-7-2.5e-7, 33.467-34.421 T.
+                          2.734e11-7.916e11 (codesign) -> 1.913e-7-1.124e-7, 34.866-35.748 T.
                           Replaces the fixed eps_gs = 1e-4 and the '~30 T' (RUS 24.5, rounded up).
                           The compiled SU(3) papers use the slope-only 1.15 log2(1/eps) (emitted
                           for comparison only).
@@ -61,10 +76,12 @@ INPUTS AND SOURCES
                           before R8. Plus shot_overhead_s = 0.1 ms per shot (init, readout, decode).
                           R9 (2026-10-02) renamed logical_cycle_s -> t_gate_s; values unchanged.
   one machine             ruling E27 (H. Lamm, 2026-10-02): every wall time is serial on ONE machine.
-                          No machine count enters. Co-design: 1.72e4-1.12e5 yr serial (printed
-                          '~1.7e4-1.1e5'); 5 years holds 28-93 whole shots; cost reduction to fit = serial
-                          years / 5 = 3436-22338 (printed '~3e3-2e4x'), an algorithmic/co-design reduction,
-                          not a machine count. The R8 multi-machine fields are retired (RETIRED_E27).
+                          No machine count enters. Co-design: 9.67e4-5.74e5 yr serial, 5 years holds 5-16
+                          whole shots, and the reduction needed to fit is serial years / 5 = 1.93e4-1.15e5,
+                          an algorithmic/co-design reduction, not a machine count. The present chapter prints
+                          none of these three. The earlier text printed '~1.7e4-1.1e5' yr, '28-93' shots and
+                          '~3e3-2e4x' from the N_orb^4/2 count (kept as the *_stated fields, R4-ch02-N06).
+                          The R8 multi-machine fields are retired (RETIRED_E27).
   shot framing (r25)      rulings R1/R2 (H. Lamm, 2026-10-02) and the shot audit (shot_audit.json, Ch. 2):
                           QPE drops each shot into one bin, so a bin of weight p reaches relative error eps
                           after (1-p)/(p eps^2) shots per (shell, component). 2033 4He: 5% only on bins with
@@ -91,10 +108,15 @@ INPUTS AND SOURCES
                           W_q = 12 app01:137 (Stated); W_q = 13 for 12C app01:152,234 (Stated)
   box sides               4.2 / 5.6 / 7.0 fm for 3^3 / 4^3 / 5^3   app01:137,150 (Stated);
                           hbar c = 197.327 MeV fm (PDG)
-  N_orb (converged 12C)   150-200     app01:65,166 (Stated); N_orb (16O) 200-300 app01:94
+  N_orb (converged 12C)   150-200     app01 12C scaling paragraph (Assumed, no convergence study on record,
+                          card R4-ch02-N01, 2026-12-21)
+  N_orb (16O)             200-300     app01:94 (Stated)
   sigma (DUNE)            10 MeV      app01:90,145 (Stated) -> tau_max = 1/sigma = 100 GeV^-1
-  N_Trotter (codesign)    200         app01:166 (Stated; step 0.5 GeV^-1 not derived)
-  N_anc                   200         app01:94: 16O 800-1200 system -> 1000-1400 LQ (Stated)
+  N_Trotter (codesign)    200         app01 12C scaling paragraph (Assumed, step 0.5 GeV^-1, no step-error
+                          bound on record, card R4-ch02-N01, 2026-12-21)
+  N_anc                   200         the chapter's 800-1000 LQ is 4 N_orb + 200 (Assumed, no workspace
+                          itemization on record, card R4-ch02-N01, 2026-12-21). It came from the earlier
+                          text's 16O row, app01:94: 800-1200 system -> 1000-1400 LQ.
   N_anc bracket           100-300     app01:90 (Stated)
   configurations          5 comp x 5-10 q x 3 nuclei ~ 1e2 app01:279 (Stated)
   tau grid (codesign)     Nyquist step pi/q0_max at |q0| <= 1 GeV (app01:166): 3.14 GeV^-1, ceil(100/3.14) = 32
@@ -118,7 +140,8 @@ WHAT IS NOT DERIVED HERE
   registers from 4 modes/site, the V^2 scaling the +1-cube factor implies, the kinematic
   coverage from the box side) and records the rest as-is. Because the 2033 T is Stated it
   does not respond to lattice size or W_q; the +1-bit response is emitted separately.
-  Also Stated: N_Trotter = 200 (codesign), the route-(i) 40Ar extrapolation.
+  Also not derived: N_orb = 150-200, N_Trotter = 200 and N_anc = 200 for the codesign row (Assumed, card
+  R4-ch02-N01, 2026-12-21), and the route-(i) 40Ar extrapolation (Stated).
   R12: the 40Ar evolution (5.9e7-5.9e8 T, derived here from 2507.22814 Thm. 5 at 7 T per Toffoli), the
   8^3 comparison (Tab. 5 of 2507.22814: 10x T, 6.2x qubits at t_dw; 28x T at t_cross) and the
   first-quantized register form A ceil(log2 4 N_orb) are now Cited/derived; '~700 LQ first-quantized'
@@ -383,15 +406,32 @@ class Assumptions:
     ar_window_MeV: Tagged = Stated((10, 100), f"{TEX}:156,247", "'Delta omega = 10-100 MeV'")
     # ---- co-design: converged 12C, route (i) ----------------------------------------
     n_orb_explore: Tagged = Stated(20, f"{TEX}:166", "'exploratory N_orb=20 active space'")
-    n_orb_conv: Tagged = Stated((150, 200), f"{TEX}:65,166", "'N_orb ~ 150-200 needed for a converged A=12 response'")
+    # Card R4-ch02-N01 (2026-12-21): n_orb_conv, n_trotter_codesign and n_anc were tagged Stated against lines of an
+    # earlier chapter text. No derivation or published source for any of them was found, so each is Assumed.
+    n_orb_conv: Tagged = Assumed((150, 200), "'converged-basis 12C in N_orb = 150-200 orbitals'. Working assumption. "
+                                 "No file in the repository shows that 150-200 orbitals converge the A = 12 response. "
+                                 "The abstract of the no-core estimate the chapter cites beside it (arxiv_2607_21563) "
+                                 "does not state it either (checked 2026-12-21). The range holds one full oscillator "
+                                 "space, e_max = 8 with (e+1)(e+2)(e+3)/6 = 165 orbitals and 4 x 165 = 660 modes, which "
+                                 "is the lower anchor of the Ch. 3 string count (CH03_STRINGS). N_orb = 150 lies below "
+                                 "that anchor, so converged_strings extrapolates there. No derivation on record, card "
+                                 "R4-ch02-N01, 2026-12-21", f"{TEX}:12C scaling paragraph")
     n_orb_16o: Tagged = Stated((200, 300), f"{TEX}:94", "'16O needs N_orb ~ 200-300'")
     n_orb_ar_route_i: Tagged = Stated((250, 500), f"{TEX}:96,119", "'A=40 implies N_orb ~ 250-500'")
     t_ar_route_i: Tagged = Stated((1e13, 5e14), f"{TEX}:119", "'~1e13-5e14 T-gates per shot' (R-TOL; was 1e13-4e14 "
                                   "at 30 T per R_Z); derived 1.37e13-4.75e14")
     tau_max_GeVinv: Tagged = Stated(100, f"{TEX}:90,166", "'tau_max ~ 1/sigma ~ 100 GeV^-1'; model derives it from sigma_dune_MeV")
-    n_trotter_codesign: Tagged = Stated(200, f"{TEX}:166", "'in N_Trotter ~ 200 steps'; step size not derived")
+    n_trotter_codesign: Tagged = Assumed(200, "'take 200 steps'. Working assumption. With tau_max = 1/sigma = "
+                                         "100 GeV^-1 the step is 0.5 GeV^-1 (trotter_step_GeVinv). No product-formula "
+                                         "error bound or step-size study for the chiral NN+3N Hamiltonian is on record, "
+                                         "and the chapter says the step accuracy still needs checking. The T count is "
+                                         "proportional to this value up to the logarithm in the T per rotation. No "
+                                         "derivation on record, card R4-ch02-N01, 2026-12-21", f"{TEX}:12C scaling paragraph")
     window_trunc_factor: Tagged = Stated(2, f"{TEX}:90,168", "'tau_max ~ 2/sigma ... doubling the Trotter depth'")
-    n_anc: Tagged = Stated(200, f"{TEX}:94", "16O: '800-1200 system qubits, ~1000-1400 LQ' implies N_anc = 200")
+    n_anc: Tagged = Assumed(200, "The chapter's 800-1000 LQ is 4 N_orb + 200. Working assumption. The 200 workspace "
+                            "and measurement qubits are not itemized in any file. The value came from the earlier "
+                            "text's 16O row, '800-1200 system qubits, ~1000-1400 LQ'. No derivation on record, card "
+                            "R4-ch02-N01, 2026-12-21", f"{TEX}:12C scaling paragraph")
     n_anc_bracket: Tagged = Stated((100, 300), f"{TEX}:90", "'ancilla budget N_anc ~ 100-300'")
     A_c: Tagged = Stated(12, f"{TEX}:58", "carbon-12")
     # R11b ch02-codesign-shots (c): Nyquist tau grid; the model derives 3.2-6.4e5 and checks the printed '~3-6e5'
@@ -399,19 +439,28 @@ class Assumptions:
     q0_max_GeV: Tagged = Stated(1.0, f"{TEX}:166,172", "'|q_0| <= 1 GeV' sets the Nyquist tau step pi/q0_max")
     horizon_yr: Tagged = Stated(5, f"{TEX}:139,185,273", "'5-year campaign horizon'")
     # E27: single-machine statements for the co-design campaign (derived in _model_codesign, checked in the test)
-    codesign_serial_yr: Tagged = Stated((1.7e4, 1.1e5), f"{TEX}:185", "'~1.7e4-1.1e5 years' serial on one machine "
-                                        "(3.2e5 x 19.6 d - 6.4e5 x 63.7 d = 1.718e4-1.117e5 yr)")
+    # R4-ch02-N06 (2026-12-21): the next three values are what the earlier chapter text printed from the retired
+    # N_orb^4/2 count. The present chapter prints none of them. They are kept as the *_stated comparison exports.
+    codesign_serial_yr: Tagged = Stated((1.7e4, 1.1e5), f"{TEX}:185", "'~1.7e4-1.1e5 years' serial on one machine in the "
+                                        "earlier text (3.2e5 x 19.6 d - 6.4e5 x 63.7 d, N_orb^4/2 strings). The model now "
+                                        "gives 3.2e5 x 110.3 d - 6.4e5 x 327.5 d = 9.67e4-5.74e5 yr (campaign_serial_yr). "
+                                        "R4-ch02-N06, 2026-12-21")
     codesign_shots_in_horizon: Tagged = Stated((28, 93), f"{TEX}:185,249", "'one machine completes 28-93 shots in "
-                                               "5 years' (whole shots: floor of 28.65 and 93.13)")
+                                               "5 years' in the earlier text (N_orb^4/2 strings). The model now gives "
+                                               "5-16 whole shots, the floor of 5.58 and 16.55 (shots_in_horizon_whole). "
+                                               "R4-ch02-N06, 2026-12-21")
     codesign_reduction: Tagged = Stated((3e3, 2e4), f"{TEX}:185,249", "'~3e3-2e4x' cost reduction to fit 5 years on "
-                                        "one machine (serial years / 5 = 3436-22338); an algorithmic/co-design "
-                                        "reduction, not a machine count")
+                                        "one machine in the earlier text (N_orb^4/2 strings). The model now gives serial "
+                                        "years / 5 = 1.93e4-1.15e5 (cost_reduction_for_horizon). An algorithmic/co-design "
+                                        "reduction, not a machine count. R4-ch02-N06, 2026-12-21")
     qubitized_toffoli: Tagged = Cited((4e14, 7e15), "arxiv_2607_21563", "app01:170 'e_max=8 (660 orbitals) ... at 0.01 MeV'")
     qubitized_precision_MeV: Tagged = Cited(0.01, "arxiv_2607_21563", "app01:170")
     rescale_bin_MeV: Tagged = Stated(30, f"{TEX}:171", "'rescaled to the ~30 MeV bin width'")
     eps_l_codesign: Tagged = Stated((2e-14, 6e-14), f"{TEX}:185",
-                                    "'<= 0.1 expected fault at 1.7-5.5e12 hard ops gives eps_l ~ 2-6e-14' (R3, R-TOL; was "
-                                    "'2-7e-14' at 1.5-4.8e12 T); 0.1/5.507e12 = 1.82e-14, 0.1/1.694e12 = 5.90e-14")
+                                    "'<= 0.1 expected fault at 1.7-5.5e12 hard ops gives eps_l ~ 2-6e-14' in the earlier "
+                                    "text (N_orb^4/2 strings). The present chapter prints no eps_l for 12C. The model now "
+                                    "gives 0.1/2.830e13 = 3.53e-15 and 0.1/9.532e12 = 1.05e-14 (eps_l_from_fault_budget). "
+                                    "R4-ch02-N06, 2026-12-21")
     eps_l_codesign_shorthand: Tagged = Stated(1e-13, f"{TEX}:185", "'~1e12 hard ops at eps_l ~ 1e-13/op'; 0.1/1e12, the "
                                               "same shorthand as line 100's 1e-10 at 1e9 ops")
     # ---- requirements summary (app01:277-278) ----------------------------------------
@@ -449,6 +498,9 @@ class Assumptions:
 # RV1118-2b (2026-11-18): converged-basis 12C counts two-body Pauli strings as Ch. 3 does, from Ch. 3's
 # structured counts in the e_max = 8 (165 orbitals) and e_max = 10 (286 orbitals) oscillator spaces,
 # interpolated as a power of N_orb. N_orb^4/2 was four to five times too low there.
+# R4-ch02-N06 (2026-12-21), values from the model: the exponent is 3.696. converged_strings gives 1.367e9 at
+# N_orb = 150 and 3.958e9 at N_orb = 200, against 2.531e8 and 8.0e8 from N_orb^4/2 (5.4 and 4.9 times). N_orb = 150
+# is below the 165-orbital anchor, so that end is an extrapolation.
 CH03_STRINGS = ((165, 1944122242), (286, 14842974100))   # applications/ch03_mu2e_0nubb/pauli/strings_emax{8,10}.json 'gamma'
 
 
@@ -459,9 +511,10 @@ def converged_strings(n_orb: float) -> float:
 
 
 def _route_i(a: Assumptions, n_orb: float, n_trotter: float, gain: float = 1.0, strings: float | None = None) -> dict:
-    """One route-(i) circuit under R-TOL: N_orb^4/2 Pauli strings per step (divided by a per-step
-    gain for the pionless variant), N_rot = strings x N_Trotter rotations per shot, eps_rot from
-    that N_rot, T per rotation from the chapter's RUS fit. Returns every quantity by name."""
+    """One route-(i) circuit under R-TOL: `strings` Pauli strings per step when the caller gives them (the 12C
+    codesign row passes converged_strings(N_orb)), otherwise N_orb^4/2 (divided by a per-step gain for the
+    pionless variant). N_rot = strings x N_Trotter rotations per shot, eps_rot from that N_rot, T per rotation
+    from the chapter's RUS fit. Returns every quantity by name."""
     if strings is None:
         strings = a.pauli_fraction.lo * n_orb ** 4 / gain
     n_rot = strings * n_trotter
@@ -1247,13 +1300,13 @@ def _model_codesign(a: Assumptions) -> Result:
     tau_max = _tau_max_from_sigma(a.sigma_dune_MeV.lo)       # 100 GeV^-1, from sigma
     sc_lo, sc_hi = converged_strings(n_lo), converged_strings(n_hi)   # RV1118-2b: Ch. 3 string count
     c_lo, c_hi = _route_i(a, n_lo, nt, strings=sc_lo), _route_i(a, n_hi, nt, strings=sc_hi)   # each end its own eps (R-TOL)
-    s_lo, ts_lo, t_lo = c_lo["strings"], c_lo["t_step"], c_lo["t_shot"]   # 2.53e8, 8.47e9, 1.694e12
-    s_hi, ts_hi, t_hi = c_hi["strings"], c_hi["t_step"], c_hi["t_shot"]   # 8e8, 2.75e10, 5.507e12
+    s_lo, ts_lo, t_lo = c_lo["strings"], c_lo["t_step"], c_lo["t_shot"]   # 1.367e9, 4.766e10, 9.532e12
+    s_hi, ts_hi, t_hi = c_hi["strings"], c_hi["t_step"], c_hi["t_shot"]   # 3.958e9, 1.415e11, 2.830e13
     # the 2/sigma window doubles N_Trotter: a different circuit, so its own eps
     w = a.window_trunc_factor.lo
-    t2_lo, t2_hi = _route_i(a, n_lo, nt * w, strings=sc_lo)["t_shot"], _route_i(a, n_hi, nt * w, strings=sc_hi)["t_shot"]   # 3.45e12, 1.12e13
-    eps_l_cd = (a.fault_budget.lo / t_hi, a.fault_budget.lo / t_lo)   # 1.82e-14, 5.90e-14 -> '2-6e-14'
-    cx = _route_i(a, a.n_orb_explore.lo, nt)                 # 1.6e7 rotations, eps 2.5e-5, 26.78 T
+    t2_lo, t2_hi = _route_i(a, n_lo, nt * w, strings=sc_lo)["t_shot"], _route_i(a, n_hi, nt * w, strings=sc_hi)["t_shot"]   # 1.938e13, 5.751e13
+    eps_l_cd = (a.fault_budget.lo / t_hi, a.fault_budget.lo / t_lo)   # 3.53e-15, 1.05e-14 (not printed by the chapter)
+    cx = _route_i(a, a.n_orb_explore.lo, nt)                 # N_orb^4/2 strings: 1.6e7 rotations, eps 2.5e-5, 26.78 T
     s_x, ts_x, t_x = cx["strings"], cx["t_step"], cx["t_shot"]   # 8e4, 2.14e6, 4.28e8
     lq_sys = (4 * n_lo, 4 * n_hi)                            # 600-800
     lq = (lq_sys[0] + a.n_anc.lo, lq_sys[1] + a.n_anc.lo)    # 800-1000
@@ -1265,7 +1318,7 @@ def _model_codesign(a: Assumptions) -> Result:
     fq_min = fq_sys_12c[0] + a.n_anc.lo
     t0 = a.shot_overhead_s.lo
     horizon_s = a.horizon_yr.lo * YEAR_S
-    wall = (t_lo * cyc + t0, t_hi * cyc + t0)                # one machine, serial (E27)
+    wall = (t_lo * cyc + t0, t_hi * cyc + t0)                # one machine, serial (E27): 9.532e6, 2.830e7 s
     # R11b ch02-codesign-shots (c): Nyquist tau grid for |q0| <= q0_max out to tau_max
     tau_step = math.pi / a.q0_max_GeV.lo                     # 3.1416 GeV^-1
     tau_points = math.ceil(tau_max / tau_step)               # ceil(31.83) = 32
@@ -1273,14 +1326,14 @@ def _model_codesign(a: Assumptions) -> Result:
     shots = (_shots(a, n_bin[0]), _shots(a, n_bin[1]))       # 3.2e5, 6.4e5
     # E27: one machine. Serial campaign = shots x per-shot time; the reduction needed to fit the horizon is
     # serial years / 5, an algorithmic/co-design reduction in shots x per-shot cost, never a machine count
-    serial_yr = (shots[0] * wall[0] / YEAR_S, shots[1] * wall[1] / YEAR_S)             # 1.718e4, 1.117e5
-    reduction = (serial_yr[0] / a.horizon_yr.lo, serial_yr[1] / a.horizon_yr.lo)       # 3436, 22338
-    shots_in_horizon = (horizon_s / wall[1], horizon_s / wall[0])                      # 28.65, 93.13
+    serial_yr = (shots[0] * wall[0] / YEAR_S, shots[1] * wall[1] / YEAR_S)             # 9.666e4, 5.739e5
+    reduction = (serial_yr[0] / a.horizon_yr.lo, serial_yr[1] / a.horizon_yr.lo)       # 19331, 114777
+    shots_in_horizon = (horizon_s / wall[1], horizon_s / wall[0])                      # 5.58, 16.55
     # r25 (factory.json): rotations on disjoint quadruples run at the same time, at most n_anc = 200 per layer
     # (one parity ancilla each), so factories beyond ~200 sit idle. Floor = shots x (T / 200) x 10 us.
     cd_depth = (t_lo / a.n_anc.lo, t_hi / a.n_anc.lo)
     cd_floor_yr = (shots[0] * cd_depth[0] * REACTION_TIME_S / YEAR_S,
-                   shots[1] * cd_depth[1] * REACTION_TIME_S / YEAR_S)                  # 859, 5585
+                   shots[1] * cd_depth[1] * REACTION_TIME_S / YEAR_S)                  # 4833, 28694
     shots_per_config = a.eps_target.lo ** -2 * tau_points    # 12800, printed '~1.3e4'
     q_scale = a.qubitized_precision_MeV.lo / a.rescale_bin_MeV.lo
     q_tof = (a.qubitized_toffoli.lo * q_scale, a.qubitized_toffoli.hi * q_scale)
@@ -1315,7 +1368,7 @@ def _model_codesign(a: Assumptions) -> Result:
         "t_per_shot": (t_lo, t_hi),
         "t_per_shot_2sigma_window": (t2_lo, t2_hi),
         "over_anchor_factor": (t_lo / anchor, t_hi / anchor),
-        "campaign_hard_ops_aggregated": (shots[0] * t_lo, shots[1] * t_hi),   # app01:172 '~5e17-4e18'
+        "campaign_hard_ops_aggregated": (shots[0] * t_lo, shots[1] * t_hi),   # 3.05e18, 1.81e19 (earlier text '~5e17-4e18')
         "lq_system_jw": lq_sys,
         "lq_total": lq,
         "lq_total_full_anc_bracket": (lq_sys[0] + a.n_anc_bracket.lo, lq_sys[1] + a.n_anc_bracket.hi),
@@ -1326,8 +1379,8 @@ def _model_codesign(a: Assumptions) -> Result:
         "lq_fq_system_16o": fq_sys_16o,
         "fq_compression_12c": (4 * n_lo / fq_sys_12c[0], 4 * n_hi / fq_sys_12c[1]),          # 5.0, 6.7
         "fq_compression_16o": (4 * a.n_orb_16o.lo / fq_sys_16o[0], 4 * a.n_orb_16o.hi / fq_sys_16o[1]),   # 5.0, 6.8
-        "wall_per_shot_yr": (wall[0] / YEAR_S, wall[1] / YEAR_S),
-        "wall_per_shot_days": (wall[0] / 86400, wall[1] / 86400),
+        "wall_per_shot_yr": (wall[0] / YEAR_S, wall[1] / YEAR_S),            # 0.302, 0.897
+        "wall_per_shot_days": (wall[0] / 86400, wall[1] / 86400),            # 110.3, 327.5
         "shots": shots,
         "shots_stated": (a.shots_codesign.lo, a.shots_codesign.hi),
         "tau_step_GeVinv": tau_step,
@@ -1349,7 +1402,7 @@ def _model_codesign(a: Assumptions) -> Result:
         "cost_reduction_for_horizon": reduction,
         "cost_reduction_for_horizon_stated": (a.codesign_reduction.lo, a.codesign_reduction.hi),
         "shots_in_horizon": shots_in_horizon,
-        "shots_in_horizon_whole": (math.floor(shots_in_horizon[0]), math.floor(shots_in_horizon[1])),   # 28, 93
+        "shots_in_horizon_whole": (math.floor(shots_in_horizon[0]), math.floor(shots_in_horizon[1])),   # 5, 16
         "codesign_t_depth_per_shot": cd_depth,
         "codesign_f_star": (t_lo / cd_depth[0], t_hi / cd_depth[1]),
         "codesign_floor_wall_yr": cd_floor_yr,
@@ -1357,7 +1410,8 @@ def _model_codesign(a: Assumptions) -> Result:
         "shots_in_horizon_stated": (a.codesign_shots_in_horizon.lo, a.codesign_shots_in_horizon.hi),
         "expected_faults_1e12_at_rfi_2028_floor": 1e12 * a.eps_l_2028_floor.lo,
         "eps_l_unit_fault": (a.fault_budget_unit.lo / t_hi, a.fault_budget_unit.lo / t_lo),
-        # app01:185 prints '2-7e-14' at the R3 0.1-fault budget and '~1e12 ops at ~1e-13/op' as the round shorthand
+        # the earlier text printed '2-6e-14' at the R3 0.1-fault budget and '~1e12 ops at ~1e-13/op' as the round
+        # shorthand. The present chapter prints no eps_l for 12C. The model gives 3.53e-15-1.05e-14 (R4-ch02-N06).
         "eps_l_from_fault_budget": eps_l_cd,
         "eps_l_codesign_stated": (a.eps_l_codesign.lo, a.eps_l_codesign.hi),
         "eps_l_1e12_shorthand": a.fault_budget.lo / 1e12,
@@ -1380,21 +1434,27 @@ def _model_codesign(a: Assumptions) -> Result:
                   breakdown=(rot,), intermediates=inter,
                   shots=shots, wall_time_s=wall,
                   epsilon_l=eps_l_cd,
-                  notes=("Derived (R-TOL): (N_orb^4/2) x 200 steps = 5.06e10-1.6e11 rotations at N_orb=150-200, "
-                         "eps_rot 4.44e-7-2.5e-7, 33.47-34.42 T each: 1.694e12-5.507e12 T.",
-                         "tau_max = 1/sigma = 100 GeV^-1 is derived from sigma_dune; N_Trotter=200 is Stated "
-                         "(step 0.5 GeV^-1, no error bound shown), so hard_ops scale with N_Trotter, not with tau_max.",
-                         "LQ: 4 N_orb + N_anc with N_anc=200 (implied by the 16O row) gives 800-1000; the box, the "
-                         "requirements row, app01:166 and Table 1.1 print '~800-1000' (R11, ch02-codesign-lq (i)).",
+                  notes=("Derived (R-TOL, Ch. 3 string count, RV1118-2b): converged_strings(N_orb) = 1.367e9-3.958e9 "
+                         "two-body Pauli strings per step at N_orb=150-200, x 200 steps = 2.734e11-7.916e11 rotations, "
+                         "eps_rot 1.913e-7-1.124e-7, 34.87-35.75 T each: 9.532e12-2.830e13 T. The retired N_orb^4/2 "
+                         "count gave 1.694e12-5.507e12 T (R4-ch02-N06, 2026-12-21).",
+                         "tau_max = 1/sigma = 100 GeV^-1 is derived from sigma_dune. N_Trotter=200 is Assumed "
+                         "(step 0.5 GeV^-1, no error bound on record, R4-ch02-N01), so hard_ops scale with N_Trotter, "
+                         "not with tau_max.",
+                         "LQ: 4 N_orb + N_anc with N_orb=150-200 and N_anc=200 (both Assumed, R4-ch02-N01) gives "
+                         "800-1000. The chapter's 12C scaling paragraph prints 800-1000 LQ.",
                          "Shots (R11b, ch02-codesign-shots (c)): Nyquist tau step pi/(1 GeV) = 3.14 GeV^-1, 32 points "
-                         "to 100 GeV^-1; N_bin = (5-10) x 32 = 160-320; 400 x 5 x N_bin = 3.2-6.4e5 (printed '~3-6e5'). "
-                         "Aggregate 5.42e17-3.52e18 ('~5e17-4e18'). One machine (E27): 1.72e4-1.12e5 yr serial, "
-                         "28-93 whole shots in 5 yr, cost reduction to fit 3.4e3-2.2e4 ('~3e3-2e4x'). Requirements: 400 x 32 = 12800 per configuration ('~1.3e4').",
-                         "Route-(i) 40Ar (R-TOL, each circuit its own eps): chapter's own formula gives "
-                         "1.37e13-2.34e14 (2.79e13-4.75e14 at 2/sigma); the prose prints 1e13-5e14.",
-                         "app01:185 eps_l: 0.1 fault at 1.7-5.5e12 T = 1.82e-14-5.90e-14, printed '2-6e-14' / 'of order "
-                         "1e-13-1e-14'; the '~1e12 ops at ~1e-13/op' shorthand is 0.1/1e12 (R3 applied in the FIX pass; "
-                         "the pre-FIX '1e-12-1e-13' was the unit-fault reading).",
+                         "to 100 GeV^-1. N_bin = (5-10) x 32 = 160-320. 400 x 5 x N_bin = 3.2-6.4e5 (the earlier text printed '~3-6e5'). "
+                         "Aggregate 3.05e18-1.81e19. Per shot 9.532e6-2.830e7 s = 110.3-327.5 d. One machine (E27): "
+                         "9.67e4-5.74e5 yr serial, 5-16 whole shots in 5 yr, cost reduction to fit 1.93e4-1.15e5. "
+                         "The present chapter prints none of the shot, wall or reduction figures for 12C. "
+                         "Requirements: 400 x 32 = 12800 per configuration ('~1.3e4').",
+                         "Route-(i) 40Ar (R-TOL, each circuit its own eps, N_orb^4/2 strings): 1.37e13-2.34e14 T "
+                         "(2.79e13-4.75e14 at 2/sigma). The earlier text printed 1e13-5e14. The present chapter "
+                         "prints no route-(i) 40Ar count, and this comparison was not moved to the Ch. 3 string count.",
+                         "eps_l: 0.1 fault at 9.532e12-2.830e13 T = 3.53e-15-1.05e-14, not printed by the present "
+                         "chapter. The earlier text printed '2-6e-14' at 1.7-5.5e12 T (eps_l_codesign_stated). The "
+                         "'~1e12 ops at ~1e-13/op' shorthand is 0.1/1e12.",
                          f"Toffoli->T convention not named by the chapter; both textbook ({T_PER_TOFFOLI['textbook']}) "
                          f"and jones ({T_PER_TOFFOLI['jones']}) equivalents emitted."))
 
@@ -1418,10 +1478,13 @@ PUBLISHED = {
     "2033": Published(lq=(141, 141), hard_ops=(6.7e8, 9.6e8),
                       src=f"{TEX}:2033 box lines 225-226, primary 4He instance ('141 peak', '6.7-9.6e8 T'); "
                           "other instances via INSTANCE_ROWS", rel_tol=0.05),
+    # R4-ch02-N06 (2026-12-21): history, like the two entries above. Nothing reads this table. The live entry is
+    # ch02_nu_nucleus.PUBLISHED['codesign'] = (800-1000 LQ, 9.5e12-2.8e13 T), which the model reproduces.
     "codesign": Published(lq=(800, 1000), hard_ops=(1.7e12, 5.5e12),
-                          src=f"{TEX}:co-design box ('~800-1000 LQ', '~1.7-5.5e12 T/shot'; R-TOL, was 1.5-4.8e12). "
-                              "4 N_orb + N_anc = 600-800 + 200; printed as the range under R11 "
-                              "ch02-codesign-lq (i) (was '~1000')", rel_tol=0.10),
+                          src=f"{TEX}:co-design box of the earlier text ('~800-1000 LQ', '~1.7-5.5e12 T/shot' from "
+                              "N_orb^4/2 strings). Superseded by RV1118-2b (2026-11-18): the chapter now prints "
+                              "9.5e12-2.8e13 T and the model gives 9.53e12-2.83e13. 4 N_orb + N_anc = 600-800 + 200",
+                          rel_tol=0.10),
 }
 
 
