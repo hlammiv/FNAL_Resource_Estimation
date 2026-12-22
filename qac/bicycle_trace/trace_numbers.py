@@ -10,7 +10,7 @@ from pathlib import Path
 
 NEW, OLD = Path(sys.argv[1]), Path(sys.argv[2])
 HE = "he4-dipole-hadamard-lamm-2026"
-CHANGED = [HE, "scalar-bubble-6x6-lamm-2026", "scalar-bubble-8x8-lamm-2026"]
+CHANGED = [HE, "scalar-bubble-6x6-lamm-2026"]
 KEPT = ["su2-bt-2p1d-transport-lamm-2026", "four-nucleon-correlator-lamm-2026",
         "logdet-staggered-lamm-2026", "scalar-de-sitter-step-lamm-2026"]
 

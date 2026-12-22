@@ -25,7 +25,6 @@ from qac import registry as R
 
 HE4 = I.BY_SLUG["he4-dipole-hadamard-lamm-2026"]
 B6 = I.BY_SLUG["scalar-bubble-6x6-lamm-2026"]
-B8 = I.BY_SLUG["scalar-bubble-8x8-lamm-2026"]
 WORDS = {2: "two", 3: "three", 4: "four", 6: "six", 8: "eight", 9: "nine", 11: "eleven"}
 SIDE = json.loads((R.HERE / "side_runs.json").read_text(encoding="utf-8"))
 OTHERS = [i for i in I.INSTANCES if i.slug != "he4-dipole-hadamard-lamm-2026"]
@@ -108,7 +107,7 @@ def test_side_runs_file_is_consistent():
     assert piece["ladder_t_per_rotation"] == ladder(B6)
     assert piece["t_states"] == piece["rotations"] * piece["ladder_t_per_rotation"] + piece["t_gates"] == 1620
     assert f"{piece['p_factory'] / piece['t_states']:.1e}" == "3.5e-08"
-    for inst in (B6, B8):
+    for inst in (B6,):
         ours = I.circuit_counts(inst)
         # the scheduling part of the corrected script: the states of the circuit, all of them produced
         # in both modes, and factory and transfer terms that do not depend on the mode
@@ -126,7 +125,7 @@ def test_side_runs_file_is_consistent():
         assert side["corrected"]["code_cycles"] >= side["as_shipped"]["code_cycles"]
         diag = SIDE["qdk"]["rotation_depth_diagnostic"][inst.slug]
         assert diag["as_read"] == pytest.approx(results(inst, "qdk-2026-12")["physical"][0]["runtime_seconds"], rel=1e-6)
-    for inst in (HE4, B6, B8):
+    for inst in (HE4, B6):
         # one machine, serial: the sum of the stages is above the wall time of the run with several workers
         run = json.loads((R.CLAIMS / inst.slug / "reproductions" / "pbc-2026-12" / "run.json").read_text())
         stages = SIDE["pbc"]["stage_seconds"][inst.slug]
@@ -274,14 +273,14 @@ def test_he4_qlx_notes():
 
 
 def test_he4_bicycle_clifford_load():
-    """The bicycle result of Ch. 3 is outside the spread of the other six records, and says so."""
+    """The bicycle result of Ch. 3 is outside the spread of the other five records, and says so."""
     own, others = bicycle_load(HE4), [bicycle_load(i) for i in OTHERS]
     top = {key: max(o[key] for o in others) for key in own}
     low = {key: min(o[key] for o in others) for key in own}
-    assert len(others) == 6
+    assert len(others) == 5
     has(HE4,
         f"{own['in_module']:.0f} measurements inside a module, {own['automorphisms']:.0f} automorphisms and "
-        f"{own['inter_module']:.1f} measurements between modules per T injection. The other six records of this set "
+        f"{own['inter_module']:.1f} measurements between modules per T injection. The other five records of this set "
         f"have at most {top['in_module']:.0f}, {top['automorphisms']:.1f} and {top['inter_module']:.1f}",
         f"The circuit has {own['injections_per_rotation']:.2f} T injections per Pauli rotation, and the other records have "
         f"{low['injections_per_rotation']:.1f} to {top['injections_per_rotation']:.0f}",
@@ -304,7 +303,7 @@ def test_he4_bicycle_trace():
     """The trace of the compiled instructions, a side run, against the committed results and the text."""
     trace = SIDE["bicycle"]["trace"]
     records = trace["records"]
-    assert set(records) == {i.slug for i in I.INSTANCES}
+    assert set(records) >= {i.slug for i in I.INSTANCES}   # the side run also traced the retired 8x8 record
     for inst in I.INSTANCES:
         # the trace compiled the same list as the reproduction
         row = scenario(inst, "tour-de-gross-2026-12", "bicycle-two-gross-p1e3")
@@ -363,7 +362,7 @@ def trotter_table(readme):
     return [(name.split(" (")[0], float(infidelity), float(slope)) for name, infidelity, slope in rows]
 
 
-@pytest.mark.parametrize("inst", [B6, B8], ids=lambda i: i.slug)
+@pytest.mark.parametrize("inst", [B6], ids=lambda i: i.slug)
 def test_bubble_circuit_and_qdk(inst):
     counts = I.circuit_counts(inst)
     entry = I.manifest_entry(inst)
@@ -372,7 +371,7 @@ def test_bubble_circuit_and_qdk(inst):
     changed = len(spec["first_step_replace"])
     assert spec["prologue"] == [] and spec["epilogue"] == []
     assert round(I.circuit_fold(inst)) == I.reported_figures(inst)["hard_operations"]["value"]
-    pieces = {B6.slug: 740, B8.slug: 780}[inst.slug]
+    pieces = {B6.slug: 740}[inst.slug]
     readme = source_readme(inst)
     assert "That is 740 pieces for the 6^2 headline and 780 for each 8^2 headline" in readme
     assert "7.3e-15" in readme and "Second independent review (2026-12-20)" in readme
@@ -445,7 +444,7 @@ def test_bubble_6x6_qubits():
         "The circuit needs 145 and would use 180 with one ancilla per site")
 
 
-@pytest.mark.parametrize("inst", [B6, B8], ids=lambda i: i.slug)
+@pytest.mark.parametrize("inst", [B6], ids=lambda i: i.slug)
 def test_bubble_bicycle(inst):
     unitary = round(I.circuit_fold(inst, "unitary"))
     first = scenario(inst, "tour-de-gross-2026-12", "bicycle-two-gross-p1e3")
@@ -462,7 +461,7 @@ def test_bubble_bicycle(inst):
     assert second["achieved_error"] < second["error_budget"]
 
 
-@pytest.mark.parametrize("inst", [B6, B8], ids=lambda i: i.slug)
+@pytest.mark.parametrize("inst", [B6], ids=lambda i: i.slug)
 def test_bubble_pbc(inst):
     unitary = round(I.circuit_fold(inst, "unitary"))
     d13 = scenario(inst, "pbc-2026-12", "pbc-f10-p10-d13")
@@ -504,23 +503,6 @@ def test_bubble_pbc(inst):
             f"that run add up to {pbc_serial_hours(inst):.1f} hours, which is the serial time on one machine. The sum is from")
 
 
-def test_family_row_states_no_wall_time():
-    """The model has a shot time for its 2028 benchmark only. The 8x8 record says where its figure is from."""
-    _, a, r = I.model_result(B8)
-    assert "shot_s" in r.intermediates and not [k for k in r.intermediates if k.startswith("family_8x8") and "shot" in k]
-    assert r.intermediates["shot_s"] == pytest.approx(I.reported_figures(B6)["runtime_seconds"]["value"], rel=1e-6)
-    note = I.reported_figures(B8)["runtime_seconds"]["note"]
-    assert "The model states no wall time for this family row" in note
-    assert "family row" not in I.reported_figures(B6)["runtime_seconds"]["note"]
-    has(B8, "The source states no physical model and no wall time for this row",
-        "The source states no wall time for this family row")
-    narrative = (R.CLAIMS / B8.slug / "narrative.md").read_text(encoding="utf-8")
-    assert "Its only physical figure is a wall time" not in narrative
-    for inst in I.INSTANCES:
-        if inst is not B8:
-            assert "Its only physical figure is a wall time" in (R.CLAIMS / inst.slug / "narrative.md").read_text(encoding="utf-8")
-
-
 def test_information_cutoff_is_not_before_the_runs():
     """The cutoff of every record is the day of the ruling of 2026-12-20 or, for the records of
     Chs. 2, 4 and 5, rerun on their measured files past midnight UTC, the day after. It is the day
@@ -543,10 +525,7 @@ def test_bubble_cost_table():
         "The machine holds 204 logical qubits and the circuit has 174")
     # 115,109 is the T count at which the script's failure sum reaches the budget. It is pinned
     # against the script in test_tables_host.py (LARGEST_T_COUNT_IN_BUDGET).
-    assert not (R.CLAIMS / B8.slug / "reproductions" / "vendor-tables-2026-12" / "results.json").exists()
-    has(B8, "286 qubits do not fit the 204 of 34xQ70 + 9xCH2",
-        f"{round(I.circuit_fold(B8)):,} T gates under the source's fold, {I.circuit_fold(B8) / 115109:.1f} times the 115,109",
-        f"is also {I.circuit_fold(B8) / 115109:.1f} times the 115,109 T gates")
+
 
 
 # Checked against qac/side_runs.json, which was copied by hand from logs that are not in the

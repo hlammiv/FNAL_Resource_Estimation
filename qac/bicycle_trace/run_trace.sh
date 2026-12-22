@@ -11,7 +11,7 @@ CLAIMS=${QAC_CLAIMS_DIR:-$HERE/../claims}
 PY=${BICYCLE_PYTHON:-python3}
 W=$(mkdir -p "$1" && cd "$1" && pwd); shift
 HE=he4-dipole-hadamard-lamm-2026
-SLUGS=${*:-"$HE scalar-bubble-6x6-lamm-2026 scalar-bubble-8x8-lamm-2026"}
+SLUGS=${*:-"$HE scalar-bubble-6x6-lamm-2026"}
 cd "$W" && mkdir -p circuits out logs
 for s in $SLUGS; do
   R=$CLAIMS/$s/reproductions/tour-de-gross-2026-12

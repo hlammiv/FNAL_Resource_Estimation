@@ -39,7 +39,6 @@ OUR_ROTATION_DEPTH = {
     "logdet-staggered-lamm-2026": (336, 336),
     "he4-dipole-hadamard-lamm-2026": (15, 15),
     "scalar-bubble-6x6-lamm-2026": (1209, 1341),
-    "scalar-bubble-8x8-lamm-2026": (978, 1130),
 }
 # AND gates of the measured files that act in place on a data qubit through an ancilla and a CNOT.
 # The unitary file keeps each as one Toffoli gate.
@@ -51,7 +50,6 @@ MEASUREMENTS = {
     "logdet-staggered-lamm-2026": 2353,         # 2,352 AND erasures and the readout
     "he4-dipole-hadamard-lamm-2026": 12692,     # 12,691 AND erasures and the readout
     "scalar-bubble-6x6-lamm-2026": 4320,
-    "scalar-bubble-8x8-lamm-2026": 4608,
 }
 TWO_VARIANTS = tuple(i for i in I.INSTANCES if I.has_unitary_variant(i))
 CH03, CH08 = I.REPO / I.CH03, I.REPO / I.CH08
@@ -82,7 +80,7 @@ def read_file(path) -> tuple[dict, dict, int]:
 
 
 def test_instance_table_is_consistent():
-    assert len(I.BY_SLUG) == len(I.INSTANCES) == 7
+    assert len(I.BY_SLUG) == len(I.INSTANCES) == 6
     assert set(QDK_ROTATION_DEPTH) | set(OUR_ROTATION_DEPTH) == set(I.BY_SLUG) == set(MEASUREMENTS)
     assert set(OUR_ROTATION_DEPTH) == {i.slug for i in TWO_VARIANTS}
     for i in I.INSTANCES:
@@ -426,8 +424,7 @@ def test_ratio_of_the_two_folds(dual):
 
 def test_what_the_instances_take_from_the_models():
     import estimates
-    he4, b6, b8 = (I.BY_SLUG[s] for s in ("he4-dipole-hadamard-lamm-2026", "scalar-bubble-6x6-lamm-2026",
-                                          "scalar-bubble-8x8-lamm-2026"))
+    he4, b6 = (I.BY_SLUG[s] for s in ("he4-dipole-hadamard-lamm-2026", "scalar-bubble-6x6-lamm-2026"))
     # Ch. 3: the model gives a band over D. The record is its D = 600 end.
     m3 = estimates.load(3)
     a3 = m3.Assumptions()
@@ -440,20 +437,14 @@ def test_what_the_instances_take_from_the_models():
     note = I.reported_figures(he4)["hard_operations"]["note"]
     assert "6,945 to 51,425 for D = 100 to 600" in note and note.endswith("This is the D = 600 end")
     assert he4.precision == float(a3.eps_2028.lo) and "eps_2028" in he4.precision_locator
-    # Ch. 8: the benchmark is the model's headline row, the 8x8 circuit one of its family rows.
+    # Ch. 8: the benchmark is the model's headline row.
     m8 = estimates.load(8)
     a8 = m8.Assumptions()
     r8 = m8.model(a8, "2028")
     assert I.model_figures(b6)["hard_ops"] == float(r8.hard_ops[1]) and I.model_figures(b6)["lq"] == (174, 174)
-    rows = {row[0]: row for row in m8.INSTANCE_ROWS(a8, "2028", r8)}
-    family = rows["family $8^2$, $N_\\phi{=}16$"]
-    assert I.model_figures(b8)["hard_ops"] == family[2][1] == r8.intermediates["family_8x8_nphi16_t_raw"]
-    assert I.model_figures(b8)["lq"] == tuple(family[1]) == (286, 286)
-    assert "not printed in the chapter" in family[3]["note"]
-    assert "intermediates['family_8x8_nphi16_t_raw']" in I.reported_figures(b8)["hard_operations"]["locator"]
-    assert b6.precision == b8.precision == float(a8.accuracy.lo)
-    assert (b6.walk_steps, b8.walk_steps) == (int(a8.n_trot_2028.lo), int(a8.n_trot_family.lo))
-    for b in (b6, b8):
+    assert b6.precision == float(a8.accuracy.lo)
+    assert b6.walk_steps == int(a8.n_trot_2028.lo)
+    for b in (b6,):
         p = I.manifest_entry(b)["parameters"]
         q = b.parameters
         assert (p["n_steps"], p["n_q"], p["n_workspace"]) == (q["trotter_steps"], q["qubits_per_site"], q["workspace_qubits"])

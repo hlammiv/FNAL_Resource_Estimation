@@ -253,69 +253,6 @@
       "scenarios_sha256": "482c872a3b9c508beb019777353b92dba6159d76b3625c12f4bf610bd2ef546b",
       "pinned_from": "git 2461c374a9bf"
     },
-    "scalar-bubble-8x8-lamm-2026/pbc-2026-12": {
-      "results_sha256": "ea3279bd812fdf5f3dcb5550b331f4dc4658a500ba9804aa3087c29c6cb105de",
-      "instance": {
-        "circuit_file": "circuit.qasm",
-        "circuit_sha256": "16657888360554fb1e98e8f65cead04bb9546d70c94a3e7b668da0251dfb7b55",
-        "walk_steps": 12,
-        "eps_syn": 0.01,
-        "assembly": {
-          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
-          "name": "headline",
-          "statement": "The circuit is the `headline` assembly of 12 steps that circuits/ch08_scalar_bubble/manifest.json states for family_8x8_nphi16_step_toffoli.qasm. It is the headline circuit of that directory with each controlled-phase ancilla erased by a second Toffoli.",
-          "header_lines": 3,
-          "steps": 12,
-          "lines_per_step": 14016,
-          "first_step_changed_lines": 3008,
-          "epilogue_lines": 0
-        }
-      },
-      "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
-      "pinned_from": "git 2b009ffbe9ea"
-    },
-    "scalar-bubble-8x8-lamm-2026/qdk-2026-12": {
-      "results_sha256": "3f3229facfa84f4560be5d6fd70dadf85b2859b13a5ff42e4e6f23d3098d124b",
-      "instance": {
-        "circuit_file": "circuit.qasm",
-        "circuit_sha256": "33dd2f6717dcbd5772f5cab2cf5e366051c99a6aacd5011dbeb7977a587dd7e5",
-        "walk_steps": 12,
-        "eps_syn": 0.01,
-        "assembly": {
-          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
-          "name": "headline",
-          "statement": "The circuit is the `headline` assembly of 12 steps that circuits/ch08_scalar_bubble/manifest.json states for family_8x8_nphi16_step.qasm. It is the headline circuit of that directory.",
-          "header_lines": 4,
-          "steps": 12,
-          "lines_per_step": 15168,
-          "first_step_changed_lines": 3008,
-          "epilogue_lines": 0
-        }
-      },
-      "scenarios_sha256": "f09ca95ff13f6cb2fbc410fb6a8f4e35842fedce3a015e7eb7646dd0a10e91f8",
-      "pinned_from": "git 2461c374a9bf"
-    },
-    "scalar-bubble-8x8-lamm-2026/tour-de-gross-2026-12": {
-      "results_sha256": "2d7c475613df44e6fc1440e288d49897a5a4c6baee1cc9f52ab12253ea5ccfbc",
-      "instance": {
-        "circuit_file": "circuit.qasm",
-        "circuit_sha256": "16657888360554fb1e98e8f65cead04bb9546d70c94a3e7b668da0251dfb7b55",
-        "walk_steps": 12,
-        "eps_syn": 0.01,
-        "assembly": {
-          "manifest": "circuits/ch08_scalar_bubble/manifest.json",
-          "name": "headline",
-          "statement": "The circuit is the `headline` assembly of 12 steps that circuits/ch08_scalar_bubble/manifest.json states for family_8x8_nphi16_step_toffoli.qasm. It is the headline circuit of that directory with each controlled-phase ancilla erased by a second Toffoli.",
-          "header_lines": 3,
-          "steps": 12,
-          "lines_per_step": 14016,
-          "first_step_changed_lines": 3008,
-          "epilogue_lines": 0
-        }
-      },
-      "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
-      "pinned_from": "git 2b009ffbe9ea"
-    },
     "scalar-de-sitter-step-lamm-2026/pbc-2026-12": {
       "results_sha256": "6dffc529b50cac3db22a68ff0e0bb3baf9ce0ccd67c0a7a0d0277a39db47b93e",
       "instance": {

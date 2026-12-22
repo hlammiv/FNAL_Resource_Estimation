@@ -114,12 +114,9 @@ UNITARY_RUNS = {
                                       (10, 656654652, 178731, 26295, 1.5199856199766139e-12)],
     "scalar-bubble-6x6-lamm-2026": [(16, 6631857246, 2744964, 12746, 0.05863620203360274),
                                     (16, 1841263406, 2744964, 30903, 3.736914379982674e-12)],
-    "scalar-bubble-8x8-lamm-2026": [(26, 7203185476, 2978624, 20426, 0.06416038496871226),
-                                    (26, 1995128899, 2978624, 38583, 4.587896589978501e-12)],
 }
 # The scenarios whose failure probability came out above the budget of 1e-2.
-ABOVE_BUDGET = {("scalar-bubble-6x6-lamm-2026", "bicycle-two-gross-p1e3"),
-                ("scalar-bubble-8x8-lamm-2026", "bicycle-two-gross-p1e3")}
+ABOVE_BUDGET = {("scalar-bubble-6x6-lamm-2026", "bicycle-two-gross-p1e3")}
 TWO_VARIANTS = [i for i in I.INSTANCES if I.has_unitary_variant(i)]
 
 

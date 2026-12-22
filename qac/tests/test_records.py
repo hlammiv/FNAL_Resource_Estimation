@@ -46,25 +46,20 @@ PINNED = {
     "scalar-bubble-6x6-lamm-2026": [
         (852752, 1.754099, 19), (2566647, 2.308025, 25), (80707, 0.830889, 9), (852752, 1052.4594, 19), (201483, 5.47008, 15),
         (230707, 1.589058, 17), (234124, 2323.04747312, 17), (235435, 3.600519, 7), (80707, 498.5334, 9)],
-    "scalar-bubble-8x8-lamm-2026": [
-        (1029467, 1.588871, 17), (2966557, 2.336575, 25), (119531, 0.841167, 9), (1029467, 953.3226, 17), (306549, 5.60778, 15),
-        (367577, 1.604766, 17), (369142, 2351.78329936, 17), (287389, 3.645057, 7), (119531, 504.7002, 9)],
 }
 # Logical qubits after the QDK's layout (PSSPC and lattice surgery), against the circuit's own.
 LAID_OUT = {"su2-bt-2p1d-transport-lamm-2026": 391, "four-nucleon-correlator-lamm-2026": 90,
             "scalar-de-sitter-step-lamm-2026": 425, "logdet-staggered-lamm-2026": 49,
-            "he4-dipole-hadamard-lamm-2026": 243, "scalar-bubble-6x6-lamm-2026": 387,
-            "scalar-bubble-8x8-lamm-2026": 621}
+            "he4-dipole-hadamard-lamm-2026": 243, "scalar-bubble-6x6-lamm-2026": 387}
 # Rotation depth of qdk 1.33.1 where it is not that of qac/logical.py: the measured files of
-# Chs. 2, 4 and 8, where our walk gives 596, 336, 1209 and 978. The QDK layers a conditioned gate
+# Chs. 2, 4 and 8, where our walk gives 596, 336 and 1209. The QDK layers a conditioned gate
 # without a wait for the measured bit (test_qdk_rotation_depth_has_no_classical_wait).
 QDK_ROTATION_DEPTH = {"four-nucleon-correlator-lamm-2026": 648, "logdet-staggered-lamm-2026": 295,
-                      "scalar-bubble-6x6-lamm-2026": 1153, "scalar-bubble-8x8-lamm-2026": 935}
+                      "scalar-bubble-6x6-lamm-2026": 1153}
 # Measurements of the file that are a final readout and feed no conditioned gate.
 READOUTS = {"su2-bt-2p1d-transport-lamm-2026": 0, "four-nucleon-correlator-lamm-2026": 1,
             "scalar-de-sitter-step-lamm-2026": 0, "logdet-staggered-lamm-2026": 1,
-            "he4-dipole-hadamard-lamm-2026": 1, "scalar-bubble-6x6-lamm-2026": 0,
-            "scalar-bubble-8x8-lamm-2026": 0}
+            "he4-dipole-hadamard-lamm-2026": 1, "scalar-bubble-6x6-lamm-2026": 0}
 
 
 def sha(path):
@@ -163,8 +158,7 @@ def test_qdk_rotation_depth_has_no_classical_wait(inst, results):
     assert L.rotation_depth(n_qubits, walked) == L.rotation_depth(n_qubits, left_out) == qdk
     assert L.rotation_depth(n_qubits, ops) - qdk == {"four-nucleon-correlator-lamm-2026": -52,
                                                      "logdet-staggered-lamm-2026": 41,
-                                                     "scalar-bubble-6x6-lamm-2026": 56,
-                                                     "scalar-bubble-8x8-lamm-2026": 43}.get(inst.slug, 0)
+                                                     "scalar-bubble-6x6-lamm-2026": 56}.get(inst.slug, 0)
 
 
 def test_measurements_reach_the_estimate(inst, results):

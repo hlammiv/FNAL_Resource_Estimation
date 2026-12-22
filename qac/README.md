@@ -1,13 +1,14 @@
 # Records for the QAC claims registry
 
-This directory prepares seven circuits of the report as records for the
+This directory prepares six circuits of the report as records for the
 [claims registry](https://github.com/QuantumApplicationsCenter/qac-claims) of the Quantum
 Applications Center (QAC) at UW-Madison. A record states what a source claims, lists the figures it
-reports, and holds a reproduction that anyone can rerun. Six of the seven are 2028 benchmarks with
-an explicit gate-level circuit under `circuits/`. The seventh is a family row of the Ch. 8 model on
-a larger lattice, which the chapter does not print. Nothing here has been submitted to QAC.
+reports, and holds a reproduction that anyone can rerun. Each is the one benchmark circuit of its
+chapter (`circuits/README.md`). A seventh record, the 8x8 family row of the Ch. 8 model, was retired
+on 2026-12-21 so that each chapter has one record. Passages below that describe runs made before
+then still mention it. Nothing here has been submitted to QAC.
 
-## The seven records
+## The six records
 
 | record | chapter | circuit file | steps |
 |---|---|---|---|
@@ -17,15 +18,14 @@ a larger lattice, which the chapter does not print. Nothing here has been submit
 | `logdet-staggered-lamm-2026` | 4 | `circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal_measured.qasm` | polynomial of degree 84 |
 | `he4-dipole-hadamard-lamm-2026` | 3 | `circuits/ch03_he4_dipole_hadamard/he4_dipole_D600_measured_noprepdag.qasm` | 1 shot, state loaded from 600 configurations |
 | `scalar-bubble-6x6-lamm-2026` | 8 | `circuits/ch08_scalar_bubble/bubble_6x6_nphi16_step.qasm` and `manifest.json` | 20 Trotter steps |
-| `scalar-bubble-8x8-lamm-2026` | 8 | `circuits/ch08_scalar_bubble/family_8x8_nphi16_step.qasm` and `manifest.json` | 12 Trotter steps, family row |
 
 The Ch. 3 record is the upper end of the range the chapter gives, 100 to 600 configurations. The
-Ch. 8 circuits are published as one Trotter step and a manifest. `instances.py` assembles the full
+Ch. 8 circuit is published as one Trotter step and a manifest. `instances.py` assembles the full
 circuit from the two and checks it against the checksum the manifest gives.
 
 The records of Chs. 3 and 8 follow the ruling of the chapters' author of 2026-12-19, made after
 the circuits were built. The Ch. 3 circuit is the Hadamard-test shot without the inverse of the
-coefficient preparation, which the model counts since the ruling. The two Ch. 8 circuits are the
+coefficient preparation, which the model counts since the ruling. The Ch. 8 circuit is the
 `headline` assembly of the manifest: the second-order product (K V)^(n-1) K V^(1/2) with no last
 centering layer, which assumes a readout in the field basis. Each equals its model on every
 Toffoli, and the Ch. 8 circuits on every line item.
@@ -40,7 +40,7 @@ ruling. In them each AND ancilla is erased by a measurement, and an AND gate tha
 on a data qubit goes into an idle ancilla, which a CNOT copies onto the data qubit. Each file
 equals its model on every line item.
 
-The QDK and cost-table reproductions of all seven records were rerun on 2026-12-20 with the fold
+The QDK and cost-table reproductions of all the records were rerun on 2026-12-20 with the fold
 of that ruling. Those of Chs. 2, 4 and 5 were rerun again on the measured files, and their
 bicycle, PBC and QLX reproductions with the scripts of today. In the bicycle, PBC and QLX scripts
 the fold enters no physical figure, so those of the other four records were not rerun. Their
@@ -65,7 +65,7 @@ published tables.
   circuit assembled from one step is cut at its step boundaries, and identical steps are scheduled
   once. The alpha release loses qubits after a gate on two or three qubits. The script corrects
   that while it runs, and every `results.json` holds the corrected figures and those of the tool as
-  shipped (see "The correction of QLX" below). The two Ch. 8 records have no QLX result.
+  shipped (see "The correction of QLX" below). The Ch. 8 record has no QLX result.
 - `tour-de-gross-2026-12` uses IBM's public
   [compiler](https://github.com/qiskit-community/bicycle-architecture-compiler) for the bicycle
   architecture of Yoder et al. (arXiv:2506.03094), after Qiskit has rewritten the circuit as Pauli
@@ -85,8 +85,7 @@ published tables.
 - `vendor-tables-2026-12` is a cost table and no tool run. It applies the published numbers of the
   walking cat architecture for trapped ions (arXiv:2604.19481) to the gate counts. Its assumptions
   are listed in `table_scenarios.py`. The measurements with feed-forward add no
-  time and no failure term in the table. The 8x8 circuit of Ch. 8 has more qubits than the
-  tabulated machine and has no row.
+  time and no failure term in the table.
 
 ## Measured and unitary files
 
@@ -123,18 +122,16 @@ reruns on the measured files ended after midnight UTC.
 
 Three of the 35 reproductions stopped and have no `results.json`. Each is recorded in
 `estimates/attempt-<id>.yaml` with the line the script stopped with and the reason, and its
-directory holds the script and its inputs. The scenarios are the same in all seven records and were
+directory holds the script and its inputs. The scenarios are the same in all six records and were
 not changed for one circuit.
 
 | record | reproduction | why it stopped |
 |---|---|---|
 | `scalar-bubble-6x6-lamm-2026` | `qlx-2026-12` | With the stock T factory of the scenario the factories alone exceed the failure budget of the shot |
-| `scalar-bubble-8x8-lamm-2026` | `qlx-2026-12` | The same |
-| `scalar-bubble-8x8-lamm-2026` | `vendor-tables-2026-12` | The circuit has 286 qubits and the tabulated machine holds 204 |
 
 Three rows have results above their failure budget. They are kept and marked. The first bicycle
-scenario, at a physical error rate of one in a thousand, is above the budget for both Ch. 8
-circuits, so the headline scenario of that reproduction is the second one in those two records.
+scenario, at a physical error rate of one in a thousand, is above the budget for the Ch. 8
+circuit, so the headline scenario of that reproduction is the second one in that record.
 The cost table is above the budget for the 6x6 circuit.
 
 ## The correction of QLX
@@ -224,7 +221,7 @@ These figures are in `side_runs.json`.
 
 | path | purpose |
 |---|---|
-| `instances.py` | the seven instances, the checksum of each circuit file, and the figures the report gives |
+| `instances.py` | the six instances, the checksum of each circuit file, and the figures the report gives |
 | `logical.py` | our own count of a circuit file, used to check the tools |
 | `scenarios.py`, `qlx_scenarios.py`, `bicycle_scenarios.py`, `pbc_scenarios.py`, `table_scenarios.py` | the scenarios of the five reproductions |
 | `reproduce_qdk.py`, `reproduce_qlx.py`, `reproduce_bicycle.py`, `reproduce_pbc.py`, `reproduce_tables.py` | the reproduction scripts, copied unchanged into a record before it is run |
@@ -317,19 +314,14 @@ circuit and the scenarios. The factory term of QLX is the states each factory ma
 error of one state, so it needs no schedule. When the check stops the run, the scheduler is not
 started, and with `--write` the directory gets `attempt.json` with the line the script would stop
 with and `decided_by: pre-check`. The build checks that line against the record's text. The check
-gives the stops of the two Ch. 8 runs, at their factory terms, and passes the five records that
-ran. `--no-precheck` runs the tool anyway.
+gives the stop of the Ch. 8 run, at its factory term, and passes the five records that ran. `--no-precheck` runs the tool anyway.
 
 ## Not yet done
 
 - Benchmarks without an explicit circuit. Their records need an unfolded count from each chapter model.
 - The one-step Ch. 5 circuit, and the logical error budget and T depth of the models as reported figures.
-- The other circuits of the two new directories: the Ch. 3 circuit at 100 configurations and the
-  8x8 circuit of Ch. 8 with four field points per site.
-- A QLX result for the two Ch. 8 circuits. It needs a scenario with a T factory of lower output
-  error, which would be a new scenario for all seven records.
-- A cost-table row for the 8x8 circuit. The paper tabulates a machine of 300 logical qubits and
-  compiles no circuit on it.
+- A QLX result for the Ch. 8 circuit. It needs a scenario with a T factory of lower output
+  error, which would be a new scenario for all six records.
 - The measured files on the bicycle and PBC compilers. Neither tool takes a classically controlled
   gate, so both ran the unitary files.
 - A rerun of the bicycle, PBC and QLX reproductions of Chs. 3, 7 and 8 with the scripts of today.

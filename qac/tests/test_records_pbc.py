@@ -39,13 +39,11 @@ PINNED = {
     "logdet-staggered-lamm-2026": (1, 41056, 13019, 262613, 38),
     "he4-dipole-hadamard-lamm-2026": (9, 172781, 20849, 433777, None),
     "scalar-bubble-6x6-lamm-2026": (120, 2393280, 142720, 11772140, 59),
-    "scalar-bubble-8x8-lamm-2026": (132, 2572800, 153396, 13009980, 59),
 }
 # Assembled circuits: T-like after lowering of (the whole circuit, step 1, the generic step, the
 # epilogue), pieces per step, pieces compiled.
 PINNED_STEPS = {
     "scalar-bubble-6x6-lamm-2026": (2393136, 119520, 119664, 0, 6, 6),
-    "scalar-bubble-8x8-lamm-2026": (2572032, 213632, 214400, 0, 11, 11),
 }
 # The script the four records of the first batch were run with. The Ch. 7 record still holds it.
 FIRST_BATCH = tuple(i.slug for i in I.INSTANCES if not I.has_unitary_variant(i))

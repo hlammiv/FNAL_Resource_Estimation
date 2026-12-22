@@ -281,41 +281,6 @@ INSTANCES: tuple[Instance, ...] = (
         assembly=(f"{CH08}/manifest.json", "headline"),
         reaction_depth=("model", "reaction_depth_per_shot"),
     ),
-    Instance(
-        slug="scalar-bubble-8x8-lamm-2026",
-        chapter=8,
-        qasm=f"{CH08}/family_8x8_nphi16_step.qasm",
-        qasm_sha256="33dd2f6717dcbd5772f5cab2cf5e366051c99a6aacd5011dbeb7977a587dd7e5",
-        walk_steps=12,
-        walk_steps_meaning=CH08_STEPS,
-        counts_json=f"{CH08}/counts.json",
-        counts_path=("instances", "family_8x8_nphi16", "variants", "measure_second_order_readout_dropped"),
-        counts_keys=("n_toffoli", "n_rot", "n_t_fixed"),
-        hard_ops_end=1,
-        eps_syn_key=None,
-        precision=0.2,
-        precision_locator="estimates/ch08_baryogenesis.py, Assumptions.accuracy",
-        classical_status="unknown",
-        parameters={"field": "real scalar, biased double well", "lattice": "8x8 periodic, 2+1D",
-                    "field_points_per_site": 16, "qubits_per_site": 4, "trotter_steps": 12, "trotter_order": 2, "trotter_form": CH08_FORM,
-                    "dt_m_phi": 0.1, "a_m_phi": 0.5, "workspace_qubits": 30,
-                    "readout": "field basis, assumed", "stand_in_couplings": CH08_STAND_INS},
-        variant="measure, second order, readout dropped",
-        unitary_qasm=f"{CH08}/family_8x8_nphi16_step_toffoli.qasm",
-        unitary_sha256="16657888360554fb1e98e8f65cead04bb9546d70c94a3e7b668da0251dfb7b55",
-        unitary_counts_path=("instances", "family_8x8_nphi16", "variants", "toffoli_second_order_readout_dropped"),
-        unitary_variant="toffoli, second order, readout dropped",
-        assembly=(f"{CH08}/manifest.json", "headline"),
-        model_keys=("family_8x8_nphi16_lq", "family_8x8_nphi16_t_raw"),
-        figure_notes=(
-            ("logical_qubits", "A family row of the model. The model marks it as not printed in the chapter"),
-            ("hard_operations", "A family row of the model. The model marks it as not printed in the chapter"),
-            # The model has a shot time for its 2028 benchmark only (intermediate `shot_s`).
-            ("runtime_seconds", "The model states no wall time for this family row. The value is the model's "
-                                "wall rule applied to the T count of the row and the reaction depth of the circuit"),
-        ),
-        reaction_depth=("counts", "reaction_depth"),
-    ),
 )
 
 BY_SLUG = {i.slug: i for i in INSTANCES}

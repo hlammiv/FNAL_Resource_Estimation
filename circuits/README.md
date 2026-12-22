@@ -4,6 +4,21 @@ This directory holds explicit logical-level circuits for six of the report's 202
 
 On 2026-12-19 the author ruled on what the Ch. 3 and Ch. 8 circuits had found, and the two chapter models were changed after the circuits. The Ch. 3 circuit files did not change, and the circuit set beside the model is now the shot without PREPARE-dagger. The Ch. 8 headline became a second-order field-basis form. It was built and checked by the pass that changed it, and a second independent review on 2026-12-20 found it sound. The Ch. 3 and Ch. 8 entries below are in the state after that ruling, and values of before the ruling are marked as such.
 
+## The chapter benchmarks
+
+Each chapter has one benchmark circuit. It is the file the paper's 2028 benchmark is costed with and the file of the chapter's QAC record (`qac/claims`). Every other file in a chapter directory is a variant of it, kept beside it as a cross-check or as the other end of a range the chapter prints.
+
+| chapter | benchmark circuit | QAC record | variants in the same directory |
+|---|---|---|---|
+| 2 | `ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3` | `four-nucleon-correlator-lamm-2026` | unitary twin, merged-phase form |
+| 3 | `ch03_he4_dipole_hadamard/he4_dipole_D600_measured_noprepdag.qasm` | `he4-dipole-hadamard-lamm-2026` | D = 100 (low end of the range), with PREPARE-dagger, Toffoli erasure |
+| 4 | `ch04_logdet_staggered/logdet_4x4x4x4_d84_literal_measured.qasm` | `logdet-staggered-lamm-2026` | unitary twin, merged and compact forms (the model's lower end) |
+| 5 | `ch05_bt_link_step/bt_4x4_full_benchmark_6steps_measured.qasm` | `su2-bt-2p1d-transport-lamm-2026` | unitary twin, first result (one step), single plaquette |
+| 7 | `ch07_scalar_ds_step/ch07_scalar_ds_step_4x4x4_K8.qasm` | `scalar-de-sitter-step-lamm-2026` | none |
+| 8 | `ch08_scalar_bubble/bubble_6x6_nphi16_step.qasm` with `manifest.json` | `scalar-bubble-6x6-lamm-2026` | Toffoli twin, family rows at 8^2 (N_phi = 4, 8, 16) |
+
+Chs. 6, 9 and 10 have no explicit circuit. `hop_squish/` checks the fermion-hop squish circuits of arXiv:2612.19261 that the Ch. 5, 6 and 10 models cost, and is no chapter benchmark.
+
 Each subdirectory has the same layout: `build.py` (generator), `count.py` and `counts.json` (walked counts, model values, ratios), `test_circuit.py` (pytest suite), the QASM exports, and a `README.md`. Chs. 2, 3, 5, 7 and 8 also have a second checker from the review (`independent_check.py` or `verify_independent.py`). In Chs. 3 and 8 `verify_independent.py` is the builder's own second checker and `independent_check.py` is the reviewer's. Ch. 8 exports one Trotter step per instance, and its `manifest.json` gives the repetition count and three ways to assemble a full circuit from the step file (`headline`, `exact` and `explicit`). After the ruling of 2026-12-19 both `independent_check.py` files were changed, and not by the reviewer. In Ch. 3 the author of the model change rewrote the list of README numbers for the new model. In Ch. 8 the build pass extended the checker to the headline form and rewrote its record.
 
 ## Conventions

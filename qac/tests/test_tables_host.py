@@ -30,7 +30,7 @@ OUTPUTS = ["requirements.lock.txt", "results.json", "run.json"]
 
 # The circuit with more qubits than the tabulated machine holds. The table has no row for it and
 # its reproduction has no results.json.
-NO_ROW = {"scalar-bubble-8x8-lamm-2026": "walking-cat-q70-ch2: 286 qubits do not fit the 204 of 34xQ70 + 9xCH2"}
+NO_ROW = {}
 # The circuit whose failure estimate is above the budget on the tabulated machine.
 ABOVE_BUDGET = {"scalar-bubble-6x6-lamm-2026"}
 # Runs of the records with two files, all on the measured file: T gates, syndrome extraction
@@ -62,7 +62,7 @@ def run_script(inst, tmp_path):
 
 def test_variant_is_the_records_circuit():
     """A cost table needs the gate counts only, so it takes the measured file."""
-    assert T.CIRCUIT_VARIANT == "measured" and len(NEW) == 6 and set(NO_ROW) | ABOVE_BUDGET | set(RUNS) == {i.slug for i in NEW}
+    assert T.CIRCUIT_VARIANT == "measured" and len(NEW) == 5 and set(NO_ROW) | ABOVE_BUDGET | set(RUNS) == {i.slug for i in NEW}
 
 
 @pytest.mark.parametrize("inst", I.INSTANCES, ids=lambda i: i.slug)

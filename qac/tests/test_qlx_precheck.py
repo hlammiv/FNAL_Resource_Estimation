@@ -18,7 +18,7 @@ from qac import qlx_scenarios as Q
 from qac import registry as R
 
 SIDE = json.loads((R.HERE / "side_runs.json").read_text(encoding="utf-8"))["qlx"]
-STOPPED = ("scalar-bubble-6x6-lamm-2026", "scalar-bubble-8x8-lamm-2026")
+STOPPED = ("scalar-bubble-6x6-lamm-2026",)
 RAN = tuple(slug for slug in I.BY_SLUG if (R.CLAIMS / slug / "reproductions" / Q.REPRODUCTION_ID / "results.json").exists())
 # Per-state errors of the pinned image at p = 1e-3: DISTILL_15TO1_T.output_error and
 # ccz_gidney_fowler_factory(d1=15, d2=27, pipeline_depth=4).output_error, printed by its Python.

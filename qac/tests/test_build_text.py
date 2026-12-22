@@ -23,8 +23,6 @@ BY_NAME = {r["name"]: r for r in BR.REPRODUCTIONS}
 # The reproductions that were run and stopped without results, with the line each stopped with.
 ATTEMPTS = {
     ("scalar-bubble-6x6-lamm-2026", "qlx"): "qlx-surface-ten-factories: the factories alone exceed the failure budget",
-    ("scalar-bubble-8x8-lamm-2026", "qlx"): "qlx-surface-ten-factories: the factories alone exceed the failure budget",
-    ("scalar-bubble-8x8-lamm-2026", "tables"): "walking-cat-q70-ch2: 286 qubits do not fit the 204 of 34xQ70 + 9xCH2",
 }
 STAGED = ["circuit.qasm", "instance.json", "reproduce.py", "scenarios.json"]
 BUILT = [i for i in I.INSTANCES if (R.CLAIMS / i.slug / "claim.yaml").exists()]
@@ -170,7 +168,7 @@ def tree_without_circuits(inst, tmp_path):
 
 
 def test_attempt_without_its_text_stops_the_build(tmp_path, monkeypatch):
-    inst = I.BY_SLUG["scalar-bubble-8x8-lamm-2026"]
+    inst = I.BY_SLUG["scalar-bubble-6x6-lamm-2026"]
     claims = tree_without_circuits(inst, tmp_path)
     monkeypatch.setattr(BR, "stage_reproduction", lambda *a, **k: None)
     load_text = BR.load_text
@@ -181,7 +179,7 @@ def test_attempt_without_its_text_stops_the_build(tmp_path, monkeypatch):
             text.pop(key, None)
             return text
         return loader
-    monkeypatch.setattr(BR, "load_text", without("tables_attempt"))
+    monkeypatch.setattr(BR, "load_text", without("qlx_attempt"))
     with pytest.raises(SystemExit):
         BR.build(inst, claims)
     # and a text for an attempt beside results is refused as well
