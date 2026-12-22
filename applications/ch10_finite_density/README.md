@@ -21,9 +21,13 @@ python -m estimates --chapter ch10                     # this chapter only
 python -m estimates --chapter ch10 --intermediates     # also every named intermediate of each era
 python -m pytest estimates/tests/test_ch10_finite_density.py -q
 python applications/ch10_finite_density/dump_assumptions.py   # the table of section 3, as Markdown
+python applications/ch10_finite_density/average_phase.py exact # section 9.1: self-test and exact limits, about three minutes
+python applications/ch10_finite_density/depth_schedule.py      # section 9.3: T-depth from the step structure, seconds
 ```
 
-`--chapter ch10` recomputes the model and writes nothing. It prints (i) the 80 assumptions with value, provenance tag and source (6 Cited, 39 Assumed, 35 Stated-not-derived); (ii) the three rows the chapter writes to `resources.json`; (iii) for each era, the model's logical qubits and per-shot T beside the numbers the chapter box prints, with `[ok]` when they agree within the 10% tolerance, then shots, wall time, required logical error rate, the depth and factory exports, and the primitive-by-primitive T breakdown with each primitive's circuit status. The test file runs in under a second: 44 pass and 4 skip when the paper source is not next to the package (the skipped tests check that the chapter text quotes the model's numbers).
+The Monte Carlo chains of section 9.1 are listed in `run_average_phase.sh` (run it inside this folder, about five minutes per chain on one core).
+
+`--chapter ch10` recomputes the model and writes nothing. It prints (i) the 87 assumptions with value, provenance tag and source (7 Cited, 44 Assumed, 36 Stated-not-derived); (ii) the three rows the chapter writes to `resources.json`; (iii) for each era, the model's logical qubits and per-shot T beside the numbers the chapter box prints, with `[ok]` when they agree within the 10% tolerance, then shots, wall time, required logical error rate, the depth and factory exports, and the primitive-by-primitive T breakdown with each primitive's circuit status. The test file runs in about one minute, most of it in the self-test of `average_phase.py` and in `depth_schedule.py`. On 2026-12-21 52 tests pass and 3 skip (the skipped tests check that the chapter text quotes the model's numbers).
 
 ## 3. Assumptions
 
@@ -35,7 +39,7 @@ Every input of the model is a field of the `Assumptions` dataclass (lines 217-51
 
 The table below is the output of `dump_assumptions.py`, which reads the live dataclass; only the grouping is added by the script. Values, sources and notes are the code's own strings, printed unedited; some sources point to internal change-log files and some notes carry internal labels, which are not needed to follow the numbers. The last group holds inputs of comparison routes that the model computes and reports but that do not enter the headline numbers (section 4.9).
 
-80 fields: Assumed 39, Cited 6, Stated-not-derived 35
+87 fields: Assumed 44, Cited 7, Stated-not-derived 36
 
 #### Shared: lattice theory and encoding
 
@@ -51,9 +55,8 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 |---|---|---|---|---|
 | `eps_syn` | 0.01 | Assumed | TRACKED_CHANGES.md R-TOL (H. Lamm, 2026-09-29) | R-TOL: total synthesis error per shot, report-wide; each circuit sets eps_rot = sqrt(eps_syn / N_rot) from its own rotation count (replaces the Stated fixed 1e-4 of app07:96) |
 | `rot_synthesis_paper` | rus | Cited | arxiv_2405_05973,arxiv_2408_00075; apply_log/r18_core.md | E20 ruling (2026-10-01, supersedes R2's papers' convention): every gauge rotation at the full fit '1.15 log2(1/eps) + 9.2', n_rot = the paper's log coefficient / 1.15, the papers' Toffoli constants kept; eps from the R-TOL incoherent (randomized) split. groups.PrimitiveCost.t() prices in it; t_papers() is the slope-only legacy record |
-| `toffoli_convention` | and | Cited | arxiv_1709_06648; ruling H. Lamm 2026-12-20 | 4 T per Toffoli (temporary AND, measured uncompute at 0 T) where a spare qubit exists |
-| `hold_convention` | textbook | Cited | arxiv_2405_05973 | 7 T per Toffoli for the Sigma(36x3) U_FFT (source gives no Toffoli split) and the QSVT reflections (no clean ancillas) |
-| `meas_layer_s` | 1e-5 | Assumed | common.MEAS_LAYER_SRC | one reaction time per layer of measured uncomputations |
+| `toffoli_convention` | and | Cited | arxiv_1709_06648; ruling H. Lamm 2026-12-20 | 4 T per AND, measured uncompute 0 T, wherever a spare qubit exists (was 'textbook', 7 T, as in the papers' tables): the Sigma(36x3) magnetic primitives (in-place Toffolis through the idle hop workspace, t_report), the hop's flags (ANDs into scratch, measured uncompute; FP's squish T taken as printed) and the Hamming-weight adders of hop and mass |
+| `hold_convention` | textbook | Cited | arxiv_2408_00075; app06 | 7 T per Toffoli kept for the Sigma(36x3) U_FFT (its 532 T is not 34 Toffolis at 7 T: 532 / 7 = 76 against the source's 34 Toffoli + 102 R_Z, so the T-count is not split) and for the QSVT reflections C^{n+1}Z (their ~1000 clean ancillas are not in the register) |
 | `hop_synthesis` | rus | Assumed | apply_log/r17_core.md; arxiv_2612_19261 Sec. III | every hop and mass rotation at the full fit 1.15 log2(1/eps) + 9.2 (r17 rule 7; FP prices 9.2 + 1.15 L too) |
 | `hop_undo` | True | Assumed | groups.fermion_hop_counts; E21 (1), apply_log/r19_core.md | V_C^dag on both sites after the diagonal hop (the model's addition: FP's 2 C_G counts the two forward applications) |
 | `hop_share` | field | Assumed | groups.fermion_hop_counts; arxiv_2612_19261 Sec. IX | FP's N_f copies: color squish and flags per field (ruling H. Lamm 2026-12-21 'full alignment with the citation'; supersedes E21 (1)); 'link' (squish held once per link) is the sensitivity, reported beside it |
@@ -65,6 +68,7 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 |---|---|---|---|---|
 | `t_gate_s` | 1e-06 | Stated-not-derived | app07:151,175 | 1 us per T-gate |
 | `shot_overhead_s` | 0.0001 | Assumed | R17 g_rate; ch08_baryogenesis.py | per-shot overhead ~0.1 ms (register init, final readout, decode), report rule; as Ch. 8 shot_overhead_s |
+| `meas_layer_s` | 1e-05 | Assumed | arxiv_1905_09749; ruling H. Lamm 2026-12-20 | one layer of mid-circuit measurements with feed-forward (AND uncompute, erase of an in-place AND) is one reaction time. Reaction depth D_R = D_T + D_M. The factory.json schedules give D_T only, so D_M = D_T x (Toffoli layers / fully serial depth of the step), the Toffoli share of the serial step (each Toffoli one layer, each rotation t_rot) carried into the schedule, with the held U_FFT Toffolis left out (no measured uncomputes); toffoli_layer_share. Shot time max(N_T t_gate, D_R t_r) + t0; F* stays N_T / D_T |
 | `faults_per_shot` | 0.1 | Assumed | TRACKED_CHANGES.md RULINGS round A | R3 ruling: required eps_l = 0.1 expected faults per shot, report-wide |
 | `eps_l_floor` | 1e-08 | Cited | DOE_RFI_2026 | RFI floor, app07:171 |
 
@@ -75,14 +79,15 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `d_2028` | 2 | Stated-not-derived | app07:134,138 | 2+1D SU(3) ground state |
 | `L_2028` | 2 | Stated-not-derived | app07:139 | V=2^2 |
 | `n_stag_2028` | 1 | Stated-not-derived | app07:139 | 1 staggered field (2 degenerate light tastes) |
-| `n_anc_2028` | 100 | Stated-not-derived | app07:93,146 | ~100 ancilla as a sized budget (ruling ch10-ancilla-contents A): primitive workspace 29-56 (groups.py S36x3 + the r17 hop, its 24-qubit squish scratch held per link (r19), and the mass; phasing groups at k - w(k) ancilla, E26) + 1 Hadamard-test qubit accounted, rest margin |
+| `n_anc_2028` | 100 | Stated-not-derived | app07:93,146 | ~100 ancilla as a sized budget (ruling ch10-ancilla-contents A): primitive workspace 76-131 (groups.py S36x3 + the arXiv:2612.19261 hop registers, groups.hop_workspace, and the mass; phasing groups at k - w(k) ancilla, E26) + 1 Hadamard-test qubit accounted, rest margin |
 | `t_cap_2028` | 100000.0 | Cited | DOE_RFI_2026 | 2028 per-shot hard-op cap; app07:134,147 |
 | `n_trotter_2028` | 1 | Stated-not-derived | app07:103,143 | one second-order Trotter step is priced; it is 4.0x the 1e5 cap (r19), so floor(cap / c_BE) = 0 and no step fits |
 | `n_trotter_2028_original` | 10 | Stated-not-derived | app07:103,148 | 'the ten-step adiabatic ramp originally scoped ... does not' fit; re-scoping the validation target is the authors' call |
 | `shots_2028` | 2000.0 | Stated-not-derived | app07:150 | ~2e3 shots, single (T,mu_B) point; no eps given |
 | `sigma2_2028` | 1.0 | Assumed | r25 task rulings; app07:145 | per-shot variance bound sigma^2 <= 1 of the normalized E_0 estimator; 2e3 shots -> 2.2% rms per sector (author approved 2026-10-02) |
 | `n_sectors_2028` | (2, 3) | Stated-not-derived | app07:141 | 'ground-state energies E_0(N_B) in 2--3 sectors' |
-| `t_depth_2028` | (26719.289742577264, 40488.90205167576) | Assumed | factory.json Ch. 10 run 1 (scratchpad factories/ch10_depth_v2.py), r25 | T-depth of the one-step 2028 shot: low = T-par color frame (commuting Euler-factor rotations in one layer), 8 link rounds (its ~60 parity ancilla per hop fit the ~100 budget only at 8 rounds; 4 rounds, 1.43e4, is over budget); high = as compiled, 2d = 4 color classes. Fully serial 183,854 (F* 2.2) is the pessimistic bound, not priced |
+| `t_depth_2028` | (26719.289742577264, 40488.90205167576) | Assumed | factory.json Ch. 10 run 1 (scratchpad factories/ch10_depth_v2.py), r25, lost. Compared in applications/ch10_finite_density/depth_schedule_output.json | T-depth of the one-step 2028 shot: low = T-par color frame (commuting Euler-factor rotations in one layer), 8 link rounds (its ~60 parity ancilla per hop fit the ~100 budget only at 8 rounds; 4 rounds, 1.43e4, is over budget); high = as compiled, 2d = 4 color classes. Fully serial 183,854 (F* 2.2) is the pessimistic bound, not priced. Card R4-ch10-N03, 2026-12-21: the schedule script and factory.json are lost, so there is no derivation on record. A re-derivation from the step structure (applications/ch10_finite_density/depth_schedule.py) does not reproduce the band. It gives F* 2.2 with one hop at a time in the ~100 ancilla and 4.4 with the inside of the hop packed, against 9.9-15 here. The value is kept |
+| `t_depth_2028_ref_t` | 399956.82855117304 | Assumed | git history; factory.json Ch. 10 run 1, r25 | T count of the one-step 2028 circuit behind t_depth_2028 (F* 9.88-14.97 as scheduled): the step of the r25 model (repo commit 40bb1bb), before the 4-T AND and the arXiv:2612.19261 hop |
 
 #### 2033 target: 3D SU(3), V = 2^3, register and step count
 
@@ -94,10 +99,10 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `n_anc_2033` | (250, 750) | Stated-not-derived | app07:97,179 | 250-750 for the 2033 route: BE workspace and the parity ancilla of parallel hops (was the Gibbs route's BE/bath register; relabelled 2026-10-05) |
 | `t_ref_2033` | 1000000000.0 | Cited | DOE_RFI_2026 | 2033 per-shot hard-op reference; app07:105,158,169 |
 | `beta_h_2033` | 100.0 | Stated-not-derived | app07:87 | beta\|\|H\|\| = 1e2: an assumption carried over from the KMS Gibbs route, never derived. The coupling-independent mass term alone spans V N_c N_stag a m_q = 72 x 0.317 = 22.8/a, so beta\|\|H\|\| >= 225 at T = 100 MeV (beta = 9.87 a; hop, electric and magnetic terms add more, but g^2 is not fixed): d_beta >= 46 and the shot >= 4.3e9 T (referee ch9-ch10-01, 2026-11-09). The chapter now calls it assumed and the shot a lower bound |
+| `beta_h_rule_2033` | mass_bound | Assumed |  | RV1118-10c (H. Lamm 2026-11-18, 'use the correct bounds'): the 2033 filter degree at each grid temperature from the spectral width of the mass term, V N_c N_stag m_q / T (a cancels), rounded up since d_beta >= sqrt(beta W ln 1/delta_beta): 46, 41, 38, 35, 33 at T = 100-200 MeV. A rigorous lower bound on the width in the N_B = 0 Gauss-law sector: the two staggered-filled Fock states (even sites full and odd empty, and the reverse) with links in the trivial irrep are colour singlets with N_B = 0 and equal hop, electric and magnetic expectations, and differ in mass energy by 72 m_q. The electric and magnetic widths scale as g^2 and 1/g^2 and g^2 is not fixed; the hop has only the triangle upper bound 24 links x 6 N_stag / (2a) = 216/a, 9.5x the mass width. 'assumed' restores beta\|\|H\|\| = beta_h_2033 at every T (record) |
 | `c_mix` | 20 | Stated-not-derived | app07:105 | t_mix = c beta\|\|H\|\| with c ~ 20; 'least controlled constant in the 2033 costing'. Referee F2 (2026-10-04): read as c sweeps of the jump set (t_mix ~ c at per-jump rate 1) |
-| `t_depth_2033` | (98454105.32846098, 315713175.1043646) | Assumed | factory.json Ch. 10 run 2 (scratchpad factories/ch10_depth_v2.py), r25 | T-depth of the 2e3-step Gibbs shot: low = T-par color frame, 12 link rounds (its ~170 parity ancilla per hop fit the 750 band only at ~3 concurrent hops; 6 rounds, 5.23e7, needs ~880); high = as compiled, 12 link rounds (250-ancilla end). Fully serial 3.89e9 (F* 1.4) is the pessimistic bound, not priced |
-| `t_depth_2028_ref_t` | 399956.82855117304 | Assumed | git history; factory.json Ch. 10 run 1, r25 | T count of the one-step 2028 circuit the `t_depth_2028` schedule was built for (F* 9.88-14.97), the r25 step (commit 40bb1bb). Since 2026-12-21 the band is scaled by T_now / T_ref |
-| `t_depth_2033_ref_t` | 5520918805.389598 | Assumed | git history; factory.json Ch. 10 run 2, r25 | T count of the 2e3-step shot the `t_depth_2033` schedule was built for (F* 17.5-56), 2e3 x c_BE of the r25 model. Was the live `t_hsim_lower_bound`, which moved with each count change |
+| `t_depth_2033` | (98454105.32846098, 315713175.1043646) | Assumed | factory.json Ch. 10 run 2 (scratchpad factories/ch10_depth_v2.py), r25, lost. Compared in applications/ch10_finite_density/depth_schedule_output.json | T-depth of the 2e3-step Gibbs shot: low = T-par color frame, 12 link rounds (its ~170 parity ancilla per hop fit the 750 band only at ~3 concurrent hops; 6 rounds, 5.23e7, needs ~880); high = as compiled, 12 link rounds (250-ancilla end). Fully serial 3.89e9 (F* 1.4) is the pessimistic bound, not priced. Card R4-ch10-N03, 2026-12-21: the schedule script and factory.json are lost, so there is no derivation on record. A re-derivation from the step structure (applications/ch10_finite_density/depth_schedule.py) gives F* 3.3-6.5 with each hop serial inside and 17-31 with the inside of the hop packed at the widths of the Ch. 5 schedule, against 17.5-56 here. The value is kept |
+| `t_depth_2033_ref_t` | 5520918805.389598 | Assumed | git history; factory.json Ch. 10 run 2, r25 | T count of the 2e3-step shot behind t_depth_2033 (F* 17.5-56 as scheduled): 2e3 x c_BE of the r25 model (repo commit 40bb1bb), the pre-F2 '>~5.5e9'. Was the live t_hsim_bound, which moved with every count change |
 
 #### 2033 target: QSVT/TPQ thermal state (the priced route)
 
@@ -127,6 +132,8 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `nb_toy_quark_k2` | 0.05 | Assumed | referee F1 | quark-Skellam toy, kappa_2(N_B) at mu_B = 0 (chi4/chi2 = 1/9) |
 | `nb_model` | strong_coupling | Assumed |  | author ruling 2026-10-10 ('For 10, do a'): N_B of the 2^3 box from the Hamiltonian strong-coupling site model (nb_sc_logpmf) at m_q_mev; 'skellam' restores the referee-F1 toy at nb_toy_k2_priced (record) |
 | `m_q_mev` | 313.0 | Assumed |  | constituent-quark mass, so the strong-coupling baryon m_B = 3 m_q = 940 MeV is the nucleon mass; a m_q = 0.32 at a = 0.2 fm (inside the 0.3-0.7 of the ruling). Lighter quarks (the a m_q = 0.1 of the G6 phase check) give kappa_2 ~ 2 and no campaign; heavier ones starve the T = 100 MeV points of baryon events (m_q_mev_sensitivity) |
+| `lattice_spacing_fm` | 0.2 | Stated-not-derived | app07:2033 box | 'a = 0.2 fm (box 0.4 fm)'; converts a m_q to MeV |
+| `am_q_light` | 0.1 | Assumed |  | the light-quark mass of the G6 phase check, in lattice units: m_q = 0.1 / a = 98.7 MeV at a = 0.2 fm (RV1118-10d) |
 | `m_q_mev_sensitivity` | (400.0, 500.0) | Assumed |  | the grid total is also quoted at m_q = 400 and 500 MeV (m_B = 1.2 and 1.5 GeV; a m_q = 0.41, 0.51 at a = 0.2 fm) |
 | `sc_site_degeneracy` | (1, 10, 10, 1) | Assumed |  | DERIVED (Hamiltonian strong coupling, Banks-Susskind-Kogut 1976 / Smit 1980 at leading order): colour-singlet states of a site with 3 staggered fields x 3 colours hold 0, 3, 6 or 9 quarks (flavour decuplets at 3 and 6), n_B = 0..3 on an even site and 0..-3 on an odd site relative to the staggered vacuum, at energy m_B \|n_B\| with m_B = 3 m_q and no flux |
 | `sc_min_events` | 30 | Assumed |  | the delta-method variance of k4/k2 presumes non-zero N_B samples; Monte Carlo of the estimator reproduces it at 36 events (the Skellam check at kappa_2 = 0.01, 3.7e3 shots), so every point takes at least 30 events: N >= 30 / P(N_B != 0) |
@@ -135,6 +142,12 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `grid_rw_pairs_k2lo` | ((100, (150, 600)), (125, (125, 600)), (150, (125, 600)), (175, (125, 600)), (200, (150, 600))) | Assumed | referee F1; scratchpad referee/run2.py | best two-ensemble pair per T for the grid at kappa_2(0) = 0.01 (record) |
 | `grid_rw_pairs_k2mid` | ((100, (200, 600)), (125, (175, 600)), (150, (175, 600)), (175, (175, 600)), (200, (175, 600))) | Assumed | referee F1; scratchpad referee/run2.py | best two-ensemble pair per T for the grid at kappa_2(0) = 0.05 (record) |
 | `campaign_horizon_yr` | 5 | Stated-not-derived | app07:201 | 'Campaign horizon 5 years'; the 5x5 grid is 45.1 yr serial, so 5 years hold 2.86e4 shots and the full grid needs a 9.0x algorithmic cost reduction |
+
+#### 2033 target: systematics recorded outside the cost model
+
+| name | value | provenance | source | note |
+|---|---|---|---|---|
+| `sys_subgroup_truncation` | (0.05, 0.1) | Assumed | arxiv_1906_11213, arxiv_2112_08482, arxiv_2405_12204, arxiv_1811_03629 (analogy only). app07 2033 target, Systematics row | RECORD: the 5-10% truncation systematic of the 2033 target for Sigma(36x3). No calculation exists for this group or for Sigma(72x3), so the number is an assumption by analogy (card R4-ch10-N02, 2026-12-21). The analogy is to the two measured cases, both checked against the sources on 2026-12-21. Sigma(360x3) with a modified action reaches a = 0.08 fm and its continuum T_c sqrt(t_0) = 0.2489(11) agrees with the SU(3) values 0.2489(14) and 0.2473(7) (arXiv:1906.11213), with glueball masses at the percent level (arXiv:2112.08482) and Casimir scaling within a few percent (arXiv:2405.12204). SU(2) digitized at about 7 qubits per link has errors of about 10% in short-distance and 2% in long-distance observables (arXiv:1811.03629). The first group has ten times the elements of Sigma(36x3) and the second is another gauge group, so neither bounds the truncation here. Ch. 5 carries the same 5-10% for Sigma(216x3) |
 
 #### Post-2033 stretch: Sigma(72x3), V = 4^3 (register only)
 
@@ -383,9 +396,11 @@ From `docs/OPEN_ITEMS.md` and the chapter's own gap list.
 - **The 2028 count is a lower bound.** One ramp step is priced; the executed circuit is the N-step ramp plus the grouped energy readout (a ten-step ramp is 4.2e6 T). lambda, mu_c/lambda, the readout grouping, the ramp length and the term variances behind the 2e3 shots are open. The step itself is 4.0x the cap and needs a substantially cheaper color frame for the hop before it can run.
 - **The 5% pressure target is not separately costed.** It references the classical mu_B = 0 pressure of this exact Hamiltonian; if that is not available, p needs an energy channel that is not priced.
 - **The hop frame undo is the model's addition.** arXiv:2612.19261 counts the two forward frame applications; the V^dag half and 4 T per flag AND are this package's readings. At 2028 one step is 2.4x the cap.
-- **2033 depth is scaled, not scheduled.** The T-depth is the 2e3-step factory band scaled by each end's T ratio (F* 17.5-56, Assumed).
+- **2033 depth is scaled, not scheduled.** The T-depth is the 2e3-step factory band scaled by each end's T ratio (F* 17.5-56, Assumed). The schedule behind both depth bands is lost. A re-derivation from the step structure does not reproduce them (section 9.3, card R4-ch10-N03, 2026-12-21).
 - **Ancillas.** The 2033 band of 250-750 is Stated, not sized. The 2028 itemization does not list the synthesis ancilla as its own line, and the hop workspace (76 qubits with reuse, 131 without) comes from the registers of arXiv:2612.19261.
-- **Average phase of the digitized path integral.** The 0.94-1, 0.02-0.19 and <0.03 values the chapter quotes are unpublished exploratory numerics; the script is not in this repository (2026-11-09).
+- **Average phase of the digitized path integral.** The 0.94-1 and 0.02-0.19 the chapter quotes came from a script that is lost. `average_phase.py` is a new implementation of the same path integral with its output stored here (section 9.1, card R4-ch10-N01, 2026-12-21). It gives 0.9386-1 at weak coupling for a = 0.4 fm and 0.039-0.181 at g^2 = 8-16. The lower end differs from the printed 0.02.
+- **Subgroup truncation of 5-10%.** No calculation exists for Sigma(36x3). The number is an assumption by analogy with two measured cases, recorded in the model input `sys_subgroup_truncation` and in section 9.2 (card R4-ch10-N02, 2026-12-21).
+- **Adiabatic steps 3-10 times larger.** The range the chapter gives for a measured Trotter bound is an assumption. Section 9.4 says what it corresponds to (card R4-ch10-N04, 2026-12-21).
 - **Physics systematics outside the cost model.** Sigma(36x3) truncation (5-10%, a conjecture), O(a^2) discretization at one spacing (~20-30%), uncontrolled finite volume (m_pi L <~ 1), and the 4+2 taste content, which shifts the universality class and the critical point. The digitized Sigma(36x3) path integral has its own sign problem at mu_B = 0, so the classical-comparator verdict is not established.
 - **Fault budget.** 0.1 expected faults per shot counts T gates only; Clifford, idle, measurement and injection faults are excluded.
 - **Stretch.** The Sigma(72x3) instance has a register count only; no Sigma(72x3) Fourier transform circuit exists (arXiv:2511.17437 gives a lower bound only).
@@ -393,3 +408,120 @@ From `docs/OPEN_ITEMS.md` and the chapter's own gap list.
 ## 8. Conventions used
 
 This chapter follows the package-wide conventions described in the top-level `README.md`: logical qubits count the algorithmic register only (magic-state factories excluded); a Toffoli costs 4 T where a spare qubit holds a temporary AND (7 T for the held U_FFT and QSVT reflections); every synthesized rotation costs 1.15 log2(1/eps) + 9.2 T, with eps set per circuit from its own rotation count so the total synthesis error per shot is 0.01; the fault budget is 0.1 expected faults per shot; and wall times are for one machine, 1 us per T plus 0.1 ms per shot, with the depth correction of section 4.7 when fewer than ten factories can be kept busy.
+
+## 9. Records of the referee round of 2026-12-21
+
+Four cards of the referee round asked for a record in this folder. Each subsection gives the card, what the record is and how it compares with the paper. No model output changed.
+
+### 9.1 Average phase of the path integral (card R4-ch10-N01)
+
+**What the chapter prints.** An average phase of 0.94-1 on the grid at weak coupling and 0.02-0.19 at g^2 = 8-16 and 1/(aT) of about 5, on V = 2^3 with three staggered fields, and a phase that is as small at mu_B = 0.
+
+**What survives of the original.** The scripts of 2026-10-04 and their output are lost. A method note of that date survives in the author's review notes (item "Referee G6 (ii)"). It records the following. The path integral reproduces Tr[P e^{-beta(H - mu N)}] of the Trotterized model exactly, in temporal gauge, with the exact heat kernel of the Sigma(36x3) Laplacian on the nearest-class Cayley graph scaled to C_F = 4/3, the magnetic term (2/g^2) sum (3 - Re tr U_p), the Kogut-Susskind hop, and Gauss's law as a sum over Polyakov loops. The weight is prod K x e^{-dt H_B} x det(1 + D(g) B_{N-1}...B_0)^3. The parameters are V = 2^3, three fields, a m = 0.1, 1/(aT) = 2.47-9.87 (a = 0.2-0.4 fm on the T grid) and mu_q/T = mu_B/(3T). The results are 0.938-1 at g^2 -> 0 (minimum at a = 0.4 fm, T = 200 MeV, mu_B = 600 MeV), and by Monte Carlo at 1/(aT) = 4.93 (dt = 0.15-0.31, 4000 sweeps): 0.065 (g^2 = 8) and 0.077 (16) at mu = 0, 0.017-0.033 (6-8), 0.077 (12) and 0.102 (16) at mu_q/T = 1, 0.068 (8) and 0.194 (16) at mu_q/T = 2. The note also gives exact hop-free values at infinite coupling: 0.597 at a m = 0, 0.604 at a m = 0.1 and mu_B = 0, 0.725 at 1/(aT) = 4.93 and mu_q/T = 1, 0.637 at 1/(aT) = 2.47 and mu_q/T = 1.
+
+**The record.** `average_phase.py` is a new implementation written from that note. Its docstring states the model in full. Where the note is silent the script makes its own choice: B_t is the exact exponential of the one-particle matrix of a slice, and the Monte Carlo is single-link and single-loop Metropolis with 16 time slices (dt = 0.31).
+
+| file | content |
+|---|---|
+| `average_phase.py` | the path integral, the exact limits, the Metropolis chain |
+| `average_phase_exact.json` | output of `python applications/ch10_finite_density/average_phase.py exact` |
+| `run_average_phase.sh` | the chain list of the Monte Carlo |
+| `average_phase_mc.json` | output of the chains, combined by `average_phase.py collect` |
+
+**Checks.**
+
+- The path sum equals the exact trace Tr[P e^{beta mu N} T^N] to a relative 5e-14 on a system small enough to diagonalize (a ring of two sites, a six-element group, one field, Hilbert space 2304). This is the `selftest` entry of `average_phase_exact.json`.
+- The script reproduces the four exact hop-free numbers of the note: 0.596 (note 0.597), 0.604, 0.725 and 0.637.
+- The script reproduces the note's weak-coupling minimum, 0.9386 at a = 0.4 fm, T = 200 MeV and mu_B = 600 MeV.
+- With the hop removed at g^2 = 64 the Monte Carlo gives 0.726 +- 0.008 against the exact 0.7251.
+- The chain's incremental weights agree with the direct formula (`test_n01_average_phase_updates_match_the_path_weight`).
+
+**Weak coupling (exact).** The sum runs over the 211,896 commuting sets of three holonomies and one Polyakov loop.
+
+| lattice spacing, mass | range on the 5 x 5 grid |
+|---|---|
+| a = 0.4 fm, a m = 0.1 | 0.9386 - 1 |
+| a = 0.2 fm, a m = 0.1 | 0.9999 - 1 |
+| a = 0.2 fm, a m = 0.317 (m_q = 313 MeV) | 0.9999 - 1 |
+
+The printed 0.94-1 is the a = 0.4 fm row. At the chapter's own spacing of 0.2 fm the weak-coupling phase is 1 to four digits.
+
+**Monte Carlo, 1/(aT) = 4.933, a m = 0.1.** Each chain has 16 time slices (dt = 0.308), 400 thermalization sweeps and 2500 measured sweeps. A sweep proposes every link and every Polyakov loop once. Each point at g^2 = 8 and 16 has three hot starts and one cold start. The point at g^2 = 6 has two hot starts and one cold start. The binned error uses 40 bins over all sweeps of a point. The 29 stored chains took 3.8 core hours in total, one core each.
+
+| g^2 | mu_q/T | chains | average phase | binned error | error between chains | note of 2026-10-04 |
+|---|---|---|---|---|---|---|
+| 6 | 1 | 3 | 0.032 | 0.008 | 0.017 | 0.017-0.033 (g^2 = 6-8) |
+| 8 | 0 | 4 | 0.048 | 0.004 | 0.005 | 0.065 |
+| 8 | 1 | 4 | 0.039 | 0.006 | 0.002 | 0.017-0.033 (g^2 = 6-8) |
+| 8 | 2 | 4 | 0.066 | 0.007 | 0.003 | 0.068 |
+| 16 | 0 | 4 | 0.070 | 0.004 | 0.004 | 0.077 |
+| 16 | 1 | 4 | 0.096 | 0.005 | 0.007 | 0.102 |
+| 16 | 2 | 4 | 0.181 | 0.005 | 0.006 | 0.194 |
+
+**Comparison with the chapter.** The recomputed range at g^2 = 8-16 is 0.039-0.181 with errors up to 0.007. The chapter prints 0.02-0.19.
+
+- Upper end. The recomputed 0.181 +- 0.006 is 1.5 standard errors below the printed 0.19 and 2 below the note's 0.194.
+- Lower end. No point at g^2 = 8 or 16 is below 0.039 +- 0.006. The printed 0.02 is 3 standard errors below that. The note quotes its lowest value, 0.017, for g^2 = 6-8. At g^2 = 6 the two hot starts give 0.048 and 0.051 and the cold start gives -0.002 +- 0.008. The starts disagree, so 2500 sweeps have not converged at this coupling and the point is 0.03 +- 0.02. The Polyakov-loop acceptance there is 5%. This point is compatible with the note and does not confirm it.
+- mu = 0. The note's 0.065 at g^2 = 8 is 3 standard errors above the recomputed 0.048. The chapter's statement that the phase is as small at mu_B = 0 holds: 0.048 and 0.070 at mu = 0 against 0.039-0.181 at mu_q/T = 1 and 2.
+- Ordered side. At g^2 = 2 a cold start stays at phase 1.000 with a link acceptance of 0.03%. The local update does not move there, so this number says nothing about the phase at weak coupling. The exact sum above covers that limit.
+
+The recomputed values differ from the printed range in the second digit at the lower end. The model holds none of these numbers and the paper is unchanged. The note's chains used dt = 0.15-0.31 and 4000 sweeps, and its errors are not on record, so the difference may be statistical. A run of about 20,000 sweeps per chain at g^2 = 6 and 8 would decide the lower end. One such chain takes about one hour on one core:
+
+    python applications/ch10_finite_density/average_phase.py mc --g2 6 --mu 1 --seed 1 --sweeps 20000 --therm 2000 --out applications/ch10_finite_density/mc_runs/long_g6_mu1_s1_hot.json
+
+### 9.2 Subgroup truncation of 5-10% (card R4-ch10-N02)
+
+The chapter prints a 5-10% truncation systematic for Sigma(36x3) three times and calls it a conjecture by analogy. No calculation of the difference between Sigma(36x3) and SU(3) exists, in the literature or here, and none exists for Sigma(72x3). The model input `sys_subgroup_truncation` holds the range as Assumed and enters no number.
+
+The analogy is to the two digitizations whose error has been measured. Both sources were read on 2026-12-21.
+
+- Sigma(360x3), 1080 elements, with a modified action. It reaches a of about 0.08 fm. Its continuum T_c sqrt(t_0) = 0.2489(11) agrees with the SU(3) values 0.2489(14) and 0.2473(7) (arXiv:1906.11213). Its low glueball masses agree with SU(3) at the percent level (arXiv:2112.08482). Its static potentials follow Casimir scaling within a few percent for the representations that subduce to one irreducible representation (arXiv:2405.12204).
+- SU(2) digitized at about 7 qubits per link. The errors are about 10% in short-distance observables and 2% in long-distance observables (arXiv:1811.03629).
+
+Neither case bounds the truncation here. The first group has ten times the elements of Sigma(36x3). The second is a different gauge group at a similar register size. Every crystal-like subgroup freezes before the scaling region with the Wilson action (arXiv:1906.11213 gives beta_f < 6 for all of them). Chapter 5 carries the same 5-10% for Sigma(216x3) on the same two sources.
+
+What would close the card: a Euclidean comparison of Sigma(36x3) with SU(3) at the chapter's coupling, or the wording "not measured" in the chapter.
+
+### 9.3 T-depth of the Trotter step (card R4-ch10-N03)
+
+**What the paper uses.** The model inputs `t_depth_2028` and `t_depth_2033` set F* (the 17-56 factories of the chapter), the 0.25 s per shot of the 2028 benchmark and the 0.72-4.7 yr depth limit of the campaign figure. They came from a schedule script and its output file. Both are lost, and the bands were scaled by T ratios after later recounts without a rerun.
+
+**The record.** `depth_schedule.py` builds a T-depth from the step structure the repository holds and writes `depth_schedule_output.json`. The layer rules are the ones the Ch. 5 model states: a Toffoli or an exact T gate is one layer, a synthesized rotation is t_rot layers, and the squish circuits of the hop take their measured layers (`groups.squish_layers`). The schedule runs the electric term on all links at once, the plaquettes in colour classes (2 on the 2^2 lattice and 4 on the 2^3 lattice, by exact graph colouring), the hops in rounds, and the mass term on all sites at once. The hop links form 2d matchings. A round holds as many hops of a matching as the ancilla count allows at 76 clean qubits per hop (`groups.hop_workspace`). Each primitive is serial inside.
+
+| instance | hop rounds | F* here, hop serial inside | F* here, hop packed inside | F* in the model |
+|---|---|---|---|---|
+| 2028, ~100 ancilla | 8 | 2.2 | 4.4 | 9.9 - 15 |
+| 2033, 250 ancilla | 12 (24 packed) | 3.3 | 17 | 17.5 - 56 |
+| 2033, 750 ancilla | 6 (12 packed) | 6.5 | 31 | 17.5 - 56 |
+
+The packed column uses the widths the Ch. 5 model records for the low end of its own 2033 schedule (fields side by side, the frame on both sites at once, three diagonalizers at once). Nothing in the repository shows that those widths hold for this chapter's register, so that column is a sensitivity.
+
+**Comparison.** The re-derivation does not reproduce the archived bands.
+
+- 2028. No schedule here reaches F* = 9.9. The four matchings of the note behind `t_depth_2028` need two hops at once, which is 152 clean qubits against the ~100 of the benchmark since the hop workspace became 76. With one hop at a time the shot is depth-limited at 0.56-1.15 s, not 0.252 s. A sector of 2e3 shots is then 19-38 min, not 8.4 min.
+- 2033. With each hop serial inside, F* is 3.3-6.5, below the 10-factory baseline. The shot would then be depth-limited at 3.6e3-2.0e4 s, not 2.3e3-6.5e3 s. With the hop packed inside, F* is 17-31, the shot stays serial and the printed wall times hold. The printed upper end of 56 factories is not reached.
+
+So the printed F*, the 0.25 s shot and the depth limit rest on packing inside the hop. The lost schedule had that packing and no file records it.
+
+**One fact about the lost schedule.** Each archived depth equals a + b t_rot with integer a and half-integer b, at the t_rot of the circuit it was built for. The script finds one such pair for each of the four depths.
+
+| archived depth, per step | a + b t_rot | t_rot |
+|---|---|---|
+| 2028 low, 26,719.29 | 9791 + 816.5 t_rot | 20.7327 |
+| 2028 high, 40,488.90 | 5067 + 1708.5 t_rot | 20.7327 |
+| 2033 low, 49,227.05 | 14,779 + 1202.5 t_rot | 28.6470 |
+| 2033 high, 157,856.59 | 14,779 + 4994.5 t_rot | 28.6470 |
+
+The step of that date had 10,908 rotations (2028) and 75,872 (2033). The lost schedule therefore put them in 816.5-1708.5 and 1202.5-4994.5 rotation layers, a width of 6-13 and 15-63. This fixes the amount of packing. It does not say which rotations shared a layer or what ancilla that took.
+
+What would close the card: a layer-by-layer schedule of the hop of arXiv:2612.19261 on this register (which rotations of the color basis change and of the diagonalizers share a layer, and the clean qubits that takes), run through `depth_schedule.py` in place of the two hop rows. Until then the model keeps the archived values, tagged Assumed.
+
+### 9.4 Adiabatic steps 3-10 times larger (card R4-ch10-N04)
+
+The chapter says a measured Trotter error bound could allow 3-10 times larger adiabatic steps. The range is an assumption. It is not in the cited paper, in the model or in a study file, and the model has no step size for the adiabatic evolution (it counts one step).
+
+What the range corresponds to. For a second-order formula the step error is bounded by W dt^3, so at a fixed error per unit time the step count goes as sqrt(W). Steps 3-10 times larger need a bound W that is 9-100 times tighter than the one in use. The cited paper, arXiv:2510.11621 (read on 2026-12-21), reports for the uniform electron gas on a 10 x 10 grid W = 7.2 Ha^3 against 1.1e3 Ha^3 in the earlier literature, more than 150 times tighter, which is a factor of about 12 in step count for its second-order formula. It does not treat adiabatic preparation or a lattice gauge theory.
+
+So the upper end of the range is the electron-gas factor carried to this Hamiltonian, and the lower end has no source. No Trotter error bound for this chapter's Hamiltonian exists in the repository, loose or measured.
+
+What would close the card: a commutator bound for the step of this chapter and a measured value beside it, or the wording "larger adiabatic steps" without the number.

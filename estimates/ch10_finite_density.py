@@ -35,7 +35,11 @@ INPUTS AND SOURCES
   fault budget 0.1 expected faults per shot      R3 ruling (TRACKED_CHANGES.md)
   eps_l floor 1e-8 (RFI)                         Cited DOE_RFI_2026
   T-depth per shot (2028, 2033)                  Assumed, factory.json r25 (factories/ch10_depth_v2.py), scaled
-                                                 by T_now / T_ref at each end (2026-12-21; T_ref from git history)
+                                                 by T_now / T_ref at each end (2026-12-21, T_ref from git history).
+                                                 Both files are lost. applications/ch10_finite_density/depth_schedule.py
+                                                 re-derives a depth from the step structure and does not reproduce
+                                                 the band (card R4-ch10-N03, 2026-12-21)
+  subgroup truncation 5-10%                      Assumed by analogy, record only (card R4-ch10-N02, 2026-12-21)
   2028 shots 2e3 per sector at sigma^2 <= 1      Stated app07:145; 2.2% rms (author approved 2026-10-02, R1)
   shots (grid and first result)                  DERIVED (referee F1, 2026-10-04): delta-method variance of the
                                                  k-statistic ratio k4/k2 on toy N_B distributions (baryon or quark
@@ -88,6 +92,11 @@ WALL TIME AND FACTORIES
     at D_R against 0.244 s serial); 2033 F* 17.5-56 (was 13-42 against the live t_hsim_bound), walls unchanged,
     depth limit of the grid 0.72-4.7 yr. The hop part of the depth cannot be split from the schedule here: the
     schedule script is not in this repo.
+  2026-12-21 (card R4-ch10-N03): applications/ch10_finite_density/depth_schedule.py builds a T-depth from the step
+    structure (electric term on all links at once, plaquettes in 2 or 4 colour classes, hops in rounds set by the
+    76-qubit hop workspace, each primitive serial inside). 2028: F* 2.2, or 4.4 with the inside of the hop packed,
+    against 9.9-15 here. 2033: F* 3.3-6.5, or 17-31 with the hop packed, against 17.5-56 here. The archived band
+    therefore rests on packing inside the hop that no file in the repository records. The model values are kept.
   2028 (one tier): E_0(N_B) in 2-3 sectors at 2e3 shots each (2.2% rms at sigma^2 <= 1, author approved
     2026-10-02); wall_first_result_s = None; wall_campaign_s = the 2-3 sectors.
   2033 since the author ruling of 2026-10-05: QSVT shot 2.77e9-5.63e9 T, 2.8e3-5.6e3 s; first result 2,926-15,861 samples
@@ -450,14 +459,26 @@ class Assumptions:
                                    "rotations in one layer), 8 link rounds (its ~60 parity ancilla per hop fit the ~100 "
                                    "budget only at 8 rounds; 4 rounds, 1.43e4, is over budget); high = as compiled, "
                                    "2d = 4 color classes. "
-                                   "Fully serial 183,854 (F* 2.2) is the pessimistic bound, not priced",
-                                   "factory.json Ch. 10 run 1 (scratchpad factories/ch10_depth_v2.py), r25")
+                                   "Fully serial 183,854 (F* 2.2) is the pessimistic bound, not priced. "
+                                   "Card R4-ch10-N03, 2026-12-21: the schedule script and factory.json are lost, so "
+                                   "there is no derivation on record. A re-derivation from the step structure "
+                                   "(applications/ch10_finite_density/depth_schedule.py) does not reproduce the band. "
+                                   "It gives F* 2.2 with one hop at a time in the ~100 ancilla and 4.4 with the "
+                                   "inside of the hop packed, against 9.9-15 here. The value is kept",
+                                   "factory.json Ch. 10 run 1 (scratchpad factories/ch10_depth_v2.py), r25, lost. "
+                                   "Compared in applications/ch10_finite_density/depth_schedule_output.json")
     t_depth_2033: Tagged = Assumed((98454105.32846098, 315713175.1043646),
                                    "T-depth of the 2e3-step Gibbs shot: low = T-par color frame, 12 link rounds (its "
                                    "~170 parity ancilla per hop fit the 750 band only at ~3 concurrent hops; 6 rounds, "
                                    "5.23e7, needs ~880); high = as compiled, 12 link rounds (250-ancilla end). Fully serial "
-                                   "3.89e9 (F* 1.4) is the pessimistic bound, not priced",
-                                   "factory.json Ch. 10 run 2 (scratchpad factories/ch10_depth_v2.py), r25")
+                                   "3.89e9 (F* 1.4) is the pessimistic bound, not priced. "
+                                   "Card R4-ch10-N03, 2026-12-21: the schedule script and factory.json are lost, so "
+                                   "there is no derivation on record. A re-derivation from the step structure "
+                                   "(applications/ch10_finite_density/depth_schedule.py) gives F* 3.3-6.5 with each "
+                                   "hop serial inside and 17-31 with the inside of the hop packed at the widths of "
+                                   "the Ch. 5 schedule, against 17.5-56 here. The value is kept",
+                                   "factory.json Ch. 10 run 2 (scratchpad factories/ch10_depth_v2.py), r25, lost. "
+                                   "Compared in applications/ch10_finite_density/depth_schedule_output.json")
     # 2026-12-21 (ruling H. Lamm, "rescale so the result is accurate and consistent"): the T count each factory.json
     # band was scheduled for. The bands were never re-run after the 4-T AND (2026-12-20) or the arXiv:2612.19261 hop
     # (2026-12-21), so the model scales each band by T_now / T_ref at each end and keeps the schedule's F*.
@@ -507,6 +528,21 @@ class Assumptions:
     qsvt_rail_stated: Tagged = Stated((3e9, 6e9), f"{TEX}:107 (before 2026-10-05)",
                                       "record: '~3-6e9 T' (2.86e9-5.81e9 derived at R = 10, 2 queries, d = 26.3)")
     d_qsp_stated: Tagged = Stated(26, f"{TEX}:106 (before 2026-10-05)", "record: 'd_QSP ~= 26' (26.3 at eps = 1e-3)")
+
+    # ---- card R4-ch10-N02 (2026-12-21): the subgroup-truncation systematic the chapter prints. RECORD, enters no number
+    sys_subgroup_truncation: Tagged = Assumed(
+        (0.05, 0.10),
+        "RECORD: the 5-10% truncation systematic of the 2033 target for Sigma(36x3). No calculation exists for this "
+        "group or for Sigma(72x3), so the number is an assumption by analogy (card R4-ch10-N02, 2026-12-21). The "
+        "analogy is to the two measured cases, both checked against the sources on 2026-12-21. Sigma(360x3) with a "
+        "modified action reaches a = 0.08 fm and its continuum T_c sqrt(t_0) = 0.2489(11) agrees with the SU(3) "
+        "values 0.2489(14) and 0.2473(7) (arXiv:1906.11213), with glueball masses at the percent level "
+        "(arXiv:2112.08482) and Casimir scaling within a few percent (arXiv:2405.12204). SU(2) digitized at about "
+        "7 qubits per link has errors of about 10% in short-distance and 2% in long-distance observables "
+        "(arXiv:1811.03629). The first group has ten times the elements of Sigma(36x3) and the second is another "
+        "gauge group, so neither bounds the truncation here. Ch. 5 carries the same 5-10% for Sigma(216x3)",
+        "arxiv_1906_11213, arxiv_2112_08482, arxiv_2405_12204, arxiv_1811_03629 (analogy only). app07 2033 target, "
+        "Systematics row")
 
     # ---- logical error ---------------------------------------------------------
     faults_per_shot: Tagged = Assumed(0.1, "R3 ruling: required eps_l = 0.1 expected faults per shot, report-wide",

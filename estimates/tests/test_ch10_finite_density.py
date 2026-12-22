@@ -883,3 +883,167 @@ def test_e29_tex_wording_fixes():
 
 def test_e29_chain_reuse_ratio_to_floor(r33):
     assert round(1e-8 / r33.intermediates["chain_reuse_eps_l_required"], -4) == 5.7e5   # record (2026-12-20: was 8.3e5)
+
+
+# --- records of the referee round of 2026-12-21 (cards R4-ch10-N01 to N04) -------------------------------------
+# Each new script under applications/ch10_finite_density/ stores its output beside it. These tests check that the
+# stored file is there and that a quick recomputation or a pinned value agrees with it.
+
+APP10 = Path(m.__file__).resolve().parents[1] / "applications" / "ch10_finite_density"
+
+
+def _load_script(name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"ch10_{name}", APP10 / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _json(name):
+    import json
+    return json.loads((APP10 / name).read_text())
+
+
+def test_n01_average_phase_exact_limits():
+    """Card R4-ch10-N01: the weak-coupling range the chapter prints (0.94-1) and the exact numbers of the
+    2026-10-04 method note, recomputed by average_phase.py."""
+    pytest.importorskip("numpy")
+    d = _json("average_phase_exact.json")
+    assert d["card"] == "R4-ch10-N01"
+    st = d["selftest"]                                  # path sum against the exact trace, 2304-dimensional system
+    assert st["passed"] and st["relative_difference"] < 1e-9
+    wc = d["weak_coupling"]
+    assert wc["am0.1_a0.4fm"]["commuting_sets"] == 211896
+    assert _close(wc["am0.1_a0.4fm"]["min"], 0.9386, abs_=1e-4)      # the note's 0.938, the chapter's 0.94
+    assert wc["am0.1_a0.4fm"]["T_mev"][-1] == 200 and _close(wc["am0.1_a0.4fm"]["phase"][-1][-1], 0.9386, abs_=1e-4)
+    assert wc["am0.1_a0.2fm"]["min"] > 0.9998 and wc["am0.317_a0.2fm"]["min"] > 0.9998   # at the chapter's a = 0.2 fm
+    assert max(v["max"] for v in wc.values()) <= 1.0 + 1e-12
+    for key, (new, note) in d["comparison"]["hop_free_recomputed_vs_note"].items():
+        assert abs(new - note) < 1.0e-3, key
+    # quick recomputation: group data and the exact hop-free value
+    ap = _load_script("average_phase")
+    g, lat = ap.sigma36x3(), ap.Lattice(3)
+    assert g.n == 108 and len(g.nearest_set()) == 18 and (lat.ns, lat.nl, len(lat.plaq)) == (8, 24, 24)
+    v = ap.hop_free_strong_coupling(g, lat, 4.933, math.e, 0.1)["phase"]
+    assert _close(v, d["hop_free_strong_coupling"]["am0.1"]["inv_aT=4.933,mu_q/T=1"], rel=1e-9)
+    assert _close(v, 0.7251, abs_=1e-4)
+
+
+def test_n01_average_phase_updates_match_the_path_weight():
+    """The Metropolis chain's incremental weights against the direct formula, on four time slices."""
+    np = pytest.importorskip("numpy")
+    ap = _load_script("average_phase")
+    g, lat = ap.sigma36x3(), ap.Lattice(3)
+    ch = ap.Chain(g, lat, 4, 4.933, 8.0, 0.1, 1.0, seed=3)
+    ch.sweep()
+    for t in range(ch.nt):                              # the stored one-particle matrices follow the links
+        assert np.allclose(ap.hop_matrix(lat, g, ch.u[t], 0.1), ch.h[t])
+    rng = np.random.default_rng(0)
+    for _ in range(4):
+        t, l = int(rng.integers(0, ch.nt)), int(rng.integers(0, lat.nl))
+        old = ch.u[t, l]
+        new = g.mul[rng.integers(1, g.n), old]
+        gauge = lambda: ch.log_weight()[0] - 3 * np.linalg.slogdet(      # noqa: E731
+            np.eye(24) + ch.z * ap.gauge_rotation(lat, g, ch.gs)
+            @ np.linalg.multi_dot([ap.exp_minus(ap.hop_matrix(lat, g, ch.u[k], 0.1), ch.dt) for k in range(ch.nt)][::-1]))[1]
+        before = gauge()
+        d = ch._link_dlogk(t, l, old, new)
+        pl = lat.plaq_of_link[l]
+        s0 = ch._plaq_sum(ch.u[t], pl)
+        ch.u[t, l] = new
+        d -= ch.kb * (ch._plaq_sum(ch.u[t], pl) - s0)
+        assert abs((gauge() - before) - d) < 1e-9
+        ch.u[t, l] = old
+
+
+def test_n01_average_phase_monte_carlo_output():
+    """Card R4-ch10-N01: the stored Monte Carlo rows at g^2 = 8 and 16, 1/(aT) = 4.933, against the printed
+    0.02-0.19, and the sampler check against the exact hop-free value."""
+    d = _json("average_phase_mc.json")
+    assert d["card"] == "R4-ch10-N01" and d["printed"]["g2_8_16"] == [0.02, 0.19]
+    rows = {(r["hop"], r["g2"], r["mu_q_over_T"]): r for r in d["rows"]}
+    for g2 in (8.0, 16.0):
+        for mu in (0.0, 1.0, 2.0):
+            r = rows[(1.0, g2, mu)]
+            assert r["chains"] >= 3 and _close(r["inv_aT"], 4.933, abs_=1e-3) and r["nt"] == 16
+            assert abs(r["phase_im"]) < 5 * max(r["err_binned"], 0.01)
+    lo, hi = d["comparison"]["recomputed_range"]
+    assert (lo, hi) == (min(rows[(1.0, g, u)]["phase"] for g in (8.0, 16.0) for u in (0.0, 1.0, 2.0)),
+                        max(rows[(1.0, g, u)]["phase"] for g in (8.0, 16.0) for u in (0.0, 1.0, 2.0)))
+    chk = rows[(0.0, 64.0, 1.0)]                         # hop removed: exact 0.7251
+    assert abs(chk["phase"] - 0.7251) < 4 * chk["err_binned"] + 0.01
+
+
+def test_n02_subgroup_truncation_is_a_record(a, r33):
+    """Card R4-ch10-N02: the 5-10% is tagged Assumed by analogy, names its sources, and enters no number."""
+    from dataclasses import replace
+    v = a.sys_subgroup_truncation
+    assert v.value == (0.05, 0.10) and v.prov is c.Provenance.ASSUMED
+    for key in ("arxiv_1906_11213", "arxiv_2112_08482", "arxiv_2405_12204", "arxiv_1811_03629"):
+        assert key in v.src
+    assert "R4-ch10-N02" in v.note and "No calculation exists for this group" in v.note
+    b = replace(a, sys_subgroup_truncation=c.Assumed((0.2, 0.3), "test"))
+    r = m.model(b, "2033")
+    assert r.lq == r33.lq and r.hard_ops == r33.hard_ops and r.shots == r33.shots and r.wall_time_s == r33.wall_time_s
+
+
+def test_n03_depth_schedule_output(a, r28, r33):
+    """Card R4-ch10-N03: the re-derived T-depth is stored, differs from the archived band, and the model keeps
+    the archived values."""
+    d = _json("depth_schedule_output.json")
+    assert d["card"] == "R4-ch10-N03"
+    # the model inputs are untouched and their tags say where the comparison is
+    assert a.t_depth_2028.value == (26719.289742577264, 40488.90205167576)
+    assert a.t_depth_2033.value == (98454105.32846098, 315713175.1043646)
+    for t in (a.t_depth_2028, a.t_depth_2033):
+        assert t.prov is c.Provenance.ASSUMED and "R4-ch10-N03" in t.note and "depth_schedule_output.json" in t.src
+    # each archived depth is a + b t_rot at the tolerance of the circuit it was built for
+    assert d["2028"]["archived"]["low"]["decompositions"] == [[816.5, 9791]]
+    assert d["2028"]["archived"]["high"]["decompositions"] == [[1708.5, 5067]]
+    assert d["2033"]["archived"]["low"]["decompositions"] == [[1202.5, 14779]]
+    assert d["2033"]["archived"]["high"]["decompositions"] == [[4994.5, 14779]]
+    t28 = d["2028"]["archived"]["t_rot_reference"]
+    assert _close(9791 + 816.5 * t28, a.t_depth_2028.lo, rel=1e-10) and _close(5067 + 1708.5 * t28, a.t_depth_2028.hi, rel=1e-10)
+    # 2028: quick recomputation of the step schedule
+    ds = _load_script("depth_schedule")
+    sd = ds.step_depths(a, 2, 2, 1, r28.intermediates["eps_rot"], a.n_anc_2028.lo)
+    e = d["2028"]["ends"]["shot"]
+    assert (sd["plaquette_classes"], sd["hop_matchings"], sd["hops_at_once"], sd["hop_rounds"]) == (2, 4, 1, 8)
+    for k in ("serial", "link_parallel", "link_parallel_packed_hop"):
+        assert _close(sd[k], e["schedules"][k]["t_depth"], rel=1e-9)
+    f = {k: v["f_star"] for k, v in e["schedules"].items()}
+    assert _close(f["serial"], 1.35, abs_=0.01) and _close(f["link_parallel"], 2.17, abs_=0.01)
+    assert _close(f["link_parallel_packed_hop"], 4.44, abs_=0.01)
+    assert max(f.values()) < r28.intermediates["f_star"][0]            # no schedule here reaches the model's 9.9
+    assert _close(e["schedules"]["link_parallel"]["wall_per_shot_s_model"], r28.intermediates["wall_per_shot_baseline_s"], rel=1e-9)
+    # 2033: pinned
+    lo, hi = d["2033"]["ends"]["low"], d["2033"]["ends"]["high"]
+    assert (lo["step"]["plaquette_classes"], lo["step"]["hop_rounds"], hi["step"]["hop_rounds"]) == (4, 6, 12)
+    assert (lo["step"]["hop_rounds_packed"], hi["step"]["hop_rounds_packed"]) == (12, 24)
+    assert _close(lo["schedules"]["link_parallel"]["f_star"], 6.48, abs_=0.01)
+    assert _close(hi["schedules"]["link_parallel"]["f_star"], 3.30, abs_=0.01)
+    assert _close(lo["schedules"]["link_parallel_packed_hop"]["f_star"], 30.7, abs_=0.1)
+    assert _close(hi["schedules"]["link_parallel_packed_hop"]["f_star"], 17.4, abs_=0.1)
+    assert _close(lo["t_per_shot"], r33.intermediates["t_per_shot"][0], rel=1e-9)   # the stored file is for the live model
+    assert _close(hi["t_per_shot"], r33.intermediates["t_per_shot"][1], rel=1e-9)
+
+
+def test_n04_adiabatic_step_range_is_recorded_as_an_assumption():
+    """Card R4-ch10-N04: the README says what the 3-10x rests on. For a second-order formula the step count goes
+    as sqrt(W), so 3-10x larger steps need a bound 9-100x tighter. arXiv:2510.11621 reports 7.2 against
+    1.1e3 Ha^3 for the uniform electron gas, a factor 12 in steps."""
+    text = (APP10 / "README.md").read_text()
+    assert "R4-ch10-N04" in text and "is an assumption" in text and "arXiv:2510.11621" in text
+    assert _close(math.sqrt(1.1e3 / 7.2), 12.4, abs_=0.1)
+    assert (3 ** 2, 10 ** 2) == (9, 100)
+
+
+def test_dump_assumptions_grouping_is_complete(a):
+    """The README table of section 3 comes from dump_assumptions.py, which must list every field once."""
+    import dataclasses
+    ds = _load_script("dump_assumptions")
+    listed = [n for _, ns in ds.GROUPS for n in ns]
+    assert sorted(listed) == sorted(f.name for f in dataclasses.fields(a))
+    text = (APP10 / "README.md").read_text()
+    assert f"{len(listed)} fields:" in text and "| `sys_subgroup_truncation` |" in text
