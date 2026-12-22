@@ -709,9 +709,9 @@ FERMION_PRIMITIVES: dict[str, FermionPrimitiveGroup] = {
     # phi_2 7, phi_4 6, phi_5 6 (Sec. IV.C): 29 bits; N_B = 7 + 6 + 4 + 19 = 36
     "S36x3": _fp("S36x3", "Sigma(36x3)", 3, 36, 3124, 47, 124, 214, 23, 100, 10, 60, (4654.4, 82.8), (4156, 276),
                  (13464.8, 441.6), {"n_nonzero": 76, "squish_t": 2400, "flag_toffoli": 700}, 29),
-    "S72x3": _fp("S72x3", "Sigma(72x3)", 3, 36, 5708, 86, 124, 343, 51, 100, 10, 60, (7238.4, 82.8), (4414, 276),
-                 (18890.8, 441.6), {"n_nonzero": 86, "squish_t": 5244, "flag_toffoli": 814}, 29,
-                 "10 eigen-classes, as Sigma(36x3) (Tab. 9 lists no Sigma(72x3) row)"),
+    "S72x3": _fp("S72x3", "Sigma(72x3)", 3, 36, 5708, 86, 124, 340, 39, 100, 10, 60, (7238.4, 82.8), (4408, 276),
+                 (18884.8, 441.6), {"n_nonzero": 86, "squish_t": 5244, "flag_toffoli": 814}, 29,
+                 "10 eigen-classes, as Sigma(36x3) (Tab. 9 lists no Sigma(72x3) row). Hop squish 340 T, 39 scratch: the circuit of the paper's repository pull request 3 (07159e2), which Tab. 10's 343 / 51 came from before its pyzx pass; C_hop 4414 -> 4408, C_S 18890.8 -> 18884.8 (ruling 2026-12-21)"),
     # Sigma(216x3): all three theta per value (13, 19, 15 values: 4 + 5 + 4 bits), phi 7 + 6 + 6: 32 bits;
     # N_B = 12 + 18 + 14 + 19 = 63
     "S216x3": _fp("S216x3", "Sigma(216x3)", 3, 63, 18778, 251, 426, 2252, 150, 220, 22, 132, (22919.2, 144.9),
@@ -725,10 +725,11 @@ FERMION_PRIMITIVES: dict[str, FermionPrimitiveGroup] = {
 # squish one after another in the paper's workspace, each AND a 4-T temporary AND, uncomputed by measurement.
 # (D_T AND layers, D_M measurement layers) per squish. Longer than T / 7 (the serial Toffoli-equivalent count the
 # models used before): the paper's ANDs mostly write into qubits that already hold data. Sigma(72x3) eig: the
-# committed file has 637 T against Tab. 10's 343, so its layers are an overestimate (small beside its color squish).
+# file at b09644e has 637 T against Tab. 10's 343; the costed circuit is pull request 3 (07159e2, 340 T, 83 Toffolis,
+# 39 ancillas), checked on all 512 inputs: 29 AND layers, 17 measurement layers (ruling 2026-12-21; was 99 / 88).
 SQUISH_LAYERS_MEASURED: dict[str, dict[str, tuple[float, float]]] = {
     "S216x3": {"colour": (4586.0, 4148.0), "eig": (470.0, 425.0)},
-    "S72x3": {"colour": (1367.0, 1239.0), "eig": (99.0, 88.0)},
+    "S72x3": {"colour": (1367.0, 1239.0), "eig": (29.0, 17.0)},
     "S36x3": {"colour": (648.0, 562.0), "eig": (25.0, 13.0)},
 }
 

@@ -173,7 +173,7 @@ def test_ch6_headlines_unchanged():
     # 2026-12-21 (arXiv:2612.19261): squish and flags per field (share="field"); r19-r20 held them once per link.
     # r25 (R4, window 30-50 a): the tolerance moves with the shorter shot; r19-r24 pin was 7.1452493e6.
     # r26 (J1, backward readout ramp): more rotations per shot, tighter R-TOL eps; r25 pin was 6.9877264e6.
-    assert r33.intermediates["t_hop_per_step_2033"] == pytest.approx(5.4851996e6, rel=1e-6)   # 2026-12-21: was 6.3174495e6; 2026-12-20: was 7.0224735e6
+    assert r33.intermediates["t_hop_per_step_2033"] == pytest.approx(5.4840476e6, rel=1e-6)   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 5.4851996e6; 2026-12-21: was 6.3174495e6; 2026-12-20: was 7.0224735e6
 
 
 # --------------------------------------------------------------------------- #

@@ -385,8 +385,8 @@
     979
    ],
    "t": [
-    3930713037.551456,
-    20240265334.917233
+    3930137037.551456,
+    20237385334.917233
    ],
    "codesign": false,
    "src": "app10:2033 box: '964 (at the 1000-LQ marker)'; 'Per-shot T 4.9e9--2.5e10 (window + 2 x 1e2--1e3 ramp steps; electric term a lower bound)' (t2e 2026-11-13: the top trend point is pa = pi/2, 500 steps under the step rule, exact 4.9014e9 and 2.5381e10; 2026-10-04 to t2e the 4.65 GeV point ran 575 steps, 2.6159e10; referee J1: the readout map runs the ramp backwards on every shot; r25 was 3.9e9--1.5e10 without it; r25 R4: window 30--50 a). Two-figure prints: tol 0.035",
@@ -407,16 +407,16 @@
     1200000.0
    ],
    "wall_time_s_first_result": [
-    1576645,
-    21153547
+    1544877,
+    20822667
    ],
    "wall_time_s_campaign": [
-    102446016,
-    1370731160
+    100387499,
+    1349290136
    ],
    "wall_time_s_fragmentation": [
-    506778632,
-    103844685560
+    496567733,
+    102220365560
    ],
    "note": "window 30-50 a plus a 1e2-1e3-step ramp and the same ramp backwards for the species readout map (R4; r26 J1); electric term at the Sigma(72x3) fast-transform lower bound, a floor; hop from the color-diagonalized gate counts of arXiv:2612.19261, squish and flags per field, 8.6e4 T per link, 70% of the step; walls on one machine with the T-depth correction; eps at the two ramp ends from R-TOL; every rotation at the full fit (E20)"
   },
@@ -484,8 +484,8 @@
     2419
    ],
    "t": [
-    25039647623.346817,
-    25039647623.346817
+    25036191623.346817,
+    25036191623.346817
    ],
    "codesign": true,
    "src": "NOT A BOX. app10:95 plug-in prose: '1728+576+100 ~ 2400 LQ' (exact 2404), '3.2e10 T over 10^3 steps with no ramp priced' (exact 3.238e10; r19 E21, E20 full fit, eps = 3.6e-6). The 3+1D extension reserved for the heavy-ion / q-hat stretch. tol 0.02",

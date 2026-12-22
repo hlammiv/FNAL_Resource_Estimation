@@ -49,12 +49,13 @@ import verify    # noqa: E402
 
 FP_REPO_URL = "https://github.com/luisdh2/discrete_subgroups_with_fermions"
 FP_REPO_COMMIT = "b09644e"
+FP_REPO_S216_EIG = "07159e2"   # pull request 3: the 340-T Sigma(72x3) eigen-class squish (FP Tab. 10 prints 343)
 ENV = "FP_CIRCUITS_DIR"
 NAMES = {"Q8": "Q8", "2T": "BT", "2O": "BO", "D27": "D27", "D54": "D54", "S36x3": "S108", "S72x3": "S216",
          "S216x3": "S648"}
 # FP Tab. 10 (hop squish T, n_s) and Tab. 5 (color squish T after ->, n_s), keyed by FP file names
 FP_TAB10 = {"Q8": (15, 1), "BT": (35, 3), "BO": (66, 5), "D27": (20, 1), "D54": (106, 11), "S108": (214, 23),
-            "S216": (343, 51), "S648": (2252, 150)}
+            "S216": (340, 39), "S648": (2252, 150)}
 FP_TAB5 = {"Q8": (26, 1), "BT": (86, 5), "BO": (281, 11), "D27": (199, 5), "D54": (822, 31), "S108": (3124, 47),
            "S216": (5708, 86), "S648": (18778, 251)}
 

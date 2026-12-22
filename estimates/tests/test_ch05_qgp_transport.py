@@ -833,8 +833,8 @@ def test_2033_depth_schedule_reproduces_factory_json(a):
     step is 1.334e5 / 1.672e6 at 28.94 (7.20e4 / 1.06e6 at 28.65 with the Sigma(72x3) placeholder hop)."""
     b = dataclasses.replace(a, group_2033=c.Stated("S72x3", "t"), hamiltonian_2033=c.Stated("KS", "t"))
     lo, hi = m.step_depth_2033(b, 1.15 * math.log2(1 / math.sqrt(1e-2 / 132624000)) + 9.2)
-    near(lo, 45903, 0.002)   # CIRC1118-1: was 4.68e4   # 2026-12-21 (arXiv:2612.19261): was 4.64e4   # 2026-12-21 (measured squish): was 3.75e+4
-    near(hi, 998627, 0.002)   # CIRC1118-1: was 6.05e5   # 2026-12-21 (arXiv:2612.19261): was 5.945e5   # 2026-12-21 (measured squish): was 9.373e+5
+    near(lo, 44923, 0.002)   # CIRC1118-1: was 4.68e4   # 2026-12-21 (arXiv:2612.19261): was 4.64e4   # 2026-12-21 (measured squish): was 3.75e+4   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 45903
+    near(hi, 991487, 0.002)   # CIRC1118-1: was 6.05e5   # 2026-12-21 (arXiv:2612.19261): was 5.945e5   # 2026-12-21 (measured squish): was 9.373e+5   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 998627
     lo, hi = m.step_depth_2033(a, 1.15 * math.log2(1 / EPS_33) + 9.2)
     near(lo, 137681, 0.002)   # 2^3 (staggered ruling 2026-11-13): was 1.3339e5   # CIRC1118-1: was 1.3123e5   # 2026-12-21 (arXiv:2612.19261): was 1.2637e5   # 2026-12-21 (arXiv:2612.19261): was 1.0933e+5   # 2026-12-21 (measured squish): was 1.0896e+5
     near(hi, 2.4451e+6, 0.002)   # 2^3 (staggered ruling 2026-11-13): was 1.6722e6   # CIRC1118-1: was 1.6418e6   # 2026-12-21 (arXiv:2612.19261): was 1.5297e6   # 2026-12-21 (arXiv:2612.19261): was 2.2503e+6   # 2026-12-21 (measured squish): was 2.2358e+6

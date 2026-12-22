@@ -110,10 +110,9 @@ def test_fp_eig_circuit(g):
     assert m["unitary_ok"] and m["fp"]["verified"] and m["fresh"]["verified"]
     t, ns = F.FP_TAB10[g]
     assert m["qubits_fp"] - m["n_in"] - m["n_out"] == ns                # FP Tab. 10 n_s
-    if g == "S216":
-        assert m["t_clifford_t"] == 637                                 # the file at b09644e; Tab. 10 and the
-    else:                                                               # repository manifest print 343
-        assert m["t_clifford_t"] == t
+    if g == "S216" and m["t_clifford_t"] == 637:                         # the file at b09644e (Tab. 10 prints 343)
+        pytest.skip("S216-eig-full at b09644e; the costed circuit is pull request 3 (07159e2, 340 T)")
+    assert m["t_clifford_t"] == t
 
 
 @need_fp

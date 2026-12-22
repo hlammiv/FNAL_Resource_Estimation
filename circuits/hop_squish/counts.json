@@ -2,7 +2,8 @@
  "source": {
   "repository": "https://github.com/luisdh2/discrete_subgroups_with_fermions",
   "commit": "b09644e",
-  "note": "counts of the paper's own circuit files, read by fp_circuits.py; no file of that repository is copied here"
+  "note": "counts of the paper's own circuit files, read by fp_circuits.py; no file of that repository is copied here",
+  "S216_eig": "pull request 3 (07159e2): 340 T, replaces the 637-T file at b09644e"
  },
  "circuits": {
   "Q8": {
@@ -1250,41 +1251,41 @@
   "S216": {
    "eig": {
     "name": "S216-eig-full",
-    "qubits_fp": 65,
+    "qubits_fp": 53,
     "n_in": 9,
     "n_out": 5,
     "care_rows": 216,
     "unitary_ok": true,
-    "t_clifford_t": 637,
-    "t_depth_clifford_t": 270,
-    "ccx": 193,
-    "compute": 60,
-    "erase": 50,
-    "inplace": 83,
-    "and": 143,
-    "t_at_4": 572,
-    "toffoli_depth_unitary": 62,
+    "t_clifford_t": 340,
+    "t_depth_clifford_t": 147,
+    "ccx": 83,
+    "compute": 44,
+    "erase": 37,
+    "inplace": 2,
+    "and": 46,
+    "t_at_4": 184,
+    "toffoli_depth_unitary": 50,
     "fp": {
      "verified": true,
      "errors": [],
-     "n_qubits": 66,
-     "peak_live": 66,
-     "ccx": 143,
-     "measure": 133,
-     "and_depth": 99.0,
-     "meas_layers": 88.0,
-     "reaction_depth": 186.0
+     "n_qubits": 53,
+     "peak_live": 53,
+     "ccx": 46,
+     "measure": 39,
+     "and_depth": 29.0,
+     "meas_layers": 17.0,
+     "reaction_depth": 45.0
     },
     "fresh": {
      "verified": true,
      "errors": [],
-     "n_qubits": 200,
-     "peak_live": 66,
-     "ccx": 143,
-     "measure": 133,
-     "and_depth": 38.0,
-     "meas_layers": 31.0,
-     "reaction_depth": 69.0
+     "n_qubits": 96,
+     "peak_live": 54,
+     "ccx": 46,
+     "measure": 39,
+     "and_depth": 28.0,
+     "meas_layers": 17.0,
+     "reaction_depth": 45.0
     }
    },
    "colour": {
@@ -1917,19 +1918,19 @@
   },
   "S72x3": {
    "T/7 colour": 815.4285714285714,
-   "T/7 eig": 49.0,
+   "T/7 eig": 48.57142857142857,
    "zx_serial": {
     "colour": [
      2686,
      0
     ],
     "eig": [
-     270,
+     147,
      0
     ],
     "anc": [
      69,
-     51
+     39
     ]
    },
    "zx_parallel": {
@@ -1938,12 +1939,12 @@
      0
     ],
     "eig": [
-     270,
+     147,
      0
     ],
     "anc": [
      406,
-     51
+     39
     ]
    },
    "fp_serial": {
@@ -1952,12 +1953,12 @@
      1239.0
     ],
     "eig": [
-     99.0,
-     88.0
+     29.0,
+     17.0
     ],
     "anc": [
      69,
-     51
+     39
     ]
    },
    "fp_parallel": {
@@ -1966,12 +1967,12 @@
      353.0
     ],
     "eig": [
-     99.0,
-     88.0
+     29.0,
+     17.0
     ],
     "anc": [
      406,
-     51
+     39
     ]
    },
    "fresh_serial": {
@@ -1980,12 +1981,12 @@
      673.0
     ],
     "eig": [
-     38.0,
-     31.0
+     28.0,
+     17.0
     ],
     "anc": [
      476,
-     186
+     82
     ]
    },
    "fresh_parallel": {
@@ -1994,12 +1995,12 @@
      197.0
     ],
     "eig": [
-     38.0,
-     31.0
+     28.0,
+     17.0
     ],
     "anc": [
      1960,
-     186
+     82
     ]
    }
   },

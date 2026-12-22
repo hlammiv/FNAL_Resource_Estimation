@@ -43,7 +43,7 @@ def test_component_counts_as_printed():
     # Tab. 10 (hop squish T, n_s), Tab. 11 (flag Toffolis), Tab. 8/9 (classes)
     assert [(f[g].hop_squish_t, f[g].hop_squish_ns, f[g].hop_flag_toffoli, f[g].n_classes) for g in ALL] == [
         (15, 1, 0, 3), (35, 3, 0, 5), (66, 5, 0, 7), (20, 1, 8, 4), (106, 11, 28, 7), (214, 23, 100, 10),
-        (343, 51, 100, 10), (2252, 150, 220, 22)]
+        (340, 39, 100, 10), (2252, 150, 220, 22)]
     assert FP_C_VH == (38.8, 4.6) == (2 + 4 * 9.2, 4 * 1.15)                    # Eq. 49
     assert all(f[g].col_flag_toffoli % 2 == 0 for g in ALL)                     # compute + uncompute pairs
 
@@ -176,7 +176,7 @@ def test_staggered_breakdown_2O():
 @pytest.mark.parametrize("group,n_stag,tof,tdir,rot", [
     ("2T", 1, 3, 262, 139), ("2O", 1, 3, 750, 227),
     ("S36x3", 1, 352, 6796, 531), ("S36x3", 3, 1060, 20388, 1589),
-    ("S72x3", 3, 1060, 36666, 1589), ("S216x3", 1, 1076, 42324, 1035), ("S216x3", 3, 3232, 126972, 3101)])
+    ("S72x3", 3, 1060, 36648, 1589), ("S216x3", 1, 1076, 42324, 1035), ("S216x3", 3, 3232, 126972, 3101)])
 def test_staggered_counts_per_link(group, n_stag, tof, tdir, rot):
     """Default: share="field", undo=True, HWP phasing."""
     h = fermion_hop_counts(group, n_stag)
@@ -191,7 +191,7 @@ def test_undo_and_sharing_variants():
     assert full["n_rot"] - no_undo["n_rot"] == 2 * 3 * 72                         # V_C^dag rotation sets
     assert full["toffoli"] - no_undo["toffoli"] == 2 * 3 * 62                      # and their flags
     link = fermion_hop_counts("S72x3", 3, share="link")
-    assert full["t_direct"] - link["t_direct"] == 2 * 2 * (5708 + 343)             # squishes shared by 3 fields
+    assert full["t_direct"] - link["t_direct"] == 2 * 2 * (5708 + 340)             # squishes shared by 3 fields (2026-12-21 (340-T Sigma(72x3) hop squish): was 343)
     assert full["toffoli"] - link["toffoli"] == 2 * 100                            # hop flags shared
     assert link["n_rot"] == full["n_rot"]
     with pytest.raises(ValueError):
