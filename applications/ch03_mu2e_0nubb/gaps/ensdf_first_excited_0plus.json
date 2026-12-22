@@ -1,0 +1,142 @@
+{
+ "card": "R4-ch03-N02",
+ "date": "2026-12-21",
+ "what": "Measured energy of the first excited 0+ level of each parent and daughter of the survey pairs. The level is the adopted one of the Evaluated Nuclear Structure Data File, read from the NuDat 3 level tables on 2026-12-21. The projection of a 0+ ground state need resolve only the next 0+ state, so this energy is the gap of the model input gap_mev.",
+ "source": "ENSDF adopted levels (bibliography key ENSDF), https://www.nndc.bnl.gov/nudat3/",
+ "band_mev": [
+  1.0,
+  2.0
+ ],
+ "gap_large_mev": 4.0,
+ "levels": [
+  {
+   "nucleus": "76Ge",
+   "first_excited_0plus_kev": 1911.12,
+   "jpi_adopted": "0+",
+   "survey_space": "jj44",
+   "evaluation": "Nucl. Data Sheets 194, 3 (2024)",
+   "in_band_1_2_mev": true,
+   "in_survey_table": true
+  },
+  {
+   "nucleus": "76Se",
+   "first_excited_0plus_kev": 1122.279,
+   "jpi_adopted": "0+",
+   "survey_space": "jj44",
+   "evaluation": "Nucl. Data Sheets 194, 3 (2024)",
+   "in_band_1_2_mev": true,
+   "in_survey_table": true
+  },
+  {
+   "nucleus": "82Se",
+   "first_excited_0plus_kev": 1410.22,
+   "jpi_adopted": "0+",
+   "survey_space": "jj44",
+   "evaluation": "Nucl. Data Sheets 157, 260 (2019)",
+   "in_band_1_2_mev": true,
+   "in_survey_table": false
+  },
+  {
+   "nucleus": "82Kr",
+   "first_excited_0plus_kev": 1487.7,
+   "jpi_adopted": "0+",
+   "survey_space": "jj44",
+   "evaluation": "Nucl. Data Sheets 157, 260 (2019)",
+   "in_band_1_2_mev": true,
+   "in_survey_table": false
+  },
+  {
+   "nucleus": "130Te",
+   "first_excited_0plus_kev": 1964.76,
+   "jpi_adopted": "(0+)",
+   "survey_space": "jj55",
+   "evaluation": "Nucl. Data Sheets 93, 33 (2001)",
+   "in_band_1_2_mev": true,
+   "in_survey_table": true
+  },
+  {
+   "nucleus": "130Xe",
+   "first_excited_0plus_kev": 1793.52,
+   "jpi_adopted": "0+",
+   "survey_space": "jj55",
+   "evaluation": "Nucl. Data Sheets 93, 33 (2001)",
+   "in_band_1_2_mev": true,
+   "in_survey_table": true
+  },
+  {
+   "nucleus": "136Xe",
+   "first_excited_0plus_kev": 2582.4,
+   "jpi_adopted": "0+",
+   "survey_space": "jj55",
+   "evaluation": "Nucl. Data Sheets 152, 331 (2018)",
+   "in_band_1_2_mev": false,
+   "in_survey_table": true
+  },
+  {
+   "nucleus": "136Ba",
+   "first_excited_0plus_kev": 1578.969,
+   "jpi_adopted": "0+",
+   "survey_space": "jj55",
+   "evaluation": "Nucl. Data Sheets 152, 331 (2018)",
+   "in_band_1_2_mev": true,
+   "in_survey_table": true
+  },
+  {
+   "nucleus": "48Ca",
+   "first_excited_0plus_kev": 4283.56,
+   "jpi_adopted": "0+",
+   "survey_space": "pf",
+   "evaluation": "Nucl. Data Sheets 179, 1 (2022)",
+   "in_band_1_2_mev": false,
+   "in_survey_table": true
+  },
+  {
+   "nucleus": "48Ti",
+   "first_excited_0plus_kev": 2997.31,
+   "jpi_adopted": "0+",
+   "survey_space": "pf",
+   "evaluation": "Nucl. Data Sheets 179, 1 (2022)",
+   "in_band_1_2_mev": false,
+   "in_survey_table": true
+  },
+  {
+   "nucleus": "100Mo",
+   "first_excited_0plus_kev": 695.13,
+   "jpi_adopted": "0+",
+   "survey_space": "mo_ru",
+   "evaluation": "Nucl. Data Sheets 172, 1 (2021)",
+   "in_band_1_2_mev": false,
+   "in_survey_table": true
+  },
+  {
+   "nucleus": "100Ru",
+   "first_excited_0plus_kev": 1130.305,
+   "jpi_adopted": "0+",
+   "survey_space": "mo_ru",
+   "evaluation": "Nucl. Data Sheets 172, 1 (2021)",
+   "in_band_1_2_mev": true,
+   "in_survey_table": true
+  }
+ ],
+ "summary": {
+  "jj44_jj55_levels": 8,
+  "jj44_jj55_in_band": 7,
+  "jj44_jj55_min_mev": 1.122279,
+  "jj44_jj55_max_in_band_mev": 1.96476,
+  "jj44_jj55_max_mev": 2.5824000000000003,
+  "above_band": [
+   "136Xe"
+  ],
+  "largest_of_all_pairs_mev": 4.2835600000000005,
+  "survey_table_jj44_jj55_levels": 6,
+  "survey_table_jj44_jj55_in_band": 5
+ },
+ "notes": [
+  "Seven of the eight jj44 and jj55 levels lie between 1.12 and 1.96 MeV. The band 1-2 MeV stands for them.",
+  "82Se and 82Kr are a jj44 pair that the survey table does not list. Without them five of six levels lie in the band.",
+  "136Xe at 2.58 MeV lies above the band. Its projection is shorter than the band's upper-gap end assumes.",
+  "The 130Te assignment is tentative in the evaluation, (0+).",
+  "48Ca and 48Ti lie above the band and 100Mo below it. The model prints those pairs at their own gaps.",
+  "No measured first excited 0+ of a jj44 or jj55 pair reaches 4 MeV. The 4 MeV case has no data behind it for those pairs. Only 48Ca (4.28 MeV) has a 0+ gap that large."
+ ]
+}

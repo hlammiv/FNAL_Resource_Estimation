@@ -1,0 +1,456 @@
+{
+ "card": "R4-ch03-N08",
+ "date": "2026-12-21",
+ "note": "Counted workspace beside the model's allowances. The model is not changed.",
+ "sources": {
+  "sparse load: index register L, identifier 2L - 1, flip ladder 2L - 2": "arXiv:2310.18410 (bib key arxiv_2310_18410)",
+  "phase-gradient state of b qubits for the angle rotations": "arXiv:1812.00954 (arxiv_1812_00954)",
+  "b-bit adder with b - 1 carries, AND erased by measurement": "arXiv:1709.06648 (arxiv_1709_06648)",
+  "controlled unary iteration over Gamma items, ceil(log2 Gamma) ANDs": "arXiv:1805.03662 (Babbush_PRX_2018)",
+  "one synthesis ancilla per rotation": "arXiv:1404.5320, Phys. Rev. Lett. 114, 080502 (the report's synthesis source, common.SYNTHESIS_SRC)",
+  "phase bits on one recycled qubit": "arXiv:quant-ph/9511007, Phys. Rev. Lett. 76, 3228. One ancilla also in arXiv:2102.11340, PRX Quantum 3, 010318"
+ },
+ "era_2028": {
+  "construction": "Hadamard-test shot as built, D = 100 and 600",
+  "by_d": {
+   "100": {
+    "L": 7,
+    "b": 13,
+    "k": 5,
+    "by_rule": {
+     "sys": 40,
+     "enum": 7,
+     "pool": 25,
+     "fou": 13,
+     "test": 1,
+     "addr": 5
+    },
+    "built": {
+     "sys": 40,
+     "enum": 7,
+     "pool": 25,
+     "fou": 13,
+     "test": 1,
+     "addr": 5
+    },
+    "qasm_declared": {
+     "sys": 40,
+     "enum": 7,
+     "pool": 25,
+     "fou": 13,
+     "test": 1,
+     "addr": 5
+    },
+    "pool_candidates": {
+     "step1_angle_register_and_carries": 25,
+     "steps2_6_identifier_and_ladder": 25,
+     "insertion_select_ands": 5
+    },
+    "logical_qubits_by_rule": 91,
+    "logical_qubits_built": 91,
+    "workspace_above_system": 51,
+    "rule_equals_built": true
+   },
+   "600": {
+    "L": 10,
+    "b": 13,
+    "k": 5,
+    "by_rule": {
+     "sys": 40,
+     "enum": 10,
+     "pool": 37,
+     "fou": 13,
+     "test": 1,
+     "addr": 5
+    },
+    "built": {
+     "sys": 40,
+     "enum": 10,
+     "pool": 37,
+     "fou": 13,
+     "test": 1,
+     "addr": 5
+    },
+    "qasm_declared": {
+     "sys": 40,
+     "enum": 10,
+     "pool": 37,
+     "fou": 13,
+     "test": 1,
+     "addr": 5
+    },
+    "pool_candidates": {
+     "step1_angle_register_and_carries": 25,
+     "steps2_6_identifier_and_ladder": 37,
+     "insertion_select_ands": 5
+    },
+    "logical_qubits_by_rule": 106,
+    "logical_qubits_built": 106,
+    "workspace_above_system": 66,
+    "rule_equals_built": true
+   }
+  },
+  "counted_register": [
+   91,
+   106
+  ],
+  "counted_workspace": [
+   51,
+   66
+  ],
+  "amplitude_estimation": {
+   "reflection_qubits": 56,
+   "reflection_ands": 54,
+   "fourier_state": 13,
+   "logical_qubits": 123,
+   "workspace_above_system": 83,
+   "built": false,
+   "note": "formula of mlae_2028, no circuit"
+  },
+  "model_register": [
+   120,
+   170
+  ],
+  "model_allowance": [
+   80,
+   130
+  ],
+  "model_field": "Assumptions.n_anc_2028",
+  "model_circuit_field": [
+   91,
+   106
+  ],
+  "rfi_register": [
+   150,
+   250
+  ]
+ },
+ "era_2033": {
+  "construction": "Trotter projection with 12 rotations in flight, then one block-encoding query",
+  "in_flight": 12,
+  "rows": {
+   "al_sd": {
+    "label": "27Al sd (2033 target)",
+    "modes": 24,
+    "n_trotter": [
+     2699.118122426113,
+     5398.236244852226
+    ],
+    "gamma": [
+     12900,
+     49140
+    ],
+    "pair": false,
+    "phase_register": [
+     1,
+     13
+    ],
+    "rotation_ancillae": 24,
+    "address": [
+     14,
+     16
+    ],
+    "select_ands": [
+     14,
+     16
+    ],
+    "test": 1,
+    "stage_preparation": [
+     63,
+     77
+    ],
+    "stage_query": [
+     53,
+     57
+    ],
+    "counted_register": [
+     63,
+     77
+    ],
+    "counted_workspace": [
+     39,
+     53
+    ],
+    "model_register": [
+     74,
+     174
+    ],
+    "model_allowance": [
+     50,
+     150
+    ],
+    "paper": "app11 2033 target, Logical qubits. Survey table row 1. Table 1.1 2033 cell",
+    "direct_readout_register": [
+     49,
+     61
+    ]
+   },
+   "pf": {
+    "label": "48Ca/48Ti pf",
+    "modes": 40,
+    "n_trotter": [
+     3141.592653589793,
+     12566.370614359172
+    ],
+    "gamma": [
+     62208,
+     577600
+    ],
+    "pair": true,
+    "phase_register": [
+     1,
+     14
+    ],
+    "rotation_ancillae": 24,
+    "address": [
+     16,
+     20
+    ],
+    "select_ands": [
+     16,
+     20
+    ],
+    "test": 1,
+    "stage_preparation": [
+     81,
+     98
+    ],
+    "stage_query": [
+     74,
+     95
+    ],
+    "counted_register": [
+     81,
+     98
+    ],
+    "counted_workspace": [
+     41,
+     58
+    ],
+    "model_register": [
+     90,
+     190
+    ],
+    "model_allowance": [
+     50,
+     150
+    ],
+    "paper": "app11 survey table"
+   },
+   "jj44": {
+    "label": "76Ge/76Se, 82Se/82Kr jj44",
+    "modes": 44,
+    "n_trotter": [
+     3141.592653589793,
+     12566.370614359172
+    ],
+    "gamma": [
+     40016,
+     853776
+    ],
+    "pair": true,
+    "phase_register": [
+     1,
+     14
+    ],
+    "rotation_ancillae": 24,
+    "address": [
+     16,
+     20
+    ],
+    "select_ands": [
+     16,
+     20
+    ],
+    "test": 1,
+    "stage_preparation": [
+     85,
+     102
+    ],
+    "stage_query": [
+     78,
+     99
+    ],
+    "counted_register": [
+     85,
+     102
+    ],
+    "counted_workspace": [
+     41,
+     58
+    ],
+    "model_register": [
+     94,
+     194
+    ],
+    "model_allowance": [
+     50,
+     150
+    ],
+    "paper": "app11 survey table"
+   },
+   "mo_ru": {
+    "label": "100Mo/100Ru",
+    "modes": 54,
+    "n_trotter": [
+     3141.592653589793,
+     12566.370614359172
+    ],
+    "gamma": [
+     78176,
+     1833216
+    ],
+    "pair": true,
+    "phase_register": [
+     1,
+     14
+    ],
+    "rotation_ancillae": 24,
+    "address": [
+     17,
+     21
+    ],
+    "select_ands": [
+     17,
+     21
+    ],
+    "test": 1,
+    "stage_preparation": [
+     96,
+     113
+    ],
+    "stage_query": [
+     90,
+     111
+    ],
+    "counted_register": [
+     96,
+     113
+    ],
+    "counted_workspace": [
+     42,
+     59
+    ],
+    "model_register": [
+     104,
+     204
+    ],
+    "model_allowance": [
+     50,
+     150
+    ],
+    "paper": "app11 survey table"
+   },
+   "jj55": {
+    "label": "130Te/130Xe, 136Xe/136Ba jj55",
+    "modes": 64,
+    "n_trotter": [
+     3141.592653589793,
+     12566.370614359172
+    ],
+    "gamma": [
+     158592,
+     3936256
+    ],
+    "pair": true,
+    "phase_register": [
+     1,
+     14
+    ],
+    "rotation_ancillae": 24,
+    "address": [
+     18,
+     22
+    ],
+    "select_ands": [
+     18,
+     22
+    ],
+    "test": 1,
+    "stage_preparation": [
+     107,
+     124
+    ],
+    "stage_query": [
+     102,
+     123
+    ],
+    "counted_register": [
+     107,
+     124
+    ],
+    "counted_workspace": [
+     43,
+     60
+    ],
+    "model_register": [
+     114,
+     214
+    ],
+    "model_allowance": [
+     50,
+     150
+    ],
+    "paper": "app11 survey table"
+   },
+   "f7p3": {
+    "label": "48Ca/48Ti f7/2 p3/2 (validation stage)",
+    "modes": 24,
+    "n_trotter": [
+     2735.2082966466223,
+     5470.416593293245
+    ],
+    "gamma": [
+     7104,
+     7104
+    ],
+    "pair": true,
+    "phase_register": [
+     1,
+     13
+    ],
+    "rotation_ancillae": 24,
+    "address": [
+     13,
+     13
+    ],
+    "select_ands": [
+     13,
+     13
+    ],
+    "test": 1,
+    "stage_preparation": [
+     62,
+     74
+    ],
+    "stage_query": [
+     52,
+     64
+    ],
+    "counted_register": [
+     62,
+     74
+    ],
+    "counted_workspace": [
+     38,
+     50
+    ],
+    "model_register": [
+     74,
+     174
+    ],
+    "model_allowance": [
+     50,
+     150
+    ],
+    "paper": "app11 2033 target, validation stage row"
+   }
+  },
+  "model_field": "Assumptions.n_anc",
+  "not_in_the_2033_construction": [
+   "lookup table",
+   "phase-gradient register"
+  ],
+  "rfi_register": 1000
+ }
+}

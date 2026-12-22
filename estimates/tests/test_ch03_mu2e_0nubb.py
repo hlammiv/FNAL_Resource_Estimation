@@ -138,8 +138,9 @@ def test_stated_and_uncited_inputs_are_tagged_honestly(a):
     # R15 ruling 4: the 2033 insertions are derived; the stated 5.4-5.6e7 / 4.4-4.6e8 survive only as a record
     assert not hasattr(a, "insertion_jj44_sym") and not hasattr(a, "insertion_jj44_dense")
     assert ch3.INSERTION_JJ44_PRE_R15["symmetry_restricted"] == (5.4e7, 5.6e7)
-    assert a.gap_mev.prov is c.Provenance.STATED
-    assert a.gap_large_mev.prov is c.Provenance.STATED
+    # card R4-ch03-N02 (2026-12-21): the band stands for measured 0+ levels (ENSDF), the 4 MeV case is a bound
+    assert a.gap_mev.prov is c.Provenance.CITED and a.gap_mev.src == "ENSDF" and a.gap_mev.value == (1.0, 2.0)
+    assert a.gap_large_mev.prov is c.Provenance.ASSUMED and a.gap_large_mev.value == 4.0
     # R11 (2026-09-30): the small gap is printed (app11:162); R15: the lookup pass count is a record only,
     # the load is one complete load per shot (derived, declared as an assumption)
     assert a.gap_small_mev.prov is c.Provenance.STATED and a.gap_small_mev.value == 0.5
@@ -2209,3 +2210,211 @@ def test_ruling_1219_r6_downstream_is_recomputed(a, r28):
     assert r28.notes[0].startswith("Ruling 2026-12-19, after the explicit circuit")
     for era in ("2033", "codesign"):
         assert not any("2026-12-19" in n for n in ch3.model(a, era).notes)
+
+
+# ---------------------------------------------------------------- records of 2026-12-21 (cards R4-ch03-*)
+# Each test reads a stored output under applications/ch03_mu2e_0nubb/ and checks it against the model.
+# No test here needs the interaction files or a long run.
+
+APP3 = pathlib.Path(__file__).resolve().parents[2] / "applications" / "ch03_mu2e_0nubb"
+CIRC3 = pathlib.Path(__file__).resolve().parents[2] / "circuits" / "ch03_he4_dipole_hadamard"
+
+
+def _stored(path):
+    import json
+    assert path.exists(), path
+    return json.loads(path.read_text())
+
+
+def test_r4_n01_trotter_step_error_record(a):
+    d = _stored(APP3 / "trotter" / "trotter_error_sd.json")
+    assert d["card"] == "R4-ch03-N01" and d["dt_model_gev_inv"] == a.dt_gev_inv.value == 0.5     # step not changed
+    assert d["dim"] == 64299 and d["strings_per_step"] == 12900 and d["classes"] == 1 + 16 + 1488
+    assert d["strings_per_step"] == ch3.hamiltonian_strings_count(*ch3.step_space("sd"))["gamma"]
+    assert d["checks"]["class_sum_vs_sm_matvec"] < 1e-10 and d["checks"]["norm_after_one_step"] < 1e-12
+    # the exact states are the model's: the USDB gap and <O_SD>
+    _is(d["exact"]["gap_mev"][0], a.gap_al27_usdb_mev.value, 1e-5)
+    _is(d["exact"]["O_SD"], a.sd_element_expectation.value, 1e-4)
+    m = d["at_model_step"]
+    assert 3.6e-5 < m["ground_energy_shift_mev"] < 3.7e-5 and 6.9e-6 < m["ground_state_infidelity"] < 7.0e-6
+    assert abs(m["gap_shift_relative"]) < 5e-6 and abs(m["O_SD_shift_relative"]) < 2e-6
+    assert m["O_SD_shift_over_eps_mu2e"] < 1e-4
+    # first order, schedule order: the errors grow as dt^2 from 0.5 to 16 GeV^-1
+    runs = {r["dt_gev_inv"]: r for r in d["runs"] if r["formula"] == "first" and r["order"] == "schedule"}
+    assert sorted(runs) == [0.5, 1.0, 2.0, 4.0, 8.0, 16.0]
+    for dt, r in runs.items():
+        scale = (dt / 0.5) ** 2
+        _is(r["ground_state_infidelity"], scale * runs[0.5]["ground_state_infidelity"], 0.01)
+        _is(r["ground_energy_shift_mev"], scale * runs[0.5]["ground_energy_shift_mev"], 0.01)
+        _is(r["O_SD_shift_relative"], scale * runs[0.5]["O_SD_shift_relative"], 0.02)
+        assert max(r["residual_mev"]) < 1e-6
+    assert abs(runs[16.0]["O_SD_shift_relative"]) < 2e-3 < a.eps_mu2e.value
+    # other orders of the classes at the model step give the same size of error
+    same_step = [r for r in d["runs"] if r["formula"] == "first" and r["dt_gev_inv"] == 0.5]
+    assert len(same_step) == 4 and all(6e-6 < r["ground_state_infidelity"] < 8e-6 for r in same_step)
+    t = a.dt_gev_inv
+    assert t.prov is c.Provenance.ASSUMED and t.src.endswith("trotter/trotter_error_sd.json")
+    assert "R4-ch03-N01, 2026-12-21" in t.note and "not derived" in t.note
+
+
+def test_r4_n02_gap_band_stands_for_measured_0plus_levels(a):
+    d = _stored(APP3 / "gaps" / "ensdf_first_excited_0plus.json")
+    assert d["card"] == "R4-ch03-N02" and tuple(d["band_mev"]) == a.gap_mev.value
+    mev = {r["nucleus"]: r["first_excited_0plus_kev"] / 1e3 for r in d["levels"]}
+    generic = [r["nucleus"] for r in d["levels"] if r["survey_space"] in ("jj44", "jj55")]
+    inside = [n for n in generic if a.gap_mev.lo <= mev[n] <= a.gap_mev.hi]
+    assert len(generic) == 8 and len(inside) == 7 and set(generic) - set(inside) == {"136Xe"}
+    assert min(mev[n] for n in generic) > a.gap_mev.lo and max(mev[n] for n in inside) < a.gap_mev.hi
+    assert all(r["in_band_1_2_mev"] == (r["nucleus"] in inside) for r in d["levels"] if r["nucleus"] in generic)
+    # no jj44 or jj55 level reaches the 4 MeV case. The pairs outside the band are the model's own ENSDF fields
+    assert max(mev[n] for n in generic) < 2.6 < a.gap_large_mev.value
+    for nuc, f in (("48Ca", "gap_0plus_ensdf_ca48_mev"), ("48Ti", "gap_0plus_ensdf_ti48_mev"),
+                   ("100Mo", "gap_0plus_ensdf_mo100_mev"), ("100Ru", "gap_0plus_ensdf_ru100_mev")):
+        _is(mev[nuc], getattr(a, f).value, 1e-3)
+        assert not (a.gap_mev.lo <= mev[nuc] <= a.gap_mev.hi) or nuc == "100Ru"
+    assert "R4-ch03-N02, 2026-12-21" in a.gap_mev.note and "136Xe" in a.gap_mev.note
+    assert "R4-ch03-N02, 2026-12-21" in a.gap_large_mev.note and "No derivation on record" in a.gap_large_mev.note
+    assert a.gap_large_mev.src == ch3.APP_GAPS_ENSDF and (APP3.parents[1] / ch3.APP_GAPS_ENSDF).exists()
+
+
+def test_r4_n04_basis_cutoffs_carry_their_sources(a):
+    al, ge = a.emax_converged_al, a.emax_converged_ge
+    assert al.value == (8, 10) and ge.value == (10, 14)                                   # values not changed
+    assert tuple(ch3.ho_spatial_orbitals(e) for e in al.value) == a.ho_orbitals_quoted.value == (165, 286)
+    # 27Al: the upper end has a checked source, the lower end has none and the tag says so
+    assert al.prov is c.Provenance.ASSUMED and al.src == "arxiv_2412_04545"
+    assert "Lower end 8: no source on record, card R4-ch03-N04, 2026-12-21" in al.note
+    # 76Ge: both ends have a checked source
+    assert ge.prov is c.Provenance.CITED and "arxiv_2308_15634" in ge.src and "2008.06588" in ge.src
+    assert "R4-ch03-N04, 2026-12-21" in ge.note
+
+
+def test_r4_n05_gxpf1a_against_kb3g_in_full_pf(a):
+    d = _stored(APP3 / "gaps" / "gxpf1a_vs_kb3g_pf.json")
+    assert d["card"] == "R4-ch03-N05"
+    # recompute the two ratios from the stored runs
+    gap = {}
+    for snt in ("kb3g", "gxpf1a"):
+        for nuc in ("48Ca", "48Ti"):
+            g = _stored(APP3 / "gaps" / f"gap_{snt}_pf_{nuc}_J0.0.json")
+            assert g["dim"] == {"48Ca": 12022, "48Ti": 634744}[nuc] and all(abs(j) < 1e-6 for j in g["J"])
+            gap[snt, nuc] = g["E"][1] - g["E"][0]
+            _is(gap[snt, nuc], d["gap_0plus_mev"][snt][nuc])
+    _is(gap["kb3g", "48Ca"], a.gap_0plus_pf_ca48_mev.value, 1e-6)
+    _is(gap["kb3g", "48Ti"], a.gap_0plus_pf_ti48_mev.value, 1e-6)
+    inv = {snt: 1 / gap[snt, "48Ca"] + 1 / gap[snt, "48Ti"] for snt in ("kb3g", "gxpf1a")}
+    _is(inv["gxpf1a"] / inv["kb3g"], d["inverse_gap_sum_ratio_gxpf1a_over_kb3g"])
+    assert 1.015 < inv["gxpf1a"] / inv["kb3g"] < 1.025
+    lam = {snt: abs(_stored(APP3 / "kb3g" / f"lam_{snt}_pf.json")["lam_over_M"]) for snt in ("kb3g", "gxpf1a")}
+    _is(lam["kb3g"], a.lam_over_m_pf.value, 1e-6)
+    _is((lam["gxpf1a"] / lam["kb3g"]) ** 2, d["projection_shots_ratio_gxpf1a_over_kb3g"], 1e-6)
+    # the T per shot of the KB3G side is the model's, and the ratio follows the 1/Delta sum
+    kb = ch3.simplified_0nubb(a)["pf_projection_0plus"]
+    _rng(d["t_per_shot_two_projections"]["kb3g"], kb["t"], 1e-9)
+    for r in d["t_per_shot_ratio_gxpf1a_over_kb3g"]:
+        _is(r, inv["gxpf1a"] / inv["kb3g"], 2e-3)
+    # what the paper prints (app11:148): 2% more per shot, 1.4 times the projection shots
+    assert d["printed"]["per_shot_percent_more"] == 2 and d["printed"]["projection_shots_times"] == 1.4
+    assert "gxpf1a_vs_kb3g_pf.py" in (APP3 / "gaps" / "reproduce.sh").read_text()
+    assert "run_gaps.py gxpf1a pf 48Ti 0 0 3" in (APP3 / "gaps" / "reproduce.sh").read_text()
+
+
+def test_r4_n07_concurrency_is_rederived_from_a_built_schedule(a, r33):
+    d = _stored(APP3 / "trotter" / "commuting_schedule_sd.json")
+    assert d["card"] == "R4-ch03-N07"
+    cnt = ch3.hamiltonian_strings_count(*ch3.step_space("sd"))
+    assert all(d["class_counts"][k] == cnt[k] for k in d["class_counts"]) and cnt["gamma"] == 12900
+    assert len(d["class_order"]) == 1 + cnt["hops_bare"] + cnt["supports4"] == 1505
+    s = d["schedule"]
+    assert s["in_flight"] == a.trotter_concurrency.value == 12                              # value not changed
+    assert s["layers_per_step"] == 12900 // 12 == 1075 and s["empty_slots"] == 0 and s["layers_not_full"] == 0
+    for g, row in d["by_in_flight"].items():
+        assert row["layers_per_step"] * int(g) - 12900 == row["empty_slots"] >= 0
+        assert row["layers_per_step"] - row["layers_if_every_layer_full"] <= 1
+    # the model's T-depth, recomputed with the layers of the stored schedule
+    it = r33.intermediates
+    for end, (c_, g_) in enumerate(zip(it["insertion_sd_counts"], it["gamma_ins_sd"])):
+        n_rot_prep = c_["n_rot_circuit"] - c_["n_rot"]
+        tail = ch3.depth_2033(a, c_, g_, 12) - n_rot_prep * c_["c_T"] / 12
+        depth = n_rot_prep / 12900 * s["layers_per_step"] * c_["c_T"] + tail
+        _is(depth, it["t_depth_per_shot"][end])
+        _is(depth, d["with_this_schedule"]["t_depth_per_shot"][end])
+        assert it["t_per_shot"][end] / depth >= 10
+    assert d["with_this_schedule"]["f_star_at_least_10"] is True
+    assert d["ancillae_for_the_rotations"]["total"] == [12, 24]
+    t = a.trotter_concurrency
+    assert t.prov is c.Provenance.ASSUMED and t.src.endswith("trotter/commuting_schedule_sd.json")
+    assert "R4-ch03-N07, 2026-12-21" in t.note and "factory.json" not in t.note
+
+
+def test_r4_l01_published_load_improvement_is_a_record_only(a, r28):
+    d = _stored(APP3 / "load_recount" / "load_recount_rw.json")
+    assert d["card"] == "R4-ch03-L01" and "2601.09388" in d["reference"]
+    # Eq. (1) of the reference at the two ends of the 2028 band, 40 system qubits
+    for dd, (m, batches, tof) in {100: (32, 4, 255), 600: (16, 38, 1228)}.items():
+        b = ch3.rw_isometry_bound(dd, 40)
+        assert (b["m"], b["batches"], b["toffoli"]) == (m, batches, tof)
+        assert b == {k: (v if k != "bound" else float(v)) for k, v in d["bound_at"][str(dd)].items()}
+        L = b["L"]
+        _is(b["bound"], batches * (2 * m + (L - math.log2(m)) / 2 - 3) + 1.5 * L - 1 - math.log2(m) / 2)
+    rec = ch3.load_recount_rw(a)
+    _rng(rec["he4_t_per_shot"], (2821.1332, 10817.1332), 1e-8)
+    _rng(rec["he4_t_per_shot"], d["record"]["he4_t_per_shot"], 1e-12)
+    assert rec["d_break"] == d["record"]["d_break"] == 6024
+    assert rec["li7_fid999_fits"] is True and rec["headline_changed"] is False
+    assert list(rec["not_recounted"]) == d["record"]["not_recounted"] and "T-depth" in rec["not_recounted"]
+    # nothing exported moves: the headline is the walked count of the built circuit
+    _rng(r28.hard_ops, (6945.1332, 51425.1332), 1e-8)
+    _rng(r28.hard_ops, d["exported_headline_unchanged"]["hard_ops"], 1e-12)
+    _rng(rec["he4_t_per_shot_built"], r28.hard_ops, 1e-12)
+    assert r28.intermediates["d_break"] == d["exported_headline_unchanged"]["d_break"] == 1075
+    assert not any("2601.09388" in n or "R4-ch03-L01" in n for n in r28.notes)
+
+
+def test_r4_n08_counted_workspace_beside_the_model_registers(a, r28, r33):
+    d = _stored(APP3 / "workspace" / "workspace_count.json")
+    assert d["card"] == "R4-ch03-N08"
+    counts = _stored(CIRC3 / "counts.json")
+    e28 = d["era_2028"]
+    for tag, dd in (("100", 100), ("600", 600)):
+        row = e28["by_d"][tag]
+        L, b, k = row["L"], row["b"], row["k"]
+        assert L == math.ceil(math.log2(dd)) and k == math.ceil(math.log2(24))
+        rule = 40 + L + max(2 * b - 1, 4 * L - 3, k) + b + 1 + k
+        assert rule == row["logical_qubits_by_rule"] == row["logical_qubits_built"] == sum(row["built"].values())
+        assert row["built"] == row["qasm_declared"] == row["by_rule"] and row["rule_equals_built"] is True
+    assert tuple(e28["counted_register"]) == (91, 106) and tuple(e28["counted_workspace"]) == (51, 66)
+    assert e28["amplitude_estimation"]["logical_qubits"] == 123 and e28["amplitude_estimation"]["built"] is False
+    built = [v for v in _walk_values(counts, "registers") if isinstance(v, dict) and "sys" in v]
+    assert sorted(sum(v.values()) for v in built)[0] == 91 and max(sum(v.values()) for v in built) == 106
+    # the model registers are not changed
+    assert r28.lq == tuple(e28["model_register"]) == (120, 170) and a.n_anc_2028.value == (80, 130)
+    assert r33.lq == (74, 174) and a.n_anc.value == (50, 150)
+    e33 = d["era_2033"]
+    want = {"al_sd": ((63, 77), (74, 174)), "pf": ((81, 98), (90, 190)), "jj44": ((85, 102), (94, 194)),
+            "mo_ru": ((96, 113), (104, 204)), "jj55": ((107, 124), (114, 214)), "f7p3": ((62, 74), (74, 174))}
+    for key, (counted, model_lq) in want.items():
+        row = e33["rows"][key]
+        assert tuple(row["counted_register"]) == counted and tuple(row["model_register"]) == model_lq
+        kk = tuple(math.ceil(math.log2(g)) for g in row["gamma"])
+        p = (1, math.ceil(math.log2(row["n_trotter"][1])))
+        assert tuple(row["address"]) == tuple(row["select_ands"]) == kk and tuple(row["phase_register"]) == p
+        prep = tuple(row["modes"] + pp + 2 * e33["in_flight"] + k_ for pp, k_ in zip(p, kk))
+        query = tuple(row["modes"] + 2 * k_ + 1 + (pp if row["pair"] else 0) for pp, k_ in zip(p, kk))
+        assert tuple(row["stage_preparation"]) == prep and tuple(row["stage_query"]) == query
+        assert counted == tuple(max(x, y) for x, y in zip(prep, query))
+        assert counted[1] < model_lq[1] and counted[0] < model_lq[0]
+    assert e33["in_flight"] == a.trotter_concurrency.value
+    assert tuple(e33["rows"]["al_sd"]["gamma"]) == tuple(r33.intermediates["gamma_ins_sd"])
+
+
+def _walk_values(obj, key):
+    """Every value stored under `key` anywhere in a nested dict or list."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == key:
+                yield v
+            yield from _walk_values(v, key)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _walk_values(v, key)

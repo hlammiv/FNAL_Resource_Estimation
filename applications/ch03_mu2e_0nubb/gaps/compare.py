@@ -14,7 +14,7 @@ for sp in ("f7p3", "f7p3p1", "pf"):
     for nuc, tag in (("48Ca", "ca48"), ("48Ti", "ti48")):
         rows.append((f"gap_0plus_{sp}_{tag}_mev", lambda sp=sp, nuc=nuc: gap(f"gap_kb3g_{sp}_{nuc}_J0.0.json"), 1e-4))
 for (sp, nuc), rec in {("f7p3", "48Ca"): 6.0595, ("f7p3", "48Ti"): 4.0233, ("f7p3p1", "48Ca"): 5.6371,
-                       ("f7p3p1", "48Ti"): 3.8668, ("pf", "48Ca"): 5.2749}.items():
+                       ("f7p3p1", "48Ti"): 3.8668, ("pf", "48Ca"): 5.2749, ("pf", "48Ti"): 4.0477}.items():
     rows.append((f"GXPF1A {sp} {nuc} (record in the model comment)", lambda sp=sp, nuc=nuc, rec=rec: (gap(f"gap_gxpf1a_{sp}_{nuc}_J0.0.json"), rec), 1e-3))
 def al27_first_reachable():
     d = load("gap_usdb_sd_27Al_J-1.0.json")

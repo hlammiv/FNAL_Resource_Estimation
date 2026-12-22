@@ -1,0 +1,137 @@
+{
+ "card": "R4-ch03-L01",
+ "date": "2026-12-21",
+ "reference": "arXiv:2601.09388v2, Quantum 10, 2208 (2026), Eq. (1) and Table 1",
+ "bound_at": {
+  "100": {
+   "s": 100,
+   "L": 7,
+   "m": 32,
+   "batches": 4,
+   "bound": 255.0,
+   "toffoli": 255,
+   "ancillae": 6,
+   "source_isometry_toffoli": 1328
+  },
+  "600": {
+   "s": 600,
+   "L": 10,
+   "m": 16,
+   "batches": 38,
+   "bound": 1228.0,
+   "toffoli": 1228,
+   "ancillae": 9,
+   "source_isometry_toffoli": 11824
+  },
+  "1978": {
+   "s": 1978,
+   "L": 11,
+   "m": 16,
+   "batches": 124,
+   "bound": 4043.5,
+   "toffoli": 4043,
+   "ancillae": 10,
+   "source_isometry_toffoli": 41608
+  },
+  "2801": {
+   "s": 2801,
+   "L": 12,
+   "m": 16,
+   "batches": 176,
+   "bound": 5823.0,
+   "toffoli": 5823,
+   "ancillae": 11,
+   "source_isometry_toffoli": 65718
+  }
+ },
+ "exported_headline_unchanged": {
+  "hard_ops": [
+   6945.133198182811,
+   51425.13319818281
+  ],
+  "d_break": 1075
+ },
+ "record": {
+  "source": "arXiv:2601.09388v2, Eq. (1) and Table 1",
+  "n_qubits": 40,
+  "gamma": 24,
+  "he4": [
+   {
+    "d": 100,
+    "L": 7,
+    "m": 32,
+    "t_built": 6945.133198182811,
+    "t": 2821.1331981828107,
+    "ratio": 0.40620289311671637,
+    "isometry_toffoli_built": 1286,
+    "isometry_toffoli_bound": 255,
+    "step1_toffoli": 178,
+    "n_toffoli": 540
+   },
+   {
+    "d": 600,
+    "L": 10,
+    "m": 16,
+    "t_built": 51425.13319818281,
+    "t": 10817.133198182812,
+    "ratio": 0.21034720817339667,
+    "isometry_toffoli_built": 11380,
+    "isometry_toffoli_bound": 1228,
+    "step1_toffoli": 1168,
+    "n_toffoli": 2539
+   }
+  ],
+  "he4_t_per_shot": [
+   2821.1331981828107,
+   10817.133198182812
+  ],
+  "he4_t_per_shot_built": [
+   6945.133198182811,
+   51425.13319818281
+  ],
+  "he4_fraction_of_reference": 0.10817133198182811,
+  "d_break": 6024,
+  "step1_full_index_space": {
+   "he4_t_per_shot": [
+    3021.1331981828107,
+    14177.133198182812
+   ],
+   "d_break": 4096,
+   "li7_fid999_t_per_shot": [
+    34323.293749424774,
+    57859.2937494248
+   ]
+  },
+  "li7_gamma": 52,
+  "li7_t_per_shot": [
+   5695.293749424782,
+   7547.293749424782
+  ],
+  "li7_t_per_shot_built": [
+   18479.29374942478,
+   28947.29374942478
+  ],
+  "li7_fid999_d": [
+   1978,
+   2801
+  ],
+  "li7_fid999_t_per_shot": [
+   33787.293749424774,
+   47547.2937494248
+  ],
+  "li7_fid999_fits": true,
+  "li7_fid999_fits_full_step1": true,
+  "register_by_rule": 84,
+  "register_built": [
+   91,
+   106
+  ],
+  "not_recounted": [
+   "T-depth",
+   "measurement layers",
+   "wall time",
+   "amplitude estimation"
+  ],
+  "headline_changed": false
+ }
+}

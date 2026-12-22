@@ -1,0 +1,61 @@
+{
+ "card": "R4-ch03-N05",
+ "date": "2026-12-21",
+ "what": "48Ca -> 48Ti in full pf. GXPF1A against KB3G, the interaction the model uses.",
+ "gap_0plus_mev": {
+  "kb3g": {
+   "48Ca": 5.1748458065784035,
+   "48Ti": 4.264628728470512
+  },
+  "gxpf1a": {
+   "48Ca": 5.274940838378512,
+   "48Ti": 4.047729717795249
+  }
+ },
+ "m_scheme_dim": {
+  "48Ca": 12022,
+  "48Ti": 634744
+ },
+ "inverse_gap_sum_per_mev": {
+  "kb3g": 0.4277294735806235,
+  "gxpf1a": 0.4366276545165525
+ },
+ "inverse_gap_sum_ratio_gxpf1a_over_kb3g": 1.0208032915324732,
+ "t_per_shot_two_projections": {
+  "kb3g": [
+   6460724477.8926325,
+   13173706901.981596
+  ],
+  "gxpf1a": [
+   6598931053.979226,
+   13455450464.559599
+  ]
+ },
+ "t_per_shot_ratio_gxpf1a_over_kb3g": [
+  1.0213918077700899,
+  1.0213868097016507
+ ],
+ "lam_over_m": {
+  "kb3g": 1403.8785080813166,
+  "gxpf1a": 1650.1395959254191
+ },
+ "lam_over_m_ratio_gxpf1a_over_kb3g": 1.1754148143350867,
+ "projection_shots_lower_bound": {
+  "kb3g": 5474656.240669444,
+  "gxpf1a": 7563779.720800444
+ },
+ "projection_shots_ratio_gxpf1a_over_kb3g": 1.3815990243572882,
+ "printed": {
+  "per_shot_percent_more": 2,
+  "projection_shots_times": 1.4,
+  "paper": "app11:148 'the GXPF1A interaction costs 2% more per shot and 1.4x the projection shots'"
+ },
+ "inputs": [
+  "gap_kb3g_pf_48Ca_J0.0.json",
+  "gap_kb3g_pf_48Ti_J0.0.json",
+  "gap_gxpf1a_pf_48Ca_J0.0.json",
+  "gap_gxpf1a_pf_48Ti_J0.0.json",
+  "../kb3g/lam_kb3g_pf.json",
+  "../kb3g/lam_gxpf1a_pf.json"
+ ]
+}

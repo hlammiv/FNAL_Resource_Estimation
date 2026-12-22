@@ -47,15 +47,15 @@ python applications/ch03_mu2e_0nubb/light/light_nuclei.py 4He 2 2 0 0 10    # re
 
 The model needs numpy and scipy (oscillator integrals in `he4_dipole` and `al27_dipole_sd`) and sympy (Clebsch-Gordan coefficients in `_cg`, used by the 2033 operator string counts). The `--chapter ch03` report has three blocks. ASSUMPTIONS lists the 110 inputs with value, provenance and source. INSTANCES lists the seven rows the chapter writes to `resources.json`. EXPORTS gives, per era, the headline LQ and T against the published box (`[ok]` when inside its tolerance), shots, wall time, ε_l, T-depth, F* (= N_T/D_T, the number of factories the circuit can keep busy), the factory-limited floor (EXPORTS' `f_star` pairs the low-T end with the high-depth end and vice versa, so it is a wider band than the per-end F* quoted below, which the model keeps as `f_star_per_end`: 14.7-18.2 in 2028, 11.8 in 2033), and the primitive breakdown with its T sum. The run takes a few seconds.
 
-The test file runs 66 tests and skips 16 in this repository. The skips are the parts of tests that compare against the chapter's `.tex`, which is not shipped here; numeric assertions placed before the skip still run. Next to the paper source the 16 run as well. One then fails until the chapter is rewritten: `test_printed_strings_are_in_the_tex`, on the two wall-time strings of the 2028 box (`box_t_shot_2028`, `box_wall_2028`). The other assertions on the 2028 chapter text hold the text of before the ruling of 2026-12-19 and need new pins with the chapter.
+The test file runs 73 tests and skips 16 in this repository. The skips are the parts of tests that compare against the chapter's `.tex`, which is not shipped here; numeric assertions placed before the skip still run. Next to the paper source the 16 run as well. One then fails until the chapter is rewritten: `test_printed_strings_are_in_the_tex`, on the two wall-time strings of the 2028 box (`box_t_shot_2028`, `box_wall_2028`). The other assertions on the 2028 chapter text hold the text of before the ruling of 2026-12-19 and need new pins with the chapter.
 
 ## 3. Assumptions
 
 `Assumptions` (lines 233-546) is one frozen dataclass of 114 `Tagged` fields:
 
-- 23 Cited: a published source gives the value, and the source column is its bibliography key.
-- 48 Assumed: a working assumption the chapter declares.
-- 43 Stated-not-derived: the chapter prints the value without derivation. The source is `app11:NN`, a reference into the chapter source; the tests match the printed strings by content, not by line.
+- 25 Cited: a published source gives the value, and the source column is its bibliography key.
+- 51 Assumed: a working assumption the chapter declares.
+- 38 Stated-not-derived: the chapter prints the value without derivation. The source is `app11:NN`, a reference into the chapter source; the tests match the printed strings by content, not by line.
 
 Fields marked COMPUTED in the note are Assumed because they come from exact diagonalizations run outside this repository; the source names the output file. `insertion_t_per_toffoli` is 4 T per AND with measured uncompute since the ruling of 2026-12-20 (it was the report-wide 7 T per Toffoli); its source string names the ruling. The diagonalizations named by the COMPUTED fields are in `gaps/`: the 48Ca/48Ti gaps, the 27Al gaps and readout inputs, and the 4He data size, with their drivers, `gaps/reproduce.sh` to regenerate them, and `gaps/compare.py`, which checks each output against the model (all 20 match; see `gaps/README.md`). `kb3g/` holds the pinned interaction download and the lambda/|M| ladder. `__post_init__` (lines 568-587) rejects a non-positive value in any field, a range in any of the 69 fields listed in `_SCALAR_FIELDS`, a mis-ordered gap band, a Trotter step longer than the shortest τ_gs, an LCU of fewer than two terms, and a fault budget outside (0, 1].
 
@@ -74,10 +74,10 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 
 | field | value | provenance | source | note |
 |---|---|---|---|---|
-| `gap_mev` | (1.0, 2.0) | Stated-not-derived | app11:87 | 'nuclear gap scales Delta ~ 1-2 MeV' |
-| `gap_large_mev` | 4.0 | Stated-not-derived | app11:150 | 'an optimistic Delta = 4 MeV gap' |
+| `gap_mev` | (1.0, 2.0) | Cited | ENSDF | generic gap band of the survey. It stands for the measured first excited 0+ energies of the jj44 and jj55 parents and daughters, 1.12-1.96 MeV for seven of eight. 136Xe at 2.58 MeV lies above it (gaps/ensdf_first_excited_0plus.json) |
+| `gap_large_mev` | 4.0 | Assumed | applications/ch03_mu2e_0nubb/gaps/ensdf_first_excited_0plus.json | bounding case. No measured first excited 0+ of a jj44 or jj55 pair reaches it, the largest is 2.58 MeV (136Xe). No derivation on record |
 | `gap_small_mev` | 0.5 | Stated-not-derived | app11:156 | 'at a Delta = 0.5 MeV small-gap end, the regime Mo's shape-coexistence physics argues for' |
-| `dt_gev_inv` | 0.5 | Stated-not-derived | app11:88 | 'at the dt ~ 0.5 GeV^-1 step' |
+| `dt_gev_inv` | 0.5 | Assumed | applications/ch03_mu2e_0nubb/trotter/trotter_error_sd.json | Trotter step, chosen and not derived. Error check on the 27Al sd USDB Hamiltonian (trotter/trotter_error.py): ground-state infidelity 6.9e-6, gap shift 4.6e-6 of the gap, <O_SD> shift 1.7e-6 of itself at this step, growing as dt^2 |
 | `n_trotter_quoted` | (3100.0, 13000.0) | Stated-not-derived | app11:88 | 'N_Trotter = 1000pi-4000pi ~ 3.1e3-1.3e4' as printed; every product below carries the exact 1000pi-4000pi |
 | `c_proj` | (3.141592653589793, 6.283185307179586) | Assumed | app11:87 | 'c_proj in [pi, 2pi] ... Heisenberg-limited phase estimation (pi) and the standard projection prescription (2pi)' |
 | `ch2_response_horizon_gev_inv` | 100.0 | Stated-not-derived | app11:87 | implied by 'i.e. 5-10x the response horizon of Ch. 2' |
@@ -95,8 +95,8 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `n_orb_jj44` | 11 | Stated-not-derived | app11:156 | 'jj44 x jj55 = 11 + 16 = 27 orbitals' |
 | `n_orb_jj55` | 16 | Stated-not-derived | app11:156 | 'jj44 x jj55 = 11 + 16 = 27 orbitals' |
 | `emax_first` | (3, 4) | Stated-not-derived | app11:152 | 'The first enlargement, e_max=3' ... 'At e_max=4' |
-| `emax_converged_al` | (8, 10) | Stated-not-derived | app11:135 | 'An e_max = 8 (10) harmonic-oscillator basis' |
-| `emax_converged_ge` | (10, 14) | Stated-not-derived | app11:137 | 'Spaces at e_max = 10-14' |
+| `emax_converged_al` | (8, 10) | Assumed | arxiv_2412_04545 | upper end 10 is the 11 major shells of the 27Al mu-e conversion calculation (arXiv:2412.04545, text checked). Lower end 8 has no source on record |
+| `emax_converged_ge` | (10, 14) | Cited | arxiv_2308_15634 and arXiv:2008.06588 | lower end 10: 76Ge matrix element computed to e_Max = 10 and extrapolated (arXiv:2308.15634, Fig. 1b). Upper end 14: 'clear convergence by e_max = 14' (arXiv:2008.06588, not in the report bibliography yet) |
 | `mass_number_ge` | 76 | Cited | LEGEND1000 | A = 76 for the first-quantized line of eq:Nq11 |
 | `ho_orbitals_quoted` | (165, 286) | Stated-not-derived | app11:135 | 'carries 165 (286) spatial orbitals' |
 | `n_anc` | (50, 150) | Stated-not-derived | app11:85 | 'The ancilla budget N_anc ~ 50-150' |
@@ -171,7 +171,7 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `z_al27` | 13 | Stated-not-derived | app11:6 | 27Al: Z = 13 |
 | `mass_number_al27` | 27 | Stated-not-derived | app11:6 | 27Al |
 | `z_core_al27` | 8 | Stated-not-derived | app11:44 | sd valence space: 16O core, 8 core protons (0s^2 0p^6) |
-| `trotter_concurrency` | 12 | Assumed | arxiv_1905_09749 | commuting Trotter rotations in flight at once (12-24 of the 50-150 ancillas); G >= 10 keeps the 10-factory baseline fed |
+| `trotter_concurrency` | 12 | Assumed | applications/ch03_mu2e_0nubb/trotter/commuting_schedule_sd.json | commuting Trotter rotations in flight at once. An explicit schedule of the 27Al sd step puts the 12900 strings in 1075 layers of 12 with no empty slot (trotter/commuting_schedule.py). 12 keeps F* >= 10 at both band ends |
 | `sd_spin_expectation` | 0.3262 | Assumed | app11:151 | <S_p>(27Al) in sd, an estimate pending a shell-model value |
 | `sd_element_expectation` | 0.36681 | Assumed | app11:151 | COMPUTED: <O_SD> = <sum_p o_l(q) sigma_z> in the USDB sd ground state with o_0d, o_1s from al27_dipole_sd; 2 <S_p> o_0d = 0.3646 is 0.6% lower (0d3/2-0d5/2 mixing and the 1s modes) |
 | `direct_readout_variance` | 0.45116 | Assumed | app11:151 | per-shot variance of the direct (basis-rotated Z) readout of the SD one-body operator, ~1 (estimate); worst case x8.3 (Popoviciu bound) |
@@ -394,7 +394,7 @@ From `docs/OPEN_ITEMS.md` and the model's own notes:
 - **The other five Mu2e categories** are assumed to carry the 4He dipole's shot factor. Since the ruling of 2026-12-19 the 2028 count is the dipole's 24 strings alone, and the six-insertion shot count and wall time use that shot. The one-body proxies of the other five have 12 to 52 strings. A 52-string insertion adds 746 T per shot, 6.4% at D = 100 and 0.8% at D = 600 (`hard_ops_widest_proxy`).
 - **The 2033 readout covers only the spin-dependent element.** If the deliverable is the VS-IMSRG-evolved operators, the readout of their two-body parts is not priced. ⟨S_p⟩ = 0.30-0.34 and the per-shot variance of about one are estimates (the worst-case variance is about 8 times larger); a shell-model value would replace both.
 - **Projection success p = 0.274 for 27Al** is the overlap of the 0d5/2 filling with the USDB ground state (computed 2026-10-09); a reference of the ten largest configurations would reach 0.38.
-- **Gaps.** The 27Al and survey cells use a generic 1-2 MeV band, while the 48Ca/48Ti ladder uses the KB3G 0+ gaps of each truncated space. The USDB gap that an M = 5/2 reference can reach in 27Al is 2.33 MeV and would lower the 27Al preparation to 8.9e7-1.8e8 T (`al27_prep_t_at_usdb_gap`); the band is kept. The daughter projection is priced at the parent's gap; a daughter with a smaller gap raises the cost in proportion to 1/Δ.
+- **Gaps.** The 27Al and survey cells use a generic 1-2 MeV band, which stands for the measured first excited 0+ energies of the jj44 and jj55 parents and daughters (`gaps/ensdf_first_excited_0plus.json`, card R4-ch03-N02, 2026-12-21), while the 48Ca/48Ti ladder uses the KB3G 0+ gaps of each truncated space. The USDB gap that an M = 5/2 reference can reach in 27Al is 2.33 MeV and would lower the 27Al preparation to 8.9e7-1.8e8 T (`al27_prep_t_at_usdb_gap`); the band is kept. The daughter projection is priced at the parent's gap; a daughter with a smaller gap raises the cost in proportion to 1/Δ.
 - **The resonant-drive readout is checked only in f7/2 p3/2, and the operator is a proxy.** λ/|M| = 197, 445 and 1404 and p_ref = 0.98 are computed with KB3G ground states (GXPF1A: -26% / -20% / +18%), but for the schematic two-body operator of the companion study, not the light-neutrino exchange operator. With KB3G the resonant-drive fit recovers |M| to 7% (4% with p1/2) at θ|M| = 0.3 MeV and 15% (10%) at 0.5 MeV (the toy's 6% at <= 0.5 MeV had a 2.9 times weaker drive at the same θ|M|); resonance identification and the Trotter and qDRIFT errors are not simulated, so its shot counts and walls are conditional.
 - **The 2028 T-depth is not that of the built circuit.** The headline takes the index erasure as an AND tree, 795-4920 layers. The explicit circuit uses a ladder, 1579-12666 layers, and under the wall-time rule its shot takes 0.016-0.127 s, not 0.012-0.090 s. The tree was not built.
 - **The 2028 shot needs mid-circuit measurement.** Each AND is erased by a measurement with Clifford feed-forward, 1571-12691 per shot. With a second Toffoli per AND the D = 600 shot is 1.78 times the reference count.
@@ -405,6 +405,31 @@ From `docs/OPEN_ITEMS.md` and the model's own notes:
 - **Fault model.** ε_l = 0.1/N_T counts T gates only; Clifford, idle, measurement and injection faults are not modeled.
 - **Utility.** No Mu2e-specific spread of the nuclear matrix elements is quoted; the box carries no dollar figure (author ruling 2026-10-09).
 - **Beyond 2033.** 76Ge (jj44 and converged bases) has no simplification that keeps its physics inside the 2033 budget, and the converged 27Al flagship is 8.5e4-3.3e6 times over it.
+
+## 7a. Records of 2026-12-21 (cards R4-ch03-N01 to N08 and L01)
+
+Each record is a script with a stored output and a test in `estimates/tests/test_ch03_mu2e_0nubb.py` (`test_r4_*`). No exported number moved. The scripts run from the repository root. Those marked (snt) need the interaction files of `kb3g/fetch_snt.sh`.
+
+| card | folder | script and output | what the record says |
+|---|---|---|---|
+| R4-ch03-N01 | `trotter/` | `trotter_error.py` (snt), `trotter_error_sd.json` | Product-formula error of the Trotter step on the 27Al sd USDB Hamiltonian, exact in the M = 5/2 sector (dimension 64299). First order over the 12900 strings in 1505 commuting classes. At the model step 0.5 GeV^-1 the ground energy moves 3.7e-5 MeV, the gap 4.6e-6 of itself, the ground-state infidelity is 6.9e-6 and <O_SD> moves 1.7e-6 of itself. The errors grow as dt^2 up to 16 GeV^-1, where <O_SD> moves 1.8e-3 of itself. The step is not changed. |
+| R4-ch03-N02 | `gaps/` | `ensdf_first_excited_0plus.json` | Measured first excited 0+ energies of the survey parents and daughters (ENSDF adopted levels). Seven of the eight jj44 and jj55 levels lie in 1.12-1.96 MeV, which the band 1-2 MeV stands for. 136Xe lies above at 2.58 MeV. No jj44 or jj55 level supports the 4 MeV case. |
+| R4-ch03-N04 | model tags | `emax_converged_al`, `emax_converged_ge` | e_max = 10 for 27Al from arXiv:2412.04545 (11 major shells). e_max = 10 and 14 for 76Ge from arXiv:2308.15634 (Fig. 1b) and arXiv:2008.06588. The lower end e_max = 8 for 27Al has no source on record. |
+| R4-ch03-N05 | `gaps/` | `gxpf1a_vs_kb3g_pf.py`, `gxpf1a_vs_kb3g_pf.json` | Full pf, GXPF1A against KB3G: 2% more T per shot (1/Delta sum 0.4366 against 0.4277) and 1.4 times the projection shots (lambda/\|M\| 1650 against 1404). `gaps/reproduce.sh` runs the GXPF1A 48Ti gap and the script. |
+| R4-ch03-N07 | `trotter/` | `commuting_schedule.py` (snt), `commuting_schedule_sd.json` | An explicit schedule of one sd Trotter step with 12 rotations in flight: 1075 layers, each of 12 mutually commuting strings, no empty slot. The model T-depth follows exactly. With 8, 10, 16 and 24 in flight the schedule has 1613, 1290, 807 and 539 layers. |
+| R4-ch03-L01 | `load_recount/` | `recount.py`, `load_recount_rw.json` | The batched isometry of arXiv:2601.09388 (Quantum 10, 2208) bounds steps 2 to 6 of the sparse load by 255 Toffoli at D = 100 and 1228 at D = 600. The 2028 shot would be 2821-10817 T and fit to D = 6024. This is a published bound, not a count of the built circuit, so the headline 6945-51425 T stays. Model functions `rw_isometry_bound` and `load_recount_rw`. |
+| R4-ch03-N08 | `workspace/` | `count_workspace.py`, `workspace_count.json` | Counted workspace beside the model allowances. 2028: 91-106 logical qubits as built, equal to 40 + L + max(2b-1, 4L-3, k) + b + 1 + k, against the model 120-170. 2033 27Al: 63-77 against 74-174. Survey rows: pf 81-98, jj44 85-102, Mo/Ru 96-113, jj55 107-124. The model registers are not changed. |
+
+`trotter/sd_classes.py` holds the commuting classes of the sd Hamiltonian that both `trotter/` scripts use. Its string counts equal the model count (24 Z, 276 ZZ, 16 hop classes with 696 strings, 1488 four-mode supports with 8 strings each, 12900 in all).
+
+```
+python applications/ch03_mu2e_0nubb/trotter/commuting_schedule.py        # about 20 s
+python applications/ch03_mu2e_0nubb/trotter/trotter_error.py 10          # 10 worker processes, the stored run took 353 s
+python applications/ch03_mu2e_0nubb/trotter/trotter_error.py 1 quick     # the model step only, writes trotter_error_sd_quick.json
+python applications/ch03_mu2e_0nubb/gaps/gxpf1a_vs_kb3g_pf.py
+python applications/ch03_mu2e_0nubb/load_recount/recount.py
+python applications/ch03_mu2e_0nubb/workspace/count_workspace.py
+```
 
 ## 8. Conventions used
 

@@ -77,8 +77,22 @@ NOTE_OVERRIDES = {
                    "(composed_fraction_at_d_hi)",
     "qrom_passes": "lookup-only accounting (load, uncompute, optional verification pass), kept for comparison; "
                    "the priced shot makes one complete load (loads_per_shot)",
-    "trotter_concurrency": "commuting Trotter rotations in flight at once (12-24 of the 50-150 ancillas); "
-                           "G >= 10 keeps the 10-factory baseline fed",
+    "trotter_concurrency": "commuting Trotter rotations in flight at once. An explicit schedule of the 27Al sd "
+                           "step puts the 12900 strings in 1075 layers of 12 with no empty slot "
+                           "(trotter/commuting_schedule.py). 12 keeps F* >= 10 at both band ends",
+    "gap_mev": "generic gap band of the survey. It stands for the measured first excited 0+ energies of the jj44 "
+               "and jj55 parents and daughters, 1.12-1.96 MeV for seven of eight. 136Xe at 2.58 MeV lies above "
+               "it (gaps/ensdf_first_excited_0plus.json)",
+    "gap_large_mev": "bounding case. No measured first excited 0+ of a jj44 or jj55 pair reaches it, the "
+                     "largest is 2.58 MeV (136Xe). No derivation on record",
+    "dt_gev_inv": "Trotter step, chosen and not derived. Error check on the 27Al sd USDB Hamiltonian "
+                  "(trotter/trotter_error.py): ground-state infidelity 6.9e-6, gap shift 4.6e-6 of the gap, "
+                  "<O_SD> shift 1.7e-6 of itself at this step, growing as dt^2",
+    "emax_converged_al": "upper end 10 is the 11 major shells of the 27Al mu-e conversion calculation "
+                         "(arXiv:2412.04545, text checked). Lower end 8 has no source on record",
+    "emax_converged_ge": "lower end 10: 76Ge matrix element computed to e_Max = 10 and extrapolated "
+                         "(arXiv:2308.15634, Fig. 1b). Upper end 14: 'clear convergence by e_max = 14' "
+                         "(arXiv:2008.06588, not in the report bibliography yet)",
     "sd_spin_expectation": "<S_p>(27Al) in sd, an estimate pending a shell-model value",
     "direct_readout_variance": "per-shot variance of the direct (basis-rotated Z) readout of the SD one-body "
                                "operator, ~1 (estimate); worst case x8.3 (Popoviciu bound)",

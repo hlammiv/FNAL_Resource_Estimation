@@ -336,6 +336,9 @@ PI = math.pi
 YEAR_S = _SECONDS_PER_YEAR          # Julian year; the campaign horizon is campaign_horizon_yr x YEAR_S (r23)
 
 
+APP_GAPS_ENSDF = "applications/ch03_mu2e_0nubb/gaps/ensdf_first_excited_0plus.json"
+
+
 @dataclass(frozen=True)
 class Assumptions:
     # ---- RFI anchors -----------------------------------------------------
@@ -345,12 +348,37 @@ class Assumptions:
     rfi_t_2033: Tagged = Cited(RFI_T_2033, RFI, "2033 hard-op envelope (app11:130)")
 
     # ---- state-prep depth, eq:Ngate11 (app11:82, 87-90) ---------------------
-    gap_mev: Tagged = Stated((1.0, 2.0), f"{TEX}:87", "'nuclear gap scales Delta ~ 1-2 MeV'")
-    gap_large_mev: Tagged = Stated(4.0, f"{TEX}:150", "'an optimistic Delta = 4 MeV gap'")
+    # Card R4-ch03-N02 (2026-12-21): the band stands for the measured first excited 0+ energies of the jj44 and
+    # jj55 parents and daughters. Data file: applications/ch03_mu2e_0nubb/gaps/ensdf_first_excited_0plus.json.
+    gap_mev: Tagged = Cited((1.0, 2.0), "ENSDF",
+                            "generic gap band of the survey. It stands for the measured first excited 0+ "
+                            "energy of the jj44 and jj55 parents and daughters, the gap a 0+ projection must "
+                            "resolve (ENSDF adopted levels, MeV): 76Ge 1.911, 76Se 1.122, 82Se 1.410, 82Kr 1.488, "
+                            "130Te 1.965 (tentative 0+), 130Xe 1.794, 136Ba 1.579. Seven of eight lie in the "
+                            "band. 136Xe at 2.582 lies above it. 48Ca, 48Ti, 100Mo and 100Ru lie outside and are "
+                            "printed at their own gaps. Data in " + APP_GAPS_ENSDF + ". Card R4-ch03-N02, "
+                            "2026-12-21. Printed at app11:129 'at Delta = 1-2 MeV'")
+    gap_large_mev: Tagged = Assumed(4.0, "bounding case, not a measured gap of the pairs it is applied to "
+                                         "(app11:156 'an optimistic Delta = 4 MeV'). The largest measured first "
+                                         "excited 0+ of a jj44 or jj55 parent or daughter is 2.582 MeV (136Xe). "
+                                         "Only 48Ca (4.284 MeV) has a 0+ gap this large. No derivation on record "
+                                         "for 4 MeV in jj55, card R4-ch03-N02, 2026-12-21",
+                                    APP_GAPS_ENSDF)
     gap_small_mev: Tagged = Stated(0.5, f"{TEX}:156", "'at a Delta = 0.5 MeV small-gap end, the regime "
                                                        "Mo's shape-coexistence physics argues for' (R11 ruling "
                                                        "moru-small-gap (A), 2026-09-30)")
-    dt_gev_inv: Tagged = Stated(0.5, f"{TEX}:88", "'at the dt ~ 0.5 GeV^-1 step'")
+    # Card R4-ch03-N01 (2026-12-21): the step is a choice. Its product-formula error is checked on the 27Al sd
+    # Hamiltonian by applications/ch03_mu2e_0nubb/trotter/trotter_error.py (stored run, 353 s on 10 cores).
+    dt_gev_inv: Tagged = Assumed(0.5, "Trotter step, chosen and not derived (app11:67 'an assumed dt ~ 0.5 "
+                                      "GeV^-1'). Error check on the 27Al sd USDB Hamiltonian, exact in the "
+                                      "M = 5/2 sector (dimension 64299), first-order formula over the 12900 "
+                                      "strings in 1505 commuting classes: at this step the ground energy "
+                                      "moves 3.7e-5 MeV, the gap 4.6e-6 of itself, the ground-state infidelity "
+                                      "is 6.9e-6 and <O_SD> moves 1.7e-6 of itself, 3.5e-5 of the 5% target. "
+                                      "The errors grow as dt^2 up to the largest step run, 16 GeV^-1, where "
+                                      "<O_SD> moves 1.8e-3 of itself. The step is not changed. Card "
+                                      "R4-ch03-N01, 2026-12-21",
+                                 "applications/ch03_mu2e_0nubb/trotter/trotter_error_sd.json")
     n_trotter_quoted: Tagged = Stated((3.1e3, 1.3e4), f"{TEX}:88",
                                       "'N_Trotter = 1000pi-4000pi ~ 3.1e3-1.3e4' as printed; every product "
                                       "below carries the exact 1000pi-4000pi (ruling R4)")
@@ -371,8 +399,22 @@ class Assumptions:
     n_orb_jj44: Tagged = Stated(11, f"{TEX}:156", "'jj44 x jj55 = 11 + 16 = 27 orbitals'")
     n_orb_jj55: Tagged = Stated(16, f"{TEX}:156", "'jj44 x jj55 = 11 + 16 = 27 orbitals'")
     emax_first: Tagged = Stated((3, 4), f"{TEX}:152", "'The first enlargement, e_max=3' ... 'At e_max=4'")
-    emax_converged_al: Tagged = Stated((8, 10), f"{TEX}:135", "'An e_max = 8 (10) harmonic-oscillator basis'")
-    emax_converged_ge: Tagged = Stated((10, 14), f"{TEX}:137", "'Spaces at e_max = 10-14'")
+    # Card R4-ch03-N04 (2026-12-21): sources of the converged-basis cutoffs, read in the arXiv text.
+    emax_converged_al: Tagged = Assumed((8, 10), "upper end 10 from the in-medium similarity renormalization "
+                                                 "group calculation of mu-e conversion in 27Al: a basis of 15 "
+                                                 "major oscillator shells truncated to 11 (e_max = 10), with "
+                                                 "'the effects of relaxing this truncation' found 'negligible' "
+                                                 "(arXiv:2412.04545, text checked). Lower end 8: no source on "
+                                                 "record, card R4-ch03-N04, 2026-12-21. Printed at app11:152",
+                                        "arxiv_2412_04545")
+    emax_converged_ge: Tagged = Cited((10, 14), "arxiv_2308_15634 and arXiv:2008.06588",
+                                      "lower end 10 from Belley et al., arXiv:2308.15634, Fig. 1(b): the 76Ge "
+                                      "matrix element is computed at e_Max = 6, 8 and 10 and then extrapolated "
+                                      "(figure checked). Upper end 14 from Belley et al., Phys. Rev. Lett. 126, "
+                                      "042502 (2021), arXiv:2008.06588, valence-space calculations of 48Ca, "
+                                      "76Ge and 82Se: 'we see clear convergence by e_max = 14' (text checked). "
+                                      "The second paper is not in the report bibliography yet. Card "
+                                      "R4-ch03-N04, 2026-12-21. Printed at app11:154")
     mass_number_ge: Tagged = Cited(76, "LEGEND1000", "A = 76 for the first-quantized line of eq:Nq11 (app11:80)")
     ho_orbitals_quoted: Tagged = Stated((165, 286), f"{TEX}:135", "'carries 165 (286) spatial orbitals'")
     n_anc: Tagged = Stated((50, 150), f"{TEX}:85", "'The ancilla budget N_anc ~ 50-150'")
@@ -553,12 +595,21 @@ class Assumptions:
 
     # ---- r25 (rulings R1, R9, R10; H. Lamm 2026-10-02): T-depth, factories, and the two 2033 tiers ----
     # 2033 compile: G commuting Trotter rotations in flight at once (one Clifford diagonalizes a commuting
-    # family; one parity ancilla, plus one for RUS, per concurrent rotation). factory.json (Ch. 3, 2033 run):
-    # G = 1 is the gate-by-gate bound (F* = 1); G >= 10 feeds the 10-factory baseline; G_max ~ 10-60 at
-    # N_anc = 50. G = 12 keeps F* >= 10 at both band ends with the insertion tail (G = 10 gives 9.9).
-    trotter_concurrency: Tagged = Assumed(12, "commuting rotations in flight (factory.json Ch. 3 2033 run: "
-                                              "G >= 10 validates the baseline; 12-24 of the 50-150 ancillas); "
-                                              "app11:153 'With $12$ in flight'", "arxiv_1905_09749")
+    # family; one parity ancilla, plus one for RUS, per concurrent rotation).
+    # G = 1 is the gate-by-gate bound (F* = 1); G >= 10 feeds the 10-factory baseline.
+    # G = 12 keeps F* >= 10 at both band ends with the insertion tail (G = 10 gives 9.9).
+    # Card R4-ch03-N07 (2026-12-21): the former audit file is gone. The concurrency is re-derived from the
+    # Hamiltonian by applications/ch03_mu2e_0nubb/trotter/commuting_schedule.py, which builds the schedule.
+    trotter_concurrency: Tagged = Assumed(12, "commuting rotations in flight. Re-derived from the 27Al sd "
+                                              "Hamiltonian: an explicit schedule of one Trotter step puts the "
+                                              "12900 strings in 1075 layers of 12 mutually commuting strings, "
+                                              "no empty slot, every layer checked string by string. The T-depth "
+                                              "of the model follows exactly. Rotation ancillae 24 with one "
+                                              "parity and one repeat-until-success ancilla each. The value 12 "
+                                              "is a choice: it keeps F* >= 10 at both band ends "
+                                              "(10 gives 9.9). Card R4-ch03-N07, 2026-12-21. app11:146 'an "
+                                              "assumed concurrency of 12'",
+                                          "applications/ch03_mu2e_0nubb/trotter/commuting_schedule_sd.json")
     # 2033 readout (shot audit, Ch. 3; ruling R2/R1 and the Ch. 3 rulings of 2026-10-02). The bare one-body
     # spin-independent (SI) elements in sd are pinned classically to +/-0.6% in any state (the derived
     # any-state band); the spin-dependent (SD, tensor) element carries the shots: <O_SD> = 2 <S_p> o_0d.
@@ -588,8 +639,11 @@ class Assumptions:
     # J^2 shift, every state checked J = 0): KB3G (arXiv nucl-th/0012077; snt from the KSHELL distribution,
     # (42/A)^(1/3) scaling at A = 48) restricted to the kept orbits without renormalization. KB3G is priced: it
     # gives the larger sum 1/Delta_Ca + 1/Delta_Ti in both truncated spaces; GXPF1A (Honma et al., EPJA 25 s01,
-    # 499) is the record: f7p3 6.0595 / 4.0233, f7p3p1 5.6371 / 3.8668, pf 5.2749 / 4.0477 (pf: 1/Delta sum
-    # 0.4366 vs KB3G 0.4277, i.e. ~2% dearer; printed).
+    # 499) is the record: f7p3 6.0595 / 4.0233, f7p3p1 5.6371 / 3.8668, pf 5.2749 / 4.0477.
+    # Card R4-ch03-N05 (2026-12-21): the printed pf comparison (app11:148, GXPF1A 2% more per shot and 1.4 times
+    # the projection shots) is the stored output applications/ch03_mu2e_0nubb/gaps/gxpf1a_vs_kb3g_pf.json. The
+    # script gxpf1a_vs_kb3g_pf.py forms it from the four pf gap runs (1/Delta sum 0.4366 against 0.4277) and the
+    # two lambda/|M| runs (1650.14 against 1403.88). reproduce.sh runs it and a test checks it.
     # Drivers and outputs: applications/ch03_mu2e_0nubb/gaps/{sm.py, run_gaps.py, gap_*.json}.
     gap_0plus_f7p3_ca48_mev: Tagged = Assumed(6.100132, "COMPUTED: 48Ca 0+_2 - 0+_1, KB3G in f7/2 p3/2 (M-dim 57)",
                                               "applications/ch03_mu2e_0nubb/gaps/gap_kb3g_f7p3_48Ca_J0.0.json")
@@ -2354,6 +2408,89 @@ def hadamard_shot_2028(a: Assumptions, gamma: int, d_amp: float, erasure: str = 
 def largest_d_under(a: Assumptions, t_of_d, d_max: int = 5000) -> int:
     """The largest D whose shot stays at or under the 2028 reference count, by a scan of D = 2 .. d_max."""
     return max(d for d in range(2, d_max) if t_of_d(d) <= a.rfi_t_2028.value)
+
+
+# --------------------------------------------------------------------------- #
+# Card R4-ch03-L01 (2026-12-21): the published improvement of the sparse load, as a record
+# --------------------------------------------------------------------------- #
+
+def rw_isometry_bound(d_amp: float, n_qubits: int) -> dict:
+    """Worst-case Toffoli count of the batched isometry of Rupprecht and Woelk, arXiv:2601.09388v2 (Quantum 10,
+    2208), Eq. (1) and Table 1 row "uPUI", checked in the source on 2026-12-21:
+        ceil(s/m) (2m + log2(s~/m)/2 - 3) + log2(sqrt(s~^3) / (2 sqrt(m))),   ancillae ceil(log2 s) - 1,
+    s = D basis states on n qubits, s~ = 2^ceil(log2 s), m the largest power of two with m <= n - ceil(log2 s).
+    The isometry maps a dense state on ceil(log2 s) of the n system qubits onto the sparse state. It replaces
+    steps 2 to 6 of the load this chapter built (configuration lookup, identifier, index erasure), for which the
+    same table lists 2s(ceil(log2 s) - 1) + s~ Toffolis and n + 5 ceil(log2 s) - 3 qubits. It is a different
+    circuit, compiled for each state by a classical tableau algorithm, and it is not built here. The count is
+    an integer, thus the floor of the bound is a bound."""
+    s = int(round(d_amp))
+    L = math.ceil(math.log2(s))
+    s_t = 2 ** L
+    if n_qubits - L < 1:
+        raise ValueError("no qubit left outside the dense register")
+    m = 2 ** int(math.floor(math.log2(n_qubits - L)))
+    bound = math.ceil(s / m) * (2 * m + (L - math.log2(m)) / 2 - 3) + (1.5 * L - 1 - math.log2(m) / 2)
+    return dict(s=s, L=L, m=m, batches=math.ceil(s / m), bound=bound, toffoli=math.floor(bound + 1e-9),
+                ancillae=L - 1, source_isometry_toffoli=2 * s * (L - 1) + s_t)
+
+
+def load_recount_rw(a: Assumptions) -> dict:
+    """Record for card R4-ch03-L01 (2026-12-21): the 2028 Hadamard-test shot with steps 2 to 6 of the built load
+    replaced by the worst-case bound of rw_isometry_bound. It is not the headline and no exported value uses
+    it. The headline is the walked count of the built circuit (ruling 2026-12-19, R3), with its T-depth, its
+    measurement layers and its register read from that circuit. The reference gives a Toffoli bound and a
+    qubit count and no depth, thus this record has T counts and no wall time.
+
+    Step 1 (the dense state on the index qubits, with its angle additions and the Fourier state) is kept as
+    built. That holds when the isometry's index set is 0 .. D-1, which its algorithm gives when no
+    configuration lies wholly inside the dense register (arXiv:2601.09388v2, Algorithm 1: the index is a
+    counter over the batch elements). Putting the dense register on modes of one species and one spin
+    arranges that, since every configuration here holds protons and neutrons. `step1_full_index_space` is the
+    same shot with step 1 counted over all 2^L indices, for an index set that is not contiguous."""
+    n = register(a, 1, a.n_orb_he4.value)
+    t_tof = a.insertion_t_per_toffoli.value
+    cap = a.rfi_t_2028.value
+
+    def shot(gamma, d, full_step1=False):
+        h = hadamard_shot_2028(a, gamma, d)
+        ld = h["load"]
+        rw = rw_isometry_bound(d, n)
+        built_iso = ld["step2_configuration_lookup"] + ld["step5_index_erasure"]
+        step1 = sos_load_counted(2 ** ld["L"])["step1_lookups"] if full_step1 else ld["step1_lookups"]
+        t = h["t"] + t_tof * (rw["toffoli"] - built_iso) + t_tof * (step1 - ld["step1_lookups"])
+        return dict(d=h["d"], L=ld["L"], m=rw["m"], t_built=h["t"], t=t, ratio=t / h["t"],
+                    isometry_toffoli_built=built_iso, isometry_toffoli_bound=rw["toffoli"],
+                    step1_toffoli=step1, n_toffoli=h["n_toffoli"] - built_iso + rw["toffoli"] + step1 - ld["step1_lookups"])
+
+    g = he4_dipole(a)["gamma_lcu"]
+    d_range = (a.d_plausible.lo, a.d_amplitudes.value)
+    he4 = tuple(shot(g, d) for d in d_range)
+    he4_full = tuple(shot(g, d, True) for d in d_range)
+    d_break = largest_d_under(a, lambda d: shot(g, d)["t"], d_max=20000)
+    d_break_full = largest_d_under(a, lambda d: shot(g, d, True)["t"], d_max=20000)
+    g7 = li7_2028(a)["gamma_max"]
+    li7 = tuple(shot(g7, d) for d in a.li7_d_fid99.value)
+    li7_999 = tuple(shot(g7, d) for d in a.li7_d_fid999.value)
+    li7_999_full = tuple(shot(g7, d, True) for d in a.li7_d_fid999.value)
+    b = load_angle_cost(a, d_range[1])["b"]
+    k = math.ceil(math.log2(g))
+    L_hi = math.ceil(math.log2(d_range[1]))
+    return dict(
+        source="arXiv:2601.09388v2, Eq. (1) and Table 1", n_qubits=n, gamma=g,
+        he4=he4, he4_t_per_shot=(he4[0]["t"], he4[1]["t"]), he4_t_per_shot_built=(he4[0]["t_built"], he4[1]["t_built"]),
+        he4_fraction_of_reference=he4[1]["t"] / cap, d_break=d_break,
+        step1_full_index_space=dict(he4_t_per_shot=(he4_full[0]["t"], he4_full[1]["t"]), d_break=d_break_full,
+                                    li7_fid999_t_per_shot=(li7_999_full[0]["t"], li7_999_full[1]["t"])),
+        li7_gamma=g7, li7_t_per_shot=(li7[0]["t"], li7[1]["t"]), li7_t_per_shot_built=(li7[0]["t_built"], li7[1]["t_built"]),
+        li7_fid999_d=a.li7_d_fid999.value, li7_fid999_t_per_shot=(li7_999[0]["t"], li7_999[1]["t"]),
+        li7_fid999_fits=max(x["t"] for x in li7_999) <= cap,
+        li7_fid999_fits_full_step1=max(x["t"] for x in li7_999_full) <= cap,
+        # register by the reference's qubit count: no index register outside the modes and no identifier
+        register_by_rule=n + max(2 * b - 1, L_hi - 1, k) + b + a.test_qubits.value + k,
+        register_built=tuple(int(x) for x in a.circuit_logical_qubits.value),
+        not_recounted=("T-depth", "measurement layers", "wall time", "amplitude estimation"),
+        headline_changed=False)
 
 
 def _model_2028(a: Assumptions) -> Result:
