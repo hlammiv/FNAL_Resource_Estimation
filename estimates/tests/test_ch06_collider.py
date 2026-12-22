@@ -1035,16 +1035,16 @@ def test_2033_sampling_shots_and_wall_time(a, r33):
     assert i["delta_first_2033"] == 0.30
     near(i["wall_per_shot_serial_2033_s"][0], r33.hard_ops[0] * 1e-6 + 1e-4, 1e-12)
     near(i["wall_per_shot_serial_2033_s"][1], i["t_total_2033"][1] * 1e-6 + 1e-4, 1e-12)
-    near(i["wall_shot_top_mode_2033_s"], 68022.95, 1e-5)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;    # '3.6e4' (t2e: the top point is the 500-step circuit; 37480.6 at 575)   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48
-    near(i["wall_per_shot_2033_s"][0], 4894.878, 1e-5)       # '4.9e3' (F* >= 10 at the low end: the serial time)   # CIRC1118-1: was 4901.43   # 4 T/AND (2026-12-20): was 4793.91   # 2026-12-21 (arXiv:2612.19261): was 4359.078
-    near(i["wall_per_shot_2033_s"][1], 68022.95, 1e-5)      # '3.6e4' (D_T x 10 us + 0.1 ms)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48
-    near(i["wall_per_shot_2033_s"][1], 68022.95, 1e-5)      # the 500-step circuit, depth-bound   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48
-    near(i["depth_penalty_2033"][1], 3.36077, 1e-4)          # "up to 1.9x" (2026-12-21: was 1.87766)   # CIRC1118-1: was 1.4327   # 4 T/AND (2026-12-20): was 1.46374   # 2026-12-21 (arXiv:2612.19261): was 1.87578
-    near(i["depth_penalty_2033"][0], 1.24529, 1e-4)          # 2026-12-21 (arXiv:2612.19261 hop layers): the low end is depth-bound too (was 1.0)
+    near(i["wall_shot_top_mode_2033_s"], 86537.24, 1e-5)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;    # '3.6e4' (t2e: the top point is the 500-step circuit; 37480.6 at 575)   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48   # 2026-12-21 (measured squish): was 68022.95
+    near(i["wall_per_shot_2033_s"][0], 6757.048, 1e-5)       # '4.9e3' (F* >= 10 at the low end: the serial time)   # CIRC1118-1: was 4901.43   # 4 T/AND (2026-12-20): was 4793.91   # 2026-12-21 (arXiv:2612.19261): was 4359.078   # 2026-12-21 (measured squish): was 4894.878
+    near(i["wall_per_shot_2033_s"][1], 86537.24, 1e-5)      # '3.6e4' (D_T x 10 us + 0.1 ms)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48   # 2026-12-21 (measured squish): was 68022.95
+    near(i["wall_per_shot_2033_s"][1], 86537.24, 1e-5)      # the 500-step circuit, depth-bound   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48   # 2026-12-21 (measured squish): was 68022.95
+    near(i["depth_penalty_2033"][1], 4.27550, 1e-4)          # "up to 1.9x" (2026-12-21: was 1.87766)   # CIRC1118-1: was 1.4327   # 4 T/AND (2026-12-20): was 1.46374   # 2026-12-21 (arXiv:2612.19261): was 1.87578   # 2026-12-21 (measured squish): was 3.36077
+    near(i["depth_penalty_2033"][0], 1.71904, 1e-4)          # 2026-12-21 (arXiv:2612.19261 hop layers): the low end is depth-bound too (was 1.0)   # 2026-12-21 (measured squish): was 1.24529
     for k in (0, 1):
         near(i["wall_first_2033_s"][k], i["shots_first_2033"][k] * i["wall_per_shot_2033_s"][k], 1e-12)
-    near(i["wall_first_2033_days"][0], 13.219, 1e-3)         # '13 d' (was 6.9)   # CIRC1118-1: was 13.24   # 4 T/AND (2026-12-20): was 12.947   # 2026-12-21 (arXiv:2612.19261): was 11.772
-    near(i["wall_first_2033_days"][1], 192.45, 1e-3)         # "120 d" (2026-12-21: was 120.43)   # 4 T/AND (2026-12-20): was 102.9   # 2026-12-21 (arXiv:2612.19261): was 120.31
+    near(i["wall_first_2033_days"][0], 18.248, 1e-3)         # '13 d' (was 6.9)   # CIRC1118-1: was 13.24   # 4 T/AND (2026-12-20): was 12.947   # 2026-12-21 (arXiv:2612.19261): was 11.772   # 2026-12-21 (measured squish): was 13.219
+    near(i["wall_first_2033_days"][1], 244.83, 1e-3)         # "120 d" (2026-12-21: was 120.43)   # 4 T/AND (2026-12-20): was 102.9   # 2026-12-21 (arXiv:2612.19261): was 120.31   # 2026-12-21 (measured squish): was 192.45
     assert i["wall_first_result_s"] == i["wall_first_2033_s"]
     # the r23 accounting is kept as the record
     near(i["shots_sampling_from_eq"][0], 1e3, 1e-9); near(i["shots_sampling_from_eq"][1], 4e3, 1e-9)
@@ -1073,9 +1073,9 @@ def test_2033_sampling_campaign_on_one_machine(a, r33):
     # step rule: the top trend point (pa = pi/2) runs the 500-step circuit, so the high end is the plain shot (t2e)
     near(i["wall_trend_2033_s"][1], i["shots_trend_2033"][1] * (i["wall_per_shot_2033_s"][1]
                                                                   + i["wall_shot_top_mode_2033_s"]) / 2, 1e-12)
-    near(i["wall_trend_2033_yr"][0], 1.87620, 1e-4)          # t2e: the trend alone, 1.9--15 yr (three points: 2.818--22.126)   # CIRC1118-1: was 1.8787   # 4 T/AND (2026-12-20): was 1.8375   # 2026-12-21 (arXiv:2612.19261): was 1.67083
-    near(i["wall_trend_2033_yr"][1], 27.315, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;   # 4 T/AND (2026-12-20): was 14.602   # 2026-12-21 (arXiv:2612.19261): was 17.075
-    near(i["trend_over_horizon"][1], 5.4629, 1e-3)           # t2e (was 4.425)   # 4 T/AND (2026-12-20): was 2.920   # 2026-12-21 (arXiv:2612.19261): was 3.4184
+    near(i["wall_trend_2033_yr"][0], 2.58997, 1e-4)          # t2e: the trend alone, 1.9--15 yr (three points: 2.818--22.126)   # CIRC1118-1: was 1.8787   # 4 T/AND (2026-12-20): was 1.8375   # 2026-12-21 (arXiv:2612.19261): was 1.67083   # 2026-12-21 (measured squish): was 1.87620
+    near(i["wall_trend_2033_yr"][1], 34.749, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;   # 4 T/AND (2026-12-20): was 14.602   # 2026-12-21 (arXiv:2612.19261): was 17.075   # 2026-12-21 (measured squish): was 27.315
+    near(i["trend_over_horizon"][1], 6.9498, 1e-3)           # t2e (was 4.425)   # 4 T/AND (2026-12-20): was 2.920   # 2026-12-21 (arXiv:2612.19261): was 3.4184   # 2026-12-21 (measured squish): was 5.4629
     # t2e record: 25% scaled by ln E from the nominal 1.55-4.65 GeV span (not applied): 7.9% change, 1.9% points, ~10x shots
     lg = i["trend_log_scaled_record"]
     near(lg["trend"], 0.0789, 2e-3); near(lg["delta_per_point"], 0.0186, 2e-3)
@@ -1087,12 +1087,12 @@ def test_2033_sampling_campaign_on_one_machine(a, r33):
         near(i["wall_campaign_2033_s"][k], i["wall_trend_2033_s"][k] + i["wall_box_check_one_mode_s"][k], 1e-12)
     near(i["shots_campaign_2033"][0], 18144, 1e-9); near(i["shots_campaign_2033"][1], 19008, 1e-9)   # '1.8e4--1.9e4' (t2e; was 2.4--2.5e4)
     assert (round(i["shots_campaign_2033"][0] / 1e4, 1), round(i["shots_campaign_2033"][1] / 1e4, 1)) == (1.8, 1.9)   # t2e
-    near(i["wall_campaign_2033_yr"][0], 2.3541, 1e-3)       # '2.3' (t2e; was 3.3)   # CIRC1118-1: was 2.3412   # 4 T/AND (2026-12-20): was 2.2897   # 2026-12-21 (arXiv:2612.19261): was 2.0813
-    near(i["wall_campaign_2033_yr"][1], 34.143, 1e-3)   # 2026-12-21: was 21.42;       # '18' (t2e; was 26)   # 4 T/AND (2026-12-20): was 18.294   # 2026-12-21 (arXiv:2612.19261): was 21.394
-    assert (round(i["wall_campaign_2033_yr"][0], 1), round(i["wall_campaign_2033_yr"][1])) == (2.4, 34)   # 2026-12-20: was (2.3, 18)   # 2026-12-21 (arXiv:2612.19261 hop layers): was (2.1, 21)
-    near(i["campaign_over_horizon"][1], 6.8286, 1e-3)        # 2026-12-21: was 4.284; '3.7x' (t2e; was 5.2x)   # 4 T/AND (2026-12-20): was 3.659   # 2026-12-21 (arXiv:2612.19261): was 4.2789
-    assert round(i["campaign_over_horizon"][1], 1) == 6.8   # 2026-12-21 (arXiv:2612.19261 hop layers): was 4.3; 2026-12-20: was 3.7
-    near(i["configurations_in_horizon"][0], 0.36610, 1e-3)    # "0.68 of one of its two" configurations (t2e; 0.6779 of three)   # 4 T/AND (2026-12-20): was 0.6848   # 2026-12-21 (arXiv:2612.19261): was 0.58507
+    near(i["wall_campaign_2033_yr"][0], 3.2463, 1e-3)       # '2.3' (t2e; was 3.3)   # CIRC1118-1: was 2.3412   # 4 T/AND (2026-12-20): was 2.2897   # 2026-12-21 (arXiv:2612.19261): was 2.0813   # 2026-12-21 (measured squish): was 2.3541
+    near(i["wall_campaign_2033_yr"][1], 43.436, 1e-3)   # 2026-12-21: was 21.42;       # '18' (t2e; was 26)   # 4 T/AND (2026-12-20): was 18.294   # 2026-12-21 (arXiv:2612.19261): was 21.394   # 2026-12-21 (measured squish): was 34.143
+    assert (round(i["wall_campaign_2033_yr"][0], 1), round(i["wall_campaign_2033_yr"][1])) == (3.2, 43)   # 2026-12-21 (measured squish): was (2.4, 34)   # 2026-12-20: was (2.3, 18)   # 2026-12-21 (arXiv:2612.19261 hop layers): was (2.1, 21)
+    near(i["campaign_over_horizon"][1], 8.6872, 1e-3)        # 2026-12-21: was 4.284; '3.7x' (t2e; was 5.2x)   # 4 T/AND (2026-12-20): was 3.659   # 2026-12-21 (arXiv:2612.19261): was 4.2789   # 2026-12-21 (measured squish): was 6.8286
+    assert round(i["campaign_over_horizon"][1], 1) == 8.7   # 2026-12-21 (measured squish): was 6.8; 2026-12-21 (arXiv:2612.19261 hop layers): was 4.3; 2026-12-20: was 3.7
+    near(i["configurations_in_horizon"][0], 0.28778, 1e-3)    # "0.68 of one of its two" configurations (t2e; 0.6779 of three)   # 4 T/AND (2026-12-20): was 0.6848   # 2026-12-21 (arXiv:2612.19261): was 0.58507   # 2026-12-21 (measured squish): was 0.36610
     near(i["wall_campaign_two_spacings_yr"][0], 3 * i["wall_trend_2033_yr"][0], 1e-12)   # 'triples the trend'
     assert i["lq_second_spacing_fixed_volume"] == 3571      # '3.6e3 LQ'
     assert r33.shots == i["shots_campaign_2033"] and r33.wall_time_s == i["wall_campaign_2033_s"]
@@ -1107,10 +1107,10 @@ def test_2033_depth_exports(a, r33):
     the per-circuit band is 7.0--18.5."""
     i = r33.intermediates
     d = i["t_depth_per_step_2033"]
-    near(d["lo_circuit_lo_est"], 944248.12, 1e-6)           # '5.3e5'   # 2026-12-21 (arXiv:2612.19261): was 530108.22
-    near(d["hi_circuit_hi_est"], 2649435.01, 1e-6)          # '1.5e6' (r26; r25 1.4e6)   # 2026-12-21 (arXiv:2612.19261): was 1454568.03
-    near(i["f_star_per_circuit_2033"][0][0], 3.08411, 1e-4); near(i["f_star_per_circuit_2033"][0][1], 8.326, 1e-4)   # CIRC1118-1: was 6.9989   # 4 T/AND (2026-12-20): was 6.8454   # 2026-12-21 (arXiv:2612.19261): was 6.22447, 16.446
-    near(i["f_star_per_circuit_2033"][1][0], 3.05579, 1e-4)   # CIRC1118-1: was 6.9797   # 4 T/AND (2026-12-20): was 6.8318   # 2026-12-21 (arXiv:2612.19261): was 6.23393
+    near(d["lo_circuit_lo_est"], 1.0604199e+6, 1e-6)           # '5.3e5'   # 2026-12-21 (arXiv:2612.19261): was 530108.22   # 2026-12-21 (measured squish): was 944248.12
+    near(d["hi_circuit_hi_est"], 2.88043844e+6, 1e-6)          # '1.5e6' (r26; r25 1.4e6)   # 2026-12-21 (arXiv:2612.19261): was 1454568.03   # 2026-12-21 (measured squish): was 2649435.01
+    near(i["f_star_per_circuit_2033"][0][0], 2.82784, 1e-4); near(i["f_star_per_circuit_2033"][0][1], 7.4135, 1e-4)   # CIRC1118-1: was 6.9989   # 4 T/AND (2026-12-20): was 6.8454   # 2026-12-21 (arXiv:2612.19261): was 6.22447, 16.446   # 2026-12-21 (measured squish): was 3.08411   # 2026-12-21 (measured squish): was 8.326
+    near(i["f_star_per_circuit_2033"][1][0], 2.81072, 1e-4)   # CIRC1118-1: was 6.9797   # 4 T/AND (2026-12-20): was 6.8318   # 2026-12-21 (arXiv:2612.19261): was 6.23393   # 2026-12-21 (measured squish): was 3.05579
     near(i["t_depth_per_shot"][0], 500 * d["lo_circuit_lo_est"], 1e-12)
     near(i["t_depth_per_shot"][1], i["d_campaign_mean_2033"][1], 1e-12)   # step rule: campaign mean (t2e: every point 500 steps)
     near(i["t_depth_per_shot"][1], 2500 * d["hi_circuit_hi_est"], 1e-12)   # t2e (was > with one 575-step point)
@@ -1139,19 +1139,19 @@ def test_2033_fragmentation_shots_and_wall_time(r33):
     near(i["shots_ff_from_eq"][0], 7.5e4, 1e-9)
     near(i["shots_ff_from_eq"][1], 1.2e6, 1e-9)
     assert i["shots_ff_printed"] == (7.5e4, 1.2e6)
-    near(i["wall_ff_yr"][0], 11.6332, 1e-4)                  # '12' (r26)   # CIRC1118-1: was 11.648   # 4 T/AND (2026-12-20): was 11.393   # 2026-12-21 (arXiv:2612.19261): was 10.3598
-    near(i["wall_ff_yr"][1], 2586.62, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 1618.56;                  # '1400' (r26)   # 4 T/AND (2026-12-20): was 1382.7   # 2026-12-21 (arXiv:2612.19261): was 1616.95
+    near(i["wall_ff_yr"][0], 16.0588, 1e-4)                  # '12' (r26)   # CIRC1118-1: was 11.648   # 4 T/AND (2026-12-20): was 11.393   # 2026-12-21 (arXiv:2612.19261): was 10.3598   # 2026-12-21 (measured squish): was 11.6332
+    near(i["wall_ff_yr"][1], 3290.64, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 1618.56;                  # '1400' (r26)   # 4 T/AND (2026-12-20): was 1382.7   # 2026-12-21 (arXiv:2612.19261): was 1616.95   # 2026-12-21 (measured squish): was 2586.62
     for k in (0, 1):
         near(i["wall_ff_s"][k], i["shots_ff_from_eq"][k] * i["wall_per_shot_2033_s"][k], 1e-12)
         near(i["ff_cost_reduction_for_horizon"][k], i["wall_ff_yr"][k] / i["campaign_horizon_yr"], 1e-12)
-    near(i["ff_cost_reduction_for_horizon"][0], 2.32664, 1e-4)   # '2.3' (r26)   # CIRC1118-1: was 2.3296   # 4 T/AND (2026-12-20): was 2.2786   # 2026-12-21 (arXiv:2612.19261): was 2.07196
-    near(i["ff_cost_reduction_for_horizon"][1], 517.324, 1e-4)   # 2026-12-21: was 323.713;   # '280' (r26)   # 4 T/AND (2026-12-20): was 276.53   # 2026-12-21 (arXiv:2612.19261): was 323.389
-    near(i["ff_shots_in_horizon"][0], 2319.629, 1e-5)        # 2026-12-21: was 3706.991; '4.3e3' (r26; 4339.43 at the old 3.156e7 s/yr)   # 4 T/AND (2026-12-20): was 4339.10   # 2026-12-21 (arXiv:2612.19261): was 3710.696
-    near(i["ff_shots_in_horizon"][1], 32235.33, 1e-5)   # 2026-10-09: common.SECONDS_PER_YEAR (was 32194.7 at 3.156e7 s/yr)        # '3.2e4' (r26)   # CIRC1118-1: was 32192.24   # 4 T/AND (2026-12-20): was 32914.26   # 2026-12-21 (arXiv:2612.19261): was 36197.57
+    near(i["ff_cost_reduction_for_horizon"][0], 3.21177, 1e-4)   # '2.3' (r26)   # CIRC1118-1: was 2.3296   # 4 T/AND (2026-12-20): was 2.2786   # 2026-12-21 (arXiv:2612.19261): was 2.07196   # 2026-12-21 (measured squish): was 2.32664
+    near(i["ff_cost_reduction_for_horizon"][1], 658.128, 1e-4)   # 2026-12-21: was 323.713;   # '280' (r26)   # 4 T/AND (2026-12-20): was 276.53   # 2026-12-21 (arXiv:2612.19261): was 323.389   # 2026-12-21 (measured squish): was 517.324
+    near(i["ff_shots_in_horizon"][0], 1823.354, 1e-5)        # 2026-12-21: was 3706.991; '4.3e3' (r26; 4339.43 at the old 3.156e7 s/yr)   # 4 T/AND (2026-12-20): was 4339.10   # 2026-12-21 (arXiv:2612.19261): was 3710.696   # 2026-12-21 (measured squish): was 2319.629
+    near(i["ff_shots_in_horizon"][1], 23351.62, 1e-5)   # 2026-10-09: common.SECONDS_PER_YEAR (was 32194.7 at 3.156e7 s/yr)        # '3.2e4' (r26)   # CIRC1118-1: was 32192.24   # 4 T/AND (2026-12-20): was 32914.26   # 2026-12-21 (arXiv:2612.19261): was 36197.57   # 2026-12-21 (measured squish): was 32235.33
     assert i["ff_shots_in_horizon"][1] < i["shots_ff_from_eq"][0]   # five years do not hold even the low-end budget
     near(i["ff_shots_per_call"][0], 625, 1e-9); near(i["ff_shots_per_call"][1], 1e4, 1e-9)
-    near(i["ff_calls_in_horizon"][0], 0.231963, 1e-4)   # 2026-12-21: was 0.370699; 4 T/AND (2026-12-20): was 0.43394   # 2026-12-21 (arXiv:2612.19261): was 0.371070
-    near(i["ff_calls_in_horizon"][1], 51.5765, 1e-4)   # CIRC1118-1: was 51.512   # 4 T/AND (2026-12-20): was 52.663   # 2026-12-21 (arXiv:2612.19261): was 57.9161
+    near(i["ff_calls_in_horizon"][0], 0.182335, 1e-4)   # 2026-12-21: was 0.370699; 4 T/AND (2026-12-20): was 0.43394   # 2026-12-21 (arXiv:2612.19261): was 0.371070   # 2026-12-21 (measured squish): was 0.231963
+    near(i["ff_calls_in_horizon"][1], 37.3626, 1e-4)   # CIRC1118-1: was 51.512   # 4 T/AND (2026-12-20): was 52.663   # 2026-12-21 (arXiv:2612.19261): was 57.9161   # 2026-12-21 (measured squish): was 51.5765
 
 
 def test_2033_dipole_rows(a, r33):
@@ -1257,7 +1257,7 @@ def test_requirements_table(r28, r33):
     assert round(r28.intermediates["wall_per_shot_2028_s"], 2) == 0.15   # '~0.15 s (2028)' (2026-12-20: was 0.12)
     near(r28.hard_ops[0], 1.0352e+05, 0.02)                      # '1.3e5 T (2028)'   # CIRC1118-1: was 1.3e5   # 4 T/AND (2026-12-20): was 1.24e5
     near(r33.hard_ops[0], 3.9307e+9, 0.01); near(r33.hard_ops[1], 2.0240e+10, 0.02)   # '4.9e9--2.5e10 T (2033)' (t2e; was 2.6e10)   # CIRC1118-1: was 4.9e9   # 4 T/AND (2026-12-20): was 4.8e9   # 2026-12-21 (arXiv:2612.19261): was 4.3591e+09, 2.2669e+10
-    assert round(i["wall_per_shot_2033_s"][0], -2) == 4900 and round(i["wall_shot_top_mode_2033_s"], -3) == 68000   # 2026-12-20: was 4800, 36000   # t2e (was 37000)   # CIRC1118-1: was 4900   # 2026-12-21: was 4400, 43000
+    assert round(i["wall_per_shot_2033_s"][0], -2) == 6800 and round(i["wall_shot_top_mode_2033_s"], -3) == 87000   # 2026-12-21 (measured squish): was 4900, 68000   # 2026-12-20: was 4800, 36000   # t2e (was 37000)   # CIRC1118-1: was 4900   # 2026-12-21: was 4400, 43000
     assert r33.lq == (979, 979) and r28.lq == (230, 230)   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 964;    # 'Size 230 LQ (2028) / 964 LQ (2033; dipoles 833--912)'
 
 
@@ -1561,12 +1561,12 @@ PHRASES = [
     r"Per-shot T & $3.9\times 10^{9}$--$2.0\times 10^{10}$ (window $+$ two ramps) \\",   # 2026-12-20: was 4.8e9--2.5e10   # t2e (2026-11-13): 2.6 -> 2.5e10
     # R16 sweep: the 2033 step breakdown moved from the box to the plug-in prose
     # E27 (2026-10-02): one machine, shots in series; the horizon gap is a cost reduction, not a machine count
-    r"First result & $\approx 240$ shots, $13$--$190$ d \\",   # 2026-12-20: was 13--103 d   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
-    r"Campaign & trend $+\,L_\parallel{=}4$ check: $1.8$--$1.9\times 10^{4}$ shots, $2.4$--$34$ yr, the high end $6.8\times$ the five-year window \\",   # 2026-12-20: was 2.3--18 yr, 3.7x   # MD1117-20b 2026-11-17: was '... $2.3$--$18$ yr on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview}), ...';   # t2e (2026-11-13): two trend energies
+    r"First result & $\approx 240$ shots, $18$--$240$ d \\",   # 2026-12-20: was 13--103 d   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
+    r"Campaign & trend $+\,L_\parallel{=}4$ check: $1.8$--$1.9\times 10^{4}$ shots, $3.2$--$43$ yr, the high end $8.7\times$ the five-year window \\",   # 2026-12-20: was 2.3--18 yr, 3.7x   # MD1117-20b 2026-11-17: was '... $2.3$--$18$ yr on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview}), ...';   # t2e (2026-11-13): two trend energies
     # cut pass 2026-10-06: the gap paragraph's one-machine sentence restated the campaign box row (pinned above) and is cut
     # requirements
     r"Subroutine calls & $\sim 130$",
-    r"\textbf{Wall time} & $4.9\times 10^{3}$--$6.8\times 10^{4}$ s per shot",   # 2026-12-20: was 4.8e3--3.6e4   # t2e: 3.7 -> 3.6e4 (no 575-step point)
+    r"\textbf{Wall time} & $6.8\times 10^{3}$--$8.7\times 10^{4}$ s per shot",   # 2026-12-20: was 4.8e3--3.6e4   # t2e: 3.7 -> 3.6e4 (no 575-step point)
     # cut pass 2026-10-06: the Hard-op row restated the box Per-shot T and is cut; the Size row is back (template rows kept for cross-chapter consistency)
     r"$3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $653$ shots",
     r"$3{\times}3{\times}5$: $912$ LQ, $1.1$--$3.0\times 10^{8}$ T, $405$ shots",   # 2026-12-20: was 1.4--4.0e8
@@ -1881,7 +1881,7 @@ def test_tex_states_the_conventions():
     assert text.count(r"\cite{arxiv_2409_17349}") == 1      # round-E ruling E1: the published structure
     assert r"s/shot, depth-limited; Ch.~\ref{ch:overview})" in text   # 2026-12-20: was 'at 1 us per T gate; Ch. 1)'
     # MD1117-20b 2026-11-17: retired r"on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview})," (campaign box row); E27 lives in Ch. 1
-    assert r"$2.4$--$34$ yr, the high end $6.8\times$ the five-year window" in text   # 2026-12-21 (arXiv:2612.19261): was 2.1--21 yr, 4.3x;   # 2026-12-20: was 2.3--18 yr, 3.7x   # E27: serial, one machine; VP2-ch6 2026-11-15
+    assert r"$3.2$--$43$ yr, the high end $8.7\times$ the five-year window" in text   # 2026-12-21 (arXiv:2612.19261): was 2.1--21 yr, 4.3x;   # 2026-12-20: was 2.3--18 yr, 3.7x   # E27: serial, one machine; VP2-ch6 2026-11-15
     assert text.count(r"\cite{arxiv_2612_19261}") == 2 and "FermionPrimitives_unpub" not in text   # 2028 hop scope, 2033 hop (2026-12-21: was FermionPrimitives_unpub)
     assert "our estimate" in text                           # the frame undo is labeled as ours
     assert text.count(r"\cite{arxiv_2108_13305}") == 1      # the basis sentence
@@ -2038,9 +2038,9 @@ def test_r27_j2_box_term_and_check(r33):
     assert i["box_check_L_par_all_modes"] == 16 and i["lq_box_check_all_modes"] == 1843   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 1828
     assert i["box_check_L_par_one_mode"] == 4 and i["box_check_shared_modes_one"] == (2,) and i["lq_box_check_one_mode"] == 547
     near(i["t_total_box_check_one_mode"][0], 1.9401e+9, 1e-3); near(i["t_total_box_check_one_mode"][1], 9.9938e+9, 1e-3)   # CIRC1118-1: was 2.413e9   # 4 T/AND (2026-12-20): was 2.359e9   # 2026-12-21 (arXiv:2612.19261): was 2.1419e+09, 1.1146e+10
-    near(i["wall_box_check_one_mode_yr"][0], 0.4779, 1e-2); near(i["wall_box_check_one_mode_yr"][1], 6.8281, 1e-2)   # CIRC1118-1: was 0.4625   # 4 T/AND (2026-12-20): was 0.4522   # 2026-12-21 (arXiv:2612.19261): was 0.4105, 4.3279
+    near(i["wall_box_check_one_mode_yr"][0], 0.65635, 1e-2); near(i["wall_box_check_one_mode_yr"][1], 8.6867, 1e-2)   # CIRC1118-1: was 0.4625   # 4 T/AND (2026-12-20): was 0.4522   # 2026-12-21 (arXiv:2612.19261): was 0.4105, 4.3279   # 2026-12-21 (measured squish): was 0.4779   # 2026-12-21 (measured squish): was 6.8281
     assert 0.24 < i["box_check_over_campaign"][0] < 0.26 and 0.24 < i["box_check_over_campaign"][1] < 0.26   # t2e (was 0.16-0.17)
-    near(i["wall_trend_2033_yr"][1], 27.315, 1e-3)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;                       # the trend alone (t2e; was 22.13)   # 4 T/AND (2026-12-20): was 14.60   # 2026-12-21 (arXiv:2612.19261): was 17.075
+    near(i["wall_trend_2033_yr"][1], 34.749, 1e-3)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;                       # the trend alone (t2e; was 22.13)   # 4 T/AND (2026-12-20): was 14.60   # 2026-12-21 (arXiv:2612.19261): was 17.075   # 2026-12-21 (measured squish): was 27.315
     near(i["wall_campaign_2033_yr"][1], i["wall_trend_2033_yr"][1] + i["wall_box_check_one_mode_yr"][1], 1e-9)   # the campaign includes the check
 
 
@@ -2104,7 +2104,7 @@ def test_pair_convention_and_baseline_2026_10_12(a, r33):
         for frag in ("after $\\big(2/\\bar n_s+1/\\bar n_M\\big)/\\delta_{\\rm rel}^2$ shots.  Here $\\bar n_s$ counts $B+\\bar B$",   # VP2-ch6 2026-11-15 split
                      "$1.1$--$1.5$ for $b/\\bar n_s=0.002$--$0.04$. This factor is not included below.",
                      # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "($6.0$--$6.3\\times 10^{3}$ shots each)"
-                     "so an assumed $25\\%$ change at $3\\sigma$ needs $5.9\\%$ points.", "First result & $\\approx 240$ shots, $13$--$190$ d",
-                     "$1.8$--$1.9\\times 10^{4}$ shots, $2.4$--$34$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):
+                     "so an assumed $25\\%$ change at $3\\sigma$ needs $5.9\\%$ points.", "First result & $\\approx 240$ shots, $18$--$240$ d",
+                     "$1.8$--$1.9\\times 10^{4}$ shots, $3.2$--$43$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):
             assert frag in tex, frag
 

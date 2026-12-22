@@ -267,7 +267,7 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
 from estimates.common import hwp_group, RUS_ANCILLA
 from estimates.groups import (GROUPS, PRIMCOST, MAGNETIC, magnetic_per_link, electric_per_link,
                               DIAGONAL_LINK, rhop_link, staggered_mass_site, hop_link_cost, FERMION_PRIMITIVES, fp_printed,
-                              hop_workspace, FP_KEY)
+                              hop_workspace, squish_layers, FP_KEY)
 from estimates import ch09_chiral_gauge as ch9
 
 TEX = "app10"
@@ -1070,18 +1070,20 @@ def depth_2028(a: Assumptions, t_rot: float, n_links: int, V: int, n_steps: floa
 def hop_layers_2033(a: Assumptions) -> dict:
     """Layers of one Sigma(72x3) hop link per step, (low, high), DERIVED HERE (2026-12-21) from the hop's counts
     (groups.fermion_hop_counts, arxiv_2612_19261). High (serial): the 3 fields one after another (each has its own
-    squish, and one field's workspace, groups.hop_workspace, fills the ancillas), per field the color squish as
-    T / 7 Toffoli-equivalent layers, the flags at the 4 frame applications, the hop squish and flags, the
+    squish, and one field's workspace, groups.hop_workspace, fills the ancillas), per field the color squish at
+    the layers measured on the paper's circuits (groups.squish_layers, since 2026-12-21; was T / 7), the flags at
+    the 4 frame applications, the hop squish and flags, the
     diagonalizers' 2 T each; rotation layers 2 frame applications (the two sites in parallel) and the
     diagonalizers' 4 each per field, + the HWP group. Low: the high end scaled by factory.json's low / high ratio
     for the retired draft hop (1907 / 3792 Toffoli layers, 205 / 613 rotation layers: log-tree squish, packed
-    rotations). Measurement layers: one per AND (flags, HWP); the squish is uncomputed coherently."""
+    rotations). Measurement layers: one per AND (flags, HWP), and the squish's measured uncomputes."""
     it = {x["name"]: x for x in hop_link(a, a.group_2033.value)["items"]}
     sq, rot, fl, dg, ph = (it[k] for k in ("colour_squish_and_parity", "colour_rotations", "hop_squish_and_flags",
                                           "hop_diagonalizers", "hop_phasing_hwp"))
-    tof_hi = sq["t_direct"] / 7 + sq["toffoli"] + fl["t_direct"] / 7 + fl["toffoli"] + dg["t_direct"] + ph["toffoli"]
+    sq_t, sq_m = squish_layers(a.group_2033.value, sq["t_direct"], fl["t_direct"])   # measured (2026-12-21)
+    tof_hi = sq_t + sq["toffoli"] + fl["toffoli"] + dg["t_direct"] + ph["toffoli"]
     rot_hi = rot["n_rot"] / 2 + dg["n_rot"] + ph["n_rot"]
-    meas_hi = sq["toffoli"] + fl["toffoli"] + ph["toffoli"]
+    meas_hi = sq_m + sq["toffoli"] + fl["toffoli"] + ph["toffoli"]
     r_tof, r_rot = 1907 / 3792, 205 / 613
     return {"toffoli": (r_tof * tof_hi, tof_hi), "rotation": (r_rot * rot_hi, rot_hi), "meas": (r_tof * meas_hi, meas_hi)}
 

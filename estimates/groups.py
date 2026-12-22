@@ -719,6 +719,28 @@ FERMION_PRIMITIVES: dict[str, FermionPrimitiveGroup] = {
 }
 
 
+# Measured squish layers (ruling 2026-12-21, "switch"): the paper's own squish circuits
+# (github.com/luisdh2/discrete_subgroups_with_fermions at b09644e, arxiv_2612_19261's repository), checked on every
+# group element and layered ASAP in circuits/hop_squish (counts.json, "fp_serial"): the angle circuits of a color
+# squish one after another in the paper's workspace, each AND a 4-T temporary AND, uncomputed by measurement.
+# (D_T AND layers, D_M measurement layers) per squish. Longer than T / 7 (the serial Toffoli-equivalent count the
+# models used before): the paper's ANDs mostly write into qubits that already hold data. Sigma(72x3) eig: the
+# committed file has 637 T against Tab. 10's 343, so its layers are an overestimate (small beside its color squish).
+SQUISH_LAYERS_MEASURED: dict[str, dict[str, tuple[float, float]]] = {
+    "S216x3": {"colour": (4586.0, 4148.0), "eig": (470.0, 425.0)},
+    "S72x3": {"colour": (1367.0, 1239.0), "eig": (99.0, 88.0)},
+    "S36x3": {"colour": (648.0, 562.0), "eig": (25.0, 13.0)},
+}
+
+
+def squish_layers(group: str, colour_t: float, eig_t: float) -> tuple[float, float]:
+    """(D_T, D_M) of the squish circuits in one hop link whose color and eigen-class squish T totals are colour_t and
+    eig_t (whole multiples of the paper's per-squish T), from SQUISH_LAYERS_MEASURED."""
+    g, m = FERMION_PRIMITIVES[group], SQUISH_LAYERS_MEASURED[group]
+    n_col, n_eig = colour_t / g.col_squish_t, eig_t / g.hop_squish_t
+    return (n_col * m["colour"][0] + n_eig * m["eig"][0], n_col * m["colour"][1] + n_eig * m["eig"][1])
+
+
 def hop_workspace(group: str) -> dict:
     """Clean qubits one link's hop needs beyond the fermion and link registers, one field at a time (serial reuse).
     The angle register (angle_bits) is held from the color squish to its inverse; the color squish scratch

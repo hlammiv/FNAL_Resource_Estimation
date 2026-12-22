@@ -157,3 +157,14 @@ def test_fp_mutant_rejected():
         if line.startswith(("cx", "ccx", "if")):
             bad = "\n".join(lines[:i] + lines[i + 1:]) + "\n"
             assert not verify.check(bad, table, info["in"], info["out"])["ok"], line
+
+
+def test_model_squish_layers_equal_counts_json():
+    """groups.SQUISH_LAYERS_MEASURED (what the Ch. 5 and Ch. 6 models use) equals counts.json's fp_serial layers."""
+    import json
+    import pathlib
+    from estimates.groups import SQUISH_LAYERS_MEASURED
+    c = json.loads((pathlib.Path(__file__).with_name("counts.json")).read_text())["per_squish_layers"]
+    for g, m in SQUISH_LAYERS_MEASURED.items():
+        assert tuple(c[g]["fp_serial"]["colour"]) == m["colour"]
+        assert tuple(c[g]["fp_serial"]["eig"]) == m["eig"]

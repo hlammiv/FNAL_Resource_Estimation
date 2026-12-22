@@ -407,16 +407,16 @@
     1200000.0
    ],
    "wall_time_s_first_result": [
-    1142138,
-    16627833
+    1576645,
+    21153547
    ],
    "wall_time_s_campaign": [
-    74290006,
-    1077464874
+    102446016,
+    1370731160
    ],
    "wall_time_s_fragmentation": [
-    367115883,
-    81627542703
+    506778632,
+    103844685560
    ],
    "note": "window 30-50 a plus a 1e2-1e3-step ramp and the same ramp backwards for the species readout map (R4; r26 J1); electric term at the Sigma(72x3) fast-transform lower bound, a floor; hop from the color-diagonalized gate counts of arXiv:2612.19261, squish and flags per field, 8.6e4 T per link, 70% of the step; walls on one machine with the T-depth correction; eps at the two ramp ends from R-TOL; every rotation at the full fit (E20)"
   },

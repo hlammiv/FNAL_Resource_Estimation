@@ -199,7 +199,7 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               MEAS_LAYER_TIME_S, MEAS_LAYER_SRC, T_PER_TOFFOLI)
 from estimates.groups import (GROUPS, PRIMCOST, MAGNETIC, magnetic_per_link, electric_per_link,
                               rhop_link, fermion_hop_counts, hop_link_cost, staggered_mass_site,
-                              FP_KEY, FP_DIR, FERMION_PRIMITIVES, hop_workspace, PrimitiveCost)
+                              FP_KEY, FP_DIR, FERMION_PRIMITIVES, hop_workspace, squish_layers, PrimitiveCost)
 
 ETH_KEYS = ("arxiv_cond-mat_9403051,arxiv_0708_1324,arxiv_1509_06411,arxiv_0902_0927,arxiv_2303_14264,"
             "arxiv_2308_16202,arxiv_2011_09814")
@@ -970,7 +970,9 @@ def step_depth_2033(a: Assumptions, t_rot: float) -> tuple[float, float]:
     # Toffoli-equivalent (T / 7), as every other Toffoli of the schedule. The squish runs per field (the paper's N_f
     # copies) and the hop workspace holds one field at a time (hop_workspace), so the high end runs the fields
     # serially; the low end keeps the packed widths of factory.json's schedule
-    sq_lay, fl_lay = sq["t_direct"] / 7 + sq["toffoli"], fl["t_direct"] / 7 + fl["toffoli"]
+    # 2026-12-21 ("switch"): the squish layers are measured on the paper's circuits (groups.squish_layers), not T / 7
+    sq_t, _ = squish_layers(hop_group(a, gk), sq["t_direct"], fl["t_direct"])
+    sq_lay, fl_lay = sq_t + sq["toffoli"], fl["toffoli"]
     ms = staggered_mass_site(int(a.n_c.lo), int(a.n_stag.lo), eps=1e-3)
     S = SCHED_2033
     plaq_lo = (r_mul * S["mul_tree"] * mul.toffoli / S["tof_width"] + r_inv * 2 * inv.toffoli / S["inv_width"]
@@ -999,8 +1001,8 @@ def step_meas_layers_2033(a: Assumptions) -> tuple[float, float]:
       U_phi flags (17 computed, 17 uncomputed per call): a computed AND brings no measurement, each measured
         uncompute one layer (no merge credited, though the circuit's flag uncomputes leave its path). Was 34.
       hop (the FP color and hop flags, the phasing HWP) and mass HWP: one layer per AND, each flag uncomputed by
-        measurement. Since 2026-12-21 the squish circuits are arxiv_2612_19261's T counts, uncomputed coherently, and
-        bring none (was one per C^nX Toffoli of the draft's tables). Fields as in step_depth_2033 (high serial).
+        measurement. Since 2026-12-21 the squish brings the measurement layers counted on arxiv_2612_19261's own
+        circuits (groups.squish_layers; was none, and before that one per C^nX Toffoli of the draft's tables). Fields as in step_depth_2033 (high serial).
     The U_FFT (held at 7 T, unitary), the direct T and the rotations bring none. An upper bound in the hop."""
     gk = a.group_2033.value
     g = GROUPS[gk].primitives
@@ -1017,9 +1019,10 @@ def step_meas_layers_2033(a: Assumptions) -> tuple[float, float]:
     S = SCHED_2033
     plaq_lo = r_mul * S["mul_tree"] * mul.toffoli / S["tof_width"] + r_inv * 2 * inv.toffoli / S["inv_width"] \
         + r_tr * tr.toffoli / S["tof_width"]
-    hop_lo = (sq["toffoli"] + fl["toffoli"]) / nf + 5
+    _, sq_m = squish_layers(hop_group(a, gk), sq["t_direct"], fl["t_direct"])   # measured uncomputes (2026-12-21)
+    hop_lo = (sq_m + sq["toffoli"] + fl["toffoli"]) / nf + 5
     plaq_hi = r_mul * 6 * mul.toffoli + r_inv * 6 * inv.toffoli + r_tr * tr.toffoli
-    hop_hi = sq["toffoli"] + fl["toffoli"] + ph["toffoli"]
+    hop_hi = sq_m + sq["toffoli"] + fl["toffoli"] + ph["toffoli"]
     return (f_lo * S["classes_lo"] * plaq_lo + S["hop_rounds_lo"] * hop_lo + 4,
             n_ph * phi.toffoli / 2 + f_hi * S["classes_hi"] * plaq_hi + S["hop_rounds_hi"] * hop_hi + ms["n_toffoli"])
 
