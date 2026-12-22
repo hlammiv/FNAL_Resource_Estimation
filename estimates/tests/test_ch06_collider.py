@@ -1159,7 +1159,9 @@ def test_2033_dipole_rows(a, r33):
     90-282 steps before the sources enter), each circuit priced whole with its own R-TOL eps (scratchpad/quench/cost/price2.py).
     Chapter: '995 LQ and 5.9e9--1.6e10 T per shot (2.6--7.2e9 of it the dipole evolution), 5.9--16x the 1e9-T limit
     (eps_l <~ 6.1e-12)'; '912 LQ and 2.0--5.5e8 T (eps_l <~ 1.8e-10), under the limit'; '653 shots per temperature for Im V
-    and 405 for q-hat: 62--106 and 1.2--2.3 d, and 0.51--0.87 yr and 3.7--6.8 d for three temperatures'."""
+    and 405 for q-hat: 62--106 and 1.2--2.3 d, and 0.51--0.87 yr and 3.7--6.8 d for three temperatures'.
+    2026-12-21 (card R4-ch06-N11): the static rate is kappa r^2 (was kappa r^2 / 3). The model gives 292 shots, 22--38 d
+    for one temperature and 0.18--0.31 yr for three. The chapter text quoted above is the text before that card."""
     i = r33.intermediates
     ds, dl = i["dipole_static"], i["dipole_lightlike"]
     assert i["dipole_steps"] == (50, 100)                                   # the 0.01 fm/c grid
@@ -1193,19 +1195,26 @@ def test_2033_dipole_rows(a, r33):
     assert dl["t_shot_max_over_cap"] < 1 and ds["lq_over_marker"] < 1                 # q-hat row 'under the limit'
     near(ds["eps_l_required"], 7.539e-12, 2e-3); near(dl["eps_l_required"], 3.3039e-10, 2e-3)   # '6.1e-12', '1.8e-10'   # CIRC1118-1: was 6.099e-12   # 4 T/AND (2026-12-20): was 2.52e-10
     # shots (unchanged by q1): binomial on the color-floor P_s curve, rate corrected by the color model (r26 v2, J4)
-    near(ds["shots_per_T_binomial"], 653.14, 1e-4)          # '653'
+    near(ds["shots_per_T_binomial"], 291.54, 1e-4)          # '292'   # 2026-12-21 (card R4-ch06-N11, rate kappa r^2, was kappa r^2 / 3): was 653.14
     near(dl["shots_per_T_binomial"], 405.00, 1e-4)          # '405'
-    near(ds["shots_per_T_W2"], 614.74, 1e-4); near(dl["shots_per_T_W2"], 249.40, 1e-4)   # r26 v1 record (|W|^2 shape)
+    near(ds["shots_per_T_W2"], 238.74, 1e-4); near(dl["shots_per_T_W2"], 249.40, 1e-4)   # r26 v1 record (|W|^2 shape)   # 2026-12-21 (card R4-ch06-N11): was 614.74
     near(dl["shots_qhat_if_adjoint"], 695.05, 1e-4); near(dl["shots_qhat_if_adjoint_W2"], 587.24, 1e-4)   # C_F/C_A = 3/8
     near(_m.log(ds["p_s"][0] / ds["p_s"][1]) / _m.log(ds["p"][0] / ds["p"][1]), ds["floor_slope_ratio"], 1e-9)
     near(_m.log(dl["p_s"][0] / dl["p_s"][1]) / _m.log(dl["p"][0] / dl["p"][1]), dl["floor_slope_ratio"], 1e-9)
-    near(ds["floor_slope_ratio"], 0.9608, 1e-3); near(dl["floor_slope_ratio"], 0.6902, 1e-3)   # '0.96 and 0.69'
+    near(ds["floor_slope_ratio"], 0.8515, 1e-3); near(dl["floor_slope_ratio"], 0.6902, 1e-3)   # '0.85 and 0.69'   # 2026-12-21 (card R4-ch06-N11): was 0.9608, '0.96'
     assert a.thermal_variance_factor.value == (1, 1)
+    # card R4-ch06-N11 (2026-12-21): the rate is 2|Im V| = kappa r^2 (arxiv_1612_07248 Eqs. (10), (12)), no factor 1/3
+    assert a.static_colour_factor.value == 1.0 and a.static_colour_factor.prov is c.Provenance.CITED
+    assert a.static_colour_factor.src == "arxiv_1612_07248"
+    r2_ = (0.2 / a.hbarc_GeV_fm.value) ** 2
+    rate_ = a.kappa_over_T3.value * a.dipole_T_GeV.value ** 3 * r2_ / a.hbarc_GeV_fm.value      # kappa r^2, fm^-1
+    near(ds["p"][0], 0.9 * _m.exp(-rate_ * 0.5), 1e-12); near(ds["p"][1], 0.9 * _m.exp(-rate_ * 1.0), 1e-12)
+    near(m.two_point_log_shots(ds["p_s"][0], ds["p_s"][1], 0.30), ds["shots_per_T_binomial"], 1e-12)
     assert ds["shots_per_T"] == (ds["shots_per_T_binomial"],) * 2 and dl["shots_per_T"] == (dl["shots_per_T_binomial"],) * 2
     # walls: one temperature at c = 2 .. 2 pi, then three temperatures; each shot at its own time (mean of the two circuits)
-    near(ds["wall_first_s"][0] / 86400, 50.26, 1e-3); near(ds["wall_first_s"][1] / 86400, 85.878, 1e-3)   # '62--106 d'   # CIRC1118-1: was 62.16
+    near(ds["wall_first_s"][0] / 86400, 22.432, 1e-3); near(ds["wall_first_s"][1] / 86400, 38.332, 1e-3)   # '22--38 d'   # 2026-12-21 (card R4-ch06-N11): was 50.26, 85.878, '50--86 d'   # CIRC1118-1: was 62.16
     near(dl["wall_first_s"][0] / 86400, 0.67545, 1e-3); near(dl["wall_first_s"][1] / 86400, 1.2446, 1e-3)   # '1.2--2.3 d'   # CIRC1118-1: was 1.234   # 4 T/AND (2026-12-20): was 0.8882
-    near(ds["wall_scan_s"][0] / m.SECONDS_PER_YEAR, 0.4128, 2e-3); near(ds["wall_scan_s"][1] / 3.156e7, 0.7053, 2e-3)   # '0.51--0.87 yr'   # CIRC1118-1: was 0.5106
+    near(ds["wall_scan_s"][0] / m.SECONDS_PER_YEAR, 0.18425, 2e-3); near(ds["wall_scan_s"][1] / 3.156e7, 0.31482, 2e-3)   # '0.18--0.31 yr' (Fig. 6.2)   # 2026-12-21 (card R4-ch06-N11): was 0.4128, 0.7053   # CIRC1118-1: was 0.5106
     near(dl["wall_scan_s"][0] / 86400, 2.0263, 2e-3); near(dl["wall_scan_s"][1] / 86400, 3.7338, 2e-3)           # '3.7--6.8 d'   # CIRC1118-1: was 3.70   # 4 T/AND (2026-12-20): was 2.665
     per = sum(0.5 * (t * 1e-6 + 1e-4) for t in ds["t_shot_by_c"][0])
     near(ds["wall_first_s"][0], ds["shots_per_T"][0] * per, 1e-12)
@@ -1521,7 +1530,7 @@ PHRASES = [
     r"the pair meets again after $0.4$ fm/$c$, before the $0.7$--$1$ fm/$c$ formation time",
     r"\mathcal{N}_h(P_h)\,\bar\psi_q(0)\,W_0^\dagger",
     r"matching in large-momentum effective theory (LaMET)~\cite{Ji_LaMET} has no established range of control for it",   # re-pinned 2026-11-09 (referee cards)
-    r"the logarithmic slope of $P_s$ is $0.96$ for SU(3) and $0.69$ for SU(2) of that of $|W|^2$",
+    r"the logarithmic slope of $P_s$ is $0.85$ for SU(3) and $0.69$ for SU(2) of that of $|W|^2$",   # card R4-ch06-N11 (2026-12-21): was 0.96
     r"$\Gamma=2|\mathrm{Im}\,V|N_c^2/(N_c^2-1)$",
     # R1
     # R2, R5: the convention sentence and the floor sentence
@@ -1568,7 +1577,7 @@ PHRASES = [
     r"Subroutine calls & $\sim 130$",
     r"\textbf{Wall time} & $6.6\times 10^{3}$--$8.5\times 10^{4}$ s per shot",   # 2026-12-20: was 4.8e3--3.6e4   # t2e: 3.7 -> 3.6e4 (no 575-step point)
     # cut pass 2026-10-06: the Hard-op row restated the box Per-shot T and is cut; the Size row is back (template rows kept for cross-chapter consistency)
-    r"$3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $653$ shots",
+    r"$3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $292$ shots",   # card R4-ch06-N11 (2026-12-21): was 653
     r"$3{\times}3{\times}5$: $912$ LQ, $1.1$--$3.0\times 10^{8}$ T, $405$ shots",   # 2026-12-20: was 1.4--4.0e8
     r"Per-shot T & $1.0\times 10^{5}$ (1 ramp $+$ 2 evolution steps",
     r"Per-shot T & $3.9\times 10^{9}$--$2.0\times 10^{10}$ (window $+$ two ramps",   # t2e
@@ -1577,7 +1586,7 @@ PHRASES = [
     # q1 (2026-10-05, rulings A/B): quench-prepared media, E-rho-OQ dropped
     r"$\Sigma(72\!\times\!3)$ for $2{+}1$D SU(3), $\Sigma(216\!\times\!3)$ for the static dipole and $2O$~\cite{arxiv_2312_10285} for SU(2) dipoles",   # re-pinned 2026-11-09 (referee cards): the 5% truncation-accuracy claim was dropped
     r"subgroup difference $5\%$ assumed at $\Sigma(72{\times}3)$",   # re-pinned 2026-11-09 (referee cards): the 5% now sits in the Systematics box row as an assumption
-    r"Static dipole $\mathrm{Im}\,V$ & $\Sigma(216{\times}3)$ $H_I$ $3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $653$ shots, $50$--$86$ d \\",   # MD1117-21 2026-11-17: was 'First: $\mathrm{Im}\,V$, one temperature & static dipole, ...';   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
+    r"Static dipole $\mathrm{Im}\,V$ & $\Sigma(216{\times}3)$ $H_I$ $3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $292$ shots, $22$--$38$ d \\",   # card R4-ch06-N11 (2026-12-21): was 653 shots, 50--86 d   # MD1117-21 2026-11-17: was 'First: $\mathrm{Im}\,V$, one temperature & static dipole, ...';   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
     r"Light-like dipole $\hat q$ & $2O$ $3{\times}3{\times}5$: $912$ LQ, $1.1$--$3.0\times 10^{8}$ T, $405$ shots, $0.7$--$1.2$ d \\",   # 2026-12-20: was 1.4--4.0e8 T, 0.9--1.6 d   # MD1117-21 2026-11-17: was 'First: $\hat q$, one temperature & light-like, ...';
     r"$7.5\times 10^{4}$--$1.2\times 10^{6}$ shots, ${\geq}\,16$--$3200$ yr \\",   # 2026-12-20: was 11--1400 yr   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
     r"$\sim 130$: $2$ sampling configurations ($2$ pair energies, one spacing); $120$ fragmentation ($10{\cdot}4{\cdot}3$); $2$ dipole rows $\times$ $3$ temperatures \\",
@@ -2108,3 +2117,143 @@ def test_pair_convention_and_baseline_2026_10_12(a, r33):
                      "$1.8$--$1.9\\times 10^{4}$ shots, $3.2$--$43$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):
             assert frag in tex, frag
 
+
+
+# --- records of the referee round of 2026-12-21 (cards R4-ch06-N01 to N11) ------------------------------------
+
+STUDY = Path(__file__).resolve().parents[2] / "applications" / "ch06_collider"
+
+
+def _study(name):
+    """Import a study script of applications/ch06_collider by path."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"ch06_{name}", STUDY / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _same(x, y, rel=1e-9):
+    if isinstance(x, dict):
+        return isinstance(y, dict) and x.keys() == y.keys() and all(_same(x[k], y[k], rel) for k in x)
+    if isinstance(x, list):
+        return isinstance(y, list) and len(x) == len(y) and all(_same(u, v, rel) for u, v in zip(x, y))
+    if isinstance(x, float) or isinstance(y, float):
+        return isinstance(x, (int, float)) and isinstance(y, (int, float)) and math.isclose(x, y, rel_tol=rel)
+    return x == y
+
+
+def test_depth_outside_hop_record(a):
+    """Card R4-ch06-N03 (2026-12-21): the layer schedule of the Sigma(72x3) step outside the hop, re-derived from
+    groups.py in applications/ch06_collider/depth_outside_hop.py. The stored output is the script's. The electric,
+    mass and rotation layers agree with the model. The high magnetic Toffoli layers agree at 12 U_mul per plaquette
+    (5336) and differ at the 6 the model counts since card CIRC1118-1 (3416). The low magnetic 718 is not derived.
+    The model constants are kept."""
+    f = STUDY / "depth_outside_hop.json"
+    assert f.is_file(), "stored output missing: python applications/ch06_collider/depth_outside_hop.py --write"
+    stored = json.loads(f.read_text())
+    now = json.loads(json.dumps(_study("depth_outside_hop").derive()))
+    for key in ("lattice", "pieces", "sums", "workspace_if_run_as_scheduled"):
+        assert _same(stored[key], now[key]), key
+    assert stored["card"] == "R4-ch06-N03" and stored["date"] == "2026-12-21"
+    p, s = now["pieces"], now["sums"]
+    assert a.depth_step_const_2033.value == (874, 5495) and a.depth_step_rot_2033.value == (1155, 1170)   # kept
+    assert p["electric_toffoli_layers"]["derived"] == 152 == m.ELECTRIC_TOFFOLI_LAYERS_2033
+    assert p["mass_toffoli_layers"]["derived"] == [4, 7] == list(m.MASS_TOFFOLI_LAYERS_2033)
+    assert s["rotation_layers_from_pieces"] == [1155, 1170] == list(a.depth_step_rot_2033.value)
+    assert p["magnetic_toffoli_layers_high"]["derived_at_table_u_mul"] == 5336 == 2 * (6 * 91 + 12 * 160 + 202)
+    assert p["magnetic_toffoli_layers_high"]["derived_at_counted_u_mul"] == 3416 == 2 * (6 * 91 + 6 * 160 + 202)
+    assert s["toffoli_layers_from_pieces_high_table_u_mul"] == 5495 == a.depth_step_const_2033.hi
+    assert s["toffoli_layers_from_pieces_high_counted_u_mul"] == 3575
+    assert p["magnetic_toffoli_layers_low"]["derived"] is None and p["magnetic_toffoli_layers_low"]["model"] == 718
+    w = now["workspace_if_run_as_scheduled"]
+    assert w["ancillas_2033"] == 115 and w["magnetic_class_U_Tr"] == 192 and w["mass_every_site"] == 224
+    # the difference is 0.1% of the high-end shot time and leaves the low end alone
+    for e in (stored["effect_on_2033"], now["effect_on_2033"]):
+        ref, alt = e["model"]["wall_per_shot_s"], e["high_magnetic_at_counted_u_mul"]["wall_per_shot_s"]
+        assert alt[0] == ref[0] and 0 < 1 - alt[1] / ref[1] < 2e-3
+        assert abs(e["also_u_tr_within_the_ancillas"]["wall_per_shot_s"][1] / ref[1] - 1) < 2e-3
+    for t in (a.depth_step_const_2033, a.depth_step_rot_2033):
+        assert t.prov is c.Provenance.ASSUMED and t.src == "applications/ch06_collider/depth_outside_hop.json"
+        assert "R4-ch06-N03" in t.note and "2026-12-21" in t.note
+
+
+def test_dipole_workspace_record(a, r33):
+    """Card R4-ch06-N08 (2026-12-21): the dipole rows' 100 ancillas are an allowance. Counted from the ancilla column
+    of the primitives in groups.py, one primitive at a time, the static Sigma(216x3) step needs 18 to 19 and the
+    light-like 2O step 4 to 5 (applications/ch06_collider/dipole_workspace.py). The registers are not changed."""
+    f = STUDY / "dipole_workspace.json"
+    assert f.is_file(), "stored output missing: python applications/ch06_collider/dipole_workspace.py --write"
+    stored = json.loads(f.read_text())
+    now = json.loads(json.dumps(_study("dipole_workspace").derive()))
+    assert _same(stored, now)
+    st, li = now["static"], now["lightlike"]
+    assert st["counted_workspace_one_primitive_at_a_time"] == [18, 19] and st["widest_primitive"] == ["U_phi"]
+    assert li["counted_workspace_one_primitive_at_a_time"] == [4, 5] and li["widest_primitive"] == ["U_mul", "U_FFT"]
+    assert st["primitives"]["U_phi"]["at_once_in_allowance"] == 5 and st["primitives"]["U_FFT"]["at_once_in_allowance"] == 11
+    assert st["primitives"]["U_phi"]["every_link_at_once"] == 81 * 18 and li["primitives"]["U_FFT"]["every_link_at_once"] == 135 * 4
+    assert st["register_at_counted_workspace_not_adopted"] == [913, 914]
+    assert li["register_at_counted_workspace_not_adopted"] == [816, 817]
+    i = r33.intermediates
+    assert st["register_in_model"] == 995 == i["dipole_static"]["lq"]                # kept
+    assert li["register_in_model"] == 912 == i["dipole_lightlike"]["lq"]             # kept
+    t = a.dipole_n_anc
+    assert t.value == 100 and t.prov is c.Provenance.ASSUMED and "R4-ch06-N08" in t.note
+    assert t.src == "applications/ch06_collider/dipole_workspace.json"
+
+
+def test_records_of_2026_12_21_tags(a, r33):
+    """Cards R4-ch06-N01, N04 to N07, N09, N10 (2026-12-21): each value keeps its number and carries its source or
+    the statement that none is on record."""
+    P = c.Provenance
+    assert a.ramp_steps_2033.value == (1e2, 1e3) and a.ramp_steps_2033.prov is P.ASSUMED          # N01, was Stated
+    assert "R4-ch06-N01" in a.ramp_steps_2033.note and "No gap estimate" in a.ramp_steps_2033.note
+    for name, val in (("n_s", 0.1), ("n_meson", (0.5, 1.0)), ("trend_size", 0.25)):                # N04
+        t = getattr(a, name)
+        assert t.value == val and t.prov is P.ASSUMED and "R4-ch06-N04" in t.note and "Taken from" in t.note
+    near(r33.intermediates["ratio_shots_at_10pct"][0], 2100, 1e-9)                                 # the n_meson note
+    near(r33.intermediates["ratio_shots_at_10pct"][1], 2200, 1e-9)
+    for name, val, card in (("fake_rate_over_n_s", (0.002, 0.04), "R4-ch06-N05"),
+                            ("hadamard_amplitude", (0.05, 0.2), "R4-ch06-N06"), ("dipole_P0", 0.9, "R4-ch06-N07")):
+        t = getattr(a, name)
+        assert t.value == val and t.prov is P.ASSUMED and card in t.note and "No derivation on record" in t.note
+    k = a.kappa_over_T3                                                                             # N07
+    assert k.value == 2.5 and k.prov is P.CITED and k.src == "arxiv_1508_04543" and 1.8 <= k.value <= 3.4
+    assert a.qhat_GeV2_fm.prov is P.CITED
+    q = a.qpe_phase_ancillas                                                                        # N09, new field
+    assert q.value == (20, 30) and q.prov is P.ASSUMED and "R4-ch06-N09" in q.note
+    assert r33.intermediates["lq_with_qpe_register_2033"] == (979 + 20, 979 + 30)
+    assert r33.lq == (979, 979)                                                                     # not in the register
+    t = a.qubitized_trim                                                                            # N10, was Stated
+    assert t.value == 10 and t.prov is P.ASSUMED and "R4-ch06-N10" in t.note and "No derivation on record" in t.note
+    near(r33.intermediates["t_total_2033_qubitized"][0], r33.hard_ops[0] / 10, 1e-12)
+
+
+def test_assumption_table_lists_every_field(a):
+    """2026-12-21: applications/ch06_collider/dump_assumptions.py refuses to print when a field of Assumptions has no
+    row. It had fallen out of step (hold_convention, meas_layer_s and the two erasure shares had no row). This check
+    reads the script's table without running the model, and the README's count line."""
+    import importlib.util
+    from dataclasses import fields
+    f = STUDY / "dump_assumptions.py"
+    assert f.is_file()
+    spec = importlib.util.spec_from_file_location("ch06_dump_assumptions", f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    listed = [n for _, rows in mod.SECTIONS for n, _ in rows]
+    assert sorted(listed) == sorted(x.name for x in fields(a)) and len(listed) == len(set(listed))
+    notes = dict(row for _, rows in mod.SECTIONS for row in rows)
+    for name, card in (("ramp_steps_2033", "N01"), ("depth_step_const_2033", "N03"), ("n_meson", "N04"),
+                       ("fake_rate_over_n_s", "N05"), ("hadamard_amplitude", "N06"), ("kappa_over_T3", "N07"),
+                       ("dipole_n_anc", "N08"), ("qpe_phase_ancillas", "N09"), ("qubitized_trim", "N10"),
+                       ("static_colour_factor", "N11")):
+        assert "R4-ch06-" + card in notes[name], name
+    readme = STUDY / "README.md"
+    assert readme.is_file()
+    text = readme.read_text()
+    P = c.Provenance
+    tags = [getattr(a, x.name).prov for x in fields(a)]
+    line = (f"{len(tags)} fields: Cited {tags.count(P.CITED)}, Stated-not-derived {tags.count(P.STATED)}, "
+            f"Assumed {tags.count(P.ASSUMED)}, Uncited {tags.count(P.UNCITED)}.")
+    assert line in text
+    assert "## 9. Records of the referee round of 2026-12-21" in text

@@ -2,6 +2,17 @@
 applications/app10_collider_physics.tex, the 2026-08-28/29 rewrite (in-tree since 2026-09-29; author
 rulings on its framing and instances in ch6_rewrite/CHANGE_MAP.md).
 
+Records of the referee round of 2026-12-21 (cards R4-ch06-N01 to N11). One exported number moves, by card N11
+(accepted option "Set the factor to one and rerun the model"): the static-dipole rate is 2|Im V| = kappa r^2
+(arxiv_1612_07248 Eqs. (10) and (12)), not kappa r^2 / 3, so static_colour_factor 1/3 -> 1. Static dipole: 653 -> 292
+shots per temperature, 50-86 -> 22-38 d for one temperature, 0.41-0.71 -> 0.18-0.31 yr for three, and the SU(3) slope
+ratio of P_s to |W|^2 0.96 -> 0.85. Per-shot T and the register do not move. Every other card is a record:
+kappa/T^3 = 2.5 is Cited (arxiv_1508_04543, 1.8-3.4 at about 1.5 T_c). The layer schedule outside the hop and the
+dipole workspace are re-derived in applications/ch06_collider/ (depth_outside_hop.py, dipole_workspace.py). The ramp
+length, the qubitized factor and the dipole ancillas are Assumed (were Stated). qpe_phase_ancillas is a new Assumed
+field. The notes of n_s, n_meson, trend_size, fake_rate_over_n_s, hadamard_amplitude and dipole_P0 say what each is
+taken from. Section 9 of applications/ch06_collider/README.md lists the records.
+
 t2e (author ruling 2026-11-13, two trend energies): free staggered quarks have E = sin(pa) / a, so the box momenta
 pa = pi/4, pi/2, 3pi/4 of the 0.8 fm axis give the pair energies 1.40, 1.97, 1.40 GeV (pi/4 and 3pi/4 degenerate). The
 2033 campaign is B/M at the two distinct energies, pa = pi/4 and pi/2 (n_source_momenta 3 -> 2). The assumed change
@@ -55,8 +66,8 @@ STAGE: r26 (referee report 2026-10-04, items J1-J4, G7, G8; editorial_review/res
       2 pi / L_par = 1.55 GeV (source_momenta_box_modes_GeV); the 0.8 fm axis recollides at 0.4 fm/c
       (recollision_time_fm); separation through 1/Lambda needs L_par = 20, 2260 LQ.
   J4  the dipole rows measure P_s = <|w|^2>, not |W|^2. The shots are priced on the Markovian color-floor curve
-      P_s = P0 (1/N^2 + (1 - 1/N^2) e^{-Gamma t}) and corrected with that model (r26 v2: 653 and 405 per temperature;
-      the |W|^2-shape counts 615 and 250 are records, shots_per_T_W2). q-hat is the fundamental-source q-hat,
+      P_s = P0 (1/N^2 + (1 - 1/N^2) e^{-Gamma t}) and corrected with that model (r26 v2: 653 and 405 per temperature, 292 and 405 since card R4-ch06-N11 of 2026-12-21;
+      the |W|^2-shape counts 239 and 250 are records, shots_per_T_W2). q-hat is the fundamental-source q-hat,
       <W_F> = e^{-q L r^2/4}; if the Assumed 2 GeV^2/fm is an adjoint value the SU(2) exponent takes C_F/C_A = 3/8
       (shots_qhat_if_adjoint, 695).
   G8  the dipole shot counts are binomial at an exact thermal state (thermal_variance_factor = (1, 1)); the E-rho-OQ
@@ -236,8 +247,9 @@ WHAT IS NOT DERIVED HERE, OR RESTS ON A COMPARISON
   ~100 linear-response ancilla, 10x qubitized trim, the 1e3 per-step target of the algorithm gap: Stated.
   RETIRED in round D: the working figures 5e3 (2028 hopping), 3.4e5 (2033 hopping and current insertion) and
     2.04e6 (3+1D); kept as Uncited retired_* inputs only to reproduce the legacy_* record.
-  The dipole rows' physics inputs (q-hat, kappa/T^3, P_d, the color factor) are Assumed; the estimator-variance
-    factor 40 and the E-rho-OQ prep are Ch. 5's (Stated there).
+  The dipole rows' physics inputs: q-hat, kappa/T^3 and the rate relation 2|Im V| = kappa r^2 are Cited, P_d is
+    Assumed (2026-12-21, cards R4-ch06-N07 and N11). The estimator-variance factor 40 and the E-rho-OQ prep are
+    Ch. 5's (Stated there).
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial (report convention).
   T-depth per shot from factory.json (Ch. 6 runs, 2026-10-02): 2028 by the HWP/RUS layer count with
@@ -386,8 +398,17 @@ class Assumptions:
     n_anc_2033: Tagged = Stated(100, f"{TEX}:86,90", "'N_anc is ~100 with the linear-response register'; '+100' in the plug-in")
     n_trot_2033: Tagged = Stated(1e3, f"{TEX}:90,143,145", "'Across N_Trot ~ 10^3 steps --- the full window for a ~2-GeV parton'")
     n_trot_eq: Tagged = Stated((1e2, 1e3), f"{TEX}:72", "eq:Ngate_collider 'N_Trot ~ t_had/Delta t ~ 10^2--10^3'")
-    ramp_steps_2033: Tagged = Stated((1e2, 1e3), f"{TEX}:90,145", "'the adiabatic ramp (10^2--10^3 steps at the same cost)'. "
-                                                                  "(0, 0) is accepted: a product-state start")
+    ramp_steps_2033: Tagged = Assumed((1e2, 1e3), "Assumed range (card R4-ch06-N01, 2026-12-21, was Stated). The chapter "
+                                      "gives 'the ramps U and U^dagger at an assumed 10^2--10^3 steps each', each step at "
+                                      "the per-step count of the window. Its reasoning is the range alone: the same "
+                                      "10^2--10^3 as N_Trot of eq:Ngate_collider (n_trot_eq), with U^dagger taken at the "
+                                      "length of U, which the chapter calls a lower bound because the evolved state lies "
+                                      "high in a dense spectrum. The range was kept from the chapter as it stood before "
+                                      "the rewrite of 2026-08-28/29 (ch6_rewrite/CHANGE_MAP.md, list (a), in the project "
+                                      "archive). The rulings of 2026-10-02 did not rule on it and left it an open item. No "
+                                      "gap estimate and no small-lattice adiabaticity check of the strong-coupling ramp "
+                                      "on 4x8 is on record, and the repository holds no study of it. (0, 0) is accepted: "
+                                      "a product-state start", src=f"{TEX}:90,145")
     readout_ramps_2033: Tagged = Stated(1, f"{TEX}:76", "referee J1 (r26): the species-number operators are "
                                         "N_h = U Pi_h U^dagger (arxiv_2406_05683 Eq. proqu; adiabatic readout of "
                                         "arxiv_1111_3633), U the preparation ramp from strong coupling, so each shot ends "
@@ -398,7 +419,21 @@ class Assumptions:
                                                         "the step, Delta t = t_had / N_Trot; the chapter prints no Delta t")
     a_fm: Tagged = Stated(0.1, f"{TEX}:74,142", "'at a ~ 0.1 fm'")
     source_momentum_GeV: Tagged = Stated(2.0, f"{TEX}:90,143", "'a ~2-GeV parton'; box 'p ~ 2 GeV'")
-    qubitized_trim: Tagged = Stated(10, f"{TEX}:90", "'A qubitized block-encoding of H_KS trims per-shot cost a further ~10x'")
+    qubitized_trim: Tagged = Assumed(10, "Assumed factor (card R4-ch06-N10, 2026-12-21, was Stated). The chapter says a "
+                                         "qubitized block encoding of H_KS 'might give an assumed ~10x, since no "
+                                         "Sigma(72x3) BE has been computed'. The factor was kept from the chapter as it stood "
+                                         "before the rewrite of 2026-08-28/29. No derivation on record: no normalization and "
+                                         "no query count of a Sigma(72x3) block encoding exists from which a factor could "
+                                         "follow. It enters no count. t_total_2033_qubitized is the shot divided by it and "
+                                         "is printed nowhere", src=f"{TEX}:90")
+    qpe_phase_ancillas: Tagged = Assumed((20, 30), "Assumed width of the phase register (card R4-ch06-N09, 2026-12-21, new "
+                                                   "field). The chapter gives 'projection by quantum phase estimation for "
+                                                   "the final validation, with O(20--30) extra ancillas'. No derivation on "
+                                                   "record: no target energy resolution and no spectral norm of the "
+                                                   "Sigma(72x3) H_KS on 4x8 is on record from which a width could follow. "
+                                                   "No register of the chapter includes it. Added to the 2033 register it "
+                                                   "gives lq_with_qpe_register_2033, a record that is printed nowhere",
+                                         src=f"{TEX}:120")
     lambda_qcd_GeV: Tagged = Assumed((0.2, 0.3), "NOT IN THE CHAPTER. Conventional range, used only to put a number on workflow "
                                                  "step 4's 't ~ 1/Lambda_QCD' (app10:56) beside the priced 10 fm/c window",
                                      src=f"{TEX}:56")
@@ -415,7 +450,10 @@ class Assumptions:
 
     # ---- shots: inclusive counts (eq:Nshot_samp_collider) ---------------------
     n_s: Tagged = Assumed(0.1, "'n_s ~ O(0.1) --- the baryon/kaon scale on the chosen lattice, a working assumption' (app10:80); "
-                               "CHANGE_MAP ruling 3", src=f"{TEX}:80")
+                               "CHANGE_MAP ruling 3. Taken from (card R4-ch06-N04, 2026-12-21): the author's ruling of "
+                               "2026-08-28/29, 'n_s ~ 0.1 confirmed as the working assumption (self-measured by opening "
+                               "shots)' (ch6_rewrite/CHANGE_MAP.md, in the project archive). It is a planning value. No calculation or measurement of species multiplicities "
+                               "on the 2+1D Sigma(72x3) 4x8 lattice is on record", src=f"{TEX}:80")
     delta_rel_2033: Tagged = Stated((0.05, 0.10), f"{TEX}:43-45,80,148", "'a 5--10% determination'")
     shots_samp_printed: Tagged = Stated((1e3, 4e3), f"{TEX}:80,149", "'N ~ 10^3--4x10^3 direct samples'; box 'shots 10^3--4x10^3' "
                                                                     "(R4; the pre-ruling text printed 10^3--10^4)")
@@ -423,7 +461,14 @@ class Assumptions:
     # ---- shots: Hadamard test (eq:Nshot_collider) -----------------------------
     hadamard_amplitude: Tagged = Assumed((0.05, 0.2), "'A ~ 0.05--0.2; the resulting 25--400 dominates the budget and is measured "
                                                       "first, in the opening shots of the 2033 fragmentation instance' (app10:86; "
-                                                      "CHANGE_MAP ruling 6)", src=f"{TEX}:86")
+                                                      "CHANGE_MAP ruling 6). No derivation on record (card R4-ch06-N06, "
+                                                      "2026-12-21): the range was kept from the chapter as it stood before "
+                                                      "the rewrite of 2026-08-28/29 (ch6_rewrite/CHANGE_MAP.md, list (a), in "
+                                                      "the project archive), as a working assumption. No overlap of the bilocal current with a boosted "
+                                                      "pion has been computed on this lattice or a smaller one, and the "
+                                                      "abstract of the cited 1+1D construction arxiv_2406_05683 gives no "
+                                                      "value. The fragmentation shots scale as A^-2, 25 to 400 over the range",
+                                         src=f"{TEX}:86")
     eps_stat: Tagged = Stated(0.2, f"{TEX}:48,86", "'At eps ~ 0.2'; Objective 6 '~20% statistical accuracy'")
     n_z: Tagged = Stated(10, f"{TEX}:86,172", "'N_z ~ 10 z-bins'")
     n_tens: Tagged = Stated(4, f"{TEX}:86,172", "'N_tens ~ 4 tensor components / spin projections'")
@@ -507,12 +552,21 @@ class Assumptions:
                                                      "operator tallies, so c = 2 (author decision 2026-10-12; the "
                                                      "chapter carried c = 1-2 and a 120-240 / 3.2-6.3e3 shot band)")
     n_meson: Tagged = Assumed((0.5, 1.0), "mesons per event in the ratio's denominator; the shot audit's range, giving "
-                                          "(c / n_s + 1 / n_M) / delta^2 = 1.1e3-2.2e3 at 10%", src=f"{TEX}:80")
+                                          "(c / n_s + 1 / n_M) / delta^2 = 2.1e3-2.2e3 at 10% with c = 2 (1.1e3-2.2e3 when c "
+                                          "was 1-2). Taken from (card R4-ch06-N04, 2026-12-21): the shot audit, "
+                                          "adopted by author ruling R2 (2026-10-02). The audit file is not on "
+                                          "disk and no derivation of the range is on record. With n_s = 0.1 the meson term "
+                                          "is 5 to 9% of the shots, so the range moves the counts by 5%", src=f"{TEX}:80")
     trend_size: Tagged = Assumed(0.25, "the size of the B/M change between the two pair energies 1.40 and 1.97 GeV (pa = "
                                        "pi/4, pi/2) the campaign must resolve (shot audit's reference trend). t2e (2026-11-13): "
                                        "kept at 25%, since the r25 three-momentum design spanned the same two energies (pi/4 "
                                        "and 3pi/4 are degenerate), so its end-point change is this one. Scaling 25% by ln E "
-                                       "from the nominal 1.55-4.65 GeV span instead gives 7.9% (trend_log_scaled_record)",
+                                       "from the nominal 1.55-4.65 GeV span instead gives 7.9% (trend_log_scaled_record). "
+                                       "Taken from (card R4-ch06-N04, 2026-12-21): the reference trend of the shot audit, "
+                                       "adopted as Assumed by author ruling R2 (2026-10-02) and kept by the ruling of "
+                                       "2026-11-13. The audit file is not on disk. No model prediction or data value of "
+                                       "the change on this lattice is on record. The campaign shots scale as its inverse "
+                                       "square",
                                  src=f"{TEX}:94")
     trend_sigma: Tagged = Stated(3, f"{TEX}:94", "R2: the campaign states N-sigma on the B/M change; N = 3. The "
                                                  "difference of two points carries sqrt(2) x the per-point error")
@@ -520,7 +574,11 @@ class Assumptions:
                                                         "of the vacuum label under the window) over n_s; the subtraction's "
                                                         "optimal split multiplies the species shots by (sqrt(1 + r) + "
                                                         "sqrt(r))^2 = 1.09-1.49, stated in the chapter as not included "
-                                                        "(author decision 2026-10-12)", src=f"{TEX}:65")
+                                                        "(author decision 2026-10-12). No derivation on record (card "
+                                                        "R4-ch06-N05, 2026-12-21): the two ends of the range have no recorded "
+                                                        "origin. No circuit or small-lattice run gives the leak of the ramped "
+                                                        "vacuum out of its label. The factor enters no count",
+                                            src=f"{TEX}:65")
 
     # ---- r25 R7: 2033 first-result dipole rows (simplobs.json, Ch. 6 candidates C' and E) ----------
     dipole_a_fm: Tagged = Stated(0.2, f"{TEX}:97", "r = a = 0.2 fm, Ch. 5's 2033 spacing; aT ~ 0.45")
@@ -528,7 +586,15 @@ class Assumptions:
                                                       "(2026-10-04) each dipole shot runs max(t / 0.01 fm/c, N_sd) "
                                                       "steps: 72 / 203 (static), 64 / 181 (light-like), dipole_rule_steps")
     dipole_times_fm: Tagged = Stated((0.5, 1.0), f"{TEX}:97", "the two times / path lengths of the log slope")
-    dipole_n_anc: Tagged = Stated(100, f"{TEX}:97", "the 2033 ancilla allowance, as the box")
+    dipole_n_anc: Tagged = Assumed(100, "Allowance, not a count (card R4-ch06-N08, 2026-12-21, was Stated). It is the "
+                                        "species row's ancilla number before 2026-12-21, carried to the dipole rows. The "
+                                        "chapter does not print it for them. Counted from the ancilla column of each "
+                                        "primitive in groups.py (applications/ch06_collider/dipole_workspace.py), one "
+                                        "primitive at a time: 18 to 19 for the static Sigma(216x3) step (U_phi) and 4 to 5 "
+                                        "for the light-like 2O step (U_mul, U_FFT), the higher number with one "
+                                        "rotation-synthesis qubit. The 100 hold 5 U_phi or 11 U_FFT of Sigma(216x3) at "
+                                        "once. The registers 995 and 912 keep the 100",
+                                   src="applications/ch06_collider/dipole_workspace.json")
     static_dims: Tagged = Stated((3, 3, 3), f"{TEX}:98", "pure-gauge Sigma(216x3) on 3^3 (Ch. 5's 2033 lattice; the "
                                                          "medium here is at aT ~ 0.45, not Ch. 5's 160 MeV)")
     # s648 (author ruling 2026-10-05, (5)): the static dipole row follows Ch. 5's 2033 box to Sigma(216x3) with H_I
@@ -548,11 +614,30 @@ class Assumptions:
                                                     "1.2 +- 0.3 at RHIC, JET Collaboration PRC 90 (2014) 014909; the chapter's "
                                                     "2 GeV^2/fm is that LHC value (was Assumed 'pure-glue q-hat near 1.5 T_c', "
                                                     "simplobs.json, range 1-3; J4 convention item closed 2026-10-09)")
-    kappa_over_T3: Tagged = Assumed(2.5, "quenched heavy-quark kappa/T^3 (simplobs.json; range 1.5-3.5)", src=f"{TEX}:97")
+    kappa_over_T3: Tagged = Cited(2.5, "arxiv_1508_04543", "Heavy-quark momentum diffusion coefficient of pure SU(3) gauge "
+                                  "theory at about 1.5 T_c: kappa = (1.8-3.4) T^3, continuum-extrapolated lattice result of "
+                                  "Francis, Kaczmarek, Laine, Neuhaus and Ohno, Phys. Rev. D 92, 116003 (abstract checked, card "
+                                  "R4-ch06-N07, 2026-12-21, was Assumed). The model's 2.5 is near the middle of that range. "
+                                  "The value and a range 1.5-3.5 came from simplobs.json, which is not on disk. Whether "
+                                  "T = 0.44 GeV on Sigma(216x3) is 1.5 T_c is not checked here. kappa is the coefficient "
+                                  "per spatial direction, and arxiv_1612_07248 Eqs. (5) and (6) use this lattice range "
+                                  "with that definition")
     dipole_T_GeV: Tagged = Assumed(0.44, "aT ~ 0.45 at a = 0.2 fm", src=f"{TEX}:97")
-    dipole_P0: Tagged = Assumed(0.9, "singlet survival after the string build, P_d (simplobs.json)", src=f"{TEX}:97")
-    static_colour_factor: Tagged = Assumed(1 / 3, "Gamma = kappa r^2 / 3 at small r (the O(1) factor, simplobs.json)",
-                                           src=f"{TEX}:97")
+    dipole_P0: Tagged = Assumed(0.9, "singlet survival after the string build, P_d (simplobs.json). No derivation on record "
+                                     "(card R4-ch06-N07, 2026-12-21): the value came from simplobs.json, which is not on "
+                                     "disk, and no literature value was found for it. It is the singlet probability "
+                                     "left by the source insertion at t = 0 and is 1 for an exact build, so 0.9 is a "
+                                     "planning allowance. The chapter states it as assumed", src=f"{TEX}:97")
+    static_colour_factor: Tagged = Cited(1.0, "arxiv_1612_07248", "2|Im V| = kappa r^2 at small r, with no further factor (card "
+                                         "R4-ch06-N11, 2026-12-21, accepted option 'Set the factor to one and rerun the "
+                                         "model'. Was Assumed 1/3 from simplobs.json, a factor the chapter did not print). "
+                                         "Brambilla, Escobedo, Soto and Vairo, text checked: the singlet self-energy is "
+                                         "Sigma_s = (r^2 / 2)(kappa + i gamma), Eq. (12), and d rho_s / dt = ... - Sigma_s "
+                                         "rho_s - rho_s Sigma_s^dagger, Eq. (10), so the singlet population at fixed r "
+                                         "decays at kappa r^2. Eq. (4) gives Gamma = 3 a_0^2 kappa for 1S, where <r^2> = "
+                                         "3 a_0^2. Eqs. (10), (14) and (15) also give the color-floor curve the shots use, "
+                                         "Gamma = kappa r^2 N^2 / (N^2 - 1). The same convention as the light-like row's "
+                                         "|W|^2 = exp(-qhat L r^2 / 2). Shots per temperature 653 -> 292")
     thermal_variance_factor: Tagged = Stated((1, 1), f"{TEX}:98", "binomial counts on the measured P_s. q1 (ruling B, "
                                              "2026-10-05): the medium is a quench-prepared pure state at the target energy "
                                              "density (ETH / typicality), so the counts carry no estimator penalty; the "
@@ -615,7 +700,16 @@ class Assumptions:
     depth_link_rot_2033: Tagged = Assumed((205, 613), "RECORD since 2026-12-21: rotation layers per link per step of the "
                                                       "retired draft hop, same schedule", src="factory.json")
     depth_step_const_2033: Tagged = Assumed((874, 5495), "per-step Toffoli layers outside the hop: electric 152, magnetic "
-                                                         "718 to 5,336, mass 4 to 7", src="factory.json")
+                                                         "718 to 5,336, mass 4 to 7. Re-derived from groups.py (card "
+                                                         "R4-ch06-N03, 2026-12-21, applications/ch06_collider/"
+                                                         "depth_outside_hop.py): the electric 152, the mass 4 to 7 and the high "
+                                                         "magnetic 5,336 follow, the last at 12 U_mul per plaquette, the printed "
+                                                         "table value. At the 6 the model counts since card CIRC1118-1 "
+                                                         "(2026-11-18) the high magnetic is 3,416 and the high end 3,575. The "
+                                                         "value is kept. The difference is 0.1% of the high-end shot time. The "
+                                                         "low magnetic 718 has no derivation on record: the repository holds no "
+                                                         "depth of the Sigma(72x3) primitives. From factory.json, not on disk",
+                                            src="applications/ch06_collider/depth_outside_hop.json")
     erasure_on_path_packed_2028: Tagged = Assumed(
         60 / 71,
         "COMPUTED (2026-12-21), the Ch. 5 2028 circuit walk: share of in-place-AND erasures on the longest path in the "
@@ -629,7 +723,12 @@ class Assumptions:
         "circuits/ch05_bt_link_step/counts.json circuit.first.erasures_on_path.serial; ch05 erasure_on_path_serial_2028")
     depth_step_rot_2033: Tagged = Assumed((1155, 1170), "per-step rotation layers outside the hop: electric 1,152 (serial "
                                                         "rotations, 9-way U_phi needs 576 RUS ancilla), magnetic 2 to 14, "
-                                                        "mass 1 to 4", src="factory.json")
+                                                        "mass 1 to 4. Re-derived from groups.py and it agrees (card "
+                                                        "R4-ch06-N03, 2026-12-21, applications/ch06_collider/"
+                                                        "depth_outside_hop.py): 2 x 448 + 256 rotations per link in series, "
+                                                        "2 plaquette classes x 1 to 7 U_Tr rotations, 1 to 4 for the mass "
+                                                        "phasing group. From factory.json, not on disk",
+                                          src="applications/ch06_collider/depth_outside_hop.json")
 
     # ---- NOT USED IN ANY HEADLINE: alternatives the author may rule on ------------------
     fp_cs_S72x3_t_const: Tagged = Cited(18890.8, f"{FP_KEY} Tab. 12",
@@ -1104,8 +1203,9 @@ def depth_2033_step(a: Assumptions, t_rot: float, n_links: int, est: int, meas: 
             + n_links * (hop["toffoli"][est] + hop["rotation"][est] * t_rot))
 
 
-ELECTRIC_TOFFOLI_LAYERS_2033 = 152   # depth_step_const_2033's electric part (factory.json)
-MASS_TOFFOLI_LAYERS_2033 = (4, 7)    # depth_step_const_2033's mass part (factory.json); the magnetic part is the rest
+ELECTRIC_TOFFOLI_LAYERS_2033 = 152   # depth_step_const_2033's electric part (factory.json, re-derived 2026-12-21)
+MASS_TOFFOLI_LAYERS_2033 = (4, 7)    # depth_step_const_2033's mass part (factory.json, re-derived 2026-12-21,
+#                                      applications/ch06_collider/depth_outside_hop.py). The magnetic part is the rest.
 
 
 def wall_corrected(shots: float, n_t: float, d_t: float, t_gate: float, t0: float) -> float:
@@ -1977,7 +2077,7 @@ def _model_2033(a: Assumptions) -> Result:
                 "n_prep_steps_at_rule_step": n_prep_rule[0] if n_c == 3 else n_prep_rule[1],   # record: (187, 725), (141, 547)
                 "n_prep_steps": n_prep_q, "n_ramp_steps": n_ramp_q, "n_thermalization_steps": n_th_q,
                 "t_step": longest["t_step"], "p": p, "p_s": p_s, "shots_per_T_binomial": n_bin, "shots_per_T": shots_T,
-                "shots_per_T_W2": n_w2,                                                       # record: 615 / 250 (r26 v1)
+                "shots_per_T_W2": n_w2,                                                       # record: 239 / 250 (r26 v1, 615 before card R4-ch06-N11)
                 "wall_first_s": wall_T, "wall_scan_s": (n_T * wall_T[0], n_T * wall_T[1]),   # n_T = 3 temperatures, printed
                 "eps_l_required": float(a.clean_shot_faults) / t_shot[1],   # 0.1 faults on the longest circuit, printed
                 "t_shot_over_cap": (t_shot[0] / cap, t_shot[1] / cap),
@@ -2082,6 +2182,8 @@ def _model_2033(a: Assumptions) -> Result:
         "lq_cut_2033": lq_cut,                                            # (964, 1180): sensitivity; '1180 LQ ... at L_par=10'
         "lq_priced_2033": lq,                                             # 964, the box (V = 32)
         "lq_priced_2033_over_marker": lq / float(a.rfi_lq_2033),          # 0.964 -> 'at the 1000-LQ marker'
+        # card R4-ch06-N09 (2026-12-21), record only: the register with the assumed phase-estimation register added
+        "lq_with_qpe_register_2033": (lq + int(a.qpe_phase_ancillas.lo), lq + int(a.qpe_phase_ancillas.hi)),   # (999, 1009)
         "lq_cut_2033_over_marker": (lq_cut[0] / float(a.rfi_lq_2033), lq_cut[1] / float(a.rfi_lq_2033)),   # (0.96, 1.18)
         "lq_cut_2033_mid": 0.5 * (lq_cut[0] + lq_cut[1]),                 # 1072
         "lq_cut_2033_sampling_ancilla_only": lq_cut_samp,                 # (872, 1088): readout (a) without the 100 (record; not printed)

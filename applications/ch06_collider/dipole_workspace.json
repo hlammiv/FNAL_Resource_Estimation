@@ -1,0 +1,154 @@
+{
+ "card": "R4-ch06-N08",
+ "date": "2026-12-21",
+ "command": "python applications/ch06_collider/dipole_workspace.py --write",
+ "rus_ancilla": 1,
+ "static": {
+  "row": "static dipole Im V",
+  "group": "S216x3",
+  "hamiltonian": "I",
+  "dims": [
+   3,
+   3,
+   3
+  ],
+  "links": 81,
+  "link_qubits": 11,
+  "gauge_register": 891,
+  "source_qubits": 4,
+  "primitives": {
+   "U_inv": {
+    "per_link_per_step": 24,
+    "clean_ancillas": 4,
+    "rotations": 0.0,
+    "with_rus_ancilla": 4,
+    "at_once_in_allowance": 25,
+    "every_link_at_once": 324,
+    "src": "arxiv_2611_08161 Table 11"
+   },
+   "U_mul": {
+    "per_link_per_step": 28,
+    "clean_ancillas": 5,
+    "rotations": 0.0,
+    "with_rus_ancilla": 5,
+    "at_once_in_allowance": 20,
+    "every_link_at_once": 405,
+    "src": "arxiv_2611_08161 Table 11"
+   },
+   "U_Tr": {
+    "per_link_per_step": 3.0,
+    "clean_ancillas": 10,
+    "rotations": 15.0,
+    "with_rus_ancilla": 11,
+    "at_once_in_allowance": 10,
+    "every_link_at_once": 810,
+    "src": "arxiv_2611_08161 Table 11"
+   },
+   "U_FFT": {
+    "per_link_per_step": 4,
+    "clean_ancillas": 9,
+    "rotations": 426.0,
+    "with_rus_ancilla": 10,
+    "at_once_in_allowance": 11,
+    "every_link_at_once": 729,
+    "src": "arxiv_2611_08161 Table 11; Table 9"
+   },
+   "U_phi": {
+    "per_link_per_step": 2,
+    "clean_ancillas": 18,
+    "rotations": 10.0,
+    "with_rus_ancilla": 19,
+    "at_once_in_allowance": 5,
+    "every_link_at_once": 1458,
+    "src": "arxiv_2611_08161 Table 11; Table 10; Sec. VIII.1"
+   }
+  },
+  "widest_primitive": [
+   "U_phi"
+  ],
+  "counted_workspace_one_primitive_at_a_time": [
+   18,
+   19
+  ],
+  "allowance_in_model": 100,
+  "register_in_model": 995,
+  "register_at_counted_workspace_not_adopted": [
+   913,
+   914
+  ],
+  "spare_of_allowance": [
+   81,
+   82
+  ]
+ },
+ "lightlike": {
+  "row": "light-like dipole q-hat",
+  "group": "2O",
+  "hamiltonian": "KS",
+  "dims": [
+   3,
+   3,
+   5
+  ],
+  "links": 135,
+  "link_qubits": 6,
+  "gauge_register": 810,
+  "source_qubits": 2,
+  "primitives": {
+   "U_inv": {
+    "per_link_per_step": 6,
+    "clean_ancillas": 1,
+    "rotations": 0.0,
+    "with_rus_ancilla": 1,
+    "at_once_in_allowance": 100,
+    "every_link_at_once": 135,
+    "src": "arxiv_2312_10285 tab:tgatecost :774-793"
+   },
+   "U_mul": {
+    "per_link_per_step": 6,
+    "clean_ancillas": 4,
+    "rotations": 0.0,
+    "with_rus_ancilla": 4,
+    "at_once_in_allowance": 25,
+    "every_link_at_once": 540,
+    "src": "arxiv_2312_10285 tab:tgatecost"
+   },
+   "U_Tr": {
+    "per_link_per_step": 1.0,
+    "clean_ancillas": 2,
+    "rotations": 4.0,
+    "with_rus_ancilla": 3,
+    "at_once_in_allowance": 50,
+    "every_link_at_once": 270,
+    "src": "arxiv_2312_10285 tab:tgatecost"
+   },
+   "U_FFT": {
+    "per_link_per_step": 2,
+    "clean_ancillas": 4,
+    "rotations": 42.0,
+    "with_rus_ancilla": 5,
+    "at_once_in_allowance": 25,
+    "every_link_at_once": 540,
+    "src": "arxiv_2408_00075 tab:tgatecostbt"
+   }
+  },
+  "widest_primitive": [
+   "U_mul",
+   "U_FFT"
+  ],
+  "counted_workspace_one_primitive_at_a_time": [
+   4,
+   5
+  ],
+  "allowance_in_model": 100,
+  "register_in_model": 912,
+  "register_at_counted_workspace_not_adopted": [
+   816,
+   817
+  ],
+  "spare_of_allowance": [
+   95,
+   96
+  ]
+ }
+}

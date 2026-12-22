@@ -1,0 +1,175 @@
+{
+ "card": "R4-ch06-N03",
+ "date": "2026-12-21",
+ "command": "python applications/ch06_collider/depth_outside_hop.py --write",
+ "lattice": {
+  "group": "S72x3",
+  "dims": [
+   4,
+   8
+  ],
+  "sites": 32,
+  "links": 64,
+  "plaquettes": 32,
+  "plaquette_classes": 2
+ },
+ "pieces": {
+  "electric_toffoli_layers": {
+   "model": 152,
+   "derived": 152.0,
+   "how": "2 U_FFT x 76 Toffolis per link, every link at once"
+  },
+  "electric_rotation_layers": {
+   "model": 1152,
+   "derived": 1152.0,
+   "how": "2 x 448 (U_FFT) + 256 (U_phi) rotations per link in series, every link at once"
+  },
+  "magnetic_toffoli_layers_high": {
+   "model": 5336,
+   "derived_at_table_u_mul": 5336.0,
+   "derived_at_counted_u_mul": 3416.0,
+   "how": "2 classes x (6 U_inv x 91 + k U_mul x 160 + 1 U_Tr x 202) Toffolis in series, k = 12 in the printed table and 6 in groups.PRIMCOST since card CIRC1118-1"
+  },
+  "magnetic_toffoli_layers_low": {
+   "model": 718,
+   "derived": null,
+   "how": "no depth or T-width of the Sigma(72x3) primitives is in the repository",
+   "model_low_over_high": 0.1345577211394303
+  },
+  "magnetic_rotation_layers": {
+   "model": [
+    2,
+    14
+   ],
+   "derived": [
+    2,
+    14.0
+   ],
+   "how": "2 classes x (1 to 7) U_Tr rotation layers"
+  },
+  "mass_toffoli_layers": {
+   "model": [
+    4,
+    7
+   ],
+   "derived": [
+    4,
+    7
+   ],
+   "how": "Hamming weight of 9 bits: 7 adders in 4 layers (ADDER_TREE_9, checked on all 512 inputs) or in series"
+  },
+  "mass_rotation_layers": {
+   "model": [
+    1,
+    4
+   ],
+   "derived": [
+    1,
+    4
+   ],
+   "how": "4 rotations of one phasing group, at once or in series"
+  }
+ },
+ "sums": {
+  "toffoli_layers_model": [
+   874,
+   5495
+  ],
+  "toffoli_layers_from_pieces_high_table_u_mul": 5495.0,
+  "toffoli_layers_from_pieces_high_counted_u_mul": 3575.0,
+  "toffoli_layers_low_with_model_magnetic": 874.0,
+  "rotation_layers_model": [
+   1155,
+   1170
+  ],
+  "rotation_layers_from_pieces": [
+   1155.0,
+   1170.0
+  ]
+ },
+ "workspace_if_run_as_scheduled": {
+  "ancillas_2033": 115,
+  "electric_rotations_every_link": 64,
+  "magnetic_class_U_inv": 64,
+  "magnetic_class_U_mul": 80,
+  "magnetic_class_U_Tr": 192,
+  "mass_every_site": 224,
+  "U_FFT": "no circuit, no ancilla count"
+ },
+ "effect_on_2033": {
+  "model": {
+   "t_depth_per_step_high": 2853558.438289196,
+   "meas_depth_per_step_high": 553787.0763888889,
+   "wall_per_shot_s": [
+    6620.9031112889215,
+    85183.63796695214
+   ],
+   "wall_first_result_d": [
+    17.88052537770928,
+    241.00309095588315
+   ],
+   "wall_campaign_yr": [
+    3.1810878850042674,
+    42.756424311929855
+   ],
+   "wall_fragmentation_yr": [
+    15.735281939902556,
+    3239.1679202582745
+   ]
+  },
+  "high_magnetic_at_counted_u_mul": {
+   "toffoli_layers": [
+    874,
+    3575.0
+   ],
+   "t_depth_per_step_high": 2851638.438289196,
+   "meas_depth_per_step_high": 552478.7430555555,
+   "wall_per_shot_s": [
+    6620.9031112889215,
+    85102.9296336188
+   ],
+   "wall_first_result_d": [
+    17.88052537770928,
+    240.77474947783097
+   ],
+   "wall_campaign_yr": [
+    3.1810878850042674,
+    42.707811489662
+   ],
+   "wall_fragmentation_yr": [
+    15.735281939902556,
+    3236.0989289534855
+   ]
+  },
+  "also_u_tr_within_the_ancillas": {
+   "toffoli_layers": [
+    874,
+    3979.0
+   ],
+   "rotation_layers": [
+    1155,
+    1184.0
+   ],
+   "u_tr_rounds_per_class": 2,
+   "mass_rounds_not_applied": 2,
+   "t_depth_per_step_high": 2852455.8456137204,
+   "meas_depth_per_step_high": 552754.0381944445,
+   "wall_per_shot_s": [
+    6620.9031112889215,
+    85130.24719520414
+   ],
+   "wall_first_result_d": [
+    17.88052537770928,
+    240.85203681770722
+   ],
+   "wall_campaign_yr": [
+    3.1810878850042674,
+    42.724225193195025
+   ],
+   "wall_fragmentation_yr": [
+    15.735281939902556,
+    3237.137698501943
+   ]
+  }
+ }
+}
