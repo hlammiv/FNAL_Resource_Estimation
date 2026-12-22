@@ -8,6 +8,11 @@ model (t_depth_2028, t_depth_2033, t_depth_2033_first) were taken from factory.j
 first result from shot_audit.json. Neither file is on disk. This script derives the same depths again from what
 the repository holds and compares them with the inputs. It changes no input.
 
+Ruling of 2026-12-22 (H. Lamm, card R4-ch08-N02-F, option (a)): the model input t_depth_2028 now takes the 2028
+range derived here (y2028.derived_band, 28,779 to 30,929 for the 20-step shot). The derivation does not read that
+input, so it is unchanged. The input it replaced, (5.4e3, 7.0e3) per 12-step shot at the 3.3x reduction, is kept
+here as FORMER_INPUT_2028 and the comparison with it is stored under y2028.former_input.
+
 Rule (the one the inputs were built on, stated in the note of t_depth_2033_first): at most A rotations are
 synthesized at a time, one workspace qubit each. A rotation takes its t_rot T gates in sequence. A Trotter step of
 N_rot rotations has ceil(N_rot / A) rotation layers, so the T-depth of n steps is n ceil(N_rot / A) t_rot
@@ -20,8 +25,8 @@ N_rot rotations has ceil(N_rot / A) rotation layers, so the T-depth of n steps i
   (3) the built circuit as a list schedule on A synthesis slots. Every gate starts when its qubits are free. A
       rotation also waits for a free slot and holds it for t_rot layers. A T gate and an AND are one layer each. This
       one includes the exact gates. It is a valid schedule and not an optimum.
-The script also reads the input's own note against the step structure and finds the number of rotations in flight
-at which the built circuit reaches the upper end of the input.
+The script also reads the former input's own note against the step structure and finds the number of rotations in
+flight at which the built circuit reaches the upper end of the former input.
 
 2033 (card N03): the step structure only, 87 x 120 = 10,440 rotations per step, A = 40 (bath ancillas borrowed) and
 A = 10 (workspace only). No 2033 circuit is built.
@@ -65,6 +70,10 @@ def load_builder():
     return mod
 
 IN_FLIGHT_2028 = (30, 29)          # the range in the note of t_depth_2028
+# The model input until 2026-12-22 (card R4-ch08-N02-F): T-depth per 12-step shot at the 3.3x reduction, from
+# factory.json ch08 run 1, a file not on disk. The model scaled it by 3.3 and by 20/12 to 29,700-38,500.
+FORMER_INPUT_2028 = (5.4e3, 7.0e3)
+FORMER_REF_STEPS_2028 = 12
 CAP_SCAN = tuple(range(20, 31))    # rotations in flight scanned on the built circuit
 
 
@@ -107,7 +116,7 @@ def derive_2028(a, i28) -> dict:
     n_rot_step = i28["n_rot_per_step"]
     n_trot = i28["n_trot"]
     t_shot = i28["t_per_shot"][0]
-    d_in = i28["t_depth_scaled"]
+    d_in = i28["t_depth_scaled"]             # the model input, the derived range since 2026-12-22
 
     circuit = B.build_circuit(B.BENCHMARKS["bubble_6x6_nphi16"])
     counts = B.count_gates(circuit)
@@ -135,16 +144,17 @@ def derive_2028(a, i28) -> dict:
                                                     "circuit_slot_schedule_t_depth")]
     band = (min(derived), max(derived))
 
-    # the input's own note, read against the step structure at its 12 steps
-    ref_steps = int(a.t_depth_2028_ref_steps.lo)
+    # the former input's own note, read against the step structure at its 12 steps
+    ref_steps = FORMER_REF_STEPS_2028
     red = float(a.ct_reduction_banked.lo)
     t_rot_ref = m.price_instance(a, int(a.v_2028.lo), ref_steps, int(a.n_phi.lo), 0, 2)["t_rot"]
-    lo_in, hi_in = float(a.t_depth_2028.lo), float(a.t_depth_2028.hi)
+    lo_in, hi_in = FORMER_INPUT_2028
+    d_old = (lo_in * red * n_trot / ref_steps, hi_in * red * n_trot / ref_steps)      # 29,700 and 38,500
     note_low = math.ceil(n_rot_step / 29) * t_rot_ref * ref_steps / red
     hi_layers_per_step = hi_in * red / ref_steps / t_rot_ref
 
     scan = {str(A): B.rotation_layers(circuit, A) * t_rot for A in CAP_SCAN}
-    reach = [A for A in CAP_SCAN if scan[str(A)] <= d_in[1]]
+    reach = [A for A in CAP_SCAN if scan[str(A)] <= d_old[1]]
     return {
         "card": "R4-ch08-N02",
         "t_rot": t_rot, "n_rot_per_step": n_rot_step, "n_steps": n_trot, "t_per_shot": t_shot,
@@ -156,26 +166,37 @@ def derive_2028(a, i28) -> dict:
         "derived_f_star": (t_shot / band[1], t_shot / band[0]),
         "model_input_scaled": list(d_in),
         "model_f_star": list(i28["f_star"]),
-        "derived_over_input": {"low_end": (band[0] / d_in[0], band[1] / d_in[0]),
-                               "high_end": (band[0] / d_in[1], band[1] / d_in[1])},
-        "input_note_check": {
-            "ref_steps": ref_steps, "t_rot_at_ref_steps": t_rot_ref, "reduction": red,
-            "low_end_from_note": note_low, "low_end_input": lo_in, "low_end_ratio": note_low / lo_in,
-            "high_end_input": hi_in, "high_end_rotation_layers_per_step": hi_layers_per_step,
-            "high_end_rotations_in_flight": n_rot_step / hi_layers_per_step,
+        "model_input_over_derived": (d_in[0] / band[0], d_in[1] / band[1]),
+        "model_input_since": "2026-12-22, card R4-ch08-N02-F: the derived band, stored to two decimals",
+        "former_input": {
+            "replaced": "2026-12-22, card R4-ch08-N02-F",
+            "source": "factory.json ch08 run 1, not on disk",
+            "per_ref_steps": list(FORMER_INPUT_2028), "ref_steps": ref_steps, "reduction": red,
+            "scaled": list(d_old),
+            "f_star": (t_shot / d_old[1], t_shot / d_old[0]),
+            "derived_over_former": {"low_end": (band[0] / d_old[0], band[1] / d_old[0]),
+                                    "high_end": (band[0] / d_old[1], band[1] / d_old[1])},
+            "note_check": {
+                "t_rot_at_ref_steps": t_rot_ref,
+                "low_end_from_note": note_low, "low_end_input": lo_in, "low_end_ratio": note_low / lo_in,
+                "high_end_input": hi_in, "high_end_rotation_layers_per_step": hi_layers_per_step,
+                "high_end_rotations_in_flight": n_rot_step / hi_layers_per_step,
+            },
+            "largest_in_flight_at_or_above_high": max((A for A in CAP_SCAN if scan[str(A)] >= d_old[1]), default=None),
+            "smallest_in_flight_at_or_below_high": min(reach) if reach else None,
         },
         "circuit_rotation_layer_t_depth_by_rotations_in_flight": scan,
-        "largest_in_flight_at_or_above_input_high": max((A for A in CAP_SCAN if scan[str(A)] >= d_in[1]), default=None),
-        "smallest_in_flight_at_or_below_input_high": min(reach) if reach else None,
         "verdict": {
-            "low_end": "agrees",
-            "high_end": "differs",
+            "former_low_end": "agrees",
+            "former_high_end": "differs",
+            "model_input": "is the derived band",
             "text": "With 30 and 29 rotations in flight the three derivations give "
-                    f"{band[0]:,.0f} to {band[1]:,.0f}. The lower end of the input, {d_in[0]:,.0f}, lies inside that "
-                    f"band. The upper end, {d_in[1]:,.0f}, does not. The built circuit reaches it only with 22 to 23 "
-                    f"rotations in flight, and the input's own figure is {hi_layers_per_step:.0f} rotation layers per "
-                    f"step, which is {n_rot_step:,} / {n_rot_step / hi_layers_per_step:.0f}. No record says why. The "
-                    "input is unchanged.",
+                    f"{band[0]:,.0f} to {band[1]:,.0f}. The lower end of the former input, {d_old[0]:,.0f}, lies inside "
+                    f"that band. The upper end, {d_old[1]:,.0f}, does not. The built circuit reaches it only with 22 to "
+                    f"23 rotations in flight, and the former input's own figure is {hi_layers_per_step:.0f} rotation "
+                    f"layers per step, which is {n_rot_step:,} / {n_rot_step / hi_layers_per_step:.0f}. No record says "
+                    "why. Since 2026-12-22 (card R4-ch08-N02-F) the model input is the derived band, "
+                    f"{d_in[0]:,.0f} to {d_in[1]:,.0f}.",
         },
     }
 
@@ -259,8 +280,8 @@ def derive() -> dict:
     i33 = m.model(a, "2033").intermediates
     return {
         "made_by": "python applications/ch08_baryogenesis/tdepth/derive_tdepth.py",
-        "date": "2026-12-21",
-        "cards": ["R4-ch08-N02", "R4-ch08-N03", "R4-ch08-N04"],
+        "date": "2026-12-22",
+        "cards": ["R4-ch08-N02", "R4-ch08-N03", "R4-ch08-N04", "R4-ch08-N02-F"],
         "rule": "At most A rotations in flight, one workspace qubit each. A rotation takes t_rot T gates in sequence. "
                 "T-depth of n steps = n ceil(N_rot per step / A) t_rot. Serial on one machine.",
         "y2028": derive_2028(a, i28),
@@ -302,9 +323,11 @@ def main(argv) -> int:
         return 1 if bad else 0
     OUT.write_text(json.dumps(res, indent=1) + "\n")
     y, z, f = res["y2028"], res["y2033"], res["first_result"]
+    o = y["former_input"]
     print(f"2028  derived {y['derived_band'][0]:.5g}-{y['derived_band'][1]:.5g}  input {y['model_input_scaled'][0]:.5g}-"
           f"{y['model_input_scaled'][1]:.5g}  F* {y['derived_f_star'][0]:.1f}-{y['derived_f_star'][1]:.1f} against "
           f"{y['model_f_star'][0]:.1f}-{y['model_f_star'][1]:.1f}")
+    print(f"      former input {o['scaled'][0]:.5g}-{o['scaled'][1]:.5g}  F* {o['f_star'][0]:.1f}-{o['f_star'][1]:.1f}")
     for A, v in y["by_rotations_in_flight"].items():
         print(f"      A = {A}: step structure {v['step_structure_t_depth']:.5g}, circuit layers "
               f"{v['circuit_rotation_layer_t_depth']:.5g}, circuit slots {v['circuit_slot_schedule_t_depth']:.5g}")

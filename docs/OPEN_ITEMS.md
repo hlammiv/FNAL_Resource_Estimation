@@ -30,7 +30,6 @@ Chapters 11 and 12 have no model in this package and are not listed.
 ## QAC records (`qac/`)
 
 - Benchmarks without an explicit circuit, the one-step Ch. 5 circuit, the Ch. 3 circuit at 100 configurations and the 8x8 Ch. 8 circuit at N_phi = 4 have no record.
-- The Ch. 3 record reports the register of the circuit, 106 qubits. The model provisions 120 to 170.
 - The QLX, bicycle and PBC reproductions of Chs. 3, 7 and 8 were run before the 4-T convention. Their folds at 7 T per Toffoli are kept and not mapped onto the reported T count. The Ch. 7 record also keeps older bicycle and PBC scripts. A rerun with today's scripts is open.
 - No tool of the records charges ten microseconds per layer of measurements, so no reproduced run time includes the measurement time of the model.
 - The two Ch. 8 circuits have no QLX result. A scenario with a T factory of lower output error would be a new scenario for all seven records.
@@ -132,6 +131,6 @@ Chapters 11 and 12 have no model in this package and are not listed.
 - Whether the chi4/chi2 target should be on the deviation from the baryon baseline is open (`delta_chi4_chi2_abs`).
 - The 2028 benchmark counts one ramp step as a lower bound (`hard_ops_is_lower_bound`). The ramp length, the readout grouping and the term variances are open.
 - The pressure target needs a classical mu_B = 0 pressure of this Hamiltonian.
-- The 2033 T-depth is a factory band scaled by T ratio (`f_star_matched`).
+- Both T-depths are a rebuilt schedule that assumes the packing widths of Ch. 5 inside the hop (`t_depth_2028`, `t_depth_2033`, `f_star_matched`).
 - The digitized path integral has its own sign problem at mu_B = 0, so the classical-comparator verdict is not established.
 - The Gibbs-sampler record assumes a mixing time (`c_mix`).

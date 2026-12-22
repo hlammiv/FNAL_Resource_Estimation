@@ -59,10 +59,10 @@
     "t_total": 896491.6611215536,
     "t_total_row": 896491.6611215536,
     "t_depth": [
-     29700.0,
-     38500.0
+     28779.06,
+     30929.25
     ],
-    "t_depth_source": "Assumptions.t_depth_2028 (factory.json ch08 run 1, a file that is not in the repository) x 3.3 x 20/12"
+    "t_depth_source": "Assumptions.t_depth_2028, the range derived in applications/ch08_baryogenesis/tdepth/derive_tdepth.py (card R4-ch08-N02-F, 2026-12-22). Was 29,700 to 38,500 from factory.json ch08 run 1, a file that is not in the repository"
    },
    "family_8x8_nphi4": {
     "v": 64,
@@ -391,8 +391,8 @@
      "t_total_over_model": 1.0,
      "t_total_at_model_c_rot": 896491.6611215536,
      "t_depth_over_model": [
-      0.5634920154660727,
-      0.434693840502399
+      0.5815239573266938,
+      0.5410966272813715
      ]
     },
     "toffoli_second_order_readout_dropped": {
@@ -622,8 +622,8 @@
      "t_total_over_model": 1.0192751374601543,
      "t_total_at_model_c_rot": 913771.6611215536,
      "t_depth_over_model": [
-      0.571572823546881,
-      0.4409276067361653
+      0.5898633540964286,
+      0.5488562722776131
      ]
     },
     "measure_second_order_exact": {
@@ -866,8 +866,8 @@
      "t_total_over_model": 1.001857851632564,
      "t_total_at_model_c_rot": 898097.4277781382,
      "t_depth_over_model": [
-      0.564196356526502,
-      0.43523718932044436
+      0.5822508375477555,
+      0.5417729750587909
      ]
     },
     "no_ancilla_second_order_readout_dropped": {
@@ -1102,8 +1102,8 @@
      "t_total_over_model": 1.2697526981593759,
      "t_total_at_model_c_rot": 1127494.3261750964,
      "t_depth_over_model": [
-      0.6267298129262405,
-      0.4834772842573855
+      0.6467853864549205,
+      0.6018211060374675
      ]
     },
     "measure_exact": {
@@ -1346,8 +1346,8 @@
      "t_total_over_model": 1.001857851632564,
      "t_total_at_model_c_rot": 898097.4277781382,
      "t_depth_over_model": [
-      0.564196356526502,
-      0.43523718932044436
+      0.5822508375477555,
+      0.5417729750587909
      ]
     },
     "measure_readout_dropped": {
@@ -1572,8 +1572,8 @@
      "t_total_over_model": 1.0,
      "t_total_at_model_c_rot": 896491.6611215536,
      "t_depth_over_model": [
-      0.5634920154660727,
-      0.434693840502399
+      0.5815239573266938,
+      0.5410966272813715
      ]
     },
     "measure_explicit": {
@@ -1827,8 +1827,8 @@
      "t_total_over_model": 1.0037158241793165,
      "t_total_at_model_c_rot": 899703.1944347229,
      "t_depth_over_model": [
-      0.564968070865894,
-      0.4358325118108325
+      0.5830472470163045,
+      0.5425140184361745
      ]
     },
     "toffoli_exact": {
@@ -2072,8 +2072,8 @@
      "t_total_over_model": 1.0211329890927183,
      "t_total_at_model_c_rot": 915377.4277781382,
      "t_depth_over_model": [
-      0.57227716460731,
-      0.4414709555542106
+      0.5905902343174901,
+      0.5495326200550323
      ]
     },
     "no_ancilla_exact": {
@@ -2319,8 +2319,8 @@
      "t_total_over_model": 1.271627548294313,
      "t_total_at_model_c_rot": 1129100.092831681,
      "t_depth_over_model": [
-      0.6274367507547135,
-      0.4840226362964933
+      0.6475149465415129,
+      0.6024999473771588
      ]
     }
    },

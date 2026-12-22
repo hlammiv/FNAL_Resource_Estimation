@@ -5,8 +5,8 @@
   "dt_mphi": 0.1,
   "a_mphi": 0.5,
   "t_depth_scaled": [
-   29700.0,
-   38500.0
+   28779.06,
+   30929.25
   ],
   "slope_t_early": 436860.8305607768,
   "slope_early_steps": 10,
@@ -7014,38 +7014,38 @@
    "tau": 0.2,
    "omega_max_dt": 0.5744562646538028,
    "substeps_of_the_reference": 64,
-   "reference_self_infidelity": 6.066336322163579e-10,
-   "infidelity_first_order": 0.18859654330542408,
-   "infidelity_second_order_same_step": 0.015815688947998008,
+   "reference_self_infidelity": 6.066280811012348e-10,
+   "infidelity_first_order": 0.1885965433054273,
+   "infidelity_second_order_same_step": 0.015815688948000894,
    "field_distribution_total_variation_from_exact": {
-    "first_order": 0.23074156287414235,
-    "second_order": 0.06965616349022669,
-    "headline_circuit_form": 0.06965616349022674
+    "first_order": 0.23074156287414244,
+    "second_order": 0.06965616349022682,
+    "headline_circuit_form": 0.06965616349022687
    },
-   "headline_form_minus_second_order_max_probability": 1.9081958235744878e-17,
+   "headline_form_minus_second_order_max_probability": 1.5612511283791264e-17,
    "p_all_sites_below_barrier": {
     "initial": 0.6521336840939737,
-    "exact": 0.2395518543905841,
-    "first_order": 0.1841256434520876,
-    "second_order": 0.2223097310447076,
+    "exact": 0.2395518543905837,
+    "first_order": 0.18412564345208748,
+    "second_order": 0.22230973104470758,
     "headline_circuit_form": 0.22230973104470755
    },
    "p_all_sites_below_barrier_at_half_time": {
-    "exact": 0.5368956578206563,
+    "exact": 0.536895657820655,
     "first_order": 0.5252220197728931,
-    "second_order": 0.5317602419820523,
-    "headline_circuit_form": 0.5317602419820522
+    "second_order": 0.5317602419820524,
+    "headline_circuit_form": 0.5317602419820524
    },
    "log_ratio_half_time_to_full_time": {
-    "exact": 0.8070338654534702,
-    "first_order": 1.0482026985775066,
-    "second_order": 0.8721211203997624,
-    "headline_circuit_form": 0.8721211203997624
+    "exact": 0.8070338654534694,
+    "first_order": 1.0482026985775073,
+    "second_order": 0.8721211203997628,
+    "headline_circuit_form": 0.872121120399763
    },
    "log_ratio_relative_error": {
-    "first_order": 0.298833597259917,
-    "second_order": 0.08064996740839359,
-    "headline_circuit_form": 0.08064996740839359
+    "first_order": 0.298833597259919,
+    "second_order": 0.08064996740839492,
+    "headline_circuit_form": 0.08064996740839514
    },
    "note": "A toy lattice, not the benchmark. The projector (every site below the barrier top) and the Gaussian product state are choices of this check. The chapter's ramp and false-vacuum projector are not built. The numbers size the Trotter error of the step, they are not the benchmark observable. headline_circuit_form is the reference product (K V)^(n-1) K V^(1/2), not a run of the circuit.",
    "initial_norm_on_grid": 0.9999999999999996
@@ -7517,7 +7517,7 @@
  },
  "all_within_tolerance": true,
  "recount_matches_counts_json": true,
- "seconds": 103.2,
+ "seconds": 75.9,
  "statevector_runs": [
   {
    "dims": [

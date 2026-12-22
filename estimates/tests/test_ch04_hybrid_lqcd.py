@@ -669,34 +669,40 @@ def test_free_condensate_matches_a_direct_solve():
 
 
 def test_2033_p_readout_two_tiers():
-    # R1, R3: P = f^2 am c, f = 1/2, am = 0.04, c = 0.0275-0.08 -> P = 2.7-8.0e-4; shots (1-P)/(P r^2)
+    # R1, R3: P = f^2 am c, f = 1/2, am = 0.04, c = 0.0275-0.098 -> P = 2.7-9.8e-4; shots (1-P)/(P r^2)
+    # Card R4-ch04-N10-F2 (accepted 2026-12-22, option b): the top of c is the quenched 0.09786 (was 0.08), so
+    # every fast end below is repinned: P 8.0e-4 -> 9.8e-4, shots 1.4e4 -> 1.1e4 and 0.94e5 -> 0.77e5,
+    # T 3.0e12 -> 2.4e12 and 2.0e13 -> 1.6e13, the Hadamard ratio 310 -> 260. The slow ends stay.
     P = I33["P_success"]
-    assert near(P[0], 0.25 * 0.04 * I33["condensate_free"], 1e-12) and near(P[1], 0.25 * 0.04 * 0.08, 1e-12)
-    assert near(P[0], 2.7e-4, 0.02) and near(P[1], 8.0e-4, 1e-9)
+    c_top = _stored(m.REC_COND)["ensembles"][0]["c_mean"]
+    assert A.condensate_interacting_2033.lo == c_top and near(c_top, 0.098, 2e-3)
+    assert near(P[0], 0.25 * 0.04 * I33["condensate_free"], 1e-12) and near(P[1], 0.25 * 0.04 * c_top, 1e-12)
+    assert near(P[0], 2.7e-4, 0.02) and near(P[1], 9.8e-4, 2e-3)
     s1, s2 = I33["shots_first"], I33["shots_campaign"]
     assert near(s1[0], (1 - P[1]) / (P[1] * 0.09), 1e-12) and near(s1[1], (1 - P[0]) / (P[0] * 0.09), 1e-12)
-    assert near(s1[0], 1.4e4, 0.01) and near(s1[1], 4.0e4, 0.011)         # '1.4--4.0e4 shots'
+    assert near(s1[0], 1.134e4, 1e-3) and round(s1[0], -3) == 1.1e4 and near(s1[1], 4.0e4, 0.011)   # '1.1--4.0e4 shots'
     assert near(s2[0], 3 * (1 - P[1]) / (P[1] * 0.04), 1e-12)
-    assert near(s2[0], 0.94e5, 0.004) and near(s2[1], 2.7e5, 0.011)        # '0.94--2.7e5 shots'
+    assert near(s2[0], 7.657e4, 1e-3) and round(s2[0], -3) == 0.77e5 and near(s2[1], 2.7e5, 0.011)   # '0.77--2.7e5 shots'
     assert R33.shots == s2
     t1, t2 = I33["t_total_first"], I33["t_total_campaign"]
-    assert near(t1[0], 3.0e12, 0.015) and near(t1[1], 8.6e12, 0.001)
-    assert near(t2[0], 2.0e13, 0.003) and near(t2[1], 5.8e13, 0.002)
-    # the Hadamard test of the same trace: mean am c / 2 = 5.5e-4 - 1.6e-3, 4.3e6 - 3.7e7 shots at 30%, 310-910x
+    assert near(t1[0], 2.416e12, 1e-3) and round(t1[0], -11) == 2.4e12 and near(t1[1], 8.6e12, 0.001)
+    assert near(t2[0], 1.631e13, 1e-3) and round(t2[0], -12) == 1.6e13 and near(t2[1], 5.8e13, 0.002)
+    # the Hadamard test of the same trace: mean am c / 2 = 5.5e-4 - 2.0e-3, 2.9e6 - 3.7e7 shots at 30%, 260-910x
     mu = I33["mu_hadamard"]
-    assert near(mu[0], 5.5e-4, 0.001) and near(mu[1], 1.6e-3, 1e-12)
+    assert near(mu[0], 5.5e-4, 0.001) and near(mu[1], 0.5 * 0.04 * c_top, 1e-12) and near(mu[1], 1.957e-3, 1e-3)
     h = I33["shots_hadamard_first"]
-    assert near(h[0], 4.3e6, 0.01) and near(h[1], 3.7e7, 0.01)
+    assert near(h[0], 2.9e6, 0.01) and near(h[1], 3.7e7, 0.01)
     g = I33["p_readout_gain"]
-    assert round(g[0], -1) == 310 and round(g[1], -1) == 910
-    # the retired plan: eps = 1e-2 was 6-18x the Hadamard mean
+    assert round(g[0], -1) == 260 and round(g[1], -1) == 910
+    # the retired plan: eps = 1e-2 was 5-18x the Hadamard mean (6-18x at c = 0.08)
     e = I33["retired_eps_over_mu"]
-    assert round(e[0]) == 6 and round(e[1]) == 18
-    for s in ("$P=2.7$--$8.0\\times 10^{-4}$", "$1.4$--$4.0\\times 10^{4}$ shots", "$310$--$910\\times$ more",
+    assert round(e[0]) == 5 and round(e[1]) == 18
+    for s in ("$P=2.7$--$9.8\\times 10^{-4}$", "$1.1$--$4.0\\times 10^{4}$ shots", "$260$--$910\\times$ more",
+              "between the free-field $0.0275$ and the $0.098$ we compute on quenched $\\beta=5.85$ links",   # R4-ch04-N10-F2
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "would need $4.3\\times 10^{6}$--$3.7\\times 10^{7}$ shots"
-              "A Hadamard test of the same trace would need $310$--$910\\times$ more shots for $30\\%$ on one configuration.",
-              "$0.94$--$2.7\\times 10^{5}$ shots, $2.0$--$5.8\\times 10^{13}$ T;",   # re-pinned 2026-11-12 (batch 6): 'T-gates' -> 'T gates' here and in the next two pins
-              "$3.0$--$8.6\\times 10^{12}$ T;", "$am\\!\\approx\\!0.04$"):   # MD1117-9 2026-11-17: was '... T gates' in both rows
+              "A Hadamard test of the same trace would need $260$--$910\\times$ more shots for $30\\%$ on one configuration.",
+              "$0.77$--$2.7\\times 10^{5}$ shots, $1.6$--$5.8\\times 10^{13}$ T;",   # re-pinned 2026-11-12 (batch 6): 'T-gates' -> 'T gates' here and in the next two pins
+              "$2.4$--$8.6\\times 10^{12}$ T;", "$am\\!\\approx\\!0.04$"):   # MD1117-9 2026-11-17: was '... T gates' in both rows
         assert s in TEX, s
 
 
@@ -714,14 +720,15 @@ def test_2033_depth_factories_and_walls():
     s1, s2 = I33["shots_first"], I33["shots_campaign"]
     assert I33["wall_first_result_s"] == (s1[0] * w[0], s1[1] * w[1])
     assert I33["wall_campaign_s"] == (s2[0] * w[0], s2[1] * w[1]) == R33.wall_time_s
-    assert round(I33["wall_first_result_days"][0]) == 86 and round(I33["wall_first_result_days"][1]) == 249
-    assert round(I33["wall_campaign_yr"][0], 1) == 1.6 and round(I33["wall_campaign_yr"][1], 1) == 4.6
-    assert round(I33["horizon_ratio_campaign"][1], 2) == 0.92
+    # R4-ch04-N10-F2 (2026-12-22): the fast ends are at c = 0.098: 86 -> 70 d, 1.6 -> 1.3 yr, 0.63 -> 0.52 yr
+    assert round(I33["wall_first_result_days"][0]) == 70 and round(I33["wall_first_result_days"][1]) == 249
+    assert round(I33["wall_campaign_yr"][0], 1) == 1.3 and round(I33["wall_campaign_yr"][1], 1) == 4.6
+    assert round(I33["horizon_ratio_campaign"][0], 2) == 0.26 and round(I33["horizon_ratio_campaign"][1], 2) == 0.92
     assert I33["fits_horizon_one_machine"] == (True, True)
     u = I33["wall_campaign_unary_iteration_yr"]
-    assert round(u[0], 1) == 1.6 and round(u[1], 1) == 4.6 and u[1] < 5      # 'brings the campaign to 1.6--4.6 yr'
+    assert round(u[0], 1) == 1.3 and round(u[1], 1) == 4.6 and u[1] < 5      # 'brings the campaign to 1.3--4.6 yr'
     b = I33["wall_campaign_baseline_yr"]
-    assert round(b[0], 2) == 0.63 and round(b[1], 1) == 1.8                    # '0.63--1.8 yr'
+    assert round(b[0], 2) == 0.52 and round(b[1], 1) == 1.8                    # '0.52--1.8 yr' (Fig. ch04_load_options)
     assert I33["subtrees_for_baseline"] == 3 and I33["subtree_f_star"] == 12
     assert 90 <= I33["extra_lq_for_baseline"] <= 110                           # 'about 100 of the idle LQ'
     # the floor and the factory counts come from common.depth_exports
@@ -729,7 +736,7 @@ def test_2033_depth_factories_and_walls():
     for k in ("f_star", "floor_wall_s", "factories_for_1yr"):
         assert I33[k] == dx[k]
     assert near(I33["floor_wall_s"][1], I33["wall_campaign_s"][1] - s2[1] * 1e-4, 1e-9)
-    for s in ("\\textbf{Wall time} & $530\\,$s per shot \\\\", "$86$--$249\\,$d \\\\", "$1.6$--$4.6$ yr \\\\",   # RV1118-4d: were 530--2100 s, 86 d--2.7 yr, 1.6--18 yr
+    for s in ("\\textbf{Wall time} & $530\\,$s per shot \\\\", "$70$--$249\\,$d \\\\", "$1.3$--$4.6$ yr \\\\",   # R4-ch04-N10-F2: were 86--249 d, 1.6--4.6 yr. RV1118-4d: were 530--2100 s, 86 d--2.7 yr, 1.6--18 yr
               "instead of $213\\,$s"):
         assert s in TEX, s
     # the model follows its inputs: F* = 10 everywhere restores the baseline wall
@@ -1153,12 +1160,17 @@ def test_r4_no_tag_points_at_a_lost_audit_file():
         src = getattr(A, f.name).src
         assert "factory.json" not in src and "simplobs" not in src, f.name
     for name, card in (("lcu_saving", "R4-ch04-N01"), ("bc_d_lambda_lo", "R4-ch04-N04"),
-                       ("eps_poly_trace", "R4-ch04-N06"), ("condensate_interacting_2033", "R4-ch04-N10")):
+                       ("eps_poly_trace", "R4-ch04-N06")):
         note = getattr(A, name).note
         assert "no derivation on record" in note.lower() and card in note and "2026-12-21" in note, name
+    # R4-ch04-N10-F2 (accepted 2026-12-22): the condensate has a record now. Its tag names the record, the card
+    # and the 0.08 it replaced.
+    cond = A.condensate_interacting_2033
+    assert cond.src == m.REC_COND and cond.prov is c.Provenance.ASSUMED
+    assert "R4-ch04-N10-F2" in cond.note and "2026-12-22" in cond.note and "It was 0.08" in cond.note
     assert A.lcu_saving.prov is c.Provenance.STATED and A.scaling_prefactor.prov is c.Provenance.UNCITED
     assert A.lcu_saving.value == (3, 10) and A.scaling_prefactor.lo == 1.0     # values kept
-    assert A.condensate_interacting_2033.lo == 0.08 and A.subtree_lq.lo == 34
+    assert cond.lo == A.condensate_quenched_2033.lo == 0.09785663087123708 and A.subtree_lq.lo == 34
     assert A.and_tree_depth_2028.lo == math.ceil(math.log2(5)) == 3
 
 
@@ -1233,14 +1245,15 @@ def test_r4_n04_n05_condensate_source_and_pion_mass():
 
 
 def test_r4_n06_polynomial_bias_bound():
-    # |dP / P| <= 2 eps / sqrt(am c) + eps^2 / (am c): 25-45% at e^-5, 3-6% at e^-7. d = 700 and 1.4x at e^-7.
+    # |dP / P| <= 2 eps / sqrt(am c) + eps^2 / (am c): 23-45% at e^-5, 3-6% at e^-7. d = 700 and 1.4x at e^-7.
+    # R4-ch04-N10-F2 (2026-12-22): the lower ends are at c = 0.098 (were 0.252 and 0.0325 at c = 0.08).
     am, f = A.am_2033.lo, A.peak_norm_2033.lo
     for key, eps in (("poly_bias_bound_on_P", math.exp(-5)), ("poly_bias_bound_on_P_trace_tolerance", math.exp(-7))):
         for got, cc in zip(I33[key], (A.condensate_interacting_2033.lo, I33["condensate_free"])):
             assert near(got, 2 * eps / math.sqrt(am * cc) + eps ** 2 / (am * cc), 1e-12)
-    assert near(I33["poly_bias_bound_on_P"][0], 0.252, 3e-3) and near(I33["poly_bias_bound_on_P"][1], 0.448, 3e-3)
+    assert near(I33["poly_bias_bound_on_P"][0], 0.227, 3e-3) and near(I33["poly_bias_bound_on_P"][1], 0.448, 3e-3)
     lo, hi = I33["poly_bias_bound_on_P_trace_tolerance"]
-    assert near(lo, 0.0325, 3e-3) and near(hi, 0.0558, 3e-3)
+    assert near(lo, 0.0294, 3e-3) and near(hi, 0.0558, 3e-3)
     assert near(I33["d_inv_trace"], 700, 1e-12) and near(I33["t_per_shot_trace_over_target"], 1.4, 1e-12)
     # the bound holds on the free 8^3x16 spectrum for the worst constant-sign error f eps of the polynomial
     ls, lt = int(A.L_s_2033.lo), int(A.L_t_2033.lo)
@@ -1259,13 +1272,13 @@ def test_r4_n07_n08_n09_records():
     q1, q2 = I33["qme_calls_per_cfg_first"], I33["qme_calls_per_cfg_campaign"]
     for q, shots in ((q1, I33["shots_per_cfg_first"]), (q2, I33["shots_per_cfg_campaign"])):
         assert near(q[0] ** 2, shots[0], 1e-12) and near(q[1] ** 2, shots[1], 1e-12)
-    assert near(q1[0], 117.8, 1e-3) and near(q1[1], 201.0, 1e-3)
-    assert near(q2[0], 176.7, 1e-3) and near(q2[1], 301.5, 1e-3)
+    assert near(q1[0], 106.5, 1e-3) and near(q1[1], 201.0, 1e-3)               # R4-ch04-N10-F2: were 117.8 and
+    assert near(q2[0], 159.8, 1e-3) and near(q2[1], 301.5, 1e-3)               # 176.7 at c = 0.08
     retired = I33["t_per_shot_qme_coherent"] / R33.hard_ops[0]
     assert near(retired, 100, 1e-12) and q1[0] > retired                       # no longer 100
     t1, t2 = I33["t_per_circuit_qme_first"], I33["t_per_circuit_qme_campaign"]
-    assert near(t1[0], 2.51e10, 3e-3) and near(t1[1], 4.28e10, 3e-3)           # app12 prints '~2e10'
-    assert near(t2[0], 3.76e10, 3e-3) and near(t2[1], 6.42e10, 3e-3)
+    assert near(t1[0], 2.27e10, 3e-3) and near(t1[1], 4.28e10, 3e-3)           # app12 prints '~2e10'
+    assert near(t2[0], 3.40e10, 3e-3) and near(t2[1], 6.42e10, 3e-3)           # R4-ch04-N10-F2: were 2.51e10, 3.76e10
     # N07: kappa = (4 + am) / am at the HISQ physical-point light masses
     k = ICD["kappa_physical_light"]
     assert near(k[0], 4.00184 / 0.00184, 1e-12) and near(k[1], 4.0012 / 0.0012, 1e-12)
@@ -1314,8 +1327,9 @@ def test_r4_n10_block_encoding_prefactor_record():
 
 
 def test_r4_n10_n04_quenched_condensate_record():
-    # c = 0.08 stays in the model with no derivation on record. The stored quenched runs sit beside it: c on
-    # 8^3x16 at beta = 5.85 (the 2033 row's spacing) and the mode numbers at beta = 5.75 (the Banks-Casher row's).
+    # The stored quenched runs: c on 8^3x16 at beta = 5.85 (the 2033 row's spacing) and the mode numbers at
+    # beta = 5.75 (the Banks-Casher row's). Until card R4-ch04-N10-F2 (accepted 2026-12-22, option b) c = 0.08 sat
+    # beside the first. Now condensate_interacting_2033 holds that stored c_mean and the exported shots read it.
     d, bc = _stored(m.REC_COND), _stored(m.REC_COND_BC)
     for run in (d, bc):
         assert run["lattice"] == [int(A.L_s_2033.lo)] * 3 + [int(A.L_t_2033.lo)] and run["am"] == A.am_2033.lo
@@ -1331,18 +1345,29 @@ def test_r4_n10_n04_quenched_condensate_record():
     assert near(sum(cs) / 3, e["c_mean"], 1e-12) and e["c_mean"] == A.condensate_quenched_2033.lo
     assert A.condensate_quenched_2033.src == m.REC_COND and A.bc_modes_quenched.src == m.REC_COND_BC
     assert near(e["c_mean"], 0.0979, 2e-3) and near(e["c_error_of_mean"], 0.0037, 0.02)
-    assert near(I33["condensate_quenched_over_model"], 1.22, 5e-3)              # above the 0.08 the model carries
+    assert A.condensate_interacting_2033.lo == e["c_mean"] and A.condensate_interacting_2033.src == m.REC_COND
+    assert I33["condensate_quenched_over_model"] == 1.0                         # was 1.22 against the 0.08
+    assert near(e["c_mean"] / 0.08, 1.223, 1e-3)
     assert near(I33["condensate_quenched_over_free"], 3.56, 5e-3)
     assert e["sigma_max_largest"] == A.sigma_max_quenched_2033.lo and near(I33["kappa_at_sigma_max_quenched"], 56.0, 2e-3)
     assert (eb["modes_below_mean"]["0.1"], eb["modes_below_mean"]["0.15"]) == A.bc_modes_quenched.value
     over = I33["bc_modes_quenched_over_model"]
     assert near(over[0], 8.4, 0.01) and near(over[1], 6.1, 0.01)                # 229 against 27, 109 against 18
-    # the record moves no exported number, and the shots at the computed c follow from it
+    # the shots at the computed c are the exported fast ends since R4-ch04-N10-F2
     assert near(I33["shots_first_at_quenched_c"], 1.134e4, 1e-3) and near(I33["wall_first_result_days_at_quenched_c"], 69.9, 2e-3)
     assert near(I33["shots_campaign_at_quenched_c"], 7.657e4, 1e-3) and near(I33["wall_campaign_yr_at_quenched_c"], 1.29, 3e-3)
+    assert I33["shots_first_at_quenched_c"] == I33["shots_first"][0] and I33["shots_campaign_at_quenched_c"] == R33.shots[0]
+    assert near(I33["wall_first_result_days_at_quenched_c"], I33["wall_first_result_days"][0], 1e-12)
+    assert near(I33["wall_campaign_yr_at_quenched_c"], I33["wall_campaign_yr"][0], 1e-12)
+    # the record field alone moves no exported number. The model field moves the fast ends only.
     r = m.model(replace(A, condensate_quenched_2033=c.Assumed(0.03, "x")), "2033")
     assert r.hard_ops == R33.hard_ops and r.shots == R33.shots and r.wall_time_s == R33.wall_time_s
     assert r.intermediates["shots_first_at_quenched_c"] > 3 * I33["shots_first_at_quenched_c"]
+    r = m.model(replace(A, condensate_interacting_2033=c.Assumed(0.08, "x")), "2033")   # the value before the card
+    assert r.hard_ops == R33.hard_ops and r.epsilon_l == R33.epsilon_l and r.shots[1] == R33.shots[1]
+    assert r.wall_time_s[1] == R33.wall_time_s[1] and near(r.shots[0], 9.3675e4, 1e-4)
+    assert near(r.intermediates["wall_campaign_yr"][0], 1.581, 1e-3) and near(r.intermediates["wall_first_result_days"][0], 85.5, 1e-3)
+    assert r.intermediates["wall_per_shot_s"] == I33["wall_per_shot_s"] and r.intermediates["bc"] == I33["bc"]
     # the script: free field on 4^3x8 through the sparse block, and the scale formula
     np = pytest.importorskip("numpy")
     pytest.importorskip("scipy")

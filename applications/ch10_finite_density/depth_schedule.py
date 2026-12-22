@@ -1,8 +1,14 @@
 """T-depth of the Ch. 10 Trotter step from the model's own step structure (card R4-ch10-N03, 2026-12-21).
 
-The model inputs t_depth_2028 and t_depth_2033 came from a schedule script and its output that no longer exist.
-This script does not recover that schedule. It builds a T-depth from what the repository holds, prints it beside the
-model's values, and writes depth_schedule_output.json. The model is not changed by it.
+Until 2026-12-22 the model inputs t_depth_2028 and t_depth_2033 came from a schedule script and its output that no
+longer exist (the archived depths, ARCHIVED_DEPTH below). This script does not recover that schedule. It builds a
+T-depth from what the repository holds, prints it beside the archived and the model's values, and writes
+depth_schedule_output.json.
+
+Since 2026-12-22 (card R4-ch10-N03-F, option (a)) the model takes its depth inputs from that file. 2028:
+link_parallel_packed_hop (low) and link_parallel (high), one hop at a time in the ~100 ancillas. 2033:
+link_parallel_packed_hop at each end. The reference T counts beside them are the t_per_shot of each end. The
+schedules here do not read the model's depth inputs, so a rerun gives the same depths.
 
     python applications/ch10_finite_density/depth_schedule.py          (from the repository root, a few seconds)
 
@@ -30,8 +36,8 @@ SCHEDULES BUILT HERE
 The four stages of a step are added, with no overlap between stages.
 
 WHAT IS COMPARED
-  The model keeps the ratio F* = N_T / D_T of the lost schedule (it scales the archived depth by T_now / T_ref).
-  So the comparison is F* of each schedule here against the model's F*.
+  The model keeps the ratio F* = N_T / D_T of its depth input (it scales the depth by T_now / T_ref).
+  So the comparison is F* of each schedule here against the archived F* (archived.f_star) and the model's F*.
   The script also checks one numerical fact about the archived depths: each equals a + b t_rot with integer a
   and half-integer b at the t_rot of the circuit it was built for. That fixes how many rotation layers the lost
   schedule had. It does not say which rotations shared a layer.
@@ -54,8 +60,11 @@ from estimates.groups import GROUPS, MAGNETIC, PRIMCOST, hop_workspace, squish_l
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "depth_schedule_output.json"
 
-# The archived depths (model inputs t_depth_2028, t_depth_2033) and the circuits they were built for:
+# The archived depths (the model inputs t_depth_2028, t_depth_2033 until 2026-12-22, card R4-ch10-N03-F), the T counts
+# they were scheduled for (the old t_depth_2028_ref_t, t_depth_2033_ref_t) and the circuits they were built for:
 # one 2028 step with 10,908 rotations, and 2e3 steps of the 2033 step with 75,872 rotations each (model docstring, r19).
+ARCHIVED_DEPTH = {"2028": (26719.289742577264, 40488.90205167576), "2033": (98454105.32846098, 315713175.1043646)}
+ARCHIVED_REF_T = {"2028": 399956.82855117304, "2033": 5520918805.389598}
 ARCHIVED_N_ROT = {"2028": 10908.0, "2033": 2000 * 75872.0}
 ARCHIVED_STEPS = {"2028": 1, "2033": 2000}
 
@@ -203,8 +212,9 @@ def archived_decomposition(era: str, a) -> dict:
     """Each archived depth as a + b t_rot at the tolerance of the circuit it was built for. Scans b over halves."""
     n_rot = ARCHIVED_N_ROT[era]
     t_ref = t_per_rotation(eps_rot_for(n_rot, a.eps_syn.lo), a.rot_synthesis_paper.value)
-    vals = getattr(a, f"t_depth_{era}").value
-    out = {"t_rot_reference": t_ref, "n_rot_reference": n_rot}
+    vals = ARCHIVED_DEPTH[era]
+    out = {"t_rot_reference": t_ref, "n_rot_reference": n_rot, "t_depth": list(vals), "ref_t": ARCHIVED_REF_T[era],
+           "f_star": [ARCHIVED_REF_T[era] / vals[1], ARCHIVED_REF_T[era] / vals[0]]}
     for name, v in zip(("low", "high"), vals):
         per_step = v / ARCHIVED_STEPS[era]
         hits = []
@@ -254,13 +264,21 @@ def main() -> int:
     a = m.Assumptions()
     res = {"card": "R4-ch10-N03", "date": "2026-12-21",
            "command": "python applications/ch10_finite_density/depth_schedule.py",
-           "note": "The model is not changed by this file. wall_per_shot_s_if_used is what the model's wall rule would "
-                   "give with this depth in place of the archived one.",
+           "note": "wall_per_shot_s_if_used is what the model's wall rule gives with the depth of each schedule. "
+                   "The archived depths and their F* are under archived. model_* are the live model.",
+           "adopted": {"card": "R4-ch10-N03-F", "option": "a", "date": "2026-12-22",
+                       "t_depth_2028": ["2028.ends.shot.schedules.link_parallel_packed_hop.t_depth",
+                                        "2028.ends.shot.schedules.link_parallel.t_depth"],
+                       "t_depth_2028_ref_t": "2028.ends.shot.t_per_shot",
+                       "t_depth_2033": ["2033.ends.low.schedules.link_parallel_packed_hop.t_depth",
+                                        "2033.ends.high.schedules.link_parallel_packed_hop.t_depth"],
+                       "t_depth_2033_ref_t": ["2033.ends.low.t_per_shot", "2033.ends.high.t_per_shot"]},
            "2028": era_report(a, "2028"), "2033": era_report(a, "2033")}
     OUT.write_text(json.dumps(res, indent=1) + "\n")
     for era in ("2028", "2033"):
         r = res[era]
-        print(f"{era}: model F* {r['model_f_star'][0]:.1f}-{r['model_f_star'][1]:.1f}")
+        print(f"{era}: model F* {r['model_f_star'][0]:.1f}-{r['model_f_star'][1]:.1f}, "
+              f"archived F* {r['archived']['f_star'][0]:.1f}-{r['archived']['f_star'][1]:.1f}")
         for end, dec in r["archived"].items():
             if isinstance(dec, dict):
                 print(f"  archived {end}: {dec['archived_per_step']:.4f} per step = "

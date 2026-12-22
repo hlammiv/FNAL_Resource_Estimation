@@ -27,8 +27,8 @@ INPUTS AND SOURCES
         ('textbook', 7 T), which Ch. 6 reads. R-TOL eps_rot = sqrt(1e-2 / N_rot) with the full RUS fit, eps_l = 0.1 / N_T.
 
 WHAT IS NOT DERIVED HERE
-  2028: the 5% quantization caveat and the ramp-time x level-spacing 1.6 (INFLOW_STATED,
-  verifyS/SUMMARY.md). 2033: the mirror gap (not computed by anyone; the target is conditional on it), the ramp
+  2028: the 5% quantization caveat and the ramp-time x level-spacing 1.95 (INFLOW_STATED,
+  verifyS/SUMMARY.md and v10.out). 2033: the mirror gap (not computed by anyone; the target is conditional on it), the ramp
   length, the shot counts 40 and 1900 and the 6% / 11% precisions (target2033/SUMMARY.md), the exact 4 x 2
   diagonalization with six-fermion terms (3.5e7 states, constants from ed_table.py), the quantum-holonomy 4 x 2
   run (624 s, constants from emu_free.out). Nothing at 2033 is compiled. The alternatives of the Algorithm choice
@@ -38,6 +38,9 @@ WHAT IS NOT DERIVED HERE
   No stated value was changed. Where a script does not reproduce the stated value both are kept: the level-spacing
   product (1.6 stated, 2.0 at the chapter's 20 sweeps), the 2033 precision (6% stated, 1.9-4.1% computed), the
   clock-chain register (113-147 stated, 79-115 recounted) and the gauge additions of the 3+1D slab count.
+  Follow-up of 2026-12-22 (cards R4-ch09-N02-F and R4-ch09-N05-F, both accepted): two of these now take the script's
+  value. The level-spacing product is 1.95, the chapter's 20-sweep ramp (v10.out), and the clock chain is 79-115 LQ
+  and 8.425e3-2.838e4 T per sweep (count_chain.out). The earlier values stay in the notes. No benchmark row reads them.
 
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial.
@@ -3698,16 +3701,19 @@ INFLOW_EMULATION = {
     "schedule_spread":  _si({20: 0.050461, 16: 0.109659}, "v5.out", "rms deviation from -1 of the wall row over 18 "
                                                                     "schedules (shape x dt x hold)"),
 }
-# Stated without a model behind them (verifyS/SUMMARY.md caveats 5 and 7)
+# Stated without a model behind them (verifyS/SUMMARY.md caveat 5, and the record script v10_level_spacing.py)
 INFLOW_STATED = {
     "quantization_error": _si(0.05, "SUMMARY.md caveat 5", "'Quantized to about 5% (ramp time 4%, Trotter 2%)'. The split "
                                                            "in that sentence is retired, see ramp_time_error below"),
-    "ramp_time_x_level_spacing": _si(1.6, "SUMMARY.md caveat 7 and v10_level_spacing.py, v10.out",
-                                     "'non-adiabatic linear Hall response, ramp time x level spacing = 1.6'. Card "
-                                     "R4-ch09-N05 (2026-12-21): the half-filling gap of the slab is 0.3902. Ramp time 4 "
-                                     "(16 sweeps) times the gap is 1.56, which is the 1.6. The chapter's 20-sweep ramp "
-                                     "(ramp time 5) gives 1.95, or 1.80 with the adjacent edge levels 0.3605. Value kept, "
-                                     "both recorded (CH09_RECORD_CHECKS)"),
+    "ramp_time_x_level_spacing": _si(1.95, "v10_level_spacing.py, v10.out",
+                                     "ramp time 5 (the chapter's 20 sweeps at step 0.25) times the half-filling gap "
+                                     "0.3902 of the slab, the '20' row of v10.out. Unrounded 1.951, printed 2.0 in the "
+                                     "chapter. Computed by the record script, not by the model. Card R4-ch09-N05-F "
+                                     "(2026-12-22), option (a). Was 1.6 from SUMMARY.md caveat 7, 'non-adiabatic linear "
+                                     "Hall response, ramp time x level spacing = 1.6'. Card R4-ch09-N05 (2026-12-21) "
+                                     "found that the 1.6 is the 16-sweep product, ramp time 4 times the gap, 1.56. With "
+                                     "the adjacent edge levels 0.3605 the 20-sweep product is 1.80. All are in "
+                                     "CH09_RECORD_CHECKS"),
 }
 
 
@@ -4064,16 +4070,19 @@ LADDER_STATED = {
 }
 # Alternatives and the 3+1D paragraph: counts from other studies, carried with their provenance (no model behind them)
 CH09_ALTERNATIVES = {
-    "zn_chain_lq": Stated((113, 147), EDGE_SRC, "item 5: Lootens-Singh chain (arxiv_2611_06880), theta ramp on 8 sites. "
-                          "The survey's script is not kept. Card R4-ch09-N02 (2026-12-21): a new count from Eq. (H-3450) "
-                          f"of the paper, {EDGE_DIR}/count_chain.py and count_chain.out, gives 79-115 LQ for N = 4 to 8 "
-                          "(103-139 with the standing 31 phasing ancilla of count.py), preparation not counted. The "
-                          "survey's breakdown is not recovered. Value kept, both recorded (CH09_RECORD_CHECKS)"),
-    "zn_chain_t": Stated((7.6e5, 1.15e6), EDGE_SRC, "item 5: 'about 1e6 T'; counted at 7 T per Toffoli by the survey, "
-                         "whose script is not kept, so not rerun at 4 T (ruling 2026-12-20). Card R4-ch09-N02 "
-                         "(2026-12-21): in count_chain.py one sweep is 8.4e3 T (N = 4) to 2.8e4 T (N = 8) at 4 T per "
-                         "Toffoli, so the survey's range is 58-88 or 18-27 sweeps at its 7 T and 5.3-8.2e5 T at 4 T. "
-                         "The number of sweeps of the survey's ramp is not on record"),
+    "zn_chain_lq": Stated((79, 115), f"{EDGE_DIR}/count_chain.py, count_chain.out",
+                          "Lootens-Singh chain (arxiv_2611_06880), theta ramp on a ring of 8 sites, N = 4 and N = 8, "
+                          "counted from Eq. (H-3450) of the paper by the record script, not by the model. Preparation "
+                          "and N = 6 not counted. 103-139 with the standing 31 phasing ancilla of count.py. Card "
+                          "R4-ch09-N02-F (2026-12-22), option (a). Was (113, 147) from item 5 of the survey's "
+                          "SUMMARY.md, whose script is not kept and whose breakdown is not recovered. Card R4-ch09-N02 "
+                          "(2026-12-21) wrote the recount"),
+    "zn_chain_t": Stated((8.425e3, 2.838e4), f"{EDGE_DIR}/count_chain.py, count_chain.out",
+                         "T PER SWEEP at 4 T per Toffoli, N = 4 and N = 8, the 'one sweep alone' lines of "
+                         "count_chain.out. Card R4-ch09-N02-F (2026-12-22), option (a). Was (7.6e5, 1.15e6) T per shot, "
+                         "item 5 of the survey's SUMMARY.md, 'about 1e6 T', counted at 7 T per Toffoli. Card R4-ch09-N02 "
+                         "(2026-12-21): that range is 58-88 (N = 4) or 18-27 (N = 8) sweeps of the recount at 7 T, and "
+                         "the number of sweeps of the survey's ramp is not on record"),
     "slab_4x8_dyn_lq": Stated(234, EDGE_SRC, "item 2: 4 x 8 slab, L3 L4 R5, one dynamical Z_32 holonomy"),
     "slab_4x8_dyn_t": Stated((9.825e4, 1.715e5), f"{EDGE_SRC}/count_strip.out",
                              "item 2: 8 to 16 sweeps, rerun at 4 T per AND (ruling 2026-12-20); the survey's SUMMARY.md "
@@ -4106,11 +4115,11 @@ CH09_ALTERNATIVES = {
 # Referee round of 2026-12-21: what the record scripts give for the stated values above. Each entry names its script
 # and stored output. These are records beside the stated values. The model does not read them and exports none of them.
 CH09_RECORD_CHECKS = {
-    # card R4-ch09-N05: INFLOW_STATED["ramp_time_x_level_spacing"] = 1.6
+    # card R4-ch09-N05: INFLOW_STATED["ramp_time_x_level_spacing"] was 1.6, and is the 20-sweep 1.95 since N05-F (2026-12-22)
     "slab_level_spacing": _si({"gap": 0.3902, "adjacent": 0.3605, "linear": 0.3927}, "v10_level_spacing.py, v10.out",
                               "half-filling gap, two lowest edge levels of one wall, 2 pi v / L with v = 1"),
     "ramp_time_x_gap": _si({16: 1.561, 20: 1.951}, "v10_level_spacing.py, v10.out",
-                           "by number of sweeps at dt = 0.25. 16 sweeps reproduce the stated 1.6, the chapter's 20 give 2.0"),
+                           "by number of sweeps at dt = 0.25. 16 sweeps reproduce the survey's 1.6, the chapter's 20 give 2.0"),
     "ramp_time_x_adjacent": _si({16: 1.442, 20: 1.802}, "v10_level_spacing.py, v10.out", "with the adjacent edge levels"),
     # card R4-ch09-N06: ladder_shots_first = 40, ladder_eps_omega_first = 0.06
     "sigma_E_zero_point": _sl(0.912, "shots_omega.py, shots_omega.out",
@@ -4125,7 +4134,8 @@ CH09_RECORD_CHECKS = {
                         "ground-state sector of the 4 x 2 and 6 x 2 ladders by fermion modes (the basis of ed_smg.py)"),
     "ed_reference_dimension": Cited(3.2e11, "arXiv:1804.05028", "50 spins 1/2 after symmetry reduction, 15.5 TB on 3456 "
                                                                 "cores, read in the table of benchmark runs 2026-12-21"),
-    # card R4-ch09-N02: zn_chain_lq = (113, 147), zn_chain_t = (7.6e5, 1.15e6)
+    # card R4-ch09-N02: zn_chain_lq was (113, 147) and zn_chain_t (7.6e5, 1.15e6), the survey's. Since N02-F (2026-12-22)
+    # CH09_ALTERNATIVES takes the two recounted values below
     "zn_chain_lq_recount": Stated((79, 115), f"{EDGE_DIR}/count_chain.py, count_chain.out",
                                   "N = 4 and N = 8, ring of 8 sites, phasing groups of 8. Preparation not counted"),
     "zn_chain_lq_recount_standing": Stated((103, 139), f"{EDGE_DIR}/count_chain.py, count_chain.out",

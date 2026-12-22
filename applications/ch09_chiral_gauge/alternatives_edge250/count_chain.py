@@ -1,9 +1,11 @@
 """Count for a theta ramp on eight sites of the Z_N clock chain (card R4-ch09-N02, 2026-12-21).
 
-The chapter prints 113-147 LQ and about 1e6 T for this alternative. The numbers are item 5 of SUMMARY.md
+The chapter printed 113-147 LQ and about 1e6 T for this alternative. The numbers are item 5 of SUMMARY.md
 (113-147 LQ, 7.6e5-1.15e6 T, at 7 T per Toffoli) and the survey's script for them was not kept. This is a NEW count,
 written from the Hamiltonian of the paper. It does not claim to be the survey's count. It prints its own numbers
 beside the survey's.
+Follow-up card R4-ch09-N02-F (2026-12-22): the chapter and the model now take this count, 79-115 LQ and
+8.425e3-2.838e4 T per sweep at 4 T per Toffoli. The survey's numbers stay here and in SUMMARY.md.
 
 MODEL. The reduced 3-4-5-0 chain of arXiv:2611.06880, Eq. (H-3450): two unconstrained Z_{N^2} registers per site,
 (X_j, Z_j) and (x_j, z_j), with w = exp(2 pi i / N^2), and per site the five terms (each plus h.c.)
@@ -47,8 +49,8 @@ from estimates.common import (t_per_rotation, eps_rot_for, hwp_synth_rotations, 
                               RUS_ANCILLA)
 
 L = 8
-SURVEY_LQ = (113, 147)                 # SUMMARY.md item 5, CH09_ALTERNATIVES["zn_chain_lq"]
-SURVEY_T = (7.6e5, 1.15e6)             # SUMMARY.md item 5, at 7 T per Toffoli, CH09_ALTERNATIVES["zn_chain_t"]
+SURVEY_LQ = (113, 147)                 # SUMMARY.md item 5, CH09_ALTERNATIVES["zn_chain_lq"] until 2026-12-22
+SURVEY_T = (7.6e5, 1.15e6)             # SUMMARY.md item 5, at 7 T per Toffoli, CH09_ALTERNATIVES["zn_chain_t"] until then
 ADDS_PER_SITE = 2 + 4 + 6              # T2, T5, T4
 FOURIER_PER_SITE = 2 + 2 + 2           # T3, T5, T4
 CHIRPS_PER_SITE = 4                    # T4
@@ -145,4 +147,5 @@ if __name__ == "__main__":
           f"{t_shot(4, sweeps_within(4, SURVEY_T[1], 7), 4)[0]:.2e} T (N = 4) and "
           f"{t_shot(6, sweeps_within(6, SURVEY_T[0], 7), 4)[0]:.2e}-{t_shot(6, sweeps_within(6, SURVEY_T[1], 7), 4)[0]:.2e} T (N = 8)")
     print("RESULT: the register of this count is below the survey's by 8 to 34 LQ, and 'about 1e6 T' is some tens of")
-    print("sweeps of this count. The survey's own breakdown is not recovered. The model keeps the survey's numbers.")
+    print("sweeps of this count. The survey's own breakdown is not recovered. The model takes this count, the register")
+    print("and the T of one sweep at 4 T per Toffoli (card R4-ch09-N02-F, 2026-12-22). The survey's numbers stay on record.")

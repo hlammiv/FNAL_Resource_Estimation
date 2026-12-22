@@ -58,6 +58,11 @@ Updated 2026-10-02 for E29 (Ch. 10 verifier fix 1; author approved open item 7):
 priced ancilla budget. 2028 low end 8 link rounds 2.67e4 (was 4 rounds 1.43e4), F* 9.9-15; 2033 low end 12 rounds
 9.85e7 (was 6 rounds 5.23e7, ~880 ancilla > 750), F* 17-56, grid floor 7.8-25 yr. Walls and box values unchanged.
 
+Updated 2026-12-22 for card R4-ch10-N03-F, option (a): the depth inputs are the rebuilt schedule of
+applications/ch10_finite_density/depth_schedule_output.json. 2028: F* 2.2-4.4 (was 9.9-15), 0.56-1.15 s per shot,
+19-38 min per sector, 37-115 min for 2-3 sectors. 2033: F* 17.4-30.7 (was 17.5-56), walls unchanged, depth limit of
+the grid 1.3-4.7 yr (was 0.72-4.7).
+
 Updated 2026-10-05 for the author ruling "Make the QSVT/TPQ route in Ch 10 as well": the 2033 headline is the QSVT/TPQ
 thermal state of Ch. 9 (qsvt_thermal): d_beta 30 at delta_beta 1e-4, 8 rounds at amplitude 0.1 -> 17 filter calls,
 510 queries at 2-4 c_step, reference / phases / reflections < 1e-4: 2.77e9-5.63e9 T ('2.8-5.6e9'); walls 46-94 min
@@ -162,12 +167,15 @@ def test_ranges_on_2028_inputs_propagate():
     assert r.shots == (1e3, 3e3)
     # r25: per sector at the 10-factory baseline, depth-limited at the as-compiled end; since 2026-12-20 at the
     # reaction depth D_R = D_T (1 + Toffoli share of the serial step)
-    d_r = r.intermediates["reaction_depth_2028"][1]
-    # 2026-12-21: D_T is the factory.json band scaled by T_now / T_ref (399,956.8 T, the r25 step)
-    d_t = 40488.90205167576 * r.hard_ops[0] / 399956.82855117304
-    assert _close(d_r, d_t * (1 + r.intermediates["toffoli_layer_share_2028"]["share"]), rel=1e-12)
-    w = max(r.hard_ops[0] * 1e-6, d_r * 1e-5) + 1e-4
-    assert _close(r.wall_time_s[0], 1e3 * w, rel=1e-9) and _close(r.wall_time_s[1], 3e3 * w, rel=1e-9)
+    d_r = r.intermediates["reaction_depth_2028"]
+    # 2026-12-21: D_T is the input band scaled by T_now / T_ref
+    # card R4-ch10-N03-F (2026-12-22): the band is the rebuilt schedule at 243,917.4 T (was 40488.90205167576 at
+    # 399956.82855117304 T, high end only), and the wall is a band over both depth ends
+    d_t = tuple(x * r.hard_ops[0] / 243917.43013178126 for x in (54947.84446732348, 112245.79205707368))
+    share = r.intermediates["toffoli_layer_share_2028"]["share"]
+    assert _close(d_r[0], d_t[0] * (1 + share), rel=1e-12) and _close(d_r[1], d_t[1] * (1 + share), rel=1e-12)
+    w = tuple(max(r.hard_ops[0] * 1e-6, x * 1e-5) + 1e-4 for x in d_r)
+    assert _close(r.wall_time_s[0], 1e3 * w[0], rel=1e-9) and _close(r.wall_time_s[1], 3e3 * w[1], rel=1e-9)
 
 
 # --- gauge group: compiled width (R1) ---------------------------------------
@@ -338,9 +346,14 @@ def test_2028_shots_wall_and_eps_l(r28):
     # r25 (R9): F* = 9.9 at the as-compiled depth, so the box quotes the depth-limited 810.0 s = 13.5 min ("~13.5 min")
     # 2026-12-20: at the reaction depth D_R = D_T + D_M, 882.4 s = 14.7 min ("~14.7 min", was 810.0 s)
     # 2026-12-21 (depth rescaled to the hop's T count): 504.0 s = 8.4 min, still depth-limited at D_R (0.252 s > 0.244 s)
-    assert r28.shots == (2e3, 2e3) and _close(r28.wall_time_s[0], 504.0109219282457, rel=1e-9)   # was 826.31 (arXiv:2612.19261, depth not rescaled), 882.38
-    assert round(r28.wall_time_s[0] / 60, 1) == 8.4 and round(i["wall_per_shot_baseline_s"], 2) == 0.25
-    assert i["wall_per_shot_baseline_s"] > r28.hard_ops[0] * 1e-6 + 1e-4   # depth-limited
+    # card R4-ch10-N03-F (2026-12-22): the rebuilt schedule, one hop at a time. 0.561-1.145 s per shot, depth-limited at
+    # both ends, 1,121-2,290 s = 19-38 min per sector (was 504.0109219282457 s = 8.4 min at 0.25 s)
+    assert r28.shots == (2e3, 2e3)
+    assert _close(r28.wall_time_s[0], 1121.32108038423, rel=1e-9) and _close(r28.wall_time_s[1], 2290.3921791389935, rel=1e-9)
+    assert (round(r28.wall_time_s[0] / 60), round(r28.wall_time_s[1] / 60)) == (19, 38)   # "19--38 min per sector"
+    w_lo, w_hi = i["wall_per_shot_baseline_s"]
+    assert (round(w_lo, 2), round(w_hi, 2)) == (0.56, 1.15)                                # "0.56--1.15 s per shot"
+    assert w_lo > r28.hard_ops[0] * 1e-6 + 1e-4   # depth-limited at both ends
     # R3: 0.1 expected faults in 2.4e5 ops -> eps_l <~ 4.1e-7; the RFI floor suffices
     assert i["faults_per_shot_budget"] == 0.1
     assert _close(i["eps_l_required"], 4.099748e-7, rel=1e-5)   # 2026-12-21 (arXiv:2612.19261): was 3.07404e-7; 2026-12-20: was 2.54735e-7
@@ -578,7 +591,7 @@ def test_2033_wall_time_chain(r33):
     plo, phi = i["wall_single_point_yr"]
     assert (round(plo, 2), round(phi, 2)) == (0.40, 0.82)                 # "0.49--1.0 yr per directly sampled point" (was 0.53--1.1)   # 2026-12-21 (arXiv:2612.19261): was 0.49--1.0
     flo, fhi = i["floor_wall_campaign_yr"]
-    assert (round(flo, 2), round(fhi, 1)) == (0.72, 4.7)                 # "unlimited factories ... 0.72--4.7 yr" (2026-12-21 depth rescale: was 0.97--6.3; 2026-12-20: was 0.95--6.2)
+    assert (round(flo, 1), round(fhi, 1)) == (1.3, 4.7)                  # "unlimited factories ... 1.3--4.7 yr" (card R4-ch10-N03-F: was 0.72--4.7; 2026-12-21 depth rescale: was 0.97--6.3; 2026-12-20: was 0.95--6.2)
     assert fhi < 5                                                       # 2026-12-21: the depth limit fits the window at both ends (was missed at the upper end)
     assert i["campaign_horizon_yr"] == 5
     hlo, hhi = i["horizon_reduction_needed"]
@@ -765,20 +778,22 @@ def test_hop_reading_is_the_paper(a, r28, r33):
 def test_r25_2028_exports_and_sectors(a, r28):
     i = r28.intermediates
     assert i["t_per_shot"] == (243917.43013178126,) * 2   # 2026-12-20: was 392564.83
-    # 2026-12-21 (ruling: rescale): the factory.json band times T_now / T_ref, T_ref the r25 step it was scheduled for
-    assert a.t_depth_2028.value == (26719.289742577264, 40488.90205167576) and a.t_depth_2028_ref_t.lo == 399956.82855117304
-    sc = 243917.43013178126 / 399956.82855117304
-    assert i["depth_scale_2028"] == sc
-    assert _close(i["t_depth_per_shot"][0], 26719.289742577264 * sc, rel=1e-12)
-    assert _close(i["t_depth_per_shot"][1], 40488.90205167576 * sc, rel=1e-12)
+    # 2026-12-21 (ruling: rescale): the input band times T_now / T_ref, T_ref the step it was built for
+    # card R4-ch10-N03-F (2026-12-22): the band is the rebuilt schedule (hop packed, hop serial) at the live step
+    # (was (26719.289742577264, 40488.90205167576) at 399956.82855117304 T, scale 0.610)
+    assert a.t_depth_2028.value == (54947.84446732348, 112245.79205707368) and a.t_depth_2028_ref_t.lo == 243917.43013178126
+    sc = 243917.43013178126 / 243917.43013178126
+    assert i["depth_scale_2028"] == sc == 1.0
+    assert _close(i["t_depth_per_shot"][0], 54947.84446732348 * sc, rel=1e-12)
+    assert _close(i["t_depth_per_shot"][1], 112245.79205707368 * sc, rel=1e-12)
     lo, hi = i["f_star"]
-    assert round(lo, 1) == 9.9 and round(hi) == 15   # the schedule's F* (2026-12-21: was 6.0--9.1 unscaled)
-    assert i["baseline_ok"] == (False, True)
+    assert round(lo, 1) == 2.2 and round(hi, 1) == 4.4   # the schedule's F* (card R4-ch10-N03-F: was 9.9, 15)
+    assert i["baseline_ok"] == (False, False)             # depth-limited at both ends (was (False, True))
     assert i["wall_first_result_s"] is None                               # one-tier 2028 benchmark
     assert i["n_sectors"] == (2, 3)
     w = i["wall_campaign_s"]
-    assert _close(w[0], 2 * 504.0109219282457, rel=1e-9) and _close(w[1], 3 * 504.0109219282457, rel=1e-9)   # 2026-12-21 depth rescale: was 826.31
-    assert (round(w[0] / 60), math.floor(w[1] / 60)) == (17, 25)           # "17--25 min for 2--3 sectors" (2026-12-21 depth rescale: was 28--41)
+    assert _close(w[0], 2 * 1121.32108038423, rel=1e-9) and _close(w[1], 3 * 2290.3921791389935, rel=1e-9)   # card R4-ch10-N03-F: was 2 and 3 x 504.0109219282457
+    assert (round(w[0] / 60), round(w[1] / 60)) == (37, 115)               # "37--115 min for 2--3 sectors": 37.4, 114.5 (card R4-ch10-N03-F: was 17--25)
     assert i["eps_per_sector"][0] == pytest.approx(0.02236, rel=1e-3)     # "2.2% rms at sigma^2 <= 1"
     assert round(100 * i["eps_per_sector"][0], 1) == 2.2
     assert i["factories_for_1yr"][0] < 1e-3                               # never a long run
@@ -786,21 +801,26 @@ def test_r25_2028_exports_and_sectors(a, r28):
 
 def test_r25_2033_exports(a, r33):
     i = r33.intermediates
-    # the factory.json band (2e3-step circuit) scaled by each end's own T ratio; F* 17.5-56 at either end
+    # each input depth scaled by the T ratio to the shot it was built for
+    # card R4-ch10-N03-F (2026-12-22): the rebuilt schedule with the hop packed, F* 17.4-30.7 (was 17.5-56)
     assert i["t_depth_per_shot"] == i["t_depth_per_shot_scaled"]
     s_lo, s_hi = i["depth_scale"]
     assert _close(i["t_depth_per_shot"][0], a.t_depth_2033.value[0] * s_lo, rel=1e-12)
     assert _close(i["t_depth_per_shot"][1], a.t_depth_2033.value[1] * s_hi, rel=1e-12)
     flo, fhi = i["f_star_matched"]
-    assert round(flo) == 17 and round(fhi) == 56                          # "17--56 factories" (2026-12-21: T_ref fixed, was 13--42)
-    assert i["t_depth_ref_t_2033"] == a.t_depth_2033_ref_t.lo == 5520918805.389598
+    assert round(flo) == 17 and round(fhi) == 31                          # "17--31 factories" (card R4-ch10-N03-F: was 17--56)
+    assert (round(flo, 2), round(fhi, 2)) == (17.43, 30.72)
+    assert i["t_depth_ref_t_2033"] == a.t_depth_2033_ref_t.value == (2278261378.0825343, 6482527513.535422)   # card R4-ch10-N03-F: one T count per depth (was 5520918805.389598)
+    assert a.t_depth_2033.value == (74155817.26871, 371912865.2239841)
+    assert (s_lo, s_hi) == (1.0, 1.0)                                     # the stored depths are for the live shots
     xlo, xhi = i["f_star"]                                                # cross-paired export (record)
-    assert round(xlo, 1) == 6.1 and round(xhi) == 160   # 2026-12-21 depth rescale: was 4.6, 119; (arXiv:2612.19261): was 5.5, 145;   # 2026-12-20: was 6.0, 158                   # RV1118-10c: T = 200 / 100 MeV ends (was 8.5, 112)
+    assert round(xlo, 1) == 6.1 and round(xhi) == 87   # card R4-ch10-N03-F: was 6.1, 160; 2026-12-21 depth rescale: was 4.6, 119; (arXiv:2612.19261): was 5.5, 145;   # 2026-12-20: was 6.0, 158                   # RV1118-10c: T = 200 / 100 MeV ends (was 8.5, 112)
     assert i["wall_campaign_s"] == r33.wall_time_s
     assert i["fits_1yr"] == (False, True)                                 # 4.6e4 shots: the low end fits a year (2026-10-10)
     # matched ends (what the chapter quotes): the 10-factory baseline holds at both ends
     assert i["baseline_ok_matched"] == (True, True) and i["baseline_ok"] == (False, True)
-    assert i["fits_1yr_matched"] == (False, True)                         # 2026-10-10: 4.6e4 shots fit a year at the low end
+    assert i["fits_1yr_matched"] == (False, False)                        # card R4-ch10-N03-F: 40 factories for a year at the low end against F* 30.7 (was (False, True) at F* 56)
+    assert i["wall_per_shot_s"] == tuple(t * 1e-6 + 1e-4 for t in i["t_per_shot"])   # T-count limited at both ends: the walls do not move
 
 
 def test_r25_2033_first_result(a, r33):
@@ -822,7 +842,8 @@ def test_r25_2033_first_result(a, r33):
 
 def test_r25_tex_prints_the_new_numbers():
     tex = (Path(m.__file__).resolve().parents[2] / "applications" / "app07_finite_density.tex").read_text()
-    for s in (r"$\gtrsim 8.4\,$min per sector", r"$\gtrsim 17$--$25\,$min", r"$2.2\%$", r"$1.0\times 10^{3}$ (one $T$ row, two reweighted ensembles)",
+    for s in (r"$0.56$--$1.15\,$s per shot (depth-limited)", r"$\gtrsim 19$--$38\,$min per sector", r"$\gtrsim 37$--$115\,$min for 2--3 sectors",   # card R4-ch10-N03-F (2026-12-22): were 0.25 s, 8.4 min, 17--25 min
+              r"with each hop's rotations assumed packed, could saturate $17$--$31$ factories", r"$2.2\%$", r"$1.0\times 10^{3}$ (one $T$ row, two reweighted ensembles)",
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "can keep $9.9$--$15$ magic-state factories busy"
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "The step's T-depth of $2.7$--$4.0\times 10^{4}$"
               r"The shot is depth-limited.", r"$4.6\times 10^{4}$", r"$1.2\times 10^{5}$",
@@ -833,8 +854,8 @@ def test_r25_tex_prints_the_new_numbers():
               # author ruling 2026-10-05: the QSVT/TPQ headline
               r"$2.3$--$6.5\times 10^{9}$", r"$d_\beta\geq 46$", r"$2m+1=17$",
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "or $510$ block-encoding queries"
-              r"first result: $\gtrsim 31$--$62$~d", r"campaign: $\gtrsim 4.0$--$8.0$~yr", r"$0.40$--$0.82$~yr", r"$0.72$--$4.7$~yr",
-              r"$17$--$56$", r"$38$--$108$~min", r"\lesssim 1.5\times 10^{-11}$",
+              r"first result: $\gtrsim 31$--$62$~d", r"campaign: $\gtrsim 4.0$--$8.0$~yr", r"$0.40$--$0.82$~yr", r"$1.3$--$4.7$~yr",   # card R4-ch10-N03-F: was 0.72--4.7
+              r"$17$--$31$", r"$38$--$108$~min", r"\lesssim 1.5\times 10^{-11}$",
               r"$4.4\times 10^{-11}$", r"$230$--$650", r"$23$--$65$ faults", r"a campaign of $26$--$53$~yr", r"$m_q=99$~MeV ($am_q=0.1$)",
               r"$5.4\times 10^{10}$--$1.5\times 10^{11}$", r"2362--2862", r"counted at 7 T per Toffoli since its source gives no Toffoli count", r"at 7 T per Toffoli without clean ancillas",   # RV1118-10c (was 6.7e10--1.4e11)   # V=4^3 row (staggered ruling 2026-11-13; was the V=3^3 '1.8--3.7e10')
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "costs $\sim 8\times 10^{13}$--$4\times 10^{14}$ T per shot" (Gibbs sampler; "four to five orders of magnitude" stays)
@@ -848,7 +869,10 @@ def test_r25_tex_prints_the_new_numbers():
                 r"$8.4\times 10^{13}$--$4.4\times 10^{14}$", r"$7.6\times 10^{12}$", r"$1.3\times 10^{12}$",
                 r"$7.8\times 10^{3}$--$4.2\times 10^{4}$~yr", r"$1.2$--$3.9\times 10^{5}$~yr", r"$1.4\times 10^{5}$",
                 r"$5{,}760$ sampler steps", r"h_\beta", r"BE/bath", r"warm-start", r"$1.2\times 10^{-15}$",
-                r"Gibbs-prep shot"):
+                r"Gibbs-prep shot",
+                # retired 2026-12-22 (card R4-ch10-N03-F): the lost schedule's depths
+                r"$\sim 0.25\,$s per shot", r"$\gtrsim 8.4\,$min", r"$\gtrsim 17$--$25\,$min", r"$17$--$56$", r"$0.72$--$4.7$~yr",
+                r"scaled by the assumed T ratio"):
         assert old not in tex, old
 
 
@@ -863,9 +887,10 @@ def test_r25_chain_reuse_record(r33):
 
 def test_r25_depth_bands_and_t_per_shot_scalar(r28, r33):
     t28, d28 = r28.intermediates["t_per_shot"], r28.intermediates["t_depth_per_shot"]
-    assert (round(d28[0], -2), round(d28[1], -2)) == (1.63e4, 2.47e4)   # 2026-12-21 depth rescale: was 2.67e4, 4.05e4
+    assert (round(d28[0], -2), round(d28[1], -2)) == (5.49e4, 1.122e5)   # card R4-ch10-N03-F: was 1.63e4, 2.47e4; 2026-12-21 depth rescale: was 2.67e4, 4.05e4
     d33 = r33.intermediates["t_depth_per_shot"]
-    assert _close(d33[0] / r33.intermediates["depth_scale"][0], 98454105.32846098, rel=1e-12)
+    assert _close(d33[0] / r33.intermediates["depth_scale"][0], 74155817.26871, rel=1e-12)   # card R4-ch10-N03-F: was 98454105.32846098
+    assert _close(d33[1] / r33.intermediates["depth_scale"][1], 371912865.2239841, rel=1e-12)
     assert t28[0] == r28.intermediates["t_per_shot_value"]
     assert r33.intermediates["t_per_shot"] == r33.intermediates["t_per_shot_range"]
     assert r33.intermediates["t_per_shot_value"] == r33.intermediates["t_per_shot_range"][0]
@@ -989,44 +1014,78 @@ def test_n02_subgroup_truncation_is_a_record(a, r33):
 
 
 def test_n03_depth_schedule_output(a, r28, r33):
-    """Card R4-ch10-N03: the re-derived T-depth is stored, differs from the archived band, and the model keeps
-    the archived values."""
+    """Cards R4-ch10-N03 and R4-ch10-N03-F: the re-derived T-depth is stored and differs from the archived band.
+    Since 2026-12-22 (N03-F, option (a)) the model inputs are the stored depths: the packed and the serial hop at
+    2028, the packed hop at 2033."""
     d = _json("depth_schedule_output.json")
-    assert d["card"] == "R4-ch10-N03"
-    # the model inputs are untouched and their tags say where the comparison is
-    assert a.t_depth_2028.value == (26719.289742577264, 40488.90205167576)
-    assert a.t_depth_2033.value == (98454105.32846098, 315713175.1043646)
+    assert d["card"] == "R4-ch10-N03" and d["adopted"]["card"] == "R4-ch10-N03-F" and d["adopted"]["option"] == "a"
+    # the model inputs are the record's values (was: the archived values, untouched), tagged Assumed for the packing
+    s28 = d["2028"]["ends"]["shot"]["schedules"]
+    lo, hi = d["2033"]["ends"]["low"], d["2033"]["ends"]["high"]
+    assert a.t_depth_2028.value == (s28["link_parallel_packed_hop"]["t_depth"], s28["link_parallel"]["t_depth"])
+    assert a.t_depth_2028_ref_t.lo == d["2028"]["ends"]["shot"]["t_per_shot"]
+    assert a.t_depth_2033.value == (lo["schedules"]["link_parallel_packed_hop"]["t_depth"],
+                                    hi["schedules"]["link_parallel_packed_hop"]["t_depth"])
+    assert a.t_depth_2033_ref_t.value == (lo["t_per_shot"], hi["t_per_shot"])
     for t in (a.t_depth_2028, a.t_depth_2033):
-        assert t.prov is c.Provenance.ASSUMED and "R4-ch10-N03" in t.note and "depth_schedule_output.json" in t.src
+        assert t.prov is c.Provenance.ASSUMED and "R4-ch10-N03-F" in t.note and "depth_schedule_output.json" in t.src
+        assert "packing widths are not shown for this register" in t.note
+    for t in (a.t_depth_2028_ref_t, a.t_depth_2033_ref_t):
+        assert t.prov is c.Provenance.ASSUMED and "R4-ch10-N03-F" in t.note and "depth_schedule_output.json" in t.src
+    # the archived values stay on record, in the tags and in the stored file
+    assert "26719.289742577264, 40488.90205167576" in a.t_depth_2028.note and "399956.82855117304" in a.t_depth_2028.note
+    assert "315713175.1043646" in a.t_depth_2033.note and "5520918805.389598" in a.t_depth_2033.note
+    assert d["2028"]["archived"]["t_depth"] == [26719.289742577264, 40488.90205167576]
+    assert d["2033"]["archived"]["t_depth"] == [98454105.32846098, 315713175.1043646]
+    assert (d["2028"]["archived"]["ref_t"], d["2033"]["archived"]["ref_t"]) == (399956.82855117304, 5520918805.389598)
+    assert [round(x, 1) for x in d["2028"]["archived"]["f_star"]] == [9.9, 15.0]
+    assert [round(x, 1) for x in d["2033"]["archived"]["f_star"]] == [17.5, 56.1]
     # each archived depth is a + b t_rot at the tolerance of the circuit it was built for
     assert d["2028"]["archived"]["low"]["decompositions"] == [[816.5, 9791]]
     assert d["2028"]["archived"]["high"]["decompositions"] == [[1708.5, 5067]]
     assert d["2033"]["archived"]["low"]["decompositions"] == [[1202.5, 14779]]
     assert d["2033"]["archived"]["high"]["decompositions"] == [[4994.5, 14779]]
     t28 = d["2028"]["archived"]["t_rot_reference"]
-    assert _close(9791 + 816.5 * t28, a.t_depth_2028.lo, rel=1e-10) and _close(5067 + 1708.5 * t28, a.t_depth_2028.hi, rel=1e-10)
+    assert _close(9791 + 816.5 * t28, 26719.289742577264, rel=1e-10) and _close(5067 + 1708.5 * t28, 40488.90205167576, rel=1e-10)
     # 2028: quick recomputation of the step schedule
     ds = _load_script("depth_schedule")
+    assert ds.ARCHIVED_DEPTH == {"2028": (26719.289742577264, 40488.90205167576), "2033": (98454105.32846098, 315713175.1043646)}
     sd = ds.step_depths(a, 2, 2, 1, r28.intermediates["eps_rot"], a.n_anc_2028.lo)
     e = d["2028"]["ends"]["shot"]
     assert (sd["plaquette_classes"], sd["hop_matchings"], sd["hops_at_once"], sd["hop_rounds"]) == (2, 4, 1, 8)
+    assert sd["ancilla_for_all_matchings"] == 152                      # the archived band needs two hops at once
     for k in ("serial", "link_parallel", "link_parallel_packed_hop"):
         assert _close(sd[k], e["schedules"][k]["t_depth"], rel=1e-9)
     f = {k: v["f_star"] for k, v in e["schedules"].items()}
     assert _close(f["serial"], 1.35, abs_=0.01) and _close(f["link_parallel"], 2.17, abs_=0.01)
     assert _close(f["link_parallel_packed_hop"], 4.44, abs_=0.01)
-    assert max(f.values()) < r28.intermediates["f_star"][0]            # no schedule here reaches the model's 9.9
-    assert _close(e["schedules"]["link_parallel"]["wall_per_shot_s_model"], r28.intermediates["wall_per_shot_baseline_s"], rel=1e-9)
+    assert max(f.values()) < d["2028"]["archived"]["f_star"][0]        # no schedule here reaches the archived 9.9
+    assert r28.intermediates["f_star"] == (f["link_parallel"], f["link_parallel_packed_hop"])   # the model's F* is the record's
+    # the model's wall is the record's wall for the two adopted schedules (0.561 and 1.145 s)
+    w = r28.intermediates["wall_per_shot_baseline_s"]
+    assert _close(e["schedules"]["link_parallel_packed_hop"]["wall_per_shot_s_if_used"], w[0], rel=1e-9)
+    assert _close(e["schedules"]["link_parallel"]["wall_per_shot_s_if_used"], w[1], rel=1e-9)
+    assert _close(e["schedules"]["link_parallel"]["wall_per_shot_s_model"], w[1], rel=1e-9)
     # 2033: pinned
-    lo, hi = d["2033"]["ends"]["low"], d["2033"]["ends"]["high"]
     assert (lo["step"]["plaquette_classes"], lo["step"]["hop_rounds"], hi["step"]["hop_rounds"]) == (4, 6, 12)
     assert (lo["step"]["hop_rounds_packed"], hi["step"]["hop_rounds_packed"]) == (12, 24)
+    assert (lo["step"]["ancilla"], hi["step"]["ancilla"]) == (750, 250)
     assert _close(lo["schedules"]["link_parallel"]["f_star"], 6.48, abs_=0.01)
     assert _close(hi["schedules"]["link_parallel"]["f_star"], 3.30, abs_=0.01)
     assert _close(lo["schedules"]["link_parallel_packed_hop"]["f_star"], 30.7, abs_=0.1)
     assert _close(hi["schedules"]["link_parallel_packed_hop"]["f_star"], 17.4, abs_=0.1)
     assert _close(lo["t_per_shot"], r33.intermediates["t_per_shot"][0], rel=1e-9)   # the stored file is for the live model
     assert _close(hi["t_per_shot"], r33.intermediates["t_per_shot"][1], rel=1e-9)
+    fm = r33.intermediates["f_star_matched"]
+    assert _close(fm[0], hi["schedules"]["link_parallel_packed_hop"]["f_star"], rel=1e-12)
+    assert _close(fm[1], lo["schedules"]["link_parallel_packed_hop"]["f_star"], rel=1e-12)
+    # with the packed hop the shot is T-count limited at both ends, so the record's wall is the model's serial wall
+    for end, k in ((lo, 0), (hi, 1)):
+        v = end["schedules"]["link_parallel_packed_hop"]
+        assert _close(v["wall_per_shot_s_if_used"], r33.intermediates["wall_per_shot_s"][k], rel=1e-12)
+        assert _close(v["wall_per_shot_s_if_used"], end["t_per_shot"] * 1e-6 + 1e-4, rel=1e-12)
+    # option (b), not taken: with each hop serial inside the shot would be depth-limited
+    assert lo["schedules"]["link_parallel"]["wall_per_shot_s_if_used"] > r33.intermediates["wall_per_shot_s"][0]
 
 
 def test_n04_adiabatic_step_range_is_recorded_as_an_assumption():

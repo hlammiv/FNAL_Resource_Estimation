@@ -208,17 +208,19 @@ def test_2028_slope_two_times(a, r28):
 
 
 def test_2028_depth_exports(a, r28):
-    # R9: one tier; T-depth from factory.json (banked 5.4e3-7.0e3 at 12 steps) x 3.3 unreduced (RV1118-8d), scaled to
-    # 20 steps, F* 24-31 >= 10
+    # R9: one tier. Card R4-ch08-N02-F (2026-12-22): the T-depth is the re-derived range of the 20-step shot with 30
+    # and 29 rotations in flight, 28,779-30,929, F* 29-31 >= 10. Was factory.json (banked 5.4e3-7.0e3 at 12 steps)
+    # x 3.3 unreduced (RV1118-8d), scaled to 20 steps: 2.97e4-3.85e4, printed '3.0e4-3.9e4', F* 23-30
     i = r28.intermediates
     assert i["t_per_shot"] == r28.hard_ops
-    _close(i["t_depth_per_shot"][0], 5.4e3 * 3.3 * 20 / 12, 1e-12)   # 2.97e4
-    _close(i["t_depth_per_shot"][1], 7.0e3 * 3.3 * 20 / 12, 1e-12)   # 3.85e4, box '3.0e4-3.9e4'
-    assert (sci(i["t_depth_per_shot"][0]), sci(i["t_depth_per_shot"][1])) == (("3", 4), ("3.9", 4))
+    _close(i["t_depth_per_shot"][0], 28779.06, 1e-12)
+    _close(i["t_depth_per_shot"][1], 30929.25, 1e-12)                # the 2028 benchmark '2.9e4-3.1e4'
+    assert (sci(i["t_depth_per_shot"][0]), sci(i["t_depth_per_shot"][1])) == (("2.9", 4), ("3.1", 4))
     assert i["t_depth_per_shot"] == i["t_depth_scaled"]
-    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (23, 30)   # 'F* = 23-30' (24-31 at 7 T)
+    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (29, 31)   # 'F* = 29-31' (was 23-30, card R4-ch08-N02-F)
     assert i["baseline_ok"] == (True, True)
-    _close(i["floor_wall_s"][0], i["slope_shots_full_equiv"] * 2.97e4 * 1e-5, 1e-12)
+    _close(i["floor_wall_s"][0], i["slope_shots_full_equiv"] * 28779.06 * 1e-5, 1e-12)
+    _close(i["floor_wall_s"][1], i["slope_shots_full_equiv"] * 30929.25 * 1e-5, 1e-12)
     assert i["wall_first_result_s"] is None
     _close(i["wall_campaign_s"], r28.wall_time_s[0], 1e-12)
     assert i["factories_for_1yr"][0] < 1
@@ -974,7 +976,7 @@ def test_ruling_2026_10_11_text_hooks():
     assert "3.3" not in box28 and "reduction" not in box28
     assert r"$1.8\times 10^{4}$ at each of two times" in box28 and r"$\lesssim 1\times 10^{-7}$" in box28
     assert r"$\sim 6.7$ h per parameter point \\" in box28
-    assert r"$3.0\times 10^{4}$--$3.9\times 10^{4}$ ($F^*=23$--$30$)" in box28
+    assert r"$2.9\times 10^{4}$--$3.1\times 10^{4}$ ($F^*=29$--$31$)" in box28       # card R4-ch08-N02-F, 2026-12-22
     assert r"would bring the 2028 benchmark to $2.7\times 10^{5}$ T" in tex and r"$96\%$ of $c_{\rm site}$" in tex
     assert "the 2028 benchmark takes $20$ steps" in tex
     assert r"$5.4\times 10^{4}$ queries over the $N_{\rm bin}=7$ bins" in tex and r"on a $10$-temperature scan; $\Delta n$ to $\pm 3\times 10^{-3}$ in $7$ $k_z$ bins ($k_y{=}0$) at each" in tex   # RN-P2-05 2026-11-14: bins labelled k_z at k_y=0
@@ -1079,8 +1081,9 @@ def test_ruling_2026_12_19_second_order_field_basis_form(a, r28):
 
 
 def test_ruling_2026_12_19_workspace_is_fourier_transform_workspace(a, r28):
-    """R3: the 30 ancillas are the AND ancillas of the QFTs. The count stays 30, the register 174, and the T-depth
-    input is unchanged. The circuit's own depths are records."""
+    """R3: the 30 ancillas are the AND ancillas of the QFTs. The count stays 30 and the register 174. The circuit's
+    own depths are records. The ruling kept the T-depth input. Card R4-ch08-N02-F (2026-12-22) reversed that: the
+    input is now the re-derived range, which holds the circuit's two rotation-layer depths."""
     i = r28.intermediates
     n = a.n_anc_2028
     assert n.value == 30 and n.prov is Provenance.STATED
@@ -1088,11 +1091,13 @@ def test_ruling_2026_12_19_workspace_is_fourier_transform_workspace(a, r28):
     assert "was '~30 ancilla: Trotter control, basin projector'" in n.note        # the superseded label, kept
     assert i["n_anc"] == 30 and i["lq"] == 174 == i["system_qubits"] + 30
     assert (i["lq_one_ancilla"], i["lq_one_ancilla_per_site"]) == (145, 180)
-    # the factory.json input and the depth the walls use did not move
-    assert a.t_depth_2028.value == (5.4e3, 7.0e3) and a.t_depth_2028_ref_steps.value == 12
-    _close(i["t_depth_scaled"][0], 29700.0, 1e-12)
-    _close(i["t_depth_scaled"][1], 38500.0, 1e-12)
+    # the depth input: the re-derived range since card R4-ch08-N02-F (2026-12-22). Was the factory.json input
+    # (5.4e3, 7.0e3) at 12 steps, 29,700-38,500 scaled, which this ruling had kept
+    assert a.t_depth_2028.value == (28779.06, 30929.25) and a.t_depth_2028_ref_steps.value == 20
+    _close(i["t_depth_scaled"][0], 28779.06, 1e-12)
+    _close(i["t_depth_scaled"][1], 30929.25, 1e-12)
     assert i["t_depth_per_shot"] == i["t_depth_scaled"]
+    assert i["t_depth_scaled"][0] <= i["t_depth_circuit"][0] <= i["t_depth_circuit"][1] <= i["t_depth_scaled"][1]
     # the circuit's depths: records with a source, used by no wall
     for f in (a.t_depth_circuit_unlimited_2028, a.rotation_layers_circuit_2028):
         assert f.prov is Provenance.ASSUMED and f.src == "circuits/ch08_scalar_bubble/counts.json"
@@ -1101,8 +1106,9 @@ def test_ruling_2026_12_19_workspace_is_fourier_transform_workspace(a, r28):
     _close(i["t_depth_circuit"][0], 1322 * i["t_per_rotation"], 1e-12)       # 28,823 with 30 rotations in flight
     _close(i["t_depth_circuit"][1], 1369 * i["t_per_rotation"], 1e-12)       # 29,847 with 29
     assert [round(x) for x in i["t_depth_circuit"]] == [28823, 29847]
-    assert [round(x, 3) for x in i["t_depth_circuit_over_input_low"]] == [0.970, 1.005]
-    assert [round(x, 3) for x in i["t_depth_circuit_unlimited_over_input"]] == [0.563, 0.435]
+    # repinned by card R4-ch08-N02-F (2026-12-22): were [0.970, 1.005] and [0.563, 0.435] at the old input
+    assert [round(x, 3) for x in i["t_depth_circuit_over_input_low"]] == [1.002, 1.037]
+    assert [round(x, 3) for x in i["t_depth_circuit_unlimited_over_input"]] == [0.582, 0.541]
     moved = replace(a, rotation_layers_circuit_2028=m.Assumed((2000, 3000)), t_depth_circuit_unlimited_2028=m.Assumed(5e4))
     r = m.model(moved, "2028")
     assert r.wall_time_s == r28.wall_time_s and r.hard_ops == r28.hard_ops and r.lq == r28.lq
@@ -1291,8 +1297,10 @@ def test_ruling_2026_12_20_measurement_time_couplings_boundary(a, r28):
     assert i["meas_layers"] == 240 and i["meas_layers_early"] == 120 and i["family_8x8_nphi8_meas_layers"] == 72
     _close(i["reaction_depth_per_shot"][0], i["t_depth_per_shot"][0] + 240, 1e-12)
     _close(i["reaction_depth_per_shot"][1], i["t_depth_per_shot"][1] + 240, 1e-12)
-    assert tuple(round(x, 1) for x in i["f_star_reaction"]) == (23.1, 29.9)   # (23.5, 30.4) at 7 T
-    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (23, 30)          # printed F*, N_T / D_T
+    # repinned by card R4-ch08-N02-F (2026-12-22): were (23.1, 29.9) and (23, 30) at the old T-depth input
+    assert tuple(round(x, 1) for x in i["f_star_reaction"]) == (28.8, 30.9)
+    assert [round(x, 2) for x in i["reaction_depth_per_shot"]] == [29019.06, 31169.25]   # the QAC record reads the upper end
+    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (29, 31)          # printed F*, N_T / D_T
     assert min(i["f_star_reaction"]) > 10
     _close(i["slope_wall_min_with_measurement_layers"], i["slope_wall_min"], 1e-12)
     _close(r28.wall_time_s[0], i["slope_wall_min"] * 60, 1e-12)
@@ -1321,6 +1329,8 @@ def test_ruling_2026_12_20_text():
 # No exported number moved. The audit files behind the T-depths (factory.json, shot_audit.json) and the scratch file
 # behind the mixing band (ch8_heur) are not on disk. What the repository can derive again is stored under
 # applications/ch08_baryogenesis/ and compared here with the inputs.
+# Card R4-ch08-N02-F (2026-12-22, option (a)) then moved one input: t_depth_2028 takes the re-derived range of the
+# N02 record. The 2028 T-depth, F*, depth bound and reaction depth moved with it. The wall time did not.
 
 RECORDS = __import__("pathlib").Path(__file__).resolve().parents[2] / "applications" / "ch08_baryogenesis"
 
@@ -1356,24 +1366,28 @@ def test_rotation_layer_depth_rule():
 
 
 def test_card_n02_t_depth_2028_record(a, r28):
-    """Card R4-ch08-N02: the 2028 T-depth input (factory.json) against the step structure and the built circuit.
-    The lower end agrees. The upper end is not reproduced. The input is unchanged."""
+    """Card R4-ch08-N02 (2026-12-21): the 2028 T-depth input of that date (factory.json) against the step structure
+    and the built circuit. Its lower end agreed and its upper end was not reproduced. Card R4-ch08-N02-F
+    (2026-12-22, option (a)): the input is now the derived range and the former input is a record."""
     i = r28.intermediates
-    assert a.t_depth_2028.value == (5.4e3, 7.0e3)
-    _close(i["t_depth_per_shot"][0], 29700.0, 1e-12)
-    _close(i["t_depth_per_shot"][1], 38500.0, 1e-12)
-    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (23, 30)          # printed, unchanged
+    # repinned by card R4-ch08-N02-F: were (5.4e3, 7.0e3) at 12 steps, 29,700-38,500 scaled, F* (23, 30)
+    assert a.t_depth_2028.value == (28779.06, 30929.25) and a.t_depth_2028_ref_steps.value == 20
+    _close(i["t_depth_per_shot"][0], 28779.06, 1e-12)
+    _close(i["t_depth_per_shot"][1], 30929.25, 1e-12)
+    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (29, 31)          # printed
+    assert [round(x, 1) for x in i["f_star"]] == [29.0, 31.2]
     # the step structure, 30 and 29 rotations in flight
     assert i["n_rot_per_step"] == 55 * 36 == 1980
     _close(i["t_depth_step_structure"][0], 20 * 66 * i["t_per_rotation"], 1e-12)
     _close(i["t_depth_step_structure"][1], 20 * 69 * i["t_per_rotation"], 1e-12)
     assert [round(x) for x in i["t_depth_step_structure"]] == [28779, 30087]
-    assert [round(x, 3) for x in i["t_depth_step_structure_over_input"]] == [0.969, 0.781]
-    assert [round(x, 1) for x in i["t_depth_input_mean_rotations_in_flight"]] == [22.4, 29.1]
+    # repinned by card R4-ch08-N02-F: were [0.969, 0.781] and [22.4, 29.1] at the old input
+    assert [round(x, 3) for x in i["t_depth_step_structure_over_input"]] == [1.000, 0.973]
+    assert [round(x, 1) for x in i["t_depth_input_mean_rotations_in_flight"]] == [27.9, 30.0]
     # the stored record
     s = _stored("tdepth/tdepth_results.json")
     y = s["y2028"]
-    assert s["cards"] == ["R4-ch08-N02", "R4-ch08-N03", "R4-ch08-N04"] and y["card"] == "R4-ch08-N02"
+    assert s["cards"] == ["R4-ch08-N02", "R4-ch08-N03", "R4-ch08-N04", "R4-ch08-N02-F"] and y["card"] == "R4-ch08-N02"
     b = y["by_rotations_in_flight"]
     for k, n in (("30", 0), ("29", 1)):
         _close(b[k]["step_structure_t_depth"], i["t_depth_step_structure"][n], 1e-12)
@@ -1382,20 +1396,47 @@ def test_card_n02_t_depth_2028_record(a, r28):
     assert [round(b[k]["circuit_slot_schedule_t_depth"]) for k in ("30", "29")] == [29731, 30929]
     lo, hi = y["derived_band"]
     assert (round(lo), round(hi)) == (28779, 30929)
-    assert lo <= i["t_depth_per_shot"][0] <= hi < i["t_depth_per_shot"][1]     # lower end inside, upper end outside
-    assert y["verdict"]["low_end"] == "agrees" and y["verdict"]["high_end"] == "differs"
-    assert [round(x) for x in y["derived_f_star"]] == [29, 31]                 # against the printed 23-30
-    n = y["input_note_check"]
+    # the model input is the derived band, stored to two decimals
+    assert a.t_depth_2028.value == (round(lo, 2), round(hi, 2))
+    _close(i["t_depth_per_shot"][0], lo, 1e-6)
+    _close(i["t_depth_per_shot"][1], hi, 1e-6)
+    assert y["model_input_scaled"] == list(i["t_depth_per_shot"])
+    for n in (0, 1):
+        _close(y["model_f_star"][n], i["f_star"][n], 1e-12)
+        _close(y["model_input_over_derived"][n], 1.0, 1e-6)
+    assert [round(x) for x in y["derived_f_star"]] == [29, 31]                 # the printed 29-31
+    assert [round(x, 1) for x in y["derived_f_star"]] == [29.0, 31.2]
+    # the former input, kept as a record: lower end inside the derived band, upper end outside
+    o = y["former_input"]
+    assert o["per_ref_steps"] == [5.4e3, 7.0e3] and o["ref_steps"] == 12 and o["reduction"] == 3.3
+    _close(o["scaled"][0], 29700.0, 1e-12)
+    _close(o["scaled"][1], 38500.0, 1e-12)
+    assert [round(x) for x in o["f_star"]] == [23, 30]                         # printed until 2026-12-22
+    assert lo <= o["scaled"][0] <= hi < o["scaled"][1]
+    assert y["verdict"]["former_low_end"] == "agrees" and y["verdict"]["former_high_end"] == "differs"
+    assert y["verdict"]["model_input"] == "is the derived band"
+    n = o["note_check"]
     assert round(n["low_end_from_note"]) == 5364 and abs(n["low_end_ratio"] - 1) < 0.01     # ceil(1980/29) x 21.38 x 12 / 3.3
     assert round(n["high_end_rotation_layers_per_step"]) == 90 and round(n["high_end_rotations_in_flight"]) == 22
-    assert (y["largest_in_flight_at_or_above_input_high"], y["smallest_in_flight_at_or_below_input_high"]) == (22, 23)
+    assert (o["largest_in_flight_at_or_above_high"], o["smallest_in_flight_at_or_below_high"]) == (22, 23)
     assert y["circuit"] == {"instance": "bubble_6x6_nphi16", "n_rot": 39600, "n_toffoli": 4320, "n_t_fixed": 15840,
                             "exact_gate_layers": 720.0, "rotation_layers_no_limit": 740}
-    # the tag says what is and is not on record
+    # the tag says where the value comes from and what it replaced
     t = a.t_depth_2028
-    assert t.prov is Provenance.ASSUMED and "not on disk" in t.src and "R4-ch08-N02" in t.src
-    assert "tdepth/derive_tdepth.py" in t.src and "no derivation on record" in t.src
-    assert "The upper end differs" in t.note and t.note.endswith("Value unchanged")
+    assert t.prov is Provenance.ASSUMED and t.src.startswith("applications/ch08_baryogenesis/tdepth/derive_tdepth.py")
+    assert "R4-ch08-N02-F" in t.src and "2026-12-22" in t.src and "not on disk" in t.src
+    assert "y2028.derived_band" in t.note and "R4-ch08-N02-F" in t.note
+    assert "Was (5.4e3, 7.0e3) per 12-step shot" in t.note and "29,700-38,500" in t.note     # the old value, on record
+    assert "reverses the rulings of 2026-12-19 and 2026-12-21" in t.note
+    assert "R4-ch08-N02-F" in a.t_depth_2028_ref_steps.note and "Was 12" in a.t_depth_2028_ref_steps.note
+    # the walls did not move: F* stays above 10, so the T supply sets each shot
+    assert round(i["slope_wall_min"] / 60, 1) == 6.7 and i["baseline_ok"] == (True, True)
+    _close(r28.wall_time_s[0], i["slope_wall_min"] * 60, 1e-12)
+    old = replace(a, t_depth_2028=m.Assumed((5.4e3 * 3.3, 7.0e3 * 3.3)), t_depth_2028_ref_steps=m.Assumed(12))
+    r_old = m.model(old, "2028")
+    _close(r_old.intermediates["t_depth_per_shot"][0], 29700.0, 1e-12)
+    _close(r_old.intermediates["t_depth_per_shot"][1], 38500.0, 1e-12)
+    assert r_old.wall_time_s == r28.wall_time_s and r_old.hard_ops == r28.hard_ops and r_old.lq == r28.lq
     # a fresh derivation gives the stored file (needs the circuit builder)
     if not (CIRCUIT / "build.py").is_file():
         pytest.skip("circuits/ not beside the package (paper-tree layout)")

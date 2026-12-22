@@ -2,6 +2,12 @@
 applications/app10_collider_physics.tex, the 2026-08-28/29 rewrite (in-tree since 2026-09-29; author
 rulings on its framing and instances in ch6_rewrite/CHANGE_MAP.md).
 
+Card R4-ch06-N03-F (2026-12-22, accepted option "Take 6 U_mul per plaquette in the depth"): the high end of
+depth_step_const_2033 is 3575 Toffoli layers (was 5495), the value applications/ch06_collider/depth_outside_hop.json
+derives at the 6 U_mul per plaquette the T-count uses. High-end shot 85,184 -> 85,103 s (0.1%), first result
+241.0 -> 240.8 d, campaign 42.76 -> 42.71 yr, fragmentation 3239 -> 3236 yr. The printed 8.5e4 s, 240 d, 43 yr and
+3200 yr stay. The campaign's ratio to the five-year window is 8.54 (was 8.55), printed 8.5x (was 8.6x).
+
 Records of the referee round of 2026-12-21 (cards R4-ch06-N01 to N11). One exported number moves, by card N11
 (accepted option "Set the factor to one and rerun the model"): the static-dipole rate is 2|Im V| = kappa r^2
 (arxiv_1612_07248 Eqs. (10) and (12)), not kappa r^2 / 3, so static_colour_factor 1/3 -> 1. Static dipole: 653 -> 292
@@ -699,16 +705,19 @@ class Assumptions:
                                             src="factory.json")
     depth_link_rot_2033: Tagged = Assumed((205, 613), "RECORD since 2026-12-21: rotation layers per link per step of the "
                                                       "retired draft hop, same schedule", src="factory.json")
-    depth_step_const_2033: Tagged = Assumed((874, 5495), "per-step Toffoli layers outside the hop: electric 152, magnetic "
-                                                         "718 to 5,336, mass 4 to 7. Re-derived from groups.py (card "
+    depth_step_const_2033: Tagged = Assumed((874, 3575), "per-step Toffoli layers outside the hop: electric 152, magnetic "
+                                                         "718 to 3,416, mass 4 to 7. Re-derived from groups.py (card "
                                                          "R4-ch06-N03, 2026-12-21, applications/ch06_collider/"
                                                          "depth_outside_hop.py): the electric 152, the mass 4 to 7 and the high "
-                                                         "magnetic 5,336 follow, the last at 12 U_mul per plaquette, the printed "
-                                                         "table value. At the 6 the model counts since card CIRC1118-1 "
-                                                         "(2026-11-18) the high magnetic is 3,416 and the high end 3,575. The "
-                                                         "value is kept. The difference is 0.1% of the high-end shot time. The "
-                                                         "low magnetic 718 has no derivation on record: the repository holds no "
-                                                         "depth of the Sigma(72x3) primitives. From factory.json, not on disk",
+                                                         "magnetic 3,416 follow, the last at the 6 U_mul per plaquette the "
+                                                         "T-count uses since card CIRC1118-1 (2026-11-18). Card R4-ch06-N03-F "
+                                                         "(2026-12-22, accepted option 'Take 6 U_mul per plaquette in the "
+                                                         "depth'): the high end was 5,495, with the high magnetic 5,336 at "
+                                                         "the 12 U_mul of the printed table. The depth and the T-count now "
+                                                         "describe the same circuit. The high-end shot time moves by 0.1% "
+                                                         "(85,184 s to 85,103 s). The low magnetic 718 has no derivation on "
+                                                         "record: the repository holds no depth of the Sigma(72x3) "
+                                                         "primitives. It is from factory.json, not on disk",
                                             src="applications/ch06_collider/depth_outside_hop.json")
     erasure_on_path_packed_2028: Tagged = Assumed(
         60 / 71,

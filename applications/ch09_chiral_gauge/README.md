@@ -5,7 +5,10 @@ Wilson slab (2028, `inflow_2028/`) and the gauged 3-4-5-0 ladder at 48 x 4 (2033
 the survey of alternatives in `alternatives_edge250/`. The 3+1D register counts and the sizes of the classical
 mirror study are in `registers_3p1d/` (referee round of 2026-12-21, which also added `inflow_2028/v10_level_spacing.py`,
 `ladder_2033/shots_omega.py`, `ladder_2033/ed_state_count.py` and `alternatives_edge250/count_chain.py`, each with a
-stored output, and `CH09_RECORD_CHECKS` in the model). The rest of this file documents the retired instances, which
+stored output, and `CH09_RECORD_CHECKS` in the model). Since the follow-up of 2026-12-22 (cards R4-ch09-N02-F and
+R4-ch09-N05-F) the model takes two of these script values: the clock chain is 79-115 LQ and 8.4e3-2.8e4 T per sweep
+(was 113-147 LQ and about 1e6 T), and the ramp time times the level spacing is 1.95 (was 1.6, the 16-sweep product).
+No benchmark row moves. The rest of this file documents the retired instances, which
 the model keeps as records (`instance_2028 = "domain_wall"`, `instance_2033 = "su2_higgs"`, `PUBLISHED_RECORD`).
 Since the ruling of 2026-12-20 the two headline instances count every Toffoli at 4 T, a temporary AND into a counted
 ancilla erased by measurement (`headline_toffoli_convention = "and"`), and the 2028 walls add one measurement layer

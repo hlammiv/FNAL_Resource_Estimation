@@ -35,4 +35,5 @@ this count, N = 4 to 8: 79-115 LQ (103-139 with the standing phasing ancilla), p
    the survey's T range is 58-88 sweeps at N = 4 and 18-27 at N = 8, at the survey's 7 T per Toffoli
    at 4 T per Toffoli the same sweeps cost 5.26e+05-8.04e+05 T (N = 4) and 5.44e+05-8.23e+05 T (N = 8)
 RESULT: the register of this count is below the survey's by 8 to 34 LQ, and 'about 1e6 T' is some tens of
-sweeps of this count. The survey's own breakdown is not recovered. The model keeps the survey's numbers.
+sweeps of this count. The survey's own breakdown is not recovered. The model takes this count, the register
+and the T of one sweep at 4 T per Toffoli (card R4-ch09-N02-F, 2026-12-22). The survey's numbers stay on record.

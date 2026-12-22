@@ -42,7 +42,7 @@ what_this_does_not_show:
   - QLX schedules the classically controlled gates with no wait for the measurement outcome. The QLX run time is not corrected for that.
 
 finding_notes:
-  logical_qubits: The circuit file holds the 106 qubits that the source states for the shot at D = 600. They are 40 mode qubits, 10 index qubits, 37 workspace qubits, 13 qubits for the phase-gradient state, one test qubit and five address qubits. The model also provisions a band of 120 to 170 qubits.
+  logical_qubits: The circuit file holds the 106 qubits that the source states for the shot at D = 600. They are 40 mode qubits, 10 index qubits, 37 workspace qubits, 13 qubits for the phase-gradient state, one test qubit and five address qubits.
   hard_operations: The reported figure is the model's. The estimator's counts fold to the circuit's own figure, which is lower because the circuit's rotation tree has 19 angles where the model counts 31.
   runtime_seconds: The source's figure follows from its reaction depth, at ten microseconds per layer of T gates or of erasure measurements. For the depth of the circuit as built the model records 0.253 s. The estimator schedules lattice surgery at the code distance it selects and counts each measurement as one logical step.
 

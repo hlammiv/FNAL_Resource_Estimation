@@ -37,7 +37,8 @@ INPUTS AND SOURCES
   N_orb: sd 6, pf 10, jj44 11, jj55 16, Mo/Ru 27=11+16, He-4 10   Stated app11:90,131,156,122
   4 qubits per spatial orbital        Stated app11:79 (eq:Nq11, JW second quantization)
   HO ladder: (e+1)(e+2)(e+3)/6 spatial orbitals; chapter quotes 165 (286) at e_max=8 (10)
-  N_anc = 50-150 (2033), 80-130 (2028)  Stated app11:85, app11:126
+  N_anc = 38-60 (2033), 51-66 (2028)  COMPUTED, workspace/workspace_count.json (card R4-ch03-N08-F, 2026-12-22).
+                                      Allowances 50-150 and 80-130 until then (Stated app11:85, app11:126)
   eps = 0.05 (Mu2e), 0.1 (0nubb), 0.1-0.3 (2028)  Stated app11:92, app11:122
   eps_l = 0.1 / N_gate^shot (0.1 expected faults per shot)  Stated app11:93 (ruling R3, 2026-09-28)
   eps_synth_total = 1e-2 per shot     common.EPS_SYN (R-TOL, report-wide), stated app11:90
@@ -201,10 +202,11 @@ WALL TIME AND FACTORIES (r25: rulings R1, R7, R9, R10, H. Lamm 2026-10-02; log a
     1.17e6-9.40e6 s = 13.5 d-3.6 mo, at most 6.0% of the 5-year horizon; p over 0.1-0.9: 7.5 d-1.5 yr.
     Exports (campaign run): floor 11-92 d, factories_for_1yr 0.37-3.0.
   R7 rows (simplobs.json; gaps by referee M3, lambda/|M| and p_ref by the 2026-10-12 KB3G ruling): 48Ca/48Ti
-    first light in f7/2 p3/2 (24 modes, 74-174 LQ) at the KB3G 0+ gaps 6.100 / 3.685 MeV, projection readout, 30%
+    first light in f7/2 p3/2 (24 modes, 62-74 LQ counted, 74-174 at the allowance before 2026-12-22) at the KB3G
+    0+ gaps 6.100 / 3.685 MeV, projection readout, 30%
     on |M| (lambda/|M| = 197.0, p_ref 0.982, KB3G; the toy gave 69.1 / 0.93): 0.91e8-1.9e8 T, 1.1e5 shots, 116-236 d
     (G = 12 in flight, F* 11.9-12, so the T-supply wall stands).
-    Then f7/2 p3/2 p1/2 (28 modes, 78-178 LQ) with the resonant-drive (Rabi) readout at lambda/|M| = 445.4 (toy
+    Then f7/2 p3/2 p1/2 (28 modes, 66-88 LQ at the band of the counted rows, was 78-178) with the resonant-drive (Rabi) readout at lambda/|M| = 445.4 (toy
     164): 6.8e8-9.6e8 T, 250-1000 shots. Full pf by Rabi at lambda/|M| = 1404 (toy 600-720): 4.6e9-5.8e9 T
     (x4.6-5.8). Rabi T-depth (R10 verifier fix): D_T = N_trotter_rot c_T / G + N_qdrift c_T, since the qDRIFT
     samples are random, mostly non-commuting single-Pauli rotations, one sequential layer each. f7p3p1: D_T
@@ -311,6 +313,15 @@ RULING 2026-12-20, 4-T AND (H. Lamm, R1 and R3):
   insertion is 5.0e5-2.0e6 T [9.5e5-3.9e6], 0.05-0.1% of the preparation [0.1-0.2%], the shot 9.554e8-1.952e9
   [9.559e8-1.954e9], printed 9.6e8-2.0e9 as before. The 0nubb pairs project onto the daughter after the query and
   keep the pair. No other printed 2033 number moves.
+2026-12-22, card R4-ch03-N08-F option (b): both ancilla inputs are the counted workspace of the record
+  applications/ch03_mu2e_0nubb/workspace/workspace_count.json. 2028: n_anc_2028 51-66 [80-130], register 91-106
+  [120-170], the built circuit's allocation. Amplitude estimation stays 123 by formula. 2033: each counted row
+  takes its own count (counted_register_2033): 27Al 63-77 [74-174], pf 81-98 [90-190], jj44 85-102 [94-194],
+  100Mo/Ru 96-113 [104-204], jj55 107-124 [114-214], f7/2 p3/2 validation stage 62-74 [74-174]. n_anc 38-60
+  [50-150] is the band of those counts. The Rabi-readout rows and the oscillator ladder have no count and take
+  it: 66-88 [78-178], 78-100 [90-190], 698-1204 with ancilla [710-1294]. Only registers move. No T count, shot
+  count, eps_l or wall time depends on these inputs. The old values are N_ANC_ALLOWANCE_BEFORE_N08F and the
+  intermediates *_superseded_2026_12_22.
 """
 
 from __future__ import annotations
@@ -417,8 +428,32 @@ class Assumptions:
                                       "R4-ch03-N04, 2026-12-21. Printed at app11:154")
     mass_number_ge: Tagged = Cited(76, "LEGEND1000", "A = 76 for the first-quantized line of eq:Nq11 (app11:80)")
     ho_orbitals_quoted: Tagged = Stated((165, 286), f"{TEX}:135", "'carries 165 (286) spatial orbitals'")
-    n_anc: Tagged = Stated((50, 150), f"{TEX}:85", "'The ancilla budget N_anc ~ 50-150'")
-    n_anc_2028: Tagged = Stated((80, 130), f"{TEX}:126", "'plus ~80-130 ancilla for the BE workspace'")
+    # Card R4-ch03-N08-F, option (b), 2026-12-22: both ancilla inputs are the counted workspace of
+    # applications/ch03_mu2e_0nubb/workspace/workspace_count.json (record of card R4-ch03-N08, 2026-12-21). They were
+    # allowances with no count behind them, Stated((50, 150)) 'The ancilla budget N_anc ~ 50-150' and
+    # Stated((80, 130)) 'plus ~80-130 ancilla for the BE workspace' (N_ANC_ALLOWANCE_BEFORE_N08F below). Only
+    # registers depend on them. Each counted 2033 row takes its own count (counted_register_2033). n_anc is the
+    # smallest and largest of those counts, the N_anc the chapter prints, and the rows with no count take it.
+    n_anc: Tagged = Assumed((38, 60),
+                            "COMPUTED: counted workspace of the 2033 registers, the smallest and the largest over "
+                            "the six counted rows (48Ca/48Ti f7/2 p3/2 low end, jj55 high end). Per row: 27Al sd "
+                            "39-53, pf 41-58, jj44 41-58, 100Mo/Ru 42-59, jj55 43-60, f7/2 p3/2 38-50. It follows "
+                            "the construction the model costs, with no circuit behind it. The low end takes one "
+                            "recycled phase qubit, the high end a coherent phase register of 13-14 qubits. The "
+                            "Rabi-readout rows and the oscillator ladder have no count and take this band. "
+                            "Replaces the allowance 50-150 (Stated, 'N_anc ~ 50-150'). Card R4-ch03-N08-F option "
+                            "(b), 2026-12-22. Printed at app11 'The counted ancillae'",
+                            "applications/ch03_mu2e_0nubb/workspace/workspace_count.json "
+                            "era_2033.rows.*.counted_workspace")
+    n_anc_2028: Tagged = Assumed((51, 66),
+                                 "COMPUTED: workspace of the Hadamard-test shot as built, above the 40 system "
+                                 "qubits, at D = 100 and D = 600: L enumeration, the load's pool, 13 phase-gradient, "
+                                 "1 test, 5 address. The count by rule equals the built circuit register by "
+                                 "register. With the system qubits it is circuit_logical_qubits, 91-106. Replaces "
+                                 "the allowance 80-130 (Stated, 'plus ~80-130 ancilla for the BE workspace', "
+                                 "register 120-170). Card R4-ch03-N08-F option (b), 2026-12-22",
+                                 "applications/ch03_mu2e_0nubb/workspace/workspace_count.json "
+                                 "era_2028.counted_workspace")
     # R12: uncontrolled unary iteration over D amplitudes uses log D - 1 AND ancillae (Babbush PRX 2018,
     # arXiv:1805.03662 main_draft.tex:636 'only log L ancillae' for the controlled form; the uncontrolled form
     # drops the control AND). The lookup writes each configuration into the system register (no separate
@@ -1772,6 +1807,30 @@ def insertion_in_circuit(a: Assumptions, gamma: int, n_rot_prep: float, unprepar
     return dict(q, n_rot_circuit=n_rot_prep + n_rot_ins)
 
 
+# The ancilla allowances the model held until card R4-ch03-N08-F (2026-12-22): 2033 N_anc and 2028 N_anc. Kept as
+# the record. The registers they gave were 74-174 (27Al), 90-190 to 114-214 (pairs) and 120-170 (2028).
+N_ANC_ALLOWANCE_BEFORE_N08F = {"2033": (50, 150), "2028": (80, 130)}
+
+
+def counted_register_2033(a: Assumptions, modes: int, n_trotter_hi: float, gammas: tuple, pair: bool) -> dict:
+    """Counted register of one 2033 row (card R4-ch03-N08-F, 2026-12-22). The rule is the one of the record
+    applications/ch03_mu2e_0nubb/workspace/count_workspace.py, which counts it on its own, and the tests compare.
+    Preparation stage: modes + phase register p + 2 G rotation ancillae (G = trotter_concurrency rotations in
+    flight, each with one parity and one synthesis ancilla) + k address qubits. Query stage: modes + k address +
+    k SELECT ANDs + test, plus p for a pair, whose daughter projection reuses the phase register. The register is
+    the larger stage. Low end: p = 1 (phase bits on one recycled qubit) and the selection-rule Gamma. High end:
+    a coherent phase register of ceil(log2 N_Trotter) qubits at the top of the c_proj band and the dense Gamma."""
+    rot = 2 * int(a.trotter_concurrency.value)
+    test = a.test_qubits.value
+    p = (1, math.ceil(math.log2(n_trotter_hi)))
+    k = tuple(math.ceil(math.log2(g)) for g in gammas)
+    prep = tuple(modes + p[i] + rot + k[i] for i in (0, 1))
+    query = tuple(modes + 2 * k[i] + test + (p[i] if pair else 0) for i in (0, 1))
+    lq = tuple(max(prep[i], query[i]) for i in (0, 1))
+    return dict(phase_register=p, rotation_ancillae=rot, address=k, stage_preparation=prep, stage_query=query,
+                lq=lq, workspace=tuple(x - modes for x in lq))
+
+
 def survey(a: Assumptions) -> dict:
     """Every costed cell of the 2033 survey and the HO ladder, all from eq:Ngate11."""
     env = a.rfi_t_2033.value
@@ -1796,7 +1855,10 @@ def survey(a: Assumptions) -> dict:
                                     label=rf"$^{{27}}$Al $e_{{\max}}={e}$")
     for k, c in cells.items():
         c["qubits"] = register(a, 1, c["n_orb"])     # R14 option A: one Fock register for every cell
+        # card R4-ch03-N08-F (2026-12-22): the band of the counted rows. The five valence-space cells replace it
+        # with their own count below, once their insertion is known. The oscillator ladder has no count and keeps it.
         c["lq"] = (c["qubits"] + a.n_anc.lo, c["qubits"] + a.n_anc.hi)
+        c["lq_counted"] = False
         # author ruling 2026-11-13: one rotation per Hamiltonian Pauli string per Trotter step (was N_orb^4)
         c["n_str"] = hamiltonian_strings(c["space"])
         g = c.get("gap", gap)
@@ -1837,6 +1899,12 @@ def survey(a: Assumptions) -> dict:
             # the whole circuit: prep and insertion rotations at the shared tolerance, plus the Toffolis
             c[f"t_with_{tag}"] = tuple(qq["n_rot_circuit"] * qq["c_T"] + qq["t_toffoli"] for qq in q)
         c["insertion_share"] = (c["t_ins"][0] / c["t"][0], c["t_ins"][1] / c["t"][1])
+        # card R4-ch03-N08-F (2026-12-22): the counted register replaces 4 N_orb + the allowance 50-150
+        c["register_count"] = counted_register_2033(
+            a, c["qubits"], n_trotter(a, c.get("gap", gap))[1],
+            (c["gamma_ins"]["gamma"], c["gamma_ins_dense"]["gamma"]), pair=c["n_proj"] == 2)
+        c["lq"], c["lq_counted"] = c["register_count"]["lq"], True
+        c["lq_allowance_superseded"] = tuple(c["qubits"] + x for x in N_ANC_ALLOWANCE_BEFORE_N08F["2033"])
     return cells
 
 
@@ -2005,7 +2073,9 @@ def simplified_0nubb(a: Assumptions) -> dict:
     b = _pair_prep_two_gaps(a, gaps_f7p3, "f7p3")
     b_ensdf = _pair_prep_two_gaps(a, gaps_ensdf, "f7p3")                       # record: priced until M3
     shots_b = a.lam_over_m_f7p3.value ** 2 / (4 * a.eps_simplified.value ** 2 * a.p_ref_f7p3.value)
-    rows["f7p3_projection"] = dict(modes=24, lq=(24 + a.n_anc.lo, 24 + a.n_anc.hi), t=b["t"], gamma=b["gamma"],
+    # card R4-ch03-N08-F (2026-12-22): the counted register, 62-74 (was 24 + the allowance 50-150)
+    reg_b = counted_register_2033(a, 24, b["n_trotter"][1], (b["gamma"], b["gamma"]), pair=True)
+    rows["f7p3_projection"] = dict(modes=24, lq=reg_b["lq"], register_count=reg_b, t=b["t"], gamma=b["gamma"],
                                    n_trotter=b["n_trotter"], multiple=_div(b["t"], env), shots=(shots_b, shots_b),
                                    eps_l=eps_l(a, b["t"]), t_depth=b["t_depth"], f_star_per_end=(b["t"][0] / b["t_depth"][0], b["t"][1] / b["t_depth"][1]),
                                    wall_s=wall_one_machine(a, shots_b, b["t"], b["t_depth"]),
@@ -2016,6 +2086,7 @@ def simplified_0nubb(a: Assumptions) -> dict:
     bp = _rabi_cost(a, "f7p3p1", a.lam_over_m_f7p3p1.value)
     bp_proj = _pair_prep_two_gaps(a, gaps_f7p3p1, "f7p3p1")
     sh = _band(a.rabi_shots)
+    # the two Rabi-readout rows have no count of their own: modes + the band of the counted rows (n_anc)
     rows["f7p3p1_rabi"] = dict(modes=28, lq=(28 + a.n_anc.lo, 28 + a.n_anc.hi), t=bp["t"], steps=bp["steps"],
                                n_qdrift=bp["n_qdrift"], multiple=_div(bp["t"], env), shots=sh,
                                eps_l=eps_l(a, bp["t"]), t_depth=bp["t_depth"], f_star_per_end=(bp["t"][0] / bp["t_depth"][0], bp["t"][1] / bp["t_depth"][1]),
@@ -2054,7 +2125,9 @@ def _model_2028_before_1219(a: Assumptions) -> Result:
     intermediate `superseded_2026_12_19` and takes the older records (R11b to M3) from it."""
     cap = a.rfi_t_2028.value
     system = register(a, 1, a.n_orb_he4.value)                      # 40
-    lq = (system + a.n_anc_2028.lo, system + a.n_anc_2028.hi)       # 120-170
+    # the allowance of this record's date, 80-130 (the counted 51-66 replaced it on 2026-12-22, card R4-ch03-N08-F)
+    n_anc_old = N_ANC_ALLOWANCE_BEFORE_N08F["2028"]
+    lq = (system + n_anc_old[0], system + n_anc_old[1])             # 120-170
     # R13: the Hadamard test on the controlled BE is the degree-1 polynomial, one query, no phases
     q = a.be_queries_2028.value                                                                  # 1
     topdown = (a.t_be_topdown.lo * q, a.t_be_topdown.hi * q)                                     # 1e3-1e4
@@ -2256,7 +2329,7 @@ def _model_2028_before_1219(a: Assumptions) -> Result:
     return Result(
         era="2028", lq=lq, hard_ops=with_angles, breakdown=breakdown,
         intermediates=dict(
-            system_qubits=system, n_anc=_band(a.n_anc_2028), lq_sum=lq,
+            system_qubits=system, n_anc=n_anc_old, lq_sum=lq,
             be_queries=q, qsp_phase_steps=one["n_rot_phase"], t_shot_topdown=topdown,
             gamma_trunc_fraction=frac128, t_insertion=t_ins, t_per_lcu_term=t_per_term,
             insertion_counts=one, gamma_256_fraction=frac256, gamma_512_fraction=frac512,
@@ -2503,7 +2576,9 @@ def _model_2028(a: Assumptions) -> Result:
     oi = old.intermediates
     cap = a.rfi_t_2028.value
     system = register(a, 1, a.n_orb_he4.value)                      # 40
-    lq = (system + a.n_anc_2028.lo, system + a.n_anc_2028.hi)       # 120-170 (not ruled: unchanged)
+    # card R4-ch03-N08-F (2026-12-22): 40 + the counted workspace 51-66 = 91-106, the circuit's allocation
+    # (circuit_logical_qubits). It was 40 + the allowance 80-130 = 120-170 (lq_allowance_superseded_2026_12_22).
+    lq = (system + a.n_anc_2028.lo, system + a.n_anc_2028.hi)       # 91-106
     q = a.be_queries_2028.value                                     # 1 (R13)
     topdown = (a.t_be_topdown.lo * q, a.t_be_topdown.hi * q)        # 1e3-1e4, the stated top-down band
     t_tof = a.insertion_t_per_toffoli.value
@@ -2562,7 +2637,7 @@ def _model_2028(a: Assumptions) -> Result:
                  at_or_below_priced_band=max(a.he4_d_fid99.hi, a.he4_d_fid999.hi) <= d_range[1],
                  below_priced_band_low_end=a.he4_d_fid99.hi < d_range[0] and a.he4_d_fid999.lo < d_range[0],
                  fits=a.he4_d_fid999.hi <= d_break)
-    # register, stage by stage (the LQ band is not ruled and stays 120-170)
+    # register, stage by stage (the LQ band is the built register since card R4-ch03-N08-F, 2026-12-22)
     addr = math.ceil(math.log2(d_pr))                                                            # 10
     load_anc = sos_load_ancillae(d_pr)                                                           # 47
     peak_load = system + max(load_anc, addr + ang[d_pr]["qubits_step1"])                         # 88
@@ -2750,6 +2825,8 @@ def _model_2028(a: Assumptions) -> Result:
         era="2028", lq=lq, hard_ops=hard, breakdown=breakdown,
         intermediates=dict(
             system_qubits=system, n_anc=_band(a.n_anc_2028), lq_sum=lq,
+            lq_allowance_superseded_2026_12_22=tuple(system + x for x in N_ANC_ALLOWANCE_BEFORE_N08F["2028"]),
+            n_anc_allowance_superseded_2026_12_22=N_ANC_ALLOWANCE_BEFORE_N08F["2028"],
             be_queries=q, qsp_phase_steps=one["n_rot_phase"], t_shot_topdown=topdown,
             gamma_lcu=g, gamma_bound=g_bound,
             t_insertion=t_ins, insertion_counts=one, insertion_fraction=_div(t_ins, cap),
@@ -2899,7 +2976,8 @@ def _notes_2028(a, lo, hi, d_break, d_break_be, d_break_tof, hard_be, hard_tof, 
         "angle step 40 + 10 + 3b - 1 = 85-88 (M3 ruling), was not built (peak_lq_layout_superseded). MLAE reflection stage "
         f"{ae[0]['reflection_qubits']} + {ae[0]['reflection_ands']} = {ae[0]['peak_lq_reflection']} (S_0 on "
         f"system + 10 enumeration + {lo['k']} LCU address + test), plus the 13 reused phase-gradient qubits: "
-        f"{mlae_peak}. The LQ band 120-170 is not changed by the ruling.",
+        f"{mlae_peak}. The LQ band is the built register 91-106 since card R4-ch03-N08-F (2026-12-22). It was "
+        "40 system + an allowance of 80-130 = 120-170.",
         "Shots (R16, not changed by the ruling): Hadamard test (lambda'/|<O>|)^2 eps^-2 x 6 = 32.76 x 100 x 6 = "
         "2.0e4 at the upper end of the any-state band. Depth-capped MLAE with the dipole's strings, the PREPARE "
         f"pair and the counted load: m_max = {ae[0]['m_max']} at D = {d0}, {ae_circuits[0]:.0f} circuits of "
@@ -2926,7 +3004,8 @@ def _model_2033(a: Assumptions) -> Result:
     # selection-rule string count at the low end, dense count at the high end, each in the prep's circuit.
     ins_sd = (al["t_ins"][0], al["t_ins_dense"][1])
     total = (al["t_with_ins"][0], al["t_with_ins_dense"][1])
-    lq = (al["qubits"] + a.n_anc.lo, al["qubits"] + a.n_anc.hi)
+    # card R4-ch03-N08-F (2026-12-22): the counted register of the 27Al cell, 63-77 (was 24 + the allowance 50-150)
+    lq = al["lq"]
     # shots / wall time (R11 ruling 2033-shots (A)).  The chapter assigns eps = 0.05 (400 shots/op)
     # to the six Mu2e operators and eps = 0.1 (100/op) to the 5 x 3 0nubb elements (app11:92, 233).
     # The 2033 box is the 27Al deliverable: 6 x 400 = 2400 shots per basis scan, 4800-7200 over
@@ -3001,6 +3080,11 @@ def _model_2033(a: Assumptions) -> Result:
     wall_first_30 = wall_one_machine(a, shots_first_30, total, d33)                                    # 4.5-24 h
     # R7: the simplified 0nubb rows (first light 48Ca in f7/2 p3/2, then f7/2 p3/2 p1/2 by Rabi; full pf Rabi)
     simp = simplified_0nubb(a)
+    # card R4-ch03-N08-F: the counted workspace of the six counted rows. Its band is the input n_anc.
+    counted_keys = ("al_sd", "pf", "jj44", "mo_ru", "jj55")
+    simp_f7p3 = simp["f7p3_projection"]
+    workspace = {k: s[k]["register_count"]["workspace"] for k in counted_keys}
+    workspace["f7p3"] = simp_f7p3["register_count"]["workspace"]
     # pairs with the derived (selection-rule) insertion added, the sd headline's own convention
     jj44_with_ins = s["jj44"]["t_with_ins"]
     near_miss_share = (s["pf"]["insertion_share"][1], s["pf"]["insertion_share"][0])     # R16: pf alone
@@ -3029,6 +3113,13 @@ def _model_2033(a: Assumptions) -> Result:
         # RV1118-3d: the 27Al cell's own N_Trotter at the USDB gap (c_proj pi .. 2pi), 2697-5395
         n_trotter_al_sd=n_trotter(a, (a.gap_al27_usdb_mev.value, a.gap_al27_usdb_mev.value)),
         system_qubits=al["qubits"], n_anc=_band(a.n_anc), lq_sum=lq,
+        # card R4-ch03-N08-F: the counted workspace row by row, its band (equal to n_anc), and the record it replaced
+        n_anc_al_sd=workspace["al_sd"], workspace_counted=workspace,
+        workspace_counted_band=(min(w[0] for w in workspace.values()), max(w[1] for w in workspace.values())),
+        register_count_al_sd=al["register_count"],
+        lq_counted={**{k: s[k]["lq"] for k in counted_keys}, "f7p3": simp_f7p3["lq"]},
+        n_anc_allowance_superseded_2026_12_22=N_ANC_ALLOWANCE_BEFORE_N08F["2033"],
+        lq_allowance_superseded_2026_12_22={k: s[k]["lq_allowance_superseded"] for k in counted_keys},
         register_pf=s["pf"]["qubits"], register_jj44=s["jj44"]["qubits"], register_jj55=s["jj55"]["qubits"],
         register_mo_ru=s["mo_ru"]["qubits"], survey_lq_max=s["jj44"]["lq"][1],
         n_rot_al_sd=al["n_rot"], eps_rot_al_sd=al["eps_rot"], c_T_al_sd=al["c_T"],
@@ -3127,7 +3218,8 @@ def _model_2033(a: Assumptions) -> Result:
                "at print (R4): see printed(a).",
                "Breakdown is at the low end of the band (USDB gap 2.33 MeV since RV1118-3d, c_proj=pi, "
                "symmetry-restricted insertion).",
-               "Box prints the register 74-174 LQ (24 system + 50-150 ancilla; r17, was '<= 250').",
+               "The 2033 target prints the counted register 63-77 LQ: 24 system + 39-53 counted workspace (card "
+               "R4-ch03-N08-F, 2026-12-22). It was 74-174, 24 system + an allowance of 50-150 (r17, was '<= 250').",
                "r25: shots = the SD element by direct readout at eps 0.05 over p = 0.5, 5.5e3-7.1e3 per "
                "Hamiltonian; Result.shots and wall_time_s are the campaign (2-3 scans, 1.1e4-2.1e4 shots, "
                "13.5 d-3.6 mo, at most 6.0% of the 5-year horizon), serial on one machine at G = 12 (F* 11.8). "
@@ -3147,7 +3239,8 @@ def _model_codesign(a: Assumptions) -> Result:
     ge_orbs = (ho_spatial_orbitals(a.emax_converged_ge.lo), ho_spatial_orbitals(a.emax_converged_ge.hi))
     ge_qubits = tuple(register(a, 1, n) for n in ge_orbs)       # R14: one register (was two)
     e3, e4 = s[f"al_emax{a.emax_first.lo}"], s[f"al_emax{a.emax_first.hi}"]
-    lq_anc = (lo["qubits"] + a.n_anc.lo, hi["qubits"] + a.n_anc.hi)                 # 710-1294
+    # no count exists for the oscillator ladder: system + the band of the counted valence-space rows, 38-60
+    lq_anc = (lo["qubits"] + a.n_anc.lo, hi["qubits"] + a.n_anc.hi)                 # 698-1204 (710-1294 at 50-150)
     cap_lq = a.rfi_lq_2033.value
     # first-quantized line of eq:Nq11 (app11:64) for the converged 76Ge pair: A ceil(log2(4 N_orb)), the
     # spin-isospin mode label per particle (referee ch3-ch4-05; was A ceil(log2 N_orb) = 684-760 without it)
@@ -3193,8 +3286,10 @@ def _model_codesign(a: Assumptions) -> Result:
                "R-TOL (2026-09-29): each end is its own circuit. Low end e_max=8, N_rot = 2.33e12, "
                "eps_rot = 6.55e-8, 36.64 T/rot -> 8.53e13; high end e_max=10, N_rot = 8.41e13, "
                "eps_rot = 1.09e-8, 39.62 T/rot -> 3.33e15 (was 6.29e13-2.27e15 at c_T = 27).",
-               "app11:152 (R11 (A)): the register sits at the 1000-LQ envelope, inside at e_max=8 (660, 710 "
-               "with ancilla) and 14% over at e_max=10 (1144 system, 1294 with ancilla) before ancilla."),
+               "app11:152 (R11 (A)): the register sits at the 1000-LQ envelope, inside at e_max=8 (660, 698 "
+               "with ancilla) and 14% over at e_max=10 (1144 system, 1204 with ancilla) before ancilla. The "
+               "ancilla here is the band of the counted valence-space rows, 38-60. The ladder has no count of its "
+               "own (card R4-ch03-N08-F, 2026-12-22. It was 710 and 1294 at the allowance 50-150)."),
     )
 
 
@@ -3210,8 +3305,10 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(120, 170), hard_ops=(6.9e3, 5.1e4),
-                      src="4-T AND ruling 2026-12-20 (R1): model 6945.1-51425.1 T per shot at D = 1e2-600, printed "
+    "2028": Published(lq=(91, 106), hard_ops=(6.9e3, 5.1e4),
+                      src="Register: '91-106 LQ as built' (app11 2028 benchmark), the printed register since card "
+                          "R4-ch03-N08-F (2026-12-22). It was '120-170 provisioned'. "
+                          "4-T AND ruling 2026-12-20 (R1): model 6945.1-51425.1 T per shot at D = 1e2-600, printed "
                           "'6.9e3-5.1e4' (app11 2028 benchmark). Before it, the "
                           "ruling 2026-12-19, after the explicit circuit: model 11658.1-89498.1 T per shot at "
                           "D = 1e2-600 (the dipole's 24 strings, no PREPARE^dag, the load as built with its angle "
@@ -3221,8 +3318,10 @@ PUBLISHED = {
                           "(M3 ruling 2026-10-04. Referee G2 1.6e4-9.9e4 without the angle rotations. The "
                           "insertion alone 5.4e3 (R13) was the headline before)",
                       rel_tol=0.05),
-    "2033": Published(lq=(74, 174), hard_ops=(9.6e8, 2.0e9),
-                      src="app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', "
+    "2033": Published(lq=(63, 77), hard_ops=(9.6e8, 2.0e9),
+                      src="Register: '63-77' (app11 2033 target, Logical qubits), the counted register since card "
+                          "R4-ch03-N08-F (2026-12-22). It was '74-174'. Before: "
+                          "app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', "
                           "'1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, "
                           "'<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query "
                           "insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count "

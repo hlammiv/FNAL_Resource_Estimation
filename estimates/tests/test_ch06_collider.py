@@ -1035,16 +1035,16 @@ def test_2033_sampling_shots_and_wall_time(a, r33):
     assert i["delta_first_2033"] == 0.30
     near(i["wall_per_shot_serial_2033_s"][0], r33.hard_ops[0] * 1e-6 + 1e-4, 1e-12)
     near(i["wall_per_shot_serial_2033_s"][1], i["t_total_2033"][1] * 1e-6 + 1e-4, 1e-12)
-    near(i["wall_shot_top_mode_2033_s"], 85183.64, 1e-5)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;    # '3.6e4' (t2e: the top point is the 500-step circuit; 37480.6 at 575)   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48   # 2026-12-21 (measured squish): was 68022.95   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 86537.24
+    near(i["wall_shot_top_mode_2033_s"], 85102.93, 1e-5)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;    # '3.6e4' (t2e: the top point is the 500-step circuit; 37480.6 at 575)   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48   # 2026-12-21 (measured squish): was 68022.95   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 86537.24   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 85183.64
     near(i["wall_per_shot_2033_s"][0], 6620.903, 1e-5)       # '4.9e3' (F* >= 10 at the low end: the serial time)   # CIRC1118-1: was 4901.43   # 4 T/AND (2026-12-20): was 4793.91   # 2026-12-21 (arXiv:2612.19261): was 4359.078   # 2026-12-21 (measured squish): was 4894.878   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 6757.048
-    near(i["wall_per_shot_2033_s"][1], 85183.64, 1e-5)      # '3.6e4' (D_T x 10 us + 0.1 ms)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48   # 2026-12-21 (measured squish): was 68022.95   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 86537.24
-    near(i["wall_per_shot_2033_s"][1], 85183.64, 1e-5)      # the 500-step circuit, depth-bound   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48   # 2026-12-21 (measured squish): was 68022.95   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 86537.24
-    near(i["depth_penalty_2033"][1], 4.20922, 1e-4)          # "up to 1.9x" (2026-12-21: was 1.87766)   # CIRC1118-1: was 1.4327   # 4 T/AND (2026-12-20): was 1.46374   # 2026-12-21 (arXiv:2612.19261): was 1.87578   # 2026-12-21 (measured squish): was 3.36077   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 4.27550
+    near(i["wall_per_shot_2033_s"][1], 85102.93, 1e-5)      # '3.6e4' (D_T x 10 us + 0.1 ms)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 42564.98;   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48   # 2026-12-21 (measured squish): was 68022.95   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 86537.24   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 85183.64
+    near(i["wall_per_shot_2033_s"][1], 85102.93, 1e-5)      # the 500-step circuit, depth-bound   # 4 T/AND (2026-12-20): was 36364.2   # 2026-12-21 (arXiv:2612.19261): was 42522.48   # 2026-12-21 (measured squish): was 68022.95   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 86537.24   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 85183.64
+    near(i["depth_penalty_2033"][1], 4.20523, 1e-4)          # "up to 1.9x" (2026-12-21: was 1.87766)   # CIRC1118-1: was 1.4327   # 4 T/AND (2026-12-20): was 1.46374   # 2026-12-21 (arXiv:2612.19261): was 1.87578   # 2026-12-21 (measured squish): was 3.36077   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 4.27550   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 4.20922
     near(i["depth_penalty_2033"][0], 1.68465, 1e-4)          # 2026-12-21 (arXiv:2612.19261 hop layers): the low end is depth-bound too (was 1.0)   # 2026-12-21 (measured squish): was 1.24529   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 1.71904
     for k in (0, 1):
         near(i["wall_first_2033_s"][k], i["shots_first_2033"][k] * i["wall_per_shot_2033_s"][k], 1e-12)
     near(i["wall_first_2033_days"][0], 17.881, 1e-3)         # '13 d' (was 6.9)   # CIRC1118-1: was 13.24   # 4 T/AND (2026-12-20): was 12.947   # 2026-12-21 (arXiv:2612.19261): was 11.772   # 2026-12-21 (measured squish): was 13.219   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 18.248
-    near(i["wall_first_2033_days"][1], 241.00, 1e-3)         # "120 d" (2026-12-21: was 120.43)   # 4 T/AND (2026-12-20): was 102.9   # 2026-12-21 (arXiv:2612.19261): was 120.31   # 2026-12-21 (measured squish): was 192.45   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 244.83
+    near(i["wall_first_2033_days"][1], 240.775, 1e-4)         # "120 d" (2026-12-21: was 120.43)   # 4 T/AND (2026-12-20): was 102.9   # 2026-12-21 (arXiv:2612.19261): was 120.31   # 2026-12-21 (measured squish): was 192.45   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 244.83   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 241.00 at 1e-3
     assert i["wall_first_result_s"] == i["wall_first_2033_s"]
     # the r23 accounting is kept as the record
     near(i["shots_sampling_from_eq"][0], 1e3, 1e-9); near(i["shots_sampling_from_eq"][1], 4e3, 1e-9)
@@ -1074,8 +1074,8 @@ def test_2033_sampling_campaign_on_one_machine(a, r33):
     near(i["wall_trend_2033_s"][1], i["shots_trend_2033"][1] * (i["wall_per_shot_2033_s"][1]
                                                                   + i["wall_shot_top_mode_2033_s"]) / 2, 1e-12)
     near(i["wall_trend_2033_yr"][0], 2.53779, 1e-4)          # t2e: the trend alone, 1.9--15 yr (three points: 2.818--22.126)   # CIRC1118-1: was 1.8787   # 4 T/AND (2026-12-20): was 1.8375   # 2026-12-21 (arXiv:2612.19261): was 1.67083   # 2026-12-21 (measured squish): was 1.87620   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 2.58997
-    near(i["wall_trend_2033_yr"][1], 34.206, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;   # 4 T/AND (2026-12-20): was 14.602   # 2026-12-21 (arXiv:2612.19261): was 17.075   # 2026-12-21 (measured squish): was 27.315   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 34.749
-    near(i["trend_over_horizon"][1], 6.8411, 1e-3)           # t2e (was 4.425)   # 4 T/AND (2026-12-20): was 2.920   # 2026-12-21 (arXiv:2612.19261): was 3.4184   # 2026-12-21 (measured squish): was 5.4629   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 6.9498
+    near(i["wall_trend_2033_yr"][1], 34.1732, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;   # 4 T/AND (2026-12-20): was 14.602   # 2026-12-21 (arXiv:2612.19261): was 17.075   # 2026-12-21 (measured squish): was 27.315   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 34.749   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 34.206
+    near(i["trend_over_horizon"][1], 6.83464, 1e-4)           # t2e (was 4.425)   # 4 T/AND (2026-12-20): was 2.920   # 2026-12-21 (arXiv:2612.19261): was 3.4184   # 2026-12-21 (measured squish): was 5.4629   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 6.9498   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 6.8411 at 1e-3
     # t2e record: 25% scaled by ln E from the nominal 1.55-4.65 GeV span (not applied): 7.9% change, 1.9% points, ~10x shots
     lg = i["trend_log_scaled_record"]
     near(lg["trend"], 0.0789, 2e-3); near(lg["delta_per_point"], 0.0186, 2e-3)
@@ -1088,11 +1088,11 @@ def test_2033_sampling_campaign_on_one_machine(a, r33):
     near(i["shots_campaign_2033"][0], 18144, 1e-9); near(i["shots_campaign_2033"][1], 19008, 1e-9)   # '1.8e4--1.9e4' (t2e; was 2.4--2.5e4)
     assert (round(i["shots_campaign_2033"][0] / 1e4, 1), round(i["shots_campaign_2033"][1] / 1e4, 1)) == (1.8, 1.9)   # t2e
     near(i["wall_campaign_2033_yr"][0], 3.1811, 1e-3)       # '2.3' (t2e; was 3.3)   # CIRC1118-1: was 2.3412   # 4 T/AND (2026-12-20): was 2.2897   # 2026-12-21 (arXiv:2612.19261): was 2.0813   # 2026-12-21 (measured squish): was 2.3541   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 3.2463
-    near(i["wall_campaign_2033_yr"][1], 42.756, 1e-3)   # 2026-12-21: was 21.42;       # '18' (t2e; was 26)   # 4 T/AND (2026-12-20): was 18.294   # 2026-12-21 (arXiv:2612.19261): was 21.394   # 2026-12-21 (measured squish): was 34.143   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 43.436
+    near(i["wall_campaign_2033_yr"][1], 42.7078, 1e-4)   # 2026-12-21: was 21.42;       # '18' (t2e; was 26)   # 4 T/AND (2026-12-20): was 18.294   # 2026-12-21 (arXiv:2612.19261): was 21.394   # 2026-12-21 (measured squish): was 34.143   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 43.436   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 42.756 at 1e-3
     assert (round(i["wall_campaign_2033_yr"][0], 1), round(i["wall_campaign_2033_yr"][1])) == (3.2, 43)   # 2026-12-21 (measured squish): was (2.4, 34)   # 2026-12-20: was (2.3, 18)   # 2026-12-21 (arXiv:2612.19261 hop layers): was (2.1, 21)
-    near(i["campaign_over_horizon"][1], 8.5513, 1e-3)        # 2026-12-21: was 4.284; '3.7x' (t2e; was 5.2x)   # 4 T/AND (2026-12-20): was 3.659   # 2026-12-21 (arXiv:2612.19261): was 4.2789   # 2026-12-21 (measured squish): was 6.8286   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 8.6872
-    assert round(i["campaign_over_horizon"][1], 1) == 8.6   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 8.7; 2026-12-21 (measured squish): was 6.8; 2026-12-21 (arXiv:2612.19261 hop layers): was 4.3; 2026-12-20: was 3.7
-    near(i["configurations_in_horizon"][0], 0.29235, 1e-3)    # "0.68 of one of its two" configurations (t2e; 0.6779 of three)   # 4 T/AND (2026-12-20): was 0.6848   # 2026-12-21 (arXiv:2612.19261): was 0.58507   # 2026-12-21 (measured squish): was 0.36610   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 0.28778
+    near(i["campaign_over_horizon"][1], 8.54156, 1e-4)        # 2026-12-21: was 4.284; '3.7x' (t2e; was 5.2x)   # 4 T/AND (2026-12-20): was 3.659   # 2026-12-21 (arXiv:2612.19261): was 4.2789   # 2026-12-21 (measured squish): was 6.8286   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 8.6872   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 8.5513 at 1e-3
+    assert round(i["campaign_over_horizon"][1], 1) == 8.5   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 8.7; 2026-12-21 (measured squish): was 6.8; 2026-12-21 (arXiv:2612.19261 hop layers): was 4.3; 2026-12-20: was 3.7   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 8.6
+    near(i["configurations_in_horizon"][0], 0.292627, 1e-4)    # "0.68 of one of its two" configurations (t2e; 0.6779 of three)   # 4 T/AND (2026-12-20): was 0.6848   # 2026-12-21 (arXiv:2612.19261): was 0.58507   # 2026-12-21 (measured squish): was 0.36610   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 0.28778   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 0.29235 at 1e-3
     near(i["wall_campaign_two_spacings_yr"][0], 3 * i["wall_trend_2033_yr"][0], 1e-12)   # 'triples the trend'
     assert i["lq_second_spacing_fixed_volume"] == 3571      # '3.6e3 LQ'
     assert r33.shots == i["shots_campaign_2033"] and r33.wall_time_s == i["wall_campaign_2033_s"]
@@ -1108,9 +1108,9 @@ def test_2033_depth_exports(a, r33):
     i = r33.intermediates
     d = i["t_depth_per_step_2033"]
     near(d["lo_circuit_lo_est"], 1.0469020e+6, 1e-6)           # '5.3e5'   # 2026-12-21 (arXiv:2612.19261): was 530108.22   # 2026-12-21 (measured squish): was 944248.12   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 1.0604199e+6
-    near(d["hi_circuit_hi_est"], 2.85355844e+6, 1e-6)          # '1.5e6' (r26; r25 1.4e6)   # 2026-12-21 (arXiv:2612.19261): was 1454568.03   # 2026-12-21 (measured squish): was 2649435.01   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 2.88043844e+6
-    near(i["f_star_per_circuit_2033"][0][0], 2.85503, 1e-4); near(i["f_star_per_circuit_2033"][0][1], 7.5081, 1e-4)   # CIRC1118-1: was 6.9989   # 4 T/AND (2026-12-20): was 6.8454   # 2026-12-21 (arXiv:2612.19261): was 6.22447, 16.446   # 2026-12-21 (measured squish): was 3.08411   # 2026-12-21 (measured squish): was 8.326   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 2.82784   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 7.4135
-    near(i["f_star_per_circuit_2033"][1][0], 2.83679, 1e-4)   # CIRC1118-1: was 6.9797   # 4 T/AND (2026-12-20): was 6.8318   # 2026-12-21 (arXiv:2612.19261): was 6.23393   # 2026-12-21 (measured squish): was 3.05579   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 2.81072
+    near(d["hi_circuit_hi_est"], 2.85163844e+6, 1e-6)          # '1.5e6' (r26; r25 1.4e6)   # 2026-12-21 (arXiv:2612.19261): was 1454568.03   # 2026-12-21 (measured squish): was 2649435.01   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 2.88043844e+6   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 2.85355844e+6
+    near(i["f_star_per_circuit_2033"][0][0], 2.85702, 1e-4); near(i["f_star_per_circuit_2033"][0][1], 7.5081, 1e-4)   # CIRC1118-1: was 6.9989   # 4 T/AND (2026-12-20): was 6.8454   # 2026-12-21 (arXiv:2612.19261): was 6.22447, 16.446   # 2026-12-21 (measured squish): was 3.08411   # 2026-12-21 (measured squish): was 8.326   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 2.82784   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 7.4135   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 2.85503
+    near(i["f_star_per_circuit_2033"][1][0], 2.83870, 1e-4)   # CIRC1118-1: was 6.9797   # 4 T/AND (2026-12-20): was 6.8318   # 2026-12-21 (arXiv:2612.19261): was 6.23393   # 2026-12-21 (measured squish): was 3.05579   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 2.81072   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 2.83679
     near(i["t_depth_per_shot"][0], 500 * d["lo_circuit_lo_est"], 1e-12)
     near(i["t_depth_per_shot"][1], i["d_campaign_mean_2033"][1], 1e-12)   # step rule: campaign mean (t2e: every point 500 steps)
     near(i["t_depth_per_shot"][1], 2500 * d["hi_circuit_hi_est"], 1e-12)   # t2e (was > with one 575-step point)
@@ -1140,17 +1140,17 @@ def test_2033_fragmentation_shots_and_wall_time(r33):
     near(i["shots_ff_from_eq"][1], 1.2e6, 1e-9)
     assert i["shots_ff_printed"] == (7.5e4, 1.2e6)
     near(i["wall_ff_yr"][0], 15.7353, 1e-4)                  # '12' (r26)   # CIRC1118-1: was 11.648   # 4 T/AND (2026-12-20): was 11.393   # 2026-12-21 (arXiv:2612.19261): was 10.3598   # 2026-12-21 (measured squish): was 11.6332   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 16.0588
-    near(i["wall_ff_yr"][1], 3239.17, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 1618.56;                  # '1400' (r26)   # 4 T/AND (2026-12-20): was 1382.7   # 2026-12-21 (arXiv:2612.19261): was 1616.95   # 2026-12-21 (measured squish): was 2586.62   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 3290.64
+    near(i["wall_ff_yr"][1], 3236.10, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 1618.56;                  # '1400' (r26)   # 4 T/AND (2026-12-20): was 1382.7   # 2026-12-21 (arXiv:2612.19261): was 1616.95   # 2026-12-21 (measured squish): was 2586.62   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 3290.64   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 3239.17
     for k in (0, 1):
         near(i["wall_ff_s"][k], i["shots_ff_from_eq"][k] * i["wall_per_shot_2033_s"][k], 1e-12)
         near(i["ff_cost_reduction_for_horizon"][k], i["wall_ff_yr"][k] / i["campaign_horizon_yr"], 1e-12)
     near(i["ff_cost_reduction_for_horizon"][0], 3.14706, 1e-4)   # '2.3' (r26)   # CIRC1118-1: was 2.3296   # 4 T/AND (2026-12-20): was 2.2786   # 2026-12-21 (arXiv:2612.19261): was 2.07196   # 2026-12-21 (measured squish): was 2.32664   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 3.21177
-    near(i["ff_cost_reduction_for_horizon"][1], 647.834, 1e-4)   # 2026-12-21: was 323.713;   # '280' (r26)   # 4 T/AND (2026-12-20): was 276.53   # 2026-12-21 (arXiv:2612.19261): was 323.389   # 2026-12-21 (measured squish): was 517.324   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 658.128
-    near(i["ff_shots_in_horizon"][0], 1852.328, 1e-5)        # 2026-12-21: was 3706.991; '4.3e3' (r26; 4339.43 at the old 3.156e7 s/yr)   # 4 T/AND (2026-12-20): was 4339.10   # 2026-12-21 (arXiv:2612.19261): was 3710.696   # 2026-12-21 (measured squish): was 2319.629   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 1823.354
+    near(i["ff_cost_reduction_for_horizon"][1], 647.220, 1e-4)   # 2026-12-21: was 323.713;   # '280' (r26)   # 4 T/AND (2026-12-20): was 276.53   # 2026-12-21 (arXiv:2612.19261): was 323.389   # 2026-12-21 (measured squish): was 517.324   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 658.128   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 647.834
+    near(i["ff_shots_in_horizon"][0], 1854.084, 1e-5)        # 2026-12-21: was 3706.991; '4.3e3' (r26; 4339.43 at the old 3.156e7 s/yr)   # 4 T/AND (2026-12-20): was 4339.10   # 2026-12-21 (arXiv:2612.19261): was 3710.696   # 2026-12-21 (measured squish): was 2319.629   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 1823.354   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 1852.328
     near(i["ff_shots_in_horizon"][1], 23831.79, 1e-5)   # 2026-10-09: common.SECONDS_PER_YEAR (was 32194.7 at 3.156e7 s/yr)        # '3.2e4' (r26)   # CIRC1118-1: was 32192.24   # 4 T/AND (2026-12-20): was 32914.26   # 2026-12-21 (arXiv:2612.19261): was 36197.57   # 2026-12-21 (measured squish): was 32235.33   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 23351.62
     assert i["ff_shots_in_horizon"][1] < i["shots_ff_from_eq"][0]   # five years do not hold even the low-end budget
     near(i["ff_shots_per_call"][0], 625, 1e-9); near(i["ff_shots_per_call"][1], 1e4, 1e-9)
-    near(i["ff_calls_in_horizon"][0], 0.185233, 1e-4)   # 2026-12-21: was 0.370699; 4 T/AND (2026-12-20): was 0.43394   # 2026-12-21 (arXiv:2612.19261): was 0.371070   # 2026-12-21 (measured squish): was 0.231963   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 0.182335
+    near(i["ff_calls_in_horizon"][0], 0.185408, 1e-4)   # 2026-12-21: was 0.370699; 4 T/AND (2026-12-20): was 0.43394   # 2026-12-21 (arXiv:2612.19261): was 0.371070   # 2026-12-21 (measured squish): was 0.231963   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 0.182335   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 0.185233
     near(i["ff_calls_in_horizon"][1], 38.1309, 1e-4)   # CIRC1118-1: was 51.512   # 4 T/AND (2026-12-20): was 52.663   # 2026-12-21 (arXiv:2612.19261): was 57.9161   # 2026-12-21 (measured squish): was 51.5765   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 37.3626
 
 
@@ -1571,7 +1571,7 @@ PHRASES = [
     # R16 sweep: the 2033 step breakdown moved from the box to the plug-in prose
     # E27 (2026-10-02): one machine, shots in series; the horizon gap is a cost reduction, not a machine count
     r"First result & $\approx 240$ shots, $18$--$240$ d \\",   # 2026-12-20: was 13--103 d   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
-    r"Campaign & trend $+\,L_\parallel{=}4$ check: $1.8$--$1.9\times 10^{4}$ shots, $3.2$--$43$ yr, the high end $8.6\times$ the five-year window \\",   # 2026-12-20: was 2.3--18 yr, 3.7x   # MD1117-20b 2026-11-17: was '... $2.3$--$18$ yr on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview}), ...';   # t2e (2026-11-13): two trend energies
+    r"Campaign & trend $+\,L_\parallel{=}4$ check: $1.8$--$1.9\times 10^{4}$ shots, $3.2$--$43$ yr, the high end $8.5\times$ the five-year window \\",   # 2026-12-20: was 2.3--18 yr, 3.7x   # MD1117-20b 2026-11-17: was '... $2.3$--$18$ yr on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview}), ...';   # t2e (2026-11-13): two trend energies   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 8.6x
     # cut pass 2026-10-06: the gap paragraph's one-machine sentence restated the campaign box row (pinned above) and is cut
     # requirements
     r"Subroutine calls & $\sim 130$",
@@ -1890,7 +1890,7 @@ def test_tex_states_the_conventions():
     assert text.count(r"\cite{arxiv_2409_17349}") == 1      # round-E ruling E1: the published structure
     assert r"s/shot, depth-limited; Ch.~\ref{ch:overview})" in text   # 2026-12-20: was 'at 1 us per T gate; Ch. 1)'
     # MD1117-20b 2026-11-17: retired r"on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview})," (campaign box row); E27 lives in Ch. 1
-    assert r"$3.2$--$43$ yr, the high end $8.6\times$ the five-year window" in text   # 2026-12-21 (arXiv:2612.19261): was 2.1--21 yr, 4.3x;   # 2026-12-20: was 2.3--18 yr, 3.7x   # E27: serial, one machine; VP2-ch6 2026-11-15
+    assert r"$3.2$--$43$ yr, the high end $8.5\times$ the five-year window" in text   # 2026-12-21 (arXiv:2612.19261): was 2.1--21 yr, 4.3x;   # 2026-12-20: was 2.3--18 yr, 3.7x   # E27: serial, one machine; VP2-ch6 2026-11-15   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 8.6x
     assert text.count(r"\cite{arxiv_2612_19261}") == 2 and "FermionPrimitives_unpub" not in text   # 2028 hop scope, 2033 hop (2026-12-21: was FermionPrimitives_unpub)
     assert "our estimate" in text                           # the frame undo is labeled as ours
     assert text.count(r"\cite{arxiv_2108_13305}") == 1      # the basis sentence
@@ -2047,9 +2047,9 @@ def test_r27_j2_box_term_and_check(r33):
     assert i["box_check_L_par_all_modes"] == 16 and i["lq_box_check_all_modes"] == 1843   # 2026-12-21 (arXiv:2612.19261: N_anc 115, the hop's workspace): was 1828
     assert i["box_check_L_par_one_mode"] == 4 and i["box_check_shared_modes_one"] == (2,) and i["lq_box_check_one_mode"] == 547
     near(i["t_total_box_check_one_mode"][0], 1.9401e+9, 1e-3); near(i["t_total_box_check_one_mode"][1], 9.9938e+9, 1e-3)   # CIRC1118-1: was 2.413e9   # 4 T/AND (2026-12-20): was 2.359e9   # 2026-12-21 (arXiv:2612.19261): was 2.1419e+09, 1.1146e+10
-    near(i["wall_box_check_one_mode_yr"][0], 0.64330, 1e-2); near(i["wall_box_check_one_mode_yr"][1], 8.5508, 1e-2)   # CIRC1118-1: was 0.4625   # 4 T/AND (2026-12-20): was 0.4522   # 2026-12-21 (arXiv:2612.19261): was 0.4105, 4.3279   # 2026-12-21 (measured squish): was 0.4779   # 2026-12-21 (measured squish): was 6.8281   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 0.65635   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 8.6867
+    near(i["wall_box_check_one_mode_yr"][0], 0.64330, 1e-2); near(i["wall_box_check_one_mode_yr"][1], 8.5346, 1e-4)   # CIRC1118-1: was 0.4625   # 4 T/AND (2026-12-20): was 0.4522   # 2026-12-21 (arXiv:2612.19261): was 0.4105, 4.3279   # 2026-12-21 (measured squish): was 0.4779   # 2026-12-21 (measured squish): was 6.8281   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 0.65635   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 8.6867   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 8.5508 at 1e-2
     assert 0.24 < i["box_check_over_campaign"][0] < 0.26 and 0.24 < i["box_check_over_campaign"][1] < 0.26   # t2e (was 0.16-0.17)
-    near(i["wall_trend_2033_yr"][1], 34.206, 1e-3)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;                       # the trend alone (t2e; was 22.13)   # 4 T/AND (2026-12-20): was 14.60   # 2026-12-21 (arXiv:2612.19261): was 17.075   # 2026-12-21 (measured squish): was 27.315   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 34.749
+    near(i["wall_trend_2033_yr"][1], 34.1732, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;                       # the trend alone (t2e; was 22.13)   # 4 T/AND (2026-12-20): was 14.60   # 2026-12-21 (arXiv:2612.19261): was 17.075   # 2026-12-21 (measured squish): was 27.315   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 34.749   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 34.206 at 1e-3
     near(i["wall_campaign_2033_yr"][1], i["wall_trend_2033_yr"][1] + i["wall_box_check_one_mode_yr"][1], 1e-9)   # the campaign includes the check
 
 
@@ -2146,36 +2146,56 @@ def _same(x, y, rel=1e-9):
 def test_depth_outside_hop_record(a):
     """Card R4-ch06-N03 (2026-12-21): the layer schedule of the Sigma(72x3) step outside the hop, re-derived from
     groups.py in applications/ch06_collider/depth_outside_hop.py. The stored output is the script's. The electric,
-    mass and rotation layers agree with the model. The high magnetic Toffoli layers agree at 12 U_mul per plaquette
-    (5336) and differ at the 6 the model counts since card CIRC1118-1 (3416). The low magnetic 718 is not derived.
-    The model constants are kept."""
+    mass and rotation layers agree with the model. The high magnetic Toffoli layers are 5336 at 12 U_mul per plaquette
+    and 3416 at the 6 the model counts since card CIRC1118-1. The low magnetic 718 is not derived.
+    Card R4-ch06-N03-F (2026-12-22, accepted option "Take 6 U_mul per plaquette in the depth"): the model's high end
+    is 3575 (was 5495), the value derived at the counted 6. The rotation layers are kept."""
     f = STUDY / "depth_outside_hop.json"
     assert f.is_file(), "stored output missing: python applications/ch06_collider/depth_outside_hop.py --write"
     stored = json.loads(f.read_text())
     now = json.loads(json.dumps(_study("depth_outside_hop").derive()))
-    for key in ("lattice", "pieces", "sums", "workspace_if_run_as_scheduled"):
+    for key in ("lattice", "pieces", "sums", "workspace_if_run_as_scheduled", "followup"):
         assert _same(stored[key], now[key]), key
     assert stored["card"] == "R4-ch06-N03" and stored["date"] == "2026-12-21"
+    fu = stored["followup"]                                                    # R4-ch06-N03-F (2026-12-22)
+    assert fu["card"] == "R4-ch06-N03-F" and fu["date"] == "2026-12-22"
+    assert fu["depth_step_const_2033_before"] == [874, 5495] and fu["depth_step_const_2033_after"] == [874, 3575]
     p, s = now["pieces"], now["sums"]
-    assert a.depth_step_const_2033.value == (874, 5495) and a.depth_step_rot_2033.value == (1155, 1170)   # kept
+    assert a.depth_step_const_2033.value == (874, 3575)   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was (874, 5495)
+    assert a.depth_step_rot_2033.value == (1155, 1170)    # kept
     assert p["electric_toffoli_layers"]["derived"] == 152 == m.ELECTRIC_TOFFOLI_LAYERS_2033
     assert p["mass_toffoli_layers"]["derived"] == [4, 7] == list(m.MASS_TOFFOLI_LAYERS_2033)
     assert s["rotation_layers_from_pieces"] == [1155, 1170] == list(a.depth_step_rot_2033.value)
     assert p["magnetic_toffoli_layers_high"]["derived_at_table_u_mul"] == 5336 == 2 * (6 * 91 + 12 * 160 + 202)
     assert p["magnetic_toffoli_layers_high"]["derived_at_counted_u_mul"] == 3416 == 2 * (6 * 91 + 6 * 160 + 202)
-    assert s["toffoli_layers_from_pieces_high_table_u_mul"] == 5495 == a.depth_step_const_2033.hi
-    assert s["toffoli_layers_from_pieces_high_counted_u_mul"] == 3575
+    assert s["toffoli_layers_from_pieces_high_table_u_mul"] == 5495   # the model before card R4-ch06-N03-F
+    assert s["toffoli_layers_from_pieces_high_counted_u_mul"] == 3575 == a.depth_step_const_2033.hi   # R4-ch06-N03-F (2026-12-22): the model was at the table value 5495
+    assert s["toffoli_layers_model"] == [874, 3575] and p["magnetic_toffoli_layers_high"]["model"] == 3416
     assert p["magnetic_toffoli_layers_low"]["derived"] is None and p["magnetic_toffoli_layers_low"]["model"] == 718
     w = now["workspace_if_run_as_scheduled"]
     assert w["ancillas_2033"] == 115 and w["magnetic_class_U_Tr"] == 192 and w["mass_every_site"] == 224
     # the difference is 0.1% of the high-end shot time and leaves the low end alone
+    # R4-ch06-N03-F (2026-12-22): the model is the counted case, and the table case is the model before the card
+    # (was: ref the model at 5495, alt the counted case)
     for e in (stored["effect_on_2033"], now["effect_on_2033"]):
-        ref, alt = e["model"]["wall_per_shot_s"], e["high_magnetic_at_counted_u_mul"]["wall_per_shot_s"]
+        old, new = e["high_magnetic_at_table_u_mul"], e["model"]
+        ref, alt = old["wall_per_shot_s"], new["wall_per_shot_s"]
+        assert old["toffoli_layers"] == [874, 5495] and e["high_magnetic_at_counted_u_mul"]["toffoli_layers"] == [874, 3575]
+        assert _same({"toffoli_layers": [874, 3575], **new}, e["high_magnetic_at_counted_u_mul"])
         assert alt[0] == ref[0] and 0 < 1 - alt[1] / ref[1] < 2e-3
         assert abs(e["also_u_tr_within_the_ancillas"]["wall_per_shot_s"][1] / ref[1] - 1) < 2e-3
+        near(ref[1], 85183.64, 1e-6); near(alt[1], 85102.93, 1e-6)             # the card's 85,184 s and 85,103 s
+        near(old["wall_first_result_d"][1], 241.003, 1e-5); near(new["wall_first_result_d"][1], 240.775, 1e-5)
+        near(old["wall_campaign_yr"][1], 42.7564, 1e-5); near(new["wall_campaign_yr"][1], 42.7078, 1e-5)
+        near(old["wall_fragmentation_yr"][1], 3239.17, 1e-5); near(new["wall_fragmentation_yr"][1], 3236.10, 1e-5)
+        # no printed wall time moves, and the ratio to the window moves from 8.6x to 8.5x
+        assert round(old["wall_campaign_yr"][1] / 5, 1) == 8.6 and round(new["wall_campaign_yr"][1] / 5, 1) == 8.5
+        assert round(old["wall_campaign_yr"][1]) == 43 == round(new["wall_campaign_yr"][1])
     for t in (a.depth_step_const_2033, a.depth_step_rot_2033):
         assert t.prov is c.Provenance.ASSUMED and t.src == "applications/ch06_collider/depth_outside_hop.json"
         assert "R4-ch06-N03" in t.note and "2026-12-21" in t.note
+    t = a.depth_step_const_2033                                                # R4-ch06-N03-F: the old value stays on record
+    assert "R4-ch06-N03-F" in t.note and "2026-12-22" in t.note and "5,495" in t.note and "no derivation" in t.note
 
 
 def test_dipole_workspace_record(a, r33):

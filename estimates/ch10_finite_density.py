@@ -97,6 +97,14 @@ WALL TIME AND FACTORIES
     76-qubit hop workspace, each primitive serial inside). 2028: F* 2.2, or 4.4 with the inside of the hop packed,
     against 9.9-15 here. 2033: F* 3.3-6.5, or 17-31 with the hop packed, against 17.5-56 here. The archived band
     therefore rests on packing inside the hop that no file in the repository records. The model values are kept.
+  2026-12-22 (card R4-ch10-N03-F, option (a), accepted by H. Lamm): the model takes the rebuilt depths of
+    depth_schedule_output.json. 2028: one hop at a time in the ~100 ancillas, D_T 5.49e4 (hop packed inside) to
+    1.12e5 (hop serial inside), F* 2.2-4.4 (was 9.9-15), the shot depth-limited at 0.56-1.15 s (was 0.252 s), a
+    sector 19-38 min (was 8.4), 2-3 sectors 37-115 min (was 17-25). 2033: the packed hop, D_T 7.42e7 at 750 ancillas
+    and 3.72e8 at 250, F* 17.4-30.7 (was 17.5-56), each depth with the T count of its own shot as the reference
+    (t_depth_2033_ref_t is now a pair). The shot stays T-count limited, so no 2033 wall time moves. Depth limit of
+    the grid 1.3-4.7 yr (was 0.72-4.7). The packing widths are those of the Ch. 5 schedule and are not shown for
+    this register, so both inputs stay Assumed.
   2028 (one tier): E_0(N_B) in 2-3 sectors at 2e3 shots each (2.2% rms at sigma^2 <= 1, author approved
     2026-10-02); wall_first_result_s = None; wall_campaign_s = the 2-3 sectors.
   2033 since the author ruling of 2026-10-05: QSVT shot 2.77e9-5.63e9 T, 2.8e3-5.6e3 s; first result 2,926-15,861 samples
@@ -454,44 +462,48 @@ class Assumptions:
                                        "2e3 shots -> 2.2% rms per sector (author approved 2026-10-02)",
                                   "r25 task rulings; app07:145")
     n_sectors_2028: Tagged = Stated((2, 3), f"{TEX}:141", "'ground-state energies E_0(N_B) in 2--3 sectors'")
-    t_depth_2028: Tagged = Assumed((26719.289742577264, 40488.90205167576),
-                                   "T-depth of the one-step 2028 shot: low = T-par color frame (commuting Euler-factor "
-                                   "rotations in one layer), 8 link rounds (its ~60 parity ancilla per hop fit the ~100 "
-                                   "budget only at 8 rounds; 4 rounds, 1.43e4, is over budget); high = as compiled, "
-                                   "2d = 4 color classes. "
-                                   "Fully serial 183,854 (F* 2.2) is the pessimistic bound, not priced. "
-                                   "Card R4-ch10-N03, 2026-12-21: the schedule script and factory.json are lost, so "
-                                   "there is no derivation on record. A re-derivation from the step structure "
-                                   "(applications/ch10_finite_density/depth_schedule.py) does not reproduce the band. "
-                                   "It gives F* 2.2 with one hop at a time in the ~100 ancilla and 4.4 with the "
-                                   "inside of the hop packed, against 9.9-15 here. The value is kept",
-                                   "factory.json Ch. 10 run 1 (scratchpad factories/ch10_depth_v2.py), r25, lost. "
-                                   "Compared in applications/ch10_finite_density/depth_schedule_output.json")
-    t_depth_2033: Tagged = Assumed((98454105.32846098, 315713175.1043646),
-                                   "T-depth of the 2e3-step Gibbs shot: low = T-par color frame, 12 link rounds (its "
-                                   "~170 parity ancilla per hop fit the 750 band only at ~3 concurrent hops; 6 rounds, "
-                                   "5.23e7, needs ~880); high = as compiled, 12 link rounds (250-ancilla end). Fully serial "
-                                   "3.89e9 (F* 1.4) is the pessimistic bound, not priced. "
-                                   "Card R4-ch10-N03, 2026-12-21: the schedule script and factory.json are lost, so "
-                                   "there is no derivation on record. A re-derivation from the step structure "
-                                   "(applications/ch10_finite_density/depth_schedule.py) gives F* 3.3-6.5 with each "
-                                   "hop serial inside and 17-31 with the inside of the hop packed at the widths of "
-                                   "the Ch. 5 schedule, against 17.5-56 here. The value is kept",
-                                   "factory.json Ch. 10 run 2 (scratchpad factories/ch10_depth_v2.py), r25, lost. "
-                                   "Compared in applications/ch10_finite_density/depth_schedule_output.json")
-    # 2026-12-21 (ruling H. Lamm, "rescale so the result is accurate and consistent"): the T count each factory.json
-    # band was scheduled for. The bands were never re-run after the 4-T AND (2026-12-20) or the arXiv:2612.19261 hop
-    # (2026-12-21), so the model scales each band by T_now / T_ref at each end and keeps the schedule's F*.
-    t_depth_2028_ref_t: Tagged = Assumed(399956.82855117304,
-                                         "T count of the one-step 2028 circuit behind t_depth_2028 (F* 9.88-14.97 "
-                                         "as scheduled): the step of the r25 model (repo commit 40bb1bb), before "
-                                         "the 4-T AND and the arXiv:2612.19261 hop",
-                                         "git history; factory.json Ch. 10 run 1, r25")
-    t_depth_2033_ref_t: Tagged = Assumed(5520918805.389598,
-                                         "T count of the 2e3-step shot behind t_depth_2033 (F* 17.5-56 as "
-                                         "scheduled): 2e3 x c_BE of the r25 model (repo commit 40bb1bb), the pre-F2 "
-                                         "'>~5.5e9'. Was the live t_hsim_bound, which moved with every count change",
-                                         "git history; factory.json Ch. 10 run 2, r25")
+    t_depth_2028: Tagged = Assumed((54947.84446732348, 112245.79205707368),
+                                   "T-depth of the one-step 2028 shot, rebuilt from the step structure with one hop at a "
+                                   "time in the ~100 ancillas (8 hop rounds at the 76-qubit hop workspace): low = the "
+                                   "hop's rotations packed inside at the widths of the Ch. 5 schedule (schedule "
+                                   "link_parallel_packed_hop, F* 4.44), high = each hop serial inside (link_parallel, "
+                                   "F* 2.17). Card R4-ch10-N03-F, option (a), 2026-12-22. Assumed because the packing "
+                                   "widths are not shown for this register. Was (26719.289742577264, 40488.90205167576) "
+                                   "at 399956.82855117304 T, F* 9.9-15, from a schedule script and factory.json that are "
+                                   "lost (card R4-ch10-N03, 2026-12-21). That band needs two hops at once, 152 clean "
+                                   "qubits",
+                                   "applications/ch10_finite_density/depth_schedule_output.json, 2028 ends.shot.schedules "
+                                   "(depth_schedule.py, README section 9.3)")
+    t_depth_2033: Tagged = Assumed((74155817.26871, 371912865.2239841),
+                                   "T-depth of the 2033 QSVT shot, rebuilt from the step structure with the hop's "
+                                   "rotations packed inside at the widths of the Ch. 5 schedule (schedule "
+                                   "link_parallel_packed_hop): low = the lower end of the shot at 750 ancillas (12 hop "
+                                   "rounds, F* 30.7), high = the upper end at 250 ancillas (24 rounds, F* 17.4). "
+                                   "Card R4-ch10-N03-F, option (a), 2026-12-22. Assumed because the packing widths are "
+                                   "not shown for this register. With each hop serial inside F* is 3.3-6.5 and the shot "
+                                   "would be depth-limited (option (b), not taken). Was (98454105.32846098, "
+                                   "315713175.1043646) at 5520918805.389598 T, F* 17.5-56, from a schedule script and "
+                                   "factory.json that are lost (card R4-ch10-N03, 2026-12-21)",
+                                   "applications/ch10_finite_density/depth_schedule_output.json, 2033 ends.low and "
+                                   "ends.high schedules (depth_schedule.py, README section 9.3)")
+    # The T count each depth was built for. The model scales each depth by T_now / T_ref, which keeps the schedule's
+    # F* when a count changes (ruling H. Lamm 2026-12-21, "rescale so the result is accurate and consistent").
+    # 2026-12-22 (card R4-ch10-N03-F): the references are the shots of depth_schedule_output.json, so both ratios are 1
+    # today. The 2033 reference is a pair, one T count per depth.
+    t_depth_2028_ref_t: Tagged = Assumed(243917.43013178126,
+                                         "T count of the one-step 2028 shot that t_depth_2028 was built for (F* "
+                                         "2.17-4.44). Card R4-ch10-N03-F, 2026-12-22. Was 399956.82855117304, the r25 "
+                                         "step behind the lost schedule",
+                                         "applications/ch10_finite_density/depth_schedule_output.json, 2028 "
+                                         "ends.shot.t_per_shot")
+    t_depth_2033_ref_t: Tagged = Assumed((2278261378.0825343, 6482527513.535422),
+                                         "T counts of the two 2033 shots that t_depth_2033 was built for: the lower "
+                                         "end of the shot (1,122 step equivalents, 750 ancillas, F* 30.7) and the "
+                                         "upper end (3,128, 250 ancillas, F* 17.4). Card R4-ch10-N03-F, 2026-12-22. "
+                                         "Was the single count 5520918805.389598 of the 2e3-step circuit behind the "
+                                         "lost schedule",
+                                         "applications/ch10_finite_density/depth_schedule_output.json, 2033 "
+                                         "ends.low.t_per_shot and ends.high.t_per_shot")
     eps_first_result: Tagged = Assumed(0.30, "R1: the minimal first result at 30% statistical error",
                                        "ruling R1, H. Lamm 2026-10-02")
     chain_reuse_gain: Tagged = Assumed((3, 30), "continuing one Gibbs chain with a non-demolition N_B readout: cost per "
@@ -848,7 +860,7 @@ def _wall_shot_at_baseline(a: Assumptions, t_shot: float, d_hi: float) -> float:
     """R9: one shot on ONE machine at the 10-factory baseline (1 us per T): max(N_T t_gate, D t_r) + overhead, D the
     reaction depth D_R = D_T + D_M since 2026-12-20 (callers pass D_R).
     Equals the serial N_T t_gate + overhead whenever F* = N_T / D_T >= 10; otherwise the shot is depth-limited
-    (the corrected wall of CONTRACT rule 12). D_T is the high end of the factory.json band."""
+    (the corrected wall of CONTRACT rule 12). Callers pass the end of the depth band they want."""
     return max(t_shot * a.t_gate_s.lo, d_hi * REACTION_TIME_S) + a.shot_overhead_s.lo
 
 
@@ -1227,20 +1239,22 @@ def _model_2028(a: Assumptions) -> Result:
         a, ns28, geo["n_links"], geo["n_sites"], n_steps, e)
     eps_l_req = a.faults_per_shot.lo / t_step_total
 
-    # r25 (R1, R9): depth exports, the depth-corrected wall (F* = 9.9 at the as-compiled end), the 2-3 sectors.
-    # DERIVED HERE (ruling 2026-12-21): D_T = the factory.json band x T_now / T_ref at each end, so F* = 9.9-15 as
-    # scheduled (was the r25 band unscaled, F* 6.0-9.1 after the arXiv:2612.19261 hop)
-    depth_scale_2028 = t_step_total / a.t_depth_2028_ref_t.lo                      # 0.610
+    # r25 (R1, R9): depth exports, the depth-corrected wall, the 2-3 sectors.
+    # DERIVED HERE (ruling 2026-12-21): D_T = the input band x T_now / T_ref at each end, which keeps the schedule's F*.
+    # 2026-12-22 (card R4-ch10-N03-F): the band is the rebuilt schedule, F* 2.17 (hop serial inside) to 4.44 (hop
+    # packed inside), so the shot is depth-limited at both ends and the wall is a band (was F* 9.9-15, one wall)
+    depth_scale_2028 = t_step_total / a.t_depth_2028_ref_t.lo                      # 1.0 (was 0.610)
     depth28 = (a.t_depth_2028.lo * depth_scale_2028, a.t_depth_2028.hi * depth_scale_2028)
     dx = depth_exports(t_shot, depth28, shots, a.t_gate_s, a.shot_overhead_s)
     # ruling 2026-12-20: D_R = D_T + D_M, D_M = D_T x the Toffoli share of the serial step
     tls28 = toffoli_layer_share(a, d, L, ns28, e)
     d_meas_2028 = (depth28[0] * tls28["share"], depth28[1] * tls28["share"])
     d_react_2028 = (depth28[0] + d_meas_2028[0], depth28[1] + d_meas_2028[1])
-    wall_shot_bl = _wall_shot_at_baseline(a, t_step_total, d_react_2028[1])      # depth-limited at D_R
-    wall_sector = (shots[0] * wall_shot_bl, shots[1] * wall_shot_bl)               # 504.0 s = 8.4 min
+    wall_shot_bl = (_wall_shot_at_baseline(a, t_step_total, d_react_2028[0]),      # depth-limited at D_R at both ends:
+                    _wall_shot_at_baseline(a, t_step_total, d_react_2028[1]))      # 0.561-1.145 s (was 0.252 s)
+    wall_sector = (shots[0] * wall_shot_bl[0], shots[1] * wall_shot_bl[1])         # 1,121-2,290 s = 19-38 min (was 8.4)
     n_sec = _rng(a.n_sectors_2028)
-    wall_campaign = (n_sec[0] * wall_sector[0], n_sec[1] * wall_sector[1])        # 1,008-1,512 s = 17-25 min
+    wall_campaign = (n_sec[0] * wall_sector[0], n_sec[1] * wall_sector[1])        # 2,243-6,871 s = 37-115 min (was 17-25)
     eps_sector = (math.sqrt(a.sigma2_2028.lo / shots[1]), math.sqrt(a.sigma2_2028.lo / shots[0]))   # 2.236%
     inter = dict(
         n_sites=geo["n_sites"], n_links=geo["n_links"], n_plaquettes=geo["n_plaquettes"],
@@ -1331,9 +1345,10 @@ def _model_2028(a: Assumptions) -> Result:
             "groups at k - w(k), E26) + 1 Hadamard-test qubit; algorithmic register 153-208 of 176 (the no-reuse "
             "end exceeds the ~100 budget).",
             "epsilon_l (R3): 0.1 expected faults in 399,957 ops -> 2.50e-7; the RFI floor 1e-8 suffices. "
-            "Wall 0.24 s/shot serial (incl. 0.1 ms overhead). r25 (R9): the factory.json T-depth scaled to this "
-            "step (2026-12-21), 1.63e4-2.47e4, F* 9.9-15; at the as-compiled end the shot is depth-limited at "
-            "D_R, 0.252 s, so 504 s = 8.4 min per sector and 17-25 min for the 2-3 sectors. 2e3 shots at sigma^2 <= 1 give 2.2% of lambda "
+            "Wall 0.24 s/shot serial (incl. 0.1 ms overhead). R9: the T-depth of the rebuilt schedule, one hop at a "
+            "time (card R4-ch10-N03-F, 2026-12-22), 5.49e4-1.12e5, F* 2.2-4.4. The shot is depth-limited at "
+            "D_R, 0.56-1.15 s, so 19-38 min per sector and 37-115 min for the 2-3 sectors (was F* 9.9-15, 0.252 s, "
+            "8.4 min, 17-25 min). 2e3 shots at sigma^2 <= 1 give 2.2% of lambda "
             "(absolute) per sector, 3.2% of lambda on mu_c (referee F3).",
         ),
     )
@@ -1431,24 +1446,26 @@ def _model_2033(a: Assumptions) -> Result:
     fr_n = tuple(float(math.ceil(x)) for x in fr_exact)            # whole samples
 
 
-    # R9 depth: the factory.json band was for the 2e3-step circuit; the QSVT queries repeat the same step, so each end's
-    # T-depth is that band scaled by its own T ratio (F* = 17.5-56 carried at either end, Assumed). The exports pair
-    # the bands crosswise (common.depth_exports); the matched band is f_star_matched.
-    # DERIVED HERE (ruling 2026-12-21): the ratio is to the T count the band was scheduled for, t_depth_2033_ref_t
-    # (was the live t_hsim_bound, 4.1e9 since the arXiv:2612.19261 hop, which put F* at 13-42)
-    t_ref33 = a.t_depth_2033_ref_t.lo
-    sc = tuple(t / t_ref33 for t in t_range)
-    depth33 = (a.t_depth_2033.value[0] * sc[0], a.t_depth_2033.value[1] * sc[1])
+    # R9 depth: each input depth is scaled by the T ratio of the shot to the shot it was built for, which keeps its
+    # F* (Assumed). The exports pair the bands crosswise (common.depth_exports); the matched band is f_star_matched.
+    # DERIVED HERE (ruling 2026-12-21): the ratio is to the T count the depth was built for, t_depth_2033_ref_t.
+    # 2026-12-22 (card R4-ch10-N03-F): the depths are the rebuilt schedule with the hop packed, one per ancilla end,
+    # each with its own reference T. d_over_t = D_T / N_T of the two schedules, 1/30.7 (750 ancillas) and 1/17.4 (250).
+    # (Was one band at one reference T, the 2e3-step circuit of the lost schedule, F* 17.5-56.)
+    t_ref33 = _rng(a.t_depth_2033_ref_t)
+    d_over_t = (a.t_depth_2033.value[0] / t_ref33[0], a.t_depth_2033.value[1] / t_ref33[1])
+    sc = (t_range[0] / t_ref33[0], t_range[1] / t_ref33[1])       # 1.0, 1.0 while the stored record is for the live shot
+    depth33 = (d_over_t[0] * t_range[0], d_over_t[1] * t_range[1])
     dx = depth_exports(t_range, depth33, shots, a.t_gate_s, a.shot_overhead_s)
-    f_matched = (t_ref33 / a.t_depth_2033.value[1], t_ref33 / a.t_depth_2033.value[0])   # 17.5, 56.1
+    f_matched = (1.0 / d_over_t[1], 1.0 / d_over_t[0])             # 17.4, 30.7 (was 17.5, 56.1)
     # The contract exports (f_star, baseline_ok, fits_1yr) stay cross-paired (CONTRACT rule 12, test_common checks
     # f_star = t / d crosswise). Their (T_lo, D_hi) corner is not a circuit, so the chapter quotes the matched-end
-    # values below: F* 17.5-56 at either end, so the 10-factory baseline holds at both (verifier 2026-10-05).
+    # values below: F* 17.4-30.7 at either end, so the 10-factory baseline holds at both (verifier 2026-10-05).
     f1yr = dx["factories_for_1yr"]
     baseline_ok_matched = (f_matched[0] >= FACTORY_BASELINE, f_matched[1] >= FACTORY_BASELINE)
     fits_1yr_matched = (f1yr[1] <= f_matched[0], f1yr[0] <= f_matched[1])
-    d_end = {"low": (a.t_depth_2033.value[0] * sc[0], a.t_depth_2033.value[1] * sc[0]),
-             "high": (a.t_depth_2033.value[0] * sc[1], a.t_depth_2033.value[1] * sc[1])}
+    d_end = {"low": (d_over_t[0] * t_range[0], d_over_t[1] * t_range[0]),
+             "high": (d_over_t[0] * t_range[1], d_over_t[1] * t_range[1])}
     # ruling 2026-12-20: D_R = D_T (1 + Toffoli share of the serial step at each end's eps)
     share33 = {end: toffoli_layer_share(a, d, L, ns33, qb[end]["eps_rot"])["share"] for end in ("low", "high")}
     r_end = {end: (d_end[end][0] * (1 + share33[end]), d_end[end][1] * (1 + share33[end])) for end in d_end}
@@ -1456,12 +1473,12 @@ def _model_2033(a: Assumptions) -> Result:
     wall_shot_hi = _wall_shot_at_baseline(a, t_range[1], r_end["high"][1])
     wall_shot_rng = (wall_shot_lo, wall_shot_hi)                   # 3.0e3 - 8.6e3 s over the grid (RV1118-10c)
     t_assumed = (qb_assumed["low"]["t_shot"], qb_assumed["high"]["t_shot"])   # records keep the assumed-1e2 shot
-    wall_shot_assumed = tuple(t * a.t_gate_s.lo + a.shot_overhead_s.lo for t in t_assumed)   # serial, F* >= 17.5
+    wall_shot_assumed = tuple(t * a.t_gate_s.lo + a.shot_overhead_s.lo for t in t_assumed)   # serial, F* >= 17.4
     # RV1118-10c: each T row at its own shot. Per T and end: T, T-depth scaled by its T ratio, serial wall.
     def _depth_T(T, end, k):   # the reaction depth D_R of the row's shot (ruling 2026-12-20)
         q = qb_T[T][end]
         share = toffoli_layer_share(a, d, L, ns33, q["eps_rot"])["share"]
-        return a.t_depth_2033.value[k] * q["t_shot"] / t_ref33 * (1 + share)
+        return d_over_t[k] * q["t_shot"] * (1 + share)
     def _wall_T(T, end):
         return _wall_shot_at_baseline(a, qb_T[T][end]["t_shot"], _depth_T(T, end, 1))
     wall_shot_T = {T: (_wall_T(T, "low"), _wall_T(T, "high")) for T in qb_T}
@@ -1499,7 +1516,7 @@ def _model_2033(a: Assumptions) -> Result:
     # RV1118-10c: the campaign exports follow the per-T shots (the cross-paired depth_exports values would price every
     # shot at the T = 100 MeV degree); f_star and the depth band stay the cross-paired contract values
     dx = dict(dx)
-    dx["floor_wall_s"] = floor_campaign                            # 0.72 - 4.7 yr
+    dx["floor_wall_s"] = floor_campaign                            # 1.3 - 4.7 yr (was 0.72 - 4.7 before card R4-ch10-N03-F)
     dx["wall_serial_s"] = wall_campaign
     dx["serial_yr"] = tuple(w / SECONDS_PER_YEAR for w in wall_campaign)
     dx["factories_for_1yr"] = tuple(FACTORY_BASELINE * sum(n * qb_T[T][end]["t_shot"] for T, n in rows_used.items())
@@ -1732,8 +1749,10 @@ def _model_2033(a: Assumptions) -> Result:
             "reweighted ensembles) 32-66 d; campaign (5x5 grid, 4.6e4 shots) 4.1-8.3 yr, 0.82-1.7x the five-year window "
             "(a 1.7x cut at the high end); depth limit 0.73-4.7 yr. Records (Skellam): first result 0.26-2.8 yr, campaign 23-46 yr.",
             "epsilon_l (R3): 0.1 expected faults per shot -> 1.8e-11 (upper end) to 3.6e-11, 280-560x below the RFI rate.",
-            "R9: the factory.json T-depth (2e3-step circuit) scaled by each end's T ratio to the 5.52e9 T it was "
-            "scheduled for (2026-12-21), F* 17.5-56 at either end (f_star_matched); the cross-paired export is 6.1-160.",
+            "R9: the T-depth of the rebuilt schedule with the hop packed inside (card R4-ch10-N03-F, 2026-12-22), "
+            "F* 17.4 (250 ancillas) to 30.7 (750) at either end (f_star_matched), so the shot is T-count limited and "
+            "the wall times do not move. Depth limit of the grid 1.3-4.7 yr. Was the lost schedule's band, F* 17.5-56, "
+            "depth limit 0.72-4.7 yr.",
             "V=4^3 volume row (replaces V=3^3, staggered ruling 2026-11-13: periodic staggered fields need an even side): "
             "beta||H|| 800, d_beta 86, c_step 2.3e7: 6.8e10-1.4e11 T at the same amplitude on 2362-2862 LQ (records: "
             "10x-cut Gibbs 4.5e15; 1600-step Hamiltonian simulation 3.7e10). Was V=3^3: 337.5, 56, 9.6e6, 1.8-3.7e10 T, "

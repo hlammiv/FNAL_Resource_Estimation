@@ -1,6 +1,19 @@
 {
  "card": "R4-ch06-N03",
  "date": "2026-12-21",
+ "followup": {
+  "card": "R4-ch06-N03-F",
+  "date": "2026-12-22",
+  "accepted": "Take 6 U_mul per plaquette in the depth",
+  "depth_step_const_2033_before": [
+   874,
+   5495
+  ],
+  "depth_step_const_2033_after": [
+   874,
+   3575
+  ]
+ },
  "command": "python applications/ch06_collider/depth_outside_hop.py --write",
  "lattice": {
   "group": "S72x3",
@@ -25,7 +38,7 @@
    "how": "2 x 448 (U_FFT) + 256 (U_phi) rotations per link in series, every link at once"
   },
   "magnetic_toffoli_layers_high": {
-   "model": 5336,
+   "model": 3416,
    "derived_at_table_u_mul": 5336.0,
    "derived_at_counted_u_mul": 3416.0,
    "how": "2 classes x (6 U_inv x 91 + k U_mul x 160 + 1 U_Tr x 202) Toffolis in series, k = 12 in the printed table and 6 in groups.PRIMCOST since card CIRC1118-1"
@@ -34,7 +47,7 @@
    "model": 718,
    "derived": null,
    "how": "no depth or T-width of the Sigma(72x3) primitives is in the repository",
-   "model_low_over_high": 0.1345577211394303
+   "model_low_over_high": 0.2101873536299766
   },
   "magnetic_rotation_layers": {
    "model": [
@@ -73,7 +86,7 @@
  "sums": {
   "toffoli_layers_model": [
    874,
-   5495
+   3575
   ],
   "toffoli_layers_from_pieces_high_table_u_mul": 5495.0,
   "toffoli_layers_from_pieces_high_counted_u_mul": 3575.0,
@@ -98,6 +111,30 @@
  },
  "effect_on_2033": {
   "model": {
+   "t_depth_per_step_high": 2851638.438289196,
+   "meas_depth_per_step_high": 552478.7430555555,
+   "wall_per_shot_s": [
+    6620.9031112889215,
+    85102.9296336188
+   ],
+   "wall_first_result_d": [
+    17.88052537770928,
+    240.77474947783097
+   ],
+   "wall_campaign_yr": [
+    3.1810878850042674,
+    42.707811489662
+   ],
+   "wall_fragmentation_yr": [
+    15.735281939902556,
+    3236.0989289534855
+   ]
+  },
+  "high_magnetic_at_table_u_mul": {
+   "toffoli_layers": [
+    874,
+    5495.0
+   ],
    "t_depth_per_step_high": 2853558.438289196,
    "meas_depth_per_step_high": 553787.0763888889,
    "wall_per_shot_s": [

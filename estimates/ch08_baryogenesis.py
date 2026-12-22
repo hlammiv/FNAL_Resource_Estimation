@@ -202,10 +202,11 @@ WALL TIME AND FACTORIES
   Rulings R1/R2 (H. Lamm 2026-10-02) and the shot audit: Gamma/V is the slope of ln P_FV, so every nucleation
   point measures P_FV at two times, t/3 and t, with 3x the printed single-time count at each (2028: 1.5e4 at 4 and
   12 steps; 2033: 3e4 at 33 and 100 steps). Each circuit is priced at its own depth.
-  T-depth per shot from factory.json (ch08): 2028 banked 5.4e3-7.0e3 (A = 29-30 RUS ancillas in flight;
-  if the 3.3x cuts T-count but not depth, 1.78e4-2.31e4 raw and F* = 7-9, not taken); 2033 per base circuit
+  T-depth per shot. 2028: 28,779-30,929 for the 20-step shot, the re-derived range with 30 and 29 rotations in
+  flight (ruling 2026-12-22 below. Was factory.json ch08, banked 5.4e3-7.0e3 at 12 steps, 29,700-38,500 at 20
+  steps unreduced, F* 23-30). 2033 per base circuit, from factory.json:
   7.2e5 (A = 40, the 30 bath ancillas borrowed during the closed scattering segments) to 2.87e6 (A = 10 workspace).
-  F* = N_T / D_T: 2028 23-30, 2033 10.3-41. Both >= 10, so the 10-factory baseline wall stands.
+  F* = N_T / D_T: 2028 29-31, 2033 10.3-41. Both >= 10, so the 10-factory baseline wall stands.
   First-result Delta-n circuits carry the ~7-qubit packet label, which leaves A = 3 workspace qubits:
   t_depth_2033_first 8.7e5 (A = 33, bath borrowed; F* 34, as the chapter states) to 9.6e6 (A = 3; F* 3.1, the
   first result depth-bound at ~1.7 yr instead of ~0.58 yr).
@@ -237,10 +238,11 @@ RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (H. Lamm. Circuit: circuits/ch08_s
   R3 workspace label (n_anc_2028). The 30 ancillas are Fourier-transform workspace: the AND ancillas of the
     controlled phases of the QFTs. Was 'Trotter control, basin projector'. The count stays 30 and the register
     174. The circuit does not derive the 30: it runs with 1 ancilla (145 qubits) and uses 36 with one per site
-    (180). The T-depth input t_depth_2028 is unchanged. It comes from factory.json, a file that is not in the
-    repository, and it treats the 30 as synthesis ancillas of the rotations in flight. The circuit's own depths are
+    (180). The T-depth input t_depth_2028 was kept by this ruling (reversed on 2026-12-22, see the ruling of that
+    date below). It came from factory.json, a file that is not in the
+    repository, and it treated the 30 as synthesis ancillas of the rotations in flight. The circuit's own depths are
     records (t_depth_circuit_unlimited_2028, rotation_layers_circuit_2028): 16,736 with no limit on the rotations
-    in flight, 28,823 and 29,847 with at most 30 and 29 in flight, against the input's 29,700 to 38,500.
+    in flight, 28,823 and 29,847 with at most 30 and 29 in flight, against that input's 29,700 to 38,500.
   R4 the N_phi = 4 family row is a gate count only. Its four field values are 1.58 apart against a site width of
     0.53 and the first oscillator gap on that grid is 61% low (family_nphi4_*). Its circuit has no Toffoli and uses
     no ancilla (128 qubits against the row's 158). Superseded the same day by the FAMILY ROW ruling below.
@@ -298,7 +300,8 @@ RECORDS 2026-12-21 (referee cards R4-ch08-N02 to N06, each accepted as "keep, re
   N02, t_depth_2028 (tdepth/derive_tdepth.py). With 30 and 29 rotations in flight the step structure gives 28,779
     and 30,087, the built circuit 28,823 and 29,847 by rotation layers and 29,731 and 30,929 with its exact gates.
     The lower end of the input (29,700) agrees. The upper end (38,500) differs: it is 90 rotation layers per step,
-    22 rotations in flight. No record says why. Derived F* 29-31 against the input's 23-30.
+    22 rotations in flight. No record says why. Derived F* 29-31 against the input's 23-30. The input was kept on
+    2026-12-21 and replaced by the derived range on 2026-12-22 (ruling below).
   N03, t_depth_2033 (same script). Step structure at A = 40 and 10: 7.16e5 and 2.86e6, 0.6% and 0.2% below the
     input. Agrees. F* = A (1 + exact T over rotation T) when A divides the 10,440 rotations of a step, so F* >= 10
     holds at A = 10.
@@ -311,6 +314,18 @@ RECORDS 2026-12-21 (referee cards R4-ch08-N02 to N06, each accepted as "keep, re
     sweeps, which no record gives. The band was also not redone for the nucleation lattice at a m_phi = 1.
   N06, n_bath_anc_2033. Tagged Assumed. The cited sampler gives its resettable ancillas as O~(1) with no number,
     and the model builds no register for the dissipator.
+RULING 2026-12-22 (H. Lamm, card R4-ch08-N02-F, option (a) "Print the re-derived range")
+  t_depth_2028 takes the re-derived depths of tdepth/tdepth_results.json (y2028.derived_band): 28,779 to 30,929 for
+  the 20-step shot. This reverses the ruling of 2026-12-19 (R3) and the record ruling of 2026-12-21 (N02), which
+  kept the factory.json input. The lower end is the step structure with 30 rotations in flight. The upper end is
+  the built circuit with its exact gates on 29 synthesis slots. Stored form: the input is now the T-depth of the
+  unreduced 20-step shot itself (t_depth_2028_ref_steps = 20), so the model no longer multiplies it by the 3.3 of
+  ct_reduction_banked. It still scales it by n_trot_2028 / t_depth_2028_ref_steps, which is 1. Was (5.4e3, 7.0e3)
+  per 12-step shot at the assumed 3.3x reduction, 29,700 to 38,500 after x 3.3 x 20/12.
+  Moved: t_depth_per_shot 29,700-38,500 -> 28,779-30,929, F* 23.3-30.2 -> 29.0-31.2 (printed 23-30 -> 29-31),
+  the depth bound floor_wall_s 8.0e3-1.03e4 s -> 7.7e3-8.3e3 s, the reaction depth 29,940-38,740 ->
+  29,019-31,169 and N_T / D_R 23.1-29.9 -> 28.8-30.9. Not moved: the register, the T count, the shots and the
+  6.7 h wall time, since F* stays above 10 and the T supply still sets each shot.
 """
 
 from __future__ import annotations
@@ -326,7 +341,7 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               depth_exports, REACTION_TIME_S, MEAS_LAYER_TIME_S, MEAS_LAYER_SRC)
 
 TEX = "app05"          # applications/app05_baryogenesis.tex
-REC_TDEPTH = "applications/ch08_baryogenesis/tdepth/derive_tdepth.py"   # T-depth records of 2026-12-21 (cards R4-ch08-N02 to N04)
+REC_TDEPTH = "applications/ch08_baryogenesis/tdepth/derive_tdepth.py"   # T-depth records of 2026-12-21 (cards R4-ch08-N02 to N04); the 2028 input since 2026-12-22
 SEC_PER_YR = 365.25 * 86400.0
 SEC_PER_DAY = 86400.0
 DERIVED = "derived here (R12 item 14)"
@@ -567,24 +582,31 @@ class Assumptions:
                                            "Value unchanged",
                                            "shot_audit.json ch8 item (1), not on disk. No derivation on record, card "
                                            "R4-ch08-N04, 2026-12-21")
-    t_depth_2028: Tagged = Assumed((5.4e3, 7.0e3), "T-depth per 12-step shot at the assumed 3.3x reduction. The note of its "
-                                   "source read: ceil(1980/29) x 21.38 + ... per step (A = 29-30 RUS ancillas) to the "
-                                   "serial structural schedule, x 12 / 3.3. The model scales it by 3.3 and by n_trot_2028 / "
-                                   "t_depth_2028_ref_steps to 29,700-38,500. The source, factory.json ch08 run 1, is not on "
-                                   "disk. Re-derived 2026-12-21 (card R4-ch08-N02, tdepth/derive_tdepth.py) with 30 and 29 "
-                                   "rotations in flight: 28,779 and 30,087 from the step structure (t_depth_step_structure), "
-                                   "28,823 and 29,847 from the rotation layers of the built circuit, 29,731 and 30,929 from "
-                                   "the built circuit with its exact gates. The lower end agrees: 29,700 lies inside "
-                                   "28,779-30,929. The upper end differs: 38,500 is 90 rotation layers per step, 22 "
-                                   "rotations in flight, and the built circuit reaches it only at 22 to 23 in flight. No "
-                                   "record says why. F* from the derivations is 29-31 against 23-30. Value unchanged",
-                                   "factory.json ch08 run 1, not on disk. Lower end re-derived, upper end with no "
-                                   f"derivation on record: {REC_TDEPTH}, card R4-ch08-N02, 2026-12-21")
-    t_depth_2028_ref_steps: Tagged = Assumed(12, "step count of the factory.json run behind t_depth_2028. Depth is "
-                                             "proportional to the step count. The note of t_depth_2028 confirms it: "
-                                             "ceil(1980/29) x 21.38 x 12 / 3.3 = 5,364 against the 5.4e3 input, with 21.38 the "
-                                             "T per rotation of a 12-step shot (card R4-ch08-N02, 2026-12-21)",
-                                             f"factory.json ch08 run 1, not on disk. Checked in {REC_TDEPTH}")
+    t_depth_2028: Tagged = Assumed((28779.06, 30929.25), "T-depth of the 20-step shot, unreduced, with 30 and 29 rotations "
+                                   "in flight: the re-derived range of tdepth/tdepth_results.json (y2028.derived_band, "
+                                   "28,779.06 to 30,929.25). The lower end is the step structure with 30 in flight, 20 x "
+                                   "ceil(1980/30) = 1,320 rotation layers x 21.80 T per rotation (t_depth_step_structure). "
+                                   "The upper end is the built circuit with its exact gates on 29 synthesis slots. The "
+                                   "other derivations lie between: 30,087 from the step structure with 29 in flight, "
+                                   "28,823 and 29,847 from the rotation layers of the built circuit, 29,731 from the "
+                                   "built circuit with its exact gates on 30 slots. F* = 29.0-31.2. Stored form: the "
+                                   "depth of the 20-step shot itself. The model scales it by n_trot_2028 / "
+                                   "t_depth_2028_ref_steps = 20/20 and no longer by the 3.3 of ct_reduction_banked. "
+                                   "Ruling 2026-12-22 (H. Lamm, card R4-ch08-N02-F, option (a)). It reverses the rulings "
+                                   "of 2026-12-19 and 2026-12-21 that kept the old input. Was (5.4e3, 7.0e3) per 12-step "
+                                   "shot at the assumed 3.3x reduction, from factory.json ch08 run 1, a file not on disk: "
+                                   "29,700-38,500 after x 3.3 x 20/12, F* 23-30. Its lower end lay inside the derived "
+                                   "range. Its upper end was 90 rotation layers per step, 22 rotations in flight, with no "
+                                   "derivation on record",
+                                   f"{REC_TDEPTH} and tdepth_results.json, y2028.derived_band (card R4-ch08-N02-F, accepted "
+                                   "2026-12-22). Was factory.json ch08 run 1, not on disk")
+    t_depth_2028_ref_steps: Tagged = Assumed(20, "step count of the shot that t_depth_2028 is the depth of. Depth is "
+                                             "proportional to the step count. 20 since 2026-12-22 (card R4-ch08-N02-F): "
+                                             "the re-derived depths are those of the 20-step shot. Was 12, the step "
+                                             "count of the factory.json run behind the old input, whose note the record "
+                                             "confirms: ceil(1980/29) x 21.38 x 12 / 3.3 = 5,364 against the old 5.4e3, with "
+                                             "21.38 the T per rotation of a 12-step shot (card R4-ch08-N02, 2026-12-21)",
+                                             f"{REC_TDEPTH}, y2028.n_steps. Was factory.json ch08 run 1, not on disk")
     t_depth_circuit_unlimited_2028: Tagged = Assumed(16735.71, "RECORD, not used by any wall (ruling 2026-12-19): T-depth of "
                                                      "the explicit 20-step headline circuit with no limit on the rotations "
                                                      "in flight (740 rotation layers). A Toffoli and a T gate are one layer "
@@ -593,8 +615,10 @@ class Assumptions:
     rotation_layers_circuit_2028: Tagged = Assumed((1322, 1369), "RECORD, not used by any wall (ruling 2026-12-19): rotation "
                                                    "layers of the same circuit with at most 30 and at most 29 rotations in "
                                                    "flight. Times the T per rotation they give 28,823 and 29,847, next to "
-                                                   "the lower end of the t_depth_2028 input scaled to 20 steps (29,700). "
-                                                   "That input is unchanged. It treats the 30 ancillas as synthesis "
+                                                   "the lower end of the old t_depth_2028 input scaled to 20 steps "
+                                                   "(29,700). That input was kept on 2026-12-19 and replaced on 2026-12-22 "
+                                                   "by the re-derived range, which holds these two depths (card "
+                                                   "R4-ch08-N02-F). The T-depth input treats the 30 ancillas as synthesis "
                                                    "ancillas of the rotations in flight, and in the explicit circuit the 30 "
                                                    "are the AND ancillas of the Fourier transforms",
                                                    "circuits/ch08_scalar_bubble/counts.json")
@@ -1095,17 +1119,18 @@ def _model_2028(a: Assumptions) -> Result:
     slope_wall_raw_s = slope_wall_s                                          # record: the headline is now the raw count
     slope_wall_reduced_s = shots_per_time * ((t_reduced + t_early / red) * gt + 2 * t0)   # 7.4e3 s = 2.1 h with the 3.3x
     shots_equiv = shots_per_time * (1 + t_early / t_point)                  # full-circuit equivalents for depth_exports
-    depth_scale = n_trot / float(a.t_depth_2028_ref_steps.lo)               # 20 / 12: depth grows with the steps
-    # factory.json's depth is banked (/3.3); the unreduced circuit has 3.3x the rotation layers (RV1118-8d)
-    t_depth = (float(a.t_depth_2028.lo) * red * depth_scale, float(a.t_depth_2028.hi) * red * depth_scale)   # 2.97e4-3.85e4
+    depth_scale = n_trot / float(a.t_depth_2028_ref_steps.lo)               # 20 / 20: depth grows with the steps
+    # ruling 2026-12-22 (card R4-ch08-N02-F): the input is the re-derived depth of the unreduced 20-step shot, so
+    # the 3.3 no longer multiplies it. Was factory.json's depth x 3.3 x 20/12 = 2.97e4-3.85e4 (RV1118-8d)
+    t_depth = (float(a.t_depth_2028.lo) * depth_scale, float(a.t_depth_2028.hi) * depth_scale)   # 28,779-30,929
     dx = depth_exports(t_point, t_depth, shots_equiv, a.t_gate_s, a.shot_overhead_s)
     # ruling 2026-12-20: the measured uncomputes take one reaction time per layer. The circuit's 240 layers (12 per
     # step) add to the T-depth, and each circuit's shot is the wall rule on the sum. F* = N_T / D_T stays the
-    # overview's. The reaction-depth F* is 23.5-30.4, above 10, so the T supply still sets both shots.
+    # overview's. The reaction-depth F* is 28.8-30.9, above 10, so the T supply still sets both shots.
     m_layer = float(a.meas_layer_s.lo) / REACTION_TIME_S
     meas_late = float(a.meas_layers_circuit_2028.lo) * m_layer                     # 240
     meas_early = meas_late * n_early / n_trot                                      # 120
-    d_react = (t_depth[0] + meas_late, t_depth[1] + meas_late)                     # 29,940-38,740
+    d_react = (t_depth[0] + meas_late, t_depth[1] + meas_late)                     # 29,019-31,169
     d_react_early = tuple(x * n_early / n_trot for x in t_depth)
     d_react_early = (d_react_early[0] + meas_early, d_react_early[1] + meas_early)
     dx_react = depth_exports(t_point, d_react, shots_equiv, a.t_gate_s, a.shot_overhead_s)
@@ -1150,12 +1175,13 @@ def _model_2028(a: Assumptions) -> Result:
     layers = (float(a.rotation_layers_circuit_2028.lo), float(a.rotation_layers_circuit_2028.hi))
     t_depth_circuit = (layers[0] * p["t_rot"], layers[1] * p["t_rot"])       # 28,823 and 29,847
     # card R4-ch08-N02 (2026-12-21), records: the step-structure depth with 30 and 29 rotations in flight, and the
-    # mean number of rotations in flight that the upper end of the input corresponds to. No wall uses them.
+    # mean number of rotations in flight that the ends of the input correspond to. No wall uses them. Since
+    # 2026-12-22 the input is the re-derived range and its lower end is the first of these two depths.
     n_rot_step = p["n_rot_site_step"] * v                                    # 1,980
     a_ws = int(a.n_anc_2028.lo)
     t_depth_structure = (rotation_layer_depth(n_rot_step, a_ws, n_trot, p["t_rot"]),        # 28,779 (66 layers per step)
                          rotation_layer_depth(n_rot_step, a_ws - 1, n_trot, p["t_rot"]))    # 30,087 (69)
-    in_flight_at_input = (p["n_rot_shot"] * p["t_rot"] / t_depth[1], p["n_rot_shot"] * p["t_rot"] / t_depth[0])   # 22.4, 29.1
+    in_flight_at_input = (p["n_rot_shot"] * p["t_rot"] / t_depth[1], p["n_rot_shot"] * p["t_rot"] / t_depth[0])   # 27.9, 30.0 (22.4, 29.1 at the old input)
     workspace_qft_min = 1 if n_toffoli else 0                                # one AND ancilla serves every QFT in turn
 
     # the fermion arm at N_phi=16 on 6^2 (app05:91): a fact, not the reason it waits
@@ -1332,14 +1358,15 @@ def _model_2028(a: Assumptions) -> Result:
         f"{raw:.6g} T, the model's count on every line item. It runs on {system + workspace_qft_min} to {system + v} "
         f"qubits, {lq} at the chapter's allocation. Its T-depth is {float(a.t_depth_circuit_unlimited_2028.lo):.5g} with "
         f"no limit on the rotations in flight and {t_depth_circuit[0]:.5g} to {t_depth_circuit[1]:.5g} with 30 and 29 "
-        f"in flight. The T-depth input is unchanged. The controlled phases are uncomputed by measurement (the model's "
+        f"in flight. The T-depth input takes the re-derived range since 2026-12-22. The controlled phases are uncomputed by measurement (the model's "
         f"convention). A unitary uncompute gives {t_unitary:.6g} T.",
     )
     notes = notes + (
         f"Slope: P_FV at {n_early} and {n_trot} steps (both in the 1-2/m_phi window), {shots_per_time:.3g} shots each "
         f"({t_early:.4g} and {t_point:.4g} T; decrement {delta_late:.3g} at the late time, {slope_shot_factor:.1f}x the "
         f"single-time count); {slope_wall_s / 3600:.1f} h per point ({slope_wall_reduced_s / 3600:.1f} h with the 3.3x). "
-        f"T-depth {t_depth[0]:.3g}-{t_depth[1]:.3g} (factory.json x 3.3 x 20/12, unreduced), F* {dx['f_star'][0]:.1f}-{dx['f_star'][1]:.1f}.",
+        f"T-depth {t_depth[0]:.3g}-{t_depth[1]:.3g} (re-derived with 30 and 29 rotations in flight, card R4-ch08-N02-F, "
+        f"2026-12-22, unreduced), F* {dx['f_star'][0]:.1f}-{dx['f_star'][1]:.1f}.",
         f"Ruling 2026-12-20: the {n_toffoli} measured uncomputes take one reaction time per layer. The circuit has "
         f"{meas_late:.0f} layers in sequence, so the reaction depth is {d_react[0]:.5g}-{d_react[1]:.5g} and "
         f"N_T / D_R is {dx_react['f_star'][0]:.1f}-{dx_react['f_star'][1]:.1f}. The T supply still sets each shot, "

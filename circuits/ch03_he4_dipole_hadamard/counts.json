@@ -14,8 +14,8 @@
   "source": "estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028'), its intermediates and hadamard_shot_2028",
   "ruling": "2026-12-19, after this circuit: the Hadamard-test shot counts the dipole's 24 strings, has no PREPARE-dagger, counts the load as built, and erases each AND by measurement",
   "lq": [
-   120,
-   170
+   91,
+   106
   ],
   "hard_ops": [
    6945.133198182811,
@@ -46,8 +46,8 @@
   ],
   "system_qubits": 40,
   "n_anc": [
-   80,
-   130
+   51,
+   66
   ],
   "peak_lq_load_at_d600": 88,
   "peak_lq_insertion": 51,
@@ -2537,8 +2537,8 @@
     "t_depth_over_serial": 0.75677976590437,
     "t_total_over_model_headline": 0.9709811090192917,
     "logical_qubits_over_model_lq": [
-     0.7583333333333333,
-     0.5352941176470588
+     1.0,
+     0.8584905660377359
     ]
    },
    "D100_toffoli": {
@@ -2595,8 +2595,8 @@
     },
     "t_total_over_model_headline": 1.8757873698472631,
     "logical_qubits_over_model_lq": [
-     0.7583333333333333,
-     0.5352941176470588
+     1.0,
+     0.8584905660377359
     ]
    },
    "D600_measured": {
@@ -2656,8 +2656,8 @@
     "t_depth_over_serial": 0.9590789709303315,
     "t_total_over_model_headline": 0.9960809034300822,
     "logical_qubits_over_model_lq": [
-     0.8833333333333333,
-     0.6235294117647059
+     1.164835164835165,
+     1.0
     ]
    },
    "D600_toffoli": {
@@ -2714,8 +2714,8 @@
     },
     "t_total_over_model_headline": 1.9832246761912544,
     "logical_qubits_over_model_lq": [
-     0.8833333333333333,
-     0.6235294117647059
+     1.164835164835165,
+     1.0
     ]
    }
   },
@@ -2777,8 +2777,8 @@
     "t_depth_over_serial": 0.6970780230565501,
     "t_total_over_model_headline": 1.0171317373302513,
     "logical_qubits_over_model_lq": [
-     0.7583333333333333,
-     0.5352941176470588
+     1.0,
+     0.8584905660377359
     ]
    },
    "D100_toffoli": {
@@ -2835,8 +2835,8 @@
     },
     "t_total_over_model_headline": 1.9219379981582227,
     "logical_qubits_over_model_lq": [
-     0.7583333333333333,
-     0.5352941176470588
+     1.0,
+     0.8584905660377359
     ]
    },
    "D600_measured": {
@@ -2896,8 +2896,8 @@
     "t_depth_over_serial": 0.9399281140043034,
     "t_total_over_model_headline": 1.002313697413604,
     "logical_qubits_over_model_lq": [
-     0.8833333333333333,
-     0.6235294117647059
+     1.164835164835165,
+     1.0
     ]
    },
    "D600_toffoli": {
@@ -2954,8 +2954,8 @@
     },
     "t_total_over_model_headline": 1.9894574701747765,
     "logical_qubits_over_model_lq": [
-     0.8833333333333333,
-     0.6235294117647059
+     1.164835164835165,
+     1.0
     ]
    }
   }

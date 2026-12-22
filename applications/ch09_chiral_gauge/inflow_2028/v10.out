@@ -12,9 +12,10 @@ ramp time x level spacing:
        16       4.00   1.56      1.44    1.57
        20       5.00   1.95      1.80    1.96
 
-value in the model and in the chapter: 1.6
+value in the model: 1.95, printed 2.0 in the chapter. Survey value (SUMMARY.md caveat 7): 1.6
 16 sweeps (ramp time 4): 1.56 with the gap, 1.57 with 2 pi v / L. Both round to 1.6.
 20 sweeps (ramp time 5, the chapter's ramp): 1.95 with the gap, 1.80 with the adjacent edge levels, 1.96 with 2 pi v / L.
 RESULT: 1.6 is reproduced at 16 sweeps, the ramp of the survey instance (alternatives_edge250/SUMMARY.md item 1).
 For the 20-sweep ramp that the chapter counts the product is 2.0 (1.8 with the adjacent edge levels).
-The ramp is not adiabatic at either value. The model keeps 1.6 and records both.
+The ramp is not adiabatic at either value. The model takes the 20-sweep product with the gap (card R4-ch09-N05-F,
+2026-12-22) and keeps the 16-sweep 1.56 on record.

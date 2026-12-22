@@ -1,7 +1,8 @@
 {
  "card": "R4-ch03-N08",
  "date": "2026-12-21",
- "note": "Counted workspace beside the model's allowances. The model is not changed.",
+ "applied": "R4-ch03-N08-F option (b), 2026-12-22",
+ "note": "Counted workspace beside the model's registers. The model takes these counts since 2026-12-22. The allowances it held before are under *_before_2026_12_22.",
  "sources": {
   "sparse load: index register L, identifier 2L - 1, flip ladder 2L - 2": "arXiv:2310.18410 (bib key arxiv_2310_18410)",
   "phase-gradient state of b qubits for the angle rotations": "arXiv:1812.00954 (arxiv_1812_00954)",
@@ -108,10 +109,19 @@
    "note": "formula of mlae_2028, no circuit"
   },
   "model_register": [
+   91,
+   106
+  ],
+  "model_allowance": [
+   51,
+   66
+  ],
+  "model_equals_count": true,
+  "register_before_2026_12_22": [
    120,
    170
   ],
-  "model_allowance": [
+  "allowance_before_2026_12_22": [
    80,
    130
   ],
@@ -172,10 +182,19 @@
      53
     ],
     "model_register": [
+     63,
+     77
+    ],
+    "model_allowance": [
+     39,
+     53
+    ],
+    "model_equals_count": true,
+    "register_before_2026_12_22": [
      74,
      174
     ],
-    "model_allowance": [
+    "allowance_before_2026_12_22": [
      50,
      150
     ],
@@ -228,10 +247,19 @@
      58
     ],
     "model_register": [
+     81,
+     98
+    ],
+    "model_allowance": [
+     41,
+     58
+    ],
+    "model_equals_count": true,
+    "register_before_2026_12_22": [
      90,
      190
     ],
-    "model_allowance": [
+    "allowance_before_2026_12_22": [
      50,
      150
     ],
@@ -280,10 +308,19 @@
      58
     ],
     "model_register": [
+     85,
+     102
+    ],
+    "model_allowance": [
+     41,
+     58
+    ],
+    "model_equals_count": true,
+    "register_before_2026_12_22": [
      94,
      194
     ],
-    "model_allowance": [
+    "allowance_before_2026_12_22": [
      50,
      150
     ],
@@ -332,10 +369,19 @@
      59
     ],
     "model_register": [
+     96,
+     113
+    ],
+    "model_allowance": [
+     42,
+     59
+    ],
+    "model_equals_count": true,
+    "register_before_2026_12_22": [
      104,
      204
     ],
-    "model_allowance": [
+    "allowance_before_2026_12_22": [
      50,
      150
     ],
@@ -384,10 +430,19 @@
      60
     ],
     "model_register": [
+     107,
+     124
+    ],
+    "model_allowance": [
+     43,
+     60
+    ],
+    "model_equals_count": true,
+    "register_before_2026_12_22": [
      114,
      214
     ],
-    "model_allowance": [
+    "allowance_before_2026_12_22": [
      50,
      150
     ],
@@ -436,10 +491,19 @@
      50
     ],
     "model_register": [
+     62,
+     74
+    ],
+    "model_allowance": [
+     38,
+     50
+    ],
+    "model_equals_count": true,
+    "register_before_2026_12_22": [
      74,
      174
     ],
-    "model_allowance": [
+    "allowance_before_2026_12_22": [
      50,
      150
     ],
@@ -447,6 +511,14 @@
    }
   },
   "model_field": "Assumptions.n_anc",
+  "model_n_anc": [
+   38,
+   60
+  ],
+  "counted_workspace_band": [
+   38,
+   60
+  ],
   "not_in_the_2033_construction": [
    "lookup table",
    "phase-gradient register"

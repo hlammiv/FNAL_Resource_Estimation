@@ -206,7 +206,7 @@ assessment:
     note: >-
       The circuit file holds the 106 qubits that the source states for the shot at D = 600. They are 40
       mode qubits, 10 index qubits, 37 workspace qubits, 13 qubits for the phase-gradient state, one test
-      qubit and five address qubits. The model also provisions a band of 120 to 170 qubits.
+      qubit and five address qubits.
   - aspect: toffoli_count
     verdict: matches
     note: Counted from the same circuit file by a second tool.

@@ -2,15 +2,42 @@
  "card": "R4-ch10-N03",
  "date": "2026-12-21",
  "command": "python applications/ch10_finite_density/depth_schedule.py",
- "note": "The model is not changed by this file. wall_per_shot_s_if_used is what the model's wall rule would give with this depth in place of the archived one.",
+ "note": "wall_per_shot_s_if_used is what the model's wall rule gives with the depth of each schedule. The archived depths and their F* are under archived. model_* are the live model.",
+ "adopted": {
+  "card": "R4-ch10-N03-F",
+  "option": "a",
+  "date": "2026-12-22",
+  "t_depth_2028": [
+   "2028.ends.shot.schedules.link_parallel_packed_hop.t_depth",
+   "2028.ends.shot.schedules.link_parallel.t_depth"
+  ],
+  "t_depth_2028_ref_t": "2028.ends.shot.t_per_shot",
+  "t_depth_2033": [
+   "2033.ends.low.schedules.link_parallel_packed_hop.t_depth",
+   "2033.ends.high.schedules.link_parallel_packed_hop.t_depth"
+  ],
+  "t_depth_2033_ref_t": [
+   "2033.ends.low.t_per_shot",
+   "2033.ends.high.t_per_shot"
+  ]
+ },
  "2028": {
   "model_f_star": [
-   9.878184101922804,
-   14.968842076435914
+   2.1730652495886567,
+   4.439071859803977
   ],
   "archived": {
    "t_rot_reference": 20.732749225446742,
    "n_rot_reference": 10908.0,
+   "t_depth": [
+    26719.289742577264,
+    40488.90205167576
+   ],
+   "ref_t": 399956.82855117304,
+   "f_star": [
+    9.878184101922804,
+    14.968842076435912
+   ],
    "low": {
     "archived_per_step": 26719.289742577264,
     "decompositions": [
@@ -36,12 +63,12 @@
     "steps": 1,
     "t_per_shot": 243917.43013178126,
     "model_t_depth": [
-     16295.009920357052,
-     24692.5373747896
+     54947.84446732348,
+     112245.79205707368
     ],
     "model_f_star": [
-     9.878184101922804,
-     14.968842076435914
+     2.1730652495886567,
+     4.439071859803977
     ],
     "step": {
      "t_rot": 20.471801874909755,
@@ -94,41 +121,41 @@
       "t_depth": 180481.4301317813,
       "f_star": 1.351482143917417,
       "model_depth_over_this": [
-       0.0902863519446793,
-       0.13681483661094643
+       0.3044515129739523,
+       0.6219243274785428
       ],
       "wall_per_shot_s_if_used": 1.8413144998605229,
-      "wall_per_shot_s_model": 0.25200546096412285
+      "wall_per_shot_s_model": 1.1451960895694968
      },
      "link_parallel": {
       "t_depth": 112245.79205707368,
       "f_star": 2.1730652495886567,
       "model_depth_over_this": [
-       0.14517256835847814,
-       0.21998630792532672
+       0.4895314422066185,
+       1.0
       ],
       "wall_per_shot_s_if_used": 1.1451960895694968,
-      "wall_per_shot_s_model": 0.25200546096412285
+      "wall_per_shot_s_model": 1.1451960895694968
      },
      "link_parallel_packed_hop": {
       "t_depth": 54947.84446732348,
       "f_star": 4.439071859803977,
       "model_depth_over_this": [
-       0.29655412470360704,
-       0.44938136544143825
+       1.0,
+       2.042769705439934
       ],
       "wall_per_shot_s_if_used": 0.5606605401921151,
-      "wall_per_shot_s_model": 0.25200546096412285
+      "wall_per_shot_s_model": 1.1451960895694968
      },
      "link_parallel_all_matchings": {
       "t_depth": 61491.68487476536,
       "f_star": 3.966673390533146,
       "model_depth_over_this": [
-       0.2649953396714312,
-       0.40155896565655497
+       0.8935817026193194,
+       1.8253816314461815
       ],
       "wall_per_shot_s_if_used": 0.6274187315149437,
-      "wall_per_shot_s_model": 0.25200546096412285
+      "wall_per_shot_s_model": 1.1451960895694968
      }
     }
    }
@@ -136,12 +163,21 @@
  },
  "2033": {
   "model_f_star": [
-   17.487134654942924,
-   56.07606495402908
+   17.430231970145282,
+   30.722625169473318
   ],
   "archived": {
    "t_rot_reference": 28.64702924260332,
    "n_rot_reference": 151744000.0,
+   "t_depth": [
+    98454105.32846098,
+    315713175.1043646
+   ],
+   "ref_t": 5520918805.389598,
+   "f_star": [
+    17.487134654942924,
+    56.07606495402908
+   ],
    "low": {
     "archived_per_step": 49227.05266423049,
     "decompositions": [
@@ -167,12 +203,12 @@
     "steps": 1122,
     "t_per_shot": 2278261378.0825343,
     "model_t_depth": [
-     40628053.69724576,
-     130282143.01755601
+     74155817.26871,
+     130707461.72424833
     ],
     "model_f_star": [
-     17.487134654942928,
-     56.07606495402907
+     17.430231970145282,
+     30.72262516947332
     ],
     "step": {
      "t_rot": 27.811236384609675,
@@ -225,8 +261,8 @@
       "t_depth": 1703177607.8691187,
       "f_star": 1.3376534352943468,
       "model_depth_over_this": [
-       0.023854267170689482,
-       0.07649357437276007
+       0.04353968542452123,
+       0.07674329507406992
       ],
       "wall_per_shot_s_if_used": 17350.3903511347,
       "wall_per_shot_s_model": 2278.2614780825343
@@ -235,8 +271,8 @@
       "t_depth": 351659995.62313235,
       "f_star": 6.478591271223542,
       "model_depth_over_this": [
-       0.11553220213534357,
-       0.37047757674767484
+       0.2108736227938234,
+       0.37168703677152165
       ],
       "wall_per_shot_s_if_used": 3582.3852438531453,
       "wall_per_shot_s_model": 2278.2614780825343
@@ -245,8 +281,8 @@
       "t_depth": 74155817.26871,
       "f_star": 30.72262516947332,
       "model_depth_over_this": [
-       0.5478741276631947,
-       1.7568701663076198
+       1.0,
+       1.7626056395632264
       ],
       "wall_per_shot_s_if_used": 2278.2614780825343,
       "wall_per_shot_s_model": 2278.2614780825343
@@ -255,8 +291,8 @@
       "t_depth": 351659995.62313235,
       "f_star": 6.478591271223542,
       "model_depth_over_this": [
-       0.11553220213534357,
-       0.37047757674767484
+       0.2108736227938234,
+       0.37168703677152165
       ],
       "wall_per_shot_s_if_used": 3582.3852438531453,
       "wall_per_shot_s_model": 2278.2614780825343
@@ -268,12 +304,12 @@
     "steps": 3128,
     "t_per_shot": 6482527513.535422,
     "model_t_depth": [
-     115602396.83097897,
-     370702670.360182
+     211001744.73295352,
+     371912865.2239841
     ],
     "model_f_star": [
-     17.487134654942928,
-     56.07606495402908
+     17.430231970145286,
+     30.72262516947332
     ],
     "step": {
      "t_rot": 28.661710356107953,
@@ -326,8 +362,8 @@
       "t_depth": 4879606837.779087,
       "f_star": 1.3284938170317615,
       "model_depth_over_this": [
-       0.023690924427754605,
-       0.0759697825427477
+       0.043241546244940754,
+       0.07621779327476662
       ],
       "wall_per_shot_s_if_used": 49689.17761572246,
       "wall_per_shot_s_model": 6482.5276135354225
@@ -336,8 +372,8 @@
       "t_depth": 1964252794.6807952,
       "f_star": 3.300251134217619,
       "model_depth_over_this": [
-       0.058853115619349375,
-       0.1887245223038737
+       0.10742087031992376,
+       0.1893406318326876
       ],
       "wall_per_shot_s_if_used": 20002.04310170027,
       "wall_per_shot_s_model": 6482.5276135354225
@@ -346,8 +382,8 @@
       "t_depth": 371912865.2239841,
       "f_star": 17.430231970145286,
       "model_depth_over_this": [
-       0.310831938447081,
-       0.9967460258115209
+       0.5673418815610961,
+       1.0
       ],
       "wall_per_shot_s_if_used": 6482.5276135354225,
       "wall_per_shot_s_model": 6482.5276135354225
@@ -356,8 +392,8 @@
       "t_depth": 1007057435.5188982,
       "f_star": 6.4370981087044195,
       "model_depth_over_this": [
-       0.11479225787297173,
-       0.3681047945087393
+       0.20952304932263607,
+       0.36930650835456236
       ],
       "wall_per_shot_s_if_used": 10254.895083465919,
       "wall_per_shot_s_model": 6482.5276135354225

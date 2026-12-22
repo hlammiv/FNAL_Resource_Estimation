@@ -304,9 +304,13 @@ def test_worked_line_27al(r33):
 def test_2028_register(r28):
     i = r28.intermediates
     assert i["system_qubits"] == 40               # "4 N_orb = 40 system qubits"          app11:130
-    assert i["n_anc"] == (80, 130)                # "~80-130 ancilla"                      app11:130
-    assert i["lq_sum"] == (120, 170)              # "~120-170"                             app11:185
-    assert r28.lq == (120, 170)
+    # card R4-ch03-N08-F (2026-12-22): the counted workspace 51-66 replaces the allowance 80-130, and the register
+    # is the built 91-106 (was 120-170). The old values are the *_superseded_2026_12_22 intermediates
+    assert i["n_anc"] == a_default().n_anc_2028.value == (51, 66)
+    assert i["lq_sum"] == r28.lq == (91, 106) == a_default().circuit_logical_qubits.value
+    assert i["n_anc_allowance_superseded_2026_12_22"] == ch3.N_ANC_ALLOWANCE_BEFORE_N08F["2028"] == (80, 130)
+    assert i["lq_allowance_superseded_2026_12_22"] == (120, 170)
+    assert i["superseded_2026_12_19"]["hard_ops"][0] > r28.hard_ops[0]       # the record before 2026-12-19 is untouched
     # R15 ruling 2 + the R14 sizing rule: the complete load is sized to the printed D <~ 600: L = 10
     # enumeration qubits, 5L - 3 = 47 ancillae (Fomichev initial.tex:355): 10 + 19 + 18
     assert i["load_address_qubits"] == 10 and 2 ** 9 < 600 <= 2 ** 10
@@ -882,21 +886,29 @@ def test_2033_registers(a, r33):
     for key, n_orb in (("sd", a.n_orb_sd.value), ("pf", a.n_orb_pf.value), ("jj44", a.n_orb_jj44.value),
                        ("jj55", a.n_orb_jj55.value)):
         assert 2 * len(ch3.shell_states(key)) == 4 * n_orb, key
-    assert i["n_anc"] == (50, 150)                # "N_anc ~ 50-150"                         app11:85
-    assert i["lq_sum"] == (74, 174)               # box "24 system + 50-150 ancilla"
-    assert r33.lq == (74, 174) and r33.lq[1] <= 250
-    assert i["survey_lq_max"] == 194 <= 200       # "These three cells fit below ~200 LQ"     app11:134
+    # card R4-ch03-N08-F (2026-12-22): the counted workspace replaces the allowance 50-150. Each counted row takes
+    # its own count, and n_anc is the band of those counts, the printed "N_anc = 38-60"
+    assert i["n_anc"] == a.n_anc.value == i["workspace_counted_band"] == (38, 60)
+    assert i["n_anc_al_sd"] == (39, 53) and i["workspace_counted"] == dict(
+        al_sd=(39, 53), pf=(41, 58), jj44=(41, 58), mo_ru=(42, 59), jj55=(43, 60), f7p3=(38, 50))
+    assert i["lq_sum"] == (63, 77)                # 2033 target "Logical qubits & 63-77" (was 74-174)
+    assert r33.lq == (63, 77) and r33.lq[1] <= 250
+    assert i["survey_lq_max"] == 102 <= 200       # jj44 high end (was 194 at the allowance)
+    assert i["n_anc_allowance_superseded_2026_12_22"] == ch3.N_ANC_ALLOWANCE_BEFORE_N08F["2033"] == (50, 150)
+    assert i["lq_allowance_superseded_2026_12_22"] == dict(
+        al_sd=(74, 174), pf=(90, 190), jj44=(94, 194), mo_ru=(104, 204), jj55=(114, 214))
 
 
 
 def test_2033_heavier_pairs_lq(rcd, tex):
     # "The heavier jj55 pairs (64 system qubits) and the 100Mo/100Ru pair (54 ...) sit at ~100-210 LQ"
     i = rcd.intermediates
-    assert i["lq_jj55"] == (114, 214) and i["lq_mo_ru"] == (104, 204)
-    assert min(i["lq_mo_ru"][0], i["lq_jj55"][0]) == 104 and max(i["lq_mo_ru"][1], i["lq_jj55"][1]) == 214
+    # card R4-ch03-N08-F (2026-12-22): counted registers, were (114, 214) and (104, 204) at the allowance 50-150
+    assert i["lq_jj55"] == (107, 124) and i["lq_mo_ru"] == (96, 113)
+    assert min(i["lq_mo_ru"][0], i["lq_jj55"][0]) == 96 and max(i["lq_mo_ru"][1], i["lq_jj55"][1]) == 124
     if tex is not None:
         # markup board C3-5, 2026-11-06: the registers moved into the survey table
-        assert "$^{100}$Mo/Ru & $jj44$, $jj55$ & 54 & 104--204" in tex
+        assert "$^{100}$Mo/Ru & $jj44$, $jj55$ & 54 & 96--113" in tex      # card R4-ch03-N08-F: was 104--204
         assert "11 + 16 = 27" not in tex and "$108$ system" not in tex
 
 # ------------------------------------------------------------ 2033 hard ops
@@ -1165,7 +1177,11 @@ def test_simplified_0nubb_rows(a, r33, tex):
     sim = r33.intermediates["simplified_0nubb"]
     day, yr = 86400, ch3.YEAR_S
     b, bp, h, apf = sim["f7p3_projection"], sim["f7p3p1_rabi"], sim["pf_rabi"], sim["pf_projection_0plus"]
-    assert b["lq"] == (74, 174) and bp["lq"] == (78, 178) and h["lq"] == (90, 190)
+    # card R4-ch03-N08-F (2026-12-22): f7p3 is counted, 62-74 (was 74-174). The two Rabi rows have no count and
+    # take modes + the band of the counted rows, 38-60 (were 78-178 and 90-190 at the allowance 50-150)
+    assert b["lq"] == b["register_count"]["lq"] == (62, 74) and b["register_count"]["workspace"] == (38, 50)
+    assert bp["lq"] == (28 + a.n_anc.lo, 28 + a.n_anc.hi) == (66, 88)
+    assert h["lq"] == (40 + a.n_anc.lo, 40 + a.n_anc.hi) == (78, 100)
     assert b["gamma"] == 7104 and apf["gamma"] == 62208
     # referee M3 (2026-10-05): each space at its own KB3G 0+ gaps (was ENSDF: 3563.3-7126.7 steps, 1.194-2.436e8 T,
     # 20-40 d; kept as t_at_ensdf_gaps)
@@ -1206,7 +1222,7 @@ def test_simplified_0nubb_rows(a, r33, tex):
     # follow the vocabulary of rule 12 (readout -> estimate, resonant drive -> resonant transition); numbers unchanged
     for frag in ("are $5.17$ and $4.26$ MeV, against the measured $4.28$ and $3.00$ MeV~\\cite{ENSDF}",
                  "KB3G is the conservative choice in the truncated spaces", "\\cite{arxiv_nucl-th_0012077}",   # MD1117-7 2026-11-17: was 'so KB3G is the conservative choice'
-                 "$74$--$174$ LQ, $0.72$--$1.5\\times 10^{9}$ T, no filter factor: $2.5$--$5.1$ years",   # re-pinned 2026-11-13
+                 "$62$--$74$ LQ, $0.72$--$1.5\\times 10^{9}$ T, no filter factor: $2.5$--$5.1$ years",   # re-pinned 2026-11-13. Card R4-ch03-N08-F (2026-12-22): was $74$--$174$ LQ
                  "At the KB3G gaps the full $pf$ pair needs $6.5$--$13$ times the 2033 target per shot",   # MD1117-7 2026-11-17: was the box '($\\times 6.5$--$13$ at the model $0^+$ gaps)'; the prose carries it
                  "with $\\lambda/|M|\\approx 197$ and an overlap of $0.98$",
                  "$\\lambda/|M|\\approx 1.4\\times 10^{3}$ and thus $30\\%$ on $|M|$ takes at least $5.5\\times 10^{6}$ shots, or $1100$--$2300$ years",
@@ -1295,8 +1311,10 @@ def test_codesign_flagship(rcd):
     i = rcd.intermediates
     assert i["system_qubits"] == (660, 1144)                # "~700-1100 system qubits"          app11:135
     _rng(rcd.lq, (700, 1100), 0.10)
-    assert i["lq_with_ancilla"] == (710, 1294)              # + N_anc 50-150
-    assert i["fits_1000_lq_emax8"] and i["fits_1000_lq_emax8_with_ancilla"]   # 660 / 710 fit
+    # card R4-ch03-N08-F (2026-12-22): + the band of the counted rows, 38-60. The ladder has no count of its own.
+    # Was (710, 1294) at the allowance 50-150
+    assert i["lq_with_ancilla"] == (698, 1204)
+    assert i["fits_1000_lq_emax8"] and i["fits_1000_lq_emax8_with_ancilla"]   # 660 / 698 fit
     assert not i["fits_1000_lq_emax10"]                     # 1144 does not
     # re-pinned 2026-11-13: e_max = 8 / 10 carry 1944122242 / 14842974100 strings per step (were 165^4 / 286^4)
     _rng(i["t_flagship"], (2.2869e14, 7.5129e15), 1e-3)     # "2.3e14-7.5e15"; was 8.532e13-3.331e15
@@ -1366,10 +1384,11 @@ def test_band_ratio_is_four(r33):
 
 
 def test_published_is_the_box_as_printed():
-    assert ch3.PUBLISHED["2028"].lq == (120, 170)
+    assert ch3.PUBLISHED["2028"].lq == (91, 106)       # card R4-ch03-N08-F (2026-12-22): was (120, 170)
     assert ch3.PUBLISHED["2028"].hard_ops == (6.9e3, 5.1e4)          # 4-T AND 2026-12-20. Ruling 2026-12-19 1.2e4-8.9e4, after the explicit circuit. M3 ruling 1.7e4-1.0e5 (+ angle rotations). G2 1.6e4-9.9e4. R13 5.4e3
     assert "ruling 2026-12-19" in ch3.PUBLISHED["2028"].src and "1.7e4-1.0e5" in ch3.PUBLISHED["2028"].src
-    assert ch3.PUBLISHED["2033"].lq == (74, 174)
+    assert ch3.PUBLISHED["2033"].lq == (63, 77)        # card R4-ch03-N08-F (2026-12-22): was (74, 174)
+    assert all("R4-ch03-N08-F" in ch3.PUBLISHED[e].src for e in ("2028", "2033"))
     assert ch3.PUBLISHED["2033"].hard_ops == (9.6e8, 2.0e9)                # RV1118-3d (USDB gap); 2026-11-13 1.1e9-4.7e9; was 1.1e8-4.4e8
     assert ch3.PUBLISHED["codesign"].lq == (700, 1100)
     assert ch3.PUBLISHED["codesign"].hard_ops == (2.3e14, 7.5e15)    # 2026-11-13 string step; was 8.5e13-3.3e15 (R-TOL), 6e13-2.3e15
@@ -1634,13 +1653,14 @@ def test_r17_registers_printed_and_load_count(r33, tex):
     # r17 (accepted small items): the 2033 box and requirements table print the registers, not '<= 250';
     # the complete load is Fomichev's leading Toffoli count, the angle loading not itemized
     s = ch3.survey(ch3.Assumptions())
-    assert r33.lq == (74, 174) and s["pf"]["lq"] == (90, 190) and s["jj44"]["lq"] == (94, 194)
+    # card R4-ch03-N08-F (2026-12-22): counted registers, were (74, 174), (90, 190), (94, 194)
+    assert r33.lq == (63, 77) and s["pf"]["lq"] == (81, 98) and s["jj44"]["lq"] == (85, 102)
     assert (s["pf"]["qubits"], s["jj44"]["qubits"]) == (40, 44)
     if tex is None:
         pytest.skip("chapter .tex not on disk")
     assert "\\le 250" not in tex
-    assert "Logical qubits & $74$--$174$ \\\\" in tex
-    assert "$^{48}$Ca/Ti & $pf$ & 40 & 90--190" in tex and "$^{76}$Ge/Se & $jj44$ & 44 & 94--194" in tex   # moved to the survey table
+    assert "Logical qubits & $63$--$77$ \\\\" in tex                      # card R4-ch03-N08-F: was $74$--$174$
+    assert "$^{48}$Ca/Ti & $pf$ & 40 & 81--98" in tex and "$^{76}$Ge/Se & $jj44$ & 44 & 85--102" in tex   # moved to the survey table. Card R4-ch03-N08-F: were 90--190, 94--194
     # referee M3 (2026-10-04): the angle rotations are now estimated in the text (load_angle_cost)
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "That source counts the amplitude-angle rotations as $(c-3)\\log D$ Toffolis at $c$ bits"
     assert "with amplitude-angle rotations as phase-gradient additions" in tex   # re-pinned 2026-12-19
@@ -1794,16 +1814,19 @@ def test_survey_table_matches_the_model(a, tex):
     i = ch3.model(a, "2033").intermediates
     if tex is None:
         pytest.skip("chapter .tex not on disk")
-    assert i["lq_jj55"] == (114, 214) and i["lq_mo_ru"] == (104, 204)
+    # card R4-ch03-N08-F (2026-12-22): the LQ column is the counted register of each row
+    assert i["lq_counted"] == dict(al_sd=(63, 77), pf=(81, 98), jj44=(85, 102), mo_ru=(96, 113), jj55=(107, 124),
+                                   f7p3=(62, 74))
+    assert i["lq_jj55"] == (107, 124) and i["lq_mo_ru"] == (96, 113)
     # re-pinned 2026-11-13 (Pauli-string Trotter step)
     for lo_hi, printed in ((i["prep_al_sd"], (9.5e8, 1.9e9)), (i["prep_pf"], (1.5e10, 6.4e10)), (i["prep_jj44"], (9.9e9, 4.1e10)),
                            (i["prep_mo_ru"], (2.2e10, 9.0e10)), (i["prep_jj55"], (4.1e10, 1.7e11))):
         assert float(f"{lo_hi[0]:.2g}") == printed[0] and float(f"{lo_hi[1]:.2g}") == printed[1]
-    for row in ("$^{27}$Al & $sd$ & 24 & 74--174 & $9.5\\times 10^{8}$--$1.9\\times 10^{9}$ & 0.95--1.9",   # RV1118-3d
-                "$^{48}$Ca/Ti & $pf$ & 40 & 90--190 & $1.5$--$6.4\\times 10^{10}$ & 15--64",
-                "$^{76}$Ge/Se & $jj44$ & 44 & 94--194 & $9.9\\times 10^{9}$--$4.1\\times 10^{10}$ & 9.9--41",
-                "$jj44$, $jj55$ & 54 & 104--204 & $2.2$--$9.0\\times 10^{10}$ & 22--90",
-                "$^{136}$Xe/Ba & $jj55$ & 64 & 114--214 & $4.1\\times 10^{10}$--$1.7\\times 10^{11}$ & 41--170"):
+    for row in ("$^{27}$Al & $sd$ & 24 & 63--77 & $9.5\\times 10^{8}$--$1.9\\times 10^{9}$ & 0.95--1.9",   # RV1118-3d
+                "$^{48}$Ca/Ti & $pf$ & 40 & 81--98 & $1.5$--$6.4\\times 10^{10}$ & 15--64",
+                "$^{76}$Ge/Se & $jj44$ & 44 & 85--102 & $9.9\\times 10^{9}$--$4.1\\times 10^{10}$ & 9.9--41",
+                "$jj44$, $jj55$ & 54 & 96--113 & $2.2$--$9.0\\times 10^{10}$ & 22--90",
+                "$^{136}$Xe/Ba & $jj55$ & 64 & 107--124 & $4.1\\times 10^{10}$--$1.7\\times 10^{11}$ & 41--170"):
         assert row in tex, row
 
 
@@ -2072,9 +2095,11 @@ def test_ruling_1219_model_equals_the_circuit_counts(a, r28):
         # mid-circuit measurements: one per Toffoli on both sides (R4)
         assert shot["n_mid_circuit_measurements"] == w["n_and_erasures"] == shot["n_toffoli"]
         # logical qubits: the circuit allocates 91 and 106, the model's peak since the ruling of 2026-12-20. The
-        # unbuilt layout's 85 and 88 are the record. The band 120 to 170 holds a stated workspace allowance
+        # unbuilt layout's 85 and 88 are the record. The model's register is this allocation since card
+        # R4-ch03-N08-F (2026-12-22). Before it the band 120 to 170 held a stated workspace allowance
         peak = i["system_qubits"] + max(ch3.sos_load_ancillae(d), shot["L"] + shot["angle"]["qubits_step1"])
-        assert (w["logical_qubits"], peak) == ((91, 85), (106, 88))[end] and w["logical_qubits"] < r28.lq[0]
+        assert (w["logical_qubits"], peak) == ((91, 85), (106, 88))[end] and w["logical_qubits"] == r28.lq[end]
+        assert w["logical_qubits"] < i["lq_allowance_superseded_2026_12_22"][0]
         assert w["logical_qubits"] == i["peak_lq"][end] and peak == i["peak_lq_layout_superseded"][end]
         # reaction depth (ruling 2026-12-20): the walk with each measured erasure one layer
         assert abs(w["reaction_depth"] - a.circuit_ladder_reaction_depth.value[end]) < 0.01
@@ -2194,7 +2219,7 @@ def test_ruling_1219_r6_downstream_is_recomputed(a, r28):
     _rng(old["epsilon_l"], (0.1 / 100516.34, 0.1 / 17020.34), 1e-7)                # 9.9e-7 to 5.9e-6
     assert i["d_break"] == ch3.largest_d_under(a, lambda d: ch3.hadamard_shot_2028(a, 24, d)["t"]) == 1075
     assert r28.shots == (i["shots"], i["shots"]) and round(i["shots"]) == 19656    # the shot rule is not ruled
-    assert r28.lq == (120, 170)                                                    # nor is the LQ band
+    assert r28.lq == (91, 106)                 # the built register since card R4-ch03-N08-F (2026-12-22), was (120, 170)
     # the breakdown is the D = 100 shot, line item by line item
     bd = {p.name: (p.count, p.t_each) for p in r28.breakdown}
     assert bd["sos_load_step1_lookups"] == (178, 4) and bd["sos_load_step2_lookup"] == (98, 4)
@@ -2373,8 +2398,10 @@ def test_r4_l01_published_load_improvement_is_a_record_only(a, r28):
 
 
 def test_r4_n08_counted_workspace_beside_the_model_registers(a, r28, r33):
+    """The record of card R4-ch03-N08 (2026-12-21). Since card R4-ch03-N08-F, option (b), 2026-12-22, the model
+    takes its counts: the test pins the model to the record, row by row, and the allowances as the record."""
     d = _stored(APP3 / "workspace" / "workspace_count.json")
-    assert d["card"] == "R4-ch03-N08"
+    assert d["card"] == "R4-ch03-N08" and d["applied"].startswith("R4-ch03-N08-F option (b)")
     counts = _stored(CIRC3 / "counts.json")
     e28 = d["era_2028"]
     for tag, dd in (("100", 100), ("600", 600)):
@@ -2388,15 +2415,40 @@ def test_r4_n08_counted_workspace_beside_the_model_registers(a, r28, r33):
     assert e28["amplitude_estimation"]["logical_qubits"] == 123 and e28["amplitude_estimation"]["built"] is False
     built = [v for v in _walk_values(counts, "registers") if isinstance(v, dict) and "sys" in v]
     assert sorted(sum(v.values()) for v in built)[0] == 91 and max(sum(v.values()) for v in built) == 106
-    # the model registers are not changed
-    assert r28.lq == tuple(e28["model_register"]) == (120, 170) and a.n_anc_2028.value == (80, 130)
-    assert r33.lq == (74, 174) and a.n_anc.value == (50, 150)
+    # card R4-ch03-N08-F (2026-12-22): the model takes the count. It held (120, 170) with n_anc_2028 = (80, 130),
+    # and (74, 174) with n_anc = (50, 150)
+    assert r28.lq == tuple(e28["model_register"]) == tuple(e28["counted_register"]) == (91, 106)
+    assert a.n_anc_2028.value == tuple(e28["model_allowance"]) == tuple(e28["counted_workspace"]) == (51, 66)
+    assert e28["model_equals_count"] is True
+    assert tuple(e28["register_before_2026_12_22"]) == (120, 170)
+    assert tuple(e28["allowance_before_2026_12_22"]) == ch3.N_ANC_ALLOWANCE_BEFORE_N08F["2028"] == (80, 130)
+    assert a.n_anc_2028.prov.value == a.n_anc.prov.value == "assumed"
+    for t in (a.n_anc, a.n_anc_2028):
+        assert t.note.startswith("COMPUTED") and "R4-ch03-N08-F" in t.note and "workspace_count.json" in t.src
     e33 = d["era_2033"]
+    assert r33.lq == tuple(e33["rows"]["al_sd"]["counted_register"]) == (63, 77)
+    assert a.n_anc.value == tuple(e33["counted_workspace_band"]) == tuple(e33["model_n_anc"]) == (38, 60)
+    surv = ch3.survey(a)
+    f7p3 = r33.intermediates["simplified_0nubb"]["f7p3_projection"]
+    model_rows = {k: surv[k]["register_count"] for k in ("al_sd", "pf", "jj44", "mo_ru", "jj55")} | {
+        "f7p3": f7p3["register_count"]}
+    assert r33.intermediates["lq_counted"] == {k: v["lq"] for k, v in model_rows.items()}
+    assert all(surv[k]["lq_counted"] for k in ("al_sd", "pf", "jj44", "mo_ru", "jj55"))
+    assert not any(c["lq_counted"] for k, c in surv.items() if k.startswith("al_emax"))
     want = {"al_sd": ((63, 77), (74, 174)), "pf": ((81, 98), (90, 190)), "jj44": ((85, 102), (94, 194)),
             "mo_ru": ((96, 113), (104, 204)), "jj55": ((107, 124), (114, 214)), "f7p3": ((62, 74), (74, 174))}
-    for key, (counted, model_lq) in want.items():
+    for key, (counted, before) in want.items():
         row = e33["rows"][key]
-        assert tuple(row["counted_register"]) == counted and tuple(row["model_register"]) == model_lq
+        assert tuple(row["counted_register"]) == tuple(row["model_register"]) == counted
+        assert row["model_equals_count"] is True and tuple(row["register_before_2026_12_22"]) == before
+        assert tuple(row["allowance_before_2026_12_22"]) == ch3.N_ANC_ALLOWANCE_BEFORE_N08F["2033"] == (50, 150)
+        # the model's own rule (counted_register_2033) against the record's count, stage by stage
+        m = model_rows[key]
+        assert m["lq"] == counted and m["workspace"] == tuple(row["counted_workspace"])
+        assert m["stage_preparation"] == tuple(row["stage_preparation"])
+        assert m["stage_query"] == tuple(row["stage_query"])
+        assert m["phase_register"] == tuple(row["phase_register"]) and m["address"] == tuple(row["address"])
+        assert m["rotation_ancillae"] == row["rotation_ancillae"] == 2 * a.trotter_concurrency.value
         kk = tuple(math.ceil(math.log2(g)) for g in row["gamma"])
         p = (1, math.ceil(math.log2(row["n_trotter"][1])))
         assert tuple(row["address"]) == tuple(row["select_ands"]) == kk and tuple(row["phase_register"]) == p
@@ -2404,7 +2456,7 @@ def test_r4_n08_counted_workspace_beside_the_model_registers(a, r28, r33):
         query = tuple(row["modes"] + 2 * k_ + 1 + (pp if row["pair"] else 0) for pp, k_ in zip(p, kk))
         assert tuple(row["stage_preparation"]) == prep and tuple(row["stage_query"]) == query
         assert counted == tuple(max(x, y) for x, y in zip(prep, query))
-        assert counted[1] < model_lq[1] and counted[0] < model_lq[0]
+        assert counted[1] < before[1] and counted[0] < before[0]
     assert e33["in_flight"] == a.trotter_concurrency.value
     assert tuple(e33["rows"]["al_sd"]["gamma"]) == tuple(r33.intermediates["gamma_ins_sd"])
 

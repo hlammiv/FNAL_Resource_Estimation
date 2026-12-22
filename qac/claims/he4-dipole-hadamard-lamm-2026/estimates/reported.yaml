@@ -6,7 +6,8 @@ figures:
     value: 106
     unit: count
     locator: estimates/ch03_mu2e_0nubb.py, model(Assumptions(), '2028').intermediates['peak_lq']
-    note: Stated as 91 to 106. The register of the shot as built. The model provisions 120 to 170
+    note: >-
+      Stated as 91 to 106. The register of the shot as built. The model has 91 to 106 for D = 100 to 600
   t_count:
     value: 1
     unit: count

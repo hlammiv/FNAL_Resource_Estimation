@@ -431,9 +431,9 @@ def test_what_the_instances_take_from_the_models():
     r3 = m3.model(a3, "2028")
     assert tuple(r3.intermediates["d_range"]) == (100, 600) and he4.parameters["configurations_D"] == 600
     assert I.model_figures(he4)["hard_ops_band"] == tuple(r3.hard_ops) and he4.hard_ops_end == 1
-    # since the ruling of 2026-12-20 the register is the circuit's, the provisioned band a record
-    assert I.model_figures(he4)["lq"] == tuple(r3.intermediates["peak_lq"]) == (91, 106) and tuple(r3.lq) == (120, 170)
-    assert "The model provisions 120 to 170" in I.reported_figures(he4)["logical_qubits"]["note"]
+    # since the ruling of 2026-12-20 the register is the circuit's. Since card R4-ch03-N08-F (2026-12-22) the model's LQ is too
+    assert I.model_figures(he4)["lq"] == tuple(r3.intermediates["peak_lq"]) == (91, 106) == tuple(r3.lq)
+    assert "The model has 91 to 106" in I.reported_figures(he4)["logical_qubits"]["note"]
     note = I.reported_figures(he4)["hard_operations"]["note"]
     assert "6,945 to 51,425 for D = 100 to 600" in note and note.endswith("This is the D = 600 end")
     assert he4.precision == float(a3.eps_2028.lo) and "eps_2028" in he4.precision_locator

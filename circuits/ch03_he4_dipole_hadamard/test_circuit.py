@@ -1266,7 +1266,7 @@ def test_model_values_and_ratios_after_the_ruling(model):
     assert sm["hard_ops_block_encoding"] == pytest.approx([7477.8905, 51957.8905], abs=1e-3)
     assert sm["hard_ops_toffoli_erasure"] == pytest.approx([13229.1332, 102189.1332], abs=1e-3)
     assert (sm["d_break"], sm["d_break_block_encoding"], sm["d_break_toffoli_erasure"]) == (1075, 1069, 586)
-    assert sm["gamma_dipole"] == 24 and sm["gamma_bound_record"] == 128 and sm["lq"] == [120, 170]
+    assert sm["gamma_dipole"] == 24 and sm["gamma_bound_record"] == 128 and sm["lq"] == [91, 106]
     rat = stored["ratios_circuit_over_model"]
     for name, pinned, section, n_rot in (
             ("hadamard_shot", PINNED_MODEL_HADAMARD, stored["without_prepare_dagger"]["circuit"], (29, 41)),

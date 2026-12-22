@@ -29,4 +29,5 @@ Record added 2026-12-21 (card R4-ch09-N05). Caveat 7 of `SUMMARY.md` gives ramp 
 no script printed it. `v10_level_spacing.py` prints the half-filling gap of the slab, 0.3902. With the 16-sweep ramp
 (ramp time 4) the product is 1.56, which is the 1.6. With the 20-sweep ramp that the chapter counts (ramp time 5) it
 is 1.95, or 1.80 with the two lowest edge levels of one wall (0.3605 apart). The ramp is not adiabatic at either
-value. The model keeps 1.6 in `INFLOW_STATED` and holds the computed products in `CH09_RECORD_CHECKS`.
+value. Since the follow-up card R4-ch09-N05-F (2026-12-22) the model holds the 20-sweep product, 1.95, in
+`INFLOW_STATED` and the chapter prints 2.0. The 16-sweep 1.56 and the other products are in `CH09_RECORD_CHECKS`.

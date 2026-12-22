@@ -1,9 +1,13 @@
 """Layer schedule of one 2033 Sigma(72x3) Trotter step outside the hop, re-derived from groups.py.
 
-Card R4-ch06-N03, 2026-12-21. The model's depth_step_const_2033 (874, 5495) and depth_step_rot_2033 (1155, 1170)
-came from factory.json, which is no longer on disk. This script rebuilds each piece from the primitive counts in
-estimates/groups.py and the multiplicities of groups.PRIMCOST on the 4x8 lattice the model counts, and compares
-it with the model. It changes nothing in the model.
+Card R4-ch06-N03, 2026-12-21. The model's depth_step_const_2033 (then 874, 5495) and depth_step_rot_2033
+(1155, 1170) came from factory.json, which is no longer on disk. This script rebuilds each piece from the primitive
+counts in estimates/groups.py and the multiplicities of groups.PRIMCOST on the 4x8 lattice the model counts, and
+compares it with the model. It changes nothing in the model.
+
+Card R4-ch06-N03-F, 2026-12-22 (accepted option "Take 6 U_mul per plaquette in the depth"): the model's high end is
+now 3575, the value this script derives at the counted 6 U_mul. The record keeps the 5495 of the printed table as
+high_magnetic_at_table_u_mul, the model before the card.
 
     python applications/ch06_collider/depth_outside_hop.py            # print the comparison
     python applications/ch06_collider/depth_outside_hop.py --write    # also store depth_outside_hop.json
@@ -20,7 +24,8 @@ What the script finds.
      layers (2 to 14) follow from groups.py and agree with the model.
   2. The high magnetic Toffoli layers 5336 follow at 12 U_mul per plaquette, the printed table value. Since card
      CIRC1118-1 (2026-11-18) the model counts 6 U_mul per plaquette, which gives 3416. The model constant was not
-     updated then. The difference moves the high-end shot time by 0.1%.
+     updated then. The difference moves the high-end shot time by 0.1%. The model takes 3416 since card
+     R4-ch06-N03-F (2026-12-22).
   3. The low magnetic Toffoli layers 718 cannot be re-derived. The repository holds no depth or T-width for the
      Sigma(72x3) primitives.
   4. As scheduled, U_Tr on a whole class and the mass on every site need more clean qubits than the 115 ancillas.
@@ -44,6 +49,9 @@ from estimates.groups import GROUPS, PRIMCOST, PRIMCOST_TABLE_U_MUL  # noqa: E40
 OUT = Path(__file__).with_name("depth_outside_hop.json")
 CARD = "R4-ch06-N03"
 DATE = "2026-12-21"
+FOLLOWUP = {"card": "R4-ch06-N03-F", "date": "2026-12-22",
+            "accepted": "Take 6 U_mul per plaquette in the depth",
+            "depth_step_const_2033_before": [874, 5495], "depth_step_const_2033_after": [874, 3575]}
 # The split of the rotation layers that the note of depth_step_rot_2033 gives. The model holds only the sums.
 NOTE_ROTATION_SPLIT = {"electric": 1152, "magnetic": (2, 14), "mass": (1, 4)}
 
@@ -184,18 +192,21 @@ def derive() -> dict:
     tr_rounds = math.ceil(per_class / (n_anc // tr.ancilla))
     mass_rounds = math.ceil(sites / (n_anc // hwp["ancilla"]))
     const_counted = (model_const[0], electric_tof + mag_hi_counted + mass_tof[1])
+    const_table = (model_const[0], electric_tof + mag_hi_table + mass_tof[1])   # the model before card R4-ch06-N03-F
     # U_Tr in rounds that fit the ancillas. The second mass round would add 4 to 7 Toffoli layers and is left out.
     const_fit = (model_const[0], const_counted[1] + n_classes * (tr_rounds - 1) * tr.toffoli)
     rot_fit = (model_rot[0], electric_rot + n_classes * tr_rounds * tr.rot + mass_rot[1])
     effect = {
         "model": shot_numbers(a, model_const, model_rot),
+        "high_magnetic_at_table_u_mul": {"toffoli_layers": list(const_table),
+                                         **shot_numbers(a, const_table, model_rot)},
         "high_magnetic_at_counted_u_mul": {"toffoli_layers": list(const_counted),
                                            **shot_numbers(a, const_counted, model_rot)},
         "also_u_tr_within_the_ancillas": {"toffoli_layers": list(const_fit), "rotation_layers": list(rot_fit),
                                           "u_tr_rounds_per_class": tr_rounds, "mass_rounds_not_applied": mass_rounds,
                                           **shot_numbers(a, const_fit, rot_fit)},
     }
-    return {"card": CARD, "date": DATE,
+    return {"card": CARD, "date": DATE, "followup": FOLLOWUP,
             "command": "python applications/ch06_collider/depth_outside_hop.py --write",
             "lattice": {"group": gk, "dims": [lx, ly], "sites": sites, "links": links, "plaquettes": plaq,
                         "plaquette_classes": n_classes},

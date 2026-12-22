@@ -62,7 +62,7 @@ H = Headline
 HEADLINE = {
     # ---- first generation -------------------------------------------------------------
     (2, "2028"): H(t_digits=2),                      # box '36', '3.89e4 T' (ruling 2026-10-12: report synthesis convention; study 8.03e4)
-    (3, "2028"): H(keep_zeros=True),                 # box '~120-170', '1.7e4-1.0e5 T' (insertion + complete load + load-angle rotations, D = 1e2-600; M3 ruling 2026-10-04 folded the angles in, conditional on D; G2 1.6e4-9.9e4; was the 5.4e3 insertion)
+    (3, "2028"): H(keep_zeros=True),                 # box '91-106' (as built, card R4-ch03-N08-F 2026-12-22; was '~120-170'), '1.7e4-1.0e5 T' (insertion + complete load + load-angle rotations, D = 1e2-600; M3 ruling 2026-10-04 folded the angles in, conditional on D; G2 1.6e4-9.9e4; was the 5.4e3 insertion)
     # card RF3-ch1-tbl, 2026-11-12 (H. Lamm): the cell prints the range '2--4e4', an accepted exception to one-digit rounding of the upper end
     (4, "2028"): H(cell_range=True),                 # box '18', '1.9-3.5e4' (1.898e4-3.544e4)
     (5, "2028"): H(lq="lq_2028_hi"),                 # box '186' (CIRC1118-3: + 8 synthesis ancillas, was '178'), first result '1.8e4' / full benchmark '1.1e5', cell '10^5', near (CIRC1118-2: the explicit circuit, 17,994 / 111,671; the tables count was '8.0e4' / '5.1e5', cell '5e5') (r25: 16 workspace LQ, R10; each timeslice at its own depth, R4; was 162, '5.9e5')
@@ -73,7 +73,7 @@ HEADLINE = {
     (10, "2028"): H(keep_zeros=True, t_rel=r"\gtrsim"),  # box '~180' (176), '>~4.0e5' (r19 E20+E21: 399,956.8; one Trotter step, a lower bound on the ramp, referee G2)
     # ---- next generation --------------------------------------------------------------
     (2, "2033"): H(t_digits=2),                                # box '908', '2.07e8' (ruling 2026-10-12; study 7.23e8)
-    (3, "2033"): H(),                                # box '74-174', '9.6e8-2.0e9' (RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9; cell '2e9', near; was 1.1e9-4.7e9 on the 1-2 MeV band, cell '5e9')
+    (3, "2033"): H(),                                # box '63-77' (counted by rule, card R4-ch03-N08-F 2026-12-22; was '74-174'), '9.6e8-2.0e9' (RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9; cell '2e9', near; was 1.1e9-4.7e9 on the 1-2 MeV band, cell '5e9')
     (4, "2033"): H(),                                # box '83', '2.1e8' (2.12992e8; r25 R3: M at D V log2 V; was '~85', '~9e8')
     (5, "2033"): H(keep_zeros=True),                 # card RF3-ch5-s216 (2026-11-12): box '9.1e9-3.2e10', cell '3e10' (hop from the draft's Sigma(216x3) row; was '6.7e9-2.4e10', cell '2e10'). box '~1280 (1234-1334)', cell prints the range 1234--1334 (referee front-10, 2026-11-09); earlier deepest shot 6.3e9-2.2e10 (quench route, T = 225-300 MeV x c = 2-2pi, temperature ruling 2026-10-05; 3.0e10 on the second spacing's late shot; was 1.1e10-3.1e10 at 160 MeV); s648 2026-10-05: Sigma(216x3), 11 qubits/link, H_I, a_s = 0.2 fm, second spacing 0.15 fm own step, 48 steps on its slow late shot (was 1120, 1.3-3.2e8 at rulings2 g^2 = 3.5; 2.2-9.6e8 with Sigma(72x3) at 0.2 fm)
     (6, "2033"): H(t_rel=r"\gtrsim"),                # box '964', '4.9e9-2.6e10', cell marked a lower bound (electric term; referee front-11, 2026-11-09) (t2e 2026-11-13: top trend point pa = pi/2 at 500 steps, 4.9014e9-2.5381e10; 2026-10-04 to t2e the 4.65 GeV point ran 575 steps, 2.6159e10; r25 3.9e9-1.5e10); electric term a lower bound

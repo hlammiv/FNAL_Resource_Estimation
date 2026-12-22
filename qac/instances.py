@@ -253,7 +253,7 @@ INSTANCES: tuple[Instance, ...] = (
         unitary_counts_path=("without_prepare_dagger", "circuit", "D600_toffoli"),
         unitary_variant="toffoli, without PREPARE-dagger",
         figure_notes=(
-            ("logical_qubits", "The register of the shot as built. The model provisions 120 to 170"),
+            ("logical_qubits", "The register of the shot as built. The model has 91 to 106 for D = 100 to 600"),
             ("hard_operations", "The model gives {lo} to {hi} for D = 100 to 600 configurations. This is the D = 600 end"),
             ("runtime_seconds", "At the D = 600 end of the model's range"),
         ),

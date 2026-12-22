@@ -72,6 +72,12 @@ def r(x, d):
     return f"{x:.{d}f}"
 
 
+def _half_up(x, d):
+    """x at d decimals, halves rounded up on the decimal spelling of x: 1.95 -> 2.0 (the float format gives 1.9)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    return str(Decimal(repr(x)).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
 def out(path):
     p = APPS / path
     if not p.exists():
@@ -254,7 +260,8 @@ def test_2028_printed_physics(i28):
     # card R4-ch09-N04 (2026-12-21): the split is emulated (exact H at this ramp against the slow limit, v8.out and
     # v3.out, and the circuit against exact H, v8.out). It was stated as 4% and 2%.
     assert (i28["quantization_error"], r(i28["ramp_time_error"], 3), r(i28["trotter_error_frac"], 3)) == (0.05, "0.026", "0.012")
-    assert i28["ramp_time_x_level_spacing"] == 1.6 and i28["ramp_time"] == 5.0
+    # card R4-ch09-N05-F (2026-12-22): the product of the chapter's 20-sweep ramp, v10.out (was 1.6, the 16-sweep one)
+    assert i28["ramp_time_x_level_spacing"] == 1.95 and i28["ramp_time"] == 5.0
 
 
 def test_2028_row0_only(i28):
@@ -443,7 +450,13 @@ def test_2033_ehrenfest_rerun(slab):
 
 def test_alternatives(i33):
     alt = i33["alternatives"]
-    assert alt["zn_chain_lq"] == (113, 147) and round(math.log10(math.sqrt(alt["zn_chain_t"][0] * alt["zn_chain_t"][1]))) == 6
+    # card R4-ch09-N02-F (2026-12-22): the recount of count_chain.out, T per sweep at 4 T per Toffoli (was the survey's
+    # (113, 147) LQ and 7.6e5-1.15e6 T per shot, which stay in SUMMARY.md below)
+    assert alt["zn_chain_lq"] == (79, 115) and alt["zn_chain_t"] == (8.425e3, 2.838e4)
+    assert tuple(r(x / 1e4, 1) for x in alt["zn_chain_t"]) == ("0.8", "2.8")                # the chapter's print
+    cc = out("alternatives_edge250/count_chain.out")
+    assert "+ 1 RUS = 79 LQ" in cc and "+ 1 RUS = 115 LQ" in cc
+    assert "one sweep alone: 8.425e+03 T at 4 T per Toffoli" in cc and "one sweep alone: 2.838e+04 T at 4 T per Toffoli" in cc
     assert alt["slab_4x8_dyn_lq"] == 234 and alt["slab_4x8_dyn_t"] == (9.825e4, 1.715e5)   # rerun at 4 T per AND
     cs = out("alternatives_edge250/count_strip.out")
     assert "TOTAL T per shot 9.825e+04 = 0.98 x target 1e+05;  logical qubits 234" in cs
@@ -495,18 +508,33 @@ def test_record_checks_name_their_scripts():
              "N06": m.Assumptions().ladder_shots_first, "N07": m.LADDER_STATED["ed_mode_limit"]}
     for card, tagged in cards.items():
         assert f"R4-ch09-{card} (2026-12-21)" in tagged.note and tagged.prov is c.Provenance.STATED, card
+    # follow-up cards of 2026-12-22: the model takes the script's value, the script is the source, the old value is in the note
+    follow = {"N02-F": ("zn_chain_lq", m.CH09_ALTERNATIVES, "count_chain.out", "(113, 147)"),
+              "N05-F": ("ramp_time_x_level_spacing", m.INFLOW_STATED, "v10.out", "Was 1.6")}
+    for card, (key, table, record, old) in follow.items():
+        tagged = table[key]
+        assert f"R4-ch09-{card} (2026-12-22)" in tagged.note and old in tagged.note and tagged.src.endswith(record), card
+        folder, files = tagged.src.rsplit("/", 1)
+        assert all((ROOT / folder / f).exists() for f in files.split(", ")), card
+    assert "R4-ch09-N02-F (2026-12-22)" in m.CH09_ALTERNATIVES["zn_chain_t"].note
+    assert "(7.6e5, 1.15e6)" in m.CH09_ALTERNATIVES["zn_chain_t"].note
 
 
 def test_record_level_spacing(slab, i28):
-    """Card R4-ch09-N05: ramp time x level spacing. 1.6 is the 16-sweep product, the chapter's 20 sweeps give 2.0."""
+    """Cards R4-ch09-N05 and N05-F: ramp time x level spacing. 1.6 was the 16-sweep product, the chapter's 20 sweeps
+    give 1.95, printed 2.0, and the model takes it since 2026-12-22."""
     chk = m.CH09_RECORD_CHECKS
     _, e = slab.slab_ground(16, 4)
     gap = float(e[64] - e[63])
     assert r(gap, 4) == r(chk["slab_level_spacing"].value["gap"], 4) == "0.3902"
     for n in (16, 20):
         assert r(n * 0.25 * gap, 2) == r(chk["ramp_time_x_gap"].value[n], 2)
-    assert r(chk["ramp_time_x_gap"].value[16], 1) == str(i28["ramp_time_x_level_spacing"]) == "1.6"   # the stated value
+    assert r(chk["ramp_time_x_gap"].value[16], 1) == "1.6"                                            # the survey's value
     assert r(chk["ramp_time_x_gap"].value[20], 1) == "2.0" and i28["ramp_time"] == 5.0                # the chapter's ramp
+    # card R4-ch09-N05-F (2026-12-22): the model holds the 20-sweep product at the two decimals of v10.out
+    assert r(chk["ramp_time_x_gap"].value[20], 2) == str(i28["ramp_time_x_level_spacing"]) == "1.95"
+    assert i28["ramp_time_x_level_spacing"] == pytest.approx(i28["ramp_time"] * gap, abs=5e-3)
+    assert _half_up(i28["ramp_time_x_level_spacing"], 1) == "2.0"                                     # the chapter's print
     v10 = out("inflow_2028/v10.out")
     assert "       16       4.00   1.56      1.44    1.57" in v10 and "       20       5.00   1.95      1.80    1.96" in v10
     assert "level spacing, adjacent  (two lowest edge levels of one wall)    = 0.3605" in v10
@@ -550,7 +578,8 @@ def test_record_ed_state_count(i33):
 
 
 def test_record_chain_count(i33):
-    """Card R4-ch09-N02: a new count of the clock chain. It does not reproduce the survey's 113-147 LQ."""
+    """Cards R4-ch09-N02 and N02-F: a new count of the clock chain. It does not reproduce the survey's 113-147 LQ, and
+    the model takes the recount since 2026-12-22."""
     chk = m.CH09_RECORD_CHECKS
     mod = _script("alternatives_edge250/count_chain.py")
     assert mod.chirp_check(4, -2) < 1e-9 and mod.chirp_check(4, -8) < 1e-9
@@ -568,8 +597,9 @@ def test_record_chain_count(i33):
     s = out("alternatives_edge250/count_chain.out")
     assert "this count, N = 4 to 8: 79-115 LQ (103-139 with the standing phasing ancilla), preparation not counted" in s
     assert "the survey's T range is 58-88 sweeps at N = 4 and 18-27 at N = 8" in s
-    alt = i33["alternatives"]                                               # the stated values stay
-    assert alt["zn_chain_lq"] == (113, 147) and alt["zn_chain_t"] == (7.6e5, 1.15e6)
+    alt = i33["alternatives"]                    # card R4-ch09-N02-F (2026-12-22): the model takes the recount
+    assert alt["zn_chain_lq"] == lq == (79, 115) and alt["zn_chain_t"] == chk["zn_chain_t_per_sweep"].value
+    assert (mod.SURVEY_LQ, mod.SURVEY_T) == ((113, 147), (7.6e5, 1.15e6))   # the survey's values stay on record
 
 
 def test_record_3p1d_registers(i33):
@@ -646,7 +676,7 @@ def test_text_2028_prose(tex, i28):
         rf"With a trivial bulk, $M={i28['M_trivial']:.0f}$, the wall row changes by ${r(i28['dN_wall_trivial'], 3)}$",
         rf"the mean occupation of every row is exactly ${i28['row_mean_ramp_off']:.0f}$ with variance ${r(i28['row_variance'], 1)}$",
         rf"only to about ${i28['quantization_error'] * 100:.0f}\%$.",   # CUT9-3 2026-11-22: the 4% / 2% split is the box's Systematics row
-        rf"its duration times the level spacing is ${i28['ramp_time_x_level_spacing']}$",
+        rf"its duration times the level spacing is ${_half_up(i28['ramp_time_x_level_spacing'], 1)}$",   # N05-F: 1.95 prints 2.0
         r"in a common field $\theta=2\pi/5$",
         rf"The charge-weighted sum of the three wall-row changes is then ${r(abs(i28['anomaly_sum_free']), 3)}$, against "
         rf"${r(i28['anomaly_sum_same_chirality'], 1)}$",
@@ -749,8 +779,9 @@ def test_text_alternatives_and_3p1d(tex, i33):
     alt = i33["alternatives"]
     lo, hi = alt["lq_3p1d_slab"]
     _all_in(tex, [
-        rf"A $\theta$ ramp on eight of its sites would need ${alt['zn_chain_lq'][0]}$--${alt['zn_chain_lq'][1]}$ LQ and about "
-        r"$10^{6}$ T",
+        # card R4-ch09-N02-F (2026-12-22): the recount, T per sweep
+        rf"A $\theta$ ramp on eight of its sites needs ${alt['zn_chain_lq'][0]}$--${alt['zn_chain_lq'][1]}$ LQ and "
+        rf"${r(alt['zn_chain_t'][0] / 1e4, 1)}$--${r(alt['zn_chain_t'][1] / 1e4, 1)}\times 10^{{4}}$ T per sweep.",
         rf"A $4\times 8$ slab with three species and a dynamical $\mathbb{{Z}}_{{32}}$ holonomy fits ${alt['slab_4x8_dyn_lq']}$ LQ "
         rf"at ${sci(alt['slab_4x8_dyn_t'][0])}$--${sci(alt['slab_4x8_dyn_t'][1])}$ T",
         r"begins near $10^{4}$ logical qubits.",   # voice pass 2026-11-21 split the sentence

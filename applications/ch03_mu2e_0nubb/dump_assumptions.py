@@ -93,6 +93,14 @@ NOTE_OVERRIDES = {
     "emax_converged_ge": "lower end 10: 76Ge matrix element computed to e_Max = 10 and extrapolated "
                          "(arXiv:2308.15634, Fig. 1b). Upper end 14: 'clear convergence by e_max = 14' "
                          "(arXiv:2008.06588, not in the report bibliography yet)",
+    "n_anc": "COMPUTED: counted workspace of the 2033 registers, the smallest and the largest over the six "
+             "counted rows. Per row: 27Al sd 39-53, pf 41-58, jj44 41-58, 100Mo/Ru 42-59, jj55 43-60, f7/2 p3/2 "
+             "38-50. It follows the construction the model costs, with no circuit behind it. The Rabi-readout "
+             "rows and the oscillator ladder have no count and take this band (an allowance of 50-150 until "
+             "2026-12-22)",
+    "n_anc_2028": "COMPUTED: workspace of the Hadamard-test shot as built, above the 40 system qubits, at D = 100 "
+                  "and D = 600. The count by rule equals the built circuit register by register. With the system "
+                  "qubits it is circuit_logical_qubits, 91-106 (an allowance of 80-130 until 2026-12-22)",
     "sd_spin_expectation": "<S_p>(27Al) in sd, an estimate pending a shell-model value",
     "direct_readout_variance": "per-shot variance of the direct (basis-rotated Z) readout of the SD one-body "
                                "operator, ~1 (estimate); worst case x8.3 (Popoviciu bound)",

@@ -390,8 +390,8 @@ def check_model_and_readme(counts: dict) -> dict:
     claim("model hard_ops high = hadamard_shot_2028 at D = 600", hard[1], ms[600]["t"], 1e-6)
     claim("model D range low", 100, float(im["d_range"][0]), 0)
     claim("model D range high", 600, float(im["d_range"][1]), 0)
-    claim("model lq low", 120, r.lq[0], 0)
-    claim("model lq high", 170, r.lq[1], 0)
+    claim("model lq low", 91, r.lq[0], 0)       # the circuit's register since card R4-ch03-N08-F (2026-12-22), was 120
+    claim("model lq high", 106, r.lq[1], 0)     # was 170
 
     def model_fit(**kw):
         return max(d for d in range(2, 3000) if model.hadamard_shot_2028(a, gamma, d, **kw)["t"] <= cap)

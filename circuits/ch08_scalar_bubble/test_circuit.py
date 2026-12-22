@@ -924,7 +924,8 @@ def test_workspace_and_t_depth_of_the_headline():
     assert round(head["t_depth_width_capped_estimate"]["29"], -2) == 29800
     assert round(head["t_depth_width_capped_estimate"]["30"], -2) == 28800
     lo, hi = saved["variants"][C.HEADLINE]["t_depth_over_model"]
-    assert 0.43 < hi < lo < 0.57
+    # input 28,779 to 30,929 since 2026-12-22 (card R4-ch08-N02-F). Was 29,700 to 38,500, ratios 0.563 and 0.435
+    assert 0.54 < hi < lo < 0.59
 
 
 def test_depth_walkers():

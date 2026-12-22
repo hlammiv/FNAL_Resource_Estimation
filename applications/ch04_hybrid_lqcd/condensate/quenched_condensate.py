@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Interacting condensate c = (1/V_F) Re Tr M^-1 of the Ch. 4 2033 row, computed on quenched SU(3) links.
 
-Card R4-ch04-N10, item 2, 2026-12-21. The model carries condensate_interacting_2033 = 0.08 from a shot audit
+Card R4-ch04-N10, item 2, 2026-12-21. The model carried condensate_interacting_2033 = 0.08 from a shot audit
 that is no longer on disk. This script computes c in the model's own units on the model's own lattice.
+Since card R4-ch04-N10-F2 (accepted 2026-12-22) the model takes c_mean of the beta = 5.85 output for that field.
 
 What is computed
     Gauge field   SU(3) Wilson plaquette action, quenched, 8^3 x 16, periodic. Cabibbo-Marinari heatbath

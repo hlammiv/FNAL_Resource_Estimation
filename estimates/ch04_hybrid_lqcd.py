@@ -54,7 +54,7 @@ INPUTS AND SOURCES
   kappa_2033 = 1e2, am = 0.04        app12 1000-LQ box; kappa = (4+am)/am (shot audit, R3)      Stated
   column index of M: 4 qubits (2D+1 = 9 entries), D V log2 V per query   ruling R3            Stated
   readout: block-encoding success probability P = f^2 am c, f = 1/2, c = (1/V_F) Re Tr M^-1     shot audit, R3
-    c = 0.0275 (free 8^3x16, antiperiodic t, computed here) to 0.08 (interacting, audit estimate)   Assumed
+    c = 0.0275 (free 8^3x16, antiperiodic t, computed here) to 0.098 (quenched beta = 5.85 links, computed)   Assumed
   first result: 1 configuration at 30% on P (R1); campaign: 3 configurations at 20% (R3 '1-3')   Stated
   Banks-Casher demonstration: nu(Lambda)/V_F at a = 0.15 fm, Lambda = 0.10-0.15, d = 640/430, 5 cfg,
     Sigma^(1/3) = 270 MeV, 4 tastes (simplobs.json C2; ruling R7)                              Stated/Assumed
@@ -80,8 +80,9 @@ WHAT IS NOT DERIVED HERE
     reproduced by apply_log/ch04_r11_lp_odd.py (pinned at kappa = 30 by a test that skips without
     scipy). At kappa = 1e3 the LP runs out of memory near d ~ 5e3, so 5e3 is the law extrapolated.
   n_QPE and ancilla counts of the gauged rungs (12 + 50): asserted (Stated).
-  The interacting condensate c = 0.08 (shot audit estimate) and the Banks-Casher P (Sigma^(1/3) = 270 MeV,
-    4 tastes, uncertain by ~2x in a 1.2 fm box): not derived; they set the shot bands.
+  The interacting condensate c = 0.098 is computed on quenched links, not on the N_f = 2+1 ensemble the row names
+    (card R4-ch04-N10-F2, 2026-12-22. It was 0.08). The Banks-Casher P (Sigma^(1/3) = 270 MeV, 4 tastes,
+    uncertain by ~2x in a 1.2 fm box) is not derived. They set the shot bands.
   The 2033 and 1e4-LQ T-depths: structural inferences in factory.json from a unit-prefactor SCALING count,
     carried as the ratio F* = 1-4 (D_T = N_T / F*).
   The 2028 reaction depth (T-depth plus one layer per measured AND erasure, ruling 2026-12-20): the walk of the
@@ -95,10 +96,11 @@ WALL TIME AND FACTORIES
     (was 19-36 ms, 1.7-3.1 h). wall_first_result_s = None; wall_campaign_s = 6.5 h.
   2033 (factory.json '1000-LQ' runs, ratio carried to D V log2 V): D_T = N_T/4 (unary-iteration link load) to N_T
     (multiplexed rotation on the flag), F* = 1-4 (RV1118-4d, 2026-11-19: only the unary-iteration load, F* = 4, is counted). Corrected shot 533 s (serial baseline 213 s).
-    First result: 1 configuration, 30% on P -> 1.39e4-4.04e4 shots -> wall_first_result_s 86 d - 2.7 yr.
-    Campaign: 3 configurations, 20% on P -> 9.37e4-2.73e5 shots -> wall_campaign_s 1.6-18.4 yr (3.7x the horizon
-    at the top). Workspace lever (factory.json, unpriced): 3 parallel unary-iteration subtrees on ~100 idle LQ give
-    F* ~ 12 and restore the baseline 0.63-1.84 yr.
+    First result: 1 configuration, 30% on P -> 1.13e4-4.04e4 shots -> wall_first_result_s 70-249 d.
+    Campaign: 3 configurations, 20% on P -> 7.66e4-2.73e5 shots -> wall_campaign_s 1.29-4.60 yr (0.92x the horizon
+    at the top). The fast ends are at c = 0.098 since card R4-ch04-N10-F2 (2026-12-22. They were 1.39e4 shots and
+    86 d, 9.37e4 shots and 1.58 yr at c = 0.08). Workspace lever (factory.json, unpriced): 3 parallel
+    unary-iteration subtrees on ~100 idle LQ give F* ~ 12 and restore the baseline 0.52-1.84 yr.
   1e4-LQ rung (prose, factory.json): F* = 1-4 after the 2.6x reduction; 2.5e5-9.9e5 s per shot; 1e7 calls
     7.8e4-3.1e5 yr. No exports (not a 2028/2033 era).
 APPLIED 2026-09-28 (apply_log/ch04.md, apply_log/ch04_roundB.md)
@@ -195,19 +197,22 @@ APPLIED 2026-12-21 (referee round, cards R4-ch04-N01 to N10. Records only. No ex
   N04 Banks-Casher: Sigma^(1/3) = 272(5) MeV is the FLAG 2021 N_f = 2+1 average. step_filter/step_filter_lp.py
     is the filter LP. The width and tolerance behind 430 and 640 are not on record.
   N05 a_2033_fm and the HISQ eta_s inputs: m_pi = M_eta_s sqrt(am / am_s) = 600 MeV (m_pi_2033_mev).
-  N06 eps_poly_trace = e^-7: the worst-case polynomial bias of P is 2 eps / sqrt(am c) + eps^2 / (am c), 25-45%
+  N06 eps_poly_trace = e^-7: the worst-case polynomial bias of P is 2 eps / sqrt(am c) + eps^2 / (am c), 23-45%
     at e^-5 and 3-6% at e^-7 (poly_bias_bound_on_P, poly_bias_bound_on_P_trace_tolerance).
   N07 am_light_physical: kappa = (4 + am) / am = 2.2e3 and 3.3e3 at the HISQ physical-point masses.
-  N08 QME calls at the current target: the square root of the shots, 118-201 for the first result and 177-302
+  N08 QME calls at the current target: the square root of the shots, 107-201 for the first result and 160-302
     per configuration of the campaign (qme_calls_per_cfg_first, qme_calls_per_cfg_campaign). The 100 of the
     retired eps = 1e-2 stays as t_per_shot_qme_coherent.
   N09 shots tied to a precision on 24^3x48: one configuration at 20% on P at the free-field c takes 9.9e6 shots
     (shots_per_cfg_20pct_free_c), so the 1e7 of the chapter is one configuration at the 2033 precision.
-  N10 reworks, model values kept: block_encoding/gauged_be_prefactor.py (scaling_prefactor = 1 against 0.31-2.5
-    for an LCU encoding at subnormalization 4.04, and 44x the per-shot T for the sparse-access encoding) and
-    condensate/quenched_condensate.py (condensate_interacting_2033 = 0.08 against 0.098 on quenched links at
-    beta = 5.85. At beta = 5.75 the thin-link M has 109 and 229 singular values below Lambda = 0.10 and 0.15,
-    against the 18 and 27 of the Banks-Casher row).
+  N10 reworks: block_encoding/gauged_be_prefactor.py (scaling_prefactor = 1 kept, against 0.31-2.5 for an LCU
+    encoding at subnormalization 4.04, and 44x the per-shot T for the sparse-access encoding) and
+    condensate/quenched_condensate.py (0.098 on quenched links at beta = 5.85 against the 0.08 carried until
+    2026-12-22. At beta = 5.75 the thin-link M has 109 and 229 singular values below Lambda = 0.10 and 0.15,
+    against the 18 and 27 of the Banks-Casher row, which is kept).
+  N10-F2 (accepted 2026-12-22, option b): condensate_interacting_2033 takes the quenched 0.09786. P = 2.7-9.8e-4,
+    the Hadamard-test ratio 260-910x, first result 1.1-4.0e4 shots and 70-249 d, campaign 0.77-2.7e5 shots and
+    1.3-4.6 yr. Per-shot T, the required error rate, the 533 s shot and the Banks-Casher row do not move.
 """
 
 from __future__ import annotations
@@ -413,7 +418,7 @@ class Assumptions:
     eps_poly_trace: Tagged = Assumed(math.exp(-7), "tolerance at which the chapter calls the result the trace "
                                      "(app12:144, 'eps_poly ~ e^-7, d_inv ~ 700 and 1.4x the per-shot T'). The model "
                                      "records the bias bound it gives (poly_bias_bound_on_P_trace_tolerance, 3-6% "
-                                     "against 25-45% at e^-5). The criterion that picks e^-7 is not on record: no "
+                                     "against 23-45% at e^-5). The criterion that picks e^-7 is not on record: no "
                                      "derivation on record, card R4-ch04-N06, 2026-12-21")
     d_inv_eps_rel: Tagged = Assumed(math.exp(-5), "uniform error of the 1/x polynomial relative to the peak of 1/x "
                                                   "on [1/kappa, 1]: e^-5 = 0.674% (app12:147,169; ruling R11 "
@@ -438,20 +443,24 @@ class Assumptions:
     L_t_2033: Tagged = Stated(16, "app12 1000-LQ box", "V = 8^3 x 16, temporal extent (antiperiodic for the free c)")
     am_2033: Tagged = Stated(0.04, "ruling R3; shot audit ch04 change (1)",
                              "bare mass am ~ 0.04: kappa = (4 + am)/am ~ 1e2 at subnormalization 4 + am (am = 4/99)")
-    condensate_interacting_2033: Tagged = Assumed(0.08, "shot audit ch04: interacting estimate of c = (1/V_F) Re Tr M^-1 "
-                                                        "at am = 0.04, 'up to 0.08'; the free value is computed here. "
-                                                        "The shot audit is no longer on disk and 0.08 has no "
-                                                        "derivation on record (card R4-ch04-N10, 2026-12-21). Value "
-                                                        "kept. The rework is condensate_quenched_2033")
+    condensate_interacting_2033: Tagged = Assumed(0.09785663087123708,
+                                                  "COMPUTED: the interacting end of c = (1/V_F) Re Tr M^-1 at am = 0.04 is "
+                                                  "c_mean of the quenched beta = 5.85 record, the value of "
+                                                  "condensate_quenched_2033 (card R4-ch04-N10-F2, accepted 2026-12-22, "
+                                                  "option b). It was 0.08, the 'up to 0.08' of a shot audit that is no "
+                                                  "longer on disk and had no derivation (card R4-ch04-N10, 2026-12-21). "
+                                                  "Quenched links, 3 configurations, so an estimate for the N_f = 2+1 "
+                                                  "ensemble the row names. The free end is computed here", REC_COND)
     condensate_quenched_2033: Tagged = Assumed(0.09785663087123708,
                                                "COMPUTED: c = (1/V_F) Re Tr M^-1 of the model's thin-link matrix at "
                                                "am = 0.04 on quenched SU(3) Wilson links, 8^3x16, beta = 5.85 "
                                                "(a = 0.123 fm from r0 = 0.5 fm). Mean of 3 configurations (0.103, "
                                                "0.100, 0.091), error of the mean 0.004. It is 3.6 times the free "
-                                               "value and 1.22 times the 0.08 the model carries. Quenched links, so an "
-                                               "estimate for the N_f = 2+1 ensemble the row names, not its value. "
-                                               "Record only: no exported number reads it (card R4-ch04-N10, "
-                                               "2026-12-21)", REC_COND)
+                                               "value and 1.22 times the 0.08 the model carried until 2026-12-22. "
+                                               "Quenched links, so an estimate for the N_f = 2+1 ensemble the row "
+                                               "names, not its value. The record of card R4-ch04-N10, 2026-12-21. "
+                                               "Since card R4-ch04-N10-F2 condensate_interacting_2033 holds the same "
+                                               "value and the exported numbers read that field, not this one", REC_COND)
     sigma_max_quenched_2033: Tagged = Assumed(2.2410168869942857,
                                               "COMPUTED: the largest singular value of M on the same 3 configurations, "
                                               "against the bound 4 + am = 4.04 that sets kappa. Record only (card "
@@ -513,8 +522,9 @@ class Assumptions:
     bc_sigma_third_gev: Tagged = Cited(0.270, "arXiv:2111.09849 (FLAG 2021) Eq. (112)",
                                        "Sigma^(1/3) = 272(5) MeV for N_f = 2+1, MS-bar at 2 GeV. The model carries 270. "
                                        "The cut Lambda is a bare lattice eigenvalue, so Lambda Sigma carries a "
-                                       "renormalization factor that is not included. It sits inside the 2x band on P "
-                                       "(bc_p_uncertainty). Card R4-ch04-N04, 2026-12-21")
+                                       "renormalization factor that is not included. The only computed check is "
+                                       "quenched: bc_modes_quenched has 6.1-8.4x the modes of this row, outside "
+                                       "the 2x band on P (bc_p_uncertainty). Cards R4-ch04-N04 and N10, 2026-12-21")
     bc_tastes: Tagged = Stated(4, "app12 Banks-Casher paragraph", "4 staggered tastes")
     bc_p_uncertainty: Tagged = Assumed(2.0, "app12 Banks-Casher paragraph: 'P is uncertain by about 2x' in the 1.2 fm box "
                                             "(epsilon-regime, random-matrix matching). Author ruling 2026-10-09 ('put some "
@@ -1196,18 +1206,18 @@ def _model_2033(a: Assumptions) -> Result:
     am, f = a.am_2033.lo, a.peak_norm_2033.lo
     kappa_from_am = (4.0 + am) / am                             # 101
     c_free = free_condensate(int(a.L_s_2033.lo), int(a.L_t_2033.lo), am)   # 0.0275
-    c_int = a.condensate_interacting_2033.lo                    # 0.08
-    P = (f * f * am * c_free, f * f * am * c_int)               # (2.75e-4, 8.0e-4)
-    mu_had = (0.5 * am * c_free, 0.5 * am * c_int)              # Hadamard-test mean (m/2) c: 5.5e-4 to 1.6e-3
+    c_int = a.condensate_interacting_2033.lo                    # 0.0979 (0.08 until R4-ch04-N10-F2, 2026-12-22)
+    P = (f * f * am * c_free, f * f * am * c_int)               # (2.75e-4, 9.79e-4)
+    mu_had = (0.5 * am * c_free, 0.5 * am * c_int)              # Hadamard-test mean (m/2) c: 5.5e-4 to 2.0e-3
     r1, r2 = a.rel_first_2033.lo, a.rel_campaign_2033.lo
     n1, n2 = a.n_cfg_first_2033.lo, a.n_cfg_campaign_2033.lo
-    shots_cfg_first = (shots_success_probability(P[1], r1), shots_success_probability(P[0], r1))   # (1.39e4, 4.04e4)
-    shots_cfg_camp = (shots_success_probability(P[1], r2), shots_success_probability(P[0], r2))    # (3.12e4, 9.09e4)
+    shots_cfg_first = (shots_success_probability(P[1], r1), shots_success_probability(P[0], r1))   # (1.13e4, 4.04e4)
+    shots_cfg_camp = (shots_success_probability(P[1], r2), shots_success_probability(P[0], r2))    # (2.55e4, 9.09e4)
     shots_first = tuple(n1 * x for x in shots_cfg_first)
-    shots_camp = tuple(n2 * x for x in shots_cfg_camp)          # (9.37e4, 2.73e5)
+    shots_camp = tuple(n2 * x for x in shots_cfg_camp)          # (7.66e4, 2.73e5)
     shots_had_first = (1.0 / (r1 * r1 * mu_had[1] ** 2), 1.0 / (r1 * r1 * mu_had[0] ** 2))   # 30% by Hadamard test
     p_over_had = (shots_had_first[0] / shots_cfg_first[0], shots_had_first[1] / shots_cfg_first[1])
-    old_eps_over_mu = (a.eps_2033.lo / mu_had[1], a.eps_2033.lo / mu_had[0])   # (6.3, 18): the retired plan
+    old_eps_over_mu = (a.eps_2033.lo / mu_had[1], a.eps_2033.lo / mu_had[0])   # (5.1, 18): the retired plan
 
     # --- T-depth and factories (R9, R10. F* from link_load/unary_iteration_depth.json, carried to the M count) --
     par = a.parallelism_2033
@@ -1216,11 +1226,11 @@ def _model_2033(a: Assumptions) -> Result:
     dx2 = depth_exports(t_shot, t_depth, shots_camp, tg, t0)
     w_shot = (corrected_shot_s(t_shot, t_depth[0], tg, t0), corrected_shot_s(t_shot, t_depth[1], tg, t0))   # (533, 533) s since RV1118-4d
     w_shot_base = t_shot * tg + t0                              # 213 s at the 10-factory baseline
-    wall_first = (shots_first[0] * w_shot[0], shots_first[1] * w_shot[1])      # (7.39e6, 8.60e7) s
-    wall_camp = (shots_camp[0] * w_shot[0], shots_camp[1] * w_shot[1])         # (4.99e7, 5.81e8) s
-    wall_camp_qrom = (shots_camp[0] * w_shot[0], shots_camp[1] * w_shot[0])    # F* = 4 only: (1.58, 4.60) yr
+    wall_first = (shots_first[0] * w_shot[0], shots_first[1] * w_shot[1])      # (6.04e6, 8.60e7) s
+    wall_camp = (shots_camp[0] * w_shot[0], shots_camp[1] * w_shot[1])         # (4.08e7, 5.81e8) s
+    wall_camp_qrom = (shots_camp[0] * w_shot[0], shots_camp[1] * w_shot[0])    # F* = 4 only: (1.29, 4.60) yr
     horizon_s = a.campaign_horizon_yr.lo * yr
-    horizon_ratio = (wall_camp[0] / horizon_s, wall_camp[1] / horizon_s)       # (0.32, 3.68)
+    horizon_ratio = (wall_camp[0] / horizon_s, wall_camp[1] / horizon_s)       # (0.26, 0.92)
     k_needed = math.ceil(FACTORY_BASELINE / par.hi)             # 3 parallel subtrees -> F* ~ 12
     extra_lq_fix = k_needed * a.subtree_lq.lo                   # ~100 idle LQ (unpriced)
 
@@ -1266,8 +1276,8 @@ def _model_2033(a: Assumptions) -> Result:
     d_inv_trace = d_inv_lp(a.kappa_2033.lo, a.eps_poly_trace.lo)                 # 700
     # N08: amplitude estimation of P takes sqrt((1 - P) / P) / rel calls, the square root of the shot count (the
     # convention of shots_qme, constant one). All calls run in one circuit.
-    qme_first = tuple(math.sqrt(x) for x in shots_cfg_first)                     # (118, 201)
-    qme_camp = tuple(math.sqrt(x) for x in shots_cfg_camp)                       # (177, 302)
+    qme_first = tuple(math.sqrt(x) for x in shots_cfg_first)                     # (107, 201)
+    qme_camp = tuple(math.sqrt(x) for x in shots_cfg_camp)                       # (160, 302)
     # N10: the reworks beside the model values. c on quenched links, and the block-encoding constructions.
     c_q = a.condensate_quenched_2033.lo
     P_q = f * f * am * c_q
@@ -1358,14 +1368,14 @@ def _model_2033(a: Assumptions) -> Result:
         "bc_m_pi_L_at_am": m_pi_bc * box_bc_fm / hbarc_mev,                            # 3.2
         "bc_am_for_m_pi_2033": a.hisq_am_s_015.lo * (m_pi_2033 / m_etas_015) ** 2,     # 0.052 gives 600 MeV there
         "eps_poly_trace": a.eps_poly_trace.lo,
-        "poly_bias_bound_on_P": bias_bound(a.d_inv_eps_rel.lo),                        # (0.25, 0.45) at e^-5
-        "poly_bias_bound_on_P_trace_tolerance": bias_bound(a.eps_poly_trace.lo),       # (0.033, 0.056) at e^-7
+        "poly_bias_bound_on_P": bias_bound(a.d_inv_eps_rel.lo),                        # (0.23, 0.45) at e^-5
+        "poly_bias_bound_on_P_trace_tolerance": bias_bound(a.eps_poly_trace.lo),       # (0.029, 0.056) at e^-7
         "d_inv_trace": d_inv_trace, "t_per_shot_trace_over_target": d_inv_trace / d_inv,   # 700, 1.4
         "qme_calls_per_cfg_first": qme_first, "qme_calls_per_cfg_campaign": qme_camp,
-        "t_per_circuit_qme_first": tuple(n * t_shot for n in qme_first),               # (2.5e10, 4.3e10)
-        "t_per_circuit_qme_campaign": tuple(n * t_shot for n in qme_camp),             # (3.8e10, 6.4e10)
+        "t_per_circuit_qme_first": tuple(n * t_shot for n in qme_first),               # (2.3e10, 4.3e10)
+        "t_per_circuit_qme_campaign": tuple(n * t_shot for n in qme_camp),             # (3.4e10, 6.4e10)
         "condensate_quenched_computed": c_q, "condensate_quenched_over_free": c_q / c_free,
-        "condensate_quenched_over_model": c_q / c_int,                                 # 1.22
+        "condensate_quenched_over_model": c_q / c_int,                                 # 1 since R4-ch04-N10-F2 (was 1.22)
         "sigma_max_quenched": a.sigma_max_quenched_2033.lo,
         "kappa_at_sigma_max_quenched": a.sigma_max_quenched_2033.lo / am,              # 56 against 101
         "bc_modes_quenched": (a.bc_modes_quenched.hi, a.bc_modes_quenched.lo),         # ordered as bc: 0.15, 0.10
@@ -1383,7 +1393,7 @@ def _model_2033(a: Assumptions) -> Result:
         f"color + {n_qpe} QPE + {n_anc} anc = {lq} (was {lq_W_column} with the M^dag M index).",
         f"T: d_inv = {d_inv:g} x D V log2 V = {units:.4g} -> {t_shot:.4g} (was {t_shot_W:.4g} at D^2 V log2 V).",
         f"Readout (R3): P = f^2 am c = {P[0]:.3g}-{P[1]:.3g} at f = {f:g}, am = {am:g}, c = {c_free:.4f} (free) to "
-        f"{c_int:g}. The Hadamard test would need {shots_had_first[0]:.3g}-{shots_had_first[1]:.3g} shots for 30%; "
+        f"{c_int:.3g}. The Hadamard test would need {shots_had_first[0]:.3g}-{shots_had_first[1]:.3g} shots for 30%; "
         f"the retired eps = 1e-2 was {old_eps_over_mu[0]:.1f}-{old_eps_over_mu[1]:.0f}x the signal.",
         f"First result: {n1:g} configuration at {100 * r1:g}%: {shots_first[0]:.4g}-{shots_first[1]:.4g} shots, "
         f"{wall_first[0] / 86400:.0f} d - {wall_first[1] / yr:.2f} yr. Campaign: {n2:g} at {100 * r2:g}%: "

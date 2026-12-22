@@ -1,8 +1,10 @@
 """Ramp duration times the edge level spacing of the 4 x 16 slab (card R4-ch09-N05, 2026-12-21).
 
-The chapter says the 2028 ramp is not adiabatic because its duration times the level spacing is 1.6. That number
+The chapter said the 2028 ramp is not adiabatic because its duration times the level spacing is 1.6. That number
 came from caveat 7 of SUMMARY.md and no script printed it. This script prints the level spacings of the slab at
 theta = 0 from slabv.py and the product with the ramp time at 16 and at 20 sweeps of dt = 0.25.
+Follow-up card R4-ch09-N05-F (2026-12-22): the chapter prints 2.0 and the model holds 1.95, the 20-sweep product
+with the gap that this script prints.
 
 Three readings of "level spacing" are printed:
   gap       the half-filling gap of the full 128-mode Hamiltonian, E[64] - E[63]
@@ -16,7 +18,8 @@ sys.dont_write_bytecode = True
 from slabv import ground, strip_k
 
 L, W, DT = 16, 4, 0.25
-MODEL_VALUE = 1.6        # INFLOW_STATED["ramp_time_x_level_spacing"] in estimates/ch09_chiral_gauge.py
+SURVEY_VALUE = 1.6       # caveat 7 of SUMMARY.md, the model's value until 2026-12-22
+MODEL_VALUE = 1.95       # INFLOW_STATED["ramp_time_x_level_spacing"] in estimates/ch09_chiral_gauge.py (card R4-ch09-N05-F)
 
 _, e = ground(L, W)
 N = L * W
@@ -50,10 +53,11 @@ for n in (16, 20):
     prod[n] = (T * gap, T * adjacent, T * linear)
     print(f"   {n:6d}  {T:9.2f}  {prod[n][0]:5.2f}  {prod[n][1]:8.2f}  {prod[n][2]:6.2f}")
 print()
-print(f"value in the model and in the chapter: {MODEL_VALUE}")
+print(f"value in the model: {MODEL_VALUE}, printed {prod[20][0]:.1f} in the chapter. Survey value (SUMMARY.md caveat 7): {SURVEY_VALUE}")
 print(f"16 sweeps (ramp time 4): {prod[16][0]:.2f} with the gap, {prod[16][2]:.2f} with 2 pi v / L. Both round to 1.6.")
 print(f"20 sweeps (ramp time 5, the chapter's ramp): {prod[20][0]:.2f} with the gap, {prod[20][1]:.2f} with the adjacent "
       f"edge levels, {prod[20][2]:.2f} with 2 pi v / L.")
 print("RESULT: 1.6 is reproduced at 16 sweeps, the ramp of the survey instance (alternatives_edge250/SUMMARY.md item 1).")
 print("For the 20-sweep ramp that the chapter counts the product is 2.0 (1.8 with the adjacent edge levels).")
-print("The ramp is not adiabatic at either value. The model keeps 1.6 and records both.")
+print("The ramp is not adiabatic at either value. The model takes the 20-sweep product with the gap (card R4-ch09-N05-F,")
+print("2026-12-22) and keeps the 16-sweep 1.56 on record.")

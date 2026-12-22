@@ -1,9 +1,15 @@
-"""Counted workspace of the Ch. 3 registers, beside the allowances the model holds.
+"""Counted workspace of the Ch. 3 registers, beside the registers the model holds.
 
-Card R4-ch03-N08, author comment "we need to rework both inputs", 2026-12-21. The two inputs are
+Card R4-ch03-N08, author comment "we need to rework both inputs", 2026-12-21. The two inputs were
 Assumptions.n_anc_2028 = 80-130 (the 2028 register 120-170 LQ) and Assumptions.n_anc = 50-150 (every 2033
-register, 74-174 LQ for 27Al). Both are allowances with no count behind them. This script counts the workspace
-each construction needs and writes workspace_count.json. It changes nothing in the model.
+register, 74-174 LQ for 27Al). Both were allowances with no count behind them. This script counts the workspace
+each construction needs and writes workspace_count.json.
+
+Card R4-ch03-N08-F, option (b), 2026-12-22: the model takes these counts. Its inputs are now n_anc_2028 = 51-66
+and n_anc = 38-60, and each counted 2033 row takes its own count (ch03 counted_register_2033). The count here
+does not read the model's registers. It reads the modes, the Trotter steps and the string counts, so
+model_equals_count compares two counts. The allowances and the registers they gave are kept under
+*_before_2026_12_22 (ch03 N_ANC_ALLOWANCE_BEFORE_N08F).
 
 2028. The count is the allocation of the built circuit, circuits/ch03_he4_dipole_hadamard (counts.json and the
 qubit declarations of the exported QASM files). Each register is re-derived here from its rule and compared:
@@ -113,6 +119,9 @@ def count_2028(a):
         counted_workspace=(lo["workspace_above_system"], hi["workspace_above_system"]),
         amplitude_estimation=mlae,
         model_register=it["lq_sum"], model_allowance=it["n_anc"],
+        model_equals_count=tuple(it["lq_sum"]) == (lo["logical_qubits_by_rule"], hi["logical_qubits_by_rule"]),
+        register_before_2026_12_22=it["lq_allowance_superseded_2026_12_22"],
+        allowance_before_2026_12_22=it["n_anc_allowance_superseded_2026_12_22"],
         model_field="Assumptions.n_anc_2028", model_circuit_field=tuple(int(x) for x in a.circuit_logical_qubits.value),
         rfi_register=it["rfi_lq_2028"])
 
@@ -123,6 +132,7 @@ def count_2033(a):
     s = ch3.survey(a)
     simp = ch3.simplified_0nubb(a)
     band = ch3._band(a.gap_mev)
+    old = ch3.N_ANC_ALLOWANCE_BEFORE_N08F["2033"]
     rows = {}
 
     def row(label, modes, n_trotter, gammas, pair, model_lq, printed):
@@ -135,7 +145,10 @@ def count_2033(a):
         reg = tuple(max(prep[i], query[i]) for i in (0, 1))
         out.update(stage_preparation=prep, stage_query=query, counted_register=reg,
                    counted_workspace=tuple(x - modes for x in reg),
-                   model_register=model_lq, model_allowance=ch3._band(a.n_anc), paper=printed)
+                   model_register=model_lq, model_allowance=tuple(x - modes for x in model_lq),
+                   model_equals_count=tuple(model_lq) == reg,
+                   register_before_2026_12_22=tuple(modes + x for x in old),
+                   allowance_before_2026_12_22=old, paper=printed)
         return out
 
     al = s["al_sd"]
@@ -156,6 +169,9 @@ def count_2033(a):
                        (f["gamma"], f["gamma"]), True, f["lq"], "app11 2033 target, validation stage row")
     return dict(construction="Trotter projection with %d rotations in flight, then one block-encoding query" % G,
                 in_flight=G, rows=rows, model_field="Assumptions.n_anc",
+                model_n_anc=ch3._band(a.n_anc),
+                counted_workspace_band=(min(r["counted_workspace"][0] for r in rows.values()),
+                                        max(r["counted_workspace"][1] for r in rows.values())),
                 not_in_the_2033_construction=["lookup table", "phase-gradient register"],
                 rfi_register=a.rfi_lq_2033.value)
 
@@ -163,20 +179,24 @@ def count_2033(a):
 def main():
     a = ch3.Assumptions()
     out = dict(card="R4-ch03-N08", date="2026-12-21",
-               note="Counted workspace beside the model's allowances. The model is not changed.",
+               applied="R4-ch03-N08-F option (b), 2026-12-22",
+               note="Counted workspace beside the model's registers. The model takes these counts since "
+                    "2026-12-22. The allowances it held before are under *_before_2026_12_22.",
                sources=SOURCES, era_2028=count_2028(a), era_2033=count_2033(a))
     (HERE / "workspace_count.json").write_text(json.dumps(out, indent=1) + "\n")
     e28, e33 = out["era_2028"], out["era_2033"]
     print("2028  counted", e28["counted_register"], "workspace", e28["counted_workspace"],
           "| amplitude estimation", e28["amplitude_estimation"]["logical_qubits"],
-          "| model", e28["model_register"], "allowance", e28["model_allowance"])
+          "| model", e28["model_register"], "workspace", e28["model_allowance"],
+          "| before 2026-12-22", e28["register_before_2026_12_22"])
     for d, r in e28["by_d"].items():
         print("   D =", d, r["by_rule"], "sum", r["logical_qubits_by_rule"], "built", r["logical_qubits_built"],
               "equal" if r["rule_equals_built"] else "DIFFER")
     for key, r in e33["rows"].items():
         print(f"2033  {key:6s} modes {r['modes']:3d}  p {r['phase_register']}  rot {r['rotation_ancillae']}  k {r['address']}"
               f"  prep {r['stage_preparation']}  query {r['stage_query']}  counted {r['counted_register']}"
-              f"  workspace {r['counted_workspace']}  | model {tuple(r['model_register'])}")
+              f"  workspace {r['counted_workspace']}  | model {tuple(r['model_register'])}"
+              f"  | before 2026-12-22 {tuple(r['register_before_2026_12_22'])}")
     print("2033  al_sd direct readout, no query:", e33["rows"]["al_sd"]["direct_readout_register"])
 
 

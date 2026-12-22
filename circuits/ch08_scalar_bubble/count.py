@@ -131,8 +131,9 @@ def model_values() -> dict:
                  t_total_row=float(t[0]))
         if name == "bubble_6x6_nphi16":
             m["t_depth"] = list(it["t_depth_scaled"])
-            m["t_depth_source"] = ("Assumptions.t_depth_2028 (factory.json ch08 run 1, a file that is not in the "
-                                   "repository) x 3.3 x 20/12")
+            m["t_depth_source"] = ("Assumptions.t_depth_2028, the range derived in applications/ch08_baryogenesis/"
+                                   "tdepth/derive_tdepth.py (card R4-ch08-N02-F, 2026-12-22). Was 29,700 to 38,500 "
+                                   "from factory.json ch08 run 1, a file that is not in the repository")
         out["instances"][name] = m
     return out
 
