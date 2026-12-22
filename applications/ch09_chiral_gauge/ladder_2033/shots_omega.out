@@ -1,0 +1,28 @@
+variance check, 4 x 2 exact quantum holonomy (emu_free.out): <E^2> = 8.2551, harmonic omega / (2 e^2 Lx) = 7.6637, ratio 1.077
+Ehrenfest rerun over 47.5: 32x4 arm=af mask=all rows e2=0.0025 kick=2.0: omega=0.2802 damping=+0.00002 R=98.66 theta_max=0.563 (0.09 windings) fermion energy max 0.160
+
+e^2 = 0.0025, kick = 2, evolution time 47.5 / t1, 4000 sampled data sets per entry, seed 20261221
+rms relative error of omega. Fit (a) omega alone, (b) amplitude and omega, (c) amplitude, omega, phase, offset.
+case                                    omega  periods  sigma_E  shots    (a)     (b)     (c)   R from (c)
+32 x 4 free mirror, Ehrenfest signal    0.2802     2.12    1.323     40    2.2%    2.1%    4.4%       8.9%   (fits outside the basin: 0.0%)
+32 x 4 free mirror, Ehrenfest signal    0.2802     2.12    1.323    240    0.9%    0.8%    1.8%       3.7%   (fits outside the basin: 0.0%)
+32 x 4 free mirror, Ehrenfest signal    0.2802     2.12    1.323    220    0.9%    0.9%    1.9%       3.8%   (fits outside the basin: 0.0%)
+48 x 4, R = 50, cosine                  0.1995     1.51    0.912     40    1.9%    1.9%    4.1%       8.1%   (fits outside the basin: 0.0%)
+48 x 4, R = 50, cosine                  0.1995     1.51    0.912    240    0.8%    0.8%    1.6%       3.3%   (fits outside the basin: 0.0%)
+48 x 4, R = 50, cosine                  0.1995     1.51    0.912    220    0.8%    0.8%    1.7%       3.4%   (fits outside the basin: 0.0%)
+48 x 4, R = 100, cosine                 0.2821     2.13    1.084     40    1.7%    1.7%    3.6%       7.2%   (fits outside the basin: 0.0%)
+48 x 4, R = 100, cosine                 0.2821     2.13    1.084    240    0.7%    0.7%    1.4%       2.9%   (fits outside the basin: 0.0%)
+48 x 4, R = 100, cosine                 0.2821     2.13    1.084    220    0.7%    0.7%    1.5%       3.0%   (fits outside the basin: 0.0%)
+
+stated in the model and the chapter: 40 shots give omega to 6% and R to 12%
+computed for the target (48 x 4, R = 50) at 40 shots: omega to 1.9% (a), 1.9% (b), 4.1% (c)
+   single-shot sigma_E at which 40 shots give 6% with fit (a): 2.91 (zero-point value 0.91)
+   single-shot sigma_E at which 40 shots give 6% with fit (b): 2.88 (zero-point value 0.91)
+   single-shot sigma_E at which 40 shots give 6% with fit (c): 1.35 (zero-point value 0.91)
+The noise here is the zero-point spread of the holonomy alone. Faults (0.1 per shot), Trotter error and
+excitations left by the ramp are not in it.
+one campaign run of 240 shots: omega to 1.6% and R to 3.3% with fit (c)
+R = 50 and R = 100 differ by 41% in omega, 6.9 times the stated 6%
+RESULT: the stated 6% is not reproduced. With zero-point noise 40 shots give omega to 4.1% (four-parameter fit)
+or 1.9% (omega alone), so the stated precision is the looser one and the shot counts are not too few.
+The model keeps 40, 1900 and 6% and records both.

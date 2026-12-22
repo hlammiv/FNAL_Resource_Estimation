@@ -1,0 +1,39 @@
+PART 1. fermion registers = 4 components x 16 flavors x slab sites
+lattice                          slab sites   computed    stored   agree
+7 x 7 x 2 boundary, 2 layers            196      12544     12544   True
+6^3 boundary, 2 layers                  432      27648     27648   True
+8^3 x 4                                2048     131072  1.31e+05   True (stored to three digits)
+12^3 x 2                               3456     221184  2.21e+05   True (stored to three digits)
+all four fermion registers reproduced: True
+
+PART 2. the additions to the slab counts (no rule on record)
+7 x 7 x 2 boundary, 2 layers: addition 1182, total 13726 = 1.37e4
+   boundary sites 98, links in three directions 294, links in the directions longer than two sites 196
+   6 qubits x 196 links = 1176, remainder 6
+6^3 boundary, 2 layers: addition 3897, total 31545 = 3.15e4
+   boundary sites 216, links in three directions 648, links in the directions longer than two sites 648
+   6 qubits x 648 links = 3888, remainder 9
+printed range with the additions: 1.4-3.2e4. Fermion registers alone: 1.3-2.8e4.
+The additions are within 9 qubits of 6 qubits per link on the links of the directions longer than two
+sites. The remainders 6 and 9, the gauge group and the ancilla rule are not on record. NOT REPRODUCED.
+'begins near 1e4': the smaller slab count is 13726, and no separate count for the threshold is on record.
+
+PART 3. classical mirror study, boundary 8^3 to 16^3
+Published Monte Carlo of symmetric mass generation in four dimensions (sizes read in the papers):
+   arXiv:1609.08541: four reduced staggered fermions, SU(4) four-fermion term, RHMC, Pfaffian real and positive semi-definite. L^4 with L = 4, 6, 8, 12, and 8^3 x 16
+   arXiv:1810.06117: the same fermions with a scalar kinetic term. L^4 with L = 4, 6, 8, 12, 16
+   arXiv:1606.06312: four reduced staggered fermions, fermion-bag Monte Carlo. up to 12^4
+Linear sizes 8 to 16 are thus the sizes that the existing four-dimensional studies reach.
+Fermion modes per time slice of the slab (4 x 16 x L^3 x layers), the fermion-matrix dimension of an
+L^3 x layers x L Euclidean lattice (time extent L assumed), and that of four reduced staggered fermions
+on L^4 (4 L^4, one component per site and flavor):
+   L  layers   per slice   L^3 x layers x L   reduced staggered L^4   ratio
+   8       2       65536             524288                   16384      32
+   8       4      131072            1048576                   16384      64
+  12       2      221184            2654208                   82944      32
+  12       4      442368            5308416                   82944      64
+  16       2      524288            8388608                  262144      32
+  16       4     1048576           16777216                  262144      64
+The slab matrix is 32 to 64 times that of the published studies at the same L. The range 8^3 to 16^3 is
+the design study's judgment. It matches the linear sizes of the published studies, and no cost estimate
+for the slab at 16^3 is on record.

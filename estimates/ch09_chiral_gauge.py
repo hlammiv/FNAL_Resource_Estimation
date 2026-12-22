@@ -33,6 +33,11 @@ WHAT IS NOT DERIVED HERE
   diagonalization with six-fermion terms (3.5e7 states, constants from ed_table.py), the quantum-holonomy 4 x 2
   run (624 s, constants from emu_free.out). Nothing at 2033 is compiled. The alternatives of the Algorithm choice
   section and the 3+1D registers are other studies' counts (CH09_ALTERNATIVES).
+  Referee round of 2026-12-21 (cards R4-ch09-N01, N02, N03, N05, N06, N07): each of these stated values now has a
+  script with a stored output beside the study it belongs to, and CH09_RECORD_CHECKS holds what the scripts give.
+  No stated value was changed. Where a script does not reproduce the stated value both are kept: the level-spacing
+  product (1.6 stated, 2.0 at the chapter's 20 sweeps), the 2033 precision (6% stated, 1.9-4.1% computed), the
+  clock-chain register (113-147 stated, 79-115 recounted) and the gauge additions of the 3+1D slab count.
 
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial.
@@ -1936,13 +1941,24 @@ class Assumptions:
                                                                                  "(the 2028 slab's determinants are real: 2)")
     ladder_qft_per_sweep: Tagged = Stated(2, "target2033/count2033.py gauge_sweep", "two Fourier transforms of the holonomy "
                                                                                   "register per sweep, (b - 1)^2 Toffolis each")
-    ladder_shots_first: Tagged = Stated(40, f"{TEX}: 2033 target Shots", "'first result 40': omega to 6%, R to 11%")
+    ladder_shots_first: Tagged = Stated(40, f"{TEX}: 2033 target Shots and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py, shots_omega.out",
+                                        "'first result 40': omega to 6%, R to 11%. Card R4-ch09-N06 (2026-12-21): no "
+                                        "derivation of the 40 is on record. A fit of omega to 40 sampled shots of E_w with "
+                                        "the zero-point spread of the holonomy (sigma_E 0.91 at 48 x 4, R = 50) gives omega "
+                                        "to 4.1% with amplitude, phase and offset free and 1.9% with omega alone, so 40 "
+                                        "shots are enough for the stated 6%. Value kept")
     ladder_shots_campaign: Tagged = Stated((960, 480, 240, 220), f"{TEX}: 2033 target; target2033/SUMMARY.md",
                                            "both arms at two gauge couplings (960), g = 4 and 7 (480), one strong kick "
-                                           "(240), g = 0 calibration (220)")
+                                           "(240), g = 0 calibration (220). Card R4-ch09-N06 (2026-12-21): the split is 240 "
+                                           "shots per run. No target precision for the campaign is on record. In "
+                                           "applications/ch09_chiral_gauge/ladder_2033/shots_omega.py 240 shots give omega to 1.6% and R to "
+                                           "3.3%")
     ladder_g_campaign: Tagged = Stated((4.0, 7.0), f"{TEX}: 2033 target Target observable", "'campaign: ... two gauge "
                                                                                           "couplings, g = 4 and 7'")
-    ladder_eps_omega_first: Tagged = Stated(0.06, f"{TEX}: 2033 target Target observable", "'omega to 6%'")
+    ladder_eps_omega_first: Tagged = Stated(0.06, f"{TEX}: 2033 target Target observable and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py",
+                                            "'omega to 6%'. Card R4-ch09-N06 (2026-12-21): not reproduced. The computed "
+                                            "precision at 40 shots is 1.9% to 4.1% (CH09_RECORD_CHECKS). The stated 6% is "
+                                            "the looser number and is kept")
     ladder_eps_R_first: Tagged = Stated(0.12, f"{TEX}: 2033 target Target observable", "'R to 12%': R ~ omega^2, so twice "
                                         "the 6% on omega (CH9R-5, 2026-11-21; target2033/SUMMARY.md printed 11%)")
 
@@ -3645,7 +3661,9 @@ def _model_2033(a: Assumptions) -> Result:
 
 INFLOW_SRC = "applications/ch09_chiral_gauge/inflow_2028"
 LADDER_SRC = "applications/ch09_chiral_gauge/ladder_2033"
-EDGE_SRC = "applications/ch09_chiral_gauge/alternatives_edge250/SUMMARY.md"
+EDGE_DIR = "applications/ch09_chiral_gauge/alternatives_edge250"
+EDGE_SRC = f"{EDGE_DIR}/SUMMARY.md"
+D3_SRC = "applications/ch09_chiral_gauge/registers_3p1d"
 
 
 def _si(v, f, note=""):
@@ -3684,8 +3702,12 @@ INFLOW_EMULATION = {
 INFLOW_STATED = {
     "quantization_error": _si(0.05, "SUMMARY.md caveat 5", "'Quantized to about 5% (ramp time 4%, Trotter 2%)'. The split "
                                                            "in that sentence is retired, see ramp_time_error below"),
-    "ramp_time_x_level_spacing": _si(1.6, "SUMMARY.md caveat 7", "'non-adiabatic linear Hall response, ramp time x level "
-                                                                 "spacing = 1.6'"),
+    "ramp_time_x_level_spacing": _si(1.6, "SUMMARY.md caveat 7 and v10_level_spacing.py, v10.out",
+                                     "'non-adiabatic linear Hall response, ramp time x level spacing = 1.6'. Card "
+                                     "R4-ch09-N05 (2026-12-21): the half-filling gap of the slab is 0.3902. Ramp time 4 "
+                                     "(16 sweeps) times the gap is 1.56, which is the 1.6. The chapter's 20-sweep ramp "
+                                     "(ramp time 5) gives 1.95, or 1.80 with the adjacent edge levels 0.3605. Value kept, "
+                                     "both recorded (CH09_RECORD_CHECKS)"),
 }
 
 
@@ -4029,7 +4051,12 @@ LADDER_EMULATION = {
     "trotter_gap_shift_2x2": _sl(0.03963, "trotter_test.out", "first order, step 0.05: lowest gap 0.43905 vs 0.45716"),
 }
 LADDER_STATED = {
-    "ed_mode_limit": Stated(32, f"{LADDER_SRC}/SUMMARY.md 'Classical hardness'", "exact diagonalization stops near 32 modes"),
+    "ed_mode_limit": Stated(32, f"{LADDER_SRC}/ed_state_count.py, ed_state_count.out and SUMMARY.md 'Classical hardness'",
+                            "exact diagonalization stops near 32 modes. Card R4-ch09-N07 (2026-12-21), a state count: "
+                            "the 4 x 2 ladder (32 modes) has 3.465e7 states in the ground-state sector and was "
+                            "diagonalized here (ed_out/). The next ring length, 6 x 2 (48 modes), has 1.47e12, which is "
+                            "24 TB per vector and 4.6 times the 50-spin run of arXiv:1804.05028 (3.2e11 states, 15.5 TB, "
+                            "table of benchmark runs, checked 2026-12-21). The limit lies between 32 and 48 modes"),
     "dmrg_40x2_bond_dim": Cited((6000, 8000), "NEWREF:arXiv:2202.12355", "40 x 2 sites at D = 6000-8000"),
     "dmrg_8x4_bond_dim": Cited(17500, "arxiv_2610_42103", "8 x 4 at D up to 17500"),
     "R_chiral_mass": Cited("5e/sqrt(pi)", "NEWREF:arXiv:2608.02728", "eq. (m3450): the exact mass of the continuum 3-4-5-0 "
@@ -4037,19 +4064,82 @@ LADDER_STATED = {
 }
 # Alternatives and the 3+1D paragraph: counts from other studies, carried with their provenance (no model behind them)
 CH09_ALTERNATIVES = {
-    "zn_chain_lq": Stated((113, 147), EDGE_SRC, "item 5: Lootens-Singh chain (arxiv_2611_06880), theta ramp on 8 sites"),
+    "zn_chain_lq": Stated((113, 147), EDGE_SRC, "item 5: Lootens-Singh chain (arxiv_2611_06880), theta ramp on 8 sites. "
+                          "The survey's script is not kept. Card R4-ch09-N02 (2026-12-21): a new count from Eq. (H-3450) "
+                          f"of the paper, {EDGE_DIR}/count_chain.py and count_chain.out, gives 79-115 LQ for N = 4 to 8 "
+                          "(103-139 with the standing 31 phasing ancilla of count.py), preparation not counted. The "
+                          "survey's breakdown is not recovered. Value kept, both recorded (CH09_RECORD_CHECKS)"),
     "zn_chain_t": Stated((7.6e5, 1.15e6), EDGE_SRC, "item 5: 'about 1e6 T'; counted at 7 T per Toffoli by the survey, "
-                         "whose script is not kept, so not rerun at 4 T (ruling 2026-12-20)"),
+                         "whose script is not kept, so not rerun at 4 T (ruling 2026-12-20). Card R4-ch09-N02 "
+                         "(2026-12-21): in count_chain.py one sweep is 8.4e3 T (N = 4) to 2.8e4 T (N = 8) at 4 T per "
+                         "Toffoli, so the survey's range is 58-88 or 18-27 sweeps at its 7 T and 5.3-8.2e5 T at 4 T. "
+                         "The number of sweeps of the survey's ramp is not on record"),
     "slab_4x8_dyn_lq": Stated(234, EDGE_SRC, "item 2: 4 x 8 slab, L3 L4 R5, one dynamical Z_32 holonomy"),
     "slab_4x8_dyn_t": Stated((9.825e4, 1.715e5), f"{EDGE_SRC}/count_strip.out",
                              "item 2: 8 to 16 sweeps, rerun at 4 T per AND (ruling 2026-12-20); the survey's SUMMARY.md "
                              "printed 1.1e5-2.0e5 at 7 T"),
-    "lq_3p1d_slab": Stated((12544 + 1182, 27648 + 3897), "CH91121 design study, slab/review.md sec. 5 (not in this repository)",
-                           "level crossing with chiral anomaly-free content on the slab, 6^3 or 7 x 7 x 2 boundary"),
-    "lq_3p1d_mirror": Stated((1.31e5, 2.21e5), "CH91121 design study, smg/review.md sec. 4 (not in this repository)", "8^3 x 4 and 12^3 x 2: mirror decoupling"),
-    "classical_mirror_study_L": Stated((8, 16), "CH91121 design study, smg/review.md sec. 5 (not in this repository)", "a classical study on 8^3 to 16^3 lattices"),
+    "lq_3p1d_slab": Stated((12544 + 1182, 27648 + 3897),
+                           f"{D3_SRC}/count_3p1d.py, count_3p1d.out and the CH91121 design study, slab/review.md sec. 5 (not in "
+                           "this repository, not found 2026-12-21)",
+                           "level crossing with chiral anomaly-free content on the slab, 6^3 or 7 x 7 x 2 boundary. Card "
+                           "R4-ch09-N01 (2026-12-21): the fermion parts 12544 and 27648 are 64 qubits (16 flavors x 4 "
+                           "spinor components, our reading) on 196 and 432 slab sites. The additions 1182 and 3897 have "
+                           "no derivation on record. They are 6 qubits per link on 196 and 648 links plus 6 and 9. "
+                           "'Near 1e4' is the smaller count, 13726"),
+    "lq_3p1d_mirror": Stated((1.31e5, 2.21e5),
+                             f"{D3_SRC}/count_3p1d.py, count_3p1d.out and the CH91121 design study, smg/review.md sec. 4 (not in "
+                             "this repository, not found 2026-12-21)",
+                             "8^3 x 4 and 12^3 x 2: mirror decoupling. Card R4-ch09-N01 (2026-12-21): 64 qubits per site "
+                             "gives 131072 and 221184, fermion registers with no gauge field"),
+    "classical_mirror_study_L": Stated((8, 16),
+                                       f"{D3_SRC}/README.md, count_3p1d.out and the CH91121 design study, smg/review.md sec. 5 "
+                                       "(not in this repository, not found 2026-12-21)",
+                                       "a classical study on 8^3 to 16^3 lattices. Card R4-ch09-N03 (2026-12-21): no size "
+                                       "estimate on record. Published Monte Carlo of symmetric mass generation in four "
+                                       "dimensions reaches L = 4-12 and 8^3 x 16 (arXiv:1609.08541), L = 16 "
+                                       "(arXiv:1810.06117) and 12^4 (arXiv:1606.06312), sizes read in the papers. The slab's "
+                                       "fermion matrix is 32 to 64 times larger at the same L, so 16^3 stays a judgment"),
     "condition_number_hw": Cited((1e3, 1e4), "arxiv_0803_3197", "condition number of H_W on production ensembles"),
     "grabowska_slabs": Cited(((24, 12), (24, 20)), "arxiv_2611_13886", "Supplemental Material: slabs of 24 x 12 and 24 x 20"),
+}
+
+# Referee round of 2026-12-21: what the record scripts give for the stated values above. Each entry names its script
+# and stored output. These are records beside the stated values. The model does not read them and exports none of them.
+CH09_RECORD_CHECKS = {
+    # card R4-ch09-N05: INFLOW_STATED["ramp_time_x_level_spacing"] = 1.6
+    "slab_level_spacing": _si({"gap": 0.3902, "adjacent": 0.3605, "linear": 0.3927}, "v10_level_spacing.py, v10.out",
+                              "half-filling gap, two lowest edge levels of one wall, 2 pi v / L with v = 1"),
+    "ramp_time_x_gap": _si({16: 1.561, 20: 1.951}, "v10_level_spacing.py, v10.out",
+                           "by number of sweeps at dt = 0.25. 16 sweeps reproduce the stated 1.6, the chapter's 20 give 2.0"),
+    "ramp_time_x_adjacent": _si({16: 1.442, 20: 1.802}, "v10_level_spacing.py, v10.out", "with the adjacent edge levels"),
+    # card R4-ch09-N06: ladder_shots_first = 40, ladder_eps_omega_first = 0.06
+    "sigma_E_zero_point": _sl(0.912, "shots_omega.py, shots_omega.out",
+                              "sqrt(omega / (2 e^2 Lx)) at 48 x 4, R = 50, e^2 = 0.0025. ASSUMED for the kicked state. "
+                              "The exact 4 x 2 ground state of emu_free.out is 8% above the harmonic variance"),
+    "eps_omega_40_shots": _sl({"omega_only": 0.019, "amplitude_omega": 0.019, "four_parameter": 0.041},
+                              "shots_omega.py, shots_omega.out",
+                              "rms over 4000 sampled data sets, 48 x 4, R = 50. The stated 6% is not reproduced"),
+    "eps_omega_240_shots": _sl(0.016, "shots_omega.py, shots_omega.out", "one campaign run, four-parameter fit"),
+    # card R4-ch09-N07: LADDER_STATED["ed_mode_limit"] = 32
+    "ed_dimension": _sl({32: 34650448, 48: 1470711686356}, "ed_state_count.py, ed_state_count.out",
+                        "ground-state sector of the 4 x 2 and 6 x 2 ladders by fermion modes (the basis of ed_smg.py)"),
+    "ed_reference_dimension": Cited(3.2e11, "arXiv:1804.05028", "50 spins 1/2 after symmetry reduction, 15.5 TB on 3456 "
+                                                                "cores, read in the table of benchmark runs 2026-12-21"),
+    # card R4-ch09-N02: zn_chain_lq = (113, 147), zn_chain_t = (7.6e5, 1.15e6)
+    "zn_chain_lq_recount": Stated((79, 115), f"{EDGE_DIR}/count_chain.py, count_chain.out",
+                                  "N = 4 and N = 8, ring of 8 sites, phasing groups of 8. Preparation not counted"),
+    "zn_chain_lq_recount_standing": Stated((103, 139), f"{EDGE_DIR}/count_chain.py, count_chain.out",
+                                           "the same with the standing 31 phasing ancilla of count.py"),
+    "zn_chain_t_per_sweep": Stated((8.425e3, 2.838e4), f"{EDGE_DIR}/count_chain.py, count_chain.out",
+                                   "one sweep alone at 4 T per Toffoli, N = 4 and N = 8"),
+    # card R4-ch09-N01: lq_3p1d_slab, lq_3p1d_mirror
+    "lq_3p1d_fermion": Stated((12544, 27648, 131072, 221184), f"{D3_SRC}/count_3p1d.py, count_3p1d.out",
+                              "64 qubits per slab site on 7 x 7 x 2 x 2, 6^3 x 2, 8^3 x 4 and 12^3 x 2. All four agree "
+                              "with the stored counts. The additions 1182 and 3897 are not reproduced"),
+    # card R4-ch09-N03: classical_mirror_study_L = (8, 16)
+    "mirror_study_published_L": Cited((4, 16), "arXiv:1609.08541, arXiv:1810.06117, arXiv:1606.06312",
+                                      "linear sizes of published four-dimensional Monte Carlo of symmetric mass "
+                                      "generation, read in the papers 2026-12-21"),
 }
 
 

@@ -457,6 +457,141 @@ def test_alternatives(i33):
 
 
 # =========================================================================================================== #
+# Records of the referee round of 2026-12-21 (cards R4-ch09-N01, N02, N03, N05, N06, N07)
+# =========================================================================================================== #
+# Each accepted card asked for a record behind a stated value, not for a new value. The scripts sit beside the
+# studies, their stored outputs are parsed here, and a quick recomputation is compared with CH09_RECORD_CHECKS.
+# The stated values of the model must not move.
+
+def _script(path):
+    """Load a record script of the study folders as a module, without writing bytecode beside it."""
+    import importlib.util
+    import sys
+    p = APPS / path
+    if not p.exists():
+        pytest.skip(f"{p} not found")
+    spec = importlib.util.spec_from_file_location("ch09_record_" + p.stem, p)
+    mod = importlib.util.module_from_spec(spec)
+    old = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = old
+    return mod
+
+
+def test_record_checks_name_their_scripts():
+    for k, v in m.CH09_RECORD_CHECKS.items():
+        assert isinstance(v, c.Tagged) and v.src, k
+        if v.prov is c.Provenance.CITED:
+            assert v.src.startswith("arXiv:"), k
+            continue
+        folder, files = v.src.rsplit("/", 1)
+        for f in files.split(", "):
+            assert (ROOT / folder / f).exists(), (k, f)
+    cards = {"N01": m.CH09_ALTERNATIVES["lq_3p1d_slab"], "N02": m.CH09_ALTERNATIVES["zn_chain_lq"],
+             "N03": m.CH09_ALTERNATIVES["classical_mirror_study_L"], "N05": m.INFLOW_STATED["ramp_time_x_level_spacing"],
+             "N06": m.Assumptions().ladder_shots_first, "N07": m.LADDER_STATED["ed_mode_limit"]}
+    for card, tagged in cards.items():
+        assert f"R4-ch09-{card} (2026-12-21)" in tagged.note and tagged.prov is c.Provenance.STATED, card
+
+
+def test_record_level_spacing(slab, i28):
+    """Card R4-ch09-N05: ramp time x level spacing. 1.6 is the 16-sweep product, the chapter's 20 sweeps give 2.0."""
+    chk = m.CH09_RECORD_CHECKS
+    _, e = slab.slab_ground(16, 4)
+    gap = float(e[64] - e[63])
+    assert r(gap, 4) == r(chk["slab_level_spacing"].value["gap"], 4) == "0.3902"
+    for n in (16, 20):
+        assert r(n * 0.25 * gap, 2) == r(chk["ramp_time_x_gap"].value[n], 2)
+    assert r(chk["ramp_time_x_gap"].value[16], 1) == str(i28["ramp_time_x_level_spacing"]) == "1.6"   # the stated value
+    assert r(chk["ramp_time_x_gap"].value[20], 1) == "2.0" and i28["ramp_time"] == 5.0                # the chapter's ramp
+    v10 = out("inflow_2028/v10.out")
+    assert "       16       4.00   1.56      1.44    1.57" in v10 and "       20       5.00   1.95      1.80    1.96" in v10
+    assert "level spacing, adjacent  (two lowest edge levels of one wall)    = 0.3605" in v10
+
+
+def test_record_shots_omega(a):
+    """Card R4-ch09-N06: omega fitted to sampled shots. The stated 6% at 40 shots is not reproduced (1.9% to 4.1%)."""
+    np = pytest.importorskip("numpy")
+    chk = m.CH09_RECORD_CHECKS
+    s = out("ladder_2033/shots_omega.out")
+    assert "48 x 4, R = 50, cosine                  0.1995     1.51    0.912     40    1.9%    1.9%    4.1%" in s
+    assert "48 x 4, R = 50, cosine                  0.1995     1.51    0.912    240    0.8%    0.8%    1.6%" in s
+    assert "<E^2> = 8.2551, harmonic omega / (2 e^2 Lx) = 7.6637, ratio 1.077" in s
+    e2, v, kick, T = float(a.ladder_e2.value), float(a.ladder_velocity.value), int(a.ladder_kick_units.value), \
+        float(a.ladder_evolution_time.value)
+    om = math.sqrt(e2 * v * 50 / (2 * math.pi))
+    sig = math.sqrt(om / (2 * e2 * int(a.ladder_Lx.value)))
+    assert sig == pytest.approx(chk["sigma_E_zero_point"].value, abs=1e-3)
+    n = int(a.ladder_shots_first.value)
+    t = T * (np.arange(n) + 0.5) / n
+    cramer_rao = sig / (om * math.sqrt(float(((kick * t * np.sin(om * t)) ** 2).sum())))     # omega alone
+    eps = chk["eps_omega_40_shots"].value
+    assert cramer_rao == pytest.approx(eps["omega_only"], rel=0.1)
+    assert eps["omega_only"] < eps["four_parameter"] < float(a.ladder_eps_omega_first.value) == 0.06
+    assert chk["eps_omega_240_shots"].value == pytest.approx(eps["four_parameter"] * math.sqrt(40 / 240), rel=0.1)
+    split = a.ladder_shots_campaign.value                                                       # the stated values stay
+    assert n == 40 and sum(split) == 1900 and split[0] / 4 == split[1] / 2 == split[2] == 240
+
+
+def test_record_ed_state_count(i33):
+    """Card R4-ch09-N07: 32 modes were diagonalized, the next ring length (48 modes) is above a 50-spin record run."""
+    chk = m.CH09_RECORD_CHECKS
+    mod = _script("ladder_2033/ed_state_count.py")
+    dims = chk["ed_dimension"].value
+    assert mod.dimension(4, 2) == (13, dims[32]) and mod.dimension(6, 2)[1] == dims[48]
+    assert "# Lx=4 Ly=2 arm=af sectors=13 dim=3.465e+07" in out("ladder_2033/ed_out/af_g0.out") and f"{dims[32]:.3e}" == "3.465e+07"
+    assert dims[32] < chk["ed_reference_dimension"].value < dims[48]
+    assert i33["ed_mode_limit"] == 32 and i33["n_modes_2033"] == 768
+    s = out("ladder_2033/ed_state_count.out")
+    assert "  6 x 2     48       29  1.471e+12" in s and "4.6 times the 50-spin run of arXiv:1804.05028" in s
+
+
+def test_record_chain_count(i33):
+    """Card R4-ch09-N02: a new count of the clock chain. It does not reproduce the survey's 113-147 LQ."""
+    chk = m.CH09_RECORD_CHECKS
+    mod = _script("alternatives_edge250/count_chain.py")
+    assert mod.chirp_check(4, -2) < 1e-9 and mod.chirp_check(4, -8) < 1e-9
+    s4, s8 = mod.sweep(4), mod.sweep(6)
+    assert (s4["comps"], s8["comps"]) == (8, 32)                           # 2^(b - 1) Walsh components
+    # N = 4 by hand: 3 on-site diagonals in groups of 8, 2 bond diagonals in two layers of 4, 12 additions and 10
+    # transforms per site on 8 sites
+    assert s4["rot"] == 3 * 8 * 4 + 2 * 8 * 2 * 3 == 192 and s4["tof_hwp"] == 3 * 8 * 7 + 2 * 8 * 2 * 3 == 264
+    assert (s4["tof_add"], s4["tof_ft"]) == (8 * 12 * 3, 8 * 10 * 9) and s4["tof"] == 1272 and s8["tof"] == 3536
+    lq = (mod.register(4)["lq"], mod.register(6)["lq"])
+    assert lq == chk["zn_chain_lq_recount"].value == (79, 115)
+    assert (mod.register(4, True)["lq"], mod.register(6, True)["lq"]) == chk["zn_chain_lq_recount_standing"].value
+    for b, t in zip((4, 6), chk["zn_chain_t_per_sweep"].value):
+        assert mod.t_shot(b, 1, 4)[0] == pytest.approx(t, rel=1e-3)
+    s = out("alternatives_edge250/count_chain.out")
+    assert "this count, N = 4 to 8: 79-115 LQ (103-139 with the standing phasing ancilla), preparation not counted" in s
+    assert "the survey's T range is 58-88 sweeps at N = 4 and 18-27 at N = 8" in s
+    alt = i33["alternatives"]                                               # the stated values stay
+    assert alt["zn_chain_lq"] == (113, 147) and alt["zn_chain_t"] == (7.6e5, 1.15e6)
+
+
+def test_record_3p1d_registers(i33):
+    """Cards R4-ch09-N01 and N03: the fermion registers are 64 per slab site, the gauge additions have no record."""
+    chk = m.CH09_RECORD_CHECKS
+    mod = _script("registers_3p1d/count_3p1d.py")
+    ferm = tuple(mod.fermion_register(ext, ls) for _, ext, ls in mod.SLAB + mod.MIRROR)
+    assert ferm == chk["lq_3p1d_fermion"].value == (12544, 27648, 131072, 221184)
+    alt = i33["alternatives"]
+    lo, hi = alt["lq_3p1d_slab"]
+    assert (lo - ferm[0], hi - ferm[1]) == (1182, 3897)                    # the additions, not reproduced
+    assert tuple(r(x / 1e5, 2) for x in ferm[2:]) == tuple(r(x / 1e5, 2) for x in alt["lq_3p1d_mirror"])
+    s = out("registers_3p1d/count_3p1d.out")
+    assert "all four fermion registers reproduced: True" in s and "NOT REPRODUCED" in s
+    assert "6 qubits x 196 links = 1176, remainder 6" in s and "6 qubits x 648 links = 3888, remainder 9" in s
+    assert chk["mirror_study_published_L"].value[1] == alt["classical_mirror_study_L"][1] == 16
+    note = out("registers_3p1d/README.md")
+    for key in ("arXiv:1609.08541", "arXiv:1810.06117", "arXiv:1606.06312", "R4-ch09-N01", "R4-ch09-N03"):
+        assert key in note, key
+
+
+# =========================================================================================================== #
 # The chapter text
 # =========================================================================================================== #
 

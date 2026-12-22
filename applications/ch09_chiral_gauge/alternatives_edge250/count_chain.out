@@ -1,0 +1,38 @@
+chirp check on Z_16, k = -2 and k = -8: 1.9e-14, 5.6e-14
+
+### Z_N clock chain, N = 4: Z_16 registers on 4 qubits, ring of 8 sites
+   Walsh components of one diagonal: 8 (phase 0: 8)
+   one sweep: 192 rotations, 1272 Toffolis = 264 phasing + 288 additions + 720 Fourier transforms and chirps
+   register: 64 matter + 4 phase gradient + 3 carries + 7 phasing + 1 RUS = 79 LQ
+             with the standing 31 phasing ancilla of count.py: 103 LQ
+   sweeps   T per shot at 4 T   at 7 T   T per rotation
+       16         1.419e+05   2.029e+05   19.7
+       32         2.873e+05   4.094e+05   20.3
+       64         5.816e+05   8.258e+05   20.8
+      128         1.177e+06   1.666e+06   21.4
+   one sweep alone: 8.425e+03 T at 4 T per Toffoli
+   sweeps within 7.60e+05 T: 83 at 4 T, 58 at 7 T
+   sweeps within 1.00e+06 T: 109 at 4 T, 77 at 7 T
+   sweeps within 1.15e+06 T: 125 at 4 T, 88 at 7 T
+
+### Z_N clock chain, N = 8: Z_64 registers on 6 qubits, ring of 8 sites
+   Walsh components of one diagonal: 32 (phase 0: 32)
+   one sweep: 768 rotations, 3536 Toffolis = 1056 phasing + 480 additions + 2000 Fourier transforms and chirps
+   register: 96 matter + 6 phase gradient + 5 carries + 7 phasing + 1 RUS = 115 LQ
+             with the standing 31 phasing ancilla of count.py: 139 LQ
+   sweeps   T per shot at 4 T   at 7 T   T per rotation
+       16         4.823e+05   6.520e+05   20.8
+       32         9.787e+05   1.318e+06   21.4
+       64         1.986e+06   2.665e+06   22.0
+      128         4.028e+06   5.386e+06   22.6
+   one sweep alone: 2.838e+04 T at 4 T per Toffoli
+   sweeps within 7.60e+05 T: 24 at 4 T, 18 at 7 T
+   sweeps within 1.00e+06 T: 32 at 4 T, 24 at 7 T
+   sweeps within 1.15e+06 T: 37 at 4 T, 27 at 7 T
+
+survey (SUMMARY.md item 5, script not kept): 113-147 LQ, 7.60e+05-1.15e+06 T
+this count, N = 4 to 8: 79-115 LQ (103-139 with the standing phasing ancilla), preparation not counted
+   the survey's T range is 58-88 sweeps at N = 4 and 18-27 at N = 8, at the survey's 7 T per Toffoli
+   at 4 T per Toffoli the same sweeps cost 5.26e+05-8.04e+05 T (N = 4) and 5.44e+05-8.23e+05 T (N = 8)
+RESULT: the register of this count is below the survey's by 8 to 34 LQ, and 'about 1e6 T' is some tens of
+sweeps of this count. The survey's own breakdown is not recovered. The model keeps the survey's numbers.

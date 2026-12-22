@@ -1,0 +1,17 @@
+ladder  modes  sectors  dimension   one vector  Lanczos (3 vectors)  / 3.2e11 (ref.)  with translations
+  4 x 2     32       13  3.465e+07  5.544e-01 GB      1.663e+00 GB       1.083e-04        5.414e-05
+  6 x 2     48       29  1.471e+12  2.353e+04 GB      7.059e+04 GB       4.596e+00        1.532e+00
+  8 x 2     64       49  7.231e+16  1.157e+09 GB      3.471e+09 GB       2.260e+05        5.649e+04
+  4 x 4     64       49  7.231e+16  1.157e+09 GB      3.471e+09 GB       2.260e+05        1.130e+05
+ 48 x 4    768     6209  5.141e+227  8.226e+219 GB     2.468e+220 GB      1.607e+216       6.694e+214
+
+4 x 2 (32 modes): 3.465e+07 states. This is the run in ed_out/ ('dim=3.465e+07').
+6 x 2 (48 modes): 1.471e+12 states, 4.24e+04 times the 4 x 2 run and 4.6 times the 50-spin run of arXiv:1804.05028.
+   One vector is 24 TB against the 15.5 TB of that run. The two-column translation divides by 3, to 1.5 times that run.
+   At 800 s per point for 3.5e7 states on 32 cores, linear scaling gives 1.08 years per point on the same host.
+4 x 4 (64 modes): 7.231e+16 states, 2.3e+05 times that run.
+
+value in the model and in the chapter: 32 modes
+RESULT: 32 modes is the largest ladder that was diagonalized here, and 48 modes, the next ring length, is
+above the 50-spin exact diagonalization of arXiv:1804.05028. The limit of the method for this model lies between
+32 and 48 modes, so 'stops near 32 fermion modes' holds as a statement about the next size up.

@@ -1,0 +1,20 @@
+slab 4 x 16, M = r = 1, antiperiodic ring, theta = 0
+positive-energy levels with more than 70% of their weight on wall row 0 (E, k, weight):
+   E = 0.1951   k = -0.1963   sin|k| = 0.1951   weight on row 0 = 1.000
+   E = 0.5556   k = -0.5890   sin|k| = 0.5556   weight on row 0 = 0.972
+   E = 0.8321   k = -0.9817   sin|k| = 0.8315   weight on row 0 = 0.808
+level spacing, gap       (half-filling gap E[64] - E[63])      = 0.3902
+level spacing, adjacent  (two lowest edge levels of one wall)    = 0.3605
+level spacing, linear    (2 pi v / L, v = 1)                     = 0.3927
+
+ramp time x level spacing:
+   sweeps  ramp time    gap  adjacent  linear
+       16       4.00   1.56      1.44    1.57
+       20       5.00   1.95      1.80    1.96
+
+value in the model and in the chapter: 1.6
+16 sweeps (ramp time 4): 1.56 with the gap, 1.57 with 2 pi v / L. Both round to 1.6.
+20 sweeps (ramp time 5, the chapter's ramp): 1.95 with the gap, 1.80 with the adjacent edge levels, 1.96 with 2 pi v / L.
+RESULT: 1.6 is reproduced at 16 sweeps, the ramp of the survey instance (alternatives_edge250/SUMMARY.md item 1).
+For the 20-sweep ramp that the chapter counts the product is 2.0 (1.8 with the adjacent edge levels).
+The ramp is not adiabatic at either value. The model keeps 1.6 and records both.
