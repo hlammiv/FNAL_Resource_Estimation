@@ -36,8 +36,10 @@ cp "$REPO/paper_tools/test_table.py" "$REPO/paper_tools/test_results_table.py" "
 cp "$REPO/resources.json" "$TREE/scripts/"
 cp "$REPO/docs/CONTRACT.md" "$REPO/docs/CIRCUIT_STATUS.md" "$REPO/docs/PAPER_COSTS.md" \
    "$TREE/scripts/estimates/"
-# The Ch. 2 tests read their study files from applications/ beside the package.
+# The Ch. 2 tests read their study files from applications/ beside the package, and the Ch. 3
+# tests the counts.json of their circuit directory.
 ln -s "$REPO/applications" "$TREE/scripts/applications"
+ln -s "$REPO/circuits" "$TREE/scripts/circuits"
 
 cd "$TREE/scripts"
 OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}" python3 -m pytest estimates/tests -q -p no:cacheprovider

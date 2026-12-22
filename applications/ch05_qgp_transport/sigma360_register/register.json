@@ -1,0 +1,54 @@
+{
+ "card": "R4-ch05-N03",
+ "date": "2026-12-21",
+ "sources": [
+  "arXiv:1307.5308 Eqs. (6), (7), (11), (33) and Table 3",
+  "arXiv:2405.05973 (arxiv_2405_05973)"
+ ],
+ "group_order": 1080,
+ "center_order": 3,
+ "element_orders": {
+  "1": 1,
+  "2": 45,
+  "3": 242,
+  "4": 90,
+  "5": 144,
+  "6": 90,
+  "12": 180,
+  "15": 288
+ },
+ "element_orders_match_table3": true,
+ "sylow3_order": 27,
+ "normalizer_order": 108,
+ "index": 10,
+ "normalizer_generated_by_a_v_z": true,
+ "ordered_product_sigma36_distinct": 108,
+ "ordered_product_sigma36_is_normalizer": true,
+ "cosets": 10,
+ "ordered_product_full_distinct": 1080,
+ "ordered_product_full_is_group": true,
+ "index_ranges": {
+  "o": 3,
+  "zeta": 3,
+  "alpha": 3,
+  "chi": 4,
+  "c": 10
+ },
+ "qubits_per_index": {
+  "o": 2,
+  "zeta": 2,
+  "alpha": 2,
+  "chi": 2,
+  "c": 4
+ },
+ "qubits_sigma36_part": 8,
+ "qubits_sigma36_published": 8,
+ "qubits_coset_label": 4,
+ "qubits_per_link": 12,
+ "qubits_per_link_dense": 11,
+ "model_sigma360_qubits_compiled": 12,
+ "model_sigma360_order": 1080,
+ "links_2033": 24,
+ "extra_lq_over_sigma216": 24,
+ "agrees_with_model": true
+}

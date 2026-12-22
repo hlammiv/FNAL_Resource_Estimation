@@ -11,6 +11,7 @@ These are the exploratory numerics behind the chapter's quench paragraph (method
 | `z2f.py` | 1+1D Z2 gauge theory with one staggered fermion, open chain, Gauss's law solved, neutral sector | N = 12, 14, 16 at m = 0.5, h_E = 1.0 |
 | `g2t_ramp.py`, `g2t_ramp2.py` | 2T 2x2: a finite-speed coupling ramp from the E = 0 product state, to reach temperatures below the sudden quench's | 2x2 at g^2 = 1.2 |
 | `z2trot.py` | Z2 dual on 4x4: second-order Trotterized against exact quench evolution at the thermalization step | 4x4 at h = 0.5 |
+| `coarse_step.py` | Summary of the stored `z2trot.py` run for the coarser quench step (card R4-ch05-N04, 2026-12-21): mean energy shift against the step, with the toy step matched to the chapter's grid step by theta = omega_max dt. Reads `output/out_z2trot_4x4_h0.5.json` and writes `output/coarse_step_summary.json`. `--rerun` adds eight more steps (about 30 s) | 4x4 at h = 0.5 |
 | `z2k.py` | Krylov / typicality version of `z2.py` for sectors too large for dense diagonalization (uses `qk.py`) | 4x4 started, not finished |
 
 `qa.py` holds the shared analysis: dense diagonalization of the physical sector, canonical E(T) and local observables, quench ensembles (the electric vacuum and Fock or Gibbs-weighted product states at higher energy), their local relaxation and two-time correlators at several waiting times, the diagonal ensemble, and 1/e decay times. `qk.py` is the Krylov variant.

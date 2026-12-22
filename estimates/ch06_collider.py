@@ -715,12 +715,12 @@ class Assumptions:
         "COMPUTED (2026-12-21), the Ch. 5 2028 circuit walk: share of in-place-AND erasures on the longest path in the "
         "circuit's packed schedule, 60 of 71 in-place layers (0.85; rotations at weight 0). Applied to the low-end 2033 "
         "magnetic Toffoli layers of depth_step_const_2033 in D_M; the hop and mass keep one measurement layer each",
-        "circuits/ch05_bt_link_step/counts.json circuit.first.erasures_on_path.asap; ch05 erasure_on_path_packed_2028")
+        "circuits/ch05_bt_link_step/counts.json first_order.first.erasures_on_path.asap; ch05 erasure_on_path_packed_2028")
     erasure_on_path_serial_2028: Tagged = Assumed(
         785 / 1152,
         "COMPUTED (2026-12-21), the same walk with one non-Clifford gate at a time: 785 of 1152 erasures on the path "
         "(0.68). Applied to the high-end (serial) 2033 magnetic Toffoli layers",
-        "circuits/ch05_bt_link_step/counts.json circuit.first.erasures_on_path.serial; ch05 erasure_on_path_serial_2028")
+        "circuits/ch05_bt_link_step/counts.json first_order.first.erasures_on_path.serial; ch05 erasure_on_path_serial_2028")
     depth_step_rot_2033: Tagged = Assumed((1155, 1170), "per-step rotation layers outside the hop: electric 1,152 (serial "
                                                         "rotations, 9-way U_phi needs 576 RUS ancilla), magnetic 2 to 14, "
                                                         "mass 1 to 4. Re-derived from groups.py and it agrees (card "

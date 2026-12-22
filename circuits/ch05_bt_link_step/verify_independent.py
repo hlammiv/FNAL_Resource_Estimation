@@ -8,11 +8,15 @@ What is checked:
      (one link, up to two ancillas) is simulated as a dense unitary and compared, on the 24 group states
      with the ancillas in |0>, with exp(-i theta_e Laplacian). Every plaquette block is run on all 24^4
      configurations of its four links (it is a permutation with phases) and compared with
-     exp(i theta_b Re Tr(U_x(s) U_y(s+x) U_x(s+y)^-1 U_y(s)^-1)). Each plaquette of the torus must appear
-     once per step and each link must get one electric block per step. Because the blocks are contiguous,
-     exhaust the file and are each checked on the whole physical domain of the qubits they touch, the
-     file as a whole is the product  prod_steps [prod_plaq exp(i theta_b Re Tr) prod_links exp(-i theta_e E^2)]
-     on the physical subspace, up to a global phase.
+     exp(i theta Re Tr(U_x(s) U_y(s+x) U_x(s+y)^-1 U_y(s)^-1)), theta the angle of its magnetic layer. The
+     stored files are second order (ORDER = 2): a magnetic layer at theta_b / 2, then per step an electric
+     layer and a magnetic layer, the last magnetic layer at theta_b / 2 and the others at theta_b. Each
+     plaquette of the torus must appear once per magnetic layer and each link must get one electric block
+     per step. Because the blocks are contiguous, exhaust the file and are each checked on the whole
+     physical domain of the qubits they touch, the file as a whole is the product
+     prod_steps [exp(i theta_b/2 sum_plaq Re Tr) prod_links exp(-i theta_e E^2) exp(i theta_b/2 sum_plaq Re Tr)]
+     on the physical subspace, up to a global phase. With order=1 the same check takes the first-order
+     product  prod_steps [prod_plaq exp(i theta_b Re Tr) prod_links exp(-i theta_e E^2)].
   B. The 22-qubit single-plaquette file is run as a statevector on a random state of the gauge register. So is its
      measured file (mid-circuit measurements with feed-forward, read with qac/logical.py), with sampled outcomes,
      every outcome 0 and every outcome 1.
@@ -318,7 +322,19 @@ def plaquette_block_error(local_gates, perm, theta_b, retr):
     return float(np.abs(np.exp(1j * (angle - angle[0])) - np.exp(1j * theta_b * (ref - ref[0]))).max())
 
 
-def check_lattice_file(path, L, theta_e, theta_b, steps):
+def magnetic_angles(theta_b, steps, order):
+    """Angle of each magnetic layer in file order: steps + 1 layers with half angle at both ends (order 2), or
+    `steps` layers at theta_b (order 1)."""
+    if order == 1:
+        return [theta_b] * steps
+    assert order == 2
+    return [theta_b / 2] + [theta_b] * (steps - 1) + [theta_b / 2]
+
+
+def check_lattice_file(path, L, theta_e, theta_b, steps, trotter_order=None):
+    """Check A of the module docstring. trotter_order: 2 (default ORDER, the stored files) or 1."""
+    layer_angle = magnetic_angles(theta_b, steps, ORDER if trotter_order is None else trotter_order)
+    n_plaq_seen = 0
     nq, gates = parse(path)
     n_links = 2 * L * L
     n_data = 5 * n_links
@@ -375,20 +391,28 @@ def check_lattice_file(path, L, theta_e, theta_b, steps):
             order = plaqs[frozenset(links)]
             loc = {5 * l + k: 5 * links.index(l) + k for l in links for k in range(5)}
             perm = tuple(links.index(l) for l in order)
-            key = ("B", localize(gates[i:j], loc), perm)
+            layer = n_plaq_seen // (L * L)               # which magnetic layer this block is in
+            assert layer < len(layer_angle), "more magnetic layers than the Trotter order allows"
+            theta = layer_angle[layer]
+            n_plaq_seen += 1
+            key = ("B", localize(gates[i:j], loc), perm, theta)
             if key not in cache:
-                cache[key] = plaquette_block_error(key[1], perm, theta_b, retr)
+                cache[key] = plaquette_block_error(key[1], perm, theta, retr)
             err = cache[key]
             assert err < TOL, f"plaquette {order}: phase error {err:.2e}"
             worst_b = max(worst_b, err)
             sequence.append(("B", order))
             i = j
 
-    # structure: `steps` times (one electric block per link, then each plaquette once)
+    # structure: at order 2 each plaquette once (the leading half layer), then `steps` times (one electric block
+    # per link, then each plaquette once)
+    lead = L * L * (len(layer_angle) - steps)
     per_step = n_links + L * L
-    assert len(sequence) == steps * per_step, (len(sequence), steps * per_step)
+    assert len(sequence) == lead + steps * per_step, (len(sequence), lead + steps * per_step)
+    assert [x[0] for x in sequence[:lead]] == ["B"] * lead
+    assert not lead or {frozenset(x[1]) for x in sequence[:lead]} == set(plaqs)
     for s in range(steps):
-        chunk = sequence[s * per_step:(s + 1) * per_step]
+        chunk = sequence[lead + s * per_step:lead + (s + 1) * per_step]
         assert [x[0] for x in chunk] == ["E"] * n_links + ["B"] * (L * L)
         assert sorted(x[1] for x in chunk[:n_links]) == list(range(n_links))
         assert {frozenset(x[1]) for x in chunk[n_links:]} == set(plaqs)
@@ -471,6 +495,7 @@ def check_single_plaquette_measured(path, theta_e, theta_b):
 EXPORTS = {"first": ("bt_4x4_first_result_1step.qasm", 0.045, 1),
            "full": ("bt_4x4_full_benchmark_6steps.qasm", 0.025, 6)}
 G2, A_S, L_BENCH = 1.0, 0.2, 4                   # the stand-in coupling and the lattice of the exported files
+ORDER = 2                                        # the exported lattice files are second-order circuits
 
 
 def angles(dt):

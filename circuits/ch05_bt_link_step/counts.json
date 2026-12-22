@@ -1,5 +1,5 @@
 {
- "instance": "Ch. 5 2028 benchmark: 2+1D SU(2) -> 2T, 4x4 periodic lattice, H_KS, pure gauge; first = one step, full = six steps; order-1 step (one electric + one magnetic layer), plaquette uncompute as arXiv:1903.08807 Fig. 1, 16 workspace qubits",
+ "instance": "Ch. 5 2028 benchmark: 2+1D SU(2) -> 2T, 4x4 periodic lattice, H_KS, pure gauge; first = one step, full = six steps; second-order step (n electric layers and n + 1 magnetic layers, the first and the last magnetic layer at half angle), plaquette uncompute as arXiv:1903.08807 Fig. 1, 16 workspace qubits",
  "convention": {
   "t_per_toffoli": 4,
   "t_per_and_uncompute": 0,
@@ -10,7 +10,8 @@
   "reaction_depth": "the same path with each measurement layer one more layer (AND uncompute; erase of an in-place AND, on its two controls)"
  },
  "model": {
-  "source": "estimates/ch05_qgp_transport.py at counting_2028 = 'tables' (Assumptions, evolution_2028, step_depth_2028, model(a,'2028').intermediates) and estimates/groups.py (GROUPS['2T'].primitives, PRIMCOST['KS'])",
+  "source": "estimates/ch05_qgp_transport.py at counting_2028 = 'tables' (Assumptions, evolution_2028, shot_depth_2028, model(a,'2028').intermediates) and estimates/groups.py (GROUPS['2T'].primitives, PRIMCOST['KS'])",
+  "trotter_order": 2,
   "L": 4,
   "dim": 2,
   "n_links": 32,
@@ -59,36 +60,38 @@
    }
   },
   "n_rot_per_link_step": 89.5,
-  "box_t_per_rotation": 21.109764818962077,
-  "box_magnetic_t_per_link_step": 662.1037065042914,
-  "box_electric_t_per_link_step": 1969.2202447928144,
-  "box_t_per_link_step": 2631.323951297106,
+  "box_t_per_rotation": 21.118217922336274,
+  "box_magnetic_t_per_link_step": 662.1501985728495,
+  "box_electric_t_per_link_step": 1969.930305476247,
+  "box_t_per_link_step": 2632.0805040490964,
   "n_toffoli_per_link_step": 106.0,
   "first": {
    "steps": 1,
-   "n_rot": 2864.0,
-   "eps_rot": 0.0018685877318798396,
-   "c_t": 19.62341138104741,
-   "t_total": 79945.45019531979,
-   "n_toffoli": 3392.0,
-   "t_per_link_step": 2498.2953186037435,
-   "t_magnetic_per_link_step": 653.9287625957608,
-   "t_electric_per_link_step": 1844.3665560079826,
-   "t_depth_low": 1567.100379759337,
-   "t_depth_high": 8192.896324798017
+   "magnetic_layers": 2,
+   "n_rot": 3040.0,
+   "eps_rot": 0.0018136906252750292,
+   "c_t": 19.67288428391076,
+   "t_total": 101021.56822308872,
+   "n_toffoli": 5888.0,
+   "t_per_link_step": 2502.723143410013,
+   "t_magnetic_per_link_step": 654.2008635615092,
+   "t_electric_per_link_step": 1848.522279848504,
+   "t_depth_low": 1763.4257686190658,
+   "t_depth_high": 9701.302936378162
   },
   "full": {
    "steps": 6,
-   "n_rot": 17184.0,
-   "eps_rot": 0.0007628477471216918,
-   "c_t": 21.109764818962077,
-   "t_total": 505214.1986490443,
-   "n_toffoli": 20352.0,
-   "t_per_link_step": 2631.323951297106,
-   "t_magnetic_per_link_step": 662.1037065042914,
-   "t_electric_per_link_step": 1969.2202447928144,
-   "t_depth_low": 10055.408708488143,
-   "t_depth_high": 52546.26378723353
+   "magnetic_layers": 7,
+   "n_rot": 17360.0,
+   "eps_rot": 0.0007589709258986454,
+   "c_t": 21.118217922336274,
+   "t_total": 526548.2631317577,
+   "n_toffoli": 22848.0,
+   "t_per_link_step": 2632.0805040490964,
+   "t_magnetic_per_link_step": 662.1501985728495,
+   "t_electric_per_link_step": 1969.930305476247,
+   "t_depth_low": 10260.497285690777,
+   "t_depth_high": 54118.738451509504
   }
  },
  "circuit": {
@@ -99,6 +102,1301 @@
    "ancilla_qubits": 16,
    "n_links": 32,
    "steps": 1,
+   "order": 2,
+   "electric_layers": 1,
+   "magnetic_layers": 2,
+   "n_gates": 13472,
+   "n_toffoli": 2560,
+   "n_rot": 544,
+   "n_t_fixed": 640,
+   "n_clifford": 9728,
+   "eps_rot": 0.004287464628562721,
+   "c_t": 18.24550844283941,
+   "t_total": 20293.55659290464,
+   "t_per_link_step": 417.1916097569123,
+   "t_magnetic_per_link_step": 216.98203377135764,
+   "t_electric_per_link_step": 200.2095759855547,
+   "n_toffoli_per_link_step": 44.0,
+   "n_rot_per_link_step": 13.0,
+   "n_t_fixed_per_link_step": 20.0,
+   "n_and_uncompute": 128,
+   "n_in_place": 2304,
+   "n_and_compute": 128,
+   "t_depth": 1292.7305065703638,
+   "reaction_depth": 1400.7305065703636,
+   "measurement_layers_alone": 128.0,
+   "erasures_on_path": {
+    "n_in_place": 2304,
+    "n_uncompute": 128,
+    "asap": {
+     "in_place_on_path": 120.0,
+     "uncompute_on_path": 8.0,
+     "in_place_layers": 142.0,
+     "in_place_per_layer": 0.8450704225352113,
+     "in_place_per_and": 0.052083333333333336,
+     "uncompute_per_uncompute": 0.0625
+    },
+    "serial": {
+     "in_place_on_path": 1569.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 2304.0,
+     "in_place_per_layer": 0.6809895833333334,
+     "in_place_per_and": 0.6809895833333334,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
+   "t_depth_unitary_uncompute": 1300.7305065703638,
+   "non_clifford_layers_unit_rotation": 266.0,
+   "blocks": {
+    "U_inv": {
+     "calls": 192,
+     "n_toffoli": 768,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 960,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 3072.0
+    },
+    "U_mul": {
+     "calls": 192,
+     "n_toffoli": 1536,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 2112,
+     "per_call": {
+      "n_toffoli": 8.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 6144.0
+    },
+    "U_Tr": {
+     "calls": 32,
+     "n_toffoli": 0,
+     "n_and_uncompute": 0,
+     "n_rot": 256,
+     "n_t_fixed": 0,
+     "clifford": 1152,
+     "per_call": {
+      "n_toffoli": 0.0,
+      "n_rot": 8.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 0.5,
+     "t": 4670.850161366889
+    },
+    "U_F": {
+     "calls": 64,
+     "n_toffoli": 128,
+     "n_and_uncompute": 64,
+     "n_rot": 128,
+     "n_t_fixed": 640,
+     "clifford": 4928,
+     "per_call": {
+      "n_toffoli": 2.0,
+      "n_rot": 2.0,
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
+     },
+     "calls_per_link_step": 2.0,
+     "t": 3231.4250806834443
+    },
+    "U_phase": {
+     "calls": 32,
+     "n_toffoli": 128,
+     "n_and_uncompute": 64,
+     "n_rot": 160,
+     "n_t_fixed": 0,
+     "clifford": 576,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 5.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
+     },
+     "calls_per_link_step": 1.0,
+     "t": 3175.2813508543054
+    }
+   }
+  },
+  "full": {
+   "qubits_declared": 176,
+   "logical_qubits": 176,
+   "data_qubits": 160,
+   "ancilla_qubits": 16,
+   "n_links": 32,
+   "steps": 6,
+   "order": 2,
+   "electric_layers": 6,
+   "magnetic_layers": 7,
+   "n_gates": 63872,
+   "n_toffoli": 9600,
+   "n_rot": 2624,
+   "n_t_fixed": 3840,
+   "n_clifford": 47808,
+   "eps_rot": 0.0019521720236075758,
+   "c_t": 19.550809711775862,
+   "t_total": 90469.32468369987,
+   "t_per_link_step": 434.16052625308623,
+   "t_magnetic_per_link_step": 222.20323884710345,
+   "t_electric_per_link_step": 211.95728740598278,
+   "n_toffoli_per_link_step": 44.0,
+   "n_rot_per_link_step": 13.0,
+   "n_t_fixed_per_link_step": 20.0,
+   "n_and_uncompute": 768,
+   "n_in_place": 8064,
+   "n_and_compute": 768,
+   "t_depth": 6302.226719297284,
+   "reaction_depth": 6660.226719297289,
+   "measurement_layers_alone": 428.0,
+   "erasures_on_path": {
+    "n_in_place": 8064,
+    "n_uncompute": 768,
+    "asap": {
+     "in_place_on_path": 380.0,
+     "uncompute_on_path": 48.0,
+     "in_place_layers": 494.0,
+     "in_place_per_layer": 0.7692307692307693,
+     "in_place_per_and": 0.04712301587301587,
+     "uncompute_per_uncompute": 0.0625
+    },
+    "serial": {
+     "in_place_on_path": 5489.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 8064.0,
+     "in_place_per_layer": 0.6806795634920635,
+     "in_place_per_and": 0.6806795634920635,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
+   "t_depth_unitary_uncompute": 6350.226719297285,
+   "non_clifford_layers_unit_rotation": 1156.0,
+   "blocks": {
+    "U_inv": {
+     "calls": 672,
+     "n_toffoli": 2688,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 3360,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 10752.0
+    },
+    "U_mul": {
+     "calls": 672,
+     "n_toffoli": 5376,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 7392,
+     "per_call": {
+      "n_toffoli": 8.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 21504.0
+    },
+    "U_Tr": {
+     "calls": 112,
+     "n_toffoli": 0,
+     "n_and_uncompute": 0,
+     "n_rot": 896,
+     "n_t_fixed": 0,
+     "clifford": 4032,
+     "per_call": {
+      "n_toffoli": 0.0,
+      "n_rot": 8.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 0.5,
+     "t": 17517.525501751174
+    },
+    "U_F": {
+     "calls": 384,
+     "n_toffoli": 768,
+     "n_and_uncompute": 384,
+     "n_rot": 768,
+     "n_t_fixed": 3840,
+     "clifford": 29568,
+     "per_call": {
+      "n_toffoli": 2.0,
+      "n_rot": 2.0,
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
+     },
+     "calls_per_link_step": 2.0,
+     "t": 20391.021858643864
+    },
+    "U_phase": {
+     "calls": 192,
+     "n_toffoli": 768,
+     "n_and_uncompute": 384,
+     "n_rot": 960,
+     "n_t_fixed": 0,
+     "clifford": 3456,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 5.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
+     },
+     "calls_per_link_step": 1.0,
+     "t": 20304.77732330483
+    }
+   }
+  }
+ },
+ "circuit_at_model_c_t": {
+  "first": {
+   "c_t": 19.67288428391076,
+   "t_total": 21070.049050447455,
+   "t_magnetic_per_link_step": 222.69153713564305,
+   "t_electric_per_link_step": 213.05595855519687
+  },
+  "full": {
+   "c_t": 21.118217922336274,
+   "t_total": 94582.20382821039,
+   "t_magnetic_per_link_step": 228.47287168934508,
+   "t_electric_per_link_step": 226.06396130102647
+  }
+ },
+ "ratios_circuit_over_model": {
+  "first": {
+   "t_total": 0.20088340489913814,
+   "t_per_link_step": 0.16669507007014767,
+   "t_magnetic_per_link_step": 0.3316749424482479,
+   "t_electric_per_link_step": 0.10830790527553874,
+   "n_toffoli": 0.43478260869565216,
+   "n_rot": 0.17894736842105263,
+   "c_t": 0.9274445058247653,
+   "t_total_at_model_c_t": 0.20856980762680186,
+   "t_depth_vs_model_low": 0.7330790609817944,
+   "t_depth_vs_model_high": 0.1332532872180348,
+   "logical_qubits_vs_model_lq_hi": 0.946236559139785
+  },
+  "full": {
+   "t_total": 0.17181582585728103,
+   "t_per_link_step": 0.16494956198535324,
+   "t_magnetic_per_link_step": 0.33557830130690014,
+   "t_electric_per_link_step": 0.10759633821397573,
+   "n_toffoli": 0.42016806722689076,
+   "n_rot": 0.15115207373271888,
+   "c_t": 0.9257793334492207,
+   "t_total_at_model_c_t": 0.17962684610459567,
+   "t_depth_vs_model_low": 0.6142223465217742,
+   "t_depth_vs_model_high": 0.11645184088953019,
+   "logical_qubits_vs_model_lq_hi": 0.946236559139785
+  }
+ },
+ "primitive_ratios_circuit_over_model": {
+  "U_mul": {
+   "n_toffoli": 0.36363636363636365,
+   "n_rot": null,
+   "calls_per_link_step": 1.0
+  },
+  "U_inv": {
+   "n_toffoli": 1.0,
+   "n_rot": null,
+   "calls_per_link_step": 1.0
+  },
+  "U_Tr": {
+   "n_toffoli": null,
+   "n_rot": 0.7272727272727273,
+   "calls_per_link_step": 1.0
+  },
+  "U_F": {
+   "n_toffoli": 0.14285714285714285,
+   "n_rot": 0.047619047619047616,
+   "calls_per_link_step": 1.0
+  }
+ },
+ "variants": {
+  "first, uncompute=dagger": {
+   "qubits_declared": 176,
+   "logical_qubits": 176,
+   "data_qubits": 160,
+   "ancilla_qubits": 16,
+   "n_links": 32,
+   "steps": 1,
+   "order": 2,
+   "electric_layers": 1,
+   "magnetic_layers": 2,
+   "n_gates": 12896,
+   "n_toffoli": 2304,
+   "n_rot": 544,
+   "n_t_fixed": 640,
+   "n_clifford": 9408,
+   "eps_rot": 0.004287464628562721,
+   "c_t": 18.24550844283941,
+   "t_total": 19269.55659290464,
+   "t_per_link_step": 401.1916097569123,
+   "t_magnetic_per_link_step": 200.98203377135764,
+   "t_electric_per_link_step": 200.2095759855547,
+   "n_toffoli_per_link_step": 40.0,
+   "n_rot_per_link_step": 13.0,
+   "n_t_fixed_per_link_step": 20.0,
+   "n_and_uncompute": 128,
+   "n_in_place": 2048,
+   "n_and_compute": 128,
+   "t_depth": 1285.730506570364,
+   "reaction_depth": 1396.7305065703636,
+   "measurement_layers_alone": 119.0,
+   "erasures_on_path": {
+    "n_in_place": 2048,
+    "n_uncompute": 128,
+    "asap": {
+     "in_place_on_path": 112.0,
+     "uncompute_on_path": 7.0,
+     "in_place_layers": 118.0,
+     "in_place_per_layer": 0.9491525423728814,
+     "in_place_per_and": 0.0546875,
+     "uncompute_per_uncompute": 0.0546875
+    },
+    "serial": {
+     "in_place_on_path": 1473.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 2048.0,
+     "in_place_per_layer": 0.71923828125,
+     "in_place_per_and": 0.71923828125,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
+   "t_depth_unitary_uncompute": 1292.7305065703638,
+   "non_clifford_layers_unit_rotation": 258.0,
+   "blocks": {
+    "U_inv": {
+     "calls": 128,
+     "n_toffoli": 512,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 640,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 2.0,
+     "t": 2048.0
+    },
+    "U_mul": {
+     "calls": 192,
+     "n_toffoli": 1536,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 2112,
+     "per_call": {
+      "n_toffoli": 8.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 6144.0
+    },
+    "U_Tr": {
+     "calls": 32,
+     "n_toffoli": 0,
+     "n_and_uncompute": 0,
+     "n_rot": 256,
+     "n_t_fixed": 0,
+     "clifford": 1152,
+     "per_call": {
+      "n_toffoli": 0.0,
+      "n_rot": 8.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 0.5,
+     "t": 4670.850161366889
+    },
+    "U_F": {
+     "calls": 64,
+     "n_toffoli": 128,
+     "n_and_uncompute": 64,
+     "n_rot": 128,
+     "n_t_fixed": 640,
+     "clifford": 4928,
+     "per_call": {
+      "n_toffoli": 2.0,
+      "n_rot": 2.0,
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
+     },
+     "calls_per_link_step": 2.0,
+     "t": 3231.4250806834443
+    },
+    "U_phase": {
+     "calls": 32,
+     "n_toffoli": 128,
+     "n_and_uncompute": 64,
+     "n_rot": 160,
+     "n_t_fixed": 0,
+     "clifford": 576,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 5.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
+     },
+     "calls_per_link_step": 1.0,
+     "t": 3175.2813508543054
+    }
+   }
+  },
+  "first, 2 workspace qubits": {
+   "qubits_declared": 162,
+   "logical_qubits": 162,
+   "data_qubits": 160,
+   "ancilla_qubits": 2,
+   "n_links": 32,
+   "steps": 1,
+   "order": 2,
+   "electric_layers": 1,
+   "magnetic_layers": 2,
+   "n_gates": 13472,
+   "n_toffoli": 2560,
+   "n_rot": 544,
+   "n_t_fixed": 640,
+   "n_clifford": 9728,
+   "eps_rot": 0.004287464628562721,
+   "c_t": 18.24550844283941,
+   "t_total": 20293.55659290464,
+   "t_per_link_step": 417.1916097569123,
+   "t_magnetic_per_link_step": 216.98203377135764,
+   "t_electric_per_link_step": 200.2095759855547,
+   "n_toffoli_per_link_step": 44.0,
+   "n_rot_per_link_step": 13.0,
+   "n_t_fixed_per_link_step": 20.0,
+   "n_and_uncompute": 128,
+   "n_in_place": 2304,
+   "n_and_compute": 128,
+   "t_depth": 5358.850161366869,
+   "reaction_depth": 5510.850161366869,
+   "measurement_layers_alone": 172.0,
+   "erasures_on_path": {
+    "n_in_place": 2304,
+    "n_uncompute": 128,
+    "asap": {
+     "in_place_on_path": 109.0,
+     "uncompute_on_path": 63.0,
+     "in_place_layers": 142.0,
+     "in_place_per_layer": 0.7676056338028169,
+     "in_place_per_and": 0.047309027777777776,
+     "uncompute_per_uncompute": 0.4921875
+    },
+    "serial": {
+     "in_place_on_path": 1569.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 2304.0,
+     "in_place_per_layer": 0.6809895833333334,
+     "in_place_per_and": 0.6809895833333334,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
+   "t_depth_unitary_uncompute": 5421.850161366869,
+   "non_clifford_layers_unit_rotation": 1007.0,
+   "blocks": {
+    "U_inv": {
+     "calls": 192,
+     "n_toffoli": 768,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 960,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 3072.0
+    },
+    "U_mul": {
+     "calls": 192,
+     "n_toffoli": 1536,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 2112,
+     "per_call": {
+      "n_toffoli": 8.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 6144.0
+    },
+    "U_Tr": {
+     "calls": 32,
+     "n_toffoli": 0,
+     "n_and_uncompute": 0,
+     "n_rot": 256,
+     "n_t_fixed": 0,
+     "clifford": 1152,
+     "per_call": {
+      "n_toffoli": 0.0,
+      "n_rot": 8.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 0.5,
+     "t": 4670.850161366889
+    },
+    "U_F": {
+     "calls": 64,
+     "n_toffoli": 128,
+     "n_and_uncompute": 64,
+     "n_rot": 128,
+     "n_t_fixed": 640,
+     "clifford": 4928,
+     "per_call": {
+      "n_toffoli": 2.0,
+      "n_rot": 2.0,
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
+     },
+     "calls_per_link_step": 2.0,
+     "t": 3231.4250806834443
+    },
+    "U_phase": {
+     "calls": 32,
+     "n_toffoli": 128,
+     "n_and_uncompute": 64,
+     "n_rot": 160,
+     "n_t_fixed": 0,
+     "clifford": 576,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 5.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
+     },
+     "calls_per_link_step": 1.0,
+     "t": 3175.2813508543054
+    }
+   }
+  },
+  "first, 64 workspace qubits": {
+   "qubits_declared": 224,
+   "logical_qubits": 224,
+   "data_qubits": 160,
+   "ancilla_qubits": 64,
+   "n_links": 32,
+   "steps": 1,
+   "order": 2,
+   "electric_layers": 1,
+   "magnetic_layers": 2,
+   "n_gates": 13472,
+   "n_toffoli": 2560,
+   "n_rot": 544,
+   "n_t_fixed": 640,
+   "n_clifford": 9728,
+   "eps_rot": 0.004287464628562721,
+   "c_t": 18.24550844283941,
+   "t_total": 20293.55659290464,
+   "t_per_link_step": 417.1916097569123,
+   "t_magnetic_per_link_step": 216.98203377135764,
+   "t_electric_per_link_step": 200.2095759855547,
+   "n_toffoli_per_link_step": 44.0,
+   "n_rot_per_link_step": 13.0,
+   "n_t_fixed_per_link_step": 20.0,
+   "n_and_uncompute": 128,
+   "n_in_place": 2304,
+   "n_and_compute": 128,
+   "t_depth": 851.5748292707374,
+   "reaction_depth": 949.5748292707374,
+   "measurement_layers_alone": 118.0,
+   "erasures_on_path": {
+    "n_in_place": 2304,
+    "n_uncompute": 128,
+    "asap": {
+     "in_place_on_path": 117.0,
+     "uncompute_on_path": 1.0,
+     "in_place_layers": 137.0,
+     "in_place_per_layer": 0.8540145985401459,
+     "in_place_per_and": 0.05078125,
+     "uncompute_per_uncompute": 0.0078125
+    },
+    "serial": {
+     "in_place_on_path": 1569.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 2304.0,
+     "in_place_per_layer": 0.6809895833333334,
+     "in_place_per_and": 0.6809895833333334,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
+   "t_depth_unitary_uncompute": 852.5748292707374,
+   "non_clifford_layers_unit_rotation": 180.0,
+   "blocks": {
+    "U_inv": {
+     "calls": 192,
+     "n_toffoli": 768,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 960,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 3072.0
+    },
+    "U_mul": {
+     "calls": 192,
+     "n_toffoli": 1536,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 2112,
+     "per_call": {
+      "n_toffoli": 8.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 6144.0
+    },
+    "U_Tr": {
+     "calls": 32,
+     "n_toffoli": 0,
+     "n_and_uncompute": 0,
+     "n_rot": 256,
+     "n_t_fixed": 0,
+     "clifford": 1152,
+     "per_call": {
+      "n_toffoli": 0.0,
+      "n_rot": 8.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 0.5,
+     "t": 4670.850161366889
+    },
+    "U_F": {
+     "calls": 64,
+     "n_toffoli": 128,
+     "n_and_uncompute": 64,
+     "n_rot": 128,
+     "n_t_fixed": 640,
+     "clifford": 4928,
+     "per_call": {
+      "n_toffoli": 2.0,
+      "n_rot": 2.0,
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
+     },
+     "calls_per_link_step": 2.0,
+     "t": 3231.4250806834443
+    },
+    "U_phase": {
+     "calls": 32,
+     "n_toffoli": 128,
+     "n_and_uncompute": 64,
+     "n_rot": 160,
+     "n_t_fixed": 0,
+     "clifford": 576,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 5.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
+     },
+     "calls_per_link_step": 1.0,
+     "t": 3175.2813508543054
+    }
+   }
+  },
+  "full, uncompute=dagger": {
+   "qubits_declared": 176,
+   "logical_qubits": 176,
+   "data_qubits": 160,
+   "ancilla_qubits": 16,
+   "n_links": 32,
+   "steps": 6,
+   "order": 2,
+   "electric_layers": 6,
+   "magnetic_layers": 7,
+   "n_gates": 61856,
+   "n_toffoli": 8704,
+   "n_rot": 2624,
+   "n_t_fixed": 3840,
+   "n_clifford": 46688,
+   "eps_rot": 0.0019521720236075758,
+   "c_t": 19.550809711775862,
+   "t_total": 86885.32468369987,
+   "t_per_link_step": 418.16052625308623,
+   "t_magnetic_per_link_step": 206.20323884710345,
+   "t_electric_per_link_step": 211.95728740598278,
+   "n_toffoli_per_link_step": 40.0,
+   "n_rot_per_link_step": 13.0,
+   "n_t_fixed_per_link_step": 20.0,
+   "n_and_uncompute": 768,
+   "n_in_place": 7168,
+   "n_and_compute": 768,
+   "t_depth": 6290.226719297284,
+   "reaction_depth": 6656.226719297289,
+   "measurement_layers_alone": 394.0,
+   "erasures_on_path": {
+    "n_in_place": 7168,
+    "n_uncompute": 768,
+    "asap": {
+     "in_place_on_path": 352.0,
+     "uncompute_on_path": 42.0,
+     "in_place_layers": 410.0,
+     "in_place_per_layer": 0.8585365853658536,
+     "in_place_per_and": 0.049107142857142856,
+     "uncompute_per_uncompute": 0.0546875
+    },
+    "serial": {
+     "in_place_on_path": 5153.0,
+     "uncompute_on_path": 0.0,
+     "in_place_layers": 7168.0,
+     "in_place_per_layer": 0.7188895089285714,
+     "in_place_per_and": 0.7188895089285714,
+     "uncompute_per_uncompute": 0.0
+    }
+   },
+   "t_depth_unitary_uncompute": 6332.226719297285,
+   "non_clifford_layers_unit_rotation": 1138.0,
+   "blocks": {
+    "U_inv": {
+     "calls": 448,
+     "n_toffoli": 1792,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 2240,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 2.0,
+     "t": 7168.0
+    },
+    "U_mul": {
+     "calls": 672,
+     "n_toffoli": 5376,
+     "n_and_uncompute": 0,
+     "n_rot": 0,
+     "n_t_fixed": 0,
+     "clifford": 7392,
+     "per_call": {
+      "n_toffoli": 8.0,
+      "n_rot": 0.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 3.0,
+     "t": 21504.0
+    },
+    "U_Tr": {
+     "calls": 112,
+     "n_toffoli": 0,
+     "n_and_uncompute": 0,
+     "n_rot": 896,
+     "n_t_fixed": 0,
+     "clifford": 4032,
+     "per_call": {
+      "n_toffoli": 0.0,
+      "n_rot": 8.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 0.0
+     },
+     "calls_per_link_step": 0.5,
+     "t": 17517.525501751174
+    },
+    "U_F": {
+     "calls": 384,
+     "n_toffoli": 768,
+     "n_and_uncompute": 384,
+     "n_rot": 768,
+     "n_t_fixed": 3840,
+     "clifford": 29568,
+     "per_call": {
+      "n_toffoli": 2.0,
+      "n_rot": 2.0,
+      "n_t_fixed": 10.0,
+      "n_and_uncompute": 1.0
+     },
+     "calls_per_link_step": 2.0,
+     "t": 20391.021858643864
+    },
+    "U_phase": {
+     "calls": 192,
+     "n_toffoli": 768,
+     "n_and_uncompute": 384,
+     "n_rot": 960,
+     "n_t_fixed": 0,
+     "clifford": 3456,
+     "per_call": {
+      "n_toffoli": 4.0,
+      "n_rot": 5.0,
+      "n_t_fixed": 0.0,
+      "n_and_uncompute": 2.0
+     },
+     "calls_per_link_step": 1.0,
+     "t": 20304.77732330483
+    }
+   }
+  }
+ },
+ "single_plaquette_step": {
+  "qubits_declared": 22,
+  "logical_qubits": 22,
+  "data_qubits": 20,
+  "ancilla_qubits": 2,
+  "n_links": 4,
+  "steps": 1,
+  "order": 1,
+  "electric_layers": 1,
+  "magnetic_layers": 1,
+  "n_gates": 1048,
+  "n_toffoli": 104,
+  "n_rot": 44,
+  "n_t_fixed": 80,
+  "n_clifford": 820,
+  "eps_rot": 0.01507556722888818,
+  "c_t": 16.159390489836913,
+  "t_total": 1143.013181552824,
+  "t_per_link_step": 285.753295388206,
+  "t_magnetic_per_link_step": 104.31878097967382,
+  "t_electric_per_link_step": 181.4345144085322,
+  "n_toffoli_per_link_step": 26.0,
+  "n_rot_per_link_step": 11.0,
+  "n_t_fixed_per_link_step": 20.0,
+  "n_and_uncompute": 16,
+  "n_in_place": 72,
+  "n_and_compute": 16,
+  "t_depth": 687.7380576341294,
+  "reaction_depth": 721.7380576341294,
+  "measurement_layers_alone": 39.0,
+  "erasures_on_path": {
+   "n_in_place": 72,
+   "n_uncompute": 16,
+   "asap": {
+    "in_place_on_path": 32.0,
+    "uncompute_on_path": 7.0,
+    "in_place_layers": 38.0,
+    "in_place_per_layer": 0.8421052631578947,
+    "in_place_per_and": 0.4444444444444444,
+    "uncompute_per_uncompute": 0.4375
+   },
+   "serial": {
+    "in_place_on_path": 50.0,
+    "uncompute_on_path": 0.0,
+    "in_place_layers": 72.0,
+    "in_place_per_layer": 0.6944444444444444,
+    "in_place_per_and": 0.6944444444444444,
+    "uncompute_per_uncompute": 0.0
+   }
+  },
+  "t_depth_unitary_uncompute": 694.7380576341294,
+  "non_clifford_layers_unit_rotation": 149.0,
+  "blocks": {
+   "U_F": {
+    "calls": 8,
+    "n_toffoli": 16,
+    "n_and_uncompute": 8,
+    "n_rot": 16,
+    "n_t_fixed": 80,
+    "clifford": 616,
+    "per_call": {
+     "n_toffoli": 2.0,
+     "n_rot": 2.0,
+     "n_t_fixed": 10.0,
+     "n_and_uncompute": 1.0
+    },
+    "calls_per_link_step": 2.0,
+    "t": 370.5502478373906
+   },
+   "U_phase": {
+    "calls": 4,
+    "n_toffoli": 16,
+    "n_and_uncompute": 8,
+    "n_rot": 20,
+    "n_t_fixed": 0,
+    "clifford": 72,
+    "per_call": {
+     "n_toffoli": 4.0,
+     "n_rot": 5.0,
+     "n_t_fixed": 0.0,
+     "n_and_uncompute": 2.0
+    },
+    "calls_per_link_step": 1.0,
+    "t": 355.18780979673824
+   },
+   "U_inv": {
+    "calls": 6,
+    "n_toffoli": 24,
+    "n_and_uncompute": 0,
+    "n_rot": 0,
+    "n_t_fixed": 0,
+    "clifford": 30,
+    "per_call": {
+     "n_toffoli": 4.0,
+     "n_rot": 0.0,
+     "n_t_fixed": 0.0,
+     "n_and_uncompute": 0.0
+    },
+    "calls_per_link_step": 1.5,
+    "t": 96.0
+   },
+   "U_mul": {
+    "calls": 6,
+    "n_toffoli": 48,
+    "n_and_uncompute": 0,
+    "n_rot": 0,
+    "n_t_fixed": 0,
+    "clifford": 66,
+    "per_call": {
+     "n_toffoli": 8.0,
+     "n_rot": 0.0,
+     "n_t_fixed": 0.0,
+     "n_and_uncompute": 0.0
+    },
+    "calls_per_link_step": 1.5,
+    "t": 192.0
+   },
+   "U_Tr": {
+    "calls": 1,
+    "n_toffoli": 0,
+    "n_and_uncompute": 0,
+    "n_rot": 8,
+    "n_t_fixed": 0,
+    "clifford": 36,
+    "per_call": {
+     "n_toffoli": 0.0,
+     "n_rot": 8.0,
+     "n_t_fixed": 0.0,
+     "n_and_uncompute": 0.0
+    },
+    "calls_per_link_step": 0.25,
+    "t": 129.2751239186953
+   }
+  }
+ },
+ "g2_placeholder": 1.0,
+ "measured": {
+  "first": {
+   "rewritten": {
+    "and": 128,
+    "erase": 128,
+    "in_place": 2304,
+    "spares": {
+     "q[160]": 222,
+     "q[161]": 188,
+     "q[162]": 150,
+     "q[163]": 125,
+     "q[164]": 101,
+     "q[165]": 133,
+     "q[166]": 143,
+     "q[167]": 109,
+     "q[168]": 87,
+     "q[169]": 134,
+     "q[170]": 87,
+     "q[171]": 193,
+     "q[172]": 138,
+     "q[173]": 158,
+     "q[174]": 175,
+     "q[175]": 161
+    },
+    "measurements": 2432,
+    "toffoli": 2432,
+    "bits": 16
+   },
+   "logical_qubits": 176,
+   "qubits_declared": 176,
+   "n_toffoli": 2432,
+   "n_t_fixed": 640,
+   "n_rot": 544,
+   "n_measure": 2432,
+   "n_measure_feed_forward": 2432,
+   "n_conditioned": 4864,
+   "qubits_touched": 176,
+   "eps_rot": 0.004287464628562721,
+   "c_t": 18.24550844283941,
+   "t_total": 20293.55659290464,
+   "t_depth": 1401.7305065703636,
+   "reaction_depth": 1614.2394896846847,
+   "measurement_layers_alone": 327.0,
+   "t_total_tool_fold_unitary_file": 20805.55659290464,
+   "comparison": {
+    "t_depth": {
+     "circuit": 1401.7305065703636,
+     "reference": 1292.7305065703638,
+     "ratio": 1.0843176512397612,
+     "source": "count.py reaction_walk of the unitary file, w_measure 0"
+    },
+    "reaction_depth": {
+     "circuit": 1614.2394896846847,
+     "reference": 1400.7305065703636,
+     "ratio": 1.152426881625567,
+     "source": "count.py reaction_walk of the unitary file, w_measure 1"
+    },
+    "logical_qubits": {
+     "circuit": 176,
+     "reference": 176,
+     "ratio": 1.0,
+     "source": "qubits of the unitary file"
+    },
+    "and_gates": {
+     "circuit": 2432,
+     "reference": 2432.0,
+     "ratio": 1.0,
+     "source": "CIRCUIT_2028 Toffolis less CIRCUIT_AND_UNCOMPUTE_2028, per link and layer, x links x layers (steps electric, steps + extra_magnetic_layers_2028 magnetic)"
+    },
+    "measured_erasures": {
+     "circuit": 2432,
+     "reference": 2432.0,
+     "ratio": 1.0,
+     "source": "one per AND (ruling 2026-12-20)"
+    },
+    "n_rot": {
+     "circuit": 544,
+     "reference": 544.0,
+     "ratio": 1.0,
+     "source": "evolution_2028(a, first_result_steps_2028) n_rot"
+    },
+    "t_total": {
+     "circuit": 20293.55659290464,
+     "reference": 20293.55659290464,
+     "ratio": 1.0,
+     "source": "intermediates t_first_result_shot_2028"
+    }
+   },
+   "file": "bt_4x4_first_result_1step_measured.qasm"
+  },
+  "full": {
+   "rewritten": {
+    "and": 768,
+    "erase": 768,
+    "in_place": 8064,
+    "spares": {
+     "q[160]": 720,
+     "q[161]": 626,
+     "q[162]": 469,
+     "q[163]": 456,
+     "q[164]": 374,
+     "q[165]": 429,
+     "q[166]": 437,
+     "q[167]": 512,
+     "q[168]": 324,
+     "q[169]": 378,
+     "q[170]": 419,
+     "q[171]": 636,
+     "q[172]": 472,
+     "q[173]": 591,
+     "q[174]": 572,
+     "q[175]": 649
+    },
+    "measurements": 8832,
+    "toffoli": 8832,
+    "bits": 16
+   },
+   "logical_qubits": 176,
+   "qubits_declared": 176,
+   "n_toffoli": 8832,
+   "n_t_fixed": 3840,
+   "n_rot": 2624,
+   "n_measure": 8832,
+   "n_measure_feed_forward": 8832,
+   "n_conditioned": 17664,
+   "qubits_touched": 176,
+   "eps_rot": 0.0019521720236075758,
+   "c_t": 19.550809711775862,
+   "t_total": 90469.32468369987,
+   "t_depth": 6535.226719297287,
+   "reaction_depth": 7134.718622179535,
+   "measurement_layers_alone": 1174.0,
+   "t_total_tool_fold_unitary_file": 93541.32468369987,
+   "comparison": {
+    "t_depth": {
+     "circuit": 6535.226719297287,
+     "reference": 6302.226719297284,
+     "ratio": 1.0369710596552424,
+     "source": "count.py reaction_walk of the unitary file, w_measure 0"
+    },
+    "reaction_depth": {
+     "circuit": 7134.718622179535,
+     "reference": 6660.226719297289,
+     "ratio": 1.0712426052265545,
+     "source": "count.py reaction_walk of the unitary file, w_measure 1"
+    },
+    "logical_qubits": {
+     "circuit": 176,
+     "reference": 176,
+     "ratio": 1.0,
+     "source": "qubits of the unitary file"
+    },
+    "and_gates": {
+     "circuit": 8832,
+     "reference": 8832.0,
+     "ratio": 1.0,
+     "source": "CIRCUIT_2028 Toffolis less CIRCUIT_AND_UNCOMPUTE_2028, per link and layer, x links x layers (steps electric, steps + extra_magnetic_layers_2028 magnetic)"
+    },
+    "measured_erasures": {
+     "circuit": 8832,
+     "reference": 8832.0,
+     "ratio": 1.0,
+     "source": "one per AND (ruling 2026-12-20)"
+    },
+    "n_rot": {
+     "circuit": 2624,
+     "reference": 2624.0,
+     "ratio": 1.0,
+     "source": "intermediates n_rot_per_shot_2028"
+    },
+    "t_total": {
+     "circuit": 90469.32468369987,
+     "reference": 90469.32468369987,
+     "ratio": 1.0,
+     "source": "intermediates t_per_shot_2028"
+    }
+   },
+   "file": "bt_4x4_full_benchmark_6steps_measured.qasm"
+  },
+  "single_plaquette_step": {
+   "rewritten": {
+    "and": 16,
+    "erase": 16,
+    "in_place": 72,
+    "spares": {
+     "q[21]": 44,
+     "q[20]": 28
+    },
+    "measurements": 88,
+    "toffoli": 88,
+    "bits": 2
+   },
+   "logical_qubits": 22,
+   "qubits_declared": 22,
+   "n_toffoli": 88,
+   "n_t_fixed": 80,
+   "n_rot": 44,
+   "n_measure": 88,
+   "n_measure_feed_forward": 88,
+   "n_conditioned": 176,
+   "qubits_touched": 22,
+   "eps_rot": 0.01507556722888818,
+   "c_t": 16.159390489836913,
+   "t_total": 1143.013181552824,
+   "t_depth": 681.7380576341294,
+   "reaction_depth": 716.7380576341294,
+   "measurement_layers_alone": 58.0,
+   "t_total_tool_fold_unitary_file": 1207.013181552824,
+   "comparison": {
+    "t_depth": {
+     "circuit": 681.7380576341294,
+     "reference": 687.7380576341294,
+     "ratio": 0.9912757481814509,
+     "source": "count.py reaction_walk of the unitary file, w_measure 0"
+    },
+    "reaction_depth": {
+     "circuit": 716.7380576341294,
+     "reference": 721.7380576341294,
+     "ratio": 0.9930722788591888,
+     "source": "count.py reaction_walk of the unitary file, w_measure 1"
+    },
+    "logical_qubits": {
+     "circuit": 22,
+     "reference": 22,
+     "ratio": 1.0,
+     "source": "qubits of the unitary file"
+    }
+   },
+   "file": "bt_single_plaquette_1step_measured.qasm"
+  }
+ },
+ "model_headline": {
+  "first": {
+   "steps": 1,
+   "n_rot": 544.0,
+   "eps_rot": 0.004287464628562721,
+   "t_total": 20293.55659290464,
+   "and_gates": 2432.0,
+   "ratios_circuit_over_model": {
+    "n_rot": 1.0,
+    "t_total": 1.0
+   }
+  },
+  "full": {
+   "steps": 6,
+   "n_rot": 2624.0,
+   "eps_rot": 0.0019521720236075758,
+   "t_total": 90469.32468369987,
+   "and_gates": 8832.0,
+   "ratios_circuit_over_model": {
+    "n_rot": 1.0,
+    "t_total": 1.0
+   }
+  }
+ },
+ "first_order": {
+  "note": "First-order circuits (one electric and one magnetic layer per step), build.benchmark_circuit(tier, order=1). They are not stored as files. The model returns their count at trotter_order_2028 = 1. Read from here: erasure_on_path_packed_2028 and erasure_on_path_serial_2028 of Chs. 5 and 6 (first.erasures_on_path), and CIRCUIT_DEPTH_RATIO_ORDER1_2028 and CIRCUIT_ASAP_T_DEPTH_ORDER1_2028 of the Ch. 5 model",
+  "model": {
+   "first": {
+    "n_rot": 416.0,
+    "eps_rot": 0.004902903378454601,
+    "t_total": 13257.555581173463
+   },
+   "full": {
+    "n_rot": 2496.0,
+    "eps_rot": 0.0020016019225635893,
+    "t_total": 83255.27166807577
+   }
+  },
+  "ratios_circuit_over_model": {
+   "first": {
+    "n_rot": 1.0,
+    "t_total": 1.0
+   },
+   "full": {
+    "n_rot": 1.0,
+    "t_total": 1.0000000000000002
+   }
+  },
+  "first": {
+   "qubits_declared": 176,
+   "logical_qubits": 176,
+   "data_qubits": 160,
+   "ancilla_qubits": 16,
+   "n_links": 32,
+   "steps": 1,
+   "order": 1,
+   "electric_layers": 1,
+   "magnetic_layers": 1,
    "n_gates": 10080,
    "n_toffoli": 1408,
    "n_rot": 416,
@@ -231,6 +1529,9 @@
    "ancilla_qubits": 16,
    "n_links": 32,
    "steps": 6,
+   "order": 1,
+   "electric_layers": 6,
+   "magnetic_layers": 6,
    "n_gates": 60480,
    "n_toffoli": 8448,
    "n_rot": 2496,
@@ -355,1096 +1656,6 @@
      "t": 14983.160513254086
     }
    }
-  }
- },
- "circuit_at_model_c_t": {
-  "first": {
-   "c_t": 19.62341138104741,
-   "t_total": 13923.339134515723,
-   "t_magnetic_per_link_step": 222.49364552418965,
-   "t_electric_per_link_step": 212.6107024294267
-  },
-  "full": {
-   "c_t": 21.109764818962077,
-   "t_total": 87249.97298812935,
-   "t_magnetic_per_link_step": 228.4390592758483,
-   "t_electric_per_link_step": 225.9878833706587
-  }
- },
- "ratios_circuit_over_model": {
-  "first": {
-   "t_total": 0.16583252141032528,
-   "t_per_link_step": 0.16583252141032528,
-   "t_magnetic_per_link_step": 0.3304517142363226,
-   "t_electric_per_link_step": 0.10746601898511463,
-   "n_toffoli": 0.41509433962264153,
-   "n_rot": 0.1452513966480447,
-   "c_t": 0.9184422523220633,
-   "t_total_at_model_c_t": 0.17416049444338272,
-   "t_depth_vs_model_low": 0.5928214289712194,
-   "t_depth_vs_model_high": 0.11339221804362014,
-   "logical_qubits_vs_model_lq_hi": 0.946236559139785
-  },
-  "full": {
-   "t_total": 0.16479202661109388,
-   "t_per_link_step": 0.16479202661109388,
-   "t_magnetic_per_link_step": 0.3353512329845656,
-   "t_electric_per_link_step": 0.10744552968322621,
-   "n_toffoli": 0.41509433962264153,
-   "n_rot": 0.1452513966480447,
-   "c_t": 0.9241847908907916,
-   "t_total_at_model_c_t": 0.17269897247828347,
-   "t_depth_vs_model_low": 0.588385971963208,
-   "t_depth_vs_model_high": 0.11259528270911139,
-   "logical_qubits_vs_model_lq_hi": 0.946236559139785
-  }
- },
- "primitive_ratios_circuit_over_model": {
-  "U_mul": {
-   "n_toffoli": 0.36363636363636365,
-   "n_rot": null,
-   "calls_per_link_step": 1.0
-  },
-  "U_inv": {
-   "n_toffoli": 1.0,
-   "n_rot": null,
-   "calls_per_link_step": 1.0
-  },
-  "U_Tr": {
-   "n_toffoli": null,
-   "n_rot": 0.7272727272727273,
-   "calls_per_link_step": 1.0
-  },
-  "U_F": {
-   "n_toffoli": 0.14285714285714285,
-   "n_rot": 0.047619047619047616,
-   "calls_per_link_step": 1.0
-  }
- },
- "variants": {
-  "first, uncompute=dagger": {
-   "qubits_declared": 176,
-   "logical_qubits": 176,
-   "data_qubits": 160,
-   "ancilla_qubits": 16,
-   "n_links": 32,
-   "steps": 1,
-   "n_gates": 9792,
-   "n_toffoli": 1280,
-   "n_rot": 416,
-   "n_t_fixed": 640,
-   "n_clifford": 7456,
-   "eps_rot": 0.004902903378454601,
-   "c_t": 18.022970147051595,
-   "t_total": 12745.555581173463,
-   "t_per_link_step": 398.2986119116707,
-   "t_magnetic_per_link_step": 200.09188058820638,
-   "t_electric_per_link_step": 198.20673132346434,
-   "n_toffoli_per_link_step": 40.0,
-   "n_rot_per_link_step": 13.0,
-   "n_t_fixed_per_link_step": 20.0,
-   "n_and_uncompute": 128,
-   "n_in_place": 1024,
-   "n_and_compute": 128,
-   "t_depth": 925.0106864702708,
-   "reaction_depth": 984.0106864702708,
-   "measurement_layers_alone": 63.0,
-   "erasures_on_path": {
-    "n_in_place": 1024,
-    "n_uncompute": 128,
-    "asap": {
-     "in_place_on_path": 56.0,
-     "uncompute_on_path": 7.0,
-     "in_place_layers": 59.0,
-     "in_place_per_layer": 0.9491525423728814,
-     "in_place_per_and": 0.0546875,
-     "uncompute_per_uncompute": 0.0546875
-    },
-    "serial": {
-     "in_place_on_path": 737.0,
-     "uncompute_on_path": 0.0,
-     "in_place_layers": 1024.0,
-     "in_place_per_layer": 0.7197265625,
-     "in_place_per_and": 0.7197265625,
-     "uncompute_per_uncompute": 0.0
-    }
-   },
-   "t_depth_unitary_uncompute": 932.0106864702708,
-   "non_clifford_layers_unit_rotation": 183.0,
-   "blocks": {
-    "U_F": {
-     "calls": 64,
-     "n_toffoli": 128,
-     "n_and_uncompute": 64,
-     "n_rot": 128,
-     "n_t_fixed": 640,
-     "clifford": 4928,
-     "per_call": {
-      "n_toffoli": 2.0,
-      "n_rot": 2.0,
-      "n_t_fixed": 10.0,
-      "n_and_uncompute": 1.0
-     },
-     "calls_per_link_step": 2.0,
-     "t": 3202.940178822604
-    },
-    "U_phase": {
-     "calls": 32,
-     "n_toffoli": 128,
-     "n_and_uncompute": 64,
-     "n_rot": 160,
-     "n_t_fixed": 0,
-     "clifford": 576,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 5.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 2.0
-     },
-     "calls_per_link_step": 1.0,
-     "t": 3139.675223528255
-    },
-    "U_inv": {
-     "calls": 64,
-     "n_toffoli": 256,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 320,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 2.0,
-     "t": 1024.0
-    },
-    "U_mul": {
-     "calls": 96,
-     "n_toffoli": 768,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 1056,
-     "per_call": {
-      "n_toffoli": 8.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 3.0,
-     "t": 3072.0
-    },
-    "U_Tr": {
-     "calls": 16,
-     "n_toffoli": 0,
-     "n_and_uncompute": 0,
-     "n_rot": 128,
-     "n_t_fixed": 0,
-     "clifford": 576,
-     "per_call": {
-      "n_toffoli": 0.0,
-      "n_rot": 8.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 0.5,
-     "t": 2306.940178822604
-    }
-   }
-  },
-  "first, order=2 (two magnetic half layers)": {
-   "qubits_declared": 176,
-   "logical_qubits": 176,
-   "data_qubits": 160,
-   "ancilla_qubits": 16,
-   "n_links": 32,
-   "steps": 1,
-   "n_gates": 13472,
-   "n_toffoli": 2560,
-   "n_rot": 544,
-   "n_t_fixed": 640,
-   "n_clifford": 9728,
-   "eps_rot": 0.004287464628562721,
-   "c_t": 18.24550844283941,
-   "t_total": 20293.55659290464,
-   "t_per_link_step": 634.17364352827,
-   "t_magnetic_per_link_step": 433.96406754271527,
-   "t_electric_per_link_step": 200.2095759855547,
-   "n_toffoli_per_link_step": 80.0,
-   "n_rot_per_link_step": 17.0,
-   "n_t_fixed_per_link_step": 20.0,
-   "n_and_uncompute": 128,
-   "n_in_place": 2304,
-   "n_and_compute": 128,
-   "t_depth": 1292.7305065703638,
-   "reaction_depth": 1400.7305065703636,
-   "measurement_layers_alone": 128.0,
-   "erasures_on_path": {
-    "n_in_place": 2304,
-    "n_uncompute": 128,
-    "asap": {
-     "in_place_on_path": 120.0,
-     "uncompute_on_path": 8.0,
-     "in_place_layers": 142.0,
-     "in_place_per_layer": 0.8450704225352113,
-     "in_place_per_and": 0.052083333333333336,
-     "uncompute_per_uncompute": 0.0625
-    },
-    "serial": {
-     "in_place_on_path": 1569.0,
-     "uncompute_on_path": 0.0,
-     "in_place_layers": 2304.0,
-     "in_place_per_layer": 0.6809895833333334,
-     "in_place_per_and": 0.6809895833333334,
-     "uncompute_per_uncompute": 0.0
-    }
-   },
-   "t_depth_unitary_uncompute": 1300.7305065703638,
-   "non_clifford_layers_unit_rotation": 266.0,
-   "blocks": {
-    "U_inv": {
-     "calls": 192,
-     "n_toffoli": 768,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 960,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 6.0,
-     "t": 3072.0
-    },
-    "U_mul": {
-     "calls": 192,
-     "n_toffoli": 1536,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 2112,
-     "per_call": {
-      "n_toffoli": 8.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 6.0,
-     "t": 6144.0
-    },
-    "U_Tr": {
-     "calls": 32,
-     "n_toffoli": 0,
-     "n_and_uncompute": 0,
-     "n_rot": 256,
-     "n_t_fixed": 0,
-     "clifford": 1152,
-     "per_call": {
-      "n_toffoli": 0.0,
-      "n_rot": 8.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 1.0,
-     "t": 4670.850161366889
-    },
-    "U_F": {
-     "calls": 64,
-     "n_toffoli": 128,
-     "n_and_uncompute": 64,
-     "n_rot": 128,
-     "n_t_fixed": 640,
-     "clifford": 4928,
-     "per_call": {
-      "n_toffoli": 2.0,
-      "n_rot": 2.0,
-      "n_t_fixed": 10.0,
-      "n_and_uncompute": 1.0
-     },
-     "calls_per_link_step": 2.0,
-     "t": 3231.4250806834443
-    },
-    "U_phase": {
-     "calls": 32,
-     "n_toffoli": 128,
-     "n_and_uncompute": 64,
-     "n_rot": 160,
-     "n_t_fixed": 0,
-     "clifford": 576,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 5.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 2.0
-     },
-     "calls_per_link_step": 1.0,
-     "t": 3175.2813508543054
-    }
-   }
-  },
-  "first, 2 workspace qubits": {
-   "qubits_declared": 162,
-   "logical_qubits": 162,
-   "data_qubits": 160,
-   "ancilla_qubits": 2,
-   "n_links": 32,
-   "steps": 1,
-   "n_gates": 10080,
-   "n_toffoli": 1408,
-   "n_rot": 416,
-   "n_t_fixed": 640,
-   "n_clifford": 7616,
-   "eps_rot": 0.004902903378454601,
-   "c_t": 18.022970147051595,
-   "t_total": 13257.555581173463,
-   "t_per_link_step": 414.2986119116707,
-   "t_magnetic_per_link_step": 216.09188058820638,
-   "t_electric_per_link_step": 198.20673132346434,
-   "n_toffoli_per_link_step": 44.0,
-   "n_rot_per_link_step": 13.0,
-   "n_t_fixed_per_link_step": 20.0,
-   "n_and_uncompute": 128,
-   "n_in_place": 1152,
-   "n_and_compute": 128,
-   "t_depth": 4964.512835292391,
-   "reaction_depth": 5077.512835292391,
-   "measurement_layers_alone": 123.0,
-   "erasures_on_path": {
-    "n_in_place": 1152,
-    "n_uncompute": 128,
-    "asap": {
-     "in_place_on_path": 60.0,
-     "uncompute_on_path": 63.0,
-     "in_place_layers": 71.0,
-     "in_place_per_layer": 0.8450704225352113,
-     "in_place_per_and": 0.052083333333333336,
-     "uncompute_per_uncompute": 0.4921875
-    },
-    "serial": {
-     "in_place_on_path": 785.0,
-     "uncompute_on_path": 0.0,
-     "in_place_layers": 1152.0,
-     "in_place_per_layer": 0.6814236111111112,
-     "in_place_per_and": 0.6814236111111112,
-     "uncompute_per_uncompute": 0.0
-    }
-   },
-   "t_depth_unitary_uncompute": 5027.512835292391,
-   "non_clifford_layers_unit_rotation": 942.0,
-   "blocks": {
-    "U_F": {
-     "calls": 64,
-     "n_toffoli": 128,
-     "n_and_uncompute": 64,
-     "n_rot": 128,
-     "n_t_fixed": 640,
-     "clifford": 4928,
-     "per_call": {
-      "n_toffoli": 2.0,
-      "n_rot": 2.0,
-      "n_t_fixed": 10.0,
-      "n_and_uncompute": 1.0
-     },
-     "calls_per_link_step": 2.0,
-     "t": 3202.940178822604
-    },
-    "U_phase": {
-     "calls": 32,
-     "n_toffoli": 128,
-     "n_and_uncompute": 64,
-     "n_rot": 160,
-     "n_t_fixed": 0,
-     "clifford": 576,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 5.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 2.0
-     },
-     "calls_per_link_step": 1.0,
-     "t": 3139.675223528255
-    },
-    "U_inv": {
-     "calls": 96,
-     "n_toffoli": 384,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 480,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 3.0,
-     "t": 1536.0
-    },
-    "U_mul": {
-     "calls": 96,
-     "n_toffoli": 768,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 1056,
-     "per_call": {
-      "n_toffoli": 8.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 3.0,
-     "t": 3072.0
-    },
-    "U_Tr": {
-     "calls": 16,
-     "n_toffoli": 0,
-     "n_and_uncompute": 0,
-     "n_rot": 128,
-     "n_t_fixed": 0,
-     "clifford": 576,
-     "per_call": {
-      "n_toffoli": 0.0,
-      "n_rot": 8.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 0.5,
-     "t": 2306.940178822604
-    }
-   }
-  },
-  "first, 64 workspace qubits": {
-   "qubits_declared": 224,
-   "logical_qubits": 224,
-   "data_qubits": 160,
-   "ancilla_qubits": 64,
-   "n_links": 32,
-   "steps": 1,
-   "n_gates": 10080,
-   "n_toffoli": 1408,
-   "n_rot": 416,
-   "n_t_fixed": 640,
-   "n_clifford": 7616,
-   "eps_rot": 0.004902903378454601,
-   "c_t": 18.022970147051595,
-   "t_total": 13257.555581173463,
-   "t_per_link_step": 414.2986119116707,
-   "t_magnetic_per_link_step": 216.09188058820638,
-   "t_electric_per_link_step": 198.20673132346434,
-   "n_toffoli_per_link_step": 44.0,
-   "n_rot_per_link_step": 13.0,
-   "n_t_fixed_per_link_step": 20.0,
-   "n_and_uncompute": 128,
-   "n_in_place": 1152,
-   "n_and_compute": 128,
-   "t_depth": 496.52831338218647,
-   "reaction_depth": 547.5283133821865,
-   "measurement_layers_alone": 61.0,
-   "erasures_on_path": {
-    "n_in_place": 1152,
-    "n_uncompute": 128,
-    "asap": {
-     "in_place_on_path": 60.0,
-     "uncompute_on_path": 1.0,
-     "in_place_layers": 71.0,
-     "in_place_per_layer": 0.8450704225352113,
-     "in_place_per_and": 0.052083333333333336,
-     "uncompute_per_uncompute": 0.0078125
-    },
-    "serial": {
-     "in_place_on_path": 785.0,
-     "uncompute_on_path": 0.0,
-     "in_place_layers": 1152.0,
-     "in_place_per_layer": 0.6814236111111112,
-     "in_place_per_and": 0.6814236111111112,
-     "uncompute_per_uncompute": 0.0
-    }
-   },
-   "t_depth_unitary_uncompute": 497.52831338218647,
-   "non_clifford_layers_unit_rotation": 106.0,
-   "blocks": {
-    "U_F": {
-     "calls": 64,
-     "n_toffoli": 128,
-     "n_and_uncompute": 64,
-     "n_rot": 128,
-     "n_t_fixed": 640,
-     "clifford": 4928,
-     "per_call": {
-      "n_toffoli": 2.0,
-      "n_rot": 2.0,
-      "n_t_fixed": 10.0,
-      "n_and_uncompute": 1.0
-     },
-     "calls_per_link_step": 2.0,
-     "t": 3202.940178822604
-    },
-    "U_phase": {
-     "calls": 32,
-     "n_toffoli": 128,
-     "n_and_uncompute": 64,
-     "n_rot": 160,
-     "n_t_fixed": 0,
-     "clifford": 576,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 5.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 2.0
-     },
-     "calls_per_link_step": 1.0,
-     "t": 3139.675223528255
-    },
-    "U_inv": {
-     "calls": 96,
-     "n_toffoli": 384,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 480,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 3.0,
-     "t": 1536.0
-    },
-    "U_mul": {
-     "calls": 96,
-     "n_toffoli": 768,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 1056,
-     "per_call": {
-      "n_toffoli": 8.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 3.0,
-     "t": 3072.0
-    },
-    "U_Tr": {
-     "calls": 16,
-     "n_toffoli": 0,
-     "n_and_uncompute": 0,
-     "n_rot": 128,
-     "n_t_fixed": 0,
-     "clifford": 576,
-     "per_call": {
-      "n_toffoli": 0.0,
-      "n_rot": 8.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 0.5,
-     "t": 2306.940178822604
-    }
-   }
-  },
-  "full, uncompute=dagger": {
-   "qubits_declared": 176,
-   "logical_qubits": 176,
-   "data_qubits": 160,
-   "ancilla_qubits": 16,
-   "n_links": 32,
-   "steps": 6,
-   "n_gates": 58752,
-   "n_toffoli": 7680,
-   "n_rot": 2496,
-   "n_t_fixed": 3840,
-   "n_clifford": 44736,
-   "eps_rot": 0.0020016019225635893,
-   "c_t": 19.509323584966257,
-   "t_total": 80183.27166807579,
-   "t_per_link_step": 417.6212066045614,
-   "t_magnetic_per_link_step": 206.03729433986504,
-   "t_electric_per_link_step": 211.58391226469632,
-   "n_toffoli_per_link_step": 40.0,
-   "n_rot_per_link_step": 13.0,
-   "n_t_fixed_per_link_step": 20.0,
-   "n_and_uncompute": 768,
-   "n_in_place": 6144,
-   "n_and_compute": 768,
-   "t_depth": 5907.4614264311,
-   "reaction_depth": 6221.461426431101,
-   "measurement_layers_alone": 338.0,
-   "erasures_on_path": {
-    "n_in_place": 6144,
-    "n_uncompute": 768,
-    "asap": {
-     "in_place_on_path": 296.0,
-     "uncompute_on_path": 42.0,
-     "in_place_layers": 352.0,
-     "in_place_per_layer": 0.8409090909090909,
-     "in_place_per_and": 0.048177083333333336,
-     "uncompute_per_uncompute": 0.0546875
-    },
-    "serial": {
-     "in_place_on_path": 4417.0,
-     "uncompute_on_path": 0.0,
-     "in_place_layers": 6144.0,
-     "in_place_per_layer": 0.7189127604166666,
-     "in_place_per_and": 0.7189127604166666,
-     "uncompute_per_uncompute": 0.0
-    }
-   },
-   "t_depth_unitary_uncompute": 5949.4614264311,
-   "non_clifford_layers_unit_rotation": 1063.0,
-   "blocks": {
-    "U_F": {
-     "calls": 384,
-     "n_toffoli": 768,
-     "n_and_uncompute": 384,
-     "n_rot": 768,
-     "n_t_fixed": 3840,
-     "clifford": 29568,
-     "per_call": {
-      "n_toffoli": 2.0,
-      "n_rot": 2.0,
-      "n_t_fixed": 10.0,
-      "n_and_uncompute": 1.0
-     },
-     "calls_per_link_step": 2.0,
-     "t": 20359.160513254086
-    },
-    "U_phase": {
-     "calls": 192,
-     "n_toffoli": 768,
-     "n_and_uncompute": 384,
-     "n_rot": 960,
-     "n_t_fixed": 0,
-     "clifford": 3456,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 5.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 2.0
-     },
-     "calls_per_link_step": 1.0,
-     "t": 20264.950641567608
-    },
-    "U_inv": {
-     "calls": 384,
-     "n_toffoli": 1536,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 1920,
-     "per_call": {
-      "n_toffoli": 4.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 2.0,
-     "t": 6144.0
-    },
-    "U_mul": {
-     "calls": 576,
-     "n_toffoli": 4608,
-     "n_and_uncompute": 0,
-     "n_rot": 0,
-     "n_t_fixed": 0,
-     "clifford": 6336,
-     "per_call": {
-      "n_toffoli": 8.0,
-      "n_rot": 0.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 3.0,
-     "t": 18432.0
-    },
-    "U_Tr": {
-     "calls": 96,
-     "n_toffoli": 0,
-     "n_and_uncompute": 0,
-     "n_rot": 768,
-     "n_t_fixed": 0,
-     "clifford": 3456,
-     "per_call": {
-      "n_toffoli": 0.0,
-      "n_rot": 8.0,
-      "n_t_fixed": 0.0,
-      "n_and_uncompute": 0.0
-     },
-     "calls_per_link_step": 0.5,
-     "t": 14983.160513254086
-    }
-   }
-  }
- },
- "single_plaquette_step": {
-  "qubits_declared": 22,
-  "logical_qubits": 22,
-  "data_qubits": 20,
-  "ancilla_qubits": 2,
-  "n_links": 4,
-  "steps": 1,
-  "n_gates": 1048,
-  "n_toffoli": 104,
-  "n_rot": 44,
-  "n_t_fixed": 80,
-  "n_clifford": 820,
-  "eps_rot": 0.01507556722888818,
-  "c_t": 16.159390489836913,
-  "t_total": 1143.013181552824,
-  "t_per_link_step": 285.753295388206,
-  "t_magnetic_per_link_step": 104.31878097967382,
-  "t_electric_per_link_step": 181.4345144085322,
-  "n_toffoli_per_link_step": 26.0,
-  "n_rot_per_link_step": 11.0,
-  "n_t_fixed_per_link_step": 20.0,
-  "n_and_uncompute": 16,
-  "n_in_place": 72,
-  "n_and_compute": 16,
-  "t_depth": 687.7380576341294,
-  "reaction_depth": 721.7380576341294,
-  "measurement_layers_alone": 39.0,
-  "erasures_on_path": {
-   "n_in_place": 72,
-   "n_uncompute": 16,
-   "asap": {
-    "in_place_on_path": 32.0,
-    "uncompute_on_path": 7.0,
-    "in_place_layers": 38.0,
-    "in_place_per_layer": 0.8421052631578947,
-    "in_place_per_and": 0.4444444444444444,
-    "uncompute_per_uncompute": 0.4375
-   },
-   "serial": {
-    "in_place_on_path": 50.0,
-    "uncompute_on_path": 0.0,
-    "in_place_layers": 72.0,
-    "in_place_per_layer": 0.6944444444444444,
-    "in_place_per_and": 0.6944444444444444,
-    "uncompute_per_uncompute": 0.0
-   }
-  },
-  "t_depth_unitary_uncompute": 694.7380576341294,
-  "non_clifford_layers_unit_rotation": 149.0,
-  "blocks": {
-   "U_F": {
-    "calls": 8,
-    "n_toffoli": 16,
-    "n_and_uncompute": 8,
-    "n_rot": 16,
-    "n_t_fixed": 80,
-    "clifford": 616,
-    "per_call": {
-     "n_toffoli": 2.0,
-     "n_rot": 2.0,
-     "n_t_fixed": 10.0,
-     "n_and_uncompute": 1.0
-    },
-    "calls_per_link_step": 2.0,
-    "t": 370.5502478373906
-   },
-   "U_phase": {
-    "calls": 4,
-    "n_toffoli": 16,
-    "n_and_uncompute": 8,
-    "n_rot": 20,
-    "n_t_fixed": 0,
-    "clifford": 72,
-    "per_call": {
-     "n_toffoli": 4.0,
-     "n_rot": 5.0,
-     "n_t_fixed": 0.0,
-     "n_and_uncompute": 2.0
-    },
-    "calls_per_link_step": 1.0,
-    "t": 355.18780979673824
-   },
-   "U_inv": {
-    "calls": 6,
-    "n_toffoli": 24,
-    "n_and_uncompute": 0,
-    "n_rot": 0,
-    "n_t_fixed": 0,
-    "clifford": 30,
-    "per_call": {
-     "n_toffoli": 4.0,
-     "n_rot": 0.0,
-     "n_t_fixed": 0.0,
-     "n_and_uncompute": 0.0
-    },
-    "calls_per_link_step": 1.5,
-    "t": 96.0
-   },
-   "U_mul": {
-    "calls": 6,
-    "n_toffoli": 48,
-    "n_and_uncompute": 0,
-    "n_rot": 0,
-    "n_t_fixed": 0,
-    "clifford": 66,
-    "per_call": {
-     "n_toffoli": 8.0,
-     "n_rot": 0.0,
-     "n_t_fixed": 0.0,
-     "n_and_uncompute": 0.0
-    },
-    "calls_per_link_step": 1.5,
-    "t": 192.0
-   },
-   "U_Tr": {
-    "calls": 1,
-    "n_toffoli": 0,
-    "n_and_uncompute": 0,
-    "n_rot": 8,
-    "n_t_fixed": 0,
-    "clifford": 36,
-    "per_call": {
-     "n_toffoli": 0.0,
-     "n_rot": 8.0,
-     "n_t_fixed": 0.0,
-     "n_and_uncompute": 0.0
-    },
-    "calls_per_link_step": 0.25,
-    "t": 129.2751239186953
-   }
-  }
- },
- "g2_placeholder": 1.0,
- "measured": {
-  "first": {
-   "rewritten": {
-    "and": 128,
-    "erase": 128,
-    "in_place": 1152,
-    "spares": {
-     "q[161]": 120,
-     "q[163]": 80,
-     "q[165]": 72,
-     "q[167]": 66,
-     "q[169]": 54,
-     "q[160]": 112,
-     "q[162]": 52,
-     "q[164]": 53,
-     "q[171]": 115,
-     "q[173]": 95,
-     "q[175]": 95,
-     "q[166]": 56,
-     "q[168]": 39,
-     "q[170]": 30,
-     "q[172]": 31,
-     "q[174]": 82
-    },
-    "measurements": 1280,
-    "toffoli": 1280,
-    "bits": 16
-   },
-   "logical_qubits": 176,
-   "qubits_declared": 176,
-   "n_toffoli": 1280,
-   "n_t_fixed": 640,
-   "n_rot": 416,
-   "n_measure": 1280,
-   "n_measure_feed_forward": 1280,
-   "n_conditioned": 2560,
-   "qubits_touched": 176,
-   "eps_rot": 0.004902903378454601,
-   "c_t": 18.022970147051595,
-   "t_total": 13257.555581173463,
-   "t_depth": 988.0106864702707,
-   "reaction_depth": 1106.9647461761674,
-   "measurement_layers_alone": 166.0,
-   "t_total_tool_fold_unitary_file": 13769.555581173463,
-   "comparison": {
-    "t_depth": {
-     "circuit": 988.0106864702707,
-     "reference": 929.0106864702708,
-     "ratio": 1.0635084190733772,
-     "source": "count.py reaction_walk of the unitary file, w_measure 0"
-    },
-    "reaction_depth": {
-     "circuit": 1106.9647461761674,
-     "reference": 986.0106864702708,
-     "ratio": 1.1226701306239275,
-     "source": "count.py reaction_walk of the unitary file, w_measure 1"
-    },
-    "logical_qubits": {
-     "circuit": 176,
-     "reference": 176,
-     "ratio": 1.0,
-     "source": "qubits of the unitary file"
-    },
-    "and_gates": {
-     "circuit": 1280,
-     "reference": 1280.0,
-     "ratio": 1.0,
-     "source": "intermediates (n_toffoli - n_and_uncompute) per link-step x links x steps"
-    },
-    "measured_erasures": {
-     "circuit": 1280,
-     "reference": 1280.0,
-     "ratio": 1.0,
-     "source": "one per AND (ruling 2026-12-20)"
-    },
-    "n_rot": {
-     "circuit": 416,
-     "reference": 416.0,
-     "ratio": 1.0,
-     "source": "intermediates n_rot_per_link_step_2028 x links"
-    },
-    "t_total": {
-     "circuit": 13257.555581173463,
-     "reference": 13257.555581173463,
-     "ratio": 1.0,
-     "source": "intermediates t_first_result_shot_2028"
-    }
-   },
-   "file": "bt_4x4_first_result_1step_measured.qasm"
-  },
-  "full": {
-   "rewritten": {
-    "and": 768,
-    "erase": 768,
-    "in_place": 6912,
-    "spares": {
-     "q[161]": 510,
-     "q[163]": 394,
-     "q[165]": 450,
-     "q[167]": 430,
-     "q[169]": 286,
-     "q[160]": 611,
-     "q[162]": 385,
-     "q[164]": 368,
-     "q[171]": 533,
-     "q[173]": 524,
-     "q[175]": 588,
-     "q[166]": 344,
-     "q[168]": 307,
-     "q[170]": 287,
-     "q[172]": 374,
-     "q[174]": 521
-    },
-    "measurements": 7680,
-    "toffoli": 7680,
-    "bits": 16
-   },
-   "logical_qubits": 176,
-   "qubits_declared": 176,
-   "n_toffoli": 7680,
-   "n_t_fixed": 3840,
-   "n_rot": 2496,
-   "n_measure": 7680,
-   "n_measure_feed_forward": 7680,
-   "n_conditioned": 15360,
-   "qubits_touched": 176,
-   "eps_rot": 0.0020016019225635893,
-   "c_t": 19.509323584966257,
-   "t_total": 83255.27166807579,
-   "t_depth": 6090.461426431101,
-   "reaction_depth": 6584.368190581438,
-   "measurement_layers_alone": 1018.0,
-   "t_total_tool_fold_unitary_file": 86327.27166807579,
-   "comparison": {
-    "t_depth": {
-     "circuit": 6090.461426431101,
-     "reference": 5916.461426431101,
-     "ratio": 1.0294094708743768,
-     "source": "count.py reaction_walk of the unitary file, w_measure 0"
-    },
-    "reaction_depth": {
-     "circuit": 6584.368190581438,
-     "reference": 6223.461426431101,
-     "ratio": 1.057991323384373,
-     "source": "count.py reaction_walk of the unitary file, w_measure 1"
-    },
-    "logical_qubits": {
-     "circuit": 176,
-     "reference": 176,
-     "ratio": 1.0,
-     "source": "qubits of the unitary file"
-    },
-    "and_gates": {
-     "circuit": 7680,
-     "reference": 7680.0,
-     "ratio": 1.0,
-     "source": "intermediates (n_toffoli - n_and_uncompute) per link-step x links x steps"
-    },
-    "measured_erasures": {
-     "circuit": 7680,
-     "reference": 7680.0,
-     "ratio": 1.0,
-     "source": "one per AND (ruling 2026-12-20)"
-    },
-    "n_rot": {
-     "circuit": 2496,
-     "reference": 2496.0,
-     "ratio": 1.0,
-     "source": "intermediates n_rot_per_shot_2028"
-    },
-    "t_total": {
-     "circuit": 83255.27166807579,
-     "reference": 83255.27166807577,
-     "ratio": 1.0000000000000002,
-     "source": "intermediates t_per_shot_2028"
-    }
-   },
-   "file": "bt_4x4_full_benchmark_6steps_measured.qasm"
-  },
-  "single_plaquette_step": {
-   "rewritten": {
-    "and": 16,
-    "erase": 16,
-    "in_place": 72,
-    "spares": {
-     "q[21]": 44,
-     "q[20]": 28
-    },
-    "measurements": 88,
-    "toffoli": 88,
-    "bits": 2
-   },
-   "logical_qubits": 22,
-   "qubits_declared": 22,
-   "n_toffoli": 88,
-   "n_t_fixed": 80,
-   "n_rot": 44,
-   "n_measure": 88,
-   "n_measure_feed_forward": 88,
-   "n_conditioned": 176,
-   "qubits_touched": 22,
-   "eps_rot": 0.01507556722888818,
-   "c_t": 16.159390489836913,
-   "t_total": 1143.013181552824,
-   "t_depth": 681.7380576341294,
-   "reaction_depth": 716.7380576341294,
-   "measurement_layers_alone": 58.0,
-   "t_total_tool_fold_unitary_file": 1207.013181552824,
-   "comparison": {
-    "t_depth": {
-     "circuit": 681.7380576341294,
-     "reference": 687.7380576341294,
-     "ratio": 0.9912757481814509,
-     "source": "count.py reaction_walk of the unitary file, w_measure 0"
-    },
-    "reaction_depth": {
-     "circuit": 716.7380576341294,
-     "reference": 721.7380576341294,
-     "ratio": 0.9930722788591888,
-     "source": "count.py reaction_walk of the unitary file, w_measure 1"
-    },
-    "logical_qubits": {
-     "circuit": 22,
-     "reference": 22,
-     "ratio": 1.0,
-     "source": "qubits of the unitary file"
-    }
-   },
-   "file": "bt_single_plaquette_1step_measured.qasm"
   }
  }
 }

@@ -34,6 +34,16 @@ from estimates.groups import GROUPS, PRIMCOST  # noqa: E402
 
 MAGNETIC_BLOCKS = ("U_inv", "U_mul", "U_Tr")
 ELECTRIC_BLOCKS = ("U_F", "U_phase")
+# Card R4-ch05-N06 (2026-12-21, files rebuilt 2026-12-22): the chapter model counts the second-order step (n electric
+# and n + 1 magnetic layers), and the stored benchmark files are those circuits (build.BENCHMARK["order"] = 2). The
+# comparison columns take the model at its default Assumptions. The first-order circuits are not stored. They are
+# walked under the key first_order and set beside the model at trotter_order_2028 = 1.
+ORDER1 = Stated(1, "circuits/ch05_bt_link_step/count.py", "first-order step, counts.json first_order")
+FIRST_ORDER_NOTE = (
+    "First-order circuits (one electric and one magnetic layer per step), build.benchmark_circuit(tier, order=1). "
+    "They are not stored as files. The model returns their count at trotter_order_2028 = 1. Read from here: "
+    "erasure_on_path_packed_2028 and erasure_on_path_serial_2028 of Chs. 5 and 6 (first.erasures_on_path), and "
+    "CIRCUIT_DEPTH_RATIO_ORDER1_2028 and CIRCUIT_ASAP_T_DEPTH_ORDER1_2028 of the Ch. 5 model")
 
 
 TOFFOLI_CONVENTION = "and"
@@ -152,7 +162,11 @@ def uncompute_by_block(qc) -> dict:
 
 
 def circuit_row(qc, n_links: int, steps: int) -> dict:
-    """Everything counted from one circuit object."""
+    """Everything counted from one circuit object. A link-step is one electric layer and one magnetic layer on one
+    link, as in the model. A second-order circuit of n steps holds n electric and n + 1 magnetic layers, so each
+    per link-step entry divides a term by its own number of layers."""
+    mag_layers = steps + (1 if qc.metadata.get("order", 1) == 2 else 0)
+    layers = {**{k: mag_layers for k in MAGNETIC_BLOCKS}, **{k: steps for k in ELECTRIC_BLOCKS}}
     tot = B.count_gates(qc)
     blocks = B.count_by_block(qc)
     unc = uncompute_by_block(qc)
@@ -168,24 +182,29 @@ def circuit_row(qc, n_links: int, steps: int) -> dict:
                          per_call=dict(n_toffoli=c["toffoli"] / c["calls"], n_rot=c["rot"] / c["calls"],
                                        n_t_fixed=c["t"] / c["calls"],
                                        n_and_uncompute=unc.get(name, 0) / c["calls"]),
-                         calls_per_link_step=c["calls"] / (n_links * steps),
+                         calls_per_link_step=c["calls"] / (n_links * layers[name]),
                          t=report_t(c["toffoli"], c["rot"], c["t"], c_t, unc.get(name, 0)))
     t_total = report_t(tot["toffoli"], tot["rot"], tot["t"], c_t, n_unc)
     mag = sum(per[b]["t"] for b in MAGNETIC_BLOCKS)
     ele = sum(per[b]["t"] for b in ELECTRIC_BLOCKS)
     assert abs(mag + ele - t_total) < 1e-6 * t_total
+
+    def per_link_step(key: str) -> float:
+        return sum(blocks[k][key] / (n_links * layers[k]) for k in blocks)
+
     return dict(
         qubits_declared=qc.num_qubits, logical_qubits=B.used_qubits(qc),
         data_qubits=B.LINK_QUBITS * n_links, ancilla_qubits=B.used_qubits(qc) - B.LINK_QUBITS * n_links,
-        n_links=n_links, steps=steps, n_gates=len(qc.data),
+        n_links=n_links, steps=steps, order=qc.metadata.get("order", 1), electric_layers=steps,
+        magnetic_layers=mag_layers, n_gates=len(qc.data),
         n_toffoli=tot["toffoli"], n_rot=tot["rot"], n_t_fixed=tot["t"], n_clifford=tot["clifford"],
         eps_rot=eps, c_t=c_t, t_total=t_total,
-        t_per_link_step=t_total / (n_links * steps),
-        t_magnetic_per_link_step=mag / (n_links * steps),
+        t_per_link_step=mag / (n_links * mag_layers) + ele / (n_links * steps),
+        t_magnetic_per_link_step=mag / (n_links * mag_layers),
         t_electric_per_link_step=ele / (n_links * steps),
-        n_toffoli_per_link_step=tot["toffoli"] / (n_links * steps),
-        n_rot_per_link_step=tot["rot"] / (n_links * steps),
-        n_t_fixed_per_link_step=tot["t"] / (n_links * steps),
+        n_toffoli_per_link_step=per_link_step("toffoli"),
+        n_rot_per_link_step=per_link_step("rot"),
+        n_t_fixed_per_link_step=per_link_step("t"),
         n_and_uncompute=n_unc, n_in_place=sum(1 for r in roles if r == "in_place"),
         n_and_compute=sum(1 for r in roles if r == "compute"),
         t_depth=reaction_walk(qc, c_t, 0.0),
@@ -198,7 +217,7 @@ def circuit_row(qc, n_links: int, steps: int) -> dict:
     )
 
 
-def measured_row(qc, unitary_row: dict, model_tier: dict | None, ands_per_link_step: float | None) -> dict:
+def measured_row(qc, unitary_row: dict, model_tier: dict | None, model_ands: float | None) -> dict:
     """Counts of the measured file of a circuit (build.measured_qasm), read back from its OpenQASM text with
     qac/logical.py (the second reading of the circuit files). Every ccx of the file is an AND into a clean
     workspace qubit at 4 T, and each is erased by one measurement with feed-forward. Next to the model's line
@@ -222,11 +241,10 @@ def measured_row(qc, unitary_row: dict, model_tier: dict | None, ands_per_link_s
                reaction_depth=(unitary_row["reaction_depth"], "count.py reaction_walk of the unitary file, w_measure 1"),
                logical_qubits=(unitary_row["logical_qubits"], "qubits of the unitary file"))
     if model_tier is not None:
-        links_steps = unitary_row["n_links"] * unitary_row["steps"]
         ref.update(
-            and_gates=(ands_per_link_step * links_steps, "intermediates (n_toffoli - n_and_uncompute) per link-step "
-                       "x links x steps"),
-            measured_erasures=(ands_per_link_step * links_steps, "one per AND (ruling 2026-12-20)"),
+            and_gates=(model_ands, "CIRCUIT_2028 Toffolis less CIRCUIT_AND_UNCOMPUTE_2028, per link and layer, x "
+                       "links x layers (steps electric, steps + extra_magnetic_layers_2028 magnetic)"),
+            measured_erasures=(model_ands, "one per AND (ruling 2026-12-20)"),
             n_rot=model_tier["n_rot"], t_total=model_tier["t_total"])
     circ = dict(and_gates=c["n_toffoli"], measured_erasures=c["n_measure_feed_forward"], n_rot=c["n_rot"],
                 t_total=t, t_depth=row["t_depth"], reaction_depth=row["reaction_depth"],
@@ -239,7 +257,8 @@ def measured_row(qc, unitary_row: dict, model_tier: dict | None, ands_per_link_s
 def model_values() -> dict:
     """The chapter model's line items, each from a named function or record of the model code. Since card
     CIRC1118-2 the model's 2028 headline is this circuit's count, so the comparison column is the model's count
-    from the papers' gate tables (counting_2028 = "tables"), the record the model keeps."""
+    from the papers' gate tables (counting_2028 = "tables"), the record the model keeps. Both hold the second-order
+    step: `steps` electric layers and `steps` + 1 magnetic layers."""
     a = dataclasses.replace(M.Assumptions(), counting_2028=Stated("tables", "circuits/ch05_bt_link_step/count.py",
                                                                   "the papers' gate tables, for comparison"))
     gk = a.group_2028.value
@@ -250,9 +269,9 @@ def model_values() -> dict:
     it = r.intermediates
     out = dict(
         source="estimates/ch05_qgp_transport.py at counting_2028 = 'tables' (Assumptions, evolution_2028, "
-               "step_depth_2028, model(a,'2028').intermediates) and estimates/groups.py (GROUPS['2T'].primitives, "
+               "shot_depth_2028, model(a,'2028').intermediates) and estimates/groups.py (GROUPS['2T'].primitives, "
                "PRIMCOST['KS'])",
-        L=L, dim=d, n_links=M.n_links(L, d), n_plaquettes=M.n_plaquettes(L, d),
+        trotter_order=int(a.trotter_order_2028.lo), L=L, dim=d, n_links=M.n_links(L, d), n_plaquettes=M.n_plaquettes(L, d),
         dt_first_fm=a.dt_first_2028_fm.lo, dt_full_fm=a.dt_over_at_2028.lo * a.a_t_fm.lo, a_s_fm=a.a_s_fm.lo,
         lq=list(r.lq), gauge_qubits=it["gauge_qubits_2028"], workspace=it["workspace_2028"],
         hadamard_ancilla=list(a.anc_2028.value),
@@ -266,23 +285,36 @@ def model_values() -> dict:
         box_t_per_link_step=it["t_per_link_step_2028"],
     )
     out["n_toffoli_per_link_step"] = sum(mult[p] * out["primitives"][p]["n_toffoli"] for p in mult)
+    magnetic_toffoli = sum(mult[p] * out["primitives"][p]["n_toffoli"] for p in MAGNETIC_BLOCKS)
     for tier, steps in (("first", int(a.first_result_steps_2028.lo)), ("full", int(a.trotter_steps_2028.lo))):
         e = M.evolution_2028(a, steps)
         pc = e["pc"]
-        depth = M.step_depth_2028(a, e["t_rot"])
-        out[tier] = dict(steps=steps, n_rot=e["n_rot"], eps_rot=e["eps"], c_t=e["t_rot"], t_total=e["t"],
-                         n_toffoli=out["n_toffoli_per_link_step"] * e["links"] * steps,
+        x = e["extra_magnetic"]                         # 1: the extra magnetic layer of the second-order shot
+        depth = M.shot_depth_2028(a, steps, e["t_rot"])
+        out[tier] = dict(steps=steps, magnetic_layers=steps + x, n_rot=e["n_rot"], eps_rot=e["eps"], c_t=e["t_rot"],
+                         t_total=e["t"],
+                         n_toffoli=e["links"] * (out["n_toffoli_per_link_step"] * steps + magnetic_toffoli * x),
                          t_per_link_step=pc["per_link"], t_magnetic_per_link_step=pc["magnetic_per_link"],
                          t_electric_per_link_step=pc["electric_per_link"],
-                         t_depth_low=steps * depth[0], t_depth_high=steps * depth[1])
+                         t_depth_low=depth[0], t_depth_high=depth[1])
     return out
+
+
+def model_ands(a, steps: int) -> float:
+    """AND gates of a 2028 shot of `steps` steps in the model's circuit table: each block's Toffolis less its
+    measured uncomputes, per link and layer, times links and layers."""
+    e = M.evolution_2028(a, steps, "circuit")
+    return sum(n * (pc.toffoli - M.CIRCUIT_AND_UNCOMPUTE_2028[k]) * e["links"]
+               * (steps + (e["extra_magnetic"] if term == "magnetic" else 0))
+               for k, (pc, n, term) in M.CIRCUIT_2028.items())
 
 
 def ratio(x, y):
     return None if not y else x / y
 
 
-def main() -> dict:
+def main(out_dir: str = HERE) -> dict:
+    """Count everything and write counts.json into `out_dir` (this folder by default)."""
     model = model_values()
     b = B.BENCHMARK
     # the generator defaults must be the model's instance
@@ -290,14 +322,14 @@ def main() -> dict:
         model["L"], model["a_s_fm"], model["dt_first_fm"], model["workspace"])
     assert abs(b["dt_full_fm"] - model["dt_full_fm"]) < 1e-12
     assert (b["steps_first"], b["steps_full"]) == (model["first"]["steps"], model["full"]["steps"])
+    assert b["order"] == model["trotter_order"] == 2
     n_links = model["n_links"]
 
     circuit = {}
     for tier in ("first", "full"):
         circuit[tier] = circuit_row(B.benchmark_circuit(tier), n_links, model[tier]["steps"])
-    variants = {
+    variants = {   # of the stored second-order circuits
         "first, uncompute=dagger": circuit_row(B.benchmark_circuit("first", uncompute="dagger"), n_links, 1),
-        "first, order=2 (two magnetic half layers)": circuit_row(B.benchmark_circuit("first", order=2), n_links, 1),
         "first, 2 workspace qubits": circuit_row(B.benchmark_circuit("first", n_workspace=2), n_links, 1),
         "first, 64 workspace qubits": circuit_row(B.benchmark_circuit("first", n_workspace=64), n_links, 1),
         "full, uncompute=dagger": circuit_row(B.benchmark_circuit("full", uncompute="dagger"), n_links, 6),
@@ -313,8 +345,9 @@ def main() -> dict:
                            c["blocks"][k]["n_and_uncompute"]) for k in MAGNETIC_BLOCKS)
         ele = sum(report_t(c["blocks"][k]["n_toffoli"], c["blocks"][k]["n_rot"], c["blocks"][k]["n_t_fixed"], ct,
                            c["blocks"][k]["n_and_uncompute"]) for k in ELECTRIC_BLOCKS)
-        at_model_ct[tier] = dict(c_t=ct, t_total=mag + ele, t_magnetic_per_link_step=mag / (n_links * c["steps"]),
-                                 t_electric_per_link_step=ele / (n_links * c["steps"]))
+        at_model_ct[tier] = dict(c_t=ct, t_total=mag + ele,
+                                 t_magnetic_per_link_step=mag / (n_links * c["magnetic_layers"]),
+                                 t_electric_per_link_step=ele / (n_links * c["electric_layers"]))
 
     ratios = {}
     for tier in ("first", "full"):
@@ -341,25 +374,47 @@ def main() -> dict:
             n_rot=ratio(cp["per_call"]["n_rot"], mp["n_rot"]),
             calls_per_link_step=ratio(cp["calls_per_link_step"], mp["calls_per_link_step"]))
 
-    mi = M.model(M.Assumptions(), "2028").intermediates
-    ands = mi["n_toffoli_per_link_step_2028"] - mi["n_and_uncompute_per_link_step_2028"]
+    a0 = M.Assumptions()
+    mi = M.model(a0, "2028").intermediates
     measured = {}
-    links = model["n_links"]
-    headline = {"first": dict(n_rot=(mi["n_rot_per_link_step_2028"] * links, "intermediates n_rot_per_link_step_2028 x links"),
+    headline = {"first": dict(n_rot=(M.evolution_2028(a0, model["first"]["steps"])["n_rot"],
+                                     "evolution_2028(a, first_result_steps_2028) n_rot"),
                               t_total=(mi["t_first_result_shot_2028"], "intermediates t_first_result_shot_2028")),
                 "full": dict(n_rot=(mi["n_rot_per_shot_2028"], "intermediates n_rot_per_shot_2028"),
                              t_total=(mi["t_per_shot_2028"], "intermediates t_per_shot_2028"))}
     for tier in ("first", "full"):
-        measured[tier] = measured_row(B.benchmark_circuit(tier), circuit[tier], headline[tier], ands)
+        measured[tier] = measured_row(B.benchmark_circuit(tier), circuit[tier], headline[tier],
+                                      model_ands(a0, model[tier]["steps"]))
         measured[tier]["file"] = B.MEASURED_FILES[{"first": "bt_4x4_first_result_1step.qasm",
                                                    "full": "bt_4x4_full_benchmark_6steps.qasm"}[tier]]
     measured["single_plaquette_step"] = measured_row(B.single_plaquette_step(te, tb), plaq, None, None)
     measured["single_plaquette_step"]["file"] = B.MEASURED_FILES["bt_single_plaquette_1step.qasm"]
 
+    # the model's headline (default Assumptions, the circuit count) beside the stored circuits
+    model_headline = {}
+    for tier in ("first", "full"):
+        c, e = circuit[tier], M.evolution_2028(a0, model[tier]["steps"])
+        model_headline[tier] = dict(
+            steps=c["steps"], n_rot=e["n_rot"], eps_rot=e["eps"], t_total=e["t"], and_gates=measured[tier][
+                "comparison"]["and_gates"]["reference"],
+            ratios_circuit_over_model=dict(n_rot=ratio(c["n_rot"], e["n_rot"]), t_total=ratio(c["t_total"], e["t"])))
+
+    # the first-order circuits (not stored) beside the model at trotter_order_2028 = 1
+    a1 = dataclasses.replace(a0, trotter_order_2028=ORDER1)
+    first_order = dict(note=FIRST_ORDER_NOTE, model={}, ratios_circuit_over_model={})
+    for tier in ("first", "full"):
+        row = circuit_row(B.benchmark_circuit(tier, order=1), n_links, model[tier]["steps"])
+        e = M.evolution_2028(a1, model[tier]["steps"])
+        first_order[tier] = row
+        first_order["model"][tier] = dict(n_rot=e["n_rot"], eps_rot=e["eps"], t_total=e["t"])
+        first_order["ratios_circuit_over_model"][tier] = dict(n_rot=ratio(row["n_rot"], e["n_rot"]),
+                                                              t_total=ratio(row["t_total"], e["t"]))
+
     out = dict(
         instance="Ch. 5 2028 benchmark: 2+1D SU(2) -> 2T, 4x4 periodic lattice, H_KS, pure gauge; "
-                 "first = one step, full = six steps; order-1 step (one electric + one magnetic layer), "
-                 "plaquette uncompute as arXiv:1903.08807 Fig. 1, 16 workspace qubits",
+                 "first = one step, full = six steps; second-order step (n electric layers and n + 1 magnetic "
+                 "layers, the first and the last magnetic layer at half angle), plaquette uncompute as "
+                 "arXiv:1903.08807 Fig. 1, 16 workspace qubits",
         convention=dict(t_per_toffoli=toffoli_t(1, TOFFOLI_CONVENTION), t_per_and_uncompute=0, eps_syn=EPS_SYN,
                         toffoli="temporary AND, 4 T; uncompute by measurement, 0 T; in-place ccx as AND into an "
                                 "idle workspace qubit + CNOT + measured erase (ruling H. Lamm 2026-12-20)",
@@ -371,8 +426,9 @@ def main() -> dict:
         model=model, circuit=circuit, circuit_at_model_c_t=at_model_ct, ratios_circuit_over_model=ratios,
         primitive_ratios_circuit_over_model=prim_ratio, variants=variants, single_plaquette_step=plaq,
         g2_placeholder=B.G2_PLACEHOLDER, measured=measured,
+        model_headline=model_headline, first_order=first_order,
     )
-    with open(os.path.join(HERE, "counts.json"), "w") as fh:
+    with open(os.path.join(out_dir, "counts.json"), "w") as fh:
         json.dump(out, fh, indent=1, default=float)
     return out
 
@@ -430,6 +486,12 @@ if __name__ == "__main__":
         for k, row in mrow["comparison"].items():
             print(f"   {k:20s} circuit {_fmt(float(row['circuit'])):>10s}  reference {_fmt(float(row['reference'])):>10s}"
                   f"  ratio {_fmt(row['ratio'])}")
+    print("\nHEADLINE MODEL (default Assumptions) AND FIRST-ORDER CIRCUITS (not stored, model at trotter_order_2028 = 1)")
+    for tier in ("first", "full"):
+        h, fo = o["model_headline"][tier], o["first_order"]
+        print(f"{tier:6s} stored circuit T {c[tier]['t_total']:.1f}  model {h['t_total']:.1f}  ratio "
+              f"{_fmt(h['ratios_circuit_over_model']['t_total'])} | first order: circuit {fo[tier]['t_total']:.1f}  "
+              f"model {fo['model'][tier]['t_total']:.1f}  ratio {_fmt(fo['ratios_circuit_over_model'][tier]['t_total'])}")
     v = o["single_plaquette_step"]
     print(f"{'single plaquette step (22 qubits)':44s} LQ {v['logical_qubits']:4d}  Tof {v['n_toffoli']:6d}  "
           f"rot {v['n_rot']:5d}  T {v['n_t_fixed']:5d}  T_total {v['t_total']:.4g}  T-depth {v['t_depth']:.4g}")

@@ -59,10 +59,10 @@ COMPILED: 2  SCALING: 4  CONJECTURE: 0  UNSOURCED: 0
 
 | era | primitive | count | T each | T total | status | source | note |
 |---|---|---|---|---|---|---|---|
-| 2028 | U_mul_circuit | 576 | 32 | 1.84e+04 | **COMPILED** | circuits/ch05_bt_link_step/counts.json circuit.first.blocks | magnetic term, explicit circuit: 3/link-step; 8 Toffoli, no ancilla (card CIRC1118-2) |
-| 2028 | U_inv_circuit | 576 | 16 | 9.22e+03 | **COMPILED** | circuits/ch05_bt_link_step/counts.json circuit.first.blocks | magnetic term, explicit circuit: 3/link-step; 4 Toffoli (card CIRC1118-2) |
-| 2028 | U_Tr_circuit | 96 | 156 | 1.5e+04 | **COMPILED** | circuits/ch05_bt_link_step/counts.json circuit.first.blocks | magnetic term, explicit circuit: 0.5/link-step; 8 Z-string rotations (card CIRC1118-2) |
-| 2028 | U_F_circuit | 384 | 53 | 2.04e+04 | **COMPILED** | circuits/ch05_bt_link_step/counts.json circuit.first.blocks | electric term, explicit circuit: 2/link-step; irrep-sorting transform: 2 Toffoli + 10 T + 2 rotations (card CIRC1118-2) |
+| 2028 | U_mul_circuit | 672 | 32 | 2.15e+04 | **COMPILED** | circuits/ch05_bt_link_step/counts.json circuit.first.blocks | magnetic term, explicit circuit: 3/link-step; 8 Toffoli, no ancilla (card CIRC1118-2) |
+| 2028 | U_inv_circuit | 672 | 16 | 1.08e+04 | **COMPILED** | circuits/ch05_bt_link_step/counts.json circuit.first.blocks | magnetic term, explicit circuit: 3/link-step; 4 Toffoli (card CIRC1118-2) |
+| 2028 | U_Tr_circuit | 112 | 156 | 1.75e+04 | **COMPILED** | circuits/ch05_bt_link_step/counts.json circuit.first.blocks | magnetic term, explicit circuit: 0.5/link-step; 8 Z-string rotations (card CIRC1118-2) |
+| 2028 | U_F_circuit | 384 | 53.1 | 2.04e+04 | **COMPILED** | circuits/ch05_bt_link_step/counts.json circuit.first.blocks | electric term, explicit circuit: 2/link-step; irrep-sorting transform: 2 Toffoli + 10 T + 2 rotations (card CIRC1118-2) |
 | 2028 | U_phase_circuit | 192 | 106 | 2.03e+04 | **COMPILED** | circuits/ch05_bt_link_step/counts.json circuit.first.blocks | electric term, explicit circuit: 1/link-step; 4 Toffoli + 5 rotations (card CIRC1118-2) |
 | 2033 | U_inv_S216x3 | 3.45e+05 | 1.18e+03 | 4.07e+08 | **COMPILED** | arxiv_2611_08161 Table 11 | magnetic term: 24/link-step (tab:primcost H_I); 2065 + 0 x (1.15 log2(1/eps) + 9.2) T at eps=1.195e-05 (R-TOL, E20) |
 | 2033 | U_mul_S216x3 | 4.03e+05 | 1.46e+03 | 5.86e+08 | **COMPILED** | arxiv_2611_08161 Table 11 | magnetic term: 28/link-step (tab:primcost H_I); 2548 + 0 x (1.15 log2(1/eps) + 9.2) T at eps=1.195e-05 (R-TOL, E20) |

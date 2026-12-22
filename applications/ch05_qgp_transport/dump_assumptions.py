@@ -117,12 +117,23 @@ NOTE_OVERRIDES = {
 NOTE_EDITS = {
     "be_trim": [("Sigma(72x3) BE not yet synthesized", "Sigma(216x3) BE is not yet synthesized")],
     "shots_per_timeslice": [(" (NEEDS_AUTHOR)", "")],
-    "hop_group_2033": [("card RF3-ch5-s216 (2026-11-12): ", ""),
-                       (" Was Assumed 'S72x3', the Sigma(72x3) counts as a placeholder (s648, 2026-10-05)", "")],
+    "hop_group_2033": [("; ruling 2026-12-21, 'full alignment with the citation'", ""),
+                       (" From card RF3-ch5-s216 (2026-11-12) to 2026-12-20 the authors' earlier draft's Sigma(216x3) "
+                        "row; before that the Sigma(72x3) counts as a placeholder", "")],
     "nonfreezing_HI_assumed": [("s648 ruling (2): ", ""), ("; author ruling 2026-10-05)", ")")],
-    "hop_rule": [(" (r17 ruling (e), H. Lamm 2026-10-01)", ""), ("(E21 (1): ", "(")],
+    "hop_rule": [(" (ruling 2026-12-21)", "")],
     "fermion_synthesis": [(" (r17)", "")],
-    "quench_c": [(", NEEDS_AUTHOR)", ")")],
+    "meas_layer_s": [(" (ruling 2026-12-20)", "")],
+    "L_2033": [("Staggered ruling (H. Lamm, 2026-11-13): periodic", "Periodic"),
+               (" Was 3^3 (81 links, 1234-1334 LQ)", " Until 2026-11-13 the lattice had 3^3 sites (81 links, 1234-1334 LQ)")],
+    "trotter_order_2028": [("Card R4-ch05-N06 (2026-12-21). ", "")],
+    "circuit_depth_ratio_first_2028": [("the walk before the ruling; see", "the walk with unitary uncomputes; see"),
+                                       (" Card R4-ch05-N06 (2026-12-21): the", " The")],
+    "circuit_depth_ratio_full_2028": [("the walk before the ruling of 2026-12-20", "the walk with unitary uncomputes"),
+                                      (" Card R4-ch05-N06 (2026-12-21): second-order", " Second-order")],
+    "quench_step_coarser": [(" Card R4-ch05-N04 (2026-12-21).", "")],
+    "sigma360_qubits_compiled": [("Card R4-ch05-N03 (2026-12-21). ", ""),
+                                 (" The source until this card was an unpublished draft.", "")],
     "trotter_eps": [("G7: ", "")],
     "trotter_g2": [("G7: ", "")],
     "trotter_n_adj": [("G7: ", "")],
@@ -137,6 +148,8 @@ NOTE_EDITS = {
 
 # Source strings: decision labels and dates removed, file and paper references kept.
 SRC_EDITS = {
+    "toffoli_convention": [("; ruling H. Lamm 2026-12-20", "")],
+    "meas_layer_s": [("; ruling H. Lamm 2026-12-20", "")],
     "eps_syn": [("TRACKED_CHANGES.md R-TOL (H. Lamm, 2026-09-29)", "report-wide convention (common.eps_rot_for)")],
     "first_result_steps_2028": [(": author rulings R1-R10 (H. Lamm 2026-10-02)", " (author's choice)")],
     "workspace_2028": [(": author rulings R1-R10 (H. Lamm 2026-10-02)", " (author's choice)")],

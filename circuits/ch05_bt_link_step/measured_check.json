@@ -2,14 +2,14 @@
  "structure": {
   "bt_4x4_full_benchmark_6steps_measured.qasm": {
    "unitary": "bt_4x4_full_benchmark_6steps.qasm",
-   "sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
-   "unitary_sha256": "48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+   "sha256": "93e6978663dd76e02e05bce3bcf502fdba47256962a62d559641400d66bb9386",
+   "unitary_sha256": "d58d2ac19f9a17cf9b4fcfe55ed49309df4de1e31bc990af93c93e88a7652a12",
    "unmeasure_equals_unitary": true
   },
   "bt_4x4_first_result_1step_measured.qasm": {
    "unitary": "bt_4x4_first_result_1step.qasm",
-   "sha256": "ca9a2716564e8d6d41345e9d0d32b197f611a55682da734407890bc7fdd94af6",
-   "unitary_sha256": "091440b03b1a318bb86d7666fd2b283402027629fd156b75d8c3c089920e513e",
+   "sha256": "28acbb50bc6ddb0294539e4d880e273ebe64b6e3fb1d9dcbca0737b8c254d38d",
+   "unitary_sha256": "19384b43b3ed00f28fb87c7e3d1646aa18c2743ce03e3d0726789af7f080aeb5",
    "unmeasure_equals_unitary": true
   },
   "bt_single_plaquette_1step_measured.qasm": {
@@ -79,7 +79,7 @@
     "ok": true
    },
    "qubits": 22,
-   "seconds": 355.0,
+   "seconds": 268.6,
    "ok": true
   }
  }

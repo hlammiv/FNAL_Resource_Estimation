@@ -5,8 +5,10 @@ Chapter 5 (QGP transport), 2028 benchmark: 4^2 periodic lattice, 32 links, 16 pl
 
     H = (g^2 / 2a) sum_links E^2  -  (1 / g^2 a) sum_plaq (Tr U_p + h.c.)
 
-One step is  exp(-i theta_e sum E^2) exp(+i theta_b sum Re Tr U_p)  with
-theta_e = g^2 dt / (2 a) and theta_b = 2 dt / (g^2 a)  (function `couplings`).
+A first-order step is  exp(-i theta_e sum E^2) exp(+i theta_b sum Re Tr U_p)  with
+theta_e = g^2 dt / (2 a) and theta_b = 2 dt / (g^2 a)  (function `couplings`). The benchmark circuits are
+second order: half a magnetic layer, an electric layer, half a magnetic layer, the half layers of
+neighboring steps merged (order=2, the chapter model's trotter_order_2028).
 
 Register (arXiv:2208.12309, Eq. (pres)): g = (-1)^m i^n j^o l^(p+2q), l = -(1+i+j+k)/2, stored as
 |q p o n m> with m the least significant bit. Qubit order inside a link is [m, n, o, p, q]; the state
@@ -563,8 +565,9 @@ def trotter_circuit(n_links: int, plaqs, theta_e: float, theta_b: float, steps: 
                     n_workspace: int = 2, uncompute: str = "lly", f: dict | None = None) -> QuantumCircuit:
     """`steps` Trotter steps on `n_links` links with the plaquettes `plaqs` (tuples of link indices).
     Qubits: 5 per link, then `n_workspace` ancillas (even, >= 2), used in pairs by the electric term.
-    order=1: electric layer then magnetic layer, the count the chapter model uses for a step.
-    order=2: symmetric step, steps + 1 magnetic layers in all."""
+    order=1: electric layer then magnetic layer.
+    order=2: symmetric step, steps + 1 magnetic layers in all, the first and the last at half angle. This is the
+    chapter model's step (trotter_order_2028 = 2) and the step of the stored benchmark files."""
     if n_workspace < 2 or n_workspace % 2:
         raise ValueError("n_workspace must be even and at least 2")
     qc = QuantumCircuit(LINK_QUBITS * n_links + n_workspace)
@@ -603,17 +606,19 @@ def magnetic_layer(L: int, theta_b: float, uncompute: str = "lly") -> QuantumCir
 # The 2028 benchmark of Chapter 5. Lattice and step sizes are read from the chapter model in count.py;
 # the values here are the generator defaults and are checked against the model there.
 BENCHMARK = dict(L=4, a_s_fm=0.2, dt_first_fm=0.045, dt_full_fm=0.025, steps_first=1, steps_full=6,
-                 n_workspace=16)
+                 n_workspace=16, order=2)
 G2_PLACEHOLDER = 1.0   # the chapter does not fix g^2 for the 2028 benchmark; counts do not depend on it
 
 
-def benchmark_circuit(tier: str = "first", order: int = 1, uncompute: str = "lly",
+def benchmark_circuit(tier: str = "first", order: int | None = None, uncompute: str = "lly",
                       n_workspace: int | None = None, g2: float = G2_PLACEHOLDER) -> QuantumCircuit:
-    """The 4^2 benchmark: tier="first" is one step of 0.045 fm/c, tier="full" six steps of 0.025 fm/c."""
+    """The 4^2 benchmark: tier="first" is one step of 0.045 fm/c, tier="full" six steps of 0.025 fm/c. The default
+    order is BENCHMARK["order"] = 2, the stored files. order=1 gives the first-order circuits."""
     b = BENCHMARK
     dt, steps = {"first": (b["dt_first_fm"], b["steps_first"]), "full": (b["dt_full_fm"], b["steps_full"])}[tier]
     theta_e, theta_b = couplings(g2, dt / b["a_s_fm"])
-    return lattice_step(b["L"], theta_e, theta_b, steps, order, n_workspace or b["n_workspace"], uncompute)
+    return lattice_step(b["L"], theta_e, theta_b, steps, order or b["order"], n_workspace or b["n_workspace"],
+                        uncompute)
 
 
 # --------------------------------------------------------------------------------------------------

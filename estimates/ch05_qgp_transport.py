@@ -20,13 +20,17 @@ table); nothing is retyped here.
 
 Card CIRC1118-2 (rev 2, 2026-11-18): the 2028 benchmark is counted from the explicit 2T link-step circuit of
 circuits/ch05_bt_link_step (CIRCUIT_2028 below: 44 Toffoli + 20 T + 13 rotations per link-step; since the ruling of
-2026-12-20 the 40 ANDs at 4 T and the 4 flag uncomputes by measurement at 0 T, 433.6 T at the six-step tolerance, was
-581.6 at 7 T). First result 1.326e4 T, full benchmark 8.326e4 T, 0.83x the 1e5-T reference count (was 1.799e4,
-1.117e5, 1.1x). The count from the
-papers' tables described above (7.995e4 and 5.052e5 since card CIRC1118-1) is the record: counting_2028 = "tables"
+2026-12-20 the 40 ANDs at 4 T and the 4 flag uncomputes by measurement at 0 T, 434.2 T at the six-step tolerance, was
+582.2 at 7 T). Card R4-ch05-N06 (2026-12-21): the step is second order, so n steps hold n electric layers and n + 1
+magnetic layers (trotter_order_2028 = 2, extra_magnetic_layers_2028). The extra magnetic layer is 32 x 222.2 =
+7.1e3 T. First result 2.029e4 T, full benchmark 9.047e4 T, 0.90x the 1e5-T reference count. Both equal the walked
+stored benchmark files, second order since 2026-12-22 (counts.json circuit.first and circuit.full). With the
+first-order step counted until this card they were 1.326e4 and 8.326e4 (0.83x, counts.json first_order). The count from the
+papers' tables described above (1.010e5 and 5.265e5 with the extra layer, 7.995e4 and 5.052e5 without) is the record:
+counting_2028 = "tables"
 returns it and the default result carries it as tables_* intermediates. Wall times hold the tables schedule's F* at the
 circuit's 7-T count (tiers_2028), scaled by the circuit walk's T-depth and reaction-depth ratios (ruling 2026-12-20):
-19.6 s and 420.5 s (7.0 min); were 18.6 s and 402 s.
+29.7 s and 482.1 s (8.0 min). They were 19.6 s and 420.5 s (7.0 min) with the first-order step.
 
 Ruling H. Lamm 2026-12-20 (R1, R4): 4 T per AND with measured uncompute wherever a spare qubit exists
 (toffoli_convention "and"): the 2028 circuit, the 2033 FP hop, mass and HWP and the Sigma(216x3) table primitives
@@ -102,7 +106,10 @@ INPUTS AND SOURCES
   T_c^lat diagnostic (tc_diag_*)                         10 ramp energies x 100 prep-only shots (condensate read out in
                                                           the computational basis), 0.18-0.67 yr, ~6% of the first result
   m_pi = 300-400 MeV, m_pi L >= 4 target, 12^3 extension app03:51,77
-  Sigma(360x3): 12 qubits/link compiled, 11 dense          QC/discrete_gates/s1080/paper_s1080.tex:95; app03:162
+  Sigma(360x3): 12 qubits/link, 11 dense                   the published 8-qubit Sigma(36x3) register (arxiv_2405_05973)
+                                                          plus a 4-qubit label for the 10 cosets, derived in
+                                                          applications/ch05_qgp_transport/sigma360_register (card
+                                                          R4-ch05-N03, 2026-12-21). Stated at app03:162
 WHAT IS NOT DERIVED HERE
   Synthesis tolerance per rotation: ruling R-TOL (H. Lamm 2026-09-29), total synthesis error 1e-2 per
     shot, each circuit's eps_rot = sqrt(1e-2 / N_rot) with N_rot its own synthesized-rotation count
@@ -129,8 +136,9 @@ WHAT IS NOT DERIVED HERE
     the relaxation of the momentum density within t_th and the thermal variance of the prepared state are ASSUMED;
     checked only by exact evolution on toys (Z2 up to 5x3, 2T up to 2x2, Z2 + staggered fermion N = 16; internal
     study in applications/ch05_qgp_transport/eth_quench). The ramp length (one a_s) is a floor. The preparation runs at the grid step, not the state-dependent
-    fit rule (it needs energy conservation, O(dt^2), not a faithful unitary); a coarser prep step (2-5x) is an
-    UNPRICED lever (NEEDS_AUTHOR). The E-rho-OQ penalties (G8, computed 2026-10-05) and the 1e9 Gibbs prep are
+    fit rule (it needs energy conservation, O(dt^2), not a faithful unitary). A 2-5x coarser prep step is not counted
+    (quench_step_coarser, card R4-ch05-N04, 2026-12-21: the stored Trotterized toy quench shifts the mean energy by
+    0.5% at 2x and 2.9% at 5x the matched grid step and heats at 20x). The E-rho-OQ penalties (G8, computed 2026-10-05) and the 1e9 Gibbs prep are
     retired from the model with the methods (author ruling 2026-10-05; the computed values stay in NEEDS_AUTHOR).
   10x BE trim: Stated; the Sigma(72x3) block encoding does not exist yet.
   mu_B grid {0,200,400,600} MeV: Stated (ch05-mub-split, ruled option A); 1 of 4 values at mu_B=0 (4 and 12 points
@@ -213,7 +221,8 @@ R25 = "apply_log/r25_ch05.md: author rulings R1-R10 (H. Lamm 2026-10-02)"
 # Card CIRC1118-2 (rev 2, 2026-11-18): the 2028 benchmark is counted from the explicit 2T link-step circuit of
 # circuits/ch05_bt_link_step (176 qubits, verified block by block on all 24^4 plaquette configurations and recounted
 # from its QASM by a second checker). Per call and per link-step, from counts.json circuit.first.blocks (per_call,
-# calls_per_link_step); the same numbers hold at six steps. The blocks are exact for H_KS on 2T in d = 2:
+# calls_per_link_step, a link-step being one electric and one magnetic layer on one link); the same numbers hold at
+# six steps and in the first-order circuits. The blocks are exact for H_KS on 2T in d = 2:
 #   U_mul    8 Toffoli, no ancilla (the published table: 22 Toffoli, 1 ancilla)
 #   U_inv    4 Toffoli (as published)
 #   U_Tr     8 rotations (published 11)
@@ -238,6 +247,13 @@ CIRCUIT_2028 = {   # block: (cost per call, calls per link-step, term)
 # other circuit Toffolis are in place on link qubits and become AND into an idle workspace qubit + CNOT + erase.
 CIRCUIT_AND_UNCOMPUTE_2028 = {"U_mul": 0, "U_inv": 0, "U_Tr": 0, "U_F": 1, "U_phase": 2}
 COUNTINGS_2028 = ("circuit", "tables")
+# Card R4-ch05-N06 (2026-12-21): the depth ratios of the first-order circuits (counts.json first_order.first and
+# first_order.full), used when trotter_order_2028 = 1. The second-order pairs are the Assumptions fields
+# circuit_depth_ratio_first_2028 and circuit_depth_ratio_full_2028.
+CIRCUIT_DEPTH_RATIO_ORDER1_2028 = {
+    "first": (929.0106864702708 / 936.0106864702708, 986.0106864702708 / 936.0106864702708),
+    "full": (5916.461426431101 / 5963.4614264311, 6223.461426431101 / 5963.4614264311),
+}
 
 
 @dataclass(frozen=True)
@@ -282,29 +298,32 @@ class Assumptions:
                                    MEAS_LAYER_SRC)
     erasure_on_path_packed_2028: Tagged = Assumed(
         60 / 71,
-        "COMPUTED, 2028 circuit (2026-12-21): the share of in-place-AND erasures on the longest path in the circuit's "
+        "COMPUTED, first-order 2028 circuit (2026-12-21): the share of in-place-AND erasures on the longest path in the circuit's "
         "own packed schedule, 60 of the 71 in-place AND layers of the one-step path (0.85; six steps 0.75), with "
         "rotations at weight 0 so no erase hides behind one. An erase leaves the path when the next AND uses neither "
         "of its controls. step_meas_layers_2033 applies it to the low-end plaquette chain, whose table primitives the "
         "model reads as in-place ANDs like the circuit's U_mul and U_inv",
-        "circuits/ch05_bt_link_step/counts.json circuit.first.erasures_on_path.asap (count.py erasures_on_path)")
+        "circuits/ch05_bt_link_step/counts.json first_order.first.erasures_on_path.asap (count.py erasures_on_path)")
     erasure_on_path_serial_2028: Tagged = Assumed(
         785 / 1152,
-        "COMPUTED, 2028 circuit (2026-12-21): the same share with one non-Clifford gate at a time, as in the 2033 high "
+        "COMPUTED, first-order 2028 circuit (2026-12-21): the same share with one non-Clifford gate at a time, as in the 2033 high "
         "schedule: 785 of the 1152 erasures of one step (0.68; six steps 4705 of 6912, 0.68). Applied to the high-end "
         "plaquette chain",
-        "circuits/ch05_bt_link_step/counts.json circuit.first.erasures_on_path.serial (count.py erasures_on_path)")
+        "circuits/ch05_bt_link_step/counts.json first_order.first.erasures_on_path.serial (count.py erasures_on_path)")
     circuit_depth_ratio_first_2028: Tagged = Assumed(
-        (929.0106864702708 / 936.0106864702708, 986.0106864702708 / 936.0106864702708),
-        "COMPUTED, one-step circuit: (T-depth, reaction depth) over the walk before the ruling; see the six-step "
-        "field below", "circuits/ch05_bt_link_step/count.py")
+        (1292.7305065703638 / 1300.7305065703638, 1400.7305065703636 / 1300.7305065703638),
+        "COMPUTED, one-step second-order circuit: (T-depth, reaction depth) over the walk before the ruling; see the "
+        "six-step field below. Card R4-ch05-N06 (2026-12-21): the first-order pair is "
+        "CIRCUIT_DEPTH_RATIO_ORDER1_2028", "circuits/ch05_bt_link_step/count.py")
     circuit_depth_ratio_full_2028: Tagged = Assumed(
-        (5916.461426431101 / 5963.4614264311, 6223.461426431101 / 5963.4614264311),
-        "COMPUTED: circuits/ch05_bt_link_step/counts.json circuit.{first,full}: (t_depth, reaction_depth) over "
-        "t_depth_unitary_uncompute, the walk before the ruling of 2026-12-20. The measured AND uncomputes leave the "
-        "T-depth (0.9925, 0.9921); each measurement layer (128 / 768 AND uncomputes, the erase of 1152 / 6912 in-place "
-        "ANDs on their controls) adds one reaction layer (1.053, 1.044). The model's 2028 schedule (tables schedule at "
-        "the circuit's 7-T count, tiers_2028) is scaled by these; slices of 2-5 steps take this six-step pair",
+        (6302.226719297284 / 6350.226719297285, 6660.226719297289 / 6350.226719297285),
+        "COMPUTED: circuits/ch05_bt_link_step/counts.json circuit.first and circuit.full, one step and six steps: (t_depth, "
+        "reaction_depth) over t_depth_unitary_uncompute, the walk before the ruling of 2026-12-20. The measured AND "
+        "uncomputes leave the T-depth (0.9938, 0.9924); each measurement layer (128 / 768 AND uncomputes, the erase of "
+        "2304 / 8064 in-place ANDs on their controls) adds one reaction layer (1.077, 1.049). The model's 2028 "
+        "schedule (tables schedule at the circuit's 7-T count, tiers_2028) is scaled by these; slices of 2-5 steps "
+        "take this six-step pair. Card R4-ch05-N06 (2026-12-21): second-order circuits. The first-order pairs "
+        "(0.9925, 1.053) and (0.9921, 1.044) are CIRCUIT_DEPTH_RATIO_ORDER1_2028",
         "circuits/ch05_bt_link_step/count.py")
 
     # ---- 2028 box (app03:107-129) --------------------------------------------
@@ -317,6 +336,15 @@ class Assumptions:
     tc_over_sqrt_sigma: Tagged = Cited(1.12, "arxiv_0803_2128", "T_c ~ 1.12 sqrt(sigma) for 2+1D SU(2)")
     T_over_Tc_2028: Tagged = Stated(1.5, f"{TEX}:112", "T = 1.5 T_c ~ 740 MeV")
     trotter_steps_2028: Tagged = Stated(6, f"{TEX}:122", "x 6 2nd-order Trotter steps")
+    trotter_order_2028: Tagged = Stated(
+        2, f"{TEX}:68",
+        "Card R4-ch05-N06 (2026-12-21). The chapter's step is second order (2p-th order with p = 1 throughout): half "
+        "a magnetic layer, an electric layer, half a magnetic layer. The half layers of neighboring steps merge, so n "
+        "steps are n electric layers and n + 1 magnetic layers. A half layer has the T count of a full one. Until "
+        "this card the 2028 count held n magnetic layers, a first-order step. The value 1 returns that count. The "
+        "stored benchmark files of circuits/ch05_bt_link_step are the second-order circuits (counts.json "
+        "circuit.first and circuit.full). The first-order circuits are walked in counts.json first_order. The 2033 "
+        "count is not changed by the card")
     dt_over_at_2028: Tagged = Assumed(0.25, "step rule (2026-10-04, confirmed by the author 2026-12-21, G7 item, recorded in "
                                             "NEEDS_AUTHOR): the state-dependent second-order estimate (trotter_check_2028) "
                                             "at eps = 0.1 sets the step; six steps of a_t/4 reach t_max = 0.15 fm/c at "
@@ -452,9 +480,21 @@ class Assumptions:
                                "up to 2x2, Z2 + staggered fermion N = 16) relax within 0.6-2.5 / T; c = 2 pi: the "
                                "3+1D SU(2) small-lattice study of Hayata-Hidaka. ETH at the chapter's couplings on 3^3, "
                                "and the relaxation of the momentum density (a conserved density, which needs the "
-                               "average over random initial states) within t_th, are ASSUMED. Priced at the a_t/10 "
-                               "grid step (energy conservation, not a faithful unitary; a coarser prep step is an "
-                               "unpriced lever, NEEDS_AUTHOR)", ETH_KEYS)
+                               "average over random initial states) within t_th, are ASSUMED. Counted at the a_t/10 "
+                               "grid step (energy conservation, not a faithful unitary). A coarser prep step is not "
+                               "counted, see quench_step_coarser", ETH_KEYS)
+    quench_step_coarser: Tagged = Assumed(
+        (2.0, 5.0), "RECORD, not used by any count. Card R4-ch05-N04 (2026-12-21). The chapter says a 2-5x coarser "
+                    "quench step is not counted. The range is read from the stored Trotterized quench of the 4x4 Z2 "
+                    "toy (eth_quench/output/out_z2trot_4x4_h0.5.json, made by z2trot.py 4 4 0.5 20). The toy step is "
+                    "matched to the grid step by theta = omega_max dt = 0.2 (free-field omega_max a_s = 4 on the "
+                    "2^3 lattice at H_I and a step of 0.05 a_s. Toy local scale 4 J, so the matched step is 0.05/J). "
+                    "The matching is an assumption of this record. Mean energy shift over the run: -0.5% at 2x, "
+                    "-2.9% at 5x, -7.5% at 10x, heated at 20x. Matched-temperature shift: -0.8%, -4.8%, -12.4%. "
+                    "A rerun with more steps puts the onset of heating between 10x and 12x, the free-oscillator "
+                    "limit theta = 2. So 5x keeps the energy within 3% and the temperature within 5% on the toy. "
+                    "The lower end 2 is not a bound. One Z2 toy on 4x4, not the chapter's theory",
+        "applications/ch05_qgp_transport/eth_quench/coarse_step.py (output/coarse_step_summary.json)")
     quench_ramp_a_s: Tagged = Assumed(1.0, "energy tuning of the initial state by a coupling ramp of one a_s (lattice "
                                            "time unit), priced as ceil(a_s / dt) steps of the same Trotter circuit, a "
                                            "FLOOR (a single magnetic layer is the alternative). On 2T 2x2 a ramp of a "
@@ -583,14 +623,23 @@ class Assumptions:
     L_ext_small: Tagged = Stated(4, f"{TEX}:79", "the 4^3-volume extension")
     L_ext_fm: Tagged = Stated(2.3, f"{TEX}:77", "L >~ 2.3 fm; k_min ~ 3.4 T is quoted at this L")
     sigma360_order: Tagged = Stated(1080, f"{TEX}:87", "Sigma(360x3): ceil(log2 1080) = 11 qubits/link dense")
-    sigma360_qubits_compiled: Tagged = Cited(12, "QC/discrete_gates/s1080/paper_s1080.tex:95",
-                                             "'This presentation requires ~12 qubits'; not in groups.py (no S360x3 entry)")
+    sigma360_qubits_compiled: Tagged = Assumed(
+        12, "Card R4-ch05-N03 (2026-12-21). Derived count, not a printed one. Sigma(360x3) has 1080 elements and "
+            "holds Sigma(36x3) (108 elements) as a subgroup of index 10. Each element is one of 10 coset "
+            "representatives times a Sigma(36x3) element. The Sigma(36x3) factor uses the published 8-qubit register "
+            "of arxiv_2405_05973 (indices 2 + 2 + 2 + 2). The coset label takes ceil(log2 10) = 4 qubits. 8 + 4 = 12. "
+            "The script builds the group from the generators of arXiv:1307.5308 and checks that the ordered product "
+            "gives all 1080 elements once. No published paper builds Sigma(360x3) primitive gates on this register. "
+            "The source until this card was an unpublished draft. Not in groups.py (no S360x3 entry)",
+        "applications/ch05_qgp_transport/sigma360_register/derive.py (register.json), arxiv_2405_05973")
     lanl_lq: Tagged = Cited(36000, "Baertschi2024LANL", "36,000-LQ estimate for physical-mass QGP")
 
     def __post_init__(self):
         for name in ("L_2028", "L_2033", "trotter_steps_2028", "n_stag", "n_c"):
             if getattr(self, name).lo <= 0:
                 raise ValueError(f"{name} must be positive")
+        if self.trotter_order_2028.value not in (1, 2):
+            raise ValueError("trotter_order_2028 must be 1 or 2")
         for name in ("anc_2028", "anc_2033", "m_pi_MeV", "eta_s_hydro_range", "quench_c", "Tc_lat_2033_MeV"):
             v = getattr(self, name)
             if not v.is_range or v.lo > v.hi:
@@ -825,18 +874,32 @@ def circuit_rotations_per_link_step_2028() -> float:
     return sum(n * pc.n_rot for pc, n, _ in CIRCUIT_2028.values())
 
 
-def circuit_link_step_primitives_2028(a: Assumptions, links: int, steps: float, eps: float
-                                      ) -> tuple[tuple[Primitive, ...], dict]:
+def extra_magnetic_layers_2028(a: Assumptions, steps: float) -> int:
+    """Magnetic layers of a 2028 shot beyond one per step (card R4-ch05-N06, 2026-12-21). A second-order step is
+    half a magnetic layer, an electric layer, half a magnetic layer. Over n merged steps that is n electric and
+    n + 1 magnetic layers, so the answer is 1 at trotter_order_2028 = 2 and 0 at 1 or with no step."""
+    return 1 if (steps > 0 and int(a.trotter_order_2028.lo) == 2) else 0
+
+
+def circuit_magnetic_rotations_per_link_2028() -> float:
+    """Synthesized rotations per link in one magnetic layer of the explicit circuit: 4 = 8/2 (U_Tr)."""
+    return sum(n * pc.n_rot for pc, n, term in CIRCUIT_2028.values() if term == "magnetic")
+
+
+def circuit_link_step_primitives_2028(a: Assumptions, links: int, steps: float, eps: float,
+                                      extra_magnetic: int = 0) -> tuple[tuple[Primitive, ...], dict]:
     """The per-shot Primitives of the explicit circuit (card CIRC1118-2): each block of CIRCUIT_2028 at its calls per
     link-step x links x steps, Toffolis at the report convention and rotations at the full fit, as
-    link_step_primitives does for the tables. Returns (primitives, per-link-step pieces)."""
+    link_step_primitives does for the tables. `extra_magnetic` adds that many magnetic layers (card R4-ch05-N06).
+    Returns (primitives, per-link-step pieces)."""
     conv = a.toffoli_convention.value
     prims, per = [], {"magnetic": 0.0, "electric": 0.0}
     for name, (pc, n, term) in CIRCUIT_2028.items():
         t_each = pc.t_report(eps, conv)
         if conv == "and":
             t_each -= CIRCUIT_AND_UNCOMPUTE_2028[name] * T_PER_TOFFOLI[conv]     # measured uncompute, 0 T
-        prims.append(Primitive(f"{name}_circuit", n * links * steps, t_each, pc.status, pc.src,
+        layers = steps + (extra_magnetic if term == "magnetic" else 0)
+        prims.append(Primitive(f"{name}_circuit", n * links * layers, t_each, pc.status, pc.src,
                                f"{term} term, explicit circuit: {n:g}/link-step; {pc.note} (card CIRC1118-2)"))
         per[term] += n * t_each
     pieces = dict(magnetic_per_link=per["magnetic"], electric_per_link=per["electric"],
@@ -851,7 +914,8 @@ def circuit_link_step_primitives_2028(a: Assumptions, links: int, steps: float, 
 def evolution_2028(a: Assumptions, steps: int, counting: str | None = None) -> dict:
     """The 2028 pure-gauge evolution of `steps` Trotter steps at its own R-TOL tolerance (one shot). `counting`:
     'circuit' (the explicit link-step circuit, card CIRC1118-2) or 'tables' (the papers' gate tables); default
-    Assumptions.counting_2028."""
+    Assumptions.counting_2028. Card R4-ch05-N06 (2026-12-21): at trotter_order_2028 = 2 the shot holds `steps`
+    electric layers and `steps` + 1 magnetic layers (extra_magnetic_layers_2028), in both countings."""
     counting = counting or a.counting_2028.value
     if counting not in COUNTINGS_2028:
         raise ValueError(f"counting must be one of {COUNTINGS_2028}")
@@ -859,22 +923,30 @@ def evolution_2028(a: Assumptions, steps: int, counting: str | None = None) -> d
     L, d = int(a.L_2028.lo), int(a.dim_2028.lo)
     links = n_links(L, d)
     if steps <= 0:
-        return dict(steps=0, t=0.0, eps=None, t_rot=None, n_rot=0.0, prims=(), pc=None, links=links, counting=counting)
+        return dict(steps=0, t=0.0, eps=None, t_rot=None, n_rot=0.0, prims=(), pc=None, links=links, counting=counting,
+                    extra_magnetic=0)
+    x = extra_magnetic_layers_2028(a, steps)
     if counting == "circuit":
-        n_rot = circuit_rotations_per_link_step_2028() * links * steps
+        n_rot = (circuit_rotations_per_link_step_2028() * steps + circuit_magnetic_rotations_per_link_2028() * x) * links
     else:
-        n_rot = rotations_per_link_step(a, gk, d, hop=False) * links * steps
+        mag_rot = sum(PRIMCOST[ham_for(a, gk)][p](d) * GROUPS[gk].primitives[p].rot for p in MAGNETIC)
+        n_rot = (rotations_per_link_step(a, gk, d, hop=False) * steps + mag_rot * x) * links
     eps = eps_rot_for(n_rot, a.eps_syn.lo)
     if counting == "circuit":
-        prims, pc = circuit_link_step_primitives_2028(a, links, float(steps), eps)
+        prims, pc = circuit_link_step_primitives_2028(a, links, float(steps), eps, extra_magnetic=x)
     else:
         # the tables record stays in the papers' own convention, 7 T per Toffoli (ruling 2026-12-20 moves the box,
         # which is the circuit's count, not the record)
         from dataclasses import replace as _replace
         a7 = _replace(a, toffoli_convention=Cited("textbook", "the papers' own convention (tables record)"))
         prims, pc = link_step_primitives(a7, gk, d, links, float(steps), eps)
-    return dict(steps=steps, t=links * pc["per_link"] * steps, eps=eps, t_rot=t_per_rotation(eps), n_rot=n_rot,
-                prims=prims, pc=pc, links=links, counting=counting)
+        if x:   # the magnetic primitives of link_step_primitives come first, one per name in MAGNETIC
+            assert all(q.name.startswith(m_) for q, m_ in zip(prims, MAGNETIC))
+            prims = tuple(_replace(q, count=q.count * (steps + x) / steps) for q in prims[:len(MAGNETIC)]) \
+                + prims[len(MAGNETIC):]
+    return dict(steps=steps, t=links * (pc["per_link"] * steps + pc["magnetic_per_link"] * x), eps=eps,
+                t_rot=t_per_rotation(eps), n_rot=n_rot, prims=prims, pc=pc, links=links, counting=counting,
+                extra_magnetic=x)
 
 
 def evolution_2033(a: Assumptions, steps: int) -> dict:
@@ -894,12 +966,46 @@ def evolution_2033(a: Assumptions, steps: int) -> dict:
 # T-depth schedules from factory.json (Ch. 5; scratchpad factories/ch05_depth_v2.py). A Toffoli is one T layer (its
 # seven pi/8 rotations commute); a synthesized rotation is t_rot layers. Toffoli and rotation counts come from groups.py;
 # the numbers below are the schedule (tree depth, packing width, color classes / hop rounds) of that analysis.
+# Card R4-ch05-N01 (2026-12-21): neither file exists any more. The source of each SCHED_2033 constant is recorded in
+# SCHED_2033_SOURCE below, from applications/ch05_qgp_transport/depth_schedule/derive_sched_2033.py (sched_2033.json).
 # mul_tree: factory.json's 8 sequential U_mul was a tree over 12 U_mul per plaquette (the printed table, d = 2 and 3);
 # at the circuits' 6 per plaquette (card CIRC1118-1) the same tree is 4 sequential. DERIVED HERE.
 SCHED_2028 = dict(classes_lo=2, classes_hi=4, mul_tree=4, tof_width=3, inv_layers=2, tr_rot_layers=3,
                   fft_tof_width=2, fft_rot_width=5)
 SCHED_2033 = dict(classes_lo=5, classes_hi=11, hop_rounds_lo=7, hop_rounds_hi=17, mul_tree=4, tof_width=7,
                   inv_width=4, tr_rot_layers_lo=2, fft_tof_width=3, rot_width=9, n_fields_parallel=3)
+# Card R4-ch05-N01 (2026-12-21): where each constant of SCHED_2033 comes from. The values are those of SCHED_2033 and
+# were not changed by the card. The wall times use the high schedule, so they rest on classes_hi and hop_rounds_hi.
+_SCHED_SCRIPT = "applications/ch05_qgp_transport/depth_schedule/derive_sched_2033.py (sched_2033.json)"
+_SCHED_NONE = "no derivation on record, card R4-ch05-N01, 2026-12-21"
+_SCHED_WIDTH = (_SCHED_NONE + ". A packing width inside the primitive gate circuits, which are not in the repository. "
+                "It enters the low schedule only, not the wall times")
+SCHED_2033_SOURCE: dict[str, Tagged] = dict(
+    classes_lo=Assumed(5, "Re-derived, differs (card R4-ch05-N01, 2026-12-21). The fewest classes of plaquettes that "
+                          "share no link is 6 on the 3^3 lattice the schedule was built on (at most 15 plaquettes "
+                          "share no link) and 4 on the present 2^3 lattice. The 5 is kept. Low schedule only",
+                       _SCHED_SCRIPT),
+    hop_rounds_lo=Assumed(7, "Re-derived (card R4-ch05-N01, 2026-12-21). The fewest rounds of hops that share no site "
+                             "is 7 on the 3^3 lattice the schedule was built on, which agrees. It is 6 on the present "
+                             "2^3 lattice. The 7 is kept. Low schedule only", _SCHED_SCRIPT),
+    mul_tree=Assumed(4, "Re-derived, agrees (card R4-ch05-N01, 2026-12-21). 6 U_mul per plaquette are 3 to multiply "
+                        "the four links and 3 to undo. A binary tree over four factors has depth 2, so 4 run in "
+                        "sequence", _SCHED_SCRIPT),
+    n_fields_parallel=Assumed(3, "Re-derived, agrees (card R4-ch05-N01, 2026-12-21). The staggered fields of a hop, "
+                                 "n_stag", _SCHED_SCRIPT),
+    classes_hi=Assumed(11, _SCHED_NONE + ". The step structure only bounds it between 4 (the fewest classes) and 24 "
+                           "(one plaquette at a time) on the 2^3 lattice. Where it sits was a workspace choice of the "
+                           "lost analysis on 3^3. Sets the wall times", _SCHED_SCRIPT),
+    hop_rounds_hi=Assumed(17, _SCHED_NONE + ". The step structure bounds it between 6 and 24 on the 2^3 lattice. The "
+                              "model's own hop workspace (283 qubits, the whole 2033 ancilla) holds one hop at a "
+                              "time, which is 24 rounds. At 24 the first result is 4.2-12.3 yr in place of 3.2-9.3 yr. "
+                              "The 17 is kept until the author rules. Sets the wall times", _SCHED_SCRIPT),
+    tof_width=Assumed(7, _SCHED_WIDTH),
+    inv_width=Assumed(4, _SCHED_WIDTH),
+    tr_rot_layers_lo=Assumed(2, _SCHED_WIDTH),
+    fft_tof_width=Assumed(3, _SCHED_WIDTH),
+    rot_width=Assumed(9, _SCHED_WIDTH),
+)
 
 
 def step_depth_2028(a: Assumptions, t_rot: float) -> tuple[float, float]:
@@ -908,6 +1014,13 @@ def step_depth_2028(a: Assumptions, t_rot: float) -> tuple[float, float]:
     high: 4 classes of serial plaquette chains. Both run ceil(64 / (w / 2)) rounds of U_FFT (2 ancilla each).
     At w = 64 this is factory.json's low 628 / 'mid' 3882 per step. factory.json's printed-LQ case (w = 2, one
     primitive at a time, F* = 1.5) is its own schedule and is not reproduced here."""
+    mag, ele = step_depth_parts_2028(a, t_rot)
+    return (mag[0] + ele[0], mag[1] + ele[1])
+
+
+def step_depth_parts_2028(a: Assumptions, t_rot: float) -> tuple[tuple[float, float], tuple[float, float]]:
+    """The two parts of step_depth_2028: the magnetic layer (plaquette classes) and the electric layer (U_FFT
+    rounds), each (low, high). Card R4-ch05-N06 (2026-12-21): a second-order shot holds one more magnetic layer."""
     g = GROUPS[a.group_2028.value].primitives
     mul, inv, tr, fft = g["U_mul"], g["U_inv"], g["U_Tr"], g["U_FFT"]
     L, d = int(a.L_2028.lo), int(a.dim_2028.lo)
@@ -918,7 +1031,17 @@ def step_depth_2028(a: Assumptions, t_rot: float) -> tuple[float, float]:
     fft_lo = fft.toffoli / S["fft_tof_width"] + fft.n_rot / S["fft_rot_width"] * t_rot
     plaq_hi = 6 * mul.toffoli + 6 * inv.toffoli + tr.n_rot * t_rot   # one plaquette chain: 6 U_mul, 6 U_inv, 1 U_Tr
     fft_hi = fft.toffoli + fft.n_rot * t_rot
-    return (S["classes_lo"] * plaq_lo + rounds * fft_lo, S["classes_hi"] * plaq_hi + rounds * fft_hi)
+    return ((S["classes_lo"] * plaq_lo, S["classes_hi"] * plaq_hi), (rounds * fft_lo, rounds * fft_hi))
+
+
+def shot_depth_2028(a: Assumptions, steps: int, t_rot: float) -> tuple[float, float]:
+    """T-depth (low, high) of a 2028 shot of `steps` steps in the tables schedule: `steps` steps of step_depth_2028
+    and the extra magnetic layer of a second-order shot (card R4-ch05-N06, 2026-12-21)."""
+    if steps <= 0:
+        return (0.0, 0.0)
+    mag, ele = step_depth_parts_2028(a, t_rot)
+    x = extra_magnetic_layers_2028(a, steps)
+    return tuple((steps + x) * mag[k] + steps * ele[k] for k in (0, 1))
 
 
 def rus_in_flight_2028(a: Assumptions) -> dict:
@@ -1061,11 +1184,14 @@ def tiers_2028(a: Assumptions, counting: str | None = None) -> dict:
     slices = []
     for j in range(n_full + 1):
         e = evolution_2028(a7, j, "tables")
-        dep = tuple(j * x for x in step_depth_2028(a, e["t_rot"])) if j else (0.0, 0.0)
+        dep = shot_depth_2028(a, j, e["t_rot"])
         rdep = dep
         if counting == "circuit" and j:
             ec = evolution_2028(a, j, "circuit")
-            r_t, r_r = (a.circuit_depth_ratio_first_2028 if j == 1 else a.circuit_depth_ratio_full_2028).value
+            if int(a.trotter_order_2028.lo) == 2:
+                r_t, r_r = (a.circuit_depth_ratio_first_2028 if j == 1 else a.circuit_depth_ratio_full_2028).value
+            else:   # the first-order circuits' own walks (card R4-ch05-N06)
+                r_t, r_r = CIRCUIT_DEPTH_RATIO_ORDER1_2028["first" if j == 1 else "full"]
             dep7 = tuple(x * evolution_2028(a7, j, "circuit")["t"] / e["t"] for x in dep)
             dep, rdep = tuple(x * r_t for x in dep7), tuple(x * r_r for x in dep7)
             e = ec
@@ -1242,9 +1368,10 @@ TABLES_RECORD_2028 = (
     "t_first_result_shot_2028", "t_per_slice_2028", "shot_time_2028_s", "wall_first_result_2028_s",
     "wall_time_2028_s", "t_depth_per_shot", "quench_first_result_shot_2028", "quench_first_result_over_rfi_2028")
 # the explicit circuit's own T-depth, as soon as possible on its 176 qubits with no limit on rotations in flight
-# (counts.json circuit.{first,full}.t_depth). Record only: the register holds 8 synthesis ancillas, not one per
+# (counts.json t_depth_unitary_uncompute). Record only: the register holds 8 synthesis ancillas, not one per
 # rotation of that schedule, so the walls do not use it.
-CIRCUIT_ASAP_T_DEPTH_2028 = {1: 936.0106864702708, 6: 5963.4614264311}
+CIRCUIT_ASAP_T_DEPTH_2028 = {1: 1300.7305065703638, 6: 6350.226719297285}   # the stored second-order files (circuit.first, circuit.full)
+CIRCUIT_ASAP_T_DEPTH_ORDER1_2028 = {1: 936.0106864702708, 6: 5963.4614264311}   # first-order circuits (first_order, card R4-ch05-N06)
 
 
 def _model_2028(a: Assumptions, counting: str | None = None) -> Result:
@@ -1265,9 +1392,11 @@ def _model_2028(a: Assumptions, counting: str | None = None) -> Result:
     n_rot, eps, breakdown, pc = ev["n_rot"], ev["eps"], ev["prims"], ev["pc"]
     t_link_step = pc["per_link"]
     t_per_step = links * t_link_step
-    t_shot = t_per_step * steps
+    x_mag = ev["extra_magnetic"]                    # 1: the second-order shot's extra magnetic layer (R4-ch05-N06)
+    t_extra = links * pc["magnetic_per_link"] * x_mag
+    t_shot = ev["t"]                                # steps x t_per_step + the extra magnetic layer
     t_max = steps * dt
-    steps_in_rfi = a.rfi_2028_t.lo / t_per_step
+    steps_in_rfi = (a.rfi_2028_t.lo - t_extra) / t_per_step
 
     Tc = a.tc_over_sqrt_sigma.lo * a.sqrt_sigma_MeV.lo
     T = a.T_over_Tc_2028.lo * Tc
@@ -1309,7 +1438,11 @@ def _model_2028(a: Assumptions, counting: str | None = None) -> Result:
         "qubits_per_link_2028": g.link_qubits,          # 5
         "gauge_qubits_2028": gq,                        # 160
         "lq_2028_lo": lq[0], "lq_2028_hi": lq[1],       # 185, 186 (160 + 1-2 Hadamard + 16 workspace, R10, + 8 synthesis ancillas, CIRC1118-3)
-        "n_rot_per_link_step_2028": n_rot / (links * steps),     # 89.5 = 6 x 0 + 3 x 0 + 11/2 + 2 x 42
+        "n_rot_per_link_step_2028": (circuit_rotations_per_link_step_2028() if counting == "circuit"
+                                     else rotations_per_link_step(a, gk, d, hop=False)),   # 13 (tables 89.5), one step
+        "trotter_order_2028": int(a.trotter_order_2028.lo),      # 2 (card R4-ch05-N06)
+        "extra_magnetic_layers_2028": x_mag,                     # 1: n steps hold n + 1 magnetic layers
+        "t_extra_magnetic_layer_2028": t_extra,                  # 7.1e3 T, the 32 links' extra magnetic layer
         "n_rot_per_shot_2028": n_rot,                   # 17,184 synthesized rotations in one shot (R-TOL)
         "eps_rot_2028": eps,                            # 7.628e-4 = sqrt(1e-2 / 17184)
         "synthesis_error_per_shot_2028": n_rot * eps ** 2,       # 1e-2 (R-TOL budget, randomized synthesis)
@@ -1329,7 +1462,7 @@ def _model_2028(a: Assumptions, counting: str | None = None) -> Result:
         "per_step_cut_needed_2028": t_shot / a.rfi_2028_t.lo,   # 5.94: ">= 5.9x" (ruling (b), at E20)
         "levers_close_2028_lo": a.per_step_cut_levers.lo >= t_shot / a.rfi_2028_t.lo,   # False: 3x does not
         "levers_close_2028_hi": a.per_step_cut_levers.hi >= t_shot / a.rfi_2028_t.lo,   # True: 10x does
-        "steps_within_rfi_2028": steps_in_rfi,          # 1.01: "1e5 T buys a single step" (app03:74)
+        "steps_within_rfi_2028": steps_in_rfi,          # 6.69: six steps and the extra magnetic layer fit 1e5 T (tables 0.94)
         "t_max_within_rfi_fm": math.floor(steps_in_rfi) * dt,                        # 0.025 fm/c (rule step a_t/4)
         "t_max_within_rfi_at_dt_over_10_fm": math.floor(steps_in_rfi) * a.dt_over_at_2033.lo * a.a_t_fm.lo,  # 0.01
         "dt_2028_fm": dt,                               # 0.025 (step rule; was 0.1)
@@ -1397,34 +1530,39 @@ def _model_2028(a: Assumptions, counting: str | None = None) -> Result:
         # card CIRC1118-2: the explicit circuit's counts, and the tables count as the record beside them
         rec = _model_2028(a, "tables")
         ri = rec.intermediates
+        asap = CIRCUIT_ASAP_T_DEPTH_2028 if x_mag else CIRCUIT_ASAP_T_DEPTH_ORDER1_2028
         inter.update({f"tables_{k}": ri[k] for k in TABLES_RECORD_2028})
         inter.update({
             "n_toffoli_per_link_step_2028": pc["n_toffoli_per_link"],       # 44 (tables: 106)
             "n_t_fixed_per_link_step_2028": pc["n_t_fixed_per_link"],       # 20 exact T, in the irrep-sorting transform
             "n_and_uncompute_per_link_step_2028": pc["n_and_uncompute_per_link"],   # 4 measured flag uncomputes, 0 T
-            "tables_hard_ops_2028": rec.hard_ops,                           # (7.995e4, 5.052e5)
-            "circuit_over_tables_2028": (first["t_max"] / rec.hard_ops[0], t_shot / rec.hard_ops[1]),   # 0.225, 0.221
-            "tables_over_circuit_2028": rec.hard_ops[1] / t_shot,           # 4.52: the full benchmark
-            "circuit_asap_t_depth_2028": (CIRCUIT_ASAP_T_DEPTH_2028[1], CIRCUIT_ASAP_T_DEPTH_2028[6]),   # record
-            "circuit_asap_f_star_2028": (first["t_max"] / CIRCUIT_ASAP_T_DEPTH_2028[1],
-                                         t_shot / CIRCUIT_ASAP_T_DEPTH_2028[6]),                       # 19.2, 18.7
+            "tables_hard_ops_2028": rec.hard_ops,                           # (1.010e5, 5.265e5)
+            "circuit_over_tables_2028": (first["t_max"] / rec.hard_ops[0], t_shot / rec.hard_ops[1]),   # 0.201, 0.172
+            "tables_over_circuit_2028": rec.hard_ops[1] / t_shot,           # 5.82: the full benchmark
+            "circuit_asap_t_depth_2028": (asap[1], asap[6]),                 # record
+            "circuit_asap_f_star_2028": (first["t_max"] / asap[1], t_shot / asap[6]),   # 15.6, 14.2
         })
     notes_circuit = (
         "Card CIRC1118-2 (rev 2): counted from the explicit link-step circuit (circuits/ch05_bt_link_step). Per "
         "link-step 44 Toffoli + 20 T + 13 rotations: magnetic 3 U_mul (8 Toffoli) + 3 U_inv (4 Toffoli) + U_Tr/2 (8 "
         "rotations), electric 2 irrep-sorting transforms (2 Toffoli + 10 T + 2 rotations) + 1 U_phase (4 Toffoli + 5 "
-        "rotations). At the six-step tolerance (2,496 rotations, eps 2.002e-3, 19.51 T each) 330.0 + 251.6 = 581.6 T; "
-        "the chapter prints 3.3e2 + 2.5e2 = 5.8e2.",
+        "rotations). At the six-step tolerance (2,624 rotations, eps 1.952e-3, 19.55 T each) 330.2 + 252.0 = 582.2 T "
+        "at 7 T per Toffoli.",
         "Ruling 2026-12-20: 4 T per AND; the 36 in-place Toffolis as AND into an idle workspace qubit + CNOT + measured "
-        "erase, the 4 flag uncomputes by measurement at 0 T: 222.0 + 211.6 = 433.6 T per link-step. "
-        "First result 1.326e4 T (one step at its own tolerance); full benchmark 8.326e4 T (six steps), 0.83x the 1e5-T "
-        "reference count (were 1.799e4 and 1.117e5 at 7 T). The tables count (tables_* intermediates, at the papers' 7 T) is 7.995e4 and "
-        "5.052e5; the circuit is 0.166 and 0.165 of it.",
+        "erase, the 4 flag uncomputes by measurement at 0 T: 222.2 + 212.0 = 434.2 T per link-step. "
+        "Card R4-ch05-N06 (2026-12-21): the step is second order, so n steps hold n electric layers and n + 1 magnetic "
+        "layers. The extra magnetic layer is 32 x 222.2 = 7.1e3 T. "
+        "First result 2.029e4 T (one step at its own tolerance). Full benchmark 9.047e4 T (six steps), 0.90x the 1e5-T "
+        "reference count. Both equal the walked stored benchmark files (counts.json circuit.first, circuit.full). With the "
+        "first-order step they were 1.326e4 and 8.326e4. Six steps fit 1e5 T and seven do not (1.047e5). The tables "
+        "count (tables_* intermediates, at the papers' 7 T, with the extra layer) is 1.010e5 and 5.265e5. The circuit "
+        "is 0.201 and 0.172 of it.",
         "Box prints 186 LQ = 32 x 5 + 1-2 Hadamard + 16 workspace + 8 synthesis ancillas (CIRC1118-3); the range is 185-186.",
         "Walls: each timeslice's T-depth is the tables schedule's scaled by the 7-T T ratio, then by the circuit walk's "
-        "T-depth (0.99) and reaction-depth (1.04-1.05) ratios (ruling 2026-12-20). F* = N_T / D_T = 7.2 at the high "
-        "schedule, so every shot pays its reaction depth: first result 19.6 s, full benchmark 420.5 s = 7.0 min, serial "
-        "on one machine. The circuit's own as-soon-as-possible T-depth (936 for one step before the ruling, F* = 14 "
+        "T-depth (0.99) and reaction-depth (1.05-1.08) ratios (ruling 2026-12-20). F* = N_T / D_T = 7.3 at the high "
+        "schedule, so every shot pays its reaction depth: first result 29.7 s, full benchmark 482.1 s = 8.0 min, serial "
+        "on one machine (19.6 s and 420.5 s with the first-order step, card R4-ch05-N06). The circuit's own "
+        "as-soon-as-possible T-depth (1301 for one second-order step before the ruling, F* = 16 "
         "now) needs more than 8 rotations in flight and is a record only.",
     )
     notes = notes_circuit if counting == "circuit" else (
@@ -2149,11 +2287,13 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
-    "2028": Published(lq=(186, 186), hard_ops=(1.3e4, 8.3e4),   # ruling 2026-12-20 (4 T per AND, measured flag uncompute): was (1.8e4, 1.1e5). CIRC1118-2: the explicit circuit; the tables count was (8.0e4, 5.1e5) (CIRC1118-1; (9.5e4, 5.9e5) before). CIRC1118-3: lq was (178, 178)
+    "2028": Published(lq=(186, 186), hard_ops=(2.0e4, 9.0e4),   # card R4-ch05-N06 (2026-12-21, second-order step): was (1.3e4, 8.3e4). ruling 2026-12-20 (4 T per AND, measured flag uncompute): was (1.8e4, 1.1e5). CIRC1118-2: the explicit circuit; the tables count was (8.0e4, 5.1e5) (CIRC1118-1; (9.5e4, 5.9e5) before). CIRC1118-3: lq was (178, 178)
                       src="app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas "
-                          "(card CIRC1118-3); per-shot T 'first result 1.3e4 (one step); full benchmark 8.3e4 (six steps)', "
+                          "(card CIRC1118-3); per-shot T 'first result 2.0e4 (one step); full benchmark 9.0e4 (six steps)', "
                           "each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T "
-                          "per AND (ruling 2026-12-20). Exact 1.326e4 / 8.326e4; tol 0.05 covers the rounding and 185-186.",
+                          "per AND (ruling 2026-12-20) with the second-order step (card R4-ch05-N06, 2026-12-21). Exact "
+                          "2.029e4 / 9.047e4; tol 0.05 covers the rounding and 185-186. Until the chapter is regenerated "
+                          "it prints the first-order 1.3e4 / 8.3e4.",
                       rel_tol=0.05),
     "2033": Published(lq=(619, 619), hard_ops=(1.7e9, 6.3e9),   # 2026-12-21 (arXiv:2612.19261 hop): was (436, 536), (1.7e9, 6.2e9); ruling 2026-12-20 (4 T per AND, U_FFT at 7): was (2.3e9, 8.4e9); CIRC1118-1: was (2.5e9, 9.4e9)
                       src="app03:2033 box (staggered ruling 2026-11-13: periodic staggered fields need an even side, "

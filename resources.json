@@ -303,11 +303,11 @@
     186
    ],
    "t": [
-    13257.555581173463,
-    13257.555581173463
+    20293.55659290464,
+    20293.55659290464
    ],
    "codesign": false,
-   "src": "app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result 1.3e4 (one step); full benchmark 8.3e4 (six steps)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T per AND (ruling 2026-12-20). Exact 1.326e4 / 8.326e4; tol 0.05 covers the rounding and 185-186.",
+   "src": "app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result 2.0e4 (one step); full benchmark 9.0e4 (six steps)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T per AND (ruling 2026-12-20) with the second-order step (card R4-ch05-N06, 2026-12-21). Exact 2.029e4 / 9.047e4; tol 0.05 covers the rounding and 185-186. Until the chapter is regenerated it prints the first-order 1.3e4 / 8.3e4.",
    "group": "2T",
    "lattice": "4^2",
    "shots": 2000.0,
@@ -316,17 +316,17 @@
   {
    "ch": 5,
    "era": "2028",
-   "label": "2+1D SU(2)->2T, 4^2, pure gauge, full benchmark to t_max=0.15 fm/c (0.83x the 1e5-T reference count)",
+   "label": "2+1D SU(2)->2T, 4^2, pure gauge, full benchmark to t_max=0.15 fm/c (0.90x the 1e5-T reference count)",
    "lq": [
     185,
     186
    ],
    "t": [
-    83255.27166807577,
-    83255.27166807577
+    90469.32468369987,
+    90469.32468369987
    ],
    "codesign": false,
-   "src": "app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result 1.3e4 (one step); full benchmark 8.3e4 (six steps)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T per AND (ruling 2026-12-20). Exact 1.326e4 / 8.326e4; tol 0.05 covers the rounding and 185-186.",
+   "src": "app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result 2.0e4 (one step); full benchmark 9.0e4 (six steps)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T per AND (ruling 2026-12-20) with the second-order step (card R4-ch05-N06, 2026-12-21). Exact 2.029e4 / 9.047e4; tol 0.05 covers the rounding and 185-186. Until the chapter is regenerated it prints the first-order 1.3e4 / 8.3e4.",
    "group": "2T",
    "lattice": "4^2",
    "shots": 7000.0,
@@ -439,12 +439,12 @@
    "lattice": "3^3",
    "observable": "Im V(r = a, T) from singlet survival (kappa as byproduct)",
    "shots_per_T": [
-    653,
-    653
+    292,
+    292
    ],
    "wall_time_s_first_result": [
-    4342161,
-    7419847
+    1938164,
+    3311918
    ],
    "note": "R7 first-result row; s648: Sigma(216x3) (11 qubits/link, arxiv_2611_08161) with H_I as Ch. 5's 2033 box, all primitives compiled in that paper; q1 (ruling B): medium quench-prepared from the electric vacuum (20-step coupling ramp + c/T thermalization, c = 2-2 pi, 90-282 steps) before the sources enter, ETH / typicality assumed; 5.9-16x the 1e9-T limit, stated; step rule on the improved free dispersion (85 / 240 dipole steps); t = 0.5 and 1 fm/c, each shot at its own time; shots binomial on P_s, no estimator penalty; measures P_s, not |W|^2 (J4)"
   },

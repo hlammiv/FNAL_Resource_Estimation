@@ -22,7 +22,8 @@ python3 summarize.py <outdir> > results.json
   mutant is caught here when the regeneration stops or a test fails.
 
 Run of 2026-12-20, in `results.json`. M00 passes both checks. All 17 mutants are caught in (b),
-and 16 of them in (a).
+and 16 of them in (a). The run was repeated on 2026-12-22, after the Ch. 5 files were rebuilt with
+a second-order step, and gave the same `results.json`.
 
 | id | edit | caught in (a) | caught in (b) |
 |---|---|---|---|

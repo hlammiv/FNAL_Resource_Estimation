@@ -1,0 +1,647 @@
+{
+ "card": "R4-ch05-N01",
+ "date": "2026-12-21",
+ "command": "python applications/ch05_qgp_transport/depth_schedule/derive_sched_2033.py",
+ "model_sched_2033": {
+  "classes_lo": 5,
+  "classes_hi": 11,
+  "hop_rounds_lo": 7,
+  "hop_rounds_hi": 17,
+  "mul_tree": 4,
+  "tof_width": 7,
+  "inv_width": 4,
+  "tr_rot_layers_lo": 2,
+  "fft_tof_width": 3,
+  "rot_width": 9,
+  "n_fields_parallel": 3
+ },
+ "lattice_schedule_was_built_on": {
+  "L": 3,
+  "d": 3,
+  "n_sites": 27,
+  "n_links": 81,
+  "n_plaquettes": 81,
+  "plaquette_classes": {
+   "plaquettes_per_link": 4,
+   "lower_bound_clique": 4,
+   "lower_bound_packing": 5,
+   "largest_class": 15,
+   "lower_bound_largest_class": 6,
+   "fewest_classes": 6,
+   "found_at_lower_bound": true,
+   "class_sizes": [
+    15,
+    14,
+    13,
+    13,
+    13,
+    13
+   ],
+   "classes": [
+    0,
+    4,
+    2,
+    0,
+    2,
+    4,
+    3,
+    1,
+    5,
+    3,
+    4,
+    0,
+    2,
+    5,
+    1,
+    2,
+    1,
+    4,
+    5,
+    4,
+    3,
+    1,
+    3,
+    5,
+    0,
+    1,
+    2,
+    3,
+    1,
+    5,
+    3,
+    0,
+    1,
+    4,
+    5,
+    2,
+    4,
+    0,
+    1,
+    5,
+    2,
+    4,
+    1,
+    5,
+    0,
+    0,
+    2,
+    3,
+    4,
+    0,
+    5,
+    3,
+    5,
+    4,
+    4,
+    5,
+    2,
+    1,
+    3,
+    5,
+    2,
+    0,
+    1,
+    2,
+    5,
+    1,
+    3,
+    0,
+    4,
+    5,
+    3,
+    0,
+    1,
+    5,
+    3,
+    0,
+    2,
+    1,
+    4,
+    3,
+    2
+   ]
+  },
+  "hop_matchings": {
+   "site_degree": 6,
+   "lower_bound_degree": 6,
+   "lower_bound_packing": 7,
+   "fewest_rounds": 7,
+   "found_at_lower_bound": true,
+   "round_sizes": [
+    13,
+    12,
+    12,
+    12,
+    11,
+    11,
+    10
+   ],
+   "rounds": [
+    0,
+    1,
+    3,
+    5,
+    2,
+    0,
+    6,
+    4,
+    5,
+    5,
+    3,
+    6,
+    4,
+    5,
+    1,
+    5,
+    3,
+    0,
+    1,
+    4,
+    2,
+    3,
+    6,
+    4,
+    6,
+    1,
+    5,
+    4,
+    2,
+    6,
+    2,
+    3,
+    4,
+    3,
+    2,
+    1,
+    0,
+    4,
+    1,
+    5,
+    2,
+    0,
+    1,
+    4,
+    3,
+    3,
+    5,
+    6,
+    5,
+    0,
+    1,
+    5,
+    0,
+    2,
+    2,
+    6,
+    0,
+    1,
+    4,
+    6,
+    2,
+    0,
+    1,
+    4,
+    1,
+    2,
+    0,
+    6,
+    3,
+    6,
+    2,
+    5,
+    0,
+    5,
+    4,
+    0,
+    3,
+    1,
+    0,
+    4,
+    6
+   ]
+  }
+ },
+ "lattice_model_uses": {
+  "L": 2,
+  "d": 3,
+  "n_sites": 8,
+  "n_links": 24,
+  "n_plaquettes": 24,
+  "plaquette_classes": {
+   "plaquettes_per_link": 4,
+   "lower_bound_clique": 4,
+   "lower_bound_packing": 4,
+   "largest_class": 6,
+   "lower_bound_largest_class": 4,
+   "fewest_classes": 4,
+   "found_at_lower_bound": true,
+   "class_sizes": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "classes": [
+    0,
+    3,
+    2,
+    0,
+    2,
+    1,
+    1,
+    3,
+    0,
+    1,
+    2,
+    3,
+    3,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    1,
+    0,
+    2,
+    0,
+    3
+   ]
+  },
+  "hop_matchings": {
+   "site_degree": 6,
+   "lower_bound_degree": 6,
+   "lower_bound_packing": 6,
+   "fewest_rounds": 6,
+   "found_at_lower_bound": true,
+   "round_sizes": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "rounds": [
+    0,
+    4,
+    3,
+    4,
+    2,
+    1,
+    3,
+    5,
+    1,
+    4,
+    5,
+    0,
+    2,
+    1,
+    3,
+    0,
+    1,
+    5,
+    2,
+    4,
+    0,
+    3,
+    2,
+    5
+   ]
+  }
+ },
+ "check_2028": {
+  "structure": {
+   "L": 4,
+   "d": 2,
+   "n_sites": 16,
+   "n_links": 32,
+   "n_plaquettes": 16,
+   "plaquette_classes": {
+    "plaquettes_per_link": 2,
+    "lower_bound_clique": 2,
+    "lower_bound_packing": 2,
+    "largest_class": 8,
+    "lower_bound_largest_class": 2,
+    "fewest_classes": 2,
+    "found_at_lower_bound": true,
+    "class_sizes": [
+     8,
+     8
+    ],
+    "classes": [
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  "model_classes_lo": 2,
+  "agrees": true
+ },
+ "constants": {
+  "classes_lo": {
+   "model": 5,
+   "rederived_3cubed": 6,
+   "rederived_present": 4,
+   "status": "differs on 3^3",
+   "present_lattice": "differs",
+   "largest_class_3cubed": 15,
+   "counting_bound_3cubed": 5,
+   "note": "On 3^3 at most 15 plaquettes share no link, so 81 plaquettes need 6 classes. The model's 5 equals the bound from counting links alone, ceil(81 / (81 // 4)), which no split reaches."
+  },
+  "hop_rounds_lo": {
+   "model": 7,
+   "rederived_3cubed": 7,
+   "rederived_present": 6,
+   "status": "re-derived on 3^3, agrees",
+   "present_lattice": "differs"
+  },
+  "mul_tree": {
+   "model": 4,
+   "rederived": 4,
+   "u_mul_per_plaquette": 6,
+   "status": "re-derived, agrees"
+  },
+  "n_fields_parallel": {
+   "model": 3,
+   "rederived": 3,
+   "status": "re-derived, agrees"
+  },
+  "classes_hi": {
+   "model": 11,
+   "bounds_3cubed": [
+    6,
+    81
+   ],
+   "bounds_present": [
+    4,
+    24
+   ],
+   "status": "no derivation on record",
+   "note": "The structure bounds the number between the fewest classes and one plaquette at a time. Where it sits is a workspace choice of the lost analysis."
+  },
+  "hop_rounds_hi": {
+   "model": 17,
+   "bounds_3cubed": [
+    7,
+    81
+   ],
+   "bounds_present": [
+    6,
+    24
+   ],
+   "hop_workspace_peak": 283,
+   "ancilla_2033": 283,
+   "hops_at_once": 1,
+   "rounds_at_model_workspace": 24,
+   "status": "no derivation on record",
+   "model_workspace": "differs",
+   "note": "The 2033 ancilla (283) holds 1 hop at a time at the peak workspace (283), so the 24 links take 24 rounds. The model holds 17."
+  },
+  "tof_width": {
+   "model": 7,
+   "status": "no derivation on record",
+   "note": "A packing width inside the primitive gate circuits, which are not in the repository. It enters the low schedule only, not the wall times."
+  },
+  "inv_width": {
+   "model": 4,
+   "status": "no derivation on record",
+   "note": "A packing width inside the primitive gate circuits, which are not in the repository. It enters the low schedule only, not the wall times."
+  },
+  "fft_tof_width": {
+   "model": 3,
+   "status": "no derivation on record",
+   "note": "A packing width inside the primitive gate circuits, which are not in the repository. It enters the low schedule only, not the wall times."
+  },
+  "rot_width": {
+   "model": 9,
+   "status": "no derivation on record",
+   "note": "A packing width inside the primitive gate circuits, which are not in the repository. It enters the low schedule only, not the wall times."
+  },
+  "tr_rot_layers_lo": {
+   "model": 2,
+   "status": "no derivation on record",
+   "note": "A packing width inside the primitive gate circuits, which are not in the repository. It enters the low schedule only, not the wall times."
+  }
+ },
+ "walls": {
+  "model": {
+   "sched": {
+    "classes_hi": 11,
+    "hop_rounds_hi": 17,
+    "classes_lo": 5,
+    "hop_rounds_lo": 7
+   },
+   "hard_ops": [
+    1700143671.9865541,
+    6284925264.5291815
+   ],
+   "meas_layers_per_step": [
+    86123.55130784708,
+    749793.7690972222
+   ],
+   "wall_per_shot_first_result_h": [
+    1.4227108408900542,
+    5.310321046347306
+   ],
+   "wall_first_result_yr": [
+    3.195192064249115,
+    9.270929593822387
+   ],
+   "campaign_two_spacings_yr": [
+    261.7251050726138,
+    809.3439495439496
+   ],
+   "f_star": [
+    4.30635877667703,
+    75.88599099808509
+   ]
+  },
+  "hop_rounds_hi_at_model_workspace": {
+   "sched": {
+    "classes_hi": 11,
+    "hop_rounds_hi": 24,
+    "classes_lo": 5,
+    "hop_rounds_lo": 7
+   },
+   "hard_ops": [
+    1700143671.9865541,
+    6284925264.5291815
+   ],
+   "meas_layers_per_step": [
+    86123.55130784708,
+    964483.7690972222
+   ],
+   "wall_per_shot_first_result_h": [
+    1.8916983946568957,
+    7.067236725001792
+   ],
+   "wall_first_result_yr": [
+    4.248466747311166,
+    12.338209597597723
+   ],
+   "campaign_two_spacings_yr": [
+    348.0342624205141,
+    1077.236631099958
+   ],
+   "f_star": [
+    3.2058437769041235,
+    75.88599099808509
+   ]
+  },
+  "low_schedule_on_present_lattice": {
+   "sched": {
+    "classes_hi": 11,
+    "hop_rounds_hi": 17,
+    "classes_lo": 4,
+    "hop_rounds_lo": 6
+   },
+   "hard_ops": [
+    1700143671.9865541,
+    6284925264.5291815
+   ],
+   "meas_layers_per_step": [
+    72988.84104627767,
+    749793.7690972222
+   ],
+   "wall_per_shot_first_result_h": [
+    1.4227108408900542,
+    5.310321046347306
+   ],
+   "wall_first_result_yr": [
+    3.195192064249115,
+    9.270929593822387
+   ],
+   "campaign_two_spacings_yr": [
+    261.7251050726138,
+    809.3439495439496
+   ],
+   "f_star": [
+    4.30635877667703,
+    88.55126611172933
+   ]
+  },
+  "high_schedule_fastest_bound": {
+   "sched": {
+    "classes_hi": 4,
+    "hop_rounds_hi": 6,
+    "classes_lo": 5,
+    "hop_rounds_lo": 7
+   },
+   "hard_ops": [
+    1700143671.9865541,
+    6284925264.5291815
+   ],
+   "meas_layers_per_step": [
+    86123.55130784708,
+    267102.00694444444
+   ],
+   "wall_per_shot_first_result_h": [
+    0.5201435214462496,
+    1.942216734455557
+   ],
+   "wall_first_result_yr": [
+    1.1681632024086621,
+    3.39078455783132
+   ],
+   "campaign_two_spacings_yr": [
+    95.69072248457432,
+    296.02698957912185
+   ],
+   "f_star": [
+    11.685107418894484,
+    75.88599099808509
+   ]
+  },
+  "high_schedule_slowest_bound": {
+   "sched": {
+    "classes_hi": 24,
+    "hop_rounds_hi": 24,
+    "classes_lo": 5,
+    "hop_rounds_lo": 7
+   },
+   "hard_ops": [
+    1700143671.9865541,
+    6284925264.5291815
+   ],
+   "meas_layers_per_step": [
+    86123.55130784708,
+    1234367.0416666667
+   ],
+   "wall_per_shot_first_result_h": [
+    2.199216882018689,
+    8.194962242033583
+   ],
+   "wall_first_result_yr": [
+    4.939106476894999,
+    14.307029143216377
+   ],
+   "campaign_two_spacings_yr": [
+    404.5020035381028,
+    1248.7303024120013
+   ],
+   "f_star": [
+    2.8440245557302033,
+    75.88599099808509
+   ]
+  }
+ },
+ "summary": {
+  "agree": [
+   "hop_rounds_lo",
+   "mul_tree",
+   "n_fields_parallel"
+  ],
+  "differ_on_3cubed": [
+   "classes_lo"
+  ],
+  "differ_on_present_lattice": [
+   "classes_lo",
+   "hop_rounds_lo"
+  ],
+  "differ_from_model_workspace": [
+   "hop_rounds_hi"
+  ],
+  "no_derivation": [
+   "classes_hi",
+   "hop_rounds_hi",
+   "tof_width",
+   "inv_width",
+   "fft_tof_width",
+   "rot_width",
+   "tr_rot_layers_lo"
+  ],
+  "wall_first_result_yr_model": [
+   3.195192064249115,
+   9.270929593822387
+  ],
+  "wall_first_result_yr_hop_rounds_at_model_workspace": [
+   4.248466747311166,
+   12.338209597597723
+  ],
+  "wall_first_result_yr_bounds": [
+   [
+    1.1681632024086621,
+    3.39078455783132
+   ],
+   [
+    4.939106476894999,
+    14.307029143216377
+   ]
+  ]
+ }
+}

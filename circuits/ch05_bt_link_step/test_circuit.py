@@ -380,11 +380,15 @@ def test_magnetic_layer_of_the_periodic_lattice(L, uncompute):
 
 
 def test_benchmark_structure():
+    # the stored benchmark circuits are second order: one electric layer per step, one more magnetic layer
     qc = B.benchmark_circuit("first")
+    assert qc.metadata["order"] == B.BENCHMARK["order"] == 2
     assert qc.num_qubits == 176 and B.used_qubits(qc) == 176
-    c = B.count_by_block(qc)
-    assert {k: v["calls"] for k, v in c.items()} == {"U_F": 64, "U_phase": 32, "U_inv": 96, "U_mul": 96,
-                                                     "U_Tr": 16}
+    calls = lambda circ: {k: v["calls"] for k, v in B.count_by_block(circ).items()}
+    layer = {"U_F": 64, "U_phase": 32, "U_inv": 96, "U_mul": 96, "U_Tr": 16}      # one electric, one magnetic
+    magnetic = ("U_inv", "U_mul", "U_Tr")
+    assert calls(qc) == {k: v * (2 if k in magnetic else 1) for k, v in layer.items()}
+    assert calls(B.benchmark_circuit("first", order=1)) == layer
     # every link gets exactly one electric block, every plaquette of the 4x4 torus appears once
     assert sorted(B.lattice_plaquettes(4)) == sorted(set(B.lattice_plaquettes(4)))
     assert len(B.lattice_plaquettes(4)) == 16
@@ -393,9 +397,8 @@ def test_benchmark_structure():
         for k in pl:
             hits[k] += 1
     assert hits == [2] * 32
-    full = B.benchmark_circuit("full")
-    assert all(v == 6 * c[k]["calls"] for k, v in
-               {k: v["calls"] for k, v in B.count_by_block(full).items()}.items())
+    assert calls(B.benchmark_circuit("full")) == {k: v * (7 if k in magnetic else 6) for k, v in layer.items()}
+    assert calls(B.benchmark_circuit("full", order=1)) == {k: 6 * v for k, v in layer.items()}
 
 
 def test_counts_json_is_the_walk_of_the_circuit():
@@ -404,9 +407,12 @@ def test_counts_json_is_the_walk_of_the_circuit():
         pytest.skip("counts.json not written yet (run count.py)")
     data = json.load(open(path))
     for tier in ("first", "full"):
-        c = B.count_gates(B.benchmark_circuit(tier))
-        row = data["circuit"][tier]
-        assert (row["n_toffoli"], row["n_rot"], row["n_t_fixed"]) == (c["toffoli"], c["rot"], c["t"])
+        for row, order in ((data["circuit"][tier], 2), (data["first_order"][tier], 1)):
+            c = B.count_gates(B.benchmark_circuit(tier, order=order))
+            assert row["order"] == order and row["magnetic_layers"] == row["steps"] + order - 1
+            assert (row["n_toffoli"], row["n_rot"], row["n_t_fixed"]) == (c["toffoli"], c["rot"], c["t"])
+            # a link-step is one electric and one magnetic layer on one link, whatever the order
+            assert (row["n_toffoli_per_link_step"], row["n_rot_per_link_step"], row["n_t_fixed_per_link_step"]) == (44, 13, 20)
 
 
 def test_qasm_export_reloads_to_the_same_gates():
@@ -429,6 +435,7 @@ def test_qasm_export_reloads_to_the_same_gates():
 # list and checks every block on the whole physical domain of the qubits it touches: each electric block
 # as a dense unitary against exp(-i theta_e Laplacian), each plaquette block on all 24^4 configurations.
 # The text checked is a fresh export of the generator, and the file on disk must be that same text.
+# The stored files are second order. The first-order circuits are exported fresh and checked the same way.
 
 def _fresh_export(qc, tmp_path, name):
     from qiskit import qasm3
@@ -441,19 +448,44 @@ def _fresh_export(qc, tmp_path, name):
     return str(path)
 
 
-@pytest.mark.parametrize("tier", ["first", "full"])
-def test_benchmark_circuit_block_by_block_with_the_independent_checker(tier, tmp_path):
+@pytest.mark.parametrize("tier,order", [("first", 2), ("full", 2), ("first", 1), ("full", 1)])
+def test_benchmark_circuit_block_by_block_with_the_independent_checker(tier, order, tmp_path):
     import verify_independent as V
     V.check_group()
     name, dt, steps = V.EXPORTS[tier]
-    qc = B.benchmark_circuit(tier)
-    path = _fresh_export(qc, tmp_path, name)
-    r = V.check_lattice_file(path, V.L_BENCH, *V.angles(dt), steps)
-    assert r["blocks"] == steps * (32 + 16)
+    assert V.ORDER == B.BENCHMARK["order"] == 2
+    qc = B.benchmark_circuit(tier, order=order)
+    path = _fresh_export(qc, tmp_path, name if order == V.ORDER else name.replace(".qasm", "_order1.qasm"))
+    r = V.check_lattice_file(path, V.L_BENCH, *V.angles(dt), steps, trotter_order=order)
+    assert r["blocks"] == steps * (32 + 16) + (16 if order == 2 else 0)
     c = V.counts(*V.parse(path))                       # counted from the text, not with build.count_gates
     walk = B.count_gates(qc)
     assert (c["toffoli"], c["rot"], c["t"]) == (walk["toffoli"], walk["rot"], walk["t"])
     assert c["qubits_used"] == c["qubits_declared"] == 176
+
+
+def test_independent_checker_rejects_the_other_trotter_order(tmp_path):
+    """A second-order file read as first order fails, and the reverse: the half-angle layers are checked."""
+    import verify_independent as V
+    name, dt, steps = V.EXPORTS["first"]
+    for built, read_as in ((2, 1), (1, 2)):
+        path = tmp_path / f"order{built}.qasm"
+        B.export_qasm(str(path), B.benchmark_circuit("first", order=built))
+        with pytest.raises(AssertionError):
+            V.check_lattice_file(str(path), V.L_BENCH, *V.angles(dt), steps, trotter_order=read_as)
+    # the half angle in the first layer only (a full angle in the last) also fails
+    te, tb = V.angles(dt)
+    b = B.BENCHMARK
+    qc = B.trotter_circuit(32, B.lattice_plaquettes(b["L"]), te, tb, 1, 1, b["n_workspace"])
+    wrong = B.magnetic_layer(b["L"], tb / 2)
+    full = QuantumCircuit(qc.num_qubits)
+    for part in (wrong, qc):
+        for inst in part.data:
+            full.append(inst.operation, [full.qubits[part.find_bit(q).index] for q in inst.qubits])
+    path = tmp_path / "half_then_full.qasm"
+    B.export_qasm(str(path), full)
+    with pytest.raises(AssertionError):
+        V.check_lattice_file(str(path), V.L_BENCH, te, tb, 1, trotter_order=2)
 
 
 def test_single_plaquette_step_with_the_independent_checker(tmp_path):
@@ -525,12 +557,15 @@ def test_measured_counts_are_the_model_line_items():
         assert row["t_total"] == pytest.approx(unitary["t_total"], rel=1e-12)
         for k in ("and_gates", "measured_erasures", "n_rot", "t_total", "logical_qubits"):
             assert row["comparison"][k]["ratio"] == pytest.approx(1.0, rel=1e-12), (tier, k)
+    # second-order files (rebuilt 2026-12-22): 6 x 1,280 ANDs and the 1,152 of the seventh magnetic layer
     full = data["measured"]["full"]
-    assert full["n_toffoli"] == 7680 and full["t_total_tool_fold_unitary_file"] / full["t_total"] == pytest.approx(1.0369, abs=1e-4)
+    assert full["n_toffoli"] == 8832 and full["t_total_tool_fold_unitary_file"] / full["t_total"] == pytest.approx(1.0340, abs=1e-4)
+    assert data["measured"]["first"]["n_toffoli"] == 2432 and (full["n_rot"], full["n_t_fixed"]) == (2624, 3840)
+    assert full["t_total"] == pytest.approx(90469.32468369987, rel=1e-12)
     # The walk of the measured file is longer than that of the unitary file: each in-place AND takes an idle
     # workspace qubit (see README). Pinned so that a change shows.
-    assert full["reaction_depth"] == pytest.approx(6584.368190581438, abs=1e-6)
-    assert full["comparison"]["reaction_depth"]["reference"] == pytest.approx(6223.461426431101, abs=1e-6)
+    assert full["reaction_depth"] == pytest.approx(7134.718622179535, abs=1e-6)
+    assert full["comparison"]["reaction_depth"]["reference"] == pytest.approx(6660.226719297289, abs=1e-6)
 
 
 def test_measured_circuit_acts_as_the_unitary_one():
