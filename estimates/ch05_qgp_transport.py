@@ -972,10 +972,11 @@ def evolution_2033(a: Assumptions, steps: int) -> dict:
 # at the circuits' 6 per plaquette (card CIRC1118-1) the same tree is 4 sequential. DERIVED HERE.
 SCHED_2028 = dict(classes_lo=2, classes_hi=4, mul_tree=4, tof_width=3, inv_layers=2, tr_rot_layers=3,
                   fft_tof_width=2, fft_rot_width=5)
-SCHED_2033 = dict(classes_lo=5, classes_hi=11, hop_rounds_lo=7, hop_rounds_hi=17, mul_tree=4, tof_width=7,
+SCHED_2033 = dict(classes_lo=5, classes_hi=11, hop_rounds_lo=7, hop_rounds_hi=24, mul_tree=4, tof_width=7,
                   inv_width=4, tr_rot_layers_lo=2, fft_tof_width=3, rot_width=9, n_fields_parallel=3)
 # Card R4-ch05-N01 (2026-12-21): where each constant of SCHED_2033 comes from. The values are those of SCHED_2033 and
 # were not changed by the card. The wall times use the high schedule, so they rest on classes_hi and hop_rounds_hi.
+# Card R4-ch05-N01-F (option a, accepted 2026-12-22): hop_rounds_hi is 24, one hop at a time in the 283 ancillas. It was 17.
 _SCHED_SCRIPT = "applications/ch05_qgp_transport/depth_schedule/derive_sched_2033.py (sched_2033.json)"
 _SCHED_NONE = "no derivation on record, card R4-ch05-N01, 2026-12-21"
 _SCHED_WIDTH = (_SCHED_NONE + ". A packing width inside the primitive gate circuits, which are not in the repository. "
@@ -996,10 +997,12 @@ SCHED_2033_SOURCE: dict[str, Tagged] = dict(
     classes_hi=Assumed(11, _SCHED_NONE + ". The step structure only bounds it between 4 (the fewest classes) and 24 "
                            "(one plaquette at a time) on the 2^3 lattice. Where it sits was a workspace choice of the "
                            "lost analysis on 3^3. Sets the wall times", _SCHED_SCRIPT),
-    hop_rounds_hi=Assumed(17, _SCHED_NONE + ". The step structure bounds it between 6 and 24 on the 2^3 lattice. The "
-                              "model's own hop workspace (283 qubits, the whole 2033 ancilla) holds one hop at a "
-                              "time, which is 24 rounds. At 24 the first result is 4.2-12.3 yr in place of 3.2-9.3 yr. "
-                              "The 17 is kept until the author rules. Sets the wall times", _SCHED_SCRIPT),
+    hop_rounds_hi=Assumed(24, "Ruled (card R4-ch05-N01-F, option a, accepted 2026-12-22). The model's hop workspace "
+                              "(283 qubits, the whole 2033 ancilla) holds one hop at a time, so the 24 links of the "
+                              "2^3 lattice take 24 rounds. It was 17, a leftover of the lost analysis on 3^3 with no "
+                              "derivation on record (card R4-ch05-N01, 2026-12-21), which no whole number of hops at "
+                              "once gives. With 17 the first result was 3.2-9.3 yr, with 24 it is 4.2-12.3 yr. Sets "
+                              "the wall times", _SCHED_SCRIPT),
     tof_width=Assumed(7, _SCHED_WIDTH),
     inv_width=Assumed(4, _SCHED_WIDTH),
     tr_rot_layers_lo=Assumed(2, _SCHED_WIDTH),
@@ -1068,7 +1071,7 @@ def rus_in_flight_2028(a: Assumptions) -> dict:
 
 def step_depth_2033(a: Assumptions, t_rot: float) -> tuple[float, float]:
     """T-depth of one 2033 Trotter step, (low, high): factory.json's Ch. 5 schedule. low (200 ancilla): 5 plaquette
-    classes, 7 hop matchings, packed rotations; high (100 ancilla): 11 classes, 17 hop rounds, serial chains, the 3
+    classes, 7 hop matchings, packed rotations; high (100 ancilla): 11 classes, 24 hop rounds (17 before card R4-ch05-N01-F, 2026-12-22), serial chains, the 3
     fields of a hop one after another (since 2026-12-21: each field has its own squish, arxiv_2612_19261, and the
     hop workspace holds one; was in parallel). 4.68e4 / 6.05e5 per step at t_rot = 28.54 (factory.json, before).
     S648: this schedule reads no ancilla count and no T-width. It runs the electric layer on all links at once, which

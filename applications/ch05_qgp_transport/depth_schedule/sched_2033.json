@@ -6,7 +6,7 @@
   "classes_lo": 5,
   "classes_hi": 11,
   "hop_rounds_lo": 7,
-  "hop_rounds_hi": 17,
+  "hop_rounds_hi": 24,
   "mul_tree": 4,
   "tof_width": 7,
   "inv_width": 4,
@@ -395,7 +395,7 @@
    "note": "The structure bounds the number between the fewest classes and one plaquette at a time. Where it sits is a workspace choice of the lost analysis."
   },
   "hop_rounds_hi": {
-   "model": 17,
+   "model": 24,
    "bounds_3cubed": [
     7,
     81
@@ -409,8 +409,8 @@
    "hops_at_once": 1,
    "rounds_at_model_workspace": 24,
    "status": "no derivation on record",
-   "model_workspace": "differs",
-   "note": "The 2033 ancilla (283) holds 1 hop at a time at the peak workspace (283), so the 24 links take 24 rounds. The model holds 17."
+   "model_workspace": "agrees",
+   "note": "The 2033 ancilla (283) holds 1 hop at a time at the peak workspace (283), so the 24 links take 24 rounds. The model holds 24."
   },
   "tof_width": {
    "model": 7,
@@ -442,7 +442,7 @@
   "model": {
    "sched": {
     "classes_hi": 11,
-    "hop_rounds_hi": 17,
+    "hop_rounds_hi": 24,
     "classes_lo": 5,
     "hop_rounds_lo": 7
    },
@@ -452,22 +452,22 @@
    ],
    "meas_layers_per_step": [
     86123.55130784708,
-    749793.7690972222
+    964483.7690972222
    ],
    "wall_per_shot_first_result_h": [
-    1.4227108408900542,
-    5.310321046347306
+    1.8916983946568957,
+    7.067236725001792
    ],
    "wall_first_result_yr": [
-    3.195192064249115,
-    9.270929593822387
+    4.248466747311166,
+    12.338209597597723
    ],
    "campaign_two_spacings_yr": [
-    261.7251050726138,
-    809.3439495439496
+    348.0342624205141,
+    1077.236631099958
    ],
    "f_star": [
-    4.30635877667703,
+    3.2058437769041235,
     75.88599099808509
    ]
   },
@@ -506,7 +506,7 @@
   "low_schedule_on_present_lattice": {
    "sched": {
     "classes_hi": 11,
-    "hop_rounds_hi": 17,
+    "hop_rounds_hi": 24,
     "classes_lo": 4,
     "hop_rounds_lo": 6
    },
@@ -516,22 +516,22 @@
    ],
    "meas_layers_per_step": [
     72988.84104627767,
-    749793.7690972222
+    964483.7690972222
    ],
    "wall_per_shot_first_result_h": [
-    1.4227108408900542,
-    5.310321046347306
+    1.8916983946568957,
+    7.067236725001792
    ],
    "wall_first_result_yr": [
-    3.195192064249115,
-    9.270929593822387
+    4.248466747311166,
+    12.338209597597723
    ],
    "campaign_two_spacings_yr": [
-    261.7251050726138,
-    809.3439495439496
+    348.0342624205141,
+    1077.236631099958
    ],
    "f_star": [
-    4.30635877667703,
+    3.2058437769041235,
     88.55126611172933
    ]
   },
@@ -613,9 +613,7 @@
    "classes_lo",
    "hop_rounds_lo"
   ],
-  "differ_from_model_workspace": [
-   "hop_rounds_hi"
-  ],
+  "differ_from_model_workspace": [],
   "no_derivation": [
    "classes_hi",
    "hop_rounds_hi",
@@ -626,8 +624,8 @@
    "tr_rot_layers_lo"
   ],
   "wall_first_result_yr_model": [
-   3.195192064249115,
-   9.270929593822387
+   4.248466747311166,
+   12.338209597597723
   ],
   "wall_first_result_yr_hop_rounds_at_model_workspace": [
    4.248466747311166,
