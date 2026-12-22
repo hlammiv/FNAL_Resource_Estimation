@@ -1,0 +1,117 @@
+{
+ "card": "R4-ch04-N04, 2026-12-21",
+ "command": "python step_filter_lp.py",
+ "alpha_M": 4.04,
+ "model_degrees": {
+  "0.15": 430,
+  "0.1": 640
+ },
+ "note": "w is the half-width of the transition band relative to the cut. The study that produced 430 and 640 did not leave its w or its tolerance on record.",
+ "error_at_model_degree": [
+  {
+   "Lambda": 0.15,
+   "d": 430,
+   "w": 0.1,
+   "uniform_error": 0.060753751561066285,
+   "ln_1_over_error": 2.8009264445765587
+  },
+  {
+   "Lambda": 0.15,
+   "d": 430,
+   "w": 0.15,
+   "uniform_error": 0.024395547706857104,
+   "ln_1_over_error": 3.7133546343632915
+  },
+  {
+   "Lambda": 0.15,
+   "d": 430,
+   "w": 0.2,
+   "uniform_error": 0.010106221879891696,
+   "ln_1_over_error": 4.594604017090056
+  },
+  {
+   "Lambda": 0.15,
+   "d": 430,
+   "w": 0.25,
+   "uniform_error": 0.004240279295980757,
+   "ln_1_over_error": 5.463126140214141
+  },
+  {
+   "Lambda": 0.15,
+   "d": 430,
+   "w": 0.3,
+   "uniform_error": 0.0017777394046616657,
+   "ln_1_over_error": 6.332412719189345
+  },
+  {
+   "Lambda": 0.15,
+   "d": 430,
+   "w": 0.4,
+   "uniform_error": 0.000295608622113655,
+   "ln_1_over_error": 8.126474201136805
+  },
+  {
+   "Lambda": 0.15,
+   "d": 430,
+   "w": 0.5,
+   "uniform_error": 4.0748063644697324e-05,
+   "ln_1_over_error": 10.108102237327953
+  },
+  {
+   "Lambda": 0.1,
+   "d": 640,
+   "w": 0.1,
+   "uniform_error": 0.061817278103480956,
+   "ln_1_over_error": 2.7835723726314914
+  },
+  {
+   "Lambda": 0.1,
+   "d": 640,
+   "w": 0.15,
+   "uniform_error": 0.024965779653562715,
+   "ln_1_over_error": 3.6902492056528877
+  },
+  {
+   "Lambda": 0.1,
+   "d": 640,
+   "w": 0.2,
+   "uniform_error": 0.010385936984777553,
+   "ln_1_over_error": 4.5673026009019715
+  },
+  {
+   "Lambda": 0.1,
+   "d": 640,
+   "w": 0.25,
+   "uniform_error": 0.0043676216167038515,
+   "ln_1_over_error": 5.433536670504289
+  },
+  {
+   "Lambda": 0.1,
+   "d": 640,
+   "w": 0.3,
+   "uniform_error": 0.0018313068629010002,
+   "ln_1_over_error": 6.302725434267466
+  },
+  {
+   "Lambda": 0.1,
+   "d": 640,
+   "w": 0.4,
+   "uniform_error": 0.00030231148777588,
+   "ln_1_over_error": 8.10405265565749
+  },
+  {
+   "Lambda": 0.1,
+   "d": 640,
+   "w": 0.5,
+   "uniform_error": 4.1056726366575647e-05,
+   "ln_1_over_error": 10.100555877594418
+  }
+ ],
+ "quick_check": {
+  "Lambda": 0.6,
+  "w": 0.25,
+  "d": 60,
+  "uniform_error": 0.029067142765672044,
+  "note": "a one-second instance the test suite recomputes"
+ }
+}

@@ -1,0 +1,201 @@
+{
+ "card": "R4-ch04-N10 item 1, 2026-12-21",
+ "command": "python gauged_be_prefactor.py",
+ "model": {
+  "scaling_prefactor": 1.0,
+  "unit": "D V log2 V T gates per block-encoding query of M",
+  "subnormalization": 4.04
+ },
+ "sources": {
+  "sparse access": "arXiv:2203.10236 Theorem 4.1: U_A = D_s O_c O_A D_s block-encodes A/s, s = 2^m",
+  "entry scaling": "arXiv:2407.13080 Eq. 34: the entry is multiplied by the dimension of the column register (64 for the U(1) matrix)",
+  "lookup": "arXiv:1805.03662 Sec. III.A, III.C: 4 L - 4 T gates for L addresses",
+  "lookup erasure": "arXiv:1902.02134 App. C: L/k + k Toffolis",
+  "addition": "arXiv:1709.06648: 4 n + O(1) T gates into a phase-gradient register"
+ },
+ "angle_bits": 14,
+ "angle_bits_note": "the model's synthesis budget 3.369e-4 over 500 queries of 8 angles gives eps_rot = 2.9e-4 per rotation and log2(pi / eps_rot) = 13.4",
+ "not_counted": "the shifts of O_c and the preparation of the 2 D + 1 weights, both O(log V) T gates per query, and the QSVT phase rotations",
+ "check_lcu": {
+  "lattice": "4^3x4, SU(3), Haar-random links",
+  "hop_unitarity_defect": 1.3322784955502994e-15,
+  "combination_minus_M": 0.0,
+  "unitaries": 9,
+  "weights": {
+   "identity": 0.04,
+   "each_hop": 0.5
+  },
+  "subnormalization": 4.04,
+  "norm_of_M_on_these_links": 2.629981928198098
+ },
+ "check_sparse_access": {
+  "lattice": "4x4, U(1), D = 2, random phases",
+  "column_qubits": 3,
+  "U_A_unitarity_defect": 1.776370172436403e-15,
+  "largest_entry_of_M": 0.5000000000000001,
+  "subnormalization": 4.000000000000001,
+  "block_minus_M_over_subnormalization": 7.244417918960238e-17,
+  "norm_bound_am_plus_D": 2.04
+ },
+ "lattices": {
+  "8^3x16": {
+   "V": 8192,
+   "units_D_V_log2V": 425984.0,
+   "model_prefactor": 1.0,
+   "model_subnormalization": 4.04,
+   "rows": [
+    {
+     "construction": "LCU",
+     "lookups_per_query": 1,
+     "addresses_per_lookup": 32768,
+     "t_per_query": 133500,
+     "prefactor": 0.31339205228365385,
+     "subnormalization": 4.04,
+     "per_shot_t_over_model": 0.31339205228365385
+    },
+    {
+     "construction": "LCU",
+     "lookups_per_query": 3,
+     "addresses_per_lookup": 32768,
+     "t_per_query": 398708,
+     "prefactor": 0.9359694260817307,
+     "subnormalization": 4.04,
+     "per_shot_t_over_model": 0.9359694260817307
+    },
+    {
+     "construction": "LCU",
+     "lookups_per_query": 8,
+     "addresses_per_lookup": 32768,
+     "t_per_query": 1061728,
+     "prefactor": 2.492412860576923,
+     "subnormalization": 4.04,
+     "per_shot_t_over_model": 2.492412860576923
+    },
+    {
+     "construction": "SA",
+     "lookups_per_query": 1,
+     "addresses_per_lookup": 589824,
+     "t_per_query": 2365804,
+     "prefactor": 5.553739107572115,
+     "subnormalization": 32.0,
+     "per_shot_t_over_model": 43.99001273324448
+    }
+   ]
+  },
+  "24^3x48": {
+   "V": 663552,
+   "units_D_V_log2V": 51331984.59645639,
+   "model_prefactor": 1.0,
+   "model_subnormalization": 4.04,
+   "rows": [
+    {
+     "construction": "LCU",
+     "lookups_per_query": 1,
+     "addresses_per_lookup": 2654208,
+     "t_per_query": 10631100,
+     "prefactor": 0.2071047921403354,
+     "subnormalization": 4.04,
+     "per_shot_t_over_model": 0.2071047921403354
+    },
+    {
+     "construction": "LCU",
+     "lookups_per_query": 3,
+     "addresses_per_lookup": 2654208,
+     "t_per_query": 31891508,
+     "prefactor": 0.6212794664128682,
+     "subnormalization": 4.04,
+     "per_shot_t_over_model": 0.6212794664128682
+    },
+    {
+     "construction": "LCU",
+     "lookups_per_query": 8,
+     "addresses_per_lookup": 2654208,
+     "t_per_query": 85042528,
+     "prefactor": 1.6567161520942004,
+     "subnormalization": 4.04,
+     "per_shot_t_over_model": 1.6567161520942004
+    },
+    {
+     "construction": "SA",
+     "lookups_per_query": 1,
+     "addresses_per_lookup": 47775744,
+     "t_per_query": 191159180,
+     "prefactor": 3.723977974021217,
+     "subnormalization": 32.0,
+     "per_shot_t_over_model": 29.496855239772017
+    }
+   ]
+  },
+  "48^3x96": {
+   "V": 10616832,
+   "units_D_V_log2V": 991181065.5433023,
+   "model_prefactor": 1.0,
+   "model_subnormalization": 4.04,
+   "rows": [
+    {
+     "construction": "LCU",
+     "lookups_per_query": 1,
+     "addresses_per_lookup": 42467328,
+     "t_per_query": 169923708,
+     "prefactor": 0.17143558720712512,
+     "subnormalization": 4.04,
+     "per_shot_t_over_model": 0.17143558720712512
+    },
+    {
+     "construction": "LCU",
+     "lookups_per_query": 3,
+     "addresses_per_lookup": 42467328,
+     "t_per_query": 509769332,
+     "prefactor": 0.5143049536772345,
+     "subnormalization": 4.04,
+     "per_shot_t_over_model": 0.5143049536772345
+    },
+    {
+     "construction": "LCU",
+     "lookups_per_query": 8,
+     "addresses_per_lookup": 42467328,
+     "t_per_query": 1359383392,
+     "prefactor": 1.371478369852508,
+     "subnormalization": 4.04,
+     "per_shot_t_over_model": 1.371478369852508
+    },
+    {
+     "construction": "SA",
+     "lookups_per_query": 1,
+     "addresses_per_lookup": 764411904,
+     "t_per_query": 3057872108,
+     "prefactor": 3.085079219429872,
+     "subnormalization": 32.0,
+     "per_shot_t_over_model": 24.436271044989084
+    }
+   ]
+  }
+ },
+ "gauged_W_4^4": {
+  "units_D2_V_log2V": 32768.0,
+  "model_prefactor": 1.0,
+  "rows": [
+   {
+    "construction": "LCU, product of the encodings of M^dag and M",
+    "lookups_per_query_of_M": 1,
+    "t_per_query_of_W": 10488,
+    "prefactor": 0.320068359375,
+    "subnormalization": 19.360000000000003
+   },
+   {
+    "construction": "LCU, product of the encodings of M^dag and M",
+    "lookups_per_query_of_M": 3,
+    "t_per_query_of_W": 27880,
+    "prefactor": 0.850830078125,
+    "subnormalization": 19.360000000000003
+   },
+   {
+    "construction": "LCU, product of the encodings of M^dag and M",
+    "lookups_per_query_of_M": 8,
+    "t_per_query_of_W": 71360,
+    "prefactor": 2.177734375,
+    "subnormalization": 19.360000000000003
+   }
+  ]
+ }
+}

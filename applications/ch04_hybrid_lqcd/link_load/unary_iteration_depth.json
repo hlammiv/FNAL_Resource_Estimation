@@ -1,0 +1,362 @@
+{
+ "cards": "R4-ch04-N02, R4-ch04-N03, R4-ch04-N09, 2026-12-21",
+ "command": "python unary_iteration_depth.py",
+ "sources": {
+  "unary iteration": "arXiv:1805.03662 Sec. III.A: L - 1 ANDs, T-count 4 L - 4, log L ancillae",
+  "AND": "arXiv:1709.06648 Fig. 3: T-count 4 and measurement depth 1 to compute, T-count 0 to erase"
+ },
+ "basis_states_checked": 1112,
+ "t_per_and": 4,
+ "single_tree": [
+  {
+   "n": 2,
+   "L": 4,
+   "n_and": 3,
+   "n_t": 12,
+   "t_depth": {
+    "as_written": 3.0,
+    "commuting": 3.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 2,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 3,
+   "L": 8,
+   "n_and": 7,
+   "n_t": 28,
+   "t_depth": {
+    "as_written": 7.0,
+    "commuting": 7.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 3,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 4,
+   "L": 16,
+   "n_and": 15,
+   "n_t": 60,
+   "t_depth": {
+    "as_written": 15.0,
+    "commuting": 15.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 4,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 5,
+   "L": 32,
+   "n_and": 31,
+   "n_t": 124,
+   "t_depth": {
+    "as_written": 31.0,
+    "commuting": 31.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 5,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 6,
+   "L": 64,
+   "n_and": 63,
+   "n_t": 252,
+   "t_depth": {
+    "as_written": 63.0,
+    "commuting": 63.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 6,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 7,
+   "L": 128,
+   "n_and": 127,
+   "n_t": 508,
+   "t_depth": {
+    "as_written": 127.0,
+    "commuting": 127.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 7,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 8,
+   "L": 256,
+   "n_and": 255,
+   "n_t": 1020,
+   "t_depth": {
+    "as_written": 255.0,
+    "commuting": 255.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 8,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 9,
+   "L": 512,
+   "n_and": 511,
+   "n_t": 2044,
+   "t_depth": {
+    "as_written": 511.0,
+    "commuting": 511.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 9,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 10,
+   "L": 1024,
+   "n_and": 1023,
+   "n_t": 4092,
+   "t_depth": {
+    "as_written": 1023.0,
+    "commuting": 1023.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 10,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 11,
+   "L": 2048,
+   "n_and": 2047,
+   "n_t": 8188,
+   "t_depth": {
+    "as_written": 2047.0,
+    "commuting": 2047.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 11,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 12,
+   "L": 4096,
+   "n_and": 4095,
+   "n_t": 16380,
+   "t_depth": {
+    "as_written": 4095.0,
+    "commuting": 4095.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 12,
+   "address_copy_qubits": 0
+  },
+  {
+   "n": 17,
+   "L": 131072,
+   "n_and": 131071,
+   "n_t": 524284,
+   "t_depth": {
+    "as_written": 131071.0,
+    "commuting": 131071.0
+   },
+   "f_star": {
+    "as_written": 4.0,
+    "commuting": 4.0
+   },
+   "ancilla_qubits": 17,
+   "address_copy_qubits": 0
+  }
+ ],
+ "model_address_bits": 17,
+ "parallel_subtrees": [
+  {
+   "k": 1,
+   "own_address_copy": true,
+   "ordering": "as_written",
+   "n_t": 524280,
+   "t_depth": 131070.0,
+   "f_star": 4.0,
+   "t_depth_other_ordering": 131070.0,
+   "ancilla_qubits": 16,
+   "address_copy_qubits": 17,
+   "lq_per_subtree": 33.0,
+   "lq_all_subtrees": 33
+  },
+  {
+   "k": 1,
+   "own_address_copy": false,
+   "ordering": "commuting",
+   "n_t": 524280,
+   "t_depth": 131070.0,
+   "f_star": 4.0,
+   "t_depth_other_ordering": 131070.0,
+   "ancilla_qubits": 16,
+   "address_copy_qubits": 0,
+   "lq_per_subtree": 16.0,
+   "lq_all_subtrees": 16
+  },
+  {
+   "k": 2,
+   "own_address_copy": true,
+   "ordering": "as_written",
+   "n_t": 524280,
+   "t_depth": 65535.0,
+   "f_star": 8.0,
+   "t_depth_other_ordering": 65535.0,
+   "ancilla_qubits": 32,
+   "address_copy_qubits": 34,
+   "lq_per_subtree": 33.0,
+   "lq_all_subtrees": 66
+  },
+  {
+   "k": 2,
+   "own_address_copy": false,
+   "ordering": "commuting",
+   "n_t": 524280,
+   "t_depth": 65535.0,
+   "f_star": 8.0,
+   "t_depth_other_ordering": 131070.0,
+   "ancilla_qubits": 32,
+   "address_copy_qubits": 0,
+   "lq_per_subtree": 16.0,
+   "lq_all_subtrees": 32
+  },
+  {
+   "k": 3,
+   "own_address_copy": true,
+   "ordering": "as_written",
+   "n_t": 524408,
+   "t_depth": 43706.0,
+   "f_star": 11.998535670159704,
+   "t_depth_other_ordering": 43706.0,
+   "ancilla_qubits": 48,
+   "address_copy_qubits": 51,
+   "lq_per_subtree": 33.0,
+   "lq_all_subtrees": 99
+  },
+  {
+   "k": 3,
+   "own_address_copy": false,
+   "ordering": "commuting",
+   "n_t": 524408,
+   "t_depth": 43706.0,
+   "f_star": 11.998535670159704,
+   "t_depth_other_ordering": 131102.0,
+   "ancilla_qubits": 48,
+   "address_copy_qubits": 0,
+   "lq_per_subtree": 16.0,
+   "lq_all_subtrees": 48
+  },
+  {
+   "k": 4,
+   "own_address_copy": true,
+   "ordering": "as_written",
+   "n_t": 524288,
+   "t_depth": 32768.0,
+   "f_star": 16.0,
+   "t_depth_other_ordering": 32768.0,
+   "ancilla_qubits": 64,
+   "address_copy_qubits": 68,
+   "lq_per_subtree": 33.0,
+   "lq_all_subtrees": 132
+  },
+  {
+   "k": 4,
+   "own_address_copy": false,
+   "ordering": "commuting",
+   "n_t": 524288,
+   "t_depth": 32768.0,
+   "f_star": 16.0,
+   "t_depth_other_ordering": 131072.0,
+   "ancilla_qubits": 64,
+   "address_copy_qubits": 0,
+   "lq_per_subtree": 16.0,
+   "lq_all_subtrees": 64
+  }
+ ],
+ "multiplexed_rotation": [
+  {
+   "n": 4,
+   "n_t": 480.0,
+   "t_depth": {
+    "as_written": 480.0,
+    "commuting": 480.0
+   },
+   "f_star": {
+    "as_written": 1.0,
+    "commuting": 1.0
+   }
+  },
+  {
+   "n": 8,
+   "n_t": 7680.0,
+   "t_depth": {
+    "as_written": 7680.0,
+    "commuting": 7680.0
+   },
+   "f_star": {
+    "as_written": 1.0,
+    "commuting": 1.0
+   }
+  },
+  {
+   "n": 12,
+   "n_t": 122880.0,
+   "t_depth": {
+    "as_written": 122880.0,
+    "commuting": 122880.0
+   },
+   "f_star": {
+    "as_written": 1.0,
+    "commuting": 1.0
+   }
+  }
+ ],
+ "summary": {
+  "f_star_single_tree": 4.0,
+  "f_star_single_tree_commuting": 4.0,
+  "model_parallelism_2033": 4,
+  "f_star_three_subtrees": 11.998535670159704,
+  "model_subtree_f_star": 12,
+  "lq_per_subtree_uncontrolled": 33.0,
+  "lq_per_subtree_with_a_control_copy": 35.0,
+  "model_subtree_lq": 34,
+  "lq_three_subtrees": 99,
+  "model_extra_lq_for_baseline": 102,
+  "f_star_multiplexed_rotation": 1.0
+ }
+}

@@ -34,6 +34,7 @@ mode number is the 2033 demonstration row; every wall is depth-bound where F* < 
 import cmath
 import importlib.util
 import itertools
+import json
 import math
 import sys
 from dataclasses import replace
@@ -1119,3 +1120,236 @@ def test_referee_h2_hvp_mapping_and_error_budget():
                "purely imaginary"):
         assert s_ in TEX, s_
     assert "uncosted HVP estimator" not in TEX and "not yet costed" not in TEX
+
+
+# --- referee round 2026-12-21 (cards R4-ch04-N01 to N10): the records and their stored outputs -------------------
+
+REPO = Path(m.__file__).resolve().parents[1]
+REC_DIR = REPO / "applications" / "ch04_hybrid_lqcd"
+
+
+def _stored(rel):
+    path = REPO / rel
+    assert path.is_file(), f"stored output missing: {rel}"
+    return json.loads(path.read_text())
+
+
+def _load_script(path):
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    mod = importlib.util.module_from_spec(spec)
+    keep, sys.dont_write_bytecode = sys.dont_write_bytecode, True     # no __pycache__ beside the scripts
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = keep
+    return mod
+
+
+def test_r4_no_tag_points_at_a_lost_audit_file():
+    # factory.json, simplobs.json and the shot audit are gone. No source string may name the first two, and a tag
+    # that says a value has no derivation says so with its card and date.
+    import dataclasses
+    for f in dataclasses.fields(A):
+        src = getattr(A, f.name).src
+        assert "factory.json" not in src and "simplobs" not in src, f.name
+    for name, card in (("lcu_saving", "R4-ch04-N01"), ("bc_d_lambda_lo", "R4-ch04-N04"),
+                       ("eps_poly_trace", "R4-ch04-N06"), ("condensate_interacting_2033", "R4-ch04-N10")):
+        note = getattr(A, name).note
+        assert "no derivation on record" in note.lower() and card in note and "2026-12-21" in note, name
+    assert A.lcu_saving.prov is c.Provenance.STATED and A.scaling_prefactor.prov is c.Provenance.UNCITED
+    assert A.lcu_saving.value == (3, 10) and A.scaling_prefactor.lo == 1.0     # values kept
+    assert A.condensate_interacting_2033.lo == 0.08 and A.subtree_lq.lo == 34
+    assert A.and_tree_depth_2028.lo == math.ceil(math.log2(5)) == 3
+
+
+def test_r4_n02_n03_n09_link_load_depth_record():
+    # N02: F* = N_T / D_T = 4 for the unary-iteration load. N03: three subtrees, about 100 idle LQ, F* about 12.
+    # N09: the two ends of the co-design F*. The stored output of link_load/unary_iteration_depth.py against
+    # the model, and a recount at small sizes.
+    d = _stored(m.REC_LOAD)
+    assert A.parallelism_2033.src == A.subtree_lq.src == A.parallelism_codesign.src == m.REC_LOAD
+    sm = d["summary"]
+    assert sm["f_star_single_tree"] == sm["f_star_single_tree_commuting"] == A.parallelism_2033.hi == 4
+    assert sm["f_star_multiplexed_rotation"] == A.parallelism_codesign.lo == 1
+    assert A.parallelism_codesign.hi == sm["f_star_single_tree"]
+    big = d["single_tree"][-1]
+    assert big["n"] == I33["site_qubits"] + I33["neighbor_qubits"] == 17       # 13 site + 4 column address bits
+    assert big["n_t"] == 4 * 2 ** 17 - 4 and big["t_depth"]["as_written"] == 2 ** 17 - 1
+    assert near(sm["f_star_three_subtrees"], I33["subtree_f_star"], 2e-4)       # 11.9985 against 12
+    assert I33["subtrees_for_baseline"] == 3
+    assert sm["lq_per_subtree_uncontrolled"] == 33 and sm["lq_per_subtree_with_a_control_copy"] == 35
+    assert 33 <= A.subtree_lq.lo <= 35 and 3 * 33 <= I33["extra_lq_for_baseline"] <= 3 * 35   # 'about 100 idle LQ'
+    u = _load_script(REC_DIR / "link_load" / "unary_iteration_depth.py")
+    assert u.check_small() == d["basis_states_checked"]
+    for n in (3, 6, 9):
+        cnt = u.count(u.unary_iteration(n))
+        row = next(r for r in d["single_tree"] if r["n"] == n)
+        assert cnt["n_and"] == 2 ** n - 1 and cnt["n_t"] == 4 * 2 ** n - 4 == row["n_t"]
+        assert cnt["t_depth"]["as_written"] == cnt["t_depth"]["commuting"] == 2 ** n - 1 == row["t_depth"]["as_written"]
+    three = u.count(u.parallel_load(9, 3, True))
+    assert near(three["f_star"]["as_written"], 12.0, 0.03) and three["ancilla_qubits"] == 3 * 8
+    assert u.count(u.multiplexed_rotation(6), t_rot=30.0)["f_star"]["commuting"] == 1.0
+
+
+def test_r4_n04_step_filter_record():
+    # The filter degrees 430 and 640 have no derivation on record. The stored table says what they reach.
+    d = _stored(m.REC_FILTER)
+    assert A.bc_d_lambda_lo.src == A.bc_d_lambda_hi.src == m.REC_FILTER
+    assert d["model_degrees"] == {"0.15": A.bc_d_lambda_hi.lo, "0.1": A.bc_d_lambda_lo.lo}
+    assert near(d["alpha_M"], 4.0 + A.am_2033.lo, 1e-12)
+    rows = {(r["Lambda"], r["w"]): r["uniform_error"] for r in d["error_at_model_degree"]}
+    for lam in (A.bc_lambda_hi.lo, A.bc_lambda_lo.lo):
+        assert near(rows[(lam, 0.2)], 1.0e-2, 0.05)                  # +-20% of Lambda: 1.01e-2 and 1.04e-2
+        assert 4.0e-3 < rows[(lam, 0.25)] < 4.5e-3                   # +-25%: 4.2e-3 and 4.4e-3
+        errs = [rows[(lam, w)] for w in (0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5)]
+        assert errs == sorted(errs, reverse=True)                    # a wider transition is easier
+    for w in (0.1, 0.2, 0.3, 0.5):                                   # the two degrees are one design: d Lambda ~ 64
+        assert near(rows[(0.15, w)], rows[(0.1, w)], 0.04)
+    assert near(A.bc_d_lambda_hi.lo * A.bc_lambda_hi.lo, A.bc_d_lambda_lo.lo * A.bc_lambda_lo.lo, 0.01)
+    pytest.importorskip("numpy")
+    pytest.importorskip("scipy")
+    lp = _load_script(REC_DIR / "step_filter" / "step_filter_lp.py")
+    q = d["quick_check"]
+    assert near(lp.min_err(q["Lambda"], q["w"], q["d"]), q["uniform_error"], 1e-4)
+
+
+def test_r4_n04_n05_condensate_source_and_pion_mass():
+    # N04: Sigma^(1/3) = 272(5) MeV (FLAG 2021 Eq. 112). N05: m_pi = M_eta_s sqrt(am / am_s) on the HISQ
+    # physical-point ensemble at a = 0.12 fm gives the printed 600 MeV.
+    assert abs(A.bc_sigma_third_gev.lo - 0.272) <= 0.005 and A.bc_sigma_third_gev.prov is c.Provenance.CITED
+    hbarc = 197.3
+    m_etas = 0.41478 * hbarc / 0.1212
+    assert near(I33["m_eta_s_lattice_mev"], m_etas, 1e-12) and near(m_etas, 675.2, 1e-3)
+    assert near(I33["m_pi_2033_mev"], m_etas * math.sqrt(0.04 / 0.0507), 1e-12)
+    assert near(I33["m_pi_2033_mev"], 600.0, 1e-3)                              # app12: 'm_pi ~ 600 MeV'
+    assert I33["a_2033_fm"] == 0.12 and near(I33["box_2033_fm"], 0.96, 1e-12) and near(I33["bc_box_fm"], 1.2, 1e-12)
+    assert near(I33["m_pi_L_bc_as_printed"], 3.65, 2e-3)                        # app12: 'm_pi L ~ 3.6' at 1.2 fm
+    assert near(I33["m_pi_L_2033"], 2.92, 2e-3)                                 # the 2033 row's own 0.96 fm box
+    # the same am on the a = 0.15 fm ensemble is a lighter pion: 529 MeV, m_pi L = 3.2. 600 MeV needs am = 0.052
+    assert near(I33["bc_m_pi_mev_at_am"], 528.6, 1e-3) and near(I33["bc_m_pi_L_at_am"], 3.215, 1e-3)
+    assert near(I33["bc_am_for_m_pi_2033"], 0.0515, 2e-3)
+    r = m.model(replace(A, hisq_am_s_012=c.Cited(0.0507 * 4, "x")), "2033")
+    assert near(r.intermediates["m_pi_2033_mev"], I33["m_pi_2033_mev"] / 2, 1e-12) and r.hard_ops == R33.hard_ops
+
+
+def test_r4_n06_polynomial_bias_bound():
+    # |dP / P| <= 2 eps / sqrt(am c) + eps^2 / (am c): 25-45% at e^-5, 3-6% at e^-7. d = 700 and 1.4x at e^-7.
+    am, f = A.am_2033.lo, A.peak_norm_2033.lo
+    for key, eps in (("poly_bias_bound_on_P", math.exp(-5)), ("poly_bias_bound_on_P_trace_tolerance", math.exp(-7))):
+        for got, cc in zip(I33[key], (A.condensate_interacting_2033.lo, I33["condensate_free"])):
+            assert near(got, 2 * eps / math.sqrt(am * cc) + eps ** 2 / (am * cc), 1e-12)
+    assert near(I33["poly_bias_bound_on_P"][0], 0.252, 3e-3) and near(I33["poly_bias_bound_on_P"][1], 0.448, 3e-3)
+    lo, hi = I33["poly_bias_bound_on_P_trace_tolerance"]
+    assert near(lo, 0.0325, 3e-3) and near(hi, 0.0558, 3e-3)
+    assert near(I33["d_inv_trace"], 700, 1e-12) and near(I33["t_per_shot_trace_over_target"], 1.4, 1e-12)
+    # the bound holds on the free 8^3x16 spectrum for the worst constant-sign error f eps of the polynomial
+    ls, lt = int(A.L_s_2033.lo), int(A.L_t_2033.lo)
+    sp = [math.sin(2 * math.pi * n / ls) ** 2 for n in range(ls)]
+    st = [math.sin(math.pi * (2 * n + 1) / lt) ** 2 for n in range(lt)]
+    sig = [math.sqrt(am * am + x + y + z + w) for x in sp for y in sp for z in sp for w in st]
+    p_exact = sum((f * am / s) ** 2 for s in sig) / len(sig)
+    assert near(p_exact, I33["P_success"][0], 1e-9)                             # P = f^2 am c at the free c
+    for eps, key in ((math.exp(-5), "poly_bias_bound_on_P"), (math.exp(-7), "poly_bias_bound_on_P_trace_tolerance")):
+        p_shift = sum((f * am / s + f * eps) ** 2 for s in sig) / len(sig)
+        assert 0 < p_shift / p_exact - 1 <= I33[key][1] * (1 + 1e-12)
+
+
+def test_r4_n07_n08_n09_records():
+    # N08: QME calls at the current target are the square root of the shots, not the 100 of the retired eps = 1e-2.
+    q1, q2 = I33["qme_calls_per_cfg_first"], I33["qme_calls_per_cfg_campaign"]
+    for q, shots in ((q1, I33["shots_per_cfg_first"]), (q2, I33["shots_per_cfg_campaign"])):
+        assert near(q[0] ** 2, shots[0], 1e-12) and near(q[1] ** 2, shots[1], 1e-12)
+    assert near(q1[0], 117.8, 1e-3) and near(q1[1], 201.0, 1e-3)
+    assert near(q2[0], 176.7, 1e-3) and near(q2[1], 301.5, 1e-3)
+    retired = I33["t_per_shot_qme_coherent"] / R33.hard_ops[0]
+    assert near(retired, 100, 1e-12) and q1[0] > retired                       # no longer 100
+    t1, t2 = I33["t_per_circuit_qme_first"], I33["t_per_circuit_qme_campaign"]
+    assert near(t1[0], 2.51e10, 3e-3) and near(t1[1], 4.28e10, 3e-3)           # app12 prints '~2e10'
+    assert near(t2[0], 3.76e10, 3e-3) and near(t2[1], 6.42e10, 3e-3)
+    # N07: kappa = (4 + am) / am at the HISQ physical-point light masses
+    k = ICD["kappa_physical_light"]
+    assert near(k[0], 4.00184 / 0.00184, 1e-12) and near(k[1], 4.0012 / 0.0012, 1e-12)
+    assert near(k[0], 2175, 1e-3) and near(k[1], 3334, 1e-3)                    # app12: 'kappa ~ 2-3e3'
+    ko = ICD["kappa_physical_over_codesign"]
+    assert near(ko[0], 2.2, 0.02) and near(ko[1], 3.3, 0.02)                    # app12: 'raise it 2-3x'
+    # N09: one 24^3x48 configuration at 20% on P at the free-field c is the chapter's 1e7 shots
+    assert near(ICD["condensate_free_codesign"], m.free_condensate(24, 48, ICD["am_production"]), 1e-12)
+    assert near(ICD["condensate_free_codesign"], 0.0025118, 1e-4)
+    assert near(ICD["P_success_free_codesign"], 0.25 * ICD["am_production"] * ICD["condensate_free_codesign"], 1e-12)
+    assert near(ICD["shots_per_cfg_20pct_free_c"], 9.94e6, 1e-3)
+    assert near(ICD["cfgs_in_box_calls_at_20pct_free_c"], 1.0, 0.01)
+    assert ICD["subroutine_calls_1e4_rung"] == ICD["subroutine_calls_1e4_rung_box"] == 1e7   # exports unchanged
+
+
+def test_r4_n10_block_encoding_prefactor_record():
+    # The unit prefactor stays Uncited. The stored count of block_encoding/gauged_be_prefactor.py sits beside it.
+    d = _stored(m.REC_BE)
+    lat, cd = d["lattices"]["8^3x16"], d["lattices"]["24^3x48"]
+    assert near(lat["units_D_V_log2V"], I33["scaling_units_DVlogV"], 1e-12)
+    assert near(cd["units_D_V_log2V"], ICD["scaling_units_DVlogV"], 1e-12)
+    lcu = [r for r in lat["rows"] if r["construction"] == "LCU"]
+    sa = next(r for r in lat["rows"] if r["construction"] == "SA")
+    assert (lcu[0]["prefactor"], lcu[-1]["prefactor"]) == A.prefactor_lcu_2033.value
+    assert A.prefactor_lcu_2033.lo < A.scaling_prefactor.lo < A.prefactor_lcu_2033.hi   # 0.31 < 1 < 2.5
+    assert all(near(r["subnormalization"], 4.0 + A.am_2033.lo, 1e-12) for r in lcu)     # alpha_M = am + 4K
+    assert sa["prefactor"] == A.prefactor_sparse_access_2033.lo
+    assert sa["subnormalization"] == A.subnorm_sparse_access_2033.lo == 32
+    assert near(sa["per_shot_t_over_model"], I33["t_per_shot_sparse_access_over_model"], 1e-12)
+    assert near(I33["t_per_shot_sparse_access_over_model"], 44.0, 1e-3)
+    lcu_cd = [r for r in cd["rows"] if r["construction"] == "LCU"]
+    assert (lcu_cd[0]["prefactor"], lcu_cd[-1]["prefactor"]) == A.prefactor_lcu_codesign.value
+    lo, hi = I33["t_per_shot_at_lcu_prefactor"]
+    assert near(lo, 6.68e7, 3e-3) and near(hi, 5.31e8, 3e-3) and lo < R33.hard_ops[0] < hi
+    assert d["check_lcu"]["combination_minus_M"] < 1e-12 and d["check_lcu"]["hop_unitarity_defect"] < 1e-12
+    assert d["check_sparse_access"]["block_minus_M_over_subnormalization"] < 1e-12
+    # the records move nothing that is exported
+    r = m.model(replace(A, prefactor_sparse_access_2033=c.Assumed(1.0, "x")), "2033")
+    assert r.hard_ops == R33.hard_ops and r.wall_time_s == R33.wall_time_s
+    np = pytest.importorskip("numpy")
+    be = _load_script(REC_DIR / "block_encoding" / "gauged_be_prefactor.py")
+    again = be.count(int(A.V_2033.lo))
+    assert [r["t_per_query"] for r in again["rows"]] == [r["t_per_query"] for r in lat["rows"]]
+    chk = be.check_lcu(np.random.default_rng(5))
+    assert chk["combination_minus_M"] < 1e-12 and near(chk["subnormalization"], 4.04, 1e-12)
+
+
+def test_r4_n10_n04_quenched_condensate_record():
+    # c = 0.08 stays in the model with no derivation on record. The stored quenched runs sit beside it: c on
+    # 8^3x16 at beta = 5.85 (the 2033 row's spacing) and the mode numbers at beta = 5.75 (the Banks-Casher row's).
+    d, bc = _stored(m.REC_COND), _stored(m.REC_COND_BC)
+    for run in (d, bc):
+        assert run["lattice"] == [int(A.L_s_2033.lo)] * 3 + [int(A.L_t_2033.lo)] and run["am"] == A.am_2033.lo
+        assert near(run["free_c"], I33["condensate_free"], 1e-10)
+        assert len(run["ensembles"]) == 1 and len(run["ensembles"][0]["configurations"]) == 3
+        for cfg in run["ensembles"][0]["configurations"]:
+            assert cfg["low_mode_residual"] < 1e-8 and cfg["c_noise_error"] < 0.005 * cfg["c"]
+            assert cfg["sigma_max"] < 4.0 + A.am_2033.lo                       # inside the norm bound of the model
+    e, eb = d["ensembles"][0], bc["ensembles"][0]
+    assert e["beta"] == 5.85 and abs(e["a_fm_r0"] - A.a_2033_fm.lo) < 0.005     # 0.123 fm against 0.12
+    assert eb["beta"] == 5.75 and abs(eb["a_fm_r0"] - A.bc_a_fm.lo) < 0.005     # 0.152 fm against 0.15
+    cs = [cfg["c"] for cfg in e["configurations"]]
+    assert near(sum(cs) / 3, e["c_mean"], 1e-12) and e["c_mean"] == A.condensate_quenched_2033.lo
+    assert A.condensate_quenched_2033.src == m.REC_COND and A.bc_modes_quenched.src == m.REC_COND_BC
+    assert near(e["c_mean"], 0.0979, 2e-3) and near(e["c_error_of_mean"], 0.0037, 0.02)
+    assert near(I33["condensate_quenched_over_model"], 1.22, 5e-3)              # above the 0.08 the model carries
+    assert near(I33["condensate_quenched_over_free"], 3.56, 5e-3)
+    assert e["sigma_max_largest"] == A.sigma_max_quenched_2033.lo and near(I33["kappa_at_sigma_max_quenched"], 56.0, 2e-3)
+    assert (eb["modes_below_mean"]["0.1"], eb["modes_below_mean"]["0.15"]) == A.bc_modes_quenched.value
+    over = I33["bc_modes_quenched_over_model"]
+    assert near(over[0], 8.4, 0.01) and near(over[1], 6.1, 0.01)                # 229 against 27, 109 against 18
+    # the record moves no exported number, and the shots at the computed c follow from it
+    assert near(I33["shots_first_at_quenched_c"], 1.134e4, 1e-3) and near(I33["wall_first_result_days_at_quenched_c"], 69.9, 2e-3)
+    assert near(I33["shots_campaign_at_quenched_c"], 7.657e4, 1e-3) and near(I33["wall_campaign_yr_at_quenched_c"], 1.29, 3e-3)
+    r = m.model(replace(A, condensate_quenched_2033=c.Assumed(0.03, "x")), "2033")
+    assert r.hard_ops == R33.hard_ops and r.shots == R33.shots and r.wall_time_s == R33.wall_time_s
+    assert r.intermediates["shots_first_at_quenched_c"] > 3 * I33["shots_first_at_quenched_c"]
+    # the script: free field on 4^3x8 through the sparse block, and the scale formula
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("scipy")
+    q = _load_script(REC_DIR / "condensate" / "quenched_condensate.py")
+    dims = (4, 4, 4, 8)
+    sv = np.linalg.svd(q.hopping_block(q.cold(dims)), compute_uv=False)
+    assert near(q.spectrum_summary(sv, 0.04, (0.1,))["c"], m.free_condensate(4, 8, 0.04), 1e-9)
+    assert near(q.free_c(q.DIMS, A.am_2033.lo), I33["condensate_free"], 1e-12)
+    assert near(q.a_fm(5.85), e["a_fm_r0"], 1e-12) and near(q.a_fm(5.75), eb["a_fm_r0"], 1e-12)
+

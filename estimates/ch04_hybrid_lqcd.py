@@ -184,10 +184,35 @@ APPLIED 2026-10-02 (apply_log/r25_ch04.md, rulings R1, R3, R7, R9, R10, H. Lamm)
   R1: first result 1 configuration at 30%; campaign 3 configurations at 20%. R7: Banks-Casher mode number at
     a = 0.15 fm as the 2033 demonstration row (1.8-2.7e8 T at D V log2 V).
   R9/R10: depth_exports on every 2028/2033 era; corrected (depth-bound) walls everywhere F* < 10.
+APPLIED 2026-12-21 (referee round, cards R4-ch04-N01 to N10. Records only. No exported number moves.)
+  The audit files factory.json, simplobs.json and the shot audit are no longer on disk. Every value that traced
+  to them now points at a script and its stored output under applications/ch04_hybrid_lqcd/, or says that no
+  derivation is on record.
+  N01 lcu_saving: the cited paper (arXiv:2507.20887) counts CNOT gates of spin chains. It has no T-count. The
+    range 3-10 stays Stated.
+  N02, N03, N09 parallelism_2033, parallelism_codesign, subtree_lq: link_load/unary_iteration_depth.py counts
+    the unary-iteration load. F* = 4.000 for one tree, 12.0 for three subtrees at 33 LQ each (the model keeps 34).
+  N04 Banks-Casher: Sigma^(1/3) = 272(5) MeV is the FLAG 2021 N_f = 2+1 average. step_filter/step_filter_lp.py
+    is the filter LP. The width and tolerance behind 430 and 640 are not on record.
+  N05 a_2033_fm and the HISQ eta_s inputs: m_pi = M_eta_s sqrt(am / am_s) = 600 MeV (m_pi_2033_mev).
+  N06 eps_poly_trace = e^-7: the worst-case polynomial bias of P is 2 eps / sqrt(am c) + eps^2 / (am c), 25-45%
+    at e^-5 and 3-6% at e^-7 (poly_bias_bound_on_P, poly_bias_bound_on_P_trace_tolerance).
+  N07 am_light_physical: kappa = (4 + am) / am = 2.2e3 and 3.3e3 at the HISQ physical-point masses.
+  N08 QME calls at the current target: the square root of the shots, 118-201 for the first result and 177-302
+    per configuration of the campaign (qme_calls_per_cfg_first, qme_calls_per_cfg_campaign). The 100 of the
+    retired eps = 1e-2 stays as t_per_shot_qme_coherent.
+  N09 shots tied to a precision on 24^3x48: one configuration at 20% on P at the free-field c takes 9.9e6 shots
+    (shots_per_cfg_20pct_free_c), so the 1e7 of the chapter is one configuration at the 2033 precision.
+  N10 reworks, model values kept: block_encoding/gauged_be_prefactor.py (scaling_prefactor = 1 against 0.31-2.5
+    for an LCU encoding at subnormalization 4.04, and 44x the per-shot T for the sparse-access encoding) and
+    condensate/quenched_condensate.py (condensate_interacting_2033 = 0.08 against 0.098 on quenched links at
+    beta = 5.85. At beta = 5.75 the thin-link M has 109 and 229 singular values below Lambda = 0.10 and 0.15,
+    against the 18 and 27 of the Banks-Casher row).
 """
 
 from __future__ import annotations
 
+import functools
 import itertools
 import math
 from dataclasses import dataclass
@@ -214,6 +239,15 @@ SYNBUDGET_SRC = ("ruling SYN-BUDGET (H. Lamm, 2026-09-29): EPS_SYN = 1e-2 stays 
                  "polynomial tolerance 1.784e-3 (app12:125)")
 PAPER = "arxiv_2407_13080"
 FJ = "factory.json (T-depth audit, 2026-10-02) ch04"
+# Stored outputs of the scripts that replace the lost audit files (referee cards R4-ch04-N02 to N10, 2026-12-21).
+REC = "applications/ch04_hybrid_lqcd/"
+REC_LOAD = REC + "link_load/unary_iteration_depth.json"
+REC_FILTER = REC + "step_filter/step_filter_lp.json"
+REC_BE = REC + "block_encoding/gauged_be_prefactor.json"
+REC_COND = REC + "condensate/quenched_condensate_b585.json"
+REC_COND_BC = REC + "condensate/quenched_condensate_b575.json"
+HPQCD = "arXiv:1303.1670 (HPQCD, HISQ N_f = 2+1+1)"
+MILC = "arXiv:1212.4768 (MILC, HISQ N_f = 2+1+1) Table IV"
 SECONDS_PER_YEAR = _SECONDS_PER_YEAR      # common.SECONDS_PER_YEAR, 3.15576e7 s
 
 
@@ -227,7 +261,12 @@ class Assumptions:
                                                 "1.7e6 at V=8192 = 16*8192*13")
     scaling_prefactor: Tagged = Uncited(
         1.0, "GAUGED circuit only: app12:55 'a working prefactor of one T per unit' of D^2 V log2 V; "
-             "no compiled circuit and no citation for the prefactor")
+             "no compiled circuit and no citation for the prefactor. Rework on record, value kept (card R4-ch04-N10, "
+             "2026-12-21): " + REC_BE + " counts the link load of two constructions. The linear combination of "
+             "the 2D + 1 hop unitaries has subnormalization am + D = 4.04, the alpha_M of the chapter, and costs 0.31 "
+             "to 2.5 units of D V log2 V per query on 8^3x16 for 1 to 8 link lookups per query (0.21 to 1.7 on "
+             "24^3x48). The sparse-access layout of the register (4 column and 4 color qubits) costs 5.6 units per "
+             "query at subnormalization 32, which is 44 times the per-shot T of the model")
     toffoli_convention: Tagged = Cited("and", "arxiv_1709_06648; ruling R1 (H. Lamm 2026-12-20)",
                                        "temporary AND at 4 T, uncomputed by measurement at 0 T; the last Toffoli "
                                        "of each C^nX ladder writes into a spare workspace qubit (was 'textbook', "
@@ -295,9 +334,12 @@ class Assumptions:
     projector_toffolis_2028: Tagged = Assumed(8, "one controlled projector phase: the AND of the 5 block-encoding "
                                                  "qubits (4 column + 1 flag) is computed onto the signal qubit by a "
                                                  "4-Toffoli ladder and uncomputed by 4 more")
-    and_tree_depth_2028: Tagged = Cited(3, FJ + " 2028 run", "the 5-control AND onto the signal qubit is a 3-layer "
-                                                        "tree on the 3 workspace qubits; measurement uncompute is "
-                                                        "Clifford (T-depth 0)")
+    and_tree_depth_2028: Tagged = Assumed(3, "the 5-control AND onto the signal qubit is a 3-layer "
+                                             "tree on the 3 workspace qubits; measurement uncompute is "
+                                             "Clifford (T-depth 0). The tree is two ANDs in layer 1, one in layer 2 "
+                                             "and one onto the signal qubit in layer 3: 4 ANDs in ceil(log2 5) = 3 "
+                                             "layers. Was cited to factory.json, which is no longer on disk (referee "
+                                             "round, 2026-12-21)")
     meas_layer_s: Tagged = Assumed(MEAS_LAYER_TIME_S, "time of one layer of mid-circuit measurements with Clifford "
                                    "feed-forward (measured AND erasure), one reaction time; independent measurements "
                                    "in one layer count once (ruling 2026-12-20)", MEAS_LAYER_SRC)
@@ -334,7 +376,14 @@ class Assumptions:
     campaign_horizon_yr: Tagged = Stated(5, "app12:Requirements", "'Campaign horizon 5 years'. Serial time on one "
                                             "machine is compared with it; no machine count enters (ruling E27)")
     # --- the gauged V=4^4 comparison (app12:28,94,136) ---------------------
-    lcu_saving: Tagged = Stated((3, 10), "app12:137", "LCU-based BE compression '~3-10x saving'")
+    lcu_saving: Tagged = Stated((3, 10), "app12:97",
+                                "LCU-based block encoding, '3-10x' lower T-count, which the chapter calls a working "
+                                "range of its own. No derivation on record, card R4-ch04-N01, 2026-12-21. The cited "
+                                "paper (LCU_block_encoding_Dicke_2025, arXiv:2507.20887) counts CNOT gates of "
+                                "spin-chain Hamiltonians and reports more than an order of magnitude fewer CNOTs than "
+                                "conventional LCU (abstract, Figs. 8 and 9, Tables IV and V). It has no T-count and no "
+                                "staggered-fermion count. Its headline matches the upper end 10 in CNOTs only. Nothing "
+                                "in it gives the lower end 3")
     # R11b (ch04-lever-ii, author option 2): the former qsp_degree_saving = Stated((2, 3)) lever
     # ('~2-3x lower polynomial degree') is DROPPED. d = 84 is already the LP minimum at the stated
     # uniform tolerance for the free instance, so no QSP family lowers it; the gauged instance carries
@@ -346,7 +395,26 @@ class Assumptions:
     VF_box_2033: Tagged = Stated(2.5e4, "app12:144", "'V_F = N_c V ~= 2.5e4 per flavor' as printed (was 1.6e5; ch04-VF-8x8x8x16)")
     Nc_2033: Tagged = Stated(3, "app12:145", "SU(3) staggered")
     Nf_2033: Tagged = Stated(3, "app12:145", "N_f=2+1")
-    kappa_2033: Tagged = Stated(1e2, "app12:146", "kappa ~ 1e2 (am ~ 0.04, m_pi ~ 600 MeV, near the strange mass; was m_pi ~ 300-400 MeV)")
+    kappa_2033: Tagged = Stated(1e2, "app12:146", "kappa ~ 1e2 (am ~ 0.04, m_pi ~ 600 MeV, near the strange mass; was m_pi ~ 300-400 MeV). "
+                                "The 600 MeV is the intermediate m_pi_2033_mev since card R4-ch04-N05, 2026-12-21")
+    # Spacing and pion mass of the 2033 row (card R4-ch04-N05, 2026-12-21). Records: no count reads them.
+    a_2033_fm: Tagged = Stated(0.12, "app12 2033 target", "'coarse staggered ensemble at a ~ 0.12 fm'. Printed before "
+                                                          "this card, not a model input")
+    hisq_am_s_012: Tagged = Cited(0.0507, HPQCD + " Table III, set 6",
+                                  "valence strange mass in lattice units on the a = 0.12 fm physical-point HISQ "
+                                  "ensemble (beta = 6.00, 48^3x64)")
+    hisq_aM_etas_012: Tagged = Cited(0.41478, HPQCD + " Table III, set 6", "eta_s mass in lattice units, 0.41478(4)")
+    hisq_a_fm_012: Tagged = Cited(0.1212, HPQCD + " Table IV, sixth row", "a = 0.1212(6) fm for set 6")
+    hisq_am_s_015: Tagged = Cited(0.0628, HPQCD + " Table III, set 3",
+                                  "valence strange mass on the a = 0.15 fm physical-point HISQ ensemble (beta = 5.80, "
+                                  "32^3x48), for the Banks-Casher row")
+    hisq_aM_etas_015: Tagged = Cited(0.50656, HPQCD + " Table III, set 3", "eta_s mass in lattice units, 0.50656(6)")
+    hisq_a_fm_015: Tagged = Cited(0.1509, HPQCD + " Table IV, third row", "a = 0.1509(8) fm for set 3")
+    eps_poly_trace: Tagged = Assumed(math.exp(-7), "tolerance at which the chapter calls the result the trace "
+                                     "(app12:144, 'eps_poly ~ e^-7, d_inv ~ 700 and 1.4x the per-shot T'). The model "
+                                     "records the bias bound it gives (poly_bias_bound_on_P_trace_tolerance, 3-6% "
+                                     "against 25-45% at e^-5). The criterion that picks e^-7 is not on record: no "
+                                     "derivation on record, card R4-ch04-N06, 2026-12-21")
     d_inv_eps_rel: Tagged = Assumed(math.exp(-5), "uniform error of the 1/x polynomial relative to the peak of 1/x "
                                                   "on [1/kappa, 1]: e^-5 = 0.674% (app12:147,169; ruling R11 "
                                                   "ch04-dinv-500-1e4 B')")
@@ -371,35 +439,98 @@ class Assumptions:
     am_2033: Tagged = Stated(0.04, "ruling R3; shot audit ch04 change (1)",
                              "bare mass am ~ 0.04: kappa = (4 + am)/am ~ 1e2 at subnormalization 4 + am (am = 4/99)")
     condensate_interacting_2033: Tagged = Assumed(0.08, "shot audit ch04: interacting estimate of c = (1/V_F) Re Tr M^-1 "
-                                                        "at am = 0.04, 'up to 0.08'; the free value is computed here")
+                                                        "at am = 0.04, 'up to 0.08'; the free value is computed here. "
+                                                        "The shot audit is no longer on disk and 0.08 has no "
+                                                        "derivation on record (card R4-ch04-N10, 2026-12-21). Value "
+                                                        "kept. The rework is condensate_quenched_2033")
+    condensate_quenched_2033: Tagged = Assumed(0.09785663087123708,
+                                               "COMPUTED: c = (1/V_F) Re Tr M^-1 of the model's thin-link matrix at "
+                                               "am = 0.04 on quenched SU(3) Wilson links, 8^3x16, beta = 5.85 "
+                                               "(a = 0.123 fm from r0 = 0.5 fm). Mean of 3 configurations (0.103, "
+                                               "0.100, 0.091), error of the mean 0.004. It is 3.6 times the free "
+                                               "value and 1.22 times the 0.08 the model carries. Quenched links, so an "
+                                               "estimate for the N_f = 2+1 ensemble the row names, not its value. "
+                                               "Record only: no exported number reads it (card R4-ch04-N10, "
+                                               "2026-12-21)", REC_COND)
+    sigma_max_quenched_2033: Tagged = Assumed(2.2410168869942857,
+                                              "COMPUTED: the largest singular value of M on the same 3 configurations, "
+                                              "against the bound 4 + am = 4.04 that sets kappa. Record only (card "
+                                              "R4-ch04-N10, 2026-12-21)", REC_COND)
+    bc_modes_quenched: Tagged = Assumed((109.33333333333333, 228.66666666666666),
+                                        "COMPUTED: singular values of the thin-link M below Lambda = 0.10 and 0.15 "
+                                        "per configuration on quenched SU(3) Wilson links, 8^3x16, beta = 5.75 "
+                                        "(a = 0.152 fm from r0 = 0.5 fm), am = 0.04. Mean of 3 configurations (118, 94, "
+                                        "116 and 238, 210, 238). The Banks-Casher row assumes 18 and 27. The bare "
+                                        "thin-link condensate is larger than the MS-bar value the row uses. Quenched "
+                                        "links. Record only (card R4-ch04-N04, 2026-12-21)", REC_COND_BC)
+    prefactor_lcu_2033: Tagged = Assumed((0.31339205228365385, 2.492412860576923),
+                                         "COMPUTED: T per query of M in units of D V log2 V on 8^3x16 for the linear "
+                                         "combination of the 2D + 1 hop unitaries, with 1 and 8 link lookups per query "
+                                         "(3 lookups: 0.94), subnormalization 4.04. Record beside scaling_prefactor = 1, "
+                                         "which no count reads from here (card R4-ch04-N10, 2026-12-21)", REC_BE)
+    prefactor_sparse_access_2033: Tagged = Assumed(5.553739107572115,
+                                                   "COMPUTED: the same for the sparse-access encoding the register "
+                                                   "describes (one lookup over 589824 addresses), at subnormalization "
+                                                   "subnorm_sparse_access_2033. Record only (card R4-ch04-N10, "
+                                                   "2026-12-21)", REC_BE)
+    subnorm_sparse_access_2033: Tagged = Assumed(32.0, "COMPUTED: 2^m times the largest entry 1/2 of M, with m = 6 slot "
+                                                       "qubits (4 column, 2 color), arXiv:2203.10236 Theorem 4.1. The "
+                                                       "degree d_inv grows with it, by 32 / 4.04 = 7.9 (card "
+                                                       "R4-ch04-N10, 2026-12-21)", REC_BE)
+    prefactor_lcu_codesign: Tagged = Assumed((0.2071047921403354, 1.6567161520942004),
+                                             "COMPUTED: as prefactor_lcu_2033 on 24^3x48. The prefactor falls as "
+                                             "1 / log2 V because a lookup over D V addresses costs 4 D V T gates "
+                                             "(card R4-ch04-N10, 2026-12-21)", REC_BE)
     peak_norm_2033: Tagged = Assumed(0.5, "QET polynomial normalized to 1/2 at sigma_min (the 0.5 e^-5 tolerance of "
                                           "the uncertainty row); P = f^2 am c (shot audit readout lever 1)")
     rel_first_2033: Tagged = Stated(0.30, "ruling R1 (H. Lamm, 2026-10-02)", "first result at 30% statistical error")
     n_cfg_first_2033: Tagged = Stated(1, "ruling R1; shot audit ch04 minimal_first_result", "one configuration")
     rel_campaign_2033: Tagged = Stated(0.20, "ruling R3", "campaign: 20% relative against the classical value")
     n_cfg_campaign_2033: Tagged = Stated(3, "ruling R3 '1-3 configurations'", "three priced, the top of 1-3")
-    parallelism_2033: Tagged = Cited((4, 4), FJ + " 1000-LQ runs; RV1118-4d (2026-11-19)",
-                                     "F* = N_T / D_T = 4 for the unary-iteration (QROM) link load, the one counted. "
-                                     "A multiplexed rotation on the flag qubit would be F* = 1 (every T on the "
-                                     "critical path), but its synthesized rotation per link exceeds the T counted, "
-                                     "so that end is dropped (RV1118-4d; was (1, 4)). Ratio-preserving: "
-                                     "D_T = N_T / F*, carried to the D V log2 V count")
-    subtree_lq: Tagged = Cited(34, FJ + " 1000-LQ campaign", "~2 log2 L LQ per parallel unary-iteration subtree, "
-                                                            "F* ~ 4k for k subtrees; unpriced co-design lever")
-    bc_a_fm: Tagged = Stated(0.15, "simplobs.json ch04 C2; ruling R7", "coarse a = 0.15 fm variant (MILC HISQ class)")
+    parallelism_2033: Tagged = Assumed((4, 4),
+                                       "COMPUTED: F* = N_T / D_T = 4.000 for the unary-iteration (QROM) link load, the "
+                                       "one counted. The load is L - 1 temporary ANDs in sequence (arXiv:1805.03662 "
+                                       "Sec. III.A), each 4 T at T-depth 1 and erased by measurement (arxiv_1709_06648 "
+                                       "Fig. 3), so N_T = 4L - 4 and D_T = L - 1. Counted on the explicit gate list for "
+                                       "2 to 12 address bits and for the 17 bits of 8^3x16, in both depth orderings "
+                                       "(card R4-ch04-N02, 2026-12-21. Was cited to factory.json, which is no longer "
+                                       "on disk). "
+                                       "A multiplexed rotation on the flag qubit would be F* = 1 (every T on the "
+                                       "critical path), but its synthesized rotation per link exceeds the T counted, "
+                                       "so that end is dropped (RV1118-4d; was (1, 4)). Ratio-preserving: "
+                                       "D_T = N_T / F*, carried to the D V log2 V count", REC_LOAD)
+    subtree_lq: Tagged = Assumed(34, "LQ per parallel unary-iteration subtree, F* ~ 4k for k subtrees. Not included "
+                                     "in the register. The 34 came from factory.json, which is no longer on disk. "
+                                     "Rework on record, value kept (card R4-ch04-N03, 2026-12-21): the explicit layout "
+                                     "at 17 address bits has 33 LQ per subtree (17 for a copy of the address, 16 "
+                                     "unary-iteration ancillas), or 35 if each subtree also holds a copy of the "
+                                     "control. Three subtrees are 99 to 105 LQ against 102 here, at F* = 12.0 "
+                                     "(N_T 524408, D_T 43706)", REC_LOAD)
+    # Banks-Casher inputs: the study file simplobs.json is no longer on disk (card R4-ch04-N04, 2026-12-21). The
+    # values are what app12 prints. The mode number is nu = (2/pi) Lambda Sigma V (arXiv:0812.3638 Eq. 4.2).
+    bc_a_fm: Tagged = Stated(0.15, "app12 Banks-Casher paragraph; ruling R7", "coarse a = 0.15 fm variant (MILC HISQ class)")
     bc_hbarc_gev_fm: Tagged = Cited(0.1973, "PDG", "hbar c = 0.1973 GeV fm")
-    bc_sigma_third_gev: Tagged = Assumed(0.270, "simplobs.json ch04 C2: Sigma^(1/3) = 270 MeV; P uncertain by ~2x in "
-                                                "the small box")
-    bc_tastes: Tagged = Stated(4, "simplobs.json ch04 C2", "4 staggered tastes")
+    bc_sigma_third_gev: Tagged = Cited(0.270, "arXiv:2111.09849 (FLAG 2021) Eq. (112)",
+                                       "Sigma^(1/3) = 272(5) MeV for N_f = 2+1, MS-bar at 2 GeV. The model carries 270. "
+                                       "The cut Lambda is a bare lattice eigenvalue, so Lambda Sigma carries a "
+                                       "renormalization factor that is not included. It sits inside the 2x band on P "
+                                       "(bc_p_uncertainty). Card R4-ch04-N04, 2026-12-21")
+    bc_tastes: Tagged = Stated(4, "app12 Banks-Casher paragraph", "4 staggered tastes")
     bc_p_uncertainty: Tagged = Assumed(2.0, "app12 Banks-Casher paragraph: 'P is uncertain by about 2x' in the 1.2 fm box "
                                             "(epsilon-regime, random-matrix matching). Author ruling 2026-10-09 ('put some "
                                             "bands'): printed as a band on the row's shots and walls, which scale as 1/P; "
                                             "no ensemble value is sought")
-    bc_lambda_lo: Tagged = Stated(0.10, "simplobs.json ch04 C2", "Lambda = 0.10 (lattice units), d = 640")
-    bc_lambda_hi: Tagged = Stated(0.15, "simplobs.json ch04 C2", "Lambda = 0.15 (lattice units, 197 MeV), d = 430")
-    bc_d_lambda_lo: Tagged = Assumed(640, "simplobs.json ch04 C2: step-filter LP degree at Lambda = 0.10")
-    bc_d_lambda_hi: Tagged = Assumed(430, "simplobs.json ch04 C2: step-filter LP degree at Lambda = 0.15")
-    bc_n_cfg: Tagged = Stated(5, "simplobs.json ch04 C2", "5 configurations; gauge variance of nu ~ nu per config")
+    bc_lambda_lo: Tagged = Stated(0.10, "app12 Banks-Casher paragraph", "Lambda = 0.10 (lattice units), d = 640")
+    bc_lambda_hi: Tagged = Stated(0.15, "app12 Banks-Casher paragraph", "Lambda = 0.15 (lattice units, 197 MeV), d = 430")
+    bc_d_lambda_lo: Tagged = Assumed(640, "step-filter degree at Lambda = 0.10, from the study that is no longer on "
+                                          "disk. Its transition width and tolerance are not on record, so the degree "
+                                          "has no derivation on record (card R4-ch04-N04, 2026-12-21). The rebuilt "
+                                          "filter LP gives, at d = 640, uniform error 1.04e-2 for a transition band of "
+                                          "+-20% of Lambda and 4.4e-3 for +-25%", REC_FILTER)
+    bc_d_lambda_hi: Tagged = Assumed(430, "step-filter degree at Lambda = 0.15, as bc_d_lambda_lo. The rebuilt filter "
+                                          "LP gives, at d = 430, uniform error 1.01e-2 for +-20% of Lambda and 4.2e-3 "
+                                          "for +-25% (card R4-ch04-N04, 2026-12-21)", REC_FILTER)
+    bc_n_cfg: Tagged = Stated(5, "app12 2033 target, Banks-Casher row", "5 configurations; gauge variance of nu ~ nu per config")
     eps_l_2033: Tagged = Stated(1e-10, "app12:154", "eps_l ~ 1e-10")
     t_cap_2033: Tagged = Cited(RFI_T_2033, RFI_SRC, "app12:156: ~1e9 hard-op envelope")
     V_16x4: Tagged = Stated(65536, "app12:22", "'88 LQ at V=16^4'")
@@ -410,13 +541,25 @@ class Assumptions:
     eps_l_codesign: Tagged = Stated(1e-12, "app12:180", "eps_l ~ 1e-12")
     V_codesign: Tagged = Stated(24 ** 3 * 48, "app12:180", "V ~ 24^3x48")
     kappa_codesign: Tagged = Stated(1e3, "app12:180", "kappa ~ 1e3 (am = 0.004, heavier than physical light quarks)")
+    am_light_physical: Tagged = Cited((0.0012, 0.00184), MILC,
+                                      "bare light-quark mass in lattice units on the physical-point HISQ ensembles: "
+                                      "0.00184 at a ~ 0.12 fm (beta = 6.00, 48^3x64) and 0.0012 at a ~ 0.09 fm "
+                                      "(beta = 6.30, 64^3x96). kappa = (4 + am) / am is 2.2e3 and 3.3e3, the '2-3e3' of "
+                                      "app12:186 (kappa_physical_light). HISQ masses. The model's thin-link matrix has "
+                                      "its own bare mass at the physical point, which is not on record. Card "
+                                      "R4-ch04-N07, 2026-12-21")
     d_inv_codesign: Tagged = Assumed(5e3, "kappa ln(1/eps_rel) = 1e3 x 5 at the 2033 tolerance: the LP law, "
                                           "extrapolated (the LP runs out of memory near d ~ 5e3); app12:33,182 "
                                           "'d_inv ~= 5e3' (R11; was 1e4)")
     per_shot_reduction: Tagged = Stated(2.6, "app12 1e4-LQ paragraph", "'cut the per-shot T by at least 2.6x' (R3 reprice "
                                         "at D V log2 V, 2026-10-02: 2.567e11 / 1e11; was 10.3x at D^2 V log2 V, E19 P1)")
-    parallelism_codesign: Tagged = Cited((1, 4), FJ + " 1e4-LQ run", "F* = 1-4 on the 92-LQ register; LCU keeps the "
-                                                                 "PREP+SELECT unary-iteration form, so F* does not change")
+    parallelism_codesign: Tagged = Assumed((1, 4), "COMPUTED: the two loads of the link data. F* = 1.000 for a "
+                                                   "multiplexed rotation on the flag qubit (every T on the critical "
+                                                   "path) and F* = 4.000 for unary iteration, counted on the explicit "
+                                                   "gate lists (card R4-ch04-N09, 2026-12-21. Was cited to "
+                                                   "factory.json, which is no longer on disk). LCU keeps the "
+                                                   "PREP+SELECT unary-iteration form, so F* does not change",
+                                           REC_LOAD)
     synth_to_poly_2033: Tagged = Stated(0.1, SYNBUDGET_SRC + " extended to the 1000-LQ and 1e4-LQ rungs (author, E19 P1)",
                                         "total synthesis error = 0.1 x the polynomial error 0.5 e^-5 = 3.369e-3 on the "
                                         "normalized trace (peak of 1/x = 1/2), i.e. 3.369e-4 = 0.067% of the peak; "
@@ -424,8 +567,13 @@ class Assumptions:
                                         "hard_ops change")
     V_production: Tagged = Stated(48 ** 3 * 96, "app12:180", "physical-mass 48^3x96")
     n_cfg_production: Tagged = Stated(1e3, "app12:196", "'x 1e3 production cfg'")
-    subroutine_calls_box_1e4: Tagged = Stated(1e7, "app12:197",
-                                              "'~1e7' (1e4 shots/cfg x 1e3 production cfg); R16 rms, was 4.6e7")
+    subroutine_calls_box_1e4: Tagged = Stated(1e7, "app12:188",
+                                              "'~1e7' (1e4 shots/cfg x 1e3 production cfg); R16 rms, was 4.6e7. The "
+                                              "1e4 per configuration is the retired eps = 1e-2 plan. Tied to a "
+                                              "precision since card R4-ch04-N09, 2026-12-21: 20% on P on one 24^3x48 "
+                                              "configuration at the free-field c takes 9.9e6 shots "
+                                              "(shots_per_cfg_20pct_free_c), so 1e7 shots are one configuration at the "
+                                              "2033 precision")
     hvp_site_variance: Tagged = Assumed(1.0, "referee H2 (2026-10-04): gauge variance per site of the local one-link "
                                              "current term <x|Gamma M^-1|x>, order one; not measured. Sets the "
                                              "noise-matched disconnected-HVP shot count (central value)")
@@ -495,7 +643,11 @@ class Assumptions:
             raise ValueError("V_2033 must equal L_s^3 x L_t")
         if self.bc_lambda_lo.lo >= self.bc_lambda_hi.lo or self.bc_d_lambda_lo.lo < self.bc_d_lambda_hi.lo:
             raise ValueError("Banks-Casher: Lambda_lo < Lambda_hi, and the lower cut needs the higher degree")
-        for name in ("bc_a_fm", "bc_hbarc_gev_fm", "bc_sigma_third_gev"):
+        for name in ("bc_a_fm", "bc_hbarc_gev_fm", "bc_sigma_third_gev", "a_2033_fm", "hisq_am_s_012",
+                     "hisq_aM_etas_012", "hisq_a_fm_012", "hisq_am_s_015", "hisq_aM_etas_015", "hisq_a_fm_015",
+                     "am_light_physical", "eps_poly_trace", "condensate_quenched_2033", "prefactor_lcu_2033",
+                     "sigma_max_quenched_2033", "bc_modes_quenched",
+                     "prefactor_sparse_access_2033", "subnorm_sparse_access_2033", "prefactor_lcu_codesign"):
             if getattr(self, name).lo <= 0:
                 raise ValueError(f"{name} must be positive")
         if self.d_log_err.lo > self.d_log_err_below.lo:
@@ -575,6 +727,11 @@ def free_condensate(L: int, Lt: int, m: float) -> float:
         q = x + y + z
         tot += sum(m / (m * m + q + w) for w in st)
     return tot / (L ** 3 * Lt)
+
+
+@functools.lru_cache(maxsize=32)
+def _free_condensate_cached(L: int, Lt: int, m: float) -> float:
+    return free_condensate(L, Lt, m)
 
 
 def shots_success_probability(P: float, rel: float) -> float:
@@ -1052,7 +1209,7 @@ def _model_2033(a: Assumptions) -> Result:
     p_over_had = (shots_had_first[0] / shots_cfg_first[0], shots_had_first[1] / shots_cfg_first[1])
     old_eps_over_mu = (a.eps_2033.lo / mu_had[1], a.eps_2033.lo / mu_had[0])   # (6.3, 18): the retired plan
 
-    # --- T-depth and factories (R9, R10; factory.json, ratio carried to the M count) --------------------------
+    # --- T-depth and factories (R9, R10. F* from link_load/unary_iteration_depth.json, carried to the M count) --
     par = a.parallelism_2033
     t_depth = (t_shot / par.hi, t_shot / par.lo)                # (5.3e7, 2.13e8)
     dx1 = depth_exports(t_shot, t_depth, shots_first, tg, t0)
@@ -1067,7 +1224,7 @@ def _model_2033(a: Assumptions) -> Result:
     k_needed = math.ceil(FACTORY_BASELINE / par.hi)             # 3 parallel subtrees -> F* ~ 12
     extra_lq_fix = k_needed * a.subtree_lq.lo                   # ~100 idle LQ (unpriced)
 
-    # --- Banks-Casher mode number (R7; simplobs.json C2 at a = 0.15 fm) --------------------------------------
+    # --- Banks-Casher mode number (R7) at a = 0.15 fm: nu = (2/pi) Lambda Sigma V (arXiv:0812.3638 Eq. 4.2) ---
     a_inv = a.bc_hbarc_gev_fm.lo / a.bc_a_fm.lo                 # 1.315 GeV
     s_lat = a.bc_tastes.lo * (a.bc_sigma_third_gev.lo / a_inv) ** 3   # a^3 Sigma x tastes
     bc = []
@@ -1091,6 +1248,32 @@ def _model_2033(a: Assumptions) -> Result:
 
     n_phase = int(d_inv) + 1
     t_phase = n_phase * t_per_rotation(a.qsp_phase_eps.lo)
+
+    # --- records of the referee round (cards R4-ch04-N05, N06, N08, N10, 2026-12-21). No count reads them. ------
+    # N05: m_pi from the eta_s mass of the HISQ physical-point ensemble at the same spacing, m_pi^2 linear in the
+    # quark mass: m_pi = M_eta_s sqrt(am / am_s). The masses are HISQ masses. The model's matrix has thin links.
+    hbarc_mev = 1e3 * a.bc_hbarc_gev_fm.lo
+    L_s = int(a.L_s_2033.lo)
+    m_etas_012 = a.hisq_aM_etas_012.lo * hbarc_mev / a.hisq_a_fm_012.lo          # 675 MeV
+    m_pi_2033 = m_etas_012 * math.sqrt(am / a.hisq_am_s_012.lo)                  # 600 MeV
+    m_etas_015 = a.hisq_aM_etas_015.lo * hbarc_mev / a.hisq_a_fm_015.lo          # 662 MeV
+    m_pi_bc = m_etas_015 * math.sqrt(am / a.hisq_am_s_015.lo)                    # 529 MeV: the same am at a = 0.15 fm
+    box_2033_fm, box_bc_fm = L_s * a.a_2033_fm.lo, L_s * a.bc_a_fm.lo            # 0.96 fm, 1.2 fm
+    # N06: |p(x) - f / (kappa x)| <= f eps on the spectrum gives |dP| <= 2 f eps sqrt(P) + (f eps)^2 (Cauchy-Schwarz
+    # on the mean over singular values), so |dP / P| <= 2 eps / sqrt(am c) + eps^2 / (am c). Worst case, not rms.
+    def bias_bound(eps: float) -> tuple[float, float]:
+        return tuple(2.0 * eps / math.sqrt(am * c) + eps * eps / (am * c) for c in (c_int, c_free))
+    d_inv_trace = d_inv_lp(a.kappa_2033.lo, a.eps_poly_trace.lo)                 # 700
+    # N08: amplitude estimation of P takes sqrt((1 - P) / P) / rel calls, the square root of the shot count (the
+    # convention of shots_qme, constant one). All calls run in one circuit.
+    qme_first = tuple(math.sqrt(x) for x in shots_cfg_first)                     # (118, 201)
+    qme_camp = tuple(math.sqrt(x) for x in shots_cfg_camp)                       # (177, 302)
+    # N10: the reworks beside the model values. c on quenched links, and the block-encoding constructions.
+    c_q = a.condensate_quenched_2033.lo
+    P_q = f * f * am * c_q
+    shots_first_q = n1 * shots_success_probability(P_q, r1)
+    shots_camp_q = n2 * shots_success_probability(P_q, r2)
+    sa_ratio = a.prefactor_sparse_access_2033.lo * a.subnorm_sparse_access_2033.lo / (4.0 + am)   # 44
 
     breakdown = (
         Primitive("BE_query_M_SU3_staggered_8^3x16", d_inv, t_query, CircuitStatus.SCALING,
@@ -1166,6 +1349,34 @@ def _model_2033(a: Assumptions) -> Result:
         "synth_over_poly_at_report_default": EPS_SYN / (0.5 * a.d_inv_eps_rel.lo),   # 2.97
         "synth_extra_t_per_rotation": 1.15 * math.log2(math.sqrt(
             EPS_SYN / (a.synth_to_poly_2033.lo * 0.5 * a.d_inv_eps_rel.lo))),          # +2.81 T (absorbed)
+        # records of the referee round, 2026-12-21 (cards R4-ch04-N05, N06, N08, N10)
+        "a_2033_fm": a.a_2033_fm.lo, "box_2033_fm": box_2033_fm, "bc_box_fm": box_bc_fm,
+        "m_eta_s_lattice_mev": m_etas_012, "m_pi_2033_mev": m_pi_2033,                 # 675, 600
+        "m_pi_L_2033": m_pi_2033 * box_2033_fm / hbarc_mev,                            # 2.9 in the 0.96 fm box
+        "m_pi_L_bc_as_printed": m_pi_2033 * box_bc_fm / hbarc_mev,                     # 3.65: 600 MeV in 1.2 fm
+        "bc_m_eta_s_lattice_mev": m_etas_015, "bc_m_pi_mev_at_am": m_pi_bc,            # 662, 529
+        "bc_m_pi_L_at_am": m_pi_bc * box_bc_fm / hbarc_mev,                            # 3.2
+        "bc_am_for_m_pi_2033": a.hisq_am_s_015.lo * (m_pi_2033 / m_etas_015) ** 2,     # 0.052 gives 600 MeV there
+        "eps_poly_trace": a.eps_poly_trace.lo,
+        "poly_bias_bound_on_P": bias_bound(a.d_inv_eps_rel.lo),                        # (0.25, 0.45) at e^-5
+        "poly_bias_bound_on_P_trace_tolerance": bias_bound(a.eps_poly_trace.lo),       # (0.033, 0.056) at e^-7
+        "d_inv_trace": d_inv_trace, "t_per_shot_trace_over_target": d_inv_trace / d_inv,   # 700, 1.4
+        "qme_calls_per_cfg_first": qme_first, "qme_calls_per_cfg_campaign": qme_camp,
+        "t_per_circuit_qme_first": tuple(n * t_shot for n in qme_first),               # (2.5e10, 4.3e10)
+        "t_per_circuit_qme_campaign": tuple(n * t_shot for n in qme_camp),             # (3.8e10, 6.4e10)
+        "condensate_quenched_computed": c_q, "condensate_quenched_over_free": c_q / c_free,
+        "condensate_quenched_over_model": c_q / c_int,                                 # 1.22
+        "sigma_max_quenched": a.sigma_max_quenched_2033.lo,
+        "kappa_at_sigma_max_quenched": a.sigma_max_quenched_2033.lo / am,              # 56 against 101
+        "bc_modes_quenched": (a.bc_modes_quenched.hi, a.bc_modes_quenched.lo),         # ordered as bc: 0.15, 0.10
+        "bc_modes_quenched_over_model": (a.bc_modes_quenched.hi / bc[0]["nu"], a.bc_modes_quenched.lo / bc[1]["nu"]),
+        "P_success_at_quenched_c": P_q,
+        "shots_first_at_quenched_c": shots_first_q, "shots_campaign_at_quenched_c": shots_camp_q,
+        "wall_first_result_days_at_quenched_c": shots_first_q * w_shot[0] / 86400.0,
+        "wall_campaign_yr_at_quenched_c": shots_camp_q * w_shot[0] / yr,
+        "t_per_shot_at_lcu_prefactor": (a.prefactor_lcu_2033.lo * t_shot, a.prefactor_lcu_2033.hi * t_shot),
+        "t_per_shot_sparse_access_over_model": sa_ratio,                               # 44
+        "t_per_shot_at_sparse_access": sa_ratio * t_shot,                              # 9.4e9
     }
     notes = (
         f"R3: block-encodes M (2D+1 = 9 entries, {col_M}-qubit column index): {site} site + {col_M} column + {col} "
@@ -1177,7 +1388,7 @@ def _model_2033(a: Assumptions) -> Result:
         f"First result: {n1:g} configuration at {100 * r1:g}%: {shots_first[0]:.4g}-{shots_first[1]:.4g} shots, "
         f"{wall_first[0] / 86400:.0f} d - {wall_first[1] / yr:.2f} yr. Campaign: {n2:g} at {100 * r2:g}%: "
         f"{shots_camp[0]:.4g}-{shots_camp[1]:.4g} shots, {wall_camp[0] / yr:.2f}-{wall_camp[1] / yr:.1f} yr.",
-        f"F* = {dx2['f_star'][0]:.0f}-{dx2['f_star'][1]:.0f} (factory.json): a shot is {w_shot[0]:.0f}-{w_shot[1]:.0f} s, "
+        f"F* = {dx2['f_star'][0]:.0f}-{dx2['f_star'][1]:.0f} (link_load/unary_iteration_depth.json): a shot is {w_shot[0]:.0f}-{w_shot[1]:.0f} s, "
         f"not {w_shot_base:.0f} s. {k_needed} parallel subtrees (~{extra_lq_fix:g} idle LQ) restore the baseline: "
         f"{dx2['wall_serial_s'][0] / yr:.2f}-{dx2['wall_serial_s'][1] / yr:.2f} yr.",
         f"Banks-Casher (R7): {bc_t[0]:.3g}-{bc_t[1]:.3g} T, {bc_shots[0]:.3g}-{bc_shots[1]:.3g} shots, "
@@ -1261,6 +1472,14 @@ def _model_codesign(a: Assumptions) -> Result:
     hvp_qme_calls_cfg_cd = hvp_current_dirs * l_t_cd * math.sqrt(Nc * v_s_cd * a.hvp_site_variance.lo) / (
         p0 * am_prod * a.hvp_site_variance.lo)                  # 1.46e7
     hvp_classical_vectors_cfg_ub_cd = hvp_current_dirs * l_t_cd / (am_prod ** 2 * a.hvp_site_variance.lo)  # 8.98e6
+    # --- records of the referee round (cards R4-ch04-N07, N09, N10, 2026-12-21). No count reads them. -----------
+    # N07: kappa = (4 + am) / am at the bare light mass of the physical-point HISQ ensembles.
+    kappa_phys = tuple((4.0 + m) / m for m in (a.am_light_physical.hi, a.am_light_physical.lo))   # (2175, 3334)
+    # N09: a shot count tied to a precision. 20% on P on one 24^3x48 configuration, at the free-field c.
+    l_s_cd = round(v_s_cd ** (1.0 / 3.0))
+    c_free_cd = _free_condensate_cached(l_s_cd, l_t_cd, am_prod) if l_s_cd ** 3 == v_s_cd else float("nan")
+    P_free_cd = p0 * p0 * am_prod * c_free_cd                   # 2.5e-6
+    shots_cfg_20 = shots_success_probability(P_free_cd, a.rel_campaign_2033.lo)   # 9.9e6
 
     breakdown = (
         Primitive("BE_query_M_SU3_staggered_24^3x48", d_inv, t_query, CircuitStatus.SCALING,
@@ -1339,6 +1558,14 @@ def _model_codesign(a: Assumptions) -> Result:
         "synth_over_poly_at_report_default": EPS_SYN / (0.5 * a.d_inv_eps_rel.lo),   # 2.97
         "synth_extra_t_per_rotation": 1.15 * math.log2(math.sqrt(
             EPS_SYN / (a.synth_to_poly_2033.lo * 0.5 * a.d_inv_eps_rel.lo))),          # +2.81 T (absorbed)
+        # records of the referee round, 2026-12-21 (cards R4-ch04-N07, N09, N10)
+        "kappa_physical_light": kappa_phys,                                            # (2175, 3334)
+        "kappa_physical_over_codesign": tuple(k / a.kappa_codesign.lo for k in kappa_phys),   # (2.2, 3.3)
+        "condensate_free_codesign": c_free_cd, "P_success_free_codesign": P_free_cd,
+        "rel_per_cfg_precision": a.rel_campaign_2033.lo,
+        "shots_per_cfg_20pct_free_c": shots_cfg_20,                                    # 9.9e6
+        "cfgs_in_box_calls_at_20pct_free_c": a.subroutine_calls_box_1e4.lo / shots_cfg_20,   # 1.0
+        "t_per_shot_at_lcu_prefactor": (a.prefactor_lcu_codesign.lo * t_shot, a.prefactor_lcu_codesign.hi * t_shot),
     }
     notes = (
         f"R3 + R7: post-2033 rung, block-encodes M: {site_qubits(V)} site + {column_qubits_M(D)} column + "
