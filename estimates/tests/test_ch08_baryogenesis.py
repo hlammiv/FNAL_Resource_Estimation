@@ -1315,3 +1315,188 @@ def test_ruling_2026_12_20_text():
     assert (r"periodic $6^2$ 2+1D lattice, $am_\phi{=}0.5$, stand-in couplings $\lambda m_\phi^2/2g^2{=}0.5$, "
             r"$\lambda{=}0.194\,m_\phi$ (counts independent of them)") in box28
     assert "uniform-path Euclidean action and the explicit circuit" in box28
+
+
+# --- records of 2026-12-21 (referee cards R4-ch08-N02 to N06, each accepted as "keep, record the source") ----------
+# No exported number moved. The audit files behind the T-depths (factory.json, shot_audit.json) and the scratch file
+# behind the mixing band (ch8_heur) are not on disk. What the repository can derive again is stored under
+# applications/ch08_baryogenesis/ and compared here with the inputs.
+
+RECORDS = __import__("pathlib").Path(__file__).resolve().parents[2] / "applications" / "ch08_baryogenesis"
+
+
+def _record_script(rel):
+    """A record script under applications/ch08_baryogenesis/, loaded as a module."""
+    import importlib.util
+    import sys
+    path = RECORDS / rel
+    name = "ch08_record_" + path.stem
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _stored(rel):
+    f = RECORDS / rel
+    assert f.is_file(), f"stored record {rel} is missing"
+    return __import__("json").loads(f.read_text())
+
+
+def test_rotation_layer_depth_rule():
+    assert m.rotation_layer_depth(1980, 30, 20, 1.0) == 20 * 66
+    assert m.rotation_layer_depth(1980, 29, 20, 1.0) == 20 * 69
+    assert m.rotation_layer_depth(10440, 40, 100, 2.0) == 100 * 261 * 2.0
+    assert m.rotation_layer_depth(10440, 3, 100, 1.0) == 100 * 3480
+    with pytest.raises(ValueError):
+        m.rotation_layer_depth(10440, 0, 100, 1.0)
+
+
+def test_card_n02_t_depth_2028_record(a, r28):
+    """Card R4-ch08-N02: the 2028 T-depth input (factory.json) against the step structure and the built circuit.
+    The lower end agrees. The upper end is not reproduced. The input is unchanged."""
+    i = r28.intermediates
+    assert a.t_depth_2028.value == (5.4e3, 7.0e3)
+    _close(i["t_depth_per_shot"][0], 29700.0, 1e-12)
+    _close(i["t_depth_per_shot"][1], 38500.0, 1e-12)
+    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (23, 30)          # printed, unchanged
+    # the step structure, 30 and 29 rotations in flight
+    assert i["n_rot_per_step"] == 55 * 36 == 1980
+    _close(i["t_depth_step_structure"][0], 20 * 66 * i["t_per_rotation"], 1e-12)
+    _close(i["t_depth_step_structure"][1], 20 * 69 * i["t_per_rotation"], 1e-12)
+    assert [round(x) for x in i["t_depth_step_structure"]] == [28779, 30087]
+    assert [round(x, 3) for x in i["t_depth_step_structure_over_input"]] == [0.969, 0.781]
+    assert [round(x, 1) for x in i["t_depth_input_mean_rotations_in_flight"]] == [22.4, 29.1]
+    # the stored record
+    s = _stored("tdepth/tdepth_results.json")
+    y = s["y2028"]
+    assert s["cards"] == ["R4-ch08-N02", "R4-ch08-N03", "R4-ch08-N04"] and y["card"] == "R4-ch08-N02"
+    b = y["by_rotations_in_flight"]
+    for k, n in (("30", 0), ("29", 1)):
+        _close(b[k]["step_structure_t_depth"], i["t_depth_step_structure"][n], 1e-12)
+        _close(b[k]["circuit_rotation_layer_t_depth"], i["t_depth_circuit"][n], 1e-12)      # 28,823 and 29,847
+        assert b[k]["circuit_slot_schedule_t_depth"] >= b[k]["floor_n_rot_t_rot_over_a"]      # no schedule beats N t / A
+    assert [round(b[k]["circuit_slot_schedule_t_depth"]) for k in ("30", "29")] == [29731, 30929]
+    lo, hi = y["derived_band"]
+    assert (round(lo), round(hi)) == (28779, 30929)
+    assert lo <= i["t_depth_per_shot"][0] <= hi < i["t_depth_per_shot"][1]     # lower end inside, upper end outside
+    assert y["verdict"]["low_end"] == "agrees" and y["verdict"]["high_end"] == "differs"
+    assert [round(x) for x in y["derived_f_star"]] == [29, 31]                 # against the printed 23-30
+    n = y["input_note_check"]
+    assert round(n["low_end_from_note"]) == 5364 and abs(n["low_end_ratio"] - 1) < 0.01     # ceil(1980/29) x 21.38 x 12 / 3.3
+    assert round(n["high_end_rotation_layers_per_step"]) == 90 and round(n["high_end_rotations_in_flight"]) == 22
+    assert (y["largest_in_flight_at_or_above_input_high"], y["smallest_in_flight_at_or_below_input_high"]) == (22, 23)
+    assert y["circuit"] == {"instance": "bubble_6x6_nphi16", "n_rot": 39600, "n_toffoli": 4320, "n_t_fixed": 15840,
+                            "exact_gate_layers": 720.0, "rotation_layers_no_limit": 740}
+    # the tag says what is and is not on record
+    t = a.t_depth_2028
+    assert t.prov is Provenance.ASSUMED and "not on disk" in t.src and "R4-ch08-N02" in t.src
+    assert "tdepth/derive_tdepth.py" in t.src and "no derivation on record" in t.src
+    assert "The upper end differs" in t.note and t.note.endswith("Value unchanged")
+    # a fresh derivation gives the stored file (needs the circuit builder)
+    if not (CIRCUIT / "build.py").is_file():
+        pytest.skip("circuits/ not beside the package (paper-tree layout)")
+    mod = _record_script("tdepth/derive_tdepth.py")
+    assert mod.differences(mod.derive(), s) == []
+
+
+def test_card_n03_t_depth_2033_record(a, r33):
+    """Card R4-ch08-N03: the 2033 T-depth band (factory.json) from the step structure. Both ends agree to 1%."""
+    i = r33.intermediates
+    assert a.t_depth_2033.value == (7.2e5, 2.87e6) and i["t_depth_per_shot"] == (7.2e5, 2.87e6)
+    assert i["n_rot_per_step"] == 87 * 120 == 10440
+    _close(i["t_depth_step_structure"][0], 100 * 261 * i["t_per_rotation"], 1e-12)     # A = 40
+    _close(i["t_depth_step_structure"][1], 100 * 1044 * i["t_per_rotation"], 1e-12)    # A = 10
+    assert [sci(x) for x in i["t_depth_step_structure"]] == [("7.2", 5), ("2.9", 6)]   # the printed '0.72-2.9e6'
+    for ratio in i["t_depth_step_structure_over_input"]:
+        assert 0.99 < ratio < 1.0
+    assert [round(x, 1) for x in i["f_star_step_structure"]] == [10.3, 41.0]           # input: 10.2, 40.8, printed 10-41
+    assert (round(i["f_star"][0]), round(i["f_star"][1])) == (10, 41)
+    # F* = A (1 + exact T over rotation T) when A divides the rotations of a step
+    exact_over_rot = i["t_exact_per_site_step"] / (i["rot_per_site_step"] * i["t_per_rotation"])
+    _close(i["f_star_step_structure"][0], 10 * (1 + exact_over_rot), 1e-12)
+    _close(i["f_star_step_structure"][1], 40 * (1 + exact_over_rot), 1e-12)
+    s = _stored("tdepth/tdepth_results.json")
+    z = s["y2033"]
+    assert z["card"] == "R4-ch08-N03" and z["verdict"]["both_ends"] == "agree"
+    assert z["rotations_in_flight"] == [40, 10] and z["rotation_layers_per_step"] == [261, 1044]
+    mod = _record_script("tdepth/derive_tdepth.py")
+    assert mod.differences({"y2033": mod.derive_2033(a, i)}, {"y2033": z}) == []
+    t = a.t_depth_2033
+    assert t.prov is Provenance.ASSUMED and t.src.startswith("applications/ch08_baryogenesis/tdepth/derive_tdepth.py")
+    assert "R4-ch08-N03" in t.src and "not on disk" in t.src and t.note.endswith("The two agree. Value unchanged")
+
+
+def test_card_n04_first_result_depth_and_workspace_record(a, r33):
+    """Card R4-ch08-N04: the first-result T-depth and the 'about 11% longer' from the step structure. The label
+    register of 7 has no derivation on record."""
+    i = r33.intermediates
+    assert a.t_depth_2033_first.value == (8.7e5, 9.6e6) and a.label_register_first.value == 7
+    assert i["first_workspace_in_flight"] == (33, 3)
+    d = i["first_t_depth_step_structure"]
+    assert [sci(x) for x in d] == [("8.7", 5), ("9.5", 6)]                     # 100 x 317 and 100 x 3,480 layers
+    _close(d[1] / d[0], 3480 / 317, 1e-12)
+    for ratio in i["first_t_depth_step_structure_over_input"]:
+        assert 0.99 < ratio < 1.0
+    assert [round(x, 1) for x in i["first_f_star_step_structure"]] == [3.1, 33.8]
+    # without the borrowed bath ancillas: 11.5% longer at the input, 11.4% at the derived depth, printed 'about 11%'
+    _close(i["first_result_unborrowed_over_borrowed"], i["first_result_yr_unborrowed"] / i["first_result_yr"], 1e-12)
+    assert round(i["first_result_unborrowed_over_borrowed"], 3) == 1.115
+    assert round(i["first_result_unborrowed_over_borrowed_step_structure"], 3) == 1.114
+    assert i["first_result_yr_unborrowed_step_structure"] < i["first_result_yr_unborrowed"]
+    # the label: 56 bins need 6 qubits, the model keeps 7
+    assert i["first_label_bins"] == 56 and i["first_label_bits_for_bins"] == 6 < i["first_label_register"] == 7
+    lab = a.label_register_first
+    assert lab.prov is Provenance.ASSUMED and "not on disk" in lab.src and "R4-ch08-N04" in lab.src
+    assert "No derivation on record" in lab.src and lab.note.endswith("Value unchanged")
+    s = _stored("tdepth/tdepth_results.json")
+    f = s["first_result"]
+    assert f["card"] == "R4-ch08-N04" and f["printed_percent"] == 11
+    assert round(f["percent_longer_model"], 1) == 11.5 and round(f["percent_longer_step_structure"], 1) == 11.4
+    assert f["verdict"] == dict(f["verdict"], t_depth="agrees", workspace_statement="agrees",
+                                label_register="no derivation on record")
+    mod = _record_script("tdepth/derive_tdepth.py")
+    assert mod.differences({"f": mod.derive_first(a, i)}, {"f": f}) == []
+    t = a.t_depth_2033_first
+    assert t.src.startswith("applications/ch08_baryogenesis/tdepth/derive_tdepth.py") and "R4-ch08-N04" in t.src
+    assert t.note.endswith("The two agree. Value unchanged")
+
+
+def test_card_n05_mixing_heuristic_record(a, r33):
+    """Card R4-ch08-N05: the dynamic-exponent heuristic behind the 3-20 sweeps, as far as it is on record. The upper
+    end is reproduced, the lower end is not. The band is unchanged."""
+    assert a.bath_mixing_sweeps.value == (3, 20) and r33.intermediates["bath_mixing_sweeps"] == (3.0, 20.0)
+    s = _stored("mixing/mixing_heuristic.json")
+    assert s["card"] == "R4-ch08-N05" and s["model_band_sweeps"] == [3.0, 20.0]
+    rec = s["recomputed"]
+    assert [round(x, 1) for x in rec["tau_sweeps"]] == [4.0, 4.5] == s["note_on_record"]["tau_sweeps"]   # xi^z at 2 sites
+    assert [round(x, 1) for x in rec["cold_start_sweeps"]] == [18.4, 20.7]       # ln(100) tau: holds the upper end 20
+    assert rec["cold_start_sweeps"][0] <= 20 <= rec["cold_start_sweeps"][1]
+    assert [round(x, 1) for x in rec["warm_start_sweeps"]] == [8.0, 13.5]        # 2-3 tau: starts above the lower end 3
+    assert rec["warm_start_sweeps"][0] > 3
+    imp = s["tau_implied_by_the_note_products"]
+    assert round(imp["from_warm_low"], 1) == round(imp["from_cold_low"], 1) == 1.5     # the tau the lower ends need
+    assert s["verdict"]["upper_end"] == "on record" and s["verdict"]["lower_end"] == "no derivation on record"
+    assert s["nucleation_lattice"]["xi_sites"] == 1.0 and s["nucleation_lattice"]["tau_sweeps"] == [1.0, 1.0]
+    mod = _record_script("mixing/mixing_heuristic.py")
+    assert mod.differences(mod.derive(), s) == []
+    t = a.bath_mixing_sweeps
+    assert t.prov is Provenance.ASSUMED and "mixing/mixing_heuristic.py" in t.src and "R4-ch08-N05" in t.src
+    assert "not on disk" in t.src and "no derivation on record" in t.src and t.note.endswith("Value unchanged")
+
+
+def test_card_n06_bath_ancillas_are_assumed(a, r33):
+    """Card R4-ch08-N06: the 30 shared bath ancillas are the chapter's allocation, not a count. Tagged Assumed with
+    the reason. The register does not move."""
+    n = a.n_bath_anc_2033
+    assert n.value == 30 and n.prov is Provenance.ASSUMED
+    assert "R4-ch08-N06" in n.note and "2026-12-21" in n.note and "No derivation on record" in n.note
+    assert "arxiv_2311_09207" in n.note and "gives no number" in n.note
+    i = r33.intermediates
+    assert r33.lq == (1000, 1000) and i["n_anc"] == 40 and i["workspace_anc_implied"] == 10
+    assert a.n_anc_2033.prov is Provenance.STATED
+    by_tag = __import__("collections").Counter(getattr(a, f).prov for f in a.__dataclass_fields__)
+    assert (by_tag[Provenance.CITED], by_tag[Provenance.ASSUMED], by_tag[Provenance.STATED]) == (9, 48, 62)

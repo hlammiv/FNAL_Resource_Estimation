@@ -291,6 +291,26 @@ RULING 2026-12-20, 4-T AND (H. Lamm, R1)
   7.2e5-2.87e6, and 2,400-24,000 for the first-result circuits (A = 33 to 3) against 8.7e5-9.6e6
   (meas_layers_2033). D_M adds 0.25% at most. N_T / D_R stays above 10 at the borrowed end, so the walls, set by
   the T supply, do not move. The unborrowed first-result record takes D_R (first_result_yr_unborrowed).
+RECORDS 2026-12-21 (referee cards R4-ch08-N02 to N06, each accepted as "keep, record the source in the model")
+  No exported number moved. The audit files factory.json and shot_audit.json and the scratch file ch8_heur are not
+  on disk. What the repository can derive again is stored under applications/ch08_baryogenesis/ and the tags point
+  there. rotation_layer_depth is the rule: at most A rotations in flight, n ceil(N_rot / A) t_rot for n steps.
+  N02, t_depth_2028 (tdepth/derive_tdepth.py). With 30 and 29 rotations in flight the step structure gives 28,779
+    and 30,087, the built circuit 28,823 and 29,847 by rotation layers and 29,731 and 30,929 with its exact gates.
+    The lower end of the input (29,700) agrees. The upper end (38,500) differs: it is 90 rotation layers per step,
+    22 rotations in flight. No record says why. Derived F* 29-31 against the input's 23-30.
+  N03, t_depth_2033 (same script). Step structure at A = 40 and 10: 7.16e5 and 2.86e6, 0.6% and 0.2% below the
+    input. Agrees. F* = A (1 + exact T over rotation T) when A divides the 10,440 rotations of a step, so F* >= 10
+    holds at A = 10.
+  N04, t_depth_2033_first and the 11% (same script). Step structure at A = 33 and 3: 8.69e5 and 9.54e6, 0.1% and
+    0.6% below the input. Without the borrowed bath ancillas the first result takes 11.4% longer at the derived
+    depth and 11.5% at the input. Agrees with the printed 11%. label_register_first = 7 has no derivation on
+    record. The 56 bins need 6 qubits.
+  N05, bath_mixing_sweeps (mixing/mixing_heuristic.py). The note's arithmetic gives tau = 4.0-4.5 sweeps and a cold
+    start of 18.4-20.7, the upper end of the band. The lower end 3 is not reproduced (2 tau = 8). It needs tau = 1.5
+    sweeps, which no record gives. The band was also not redone for the nucleation lattice at a m_phi = 1.
+  N06, n_bath_anc_2033. Tagged Assumed. The cited sampler gives its resettable ancillas as O~(1) with no number,
+    and the model builds no register for the dissipator.
 """
 
 from __future__ import annotations
@@ -306,6 +326,7 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               depth_exports, REACTION_TIME_S, MEAS_LAYER_TIME_S, MEAS_LAYER_SRC)
 
 TEX = "app05"          # applications/app05_baryogenesis.tex
+REC_TDEPTH = "applications/ch08_baryogenesis/tdepth/derive_tdepth.py"   # T-depth records of 2026-12-21 (cards R4-ch08-N02 to N04)
 SEC_PER_YR = 365.25 * 86400.0
 SEC_PER_DAY = 86400.0
 DERIVED = "derived here (R12 item 14)"
@@ -347,7 +368,15 @@ class Assumptions:
                                 "circuit does not derive it: it runs with 1 ancilla (145 qubits) and uses 36 with one "
                                 "per site (180)")
     n_anc_2033: Tagged = Stated(40, f"{TEX}:95,164", "40 ancilla (30 bath + 10 workspace)")
-    n_bath_anc_2033: Tagged = Stated(30, f"{TEX}:159,164", "Lindblad bath, 30 shared ancillas (reset each step)")
+    n_bath_anc_2033: Tagged = Assumed(30, "Lindblad bath, 30 shared ancillas (reset each step). The count is the chapter's "
+                                      f"allocation ({TEX}:111,148) and is not derived. The dissipative step the model "
+                                      "assumes (gibbs_cost_model, arxiv_2311_09207 Thm. L_cost, main.tex:397-411) gives its "
+                                      "resettable ancillas only as O~(1), polylogarithmic in t, beta, ||H||, n, 1/epsilon and "
+                                      "|A|, on top of those of the jump block-encoding and the Hamiltonian simulation. It "
+                                      "gives no number. The model counts the dissipator at 0 T and builds no register for "
+                                      "it. With the 10 workspace qubits the register is 960 + 40 = 1000. No derivation on "
+                                      "record, card R4-ch08-N06, 2026-12-21. Was tagged Stated",
+                                      f"{TEX}:111,148 (stated, not counted)")
     n_anc_generic: Tagged = Stated((10, 40), f"{TEX}:86", "'N_anc ~ 10-40' in the scaling section")
     lz_sites: Tagged = Stated(15, f"{TEX}:114,156", "15-site scattering axis")
     lperp_sites: Tagged = Stated(8, f"{TEX}:114,156", "8-site transverse direction")
@@ -531,12 +560,31 @@ class Assumptions:
                                                    "(2.1-2.7e-2); the grey band of Fig. ch08_asymmetry(c)",
                                  "sint/sint_results.json")
     label_register_first: Tagged = Assumed(7, "packet-label register of the f_eq-weighted packet superposition, "
-                                           "taken from the 10-qubit workspace", "shot_audit.json ch8 lever (1)")
-    t_depth_2028: Tagged = Assumed((5.4e3, 7.0e3), "T-depth per 12-step shot, banked: ceil(1980/29) x 21.38 + ... per step "
-                                   "(A = 29-30 RUS ancillas) to the serial structural schedule, x 12 / 3.3; the model "
-                                   "scales it by n_trot_2028 / t_depth_2028_ref_steps", "factory.json ch08 run 1")
-    t_depth_2028_ref_steps: Tagged = Assumed(12, "step count of the factory.json run behind t_depth_2028; depth is "
-                                             "proportional to the step count", "factory.json ch08 run 1")
+                                           "taken from the 10-qubit workspace. Its source, shot_audit.json ch8 item (1), is "
+                                           "not on disk. The chapter's 56 (k_z, k_y) bins need ceil(log2 56) = 6 qubits "
+                                           "(first_label_bits_for_bins). 7 holds up to 128 labels, the count behind "
+                                           "label_packets_t. No derivation of the 7 on record, card R4-ch08-N04, 2026-12-21. "
+                                           "Value unchanged",
+                                           "shot_audit.json ch8 item (1), not on disk. No derivation on record, card "
+                                           "R4-ch08-N04, 2026-12-21")
+    t_depth_2028: Tagged = Assumed((5.4e3, 7.0e3), "T-depth per 12-step shot at the assumed 3.3x reduction. The note of its "
+                                   "source read: ceil(1980/29) x 21.38 + ... per step (A = 29-30 RUS ancillas) to the "
+                                   "serial structural schedule, x 12 / 3.3. The model scales it by 3.3 and by n_trot_2028 / "
+                                   "t_depth_2028_ref_steps to 29,700-38,500. The source, factory.json ch08 run 1, is not on "
+                                   "disk. Re-derived 2026-12-21 (card R4-ch08-N02, tdepth/derive_tdepth.py) with 30 and 29 "
+                                   "rotations in flight: 28,779 and 30,087 from the step structure (t_depth_step_structure), "
+                                   "28,823 and 29,847 from the rotation layers of the built circuit, 29,731 and 30,929 from "
+                                   "the built circuit with its exact gates. The lower end agrees: 29,700 lies inside "
+                                   "28,779-30,929. The upper end differs: 38,500 is 90 rotation layers per step, 22 "
+                                   "rotations in flight, and the built circuit reaches it only at 22 to 23 in flight. No "
+                                   "record says why. F* from the derivations is 29-31 against 23-30. Value unchanged",
+                                   "factory.json ch08 run 1, not on disk. Lower end re-derived, upper end with no "
+                                   f"derivation on record: {REC_TDEPTH}, card R4-ch08-N02, 2026-12-21")
+    t_depth_2028_ref_steps: Tagged = Assumed(12, "step count of the factory.json run behind t_depth_2028. Depth is "
+                                             "proportional to the step count. The note of t_depth_2028 confirms it: "
+                                             "ceil(1980/29) x 21.38 x 12 / 3.3 = 5,364 against the 5.4e3 input, with 21.38 the "
+                                             "T per rotation of a 12-step shot (card R4-ch08-N02, 2026-12-21)",
+                                             f"factory.json ch08 run 1, not on disk. Checked in {REC_TDEPTH}")
     t_depth_circuit_unlimited_2028: Tagged = Assumed(16735.71, "RECORD, not used by any wall (ruling 2026-12-19): T-depth of "
                                                      "the explicit 20-step headline circuit with no limit on the rotations "
                                                      "in flight (740 rotation layers). A Toffoli and a T gate are one layer "
@@ -551,12 +599,24 @@ class Assumptions:
                                                    "are the AND ancillas of the Fourier transforms",
                                                    "circuits/ch08_scalar_bubble/counts.json")
     t_depth_2033: Tagged = Assumed((7.2e5, 2.87e6), "T-depth per base circuit: A = 40 (bath ancillas borrowed during "
-                                   "the closed scattering segments) to A = 10 (workspace only)", "factory.json ch08 runs 2-5")
+                                   "the closed scattering segments) to A = 10 (workspace only). Its first source, "
+                                   "factory.json ch08 runs 2-5, is not on disk. Re-derived 2026-12-21 (card R4-ch08-N03) from "
+                                   "the step structure: 100 steps x ceil(10440/A) = 261 and 1,044 rotation layers x 27.43 T "
+                                   "per rotation = 7.16e5 and 2.86e6 (t_depth_step_structure), 0.6% and 0.2% below the "
+                                   "input. The exact gates are not scheduled in the re-derivation. F* = 10.3-41.0 against "
+                                   "10.2-40.8. The two agree. Value unchanged",
+                                   f"{REC_TDEPTH} (re-derived 2026-12-21, card R4-ch08-N03). Was factory.json ch08 runs 2-5, not on disk")
     t_depth_2033_first: Tagged = Assumed((8.7e5, 9.6e6), "T-depth per first-result Delta-n base circuit: the 7-qubit "
                                          "label leaves A = 33 (bath borrowed) to A = 3 (workspace only). Scaled from "
                                          "t_depth_2033 by the rotation-layer count per step, ceil(10440/A): "
-                                         "7.2e5 x 317/261 = 8.74e5 and 2.87e6 x 3480/1044 = 9.57e6",
-                                         "factory.json ch08 runs 2-5, rescaled")
+                                         "7.2e5 x 317/261 = 8.74e5 and 2.87e6 x 3480/1044 = 9.57e6. Re-derived 2026-12-21 "
+                                         "(card R4-ch08-N04) from the step structure: 100 x 317 and 100 x 3,480 rotation "
+                                         "layers x 27.42 T per rotation = 8.69e5 and 9.54e6 "
+                                         "(first_t_depth_step_structure), 0.1% and 0.6% below the input. Without the "
+                                         "borrowed bath ancillas the first result then takes 11.4% longer, 11.5% at the "
+                                         "input (first_result_unborrowed_over_borrowed). The two agree. Value unchanged",
+                                         f"{REC_TDEPTH} (re-derived 2026-12-21, card R4-ch08-N04). Was factory.json ch08 runs 2-5, "
+                                         "rescaled, not on disk")
 
     # ---- ruling 2026-12-20 (H. Lamm), after the explicit circuit ---------------------------------------------------
     # Mid-circuit measurements take time. The headline shot uncomputes each of its 4,320 QFT AND ancillas by a
@@ -606,10 +666,19 @@ class Assumptions:
                                       "LQ x circuit time / cycle", "derived here")
     bath_mixing_sweeps: Tagged = Assumed((3, 20), "sweeps of the filtered dissipator to mix the Gibbs state, a dynamic-"
                                          "exponent heuristic (not measured): relaxation time tau = xi^z = 4-4.5 sweeps at "
-                                         "xi = 1/m_phi = 2a and z = 2-2.17 (model A); warm start from a mean-field thermal "
-                                         "state 2-3 tau = 3-14 sweeps, cold start to 1% local accuracy 7-21; printed as "
-                                         "words only, the nucleation walls stay unpriced lower bounds (ruling 2026-10-11)",
-                                         "estimate 2026-10-10 (scratch ch8_heur)")
+                                         "xi = 1/m_phi = 2a and z = 2-2.17 (model A). Warm start from a mean-field thermal "
+                                         "state 2-3 tau = 3-14 sweeps, cold start to 1% local accuracy 7-21. Printed as "
+                                         "words only (ruling 2026-10-11). The nucleation wall times stay lower bounds "
+                                         "without the preparation. The scratch file of the estimate (ch8_heur) is not on "
+                                         "disk. Checked 2026-12-21 (card R4-ch08-N05, mixing/mixing_heuristic.py). The "
+                                         "upper end is on record: ln(100) tau = 18.4-20.7 sweeps, the cold start to 1%. "
+                                         "The lower end is not: 2 tau = 8 sweeps, and the 3 and the 7 quoted above both "
+                                         "need tau = 1.5 sweeps, which no record gives. Also, the band was set at a m_phi "
+                                         "= 0.5 and was not redone for the nucleation lattice at a m_phi = 1 "
+                                         "(nucl_a_mphi), where xi = 1a. Value unchanged",
+                                         "estimate 2026-10-10 (scratch ch8_heur, not on disk). Upper end reproduced, lower "
+                                         "end with no derivation on record: applications/ch08_baryogenesis/mixing/"
+                                         "mixing_heuristic.py, card R4-ch08-N05, 2026-12-21")
     bath_mixing_sweeps_central: Tagged = Assumed(8, "central value of bath_mixing_sweeps (record; nothing printed uses it)",
                                                  "estimate 2026-10-10")
 
@@ -751,6 +820,20 @@ def meas_layers_2033(a: "Assumptions", ancillas: tuple[int, int]) -> tuple[float
 def qft_toffolis(n_q: int) -> int:
     """Toffolis of one exact n_q-qubit QFT under qft_cost: one per controlled phase at distance k >= 2."""
     return sum(n_q - k for k in range(2, n_q))
+
+
+def rotation_layer_depth(n_rot_step: int, in_flight: int, n_steps: int, t_rot: float) -> float:
+    """T-depth of n_steps Trotter steps from the step structure (record, cards R4-ch08-N02 to N04, 2026-12-21).
+
+    Rule: at most `in_flight` rotations are synthesized at a time, one workspace qubit each, and a rotation takes
+    its t_rot T gates in sequence. A step of n_rot_step rotations then has ceil(n_rot_step / in_flight) rotation
+    layers. The exact T gates and the ANDs are not scheduled here. In the built 2028 circuit they add 36 layers per
+    step. This is the rule the T-depth inputs were built on (the note of t_depth_2033_first states it). The model
+    takes no wall time from this function. applications/ch08_baryogenesis/tdepth/derive_tdepth.py stores its values
+    next to the inputs."""
+    if in_flight < 1 or n_rot_step < 1 or n_steps < 1:
+        raise ValueError("need at least one rotation, one rotation in flight and one step")
+    return n_steps * math.ceil(n_rot_step / in_flight) * t_rot
 
 
 def last_centering_counts(n_q: int) -> tuple[int, int]:
@@ -1066,6 +1149,13 @@ def _model_2028(a: Assumptions) -> Result:
     any_readout = with_extra_gates(a, p, diag_rot + v * cen_rot, v * cen_t)
     layers = (float(a.rotation_layers_circuit_2028.lo), float(a.rotation_layers_circuit_2028.hi))
     t_depth_circuit = (layers[0] * p["t_rot"], layers[1] * p["t_rot"])       # 28,823 and 29,847
+    # card R4-ch08-N02 (2026-12-21), records: the step-structure depth with 30 and 29 rotations in flight, and the
+    # mean number of rotations in flight that the upper end of the input corresponds to. No wall uses them.
+    n_rot_step = p["n_rot_site_step"] * v                                    # 1,980
+    a_ws = int(a.n_anc_2028.lo)
+    t_depth_structure = (rotation_layer_depth(n_rot_step, a_ws, n_trot, p["t_rot"]),        # 28,779 (66 layers per step)
+                         rotation_layer_depth(n_rot_step, a_ws - 1, n_trot, p["t_rot"]))    # 30,087 (69)
+    in_flight_at_input = (p["n_rot_shot"] * p["t_rot"] / t_depth[1], p["n_rot_shot"] * p["t_rot"] / t_depth[0])   # 22.4, 29.1
     workspace_qft_min = 1 if n_toffoli else 0                                # one AND ancilla serves every QFT in turn
 
     # the fermion arm at N_phi=16 on 6^2 (app05:91): a fact, not the reason it waits
@@ -1138,6 +1228,10 @@ def _model_2028(a: Assumptions) -> Result:
         "t_depth_circuit_over_input_low": (t_depth_circuit[0] / t_depth[0], t_depth_circuit[1] / t_depth[0]),
         "t_depth_circuit_unlimited_over_input": (float(a.t_depth_circuit_unlimited_2028.lo) / t_depth[0],
                                                  float(a.t_depth_circuit_unlimited_2028.lo) / t_depth[1]),
+        # card R4-ch08-N02 (2026-12-21): step-structure records next to the T-depth input
+        "n_rot_per_step": n_rot_step, "t_depth_step_structure": t_depth_structure,
+        "t_depth_step_structure_over_input": (t_depth_structure[0] / t_depth[0], t_depth_structure[1] / t_depth[1]),
+        "t_depth_input_mean_rotations_in_flight": in_flight_at_input,
         # the family row at N_phi = 8 (ruling 2026-12-19, replaces N_phi = 4)
         "family_8x8_nphi8_n_phi": n_phi_fam,
         "family_8x8_nphi8_grid_spacing": float(a.family_nphi8_grid_spacing.lo),
@@ -1719,6 +1813,19 @@ def _model_2033(a: Assumptions) -> Result:
     first_dn_unborrowed_s = (first_circuits * sched_first["deepest"] / t_per_shot * first_base_unborrowed_s
                              + first_circuits * t0)   # 2.61e7 s = 302 d
     first_unborrowed_yr = (n_first * first_dn_unborrowed_s + nucl_s + nucl_s_09) / SEC_PER_YR   # 4.4 yr
+    # Cards R4-ch08-N03 and N04 (2026-12-21), records: the same depths from the step structure (rotation_layer_depth),
+    # and the first result without the borrowed bath ancillas at that depth. No wall and no export uses them.
+    n_rot_step = p["n_rot_site_step"] * v                                         # 10,440
+    ws_first = (n_anc - lab, n_anc - 30 - lab)                                    # 33, 3
+    d_struct = (rotation_layer_depth(n_rot_step, n_anc, n_trot, p["t_rot"]),      # A = 40: 261 layers per step, 7.16e5
+                rotation_layer_depth(n_rot_step, n_anc - 30, n_trot, p["t_rot"]))  # A = 10: 1,044 layers, 2.86e6
+    t_rot_first = sched_first["p"]["t_rot"]                                       # the depth-31 circuit's own budget
+    d_struct_first = tuple(rotation_layer_depth(n_rot_step, A, n_trot, t_rot_first) for A in ws_first)   # 8.69e5, 9.54e6
+    first_base_unborrowed_struct_s = max(t_per_shot * gt, (d_struct_first[1] + dm_first[1]) * MEAS_LAYER_TIME_S)
+    first_unborrowed_struct_yr = (n_first * (first_circuits * sched_first["deepest"] / t_per_shot
+                                             * first_base_unborrowed_struct_s + first_circuits * t0)
+                                  + nucl_s + nucl_s_09) / SEC_PER_YR
+    label_bits_for_bins = math.ceil(math.log2(n_bin_incident_kz * int(a.lperp_sites.lo)))   # 6: the 56 (k_z, k_y) bins
     dx_dn_point = depth_exports(t_per_shot, a.t_depth_2033, n_circuits * deepest_t_pre / t_per_shot, a.t_gate_s,
                                 a.shot_overhead_s)
 
@@ -1909,6 +2016,18 @@ def _model_2033(a: Assumptions) -> Result:
         "reaction_depth_2033_first": d_react_first, "f_star_reaction_2033": f_star_react,
         "f_star_reaction_2033_first": f_star_react_first,
         "first_result_yr_unborrowed": first_unborrowed_yr,
+        # cards R4-ch08-N03 and N04 (2026-12-21): step-structure records next to the T-depth inputs
+        "n_rot_per_step": n_rot_step, "t_depth_step_structure": d_struct,
+        "t_depth_step_structure_over_input": (d_struct[0] / float(a.t_depth_2033.lo), d_struct[1] / float(a.t_depth_2033.hi)),
+        "f_star_step_structure": (t_per_shot / d_struct[1], t_per_shot / d_struct[0]),
+        "first_workspace_in_flight": ws_first, "first_t_depth_step_structure": d_struct_first,
+        "first_t_depth_step_structure_over_input": (d_struct_first[0] / float(a.t_depth_2033_first.lo),
+                                                    d_struct_first[1] / float(a.t_depth_2033_first.hi)),
+        "first_f_star_step_structure": (t_per_shot / d_struct_first[1], t_per_shot / d_struct_first[0]),
+        "first_result_unborrowed_over_borrowed": first_unborrowed_yr / (first_s / SEC_PER_YR),
+        "first_result_yr_unborrowed_step_structure": first_unborrowed_struct_yr,
+        "first_result_unborrowed_over_borrowed_step_structure": first_unborrowed_struct_yr / (first_s / SEC_PER_YR),
+        "first_label_bits_for_bins": label_bits_for_bins, "first_label_bins": n_bin_incident_kz * int(a.lperp_sites.lo),
         "first_floor_wall_s": dx_first["floor_wall_s"], "first_factories_for_1yr": dx_first["factories_for_1yr"],
         "dn_point_floor_wall_s": dx_dn_point["floor_wall_s"],
         "dn_point_factories_for_1yr": dx_dn_point["factories_for_1yr"],

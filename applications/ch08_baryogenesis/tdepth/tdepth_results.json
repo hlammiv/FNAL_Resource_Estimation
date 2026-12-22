@@ -1,0 +1,200 @@
+{
+ "made_by": "python applications/ch08_baryogenesis/tdepth/derive_tdepth.py",
+ "date": "2026-12-21",
+ "cards": [
+  "R4-ch08-N02",
+  "R4-ch08-N03",
+  "R4-ch08-N04"
+ ],
+ "rule": "At most A rotations in flight, one workspace qubit each. A rotation takes t_rot T gates in sequence. T-depth of n steps = n ceil(N_rot per step / A) t_rot. Serial on one machine.",
+ "y2028": {
+  "card": "R4-ch08-N02",
+  "t_rot": 21.802314674786707,
+  "n_rot_per_step": 1980,
+  "n_steps": 20,
+  "t_per_shot": 896491.6611215536,
+  "circuit": {
+   "instance": "bubble_6x6_nphi16",
+   "n_rot": 39600,
+   "n_toffoli": 4320,
+   "n_t_fixed": 15840,
+   "exact_gate_layers": 720.0,
+   "rotation_layers_no_limit": 740
+  },
+  "by_rotations_in_flight": {
+   "30": {
+    "rotations_in_flight": 30,
+    "step_structure_layers_per_step": 66,
+    "step_structure_t_depth": 28779.055370718455,
+    "circuit_rotation_layers": 1322,
+    "circuit_rotation_layer_t_depth": 28822.660000068026,
+    "circuit_slot_schedule_t_depth": 29731.124810962636,
+    "floor_n_rot_t_rot_over_a": 28779.055370718455,
+    "f_star_step_structure": 31.15083693934229,
+    "f_star_circuit_rotation_layers": 31.103710105848585,
+    "f_star_circuit_slot_schedule": 30.153304552776085
+   },
+   "29": {
+    "rotations_in_flight": 29,
+    "step_structure_layers_per_step": 69,
+    "step_structure_t_depth": 30087.194251205656,
+    "circuit_rotation_layers": 1369,
+    "circuit_rotation_layer_t_depth": 29847.368789783002,
+    "circuit_slot_schedule_t_depth": 30929.252118075936,
+    "floor_n_rot_t_rot_over_a": 29771.4365903984,
+    "f_star_step_structure": 29.79645272458828,
+    "f_star_circuit_rotation_layers": 30.03586907226576,
+    "f_star_circuit_slot_schedule": 28.98523565002784
+   }
+  },
+  "derived_band": [
+   28779.055370718455,
+   30929.252118075936
+  ],
+  "derived_f_star": [
+   28.98523565002784,
+   31.15083693934229
+  ],
+  "model_input_scaled": [
+   29700.0,
+   38500.0
+  ],
+  "model_f_star": [
+   23.285497691468926,
+   30.184904414867127
+  ],
+  "derived_over_input": {
+   "low_end": [
+    0.9689917633238537,
+    1.041388960204577
+   ],
+   "high_end": [
+    0.7475079317069728,
+    0.8033571978721022
+   ]
+  },
+  "input_note_check": {
+   "ref_steps": 12,
+   "t_rot_at_ref_steps": 21.37855945814114,
+   "reduction": 3.3,
+   "low_end_from_note": 5364.0749185881405,
+   "low_end_input": 5400.0,
+   "low_end_ratio": 0.9933472071459519,
+   "high_end_input": 7000.0,
+   "high_end_rotation_layers_per_step": 90.0434850986624,
+   "high_end_rotations_in_flight": 21.98937544265946
+  },
+  "circuit_rotation_layer_t_depth_by_rotations_in_flight": {
+   "20": 43212.187685427256,
+   "21": 41162.770105997304,
+   "22": 39287.771043965644,
+   "23": 37587.19049933228,
+   "24": 36017.42384274764,
+   "25": 34578.47107421172,
+   "26": 33248.529879049725,
+   "27": 32027.600257261674,
+   "28": 30872.077579497978,
+   "29": 29847.368789783002,
+   "30": 28822.660000068026
+  },
+  "largest_in_flight_at_or_above_input_high": 22,
+  "smallest_in_flight_at_or_below_input_high": 23,
+  "verdict": {
+   "low_end": "agrees",
+   "high_end": "differs",
+   "text": "With 30 and 29 rotations in flight the three derivations give 28,779 to 30,929. The lower end of the input, 29,700, lies inside that band. The upper end, 38,500, does not. The built circuit reaches it only with 22 to 23 rotations in flight, and the input's own figure is 90 rotation layers per step, which is 1,980 / 22. No record says why. The input is unchanged."
+  }
+ },
+ "y2033": {
+  "card": "R4-ch08-N03",
+  "t_rot": 27.43025854390878,
+  "n_rot_per_step": 10440,
+  "n_steps": 100,
+  "t_per_base_circuit": 29381189.91984077,
+  "rotations_in_flight": [
+   40,
+   10
+  ],
+  "rotation_layers_per_step": [
+   261,
+   1044
+  ],
+  "step_structure_t_depth": [
+   715929.7479960192,
+   2863718.991984077
+  ],
+  "model_input": [
+   720000.0,
+   2870000.0
+  ],
+  "derived_over_input": [
+   0.9943468722166934,
+   0.9978114954648352
+  ],
+  "f_star_step_structure": [
+   10.259802027392547,
+   41.03920810957019
+  ],
+  "model_f_star": [
+   10.237348404125704,
+   40.80720822200107
+  ],
+  "exact_t_share_of_step": 0.02532232363732776,
+  "and_measurement_layers_per_base_circuit": [
+   1800.0,
+   7200.0
+  ],
+  "verdict": {
+   "both_ends": "agree",
+   "text": "The step structure gives both ends of the input to better than 1%. The input is the larger at both ends, by 0.6% and 0.2%. The exact gates, which this derivation does not schedule, hold 2.5% of the T count of a step. F* is 10 or more at both ends because F* = A (1 + exact T over rotation T) when A divides the rotations of a step."
+  }
+ },
+ "first_result": {
+  "card": "R4-ch08-N04",
+  "label_register": 7,
+  "label_bins": 56,
+  "label_bits_for_bins": 6,
+  "rotations_in_flight": [
+   33,
+   3
+  ],
+  "rotation_layers_per_step": [
+   317,
+   3480
+  ],
+  "step_structure_t_depth": [
+   869340.8004089382,
+   9543552.00448929
+  ],
+  "model_input": [
+   870000.0,
+   9600000.0
+  ],
+  "derived_over_input": [
+   0.9992422993206186,
+   0.9941200004676344
+  ],
+  "first_f_star_step_structure": [
+   3.0786430362636312,
+   33.797090745102324
+  ],
+  "model_first_f_star": [
+   3.0605406166500804,
+   33.77148266648364
+  ],
+  "first_result_yr": 0.10299863691488517,
+  "first_result_yr_unborrowed_model": 0.11488321116275484,
+  "first_result_yr_unborrowed_step_structure": 0.11478287129834712,
+  "unborrowed_over_borrowed_model": 1.1153857429947418,
+  "unborrowed_over_borrowed_step_structure": 1.114411556661668,
+  "percent_longer_model": 11.538574299474181,
+  "percent_longer_step_structure": 11.441155666166791,
+  "printed_percent": 11,
+  "verdict": {
+   "t_depth": "agrees",
+   "workspace_statement": "agrees",
+   "label_register": "no derivation on record",
+   "text": "The step structure gives both ends of the first-result input to better than 1%. Without the borrowed bath ancillas the first result takes 11.4% longer at the derived depth and 11.5% at the input. The chapter prints about 11%. The 7-qubit label register has no derivation on record. The 56 (k_z, k_y) bins of the chapter need 6 qubits. The value of the label register is unchanged."
+  }
+ }
+}

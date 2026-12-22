@@ -1,0 +1,82 @@
+{
+ "made_by": "python applications/ch08_baryogenesis/mixing/mixing_heuristic.py",
+ "date": "2026-12-21",
+ "card": "R4-ch08-N05",
+ "model_band_sweeps": [
+  3.0,
+  20.0
+ ],
+ "model_central_sweeps": 8.0,
+ "inputs": {
+  "a_mphi": 0.5,
+  "beta_mphi": 1.0,
+  "xi_sites": 2.0,
+  "z": [
+   2.0,
+   2.17
+  ],
+  "z_source": "z = 2: Gaussian relaxational dynamics. z = 2.17: two-dimensional Ising model, single-spin-flip dynamics, 2.1665(12), arXiv:cond-mat/9601059 (abstract checked 2026-12-21)",
+  "warm_factors": [
+   2.0,
+   3.0
+  ],
+  "cold_accuracy": 0.01,
+  "cold_factor": 4.605170185988092
+ },
+ "recomputed": {
+  "tau_sweeps": [
+   4.0,
+   4.500233938755238
+  ],
+  "warm_start_sweeps": [
+   8.0,
+   13.500701816265714
+  ],
+  "cold_start_sweeps": [
+   18.420680743952367,
+   20.72434316472738
+  ]
+ },
+ "note_on_record": {
+  "tau_sweeps": [
+   4.0,
+   4.5
+  ],
+  "warm_start_sweeps": [
+   3.0,
+   14.0
+  ],
+  "cold_start_sweeps": [
+   7.0,
+   21.0
+  ]
+ },
+ "tau_implied_by_the_note_products": {
+  "from_warm_low": 1.5,
+  "from_warm_high": 4.666666666666667,
+  "from_cold_low": 1.5200306866613813,
+  "from_cold_high": 4.560092059984144
+ },
+ "nucleation_lattice": {
+  "a_mphi": 1.0,
+  "xi_sites": 1.0,
+  "tau_sweeps": [
+   1.0,
+   1.0
+  ],
+  "warm_start_sweeps": [
+   2.0,
+   3.0
+  ],
+  "cold_start_sweeps": [
+   4.605170185988092,
+   4.605170185988092
+  ],
+  "note": "The band was set at a m_phi = 0.5 and was not redone for this lattice."
+ },
+ "verdict": {
+  "upper_end": "on record",
+  "lower_end": "no derivation on record",
+  "text": "tau = xi^z = 4.0 to 4.5 sweeps at xi = 2 sites. The cold start to 1% is 18.4 to 20.7 sweeps, which holds the upper end of the band, 20. The warm start at 2 to 3 tau is 8.0 to 13.5 sweeps, so the lower end of the band, 3, is not reproduced. The lower ends the note quotes, 3 and 7, both correspond to tau = 1.5 sweeps, a value no record gives. The band in the model is unchanged."
+ }
+}
