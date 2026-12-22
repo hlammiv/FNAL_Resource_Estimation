@@ -180,19 +180,20 @@ COMPILED: 44  SCALING: 34  CONJECTURE: 4  UNSOURCED: 0
 | 2028 | qft_centering_rotations | 128 | 19.8 | 2.53e+03 | **COMPILED** | arXiv:2210.07985 Eq. fftqft; derived here (app04:84) | two R_z layers per shot, non-Clifford+T angles; eps_rot = 1.72e-03 over N_rot = 3392 (R-TOL), 19.76 T each |
 | 2028 | frame_shear_rotations | 192 | 19.8 | 3.79e+03 | **COMPILED** | derived here (circuits/ch07_scalar_ds_step, CIRC1118-6) | first frame shear: 64 sites x 3 ZZ, once per shot; eps_rot = 1.72e-03 over N_rot = 3392 (R-TOL), 19.76 T each |
 | 2028 | gaussian_network_prep | 1 | 3e+04 | 3e+04 | **SCALING** | app04:78 | normal-mode circuit for the Bunch-Davies vacuum; '~150 T per system qubit' (2e4/128 = 156); Stated, not derived (app04:78) |
-| 2033 | diagonal_z_string_rotations | 1.92e+08 | 29.6 | 5.7e+09 | **COMPILED** | arXiv:2210.07985 Sec. III.C (main.tex:338-458) Eqs. trphi2, trphi4, trphijphik; fermion strings derived here (app04:84) | 20501 x [125 sites x 7 (phi^2+phi^4) + 375 links x 16 (phi_j phi_l) + 125 x 20 (Wilson mass + Yukawa)]; eps_rot = 4.47e-06 over N_rot = 499697875 (R-TOL), 29.64 T each |
-| 2033 | pi2_conjugate_basis_rotations | 1.54e+07 | 29.6 | 4.56e+08 | **COMPILED** | arXiv:2210.07985 Sec. III.C (main.tex:338-458) Eq. trpi2 | 20500 x 125 sites x 6 ZZ; eps_rot = 4.47e-06 over N_rot = 499697875 (R-TOL), 29.64 T each |
-| 2033 | qft_small_controlled_phase_rotations | 4.61e+07 | 29.6 | 1.37e+09 | **COMPILED** | QFT per arXiv:2210.07985 Eq. fftqft; T pricing derived here (app04:84) | 20500 QFT pairs x 125 sites x 2 x 3 controlled-R_k(k>=3) x 3 R_z; eps_rot = 4.47e-06 over N_rot = 499697875 (R-TOL), 29.64 T each |
+| 2033 | diagonal_z_string_rotations | 3.63e+07 | 28.3 | 1.03e+09 | **COMPILED** | arXiv:2210.07985 Sec. III.C (main.tex:338-458) Eqs. trphi2, trphi4, trphijphik; fermion strings derived here (app04:84) | 20501 x [125 sites x 7 (phi^2+phi^4) + 375 links x 16 (phi_j phi_l) + 125 x 20 (Wilson mass + Yukawa)]; eps_rot = 1.02e-05 over N_rot = 96864457 (R-TOL), 28.27 T each. Phasing groups of 32: the count is the synthesized rotations of 499697875 applied in the shot |
+| 2033 | pi2_conjugate_basis_rotations | 2.83e+06 | 28.3 | 8e+07 | **COMPILED** | arXiv:2210.07985 Sec. III.C (main.tex:338-458) Eq. trpi2 | 20500 x 125 sites x 6 ZZ; eps_rot = 1.02e-05 over N_rot = 96864457 (R-TOL), 28.27 T each. Phasing groups of 32: the count is the synthesized rotations of 499697875 applied in the shot |
+| 2033 | qft_small_controlled_phase_rotations | 8.49e+06 | 28.3 | 2.4e+08 | **COMPILED** | QFT per arXiv:2210.07985 Eq. fftqft; T pricing derived here (app04:84) | 20500 QFT pairs x 125 sites x 2 x 3 controlled-R_k(k>=3) x 3 R_z; eps_rot = 1.02e-05 over N_rot = 96864457 (R-TOL), 28.27 T each. Phasing groups of 32: the count is the synthesized rotations of 499697875 applied in the shot |
 | 2033 | qft_controlled_s | 1.54e+07 | 3 | 4.61e+07 | **COMPILED** | QFT per arXiv:2210.07985 Eq. fftqft; T pricing derived here (app04:84) | 20500 QFT pairs x 125 sites x 2 x 3 controlled-S at 3 T (Clifford+T) |
 | 2033 | qft_centering_layers | 250 | 1 | 250 | **COMPILED** | arXiv:2210.07985 Eq. fftqft (App. main.tex:1082-1125); derived here (app04:84) | two R_z layers per shot; odd multiples of pi/4 cost one T |
-| 2033 | qft_centering_rotations | 500 | 29.6 | 1.48e+04 | **COMPILED** | arXiv:2210.07985 Eq. fftqft; derived here (app04:84) | two R_z layers per shot, non-Clifford+T angles; eps_rot = 4.47e-06 over N_rot = 499697875 (R-TOL), 29.64 T each |
-| 2033 | condensate_boost_rotations | 500 | 29.6 | 1.48e+04 | **COMPILED** | derived here (U1) | exp(i pibar sum_x phi_x): 125 sites x 4 single-Z, once after the ramp; eps_rot = 4.47e-06 over N_rot = 499697875 (R-TOL), 29.64 T each |
-| 2033 | wilson_hop_pauli_strings | 2.46e+08 | 29.6 | 7.29e+09 | **COMPILED** | derived here (app04:84) | 41000 x 375 links x 16 strings (8 bilinears of gamma^0(1-gamma_i) x 2 JW strings); eps_rot = 4.47e-06 over N_rot = 499697875 (R-TOL), 29.64 T each |
-| 2033 | dt_sweep_steps | 50 | 7.25e+05 | 3.62e+07 | **COMPILED** | derived here (U2 verifier) | linear sweep of Delta t from the ramp step to the evolution step, 50 steps at the evolution-step T (priced 2026-10-09) |
-| 2033 | conjugate_basis_qft_readout | 1 | 4.2e+04 | 4.2e+04 | **COMPILED** | QFT per arXiv:2210.07985 Eq. fftqft | one per-site QFT pair for the pi-basis readout setting (priced 2026-10-09) |
-| 2033 | fermion_out_basis_givens_bound | 2.5e+05 | 29.6 | 7.39e+06 | **SCALING** | derived here (R6) | <= N(N-1)/2 Givens rotations on 500 modes, 2 R_z each; an upper bound (priced 2026-10-09) |
+| 2033 | qft_centering_rotations | 92 | 28.3 | 2.6e+03 | **COMPILED** | arXiv:2210.07985 Eq. fftqft; derived here (app04:84) | two R_z layers per shot, non-Clifford+T angles; eps_rot = 1.02e-05 over N_rot = 96864457 (R-TOL), 28.27 T each. Phasing groups of 32: the count is the synthesized rotations of 499697875 applied in the shot |
+| 2033 | condensate_boost_rotations | 92 | 28.3 | 2.6e+03 | **COMPILED** | derived here (U1) | exp(i pibar sum_x phi_x): 125 sites x 4 single-Z, once after the ramp; eps_rot = 1.02e-05 over N_rot = 96864457 (R-TOL), 28.27 T each. Phasing groups of 32: the count is the synthesized rotations of 499697875 applied in the shot |
+| 2033 | wilson_hop_pauli_strings | 4.92e+07 | 28.3 | 1.39e+09 | **COMPILED** | derived here (app04:84) | 41000 x 375 links x 16 strings (8 bilinears of gamma^0(1-gamma_i) x 2 JW strings); eps_rot = 1.02e-05 over N_rot = 96864457 (R-TOL), 28.27 T each. Phasing groups of 32: the count is the synthesized rotations of 499697875 applied in the shot |
+| 2033 | hamming_weight_adder_ands | 4.69e+08 | 4 | 1.88e+09 | **COMPILED** | derived here (card R4-ch07-S05, 2026-12-21). arxiv_1709_06648,arxiv_1902_10673 | adder ANDs of 17220344 phasing groups, j - w(j) per group of j, 4 T each with measured uncompute |
+| 2033 | dt_sweep_steps | 50 | 2.27e+05 | 1.14e+07 | **COMPILED** | derived here (U2 verifier) | linear sweep of Delta t from the ramp step to the evolution step, 50 steps at the evolution-step T (priced 2026-10-09) |
+| 2033 | conjugate_basis_qft_readout | 1 | 1.36e+04 | 1.36e+04 | **COMPILED** | QFT per arXiv:2210.07985 Eq. fftqft | one per-site QFT pair for the pi-basis readout setting (priced 2026-10-09) |
+| 2033 | fermion_out_basis_givens_bound | 2.5e+05 | 28.3 | 7.05e+06 | **SCALING** | derived here (R6) | <= N(N-1)/2 Givens rotations on 500 modes, 2 R_z each; an upper bound (priced 2026-10-09) |
 
-COMPILED: 17  SCALING: 2  CONJECTURE: 0  UNSOURCED: 0
+COMPILED: 18  SCALING: 2  CONJECTURE: 0  UNSOURCED: 0
 
 ## Ch. 8 — ch08_baryogenesis
 
@@ -287,4 +288,4 @@ COMPILED: 16  SCALING: 11  CONJECTURE: 0  UNSOURCED: 0
 
 ## Totals
 
-COMPILED: 126  SCALING: 72  CONJECTURE: 7  UNSOURCED: 5
+COMPILED: 127  SCALING: 72  CONJECTURE: 7  UNSOURCED: 5

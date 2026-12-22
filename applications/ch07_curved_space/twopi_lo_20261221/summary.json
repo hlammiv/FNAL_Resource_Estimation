@@ -1,0 +1,55 @@
+{
+ "card": "R4-ch07-N05",
+ "date": "2026-12-21",
+ "reference": "calibration_20261004/exact_chi_*.json, runs['0.0125']",
+ "late_from_t": 200.0,
+ "per_set": {
+  "1,1": {
+   "fermion_err_late": 0.05332924944594475,
+   "fermion_err_t1000": 0.05166712176635091,
+   "fermion_err_all_times": 0.10937847245380428,
+   "scalar_err_late": 0.6487209574259748,
+   "scalar_err_late_low": 0.6487209574259748,
+   "scalar_late_high_entries": [
+    {
+     "t": 200,
+     "signed": 0.06457919556359859
+    }
+   ],
+   "scalar_err_early": 0.8621228343361861,
+   "integrator_change_nf": 1.206877930925998e-10,
+   "integrator_change_ns": 7.179190575357097e-10
+  },
+  "3,0.5": {
+   "fermion_err_late": 0.028883961680163273,
+   "fermion_err_t1000": 0.028883961680163273,
+   "fermion_err_all_times": 0.029777623322431834,
+   "scalar_err_late": 0.6561565298061338,
+   "scalar_err_late_low": 0.6561565298061338,
+   "scalar_late_high_entries": [],
+   "scalar_err_early": 0.9342660545456833,
+   "integrator_change_nf": 9.153094948644025e-11,
+   "integrator_change_ns": 2.3823697459235404e-09
+  },
+  "1,2": {
+   "fermion_err_late": 0.035429271685776476,
+   "fermion_err_t1000": 0.012375048595079985,
+   "fermion_err_all_times": 0.17980709368976588,
+   "scalar_err_late": 0.6151326475747112,
+   "scalar_err_late_low": 0.6151326475747112,
+   "scalar_late_high_entries": [
+    {
+     "t": 200,
+     "signed": 0.02477280701077733
+    }
+   ],
+   "scalar_err_early": 0.9597351371554019,
+   "integrator_change_nf": 5.125581625797793e-10,
+   "integrator_change_ns": 1.0897596158798706e-09
+  }
+ },
+ "twopi_lo_fermion_err_late": 0.05332924944594475,
+ "twopi_lo_fermion_err_early": 0.17980709368976588,
+ "twopi_lo_scalar_err_late": 0.6561565298061338,
+ "twopi_lo_scalar_err_early": 0.9597351371554019
+}

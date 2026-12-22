@@ -1,0 +1,13 @@
+2028 in-vacuum preparation: counted candidate against the model's 3e4 T
+  model: evolution 68703 T, preparation 30000 T (stated), room under the 1e5 target 31297 T
+
+  layers  rotations added  exact T added  T/rotation  shot T    preparation T  over 3e4   worst shell error (khat != 0)
+  1         1920               0          20.14         108626     39923       1.33       m = 1: 0.251 (IR 0.251), m = 1.4: 0.137 (IR 0.137)
+  2         4416             768          20.46         162148     93445       3.11       m = 1: 0.067 (IR 0.053), m = 1.4: 0.029 (IR 0.029)
+  3         6912            1536          20.69         216343    147641       4.92       m = 1: 0.017 (IR 0.005), m = 1.4: 0.011 (IR 0.004)
+
+  the same shots with every rotation in phasing groups of 32 (31 carry and 6 synthesis qubits, more than
+  the low end of N_anc holds): 1 layer(s) 40920 T, 2 layer(s) 60602 T, 3 layer(s) 80410 T
+
+  K = 4 record (four steps, stated preparation 2e4 T): one link layer adds 896 rotations, 18590 T
+  The link layer grows as n_q^2 (4 to 9 ZZ per link from K = 4 to 8). The model scaled 2e4 by the qubit ratio 192/128.

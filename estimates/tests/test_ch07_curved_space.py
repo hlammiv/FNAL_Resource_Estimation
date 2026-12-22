@@ -257,8 +257,10 @@ def test_2033_register(r33):
     assert i["qubits_per_site_scalar"] == 4    # "K = 16, 4 qubits/site"   app04:138
     assert i["qubits_per_site_fermion"] == 4   # "1 Wilson fermion (4 qubits/site)"  app04:138
     assert i["system_qubits"] == 1000          # "1000 system (2 x 125 x 4)"  app04:144
-    assert i["lq_sum"] == (1030, 1050)         # "1030--1050 in all"; box prints 1050
-    assert r33.lq == (1030, 1050)
+    # card R4-ch07-S05 (2026-12-21): + 31 workspace qubits of one phasing group (was 1030-1050)
+    assert i["hwp_workspace_qubits"] == 31 == c.hwp_ancilla(32)
+    assert i["lq_sum"] == (1061, 1081)         # 1000 + (30-50) + 31
+    assert r33.lq == (1061, 1081)
     assert i["log2_hilbert_dim_scalar"] == 500     # K^V = 16^125 = 2^500      app04:53
     assert i["log2_hilbert_dim_fermion"] == 500    # 2^(4 N_f V) = 2^500       app04:53
     assert i["log2_hilbert_dim"] == 1000
@@ -284,12 +286,19 @@ def test_2033_per_step_derived(r33):
     assert i["per_step_rotations"] == 9375 + 750 + 2 * 6000 + 2250    # 24,375 -> "2.44e4"
     _is(i["per_step_exact_t"], 2250)                                   # "2250 T"
     # U2: 2e4 evolution + 500 ramp steps in one product, + the 500-rotation boost (U1)
-    assert i["n_rot_per_shot"] == 20501 * 9375 + 20500 * (750 + 12000 + 2250) + 500 + 500
+    assert i["n_rot_plain_per_shot"] == 20501 * 9375 + 20500 * (750 + 12000 + 2250) + 500 + 500
+    # card R4-ch07-S05 (2026-12-21): phasing groups of 32. A set of 125 is 32 + 32 + 32 + 29: 23 synthesized
+    # rotations and 118 ANDs. A set split (50, 50, 25) is 32 + 18, 32 + 18, 25: 27 and 116
+    assert i["per_step_synth_rotations"] == 1773 + 138 + 2 * 1200 + 414 == 4725
+    assert i["per_step_ands"] == 8826 + 708 + 2 * 5616 + 2124 == 22890
+    assert i["per_step_groups"] == 840 and i["per_step_and_layers"] == 6810
+    assert i["n_rot_per_shot"] == 20501 * 1773 + 20500 * (138 + 2400 + 414) + 2 * 46 + 92
+    assert i["n_and_per_shot"] == 20501 * 8826 + 20500 * (708 + 11232 + 2124) + 2 * 236 + 472
     _is(i["eps_rot"], math.sqrt(1e-2 / i["n_rot_per_shot"]))
-    assert 4.45e-6 <= i["eps_rot"] < 4.55e-6                           # "4.5e-6"
-    assert 29.55 <= i["t_per_rotation"] < 29.65                        # "29.6 T"
-    _is(i["t_per_step"], 24375 * i["t_per_rotation"] + 2250)
-    assert 7.2e5 <= i["t_per_step"] < 7.3e5                            # "7.2e5 T"
+    assert 1.01e-5 <= i["eps_rot"] < 1.02e-5
+    assert 28.25 <= i["t_per_rotation"] < 28.30                        # 28.27 T
+    _is(i["t_per_step"], 4725 * i["t_per_rotation"] + 22890 * 4 + 2250)
+    assert 2.27e5 <= i["t_per_step"] < 2.28e5                          # "2.3e5 T" (7.2e5 with plain synthesis)
 
 
 def test_2033_evolution_has_no_lever(r33):
@@ -297,24 +306,70 @@ def test_2033_evolution_has_no_lever(r33):
     _is(i["commutator_lever"], 1)
     _is(i["n_trotter_steps_net"], 2e4)
     _is(i["t_evolution_net"], 2e4 * i["t_per_step"])
-    assert 1.4e10 <= i["t_evolution_net"] < 1.46e10   # "1.4e10 T of evolution", "1.45e10"
+    assert 4.54e9 <= i["t_evolution_net"] < 4.56e9    # 4.55e9 T of evolution (1.45e10 with plain synthesis)
 
 
-def test_hwp_lever_not_taken(r28, r33):
-    """app04:107 'Hamming-weight phasing ... would cut the rotation cost about threefold at 31 workspace qubits per
-    32-rotation group. The 2028 shot fits without it, the 2033 register has no room for it' (E26, r22: a group of k
-    holds k - w(k) ancilla, the same number as its Toffolis; the chapter printed 37 = 31 + a 6-qubit weight register)."""
+def test_hwp_at_2028_and_2033(a, r28, r33):
+    """app04:107: Hamming-weight phasing over equal-angle rotations on different sites cuts the rotation cost about
+    threefold at 31 workspace qubits per 32-rotation group (E26, r22: a group of k holds k - w(k) ancilla, the same
+    number as its Toffolis). The 2028 shot fits without it. Card R4-ch07-S05 (accepted 2026-12-21): 2033 adopts it."""
     for r in (r28, r33):
         i = r.intermediates
         assert i["hwp32_ancilla"] == c.hwp_ancilla(32) == c.hwp_toffolis(32) == 31
-        # "about threefold": 0.38 at 2028, 0.32 at 2033, adders at 4 T per AND (ruling 2026-12-20; at 7 T 0.53, 0.42)
+        # one full group: 0.38 at 2028, 0.31 at 2033, adders at 4 T per AND (ruling 2026-12-20)
         assert 0.3 < i["hwp32_t_over_plain"] < 0.4
-    assert r33.lq[0] + 31 > 1000                           # "the 2033 register has no room for it"
-    if TEX.exists():
-        tex = TEX.read_text()
-        assert r"at $31$ workspace qubits per $32$-rotation group" in tex
-        assert "about threefold" in tex and "roughly halve" not in tex
-        assert r"$37$ workspace qubits" not in tex
+    assert a.hwp_2028.lo == 0 and a.hwp_2033.lo == 1 and a.hwp_group_size.lo == 32
+    assert "hwp_adopted" not in r28.intermediates and r28.lq == (222, 242)
+    i = r33.intermediates
+    assert i["hwp_adopted"] is True and i["hwp_groups_in_flight"] == 1
+    assert i["hwp_synthesis_ancilla_in_flight"] == 6 <= a.n_anc.lo          # inside N_anc
+    assert 3.1 < i["hwp_t_reduction"] < 3.3                                  # "about threefold": 3.18
+    _is(i["t_per_shot_plain"], ch7.RETIRED_S05["t_per_shot"])
+    assert [p.name for p in r33.breakdown].count("hamming_weight_adder_ands") == 1
+    assert "hamming_weight_adder_ands" not in [p.name for p in r28.breakdown]
+
+
+def test_hwp_helpers():
+    # card R4-ch07-S05: the adder tree, the sets of links that do not touch, and the cut of a set into groups
+    for k in range(1, 130):
+        assert 0 <= ch7.hwp_adder_layers(k) <= max(c.hwp_toffolis(k), 0)
+    assert ch7.hwp_adder_layers(32) == 9 and ch7.hwp_adder_layers(29) == 7 and ch7.hwp_adder_layers(1) == 0
+    assert ch7.ring_split(5, 125) == (50, 50, 25) and ch7.ring_split(4, 64) == (32, 32)
+    assert ch7.hwp_count([125], 32) == dict(synth=23, ands=118, groups=4, and_layers=34)
+    assert ch7.hwp_count([50, 50, 25], 32) == dict(synth=27, ands=116, groups=5, and_layers=37)
+    assert ch7.wilson_hop_nonzeros(diagonal=True) == [4, 4, 4]
+    a = ch7.Assumptions()
+    s = ch7.step_terms(a, "2033")
+    for name, key in (("diag", "diag_block"), ("pi2", "pi2_block"), ("hop", "hop_block"), ("qft", "qft_pair_rot"),
+                      ("centering", "layer_rot")):
+        assert sum(s["sets"][name]) == s[key], name
+    with pytest.raises(ValueError, match="set of V"):
+        ch7.shot_counts(a, "2033", 10, extra_rot=7)
+
+
+def test_2033_plain_record_reproduces():
+    # card R4-ch07-S05: hwp_2033 = 0 gives back every 2033 value printed until 2026-12-21 (RETIRED_S05)
+    r = ch7.model(ch7.Assumptions(hwp_2033=c.Stated(0, "record")), "2033")
+    i, old = r.intermediates, ch7.RETIRED_S05
+    assert r.lq == old["lq_2033"]
+    for k in ("eps_rot", "t_per_rotation", "t_per_step", "t_core", "t_evolution_net", "t_prep", "t_condensate_boost",
+              "t_dt_sweep", "t_qft_readout", "t_fermion_readout_bound", "ratio_to_ceiling", "expected_faults_at_rfi",
+              "t_shot_s", "t_reference_run_s", "idle_qubit_cycles", "de_sitter_variant_t", "eps_l"):
+        _is(i[k], old[k])
+    _is(i["t_per_shot"][0], old["t_per_shot"])
+    assert i["n_rot_per_shot"] == old["n_rot_per_shot"] and i["hwp_adopted"] is False
+    for k in ("wall_first_result_d", "wall_campaign_yr", "t_depth_per_shot", "f_star"):
+        _is(i[k][0], old[k][0]); _is(i[k][1], old[k][1])
+    assert i["wall_limited_by"] == "T count" and all(i["baseline_ok"])
+
+
+def test_2033_two_groups_in_flight():
+    # card R4-ch07-S05: with two phasing groups at once (62 workspace qubits) the ten-factory rate holds again
+    r = ch7.model(ch7.Assumptions(hwp_groups_in_flight_2033=c.Assumed(2, "test")), "2033")
+    i = r.intermediates
+    assert r.lq == (1092, 1112) and i["hwp_synthesis_ancilla_in_flight"] == 12
+    assert 14.5 < i["f_star"][0] < 15.5 and i["wall_limited_by"] == "T count"
+    _is(i["t_shot_s"], i["t_per_shot"][0] * 1e-6 + 1e-4)
 
 
 def test_2033_step_accuracy_argument(r33):
@@ -331,7 +386,7 @@ def test_2033_step_accuracy_argument(r33):
     assert 5e-3 <= lo < 5.5e-3 and 2.9e-2 <= hi < 3.1e-2               # "5e-3 to 3e-2 quanta per mode"
     assert i["switch_occupation_swept"] < 2e-5                        # "below 2e-5" after the 50-step sweep
     assert i["dt_sweep_steps"] == 50
-    assert 3.5e7 <= i["t_dt_sweep"] < 3.7e7                           # "3.6e7 T"
+    assert 1.13e7 <= i["t_dt_sweep"] < 1.15e7                         # "1.1e7 T" (3.6e7 with plain synthesis)
     assert 2e-3 <= i["dt_sweep_fraction"] < 2.5e-3                    # "0.2% of the shot", priced since 2026-10-09
 
 
@@ -345,7 +400,7 @@ def test_2033_ramp_window_ruling(a, r33):
     _is(i["ramp_window_Hinf"], 5)
     _is(i["ramp_window_over_m_phi_period"], 500)
     _is(i["t_prep"], 500 * i["t_per_step"])    # same Hamiltonian, same per-step count
-    assert 3.55e8 <= i["t_prep"] < 3.65e8      # "3.6e8 T"
+    assert 1.13e8 <= i["t_prep"] < 1.15e8      # "1.1e8 T" (3.6e8 with plain synthesis)
     _is(i["prep_fraction"], 0.025)             # ramp/evolution
     assert 0.0235 <= i["t_prep"] / i["t_per_shot"][0] < 0.0245           # "2.4% of the shot"
     assert 0.0235 <= i["vacuum_reference_fraction"] < 0.0245             # prep-only run, "2.4% of a shot"
@@ -356,7 +411,7 @@ def test_2033_de_sitter_variant(r33):
     # is the cheaper variant"
     i = r33.intermediates
     _is(i["de_sitter_variant_steps"], 20)
-    assert 1.15e7 <= i["de_sitter_variant_t"] < 1.25e7   # "~1.2e7 T"   app04:103
+    assert 4.05e6 <= i["de_sitter_variant_t"] < 4.15e6   # "4.1e6 T" (1.2e7 with plain synthesis)   app04:103
     # RV1118-7d: the 2033 lattice and fields (5^3, K = 16, one Wilson fermion) at the 2028 step, evolution only
     assert i["de_sitter_variant_register"] == "125 sites, K = 16, N_f = 1"
     assert i["de_sitter_variant_dt_Hinf"] == 0.5
@@ -365,7 +420,7 @@ def test_2033_de_sitter_variant(r33):
     if TEX.exists():
         tex = TEX.read_text()
         assert r"As a cost comparison only, the 2033 lattice and fields in de Sitter" in tex
-        assert r"$1.2\times 10^{7}$ T of evolution, in $20$ steps of the 2028 $\Delta t$" in tex
+        assert r"$4.1\times 10^{6}$ T of evolution, in $20$ steps of the 2028 $\Delta t$" in tex   # card R4-ch07-S05
 
 
 def test_2033_per_shot_total_is_sum_of_box_lines(r33):
@@ -374,16 +429,17 @@ def test_2033_per_shot_total_is_sum_of_box_lines(r33):
     # + the 50-step dt sweep + the conjugate-basis QFT setting + the fermion out-basis bound = 1.490e10, box "1.5e10"
     _is(i["t_core"], i["t_evolution_net"] + i["t_prep"] + i["t_condensate_boost"] + i["t_closing"])
     _is(i["t_per_shot"][0], i["t_core"] + i["t_dt_sweep"] + i["t_qft_readout"] + i["t_fermion_readout_bound"])
-    assert 1.485e10 <= i["t_core"] < 1.487e10
-    assert 2.8e5 <= i["t_closing"] < 3.0e5
-    assert 1.45e4 <= i["t_condensate_boost"] < 1.55e4      # "1.5e4-T boost"
+    # card R4-ch07-S05 (2026-12-21), phasing groups: 4.662e9 core, 4.680e9 shot (1.486e10 and 1.490e10 before)
+    assert 4.66e9 <= i["t_core"] < 4.665e9
+    assert 9.0e4 <= i["t_closing"] < 9.1e4
+    assert 4.4e3 <= i["t_condensate_boost"] < 4.6e3        # "4.5e3-T displacement" (1.5e4 before)
     assert i["condensate_boost_rotations"] == 125 * 4      # "500 single-qubit rotations"
-    assert 1.489e10 <= i["t_per_shot"][0] < 1.491e10
+    assert 4.675e9 <= i["t_per_shot"][0] < 4.685e9
     assert r33.hard_ops == (i["t_per_shot"][0], i["t_per_shot"][0])
     _is(r33.breakdown_total(), i["t_per_shot"][0])
-    assert c.close(r33.hard_ops, (1.5e10, 1.5e10), 0.01)
-    # "15 times the 1e9 reference budget, far past the 1.5x overshoot we accept"
-    assert 14.5 <= i["ratio_to_ceiling"] < 15.0
+    assert c.close(r33.hard_ops, (4.7e9, 4.7e9), 0.01)
+    # "4.7 times the 1e9 reference" (15 before), past the 1.5x overshoot we accept
+    assert 4.65 <= i["ratio_to_ceiling"] < 4.7
     assert i["ratio_to_ceiling"] > 1.5
 
 
@@ -405,48 +461,58 @@ def test_2033_shots_wall_time_campaign(r33):
     assert i["profiles_first"] == 1 and i["profiles_campaign"] == (10, 20)
     assert i["shots_first"] == (708, 1415)
     assert i["shots_campaign"] == (1500, 6000)             # "1.5--6.0e3"
-    _is(i["t_shot_s"], t * 1e-6 + 1e-4)        # "1.5e4 s", max subroutine time
-    assert 1.45e4 <= i["t_shot_s"] < 1.55e4
-    assert 4.05 <= i["t_shot_hours"] < 4.15     # "4.1 h"
+    # card R4-ch07-S05 (2026-12-21): one phasing group in flight, F* = 7.4 < 10, so the shot is limited by the
+    # reaction time: max(N_T t_gate, (D_T + D_M) t_r) + t_0 (ruling 2026-12-20). Was 1.49e4 s, T-limited
+    _is(i["t_shot_t_limited_s"], t * 1e-6 + 1e-4)          # 4.68e3 s at the ten-factory rate
+    ts = i["t_shot_s"]
+    _is(ts, i["reaction_depth_per_shot"][1] * 1e-5 + 1e-4)
+    assert i["wall_limited_by"] == "reaction depth" and 1.6 < i["t_shot_over_t_limited"] < 1.7
+    assert 7.6e3 <= ts < 7.8e3                  # "7.7e3 s" per shot
+    assert 2.1 <= i["t_shot_hours"] < 2.2       # "2.1 h"
     lo, hi = i["wall_first_result_d"]
-    assert 124.5 <= lo < 125.5 and 249.5 <= hi < 250.5      # "125--250 days" (RV1118-7c; was 3.0--6.0 on the fermion shells)
+    assert 64 <= lo < 65 and 128.5 <= hi < 129.5            # "65--129 days" (125--250 with plain synthesis)
     lo, hi = i["wall_campaign_yr"]
-    assert 0.72 <= lo < 0.735 and 2.85 <= hi < 2.95         # "0.73--2.9 yr" (2026-10-09)
+    assert 0.37 <= lo < 0.38 and 1.49 <= hi < 1.51          # "0.37--1.5 yr" (0.73--2.9 with plain synthesis)
     # 2026-10-09: each shot is paired with a prep-only vacuum-reference run (2.4% of a shot) in the wall times
     tr = i["t_reference_run_s"]
-    _is(tr, i["t_vacuum_reference_per_shot"] * 1e-6 + 1e-4)
-    assert 360 <= tr < 366
-    _is(i["wall_campaign_s"][1], 6000 * (t * 1e-6 + 1e-4 + tr))
-    _is(i["wall_first_result_s"][0], 708 * (t * 1e-6 + 1e-4 + tr))
-    assert i["campaign_fits_horizon"] is True              # "inside the 5-year horizon"
+    assert tr > i["t_vacuum_reference_per_shot"] * 1e-6 + 1e-4      # the reference run is reaction-limited too
+    assert 185 <= tr < 190
+    _is(i["wall_campaign_s"][1], 6000 * (ts + tr))
+    _is(i["wall_first_result_s"][0], 708 * (ts + tr))
+    assert i["campaign_fits_horizon"] is True              # "inside the five-year window"
     # Result carries the campaign band as flat (lo, hi) floats (common.Result contract)
     assert r33.shots == (1500, 6000)
-    _is(r33.wall_time_s[0], 1500 * (t * 1e-6 + 1e-4 + tr))
-    _is(r33.wall_time_s[1], 6000 * (t * 1e-6 + 1e-4 + tr))
+    _is(r33.wall_time_s[0], 1500 * (ts + tr))
+    _is(r33.wall_time_s[1], 6000 * (ts + tr))
     row = ch7.INSTANCE_ROWS(ch7.Assumptions(), "2033", r33)[0][3]
     assert row["shots"] == 1500 and row["shots_hi"] == 6000
 
 
 def test_2033_depth_exports(r33):
-    # R9 (r25): factory.json 27 / 92 rotation layers per step, now over 20,500 steps: T-depth 1.6-5.6e7
+    # card R4-ch07-S05 (2026-12-21): the T-depth is derived from the phasing groups, one in flight. Per step 840
+    # groups x t_rot + 6810 AND layers + 18 controlled-S layers. The factory.json layers (27 / 92) are a record
     i = r33.intermediates
     lo, hi = i["t_depth_per_shot"]
-    _is(lo, 27 * i["t_per_rotation"] * 20500)
-    _is(hi, 92 * i["t_per_rotation"] * 20500)
-    assert 1.6e7 <= lo < 1.7e7 and 5.55e7 <= hi < 5.65e7                # "1.6--5.6e7"
-    assert 266 <= i["f_star"][0] < 268 and 907 <= i["f_star"][1] < 909    # "270--910" (2026-10-09: +0.3% per shot)
-    assert all(i["baseline_ok"]) and all(i["fits_1yr"])
-    _is(i["floor_wall_s"][0], 1500 * lo * 1e-5)
+    assert lo == hi
+    per_step = 840 * i["t_per_rotation"] + 6810 + 18
+    assert 20550 * per_step < lo < 20550 * per_step * 1.001      # + boost, closing block and readout
+    assert 6.2e8 <= lo < 6.4e8                                    # "6.3e8"
+    assert 7.4 <= i["f_star"][0] < 7.5                            # F* about 7 (270--910 before, from factory.json)
+    assert i["baseline_ok"] == (False, False)                     # below 10: the corrected wall is quoted
+    assert i["fits_1yr"] == (False, True)
+    assert 1.39e8 <= i["meas_layers_per_shot"] < 1.41e8           # D_M: one layer per AND layer
+    _is(i["reaction_depth_per_shot"][0], lo + i["meas_layers_per_shot"])
+    _is(i["floor_wall_s"][0], 1500 * i["reaction_depth_per_shot"][0] * 1e-5)
 
 
 def test_2033_readout_circuits(r33):
     # R6: scalar conjugate setting adds one per-site QFT; fermion out-basis bounded by N(N-1)/2 Givens
     i = r33.intermediates
-    assert 3.5e4 <= i["t_qft_readout"] < 4.5e4                # "about 4e4 T"
+    assert 1.3e4 <= i["t_qft_readout"] < 1.4e4                # "1.4e4 T" (4e4 with plain synthesis)
     assert 2.5e-6 <= i["t_qft_readout"] / i["t_per_shot"][0] < 3.5e-6   # "3e-6 of the shot"
     assert i["n_fermion_modes"] == 500 and i["n_givens_bound"] == 124750
-    assert 7.35e6 <= i["t_fermion_readout_bound"] < 7.45e6    # "7.4e6 T"
-    assert 4.5e-4 <= i["fermion_readout_fraction_bound"] < 5.5e-4   # "5e-4 of the shot"
+    assert 7.0e6 <= i["t_fermion_readout_bound"] < 7.1e6      # "7.1e6 T" (7.4e6 before: plain rotations at the new tolerance)
+    assert 1.45e-3 <= i["fermion_readout_fraction_bound"] < 1.55e-3   # 1.5e-3 of the shot
 
 
 def test_retired_r25_record():
@@ -481,10 +547,12 @@ def test_chapter_text_assumes_one_machine():
                    "50-profile", "Hadamard-test", "10 IR modes", "60 momentum bins",
                    "split into", "re-preparation", "shot survival", "rung", " arm "):
         assert banned not in tex, banned
-    for s in (r"$125$--$250$ days", r"$0.73$--$2.9$~yr", r"$7.1\times 10^{2}$--$1.4\times 10^{3}$", r"$450$ shots",   # RV1118-7c
-              r"$1.5$--$6.0\times 10^{3}$", r"$\epsilon_l\lesssim 7\times 10^{-12}$", r"$222$--$242$",
-              r"$1030$--$1050$", r"\approx 270$--$910$", r"$1.5\times 10^{10}$ T gates",
-              r"$m_\phi\Delta t=0.05$", r"$1.6$--$5.6\times 10^{7}$"):
+    # card R4-ch07-S05 (2026-12-21): the 2033 strings are the values the chapter prints once it adopts the
+    # phasing groups (were 125--250 days, 0.73--2.9 yr, 7e-12, 1030--1050, 1.5e10, 1.6--5.6e7)
+    for s in (r"$65$--$129$ days", r"$0.37$--$1.5$~yr", r"$7.1\times 10^{2}$--$1.4\times 10^{3}$", r"$450$ shots",   # RV1118-7c
+              r"$1.5$--$6.0\times 10^{3}$", r"$\epsilon_l\lesssim 2\times 10^{-11}$", r"$222$--$242$",
+              r"$1061$--$1081$", r"$4.7\times 10^{9}$ T gates",
+              r"$m_\phi\Delta t=0.05$", r"$6.3\times 10^{8}$"):
         assert s in tex, s
 
 
@@ -492,15 +560,15 @@ def test_2033_error_rate_argument(r33):
     # "eps_l <~ 7e-12 under the report-wide fault budget" (box and prose); "three orders below" the RFI 1e-8
     i = r33.intermediates
     t = i["t_per_shot"][0]
-    _is(i["eps_l"], 0.1 / t)                   # 6.73e-12 -> "<~7e-12"
-    assert 6.7e-12 <= i["eps_l"] < 7e-12
-    _is(i["eps_l_printed"], 7e-12)
+    _is(i["eps_l"], 0.1 / t)                   # 2.14e-11 -> "<~2e-11" (6.7e-12 with plain synthesis)
+    assert 2.1e-11 <= i["eps_l"] < 2.2e-11
+    _is(i["eps_l_printed"], 2e-11)
     _is(i["fault_budget_per_shot"], 0.1)
-    assert 0.1 <= i["expected_faults_at_printed_eps"] < 0.105
+    assert 0.09 <= i["expected_faults_at_printed_eps"] < 0.1
     assert 0.90 <= i["shot_survival"] <= 0.91  # "about 90% of shots are fault-free"
     _is(i["eps_l_rfi"], 1e-8)
-    assert 1e3 <= i["eps_l_rfi_over_requirement"] < 1e4          # "three orders below"
-    assert 145 <= i["expected_faults_at_rfi"] < 155               # "~150 expected faults"
+    assert 4.6e2 <= i["eps_l_rfi_over_requirement"] < 4.7e2      # 470x: between two and three orders (1.5e3 before)
+    assert 46 <= i["expected_faults_at_rfi"] < 48                 # "~47 expected faults" (~150 before)
     assert r33.epsilon_l == (0.1 / t, 0.1 / t)
 
 
@@ -516,8 +584,9 @@ def test_no_split_circuit_route(r33):
 def test_fault_budget_observable_bias(a, r33):
     # G4: the T-only count excludes idle storage (1.6e12 qubit-cycles, 1e2 x N_T); one-site-fault bias <= 3%
     i = r33.intermediates
-    assert 1.55e12 <= i["idle_qubit_cycles"] < 1.6e12            # "1.6e12 idle qubit-cycles"
-    assert 100 <= i["idle_qubit_cycles_over_t"] < 110            # "1e2 times N_T"
+    # card R4-ch07-S05: 1081 qubits x 7.69e3 s per shot (was 1050 x 1.49e4 s: 1.6e12, 1e2 times N_T)
+    assert 8.2e11 <= i["idle_qubit_cycles"] < 8.4e11             # "8.3e11 idle qubit-cycles"
+    assert 175 <= i["idle_qubit_cycles_over_t"] < 180            # 178 per T gate
     assert 0.15 <= i["fault_bias_dn_per_fault"] < 0.16           # "at most 0.16 per mode" (scalar)
     _is(i["fault_bias_dn_fermion"], a.fermion_fault_dn_max.lo)   # "0.12 per mode in the worst shell"
     b = i["fault_bias_fermion"]
@@ -539,8 +608,8 @@ def test_2033_prep_label_is_checked(a):
 # ------------------------------------------------------------- cross-checks
 
 def test_headline_ratio_2033_over_2028(r28, r33):
-    # 2028 9.9e4 T (CIRC1118-6, was 9.5e4), 2033 1.5e10 T (both headlines include prep)
-    assert 1.5e5 <= r33.hard_ops[0] / r28.hard_ops[0] < 1.55e5
+    # 2028 9.9e4 T (CIRC1118-6, was 9.5e4), 2033 4.7e9 T (card R4-ch07-S05, was 1.5e10); both include prep
+    assert 4.7e4 <= r33.hard_ops[0] / r28.hard_ops[0] < 4.8e4
 
 
 def test_published_is_the_box_as_printed():
@@ -548,8 +617,9 @@ def test_published_is_the_box_as_printed():
     # 9.5e4 (smaller ruling (b), 2026-10-05; was 160-180, 9.4e4)
     assert ch7.PUBLISHED["2028"].lq == (222, 242)
     assert ch7.PUBLISHED["2028"].hard_ops == (9.9e4, 9.9e4)
-    assert ch7.PUBLISHED["2033"].lq == (1050, 1050)
-    assert ch7.PUBLISHED["2033"].hard_ops == (1.5e10, 1.5e10)
+    # card R4-ch07-S05 (2026-12-21): the values to print with phasing groups (the paper printed 1030-1050, 1.5e10)
+    assert ch7.PUBLISHED["2033"].lq == (1061, 1081)
+    assert ch7.PUBLISHED["2033"].hard_ops == (4.7e9, 4.7e9)
     assert "codesign" not in ch7.PUBLISHED
 
 
@@ -756,3 +826,118 @@ def test_step_calibration_record_matches_constant(a):
     r = json.loads(f.read_text())
     assert round(max(v["ratio"] for v in r.values()), 2) == a.exact_over_proxy_step_2033.lo
     assert max(v["proxy_full"] for v in r.values()) <= a.proxy_step_err_2033.lo + 5e-4
+
+
+# ------------------------------------------------- stored records of 2026-12-21 (referee cards R4-ch07-*)
+
+_APP = Path(__file__).resolve().parents[2] / "applications" / "ch07_curved_space"
+
+
+def _stored(*parts):
+    import json
+    return json.loads(_APP.joinpath(*parts).read_text())
+
+
+def test_record_twopi_lo_stored_run(a):
+    """Card R4-ch07-N05: the four comparator errors the model holds are the rounded values of the stored run, and
+    one entry of the stored run is recomputed here."""
+    s = _stored("twopi_lo_20261221", "summary.json")
+    assert round(s["twopi_lo_fermion_err_late"], 3) == a.twopi_lo_fermion_err_late.lo == 0.053
+    assert round(s["twopi_lo_fermion_err_early"], 2) == a.twopi_lo_fermion_err_early.lo == 0.18
+    assert round(s["twopi_lo_scalar_err_late"], 2) == a.twopi_lo_scalar_err_late.lo == 0.66
+    assert round(s["twopi_lo_scalar_err_early"], 2) == a.twopi_lo_scalar_err_early.lo == 0.96
+    for name in ("twopi_lo_fermion_err_late", "twopi_lo_scalar_err_late"):
+        assert "twopi_lo_20261221" in getattr(a, name).src and "R4-ch07-N05" in getattr(a, name).note
+    full = _stored("twopi_lo_20261221", "twopi_lo.json")
+    assert [row["t"] for row in full["1,1"]] == [12.5, 25.0, 50.0, 100.0, 200.0, 400.0, 700.0, 1000.0]
+    _is(ch7.twopi_lo(1.0, 1.0, rec=(12.5,))[0]["n_ferm"][1], full["1,1"][0]["nf_trunc"], rel=1e-6)
+
+
+def test_record_grid_rows_stored_run(a):
+    """Card R4-ch07-N04: the two 2033 rows of the field-grid table that had no stored run. chi row: the two squeeze
+    circuits agree to 1e-6 in the fermion n_k at every read time to m_phi t = 1000, and the scalar shell differs by
+    up to 7e-6. K = 32 row: the fixed grid fails by m_phi t = 100."""
+    s = _stored("grid_rows_20261221", "summary.json")
+    w = s["chi_vs_shear_worst"]
+    assert set(s["chi_vs_shear"]) == {"1,1", "3,0.5", "1,2"}
+    assert all(len(v) == 8 and v[-1]["t"] == 1000.0 for v in s["chi_vs_shear"].values())
+    assert 5e-7 < w["abs_nf_k1"] < 1e-6 and w["abs_nf_k0"] < 1e-6 and w["rel_nf_k1"] < 1e-6
+    assert 5e-6 < w["abs_ns"] < 1e-5
+    assert w["chi_vs_calibration_abs"] < 1e-9                    # same numbers as the 2026-10-04 calibration run
+    assert "grid_rows_20261221" in a.fixed_grid_err_t50.note and "R4-ch07-N04" in a.fixed_grid_err_t50.note
+    assert len(s["fixed_K32_vs_chi_K16"]) == 3 and not s["fixed_K32_runs_missing"]
+    k32 = s["fixed_K32_worst"]                                   # the row "2033 fixed, K = 32, m_phi t = 100: fails"
+    assert all(0.9 < x < 1.3 for x in k32["ns_fixed32_t100"])    # scalar 0.96, 1.25, 1.04 on the fixed grid
+    assert all(0.015 < x < 0.07 for x in k32["ns_chi_t100"])     # against 0.016, 0.065, 0.022
+    assert 0.07 < k32["rel_nf_k1_t100"] < 0.08                   # the fermion n_k is off by up to 7% there
+
+
+def test_record_depth_2033(a, r33):
+    """Cards R4-ch07-N03 and R4-ch07-S05: the stored schedule of the explicit 2033 step. The plain record of 27 to
+    92 layers is not reproduced, and the phasing-set counts equal the model's."""
+    s = _stored("records_20261221", "depth_2033.json")
+    i = r33.intermediates
+    assert s["rotations_per_step"] == i["per_step_rotations"] == 24375
+    p = s["plain_schedules"]
+    assert p["no_limit_end_modes"]["layers_per_step"] == 110
+    assert p["cap_50_end_modes"]["layers_per_step"] == 487 and p["cap_30_end_modes"]["layers_per_step"] == 813
+    assert p["cap_30_end_modes"]["layers_per_step"] == math.ceil(24375 / 30)      # the greedy schedule is tight
+    assert abs(p["cap_50_end_modes"]["layers_per_step"] - 24375 / 50) < 1
+    rec = s["plain_model_record"]
+    assert tuple(rec["layers_per_step"]) == a.t_depth_layers_per_step_2033.value == (27, 92)
+    assert min(rec["rotations_in_flight_needed"]) > 5 * a.n_anc.hi                 # 265 and 903 against 30 to 50
+    assert rec["layers_per_step"][1] < p["no_limit_end_modes"]["layers_per_step"]  # below even the unlimited depth
+    ph = s["phasing_sets"]
+    assert ph["members_share_a_qubit"] is False and ph["n_sets"] == 315
+    for k_rec, k_mod in (("synth_per_step", "per_step_synth_rotations"), ("ands_per_step", "per_step_ands"),
+                         ("groups_per_step", "per_step_groups"), ("and_layers_per_step", "per_step_and_layers")):
+        assert ph[k_rec] == ph["model"][k_rec] == i[k_mod]
+    d = s["phasing_depth"]
+    _is(d["model_t_depth_per_shot"], i["t_depth_per_shot"][0])
+    _is(d["model_f_star"], i["f_star"][0])
+    _is(d["model_wall_per_shot_s"], i["t_shot_s"])
+    assert 0.999 < d["t_depth_per_shot_steps_only"] / d["model_t_depth_per_shot"] <= 1.0
+    assert "R4-ch07-N03" in a.t_depth_layers_per_step_2033.note
+
+
+def test_record_workspace_count(a, r28, r33):
+    """Card R4-ch07-N02: the counted workspace beside the N_anc allowance of 30 to 50. The registers are unchanged."""
+    s = _stored("records_20261221", "workspace_count.json")
+    assert tuple(s["n_anc_allowance"]) == a.n_anc.value == (30, 50)
+    need = s["counted_need_inside_n_anc"]
+    assert need["2028"] == c.FACTORY_BASELINE * c.RUS_ANCILLA == 10
+    assert need["2033 phasing groups"] == c.hwp_synth_rotations(int(a.hwp_group_size.lo)) * c.RUS_ANCILLA == 6
+    assert tuple(s["registers"]["lq_2028"]) == tuple(r28.lq) == (222, 242)
+    assert tuple(s["registers"]["lq_2033"]) == tuple(r33.lq) == (1061, 1081)
+    assert s["registers"]["lq_2028_at_counted_need"] == r28.lq[0] - a.n_anc.lo + need["2028"]
+    assert s["registers"]["lq_2033_at_counted_need"] == r33.lq[0] - a.n_anc.lo + need["2033 phasing groups"]
+    assert "R4-ch07-N02" in a.n_anc.note
+
+
+def test_record_prep_2028_count(a, r28):
+    """Card R4-ch07-N01: the counted candidate for the 2028 in-vacuum preparation beside the stated 3e4 T. The
+    model keeps 3e4. The one-layer candidate costs 1.33 times that and its shot is over the target."""
+    s = _stored("records_20261221", "prep_2028_count.json")
+    assert s["model"]["t_prep_2028"] == a.t_prep_2028.lo == 3e4
+    _is(s["model"]["t_per_shot"], r28.intermediates["t_per_shot"][0])
+    one = s["layers"]["1"]
+    V, n = 64, 3                                                       # 4^3 sites, K = 8
+    assert one["rotations_product_state"] == V * n == 192
+    assert one["rotations_per_link_layer"] == 3 * V * n * n == 1728
+    assert one["rotations_added"] == 1920
+    t_rot = c.t_per_rotation(math.sqrt(1e-2 / one["n_rot_shot"]))
+    _is(t_rot, one["t_per_rotation"])
+    _is(one["prep_t_equivalent"], 39923.0, rel=1e-4)
+    assert one["fits_under_target"] is False and 1.3 < one["ratio_to_model_prep"] < 1.35
+    assert 0.24 < s["fit"]["1"]["1"]["worst_nonzero"] < 0.26           # 25% on the worst shell at m = H_inf
+    assert s["fit"]["2"]["1"]["worst_nonzero"] < 0.07 and s["layers"]["2"]["prep_t_equivalent"] > 9e4
+    assert "R4-ch07-N01" in a.t_prep_2028.note
+
+
+def test_record_read_time(a):
+    """Card R4-ch07-S02: which observable still changes late in the 2033 run, from the stored exact runs."""
+    s = _stored("records_20261221", "read_time.json")["exact_ring_summary"]
+    assert 0.015 < s["ns_change_400_to_1000"][0] < 0.02 and 0.085 < s["ns_change_400_to_1000"][1] < 0.09
+    assert 0.10 < s["ns_change_700_to_1000"][1] < 0.11
+    assert s["nf_k1_change_400_to_1000"][1] < 0.008 and s["nf_k1_worst_change_100_on"] < 0.021
+    assert s["ns_change_200_to_1000"][0] > 0.16

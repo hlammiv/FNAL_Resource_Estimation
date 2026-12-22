@@ -31,17 +31,21 @@ INPUTS AND SOURCES
   L, K, N_f (2028)     4, 8, 0        app04:112-113   4^3 free real scalar, K=8 -> 3 qubits/site (option (c), 2026-10-05)
   L, K, N_f (2033)     5, 16, 1       app04:137-138   5^3 phi^4 (K=16 -> 4 q/site) + 1 Wilson flavor
   Wilson q/site/flavor 4              app04:69        "standard Wilson-fermion encoding"
-  N_anc                30-50          app04:70,120    ramp (2033 only) / out-mode / Trotter control
+  N_anc                30-50          app04:70,120    ramp (2033 only) / out-mode / Trotter control. An allowance. The counted need
+                                                      is 10 (2028) and 6 (2033), records_20261221/workspace_count.py (card R4-ch07-N02)
+  phasing groups       32 at 2033     app04:107       Hamming-weight phasing of the equal-angle rotations, one group in flight,
+                                                      31 workspace qubits beside N_anc (card R4-ch07-S05, 2026-12-21). Not used at 2028
   N_Hadamard           0              app04:71        R6 (r25): direct computational-basis readout, no Hadamard test (was 1-2)
   dt (2028)            0.5/H_inf      app04:73,123    omega_max ~ 2 H_inf
   N_steps (2028)       1              app04:77        one macro-step, as many as the cap holds at K = 8 (option (c); was 4 at K = 4)
-  T prep (2028)        3e4            app04:78        Gaussian-network in-vacuum, "~150 T per system qubit" (2e4 x 192/128); Stated
+  T prep (2028)        3e4            app04:78        Gaussian-network in-vacuum, "~150 T per system qubit" (2e4 x 192/128). Stated.
+                                                      A counted one-link-layer candidate costs 3.99e4 T, records_20261221/prep_2028_count.py (card R4-ch07-N01)
   hard-op cap (2028)   1e5            app04:122       "the 1e5 cap" (RFI 2028 floor)
   T_phys (2033)        10/H_inf       app04:81,139
   dt (2033)            5e-4/H_inf     app04 (U2)      m_phi dt = 0.05: step-convergence proxy (verlet_proxy); was 0.01/H_inf
   commutator lever     1 (none)       app04           no lever
   stability window     omega dt < 2   app04           Stormer-Verlet map on the pi^2 + m^2 phi^2 part; a validity check only
-  hard-op ceiling 2033 1e9            DOE RFI 2026    reference budget; the 2033 shot is 14.9x it (U2 reprice)
+  hard-op ceiling 2033 1e9            DOE RFI 2026    reference budget. The 2033 shot is 4.7x it with phasing groups (14.9x with plain synthesis)
   ramp window (2033)   5/H_inf        app04           adiabatic switch-on of the same H (R17 ruling; was 10/m_phi)
   prep steps (2033)    500            derived         window / dt_ramp, dt_ramp = 0.01/H_inf (m_phi dt = 1, phibar = 0)
   condensate boost     V n_q = 500    app04 (U1)      exp(i pibar sum_x phi_x) after the ramp: single-Z rotations, once
@@ -53,41 +57,52 @@ INPUTS AND SOURCES
   profiles (2033)      1 first result, 10-20 campaign   app04:88 (shot audit: 10-20 serve the EOS; was 50)
   t_gate_s             1 us           app04:88        1 us per T
   shot_overhead_s      0.1 ms         report rule (main-overview.tex:175)
-  T-depth per shot     factory.json   2028 346-1308; 2033 27 / 92 rotation layers per step (r25) x T/rot x steps
+  T-depth per shot     derived        2028: 1364-2253 from the explicit circuit (CIRC1118-6). 2033: derived in _model_2033 from the phasing
+                                                      groups, 6.3e8 (card R4-ch07-S05). The factory.json layers 27 / 92 are a record (card R4-ch07-N03)
   fault budget         0.1/shot       R3: 0.1 expected logical faults per shot, report-wide; T gates only (G4)
-  eps_l (2033)         <~7e-12        app04           0.1 / 1.486e10 = 6.73e-12
-  RFI eps_l            1e-8           app04           -> ~149 expected faults per shot; no split-circuit route (U4)
-  campaign horizon     5 yr           app04           the 10-20-profile campaign takes 0.71-2.8 yr on one machine
+  eps_l (2033)         <~2e-11        app04           0.1 / 4.68e9 = 2.14e-11 (7e-12 with plain synthesis)
+  RFI eps_l            1e-8           app04           -> ~47 expected faults per shot. No split-circuit route (U4)
+  campaign window      5 yr           app04           the 10-20-profile campaign takes 0.37-1.5 yr on one machine
   envelope steps       O(10)          app04:90        needs <~ 7e3 T/step at K = 8, a cut of about 9x (was 8e3, 2.3x at K = 4)
   de Sitter variant    20 steps       app04:103       T_phys = 10/H_inf at dt = 0.5/H_inf: ~1.2e7 T
   H_inf                1e-5 M_Pl      app04:139,159   enters no arithmetic
 
 WHAT IS NOT DERIVED HERE
-  The 2028 Gaussian-network prep (3e4 T at K = 8, Stated; app04:78 says so). The 2033 ramp's
-  starting free vacuum (Gaussian network for 500 scalar qubits plus the free-fermion
-  vacuum) is not in the chapter's headline and is not priced (~7.5e4 T at 150 T/qubit,
-  1e-4 of the shot). N_anc (Stated). The Yukawa form
-  is Stated (app04:84, author-confirmed). The 2033 fermion out-basis change (FFFT + Bogoliubov) is bounded,
-  not priced: <= N(N-1)/2 Givens rotations on N = 500 modes, ~7.4e6 T (5e-4 of the shot). The prep-only vacuum
-  reference run (2.4% of a shot) and the Yukawa readout setting (no T) are not priced. The U2 step comes from
+  The 2028 Gaussian-network prep (3e4 T at K = 8) is Stated, and app04:78 says so. A candidate counted from the
+  model's primitives costs 3.99e4 T (records_20261221/prep_2028_count.py, card R4-ch07-N01, 2026-12-21). The 2033
+  ramp's starting free vacuum (Gaussian network for 500 scalar qubits plus the free-fermion vacuum) is not in the
+  chapter's headline and is not included (~7.5e4 T at 150 T/qubit, 2e-5 of the shot). N_anc is Stated and is an
+  allowance. The steps need 10 of it at 2028 and 6 at 2033 (card R4-ch07-N02). The Yukawa form
+  is Stated (app04:84, author-confirmed). The 2033 fermion out-basis change (FFFT + Bogoliubov) is included as a
+  bound: <= N(N-1)/2 Givens rotations on N = 500 modes, ~7.1e6 T (1.5e-3 of the shot). The prep-only vacuum
+  reference run (2.4% of a shot) is in the wall times and the Yukawa readout setting adds no T. The U2 step comes from
   verlet_proxy and is checked by exact_reduced_step (exact, 3-site ring, actual couplings): <= 0.3% there, <= 2%
   scaled to 5^3. The same check shows that a field grid fixed at a(t_in) fails (fermion n_k off by up to 30% at
   m_phi t = 50, a^3 ~ 3; fixed_grid_err_t50), so the register holds chi = a^{3/2} phi. Its squeeze gamma(chi p + p chi)/2
   costs nothing: p^2/2 + gamma(chi p + p chi)/2 = U (p^2/2) U^dag - gamma^2 chi^2/2 with U = exp(-i gamma chi^2/2),
   and the chi^2 phases are ZZ angle changes on the phi^2 rotations of the diagonal block (enc = "shear" in
-  exact_reduced_step; matches the explicit squeeze to 1e-6 in n_k). The shot-count
+  exact_reduced_step). The stored run applications/ch07_curved_space/grid_rows_20261221 (card R4-ch07-N04,
+  2026-12-21) has the two circuits within 6.2e-7 in the fermion n_k and 7.1e-6 in the scalar n_k. The shot-count
   formula's band (n ~ 1), worst shell (m' = 3) and x2 margin come from the r25 shot audit (estimates).
 
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial.
-  T-depth per shot from factory.json (Ch. 7 runs): 2028 low 346 / high 1308 (K = 4 four-step circuit, parallel prep;
-  kept for the K = 8 one-step circuit, which has 36 rotation layers on its busiest qubit against 57; factory.json
-  not rerun; a fully sequential prep would be ~3e4 deep, F* ~ 3, immaterial to the T-bound 43 s); 2033 low 1.11e6 / high 3.79e6 (naive JW tail
-  blocking 8.47e7, F* = 12). F* = N_T / D_T = 72-273 (2028), 266-908 (2033): >= 10, no fix needed. The
-  10-factory baseline holds 10 RUS rotations in flight, 10 ancillas inside N_anc.
-  First result (2033): 1 a(t) profile, 2 settings, 30% per shell in the n ~ 1 band, 17-34 shots
-  -> wall_first_result_s 4.8-9.5 h. Campaign: 10-20 profiles at 10% per shell, 150-300 shots each
-  -> wall_campaign_s 17.5-70 d. 2028: one tier (3 settings x 150 shots, 42.5 s); wall_first_result_s None.
+  2028: T-depth 1364-2253 from the greedy schedule of the explicit K = 8 one-step circuit at 50 and 30 rotations in
+  flight (circuits/ch07_scalar_ds_step, CIRC1118-6). F* = N_T / D_T = 44-72, above 10, so the wall is the
+  ten-factory wall: one tier, 3 settings x 150 shots, 44 s. wall_first_result_s None.
+  2033 (card R4-ch07-S05, 2026-12-21): the rotations run in Hamming-weight phasing groups of 32, one group in
+  flight on 31 workspace qubits. A group is its adder tree (9 AND layers at k = 32, hwp_adder_layers), six
+  synthesized rotations side by side (28.3 layers) and the measured uncompute of the tree (one measurement layer
+  per AND layer, ruling 2026-12-20). The groups run in sequence: D_T = 6.3e8, D_M = 1.4e8, F* = 7.4. F* is below
+  10, so the shot is limited by the reaction time: max(N_T t_gate, (D_T + D_M) t_r) + t_0 = 7.7e3 s against
+  4.7e3 s at the ten-factory rate. Two groups in flight (62 workspace qubits) would restore the ten-factory rate.
+  First result (2033): 1 a(t) profile, 2 settings, 30% on the most occupied scalar shell, 708-1415 shots
+  -> wall_first_result_s 65-129 d. Campaign: 10-20 profiles at 10% per shell, 150-300 shots each
+  -> wall_campaign_s 0.37-1.5 yr. Each shot is paired with a prep-only reference run (187 s).
+  Record: with plain synthesis (hwp_2033 = 0, RETIRED_S05) the shot was 1.49e4 s, the first result 125-250 d and the
+  campaign 0.73-2.9 yr, with the T-depth 1.6-5.6e7 (F* 267-908) from the factory.json layers. That file is not on
+  record. records_20261221/depth_2033.py derives the plain schedule from the step and does not reproduce it
+  (card R4-ch07-N03).
 
 HISTORY
   2026-09-28 (apply_log/ch07.md): R3 fault budget, R4 carry-exact, mechanical batch.
@@ -133,12 +148,20 @@ HISTORY
   ds2028_grid_check). K 4 -> 8, steps 4 -> 1, prep 2e4 -> 3e4 (Stated 2e4 scaled by the system qubits, 192/128):
   LQ 158-178 -> 222-242 (box 160-180 -> 220-240), T 94,366 -> 94,753 (9.4e4 -> 9.5e4), every shell <= 0.15% at
   m ~ 1-1.5 H_inf. Shots (450) unchanged; wall 42.51 -> 42.68 s (43 s). RETIRED_2028_K4 keeps the old values.
+  2026-12-21 (referee round, cards R4-ch07-*). S05, model change: Hamming-weight phasing adopted at 2033 in groups
+  of 32, one group in flight. LQ 1030-1050 -> 1061-1081. T per step 7.246e5 -> 2.274e5, shot 1.490e10 -> 4.680e9
+  (14.9x -> 4.7x the 1e9 reference), eps_l 6.7e-12 -> 2.1e-11. T-depth 1.6-5.6e7 (factory.json) -> 6.3e8 (derived),
+  F* 267-908 -> 7.4, so the shot is limited by the reaction time: 1.49e4 s -> 7.69e3 s. First result 125-250 d ->
+  65-129 d, campaign 0.73-2.9 yr -> 0.37-1.5 yr. RETIRED_S05 keeps the old values. 2028 is unchanged.
+  Records, no number moves: N01 a counted candidate for the 2028 preparation (differs from 3e4, value kept), N02 the
+  workspace count beside N_anc, N03 the plain 2033 schedule from the step (differs from factory.json), N04 stored
+  runs of two rows of the field-grid table (grid_rows_20261221), N05 a stored run of twopi_lo (twopi_lo_20261221).
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 
 from estimates.common import (RFI_SRC, RFI_LQ_2028, RFI_T_2028, RFI_LQ_2033, RFI_T_2033, RFI_EPS_L,
                               SECONDS_PER_YEAR as _SECONDS_PER_YEAR)   # shared anchors (2026-10-09)
@@ -146,6 +169,8 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               CircuitStatus, Result, Published, ERAS,
                               t_per_rotation, eps_rot_for, hwp_group, EPS_SYN, EPS_SYN_SRC,
                               depth_exports)
+from estimates.common import (hwp_synth_rotations, hwp_toffolis, hwp_ancilla, HWP_SRC, T_PER_AND, RUS_ANCILLA,
+                              REACTION_TIME_S, MEAS_LAYER_TIME_S, MEAS_LAYER_SRC, FACTORY_BASELINE)
 
 TEX = "app04"
 SECONDS_PER_WEEK = 7 * 86400.0
@@ -184,6 +209,25 @@ RETIRED_2028_K4 = {
 }
 
 
+# Card R4-ch07-S05 (accepted 2026-12-21, option "Adopt it at 2033 and rerun the model"): the 2033 rotations run in
+# Hamming-weight phasing groups. The plain-synthesis 2033 values printed until then, kept as a record only.
+# Assumptions(hwp_2033=Stated(0, "record")) reproduces them (test_2033_plain_record_reproduces).
+RETIRED_S05 = {
+    "lq_2033": (1030, 1050), "n_rot_per_shot": 499697875, "eps_rot": 4.473487711705082e-06,
+    "t_per_rotation": 29.635693793284638, "t_per_step": 724620.0362113131, "t_per_shot": 14898685569.14598,
+    "t_core": 14855018462.655024, "t_evolution_net": 14492400724.226261, "t_prep": 362310018.10565656,
+    "t_condensate_boost": 14817.846896642319, "t_dt_sweep": 36231001.81056566, "t_qft_readout": 41999.07896576638,
+    "t_fermion_readout_bound": 7394105.601424517, "ratio_to_ceiling": 14.89868556914598,
+    "eps_l": 6.712001507508302e-12, "expected_faults_at_rfi": 148.98685569145982, "t_shot_s": 14898.68566914598,
+    "t_reference_run_s": 363.0347381418678, "shots_first": (708, 1415), "shots_campaign": (1500, 6000),
+    "wall_first_result_d": (125.06132000416432, 249.94599972583686),
+    "wall_campaign_yr": (0.7254221046889425, 2.90168841875577),
+    "t_depth_layers_per_step": (27, 92), "t_depth_per_shot": (16403356.514583046, 55892918.49413483),
+    "f_star": (266.557660085497, 908.2705454765085), "idle_qubit_cycles": 1564361995260.3276,
+    "de_sitter_variant_t": 11933259.869812917,
+}
+
+
 @dataclass(frozen=True)
 class Assumptions:
     # ---- lattice and field content -----------------------------------------
@@ -219,10 +263,40 @@ class Assumptions:
     eps_syn: Tagged = Cited(EPS_SYN, EPS_SYN_SRC, "R-TOL: 1e-2 synthesis error per shot")
     # ---- ancilla registers -------------------------------------------------
     n_anc: Tagged = Stated((30, 50), "app04:70",
-                           "N_anc = 30-50 covers the ramp (2033 only), Trotter-control, out-mode registers")
+                           "N_anc = 30-50 covers the ramp (2033 only), Trotter-control, out-mode registers. "
+                           "An allowance, not derived. Card R4-ch07-N02, 2026-12-21: the workspace counted from the "
+                           "model's primitives is 10 qubits at 2028 (one synthesis ancilla for each of the ten "
+                           "rotations in flight that use the ten factories) and 6 at 2033 (the synthesis ancillas of "
+                           "one phasing group). The switch-on, the evolution and the out-mode change need no register "
+                           "of their own. 20-40 and 24-44 qubits of the allowance are thus assigned to no step. "
+                           "Count in applications/ch07_curved_space/records_20261221/workspace_count.py and workspace_count.json")
     n_hadamard: Tagged = Stated(0, "app04:70",
                                 "R6 (H. Lamm 2026-10-02, r25): every observable is an equal-time two-point function "
                                 "read by direct measurement in the computational basis; no Hadamard test (was 1-2)")
+    # ---- Hamming-weight phasing (card R4-ch07-S05, 2026-12-21) ---------------
+    hwp_2028: Tagged = Stated(0, "app04:107", "the 2028 shot fits without Hamming-weight phasing, so it is not used")
+    hwp_2033: Tagged = Stated(
+        1, "app04:107", "card R4-ch07-S05, accepted 2026-12-21: the 2033 rotations run in Hamming-weight phasing "
+                        "groups. Every coefficient of the step is the same on every site, so each rotation of the "
+                        "model belongs to a set of V equal-angle rotations, one per site or per link of one "
+                        "direction. 0 restores the plain-synthesis count (RETIRED_S05)")
+    hwp_group_size: Tagged = Stated(
+        32, "app04:107", "32-rotation group: 6 synthesized rotations and 31 adder ANDs on 31 workspace qubits "
+                         "(common.hwp_group). A set of 125 is three groups of 32 and one of 29")
+    hwp_groups_in_flight_2033: Tagged = Assumed(
+        1, "one phasing group at a time, the 31 workspace qubits the card names. The groups then run in sequence "
+           "and the shot is limited by the reaction time (F* below 10). Two groups at once (62 workspace qubits) "
+           "restore the ten-factory rate. Card R4-ch07-S05, 2026-12-21", src="card R4-ch07-S05")
+    wilson_hop_same_component_per_link: Tagged = Assumed(
+        4, "of the 8 hop bilinears per link, those that join the same spinor component on the two sites (the Wilson "
+           "r term, checked by wilson_hop_nonzeros(diagonal=True)). Along one direction their links share a mode "
+           "with the next link and do not commute, so a phasing group takes links that do not touch "
+           "(ring_split)", src=DERIVED)
+    meas_layer_s: Tagged = Assumed(
+        MEAS_LAYER_TIME_S, "time of one layer of mid-circuit measurements with Clifford feed-forward (the measured "
+                           "uncompute of the phasing adders), one reaction time. Independent measurements in one "
+                           "layer count once (ruling 2026-12-20). Used at 2033 since card R4-ch07-S05, 2026-12-21",
+        src=MEAS_LAYER_SRC)
     # ---- 2028 time stepping -------------------------------------------------
     dt_Hinf_2028: Tagged = Stated(0.5, "app04:73", "Delta t ~ 0.5/H_inf")
     omega_max_Hinf_2028: Tagged = Stated(2, "app04:73,123", "omega_max ~ 2 H_inf")
@@ -231,7 +305,16 @@ class Assumptions:
                        "smaller ruling (b) 2026-10-05, option (c); was four at K = 4)")
     t_prep_2028: Tagged = Stated(3e4, "app04:78",
                                  "Gaussian-network preparation ... ~150 T per system qubit: the Stated 2e4 at 128 "
-                                 "system qubits scaled to 192 (K = 8); 'stated, not derived'")
+                                 "system qubits scaled to 192 (K = 8), 'stated, not derived'. No derivation on "
+                                 "record, card R4-ch07-N01, 2026-12-21. A counted candidate from the model's "
+                                 "primitives does not reproduce it (applications/ch07_curved_space/records_20261221/prep_2028_count.py and "
+                                 "prep_2028_count.json): a product state and one link layer of the gradient "
+                                 "primitive add 1920 rotations, 3.99e4 T at the shot's tolerance (shot 1.086e5, over "
+                                 "the 1e5 target), and miss the IR shell of the target covariance by 14-25%. Two "
+                                 "layers cost 9.3e4 T (3-5% on the IR shell), three 1.48e5 T (under 2% on every "
+                                 "shell with k != 0). The same one-layer circuit at K = 4 costs 1.86e4 T, near the "
+                                 "earlier stated 2e4. The link layer grows as n_q^2, not as the qubit count. "
+                                 "The value is kept")
     hard_op_cap_2028: Tagged = Stated(1e5, "app04:122", "'the 1e5 cap' (RFI 2028 floor)")
     # ---- 2033 time stepping -------------------------------------------------
     T_phys_Hinf_2033: Tagged = Stated(10, "app04:81", "T_phys H_inf = 10 (ten Hubble times)")
@@ -285,7 +368,12 @@ class Assumptions:
               "exact_reduced_step enc = 'fixed' vs 'chi' at m_phi t = 50 (a^3 = 3.06): 0.391 vs 0.300 (set 2), "
               "0.735 vs 0.900 (set 3, -18%), 0.869 vs 0.898 (set 1). Fermion fine at t = 25; scalar already wrong "
               "at t = 25 (0.20-0.30 vs 0.015-0.034). A fixed K = 32 grid fails by t = 100 (scalar 1.0-1.2 vs "
-              "0.02-0.06)", src="exact_reduced_step")
+              "0.02-0.06). Stored runs for the two 2033 rows of the field-grid table that had none (card "
+              "R4-ch07-N04, 2026-12-21), applications/ch07_curved_space/grid_rows_20261221: fixed K = 32 at "
+              "t = 100 gives scalar 0.96, 1.25, 1.04 against 0.016, 0.065, 0.022 on the comoving register and "
+              "the fermion n_k off by 1.3%, 2.5%, 7.1%. The two squeeze circuits at K = 16 (enc = chi and "
+              "shear) differ by at most 6.2e-7 in the fermion n_k and 7.1e-6 in the scalar n_k over "
+              "t = 12.5-1000", src="exact_reduced_step, stored run grid_rows_20261221")
     fixed_grid_gap_a3_4: Tagged = Assumed(
         0.932, "K = 16 site gap on the grid fixed at a = 1, at a^3 = 4 (m_phi t ~ 67): 7% low; 0.02 at a^3 = 256 "
                "(t = 1000). Not the headline: the exact run on that grid fails earlier (fixed_grid_err_t50). The "
@@ -331,15 +419,20 @@ class Assumptions:
         0.053, "G6: largest relative error of the Gaussian truncation (Hartree + mean-field Yukawa with "
                "fermion back-reaction; twopi_lo) on the fermion n_k of the U2 reduced instance, t = 200-1000/m_phi, "
                "against the exact K = 16 runs at m_phi dt = 0.0125; per set 5.3%, 2.9%, 3.5% (t = 1000: 5.2, 2.9, "
-               "1.2%)", src="twopi_lo")
+               "1.2%). Stored run: applications/ch07_curved_space/twopi_lo_20261221/summary.json holds 0.0533 "
+               "(card R4-ch07-N05, 2026-12-21)", src="twopi_lo, stored run twopi_lo_20261221")
     twopi_lo_fermion_err_early: Tagged = Assumed(
-        0.18, "same, all read times from t = 12.5/m_phi (set 3 at t = 12.5: 0.514 vs 0.626)", src="twopi_lo")
+        0.18, "same, all read times from t = 12.5/m_phi (set 3 at t = 12.5: 0.514 vs 0.626). Stored run: 0.1798 "
+              "(twopi_lo_20261221/summary.json, card R4-ch07-N05, 2026-12-21)",
+        src="twopi_lo, stored run twopi_lo_20261221")
     twopi_lo_scalar_err_late: Tagged = Assumed(
         0.66, "same, scalar shell n (k = 2 pi/(3b)), t >= 200: up to 66% low (two entries high: +6.5% set 1 and "
-              "+2.5% set 3, both at t = 200)", src="twopi_lo")
+              "+2.5% set 3, both at t = 200). Stored run: 0.6562 (twopi_lo_20261221/summary.json, card "
+              "R4-ch07-N05, 2026-12-21)", src="twopi_lo, stored run twopi_lo_20261221")
     twopi_lo_scalar_err_early: Tagged = Assumed(
         0.96, "same, scalar shell, t = 12.5-100: up to 96% (set 3 at t = 25: 0.0014 vs 0.034; set 2 at t = 50: "
-              "0.0054 vs 0.082)", src="twopi_lo")
+              "0.0054 vs 0.082). Stored run: 0.9597 (twopi_lo_20261221/summary.json, card R4-ch07-N05, "
+              "2026-12-21)", src="twopi_lo, stored run twopi_lo_20261221")
     # ---- shots, timing, error rate ----------------------------------------
     # R6 (r25): grouped equal-time two-point readout, direct computational-basis measurement
     n_settings_2028: Tagged = Stated(
@@ -386,10 +479,19 @@ class Assumptions:
                       "346-1308 from the retired K = 4 factory.json file",
         src="circuits/ch07_scalar_ds_step/counts.json variants.in_shear_only.t_depth_width_capped_estimate")
     t_depth_layers_per_step_2033: Tagged = Assumed(
-        (27, 92), "factory.json ch 7 2033: low 27 / high 92 rotation layers per step (r25; 1.11e6-3.79e6 at the "
-                  "retired 1500 steps); naive JW tail blocking 8.47e7 then", src="factory.json ch 7")
-    eps_l_2033: Tagged = Stated(7e-12, "app04",
-                                "printed 'eps_l <~ 7e-12' (0.1 faults per shot); exact 6.73e-12")
+        (27, 92), "RECORD since 2026-12-21, used only with hwp_2033 = 0 (plain synthesis). factory.json ch 7 2033: "
+                  "low 27 / high 92 rotation layers per step (r25, 1.11e6-3.79e6 at the "
+                  "retired 1500 steps). Naive JW tail blocking 8.47e7 then. No derivation on record, card "
+                  "R4-ch07-N03, 2026-12-21: factory.json does not exist. An explicit schedule of the 5^3 step "
+                  f"(applications/ch07_curved_space/records_20261221/depth_2033.py and depth_2033.json) does not reproduce it. 27 and 92 layers need 903 "
+                  "and 265 rotations in one layer, and N_anc holds 30-50. At 50 and 30 in flight the greedy "
+                  "schedule has 487 and 813 layers per step (T-depth 3.0e8-4.9e8, F* 30-50), and 110 with no "
+                  "limit (F* 223). With phasing groups the model derives its T-depth itself (_model_2033)",
+        src="factory.json ch 7 (not on record)")
+    eps_l_2033: Tagged = Stated(2e-11, "app04",
+                                "the value to print with phasing groups, 'eps_l <~ 2e-11' (0.1 faults per shot, "
+                                "exact 2.14e-11). The chapter printed 7e-12 for the plain count until card "
+                                "R4-ch07-S05, 2026-12-21")
     fault_budget_per_shot: Tagged = Assumed(
         0.1, "R3 (2026-09-28): 0.1 expected logical faults per shot in the T gates, report-wide; ~90% of shots "
              "fault-free (exp(-0.1) = 0.905), not a heralded acceptance (G4)", src="TRACKED_CHANGES.md R3")
@@ -464,17 +566,24 @@ def _era_inputs(a: Assumptions, era: str):
     raise ValueError(f"Ch. 7 has no {era!r} box")
 
 
+def _hwp_on(a: Assumptions, era: str) -> bool:
+    return bool(int((a.hwp_2028 if era == "2028" else a.hwp_2033).lo))
+
+
 def register(a: Assumptions, era: str) -> dict:
     L, K, Nf, _ = _era_inputs(a, era)
     V = int(L.lo) ** 3
     q_scalar = math.ceil(math.log2(int(K.lo)))
     q_fermion = int(a.wilson_qubits_per_site.lo) * int(Nf.lo)
     system = V * (q_scalar + q_fermion)
-    lo = system + a.n_anc.lo + a.n_hadamard.lo
-    hi = system + a.n_anc.hi + a.n_hadamard.hi
+    # card R4-ch07-S05: the carries of the phasing groups in flight, k - w(k) qubits each (31 at k = 32)
+    workspace = (int(a.hwp_groups_in_flight_2033.lo) * hwp_ancilla(int(a.hwp_group_size.lo))
+                 if _hwp_on(a, era) else 0)
+    lo = system + a.n_anc.lo + a.n_hadamard.lo + workspace
+    hi = system + a.n_anc.hi + a.n_hadamard.hi + workspace
     # app04:53: Hilbert dimension ~ K^V (or 2^{4 N_f V} for fermions); log2 of each
     return dict(V=V, qubits_per_site_scalar=q_scalar, qubits_per_site_fermion=q_fermion,
-                system_qubits=system, n_anc=(a.n_anc.lo, a.n_anc.hi),
+                system_qubits=system, n_anc=(a.n_anc.lo, a.n_anc.hi), hwp_workspace=workspace,
                 n_hadamard=(a.n_hadamard.lo, a.n_hadamard.hi), lq=(lo, hi),
                 log2_hilbert_dim_scalar=V * q_scalar, log2_hilbert_dim_fermion=V * q_fermion,
                 log2_hilbert_dim=system)
@@ -484,8 +593,9 @@ def register(a: Assumptions, era: str) -> dict:
 # Per-term circuit counts (derived here, app04:84)
 # --------------------------------------------------------------------------- #
 
-def wilson_hop_nonzeros(r: float = 1.0) -> list[int]:
-    """Nonzero entries of gamma^0 (r - gamma_i), i = 1..3, Dirac representation (pure Python)."""
+def wilson_hop_nonzeros(r: float = 1.0, diagonal: bool = False) -> list[int]:
+    """Nonzero entries of gamma^0 (r - gamma_i), i = 1..3, Dirac representation (pure Python).
+    diagonal = True counts only those on the diagonal, the bilinears that join the same spinor component."""
     s = [((0, 1), (1, 0)), ((0, -1j), (1j, 0)), ((1, 0), (0, -1))]
     g0 = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 0], [0, 0, 0, -1]]
     out = []
@@ -497,7 +607,7 @@ def wilson_hop_nonzeros(r: float = 1.0) -> list[int]:
                 gi[2 + x][y] = -si[x][y]
         m = [[r * (x == y) - gi[x][y] for y in range(4)] for x in range(4)]
         prod = [[sum(g0[x][z] * m[z][y] for z in range(4)) for y in range(4)] for x in range(4)]
-        out.append(sum(1 for x in range(4) for y in range(4) if abs(prod[x][y]) > 1e-12))
+        out.append(sum(1 for x in range(4) for y in range(4) if abs(prod[x][y]) > 1e-12 and (x == y or not diagonal)))
     return out
 
 
@@ -517,6 +627,61 @@ def centering_layer(n_q: int) -> tuple[int, int]:
     return rot, t
 
 
+def hwp_adder_layers(k: int) -> int:
+    """AND layers of the adder tree that computes the Hamming weight of k bits (card R4-ch07-S05, 2026-12-21).
+
+    The tree of common.hwp_toffolis: full adders (three bits of one weight in, a sum of that weight and a carry of
+    twice the weight out) and half adders, one AND each, k - w(k) in all. Every adder runs as soon as its inputs are
+    ready, and a half adder runs only when its weight has two bits left and none still to come. This is a valid
+    schedule and not a proven optimum. k = 32 gives 9 layers, 29 gives 7, a serial chain would be 31."""
+    k = int(k)
+    if k < 1:
+        raise ValueError("an HWP group needs k >= 1")
+    cols = {0: [0] * k}                                     # weight exponent -> ready times of its bits
+    n_add, c = 0, 0
+    while c in cols:
+        bits = sorted(cols[c])
+        while len(bits) >= 3:                               # full adders, earliest bits first
+            t = max(bits[:3]) + 1
+            bits = sorted(bits[3:] + [t])
+            cols.setdefault(c + 1, []).append(t)
+            n_add += 1
+        if len(bits) == 2:                                  # the weight is complete: one half adder
+            t = max(bits) + 1
+            bits = [t]
+            cols.setdefault(c + 1, []).append(t)
+            n_add += 1
+        cols[c] = bits
+        c += 1
+    if n_add != hwp_toffolis(k):
+        raise AssertionError("adder tree does not have k - w(k) adders")
+    return max(b for col in cols.values() for b in col)
+
+
+def ring_split(L: int, V: int) -> tuple:
+    """Sizes of the sets into which the V links of one direction split so that no two links of a set touch.
+    Each line of L sites is a ring. An even ring takes two sets of L/2 links, an odd ring two of (L-1)/2 and one
+    link left over. 5^3: (50, 50, 25)."""
+    lines = V // L
+    if L % 2 == 0:
+        return (L // 2 * lines,) * 2
+    return ((L - 1) // 2 * lines,) * 2 + (lines,)
+
+
+def hwp_count(sets, k: int) -> dict:
+    """Synthesized rotations, adder ANDs, groups and AND layers when each set of equal-angle rotations in `sets`
+    (a list of set sizes) is cut into phasing groups of at most k. A group of j rotations costs
+    floor(log2 j) + 1 synthesized rotations and j - w(j) ANDs (common.hwp_synth_rotations, hwp_toffolis)."""
+    out = dict(synth=0, ands=0, groups=0, and_layers=0)
+    for size in sets:
+        for j in [k] * (size // k) + ([size % k] if size % k else []):
+            out["synth"] += hwp_synth_rotations(j)
+            out["ands"] += hwp_toffolis(j)
+            out["groups"] += 1
+            out["and_layers"] += hwp_adder_layers(j)
+    return out
+
+
 def step_terms(a: Assumptions, era: str) -> dict:
     """Rotation and T counts of ONE application of each block on the whole lattice."""
     L, K, Nf, phi4 = _era_inputs(a, era)
@@ -531,8 +696,25 @@ def step_terms(a: Assumptions, era: str) -> dict:
     cs_per_qft = n - 1                                    # controlled-R_2 = controlled-S
     cr_per_qft = c2 - cs_per_qft                          # controlled-R_k, k >= 3
     layer_rot, layer_t = centering_layer(n)
+    # Equal-angle sets (card R4-ch07-S05). Every coefficient is uniform in space, so each rotation of a block
+    # belongs to a set with one member per site, or one per link of one direction. A set whose members share
+    # no qubit or mode is one entry of V. Link strings between the same field bit on both sites, and hop strings
+    # between the same spinor component, touch their neighbours along the line and split as ring_split.
+    L_side, dirs = int(L.lo), int(a.links_per_site.lo)
+    ring = list(ring_split(L_side, V))
+    same = int(a.wilson_hop_same_component_per_link.lo)
+    strings = int(a.pauli_strings_per_bilinear.lo)
+    bil = int(a.wilson_hop_bilinears_per_link.lo)
+    sets = dict(
+        diag=[V] * (c2 + c4) + dirs * ([V] * (n * n - n) + n * ring) + [V] * ferm_site,
+        pi2=[V] * c2,
+        hop=nf * dirs * strings * ([V] * (bil - same) + same * ring),
+        qft=[V] * (2 * cr_per_qft * int(a.rot_per_controlled_phase.lo)),
+        centering=[V] * layer_rot,
+        boost=[V] * n,
+    )
     return dict(
-        V=V, n_q=n, links=links,
+        V=V, n_q=n, links=links, sets=sets,
         scalar_site_strings=c2 + c4,                      # phi^2 (+gradient diagonal, mass) and phi^4
         gradient_link_strings=n * n,                      # phi_j phi_l
         fermion_site_strings=ferm_site,                   # Wilson mass + Yukawa
@@ -555,8 +737,14 @@ def shot_counts(a: Assumptions, era: str, n_steps: float, extra_rot: int = 0) ->
     C x 2n (every hop string twice; the middle group once in truth, a <1% overcount), QFT pairs x n.
     Without (2028): B/2 D B/2, B outermost -> D x n, B x (n+1), QFT pairs x (n+1).
     The two centering R_z layers of F cancel between consecutive pi^2 blocks (the blocks between
-    them are diagonal or act on the fermion qubits), so a shot has two of them."""
+    them are diagonal or act on the fermion qubits), so a shot has two of them.
+
+    With Hamming-weight phasing (2033 since card R4-ch07-S05, 2026-12-21) each set of equal-angle rotations is cut
+    into groups of hwp_group_size. `rot` keeps the rotations the circuit applies, `synth` the rotations that are
+    synthesized (the weight-register rotations of the groups) and `ands` the adder ANDs. R-TOL runs over the
+    synthesized rotations. Without phasing synth = rot and there are no ANDs."""
     s = step_terms(a, era)
+    hwp = _hwp_on(a, era)
     if s["hop_block"]:
         nD, nB, nC = n_steps + 1, n_steps, 2 * n_steps
     else:
@@ -565,24 +753,53 @@ def shot_counts(a: Assumptions, era: str, n_steps: float, extra_rot: int = 0) ->
     # circuits/ch07_scalar_ds_step variant in_shear_only). The shear after the last step is a
     # diagonal phase before the field-basis readout and is dropped. 2033 has no frame shear.
     in_shear = s["pi2_block"] if (not s["hop_block"] and int(a.K_2028.lo) == 8) else 0   # K = 8 circuit only; the retired K = 4 record had none
-    rot = dict(diag=nD * s["diag_block"], pi2=nB * s["pi2_block"], hop=nC * s["hop_block"],
-               qft=nB * s["qft_pair_rot"], centering=2 * s["layer_rot"], boost=extra_rot, in_shear=in_shear)
-    n_rot = sum(rot.values())
+    apps = dict(diag=nD, pi2=nB, hop=nC, qft=nB, centering=2, boost=1 if extra_rot else 0, in_shear=1 if in_shear else 0)
+    block = dict(diag=s["diag_block"], pi2=s["pi2_block"], hop=s["hop_block"], qft=s["qft_pair_rot"],
+                 centering=s["layer_rot"], boost=extra_rot, in_shear=in_shear)
+    rot = {name: apps[name] * block[name] for name in apps}
+    if hwp:
+        if in_shear or extra_rot % s["V"]:
+            raise ValueError("phasing groups need every rotation in a set of V equal angles")
+        k = int(a.hwp_group_size.lo)
+        sets = dict(s["sets"], boost=[s["V"]] * (extra_rot // s["V"]), in_shear=[])
+        for name in apps:
+            if sum(sets[name]) != block[name]:
+                raise AssertionError(f"equal-angle sets of block {name} do not sum to its rotations")
+        per = {name: hwp_count(sets[name], k) for name in apps}
+    else:
+        per = {name: dict(synth=block[name], ands=0, groups=0, and_layers=0) for name in apps}
+    synth = {name: apps[name] * per[name]["synth"] for name in apps}
+    ands = {name: apps[name] * per[name]["ands"] for name in apps}
+    groups = {name: apps[name] * per[name]["groups"] for name in apps}
+    and_layers = {name: apps[name] * per[name]["and_layers"] for name in apps}
+    n_rot = sum(synth.values())                              # synthesized rotations: the R-TOL count
+    n_and = sum(ands.values())
     t_exact = dict(qft_cs=nB * s["qft_pair_cs"] * a.t_per_controlled_s.lo, centering=2 * s["layer_t"])
     eps = eps_rot_for(n_rot, a.eps_syn.lo)
     t_rot = t_per_rotation(eps)
-    total = n_rot * t_rot + sum(t_exact.values())
+    total = n_rot * t_rot + n_and * T_PER_AND + sum(t_exact.values())
+    step = lambda key: per["diag"][key] + per["pi2"][key] + 2 * per["hop"][key] + per["qft"][key]
     per_step_rot = s["diag_block"] + s["pi2_block"] + 2 * s["hop_block"] + s["qft_pair_rot"]
-    per_step_t = per_step_rot * t_rot + s["qft_pair_cs"] * a.t_per_controlled_s.lo
-    return dict(terms=s, n_blocks=(nD, nB, nC), rot=rot, n_rot=n_rot, t_exact=t_exact,
+    per_step_t = step("synth") * t_rot + step("ands") * T_PER_AND + s["qft_pair_cs"] * a.t_per_controlled_s.lo
+    return dict(terms=s, n_blocks=(nD, nB, nC), rot=rot, n_rot=n_rot, n_rot_plain=sum(rot.values()), t_exact=t_exact,
                 eps_rot=eps, t_per_rot=t_rot, t_total=total,
-                per_step_rot=per_step_rot, per_step_t=per_step_t)
+                per_step_rot=per_step_rot, per_step_t=per_step_t,
+                hwp=hwp, per_block=per, synth=synth, ands=ands, groups=groups, and_layers=and_layers,
+                n_and=n_and, t_and=n_and * T_PER_AND, n_groups=sum(groups.values()),
+                n_and_layers=sum(and_layers.values()),
+                per_step_synth=step("synth"), per_step_and=step("ands"), per_step_groups=step("groups"),
+                per_step_and_layers=step("and_layers"))
 
 
 def _primitives(a: Assumptions, sc: dict, era: str) -> tuple:
-    s, rot, tr, eps = sc["terms"], sc["rot"], sc["t_per_rot"], sc["eps_rot"]
+    # under Hamming-weight phasing the count of a rotation primitive is its synthesized rotations (sc["synth"]),
+    # and the adder ANDs are one more primitive. Without phasing synth is the plain rotation count
+    s, rot, tr, eps = sc["terms"], sc["synth"], sc["t_per_rot"], sc["eps_rot"]
     nD, nB, nC = sc["n_blocks"]
     note = f"eps_rot = {eps:.2e} over N_rot = {sc['n_rot']:.0f} (R-TOL), {tr:.2f} T each"
+    if sc["hwp"]:
+        note += (f". Phasing groups of {int(a.hwp_group_size.lo)}: the count is the synthesized rotations of "
+                 f"{sc['n_rot_plain']:.0f} applied in the shot")
     diag_note = (f"{nD:g} x [{s['V']} sites x {s['scalar_site_strings']} (phi^2+phi^4) + {s['links']} links x "
                  f"{s['gradient_link_strings']} (phi_j phi_l) + {s['V']} x {s['fermion_site_strings']} "
                  f"(Wilson mass + Yukawa)]; ")
@@ -618,6 +835,11 @@ def _primitives(a: Assumptions, sc: dict, era: str) -> tuple:
         prims.append(Primitive("wilson_hop_pauli_strings", rot["hop"], tr, CircuitStatus.COMPILED, DERIVED,
                                f"{nC:g} x {s['links']} links x {s['hop_link_strings']} strings "
                                f"(8 bilinears of gamma^0(1-gamma_i) x 2 JW strings); " + note))
+    if sc["n_and"]:
+        prims.append(Primitive("hamming_weight_adder_ands", sc["n_and"], float(T_PER_AND), CircuitStatus.COMPILED,
+                               f"derived here (card R4-ch07-S05, 2026-12-21). {HWP_SRC}",
+                               f"adder ANDs of {sc['n_groups']:.0f} phasing groups, j - w(j) per group of j, "
+                               f"{T_PER_AND} T each with measured uncompute"))
     return tuple(prims)
 
 
@@ -792,8 +1014,17 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
     t_step = sc["per_step_t"]                               # 7.246e5 at the shot's eps_rot
     t_evol = n_steps_net * t_step                           # 1.449e10
     t_raw = n_steps_raw * t_step
-    t_prep = n_prep * t_step                                # 3.62e8
-    t_boost = n_boost * sc["t_per_rot"]                     # 1.5e4
+    t_prep = n_prep * t_step                                # 1.14e8 (3.62e8 without phasing)
+    t_boost = sc["synth"]["boost"] * sc["t_per_rot"] + sc["ands"]["boost"] * T_PER_AND   # 4.5e3 (1.5e4)
+    hwp = sc["hwp"]                                         # card R4-ch07-S05: phasing groups at 2033
+    k_grp = int(a.hwp_group_size.lo)
+    n_flight = int(a.hwp_groups_in_flight_2033.lo) if hwp else 0
+
+    def phased(n_sets):
+        # n_sets sets of V equal-angle rotations: synthesized rotations, ANDs, groups, AND layers
+        if hwp:
+            return hwp_count([st["V"]] * n_sets, k_grp)
+        return dict(synth=st["V"] * n_sets, ands=0, groups=0, and_layers=0)
     t_core = sc["t_total"]                                  # 1.486e10: evolution + ramp + boost + closing
     t_closing = t_core - t_evol - t_prep - t_boost          # closing D block + centering layers
     ceiling = a.hard_op_ceiling_2033.lo
@@ -814,8 +1045,9 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
     shots_camp = (a.profiles_campaign_2033.lo * spp_camp[0], a.profiles_campaign_2033.hi * spp_camp[1])
     # readout circuits (R6): scalar conjugate setting adds one per-site QFT; the fermion out-basis change is bounded
     lr, lt = centering_layer(st["n_q"])
-    t_qft_readout = st["V"] * (st["cs_per_qft"] * a.t_per_controlled_s.lo
-                               + (st["cr_per_qft"] * a.rot_per_controlled_phase.lo + lr) * sc["t_per_rot"] + lt)
+    ro = phased(st["cr_per_qft"] * int(a.rot_per_controlled_phase.lo) + lr)   # the readout QFT's rotations, uniform in space
+    t_qft_readout = (ro["synth"] * sc["t_per_rot"] + ro["ands"] * T_PER_AND
+                     + st["V"] * (st["cs_per_qft"] * a.t_per_controlled_s.lo + lt))   # 1.4e4 (4.2e4 without phasing)
     n_ferm_modes = st["V"] * reg["qubits_per_site_fermion"]                  # 500
     n_givens = n_ferm_modes * (n_ferm_modes - 1) // 2                       # 124,750
     t_ferm_readout = 2 * n_givens * sc["t_per_rot"]                         # ~7.4e6 (bound; priced since 2026-10-09)
@@ -839,9 +1071,38 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
     # author ruling 2026-10-09 (batch 3 item 13): the Delta t sweep, the conjugate-basis QFT setting and the fermion
     # out-basis bound are in the shot; one prep-only vacuum-reference run per shot is in the wall times (not the
     # deepest circuit). Before: t_total = t_core = 1.486e10, walls 2.9-5.8 d and 0.71-2.8 yr.
-    t_total = t_core + t_sweep + t_qft_readout + t_ferm_readout     # 1.490e10 (box "1.5e10")
-    t_shot_s = t_total * gt + t0                            # 1.490e4 s (4.1 h)
-    t_reference_s = t_vacuum_reference * gt + t0            # 363 s: the prep-only run paired with each shot
+    t_total = t_core + t_sweep + t_qft_readout + t_ferm_readout     # 4.68e9 (1.490e10 without phasing)
+    # T-depth D_T and measurement layers D_M per shot. A rotation is t_per_rot layers deep, an AND layer is one.
+    t_rot = sc["t_per_rot"]
+    cs_layers = 2 * st["cs_per_qft"] * a.t_per_controlled_s.lo      # controlled-S of one QFT pair, in sequence on a site: 18
+    if hwp:
+        # Card R4-ch07-S05, 2026-12-21. hwp_groups_in_flight_2033 groups run at once and the rest wait for their
+        # workspace. A group is its adder tree (hwp_adder_layers AND layers), its synthesized rotations side by
+        # side (t_per_rot layers) and the measured uncompute of the tree (one measurement layer per AND layer,
+        # ruling 2026-12-20). The readout's Givens rotations have unequal angles and run plain, at most
+        # N_anc (low end) at once with one synthesis ancilla each.
+        dT_step = (sc["per_step_groups"] * t_rot + sc["per_step_and_layers"]) / n_flight + cs_layers
+        dM_step = sc["per_step_and_layers"] / n_flight
+        dT_core = (sc["n_groups"] * t_rot + sc["n_and_layers"]) / n_flight + n_total * cs_layers + 2
+        dM_core = sc["n_and_layers"] / n_flight
+        dT_readout = ((ro["groups"] * t_rot + ro["and_layers"]) / n_flight + cs_layers / 2 + 1
+                      + math.ceil(2 * n_givens / (a.n_anc.lo // RUS_ANCILLA)) * t_rot)
+        dM_readout = ro["and_layers"] / n_flight
+        d_t = dT_core + n_sweep * dT_step + dT_readout
+        t_depth = (d_t, d_t)
+        d_meas = dM_core + n_sweep * dM_step + dM_readout
+        d_ref = (n_prep + 1) * (dT_step + dM_step)          # reaction depth of the prep-only reference run
+    else:
+        layers = a.t_depth_layers_per_step_2033.value       # record: the retired factory.json layers
+        t_depth = tuple(l * t_rot * n_total for l in layers)   # 1.6-5.6e7
+        d_meas = 0.0
+        d_ref = layers[1] * t_rot * (n_prep + 1)
+    d_react = (t_depth[0] + d_meas, t_depth[1] + d_meas)    # D_R = D_T + D_M
+    t_meas = a.meas_layer_s.lo
+    # wall rule (common, ruling 2026-12-20): max(N_T t_gate, D_T t_r + D_M t_meas) + t_0, serial on one machine
+    t_shot_tlim_s = t_total * gt + t0                       # the ten-factory baseline
+    t_shot_s = max(t_total * gt, t_depth[1] * REACTION_TIME_S + d_meas * t_meas) + t0   # 7.6e3 s (1.49e4 without phasing)
+    t_reference_s = max(t_vacuum_reference * gt, d_ref * REACTION_TIME_S) + t0   # the prep-only run paired with each shot
     wall_first = (shots_first[0] * (t_shot_s + t_reference_s), shots_first[1] * (t_shot_s + t_reference_s))   # 125-250 d
     # the fermion shells in the first result's shots (binomial n(1 - n), m' = 12), at n_k = 0.5 and 0.1
     eps_ferm_first = {n: math.sqrt((1 - n) / (n * a.fermion_shell_modes_2033.lo * shots_first[0])) for n in (0.1, 0.5)}
@@ -878,11 +1139,18 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
     scalar_eps_at_priced = tuple(math.sqrt(n_set * g_s / (m_sh * N)) for N in spp_camp)   # 0.65, 0.46
     # E27: one machine, every shot serial. The campaign fits the 5-year horizon.
     horizon_s = a.campaign_years.lo * SECONDS_PER_YEAR
-    layers = a.t_depth_layers_per_step_2033.value
-    t_depth = tuple(l * sc["t_per_rot"] * n_total for l in layers)   # 1.6-5.6e7
     dx = depth_exports(t_total, t_depth, shots_camp, gt, t0)
     dx_first = depth_exports(t_total, t_depth, shots_first, gt, t0)
-    hwp = hwp_group(32, sc["eps_rot"], synthesis="rus", toffoli_convention="and")
+    # the depth floor is shots x D_R x t_r (D_R = D_T + D_M), as in Chs. 6 and 10
+    dx["floor_wall_s"] = depth_exports(t_total, d_react, shots_camp, gt, t0)["floor_wall_s"]
+    dx_first["floor_wall_s"] = depth_exports(t_total, d_react, shots_first, gt, t0)["floor_wall_s"]
+    hwp32 = hwp_group(32, sc["eps_rot"], synthesis="rus", toffoli_convention="and")
+    # the same shot with plain synthesis (the count printed until card R4-ch07-S05), for the reduction factor
+    if hwp:
+        plain = model(replace(a, hwp_2033=Stated(0, "record", "plain synthesis")), "2033").intermediates
+        t_plain = plain["t_per_shot"][0]
+    else:
+        t_plain = t_total
     s = sc["terms"]
     breakdown = _primitives(a, sc, "2033") + (
         Primitive("dt_sweep_steps", n_sweep, t_step, CircuitStatus.COMPILED, "derived here (U2 verifier)",
@@ -984,8 +1252,29 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
         "de_sitter_variant_t_per_step": t_ds_variant / n_steps_ds,  # 6.0e5 (looser eps than the 2e4-step shot)
         "de_sitter_variant_over_2033_shot": t_ds_variant / t_total,  # 8e-4
         "de_sitter_variant_over_envelope": t_ds_variant / ceiling,
-        "hwp32_t_over_plain": hwp["t"] / (32 * sc["t_per_rot"]),
-        "hwp32_ancilla": hwp["ancilla"],                            # 31 (E26, r22; was 37)
+        "hwp32_t_over_plain": hwp32["t"] / (32 * sc["t_per_rot"]),
+        "hwp32_ancilla": hwp32["ancilla"],                          # 31 (E26, r22; was 37)
+        # card R4-ch07-S05 (2026-12-21): Hamming-weight phasing adopted at 2033
+        "hwp_adopted": hwp,
+        "hwp_group_size": k_grp,
+        "hwp_groups_in_flight": n_flight,                           # 1
+        "hwp_workspace_qubits": reg["hwp_workspace"],               # 31
+        "hwp_synthesis_ancilla_in_flight": n_flight * hwp_synth_rotations(k_grp) * RUS_ANCILLA if hwp else 0,   # 6, inside N_anc
+        "n_rot_plain_per_shot": sc["n_rot_plain"],                  # 4.997e8 rotations applied
+        "n_and_per_shot": sc["n_and"],                              # 4.69e8 adder ANDs
+        "t_and_per_shot": sc["t_and"],                              # 1.88e9
+        "hwp_groups_per_shot": sc["n_groups"],                      # 1.72e7
+        "per_step_synth_rotations": sc["per_step_synth"],           # 4725
+        "per_step_ands": sc["per_step_and"],                        # 22,890
+        "per_step_groups": sc["per_step_groups"],                   # 840
+        "per_step_and_layers": sc["per_step_and_layers"],           # 6810
+        "t_per_shot_plain": t_plain,                                # 1.490e10 (record)
+        "hwp_t_reduction": t_plain / t_total,                       # 3.2 ("about threefold")
+        "meas_layers_per_shot": d_meas,                             # D_M
+        "reaction_depth_per_shot": d_react,                         # D_R = D_T + D_M
+        "t_shot_t_limited_s": t_shot_tlim_s,                        # N_T x 1 us + 0.1 ms, the ten-factory baseline
+        "wall_limited_by": "reaction depth" if t_shot_s > t_shot_tlim_s * (1 + 1e-12) else "T count",
+        "t_shot_over_t_limited": t_shot_s / t_shot_tlim_s,
         # R1/R6 shots (r25)
         "n_settings": n_set,                                        # 2
         "occupation_band": nb,                                      # n ~ 1
@@ -1057,10 +1346,16 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
         "scalar_eps_at_priced_shots": scalar_eps_at_priced,         # (0.65, 0.46)
     }
     notes = (
-        "LQ: 1000 + (30-50) = 1030-1050, no Hadamard qubits (R6); box 1050. The condensate boost needs no ancilla.",
+        f"LQ: {reg['system_qubits']} + (30-50) + {reg['hwp_workspace']} phasing workspace = {reg['lq'][0]}-{reg['lq'][1]}, "
+        "no Hadamard qubits (R6). The condensate boost needs no ancilla.",
         f"T/step derived here (app04): D = 125 x 7 + 375 x 16 + 125 x 20 = 9375, B = 125 x 6 = 750, "
-        f"C = 375 x 16 = 6000 (x2), QFT pair 2250 rot + 750 controlled-S; {sc['per_step_rot']} rotations x "
-        f"{sc['t_per_rot']:.2f} T (eps {sc['eps_rot']:.2e}, N_rot {sc['n_rot']:.0f}) + 2250 T = {t_step:.4g} T.",
+        f"C = 375 x 16 = 6000 (x2), QFT pair 2250 rot + 750 controlled-S: {sc['per_step_rot']} rotations. "
+        + (f"In phasing groups of {k_grp} (card R4-ch07-S05, 2026-12-21): {sc['per_step_synth']} synthesized rotations x "
+           f"{sc['t_per_rot']:.2f} T (eps {sc['eps_rot']:.2e}, N_rot {sc['n_rot']:.0f}) + {sc['per_step_and']} ANDs x "
+           f"{T_PER_AND} T + 2250 T = {t_step:.4g} T. The shot is {t_plain / t_total:.2f}x below plain synthesis "
+           f"({t_plain:.4g} T)." if hwp else
+           f"{sc['per_step_rot']} rotations x {sc['t_per_rot']:.2f} T (eps {sc['eps_rot']:.2e}, N_rot "
+           f"{sc['n_rot']:.0f}) + 2250 T = {t_step:.4g} T."),
         f"Step (U2): m_phi dt = {omega_dt:g} from the step-convergence proxy (verlet_proxy), checked exactly on a "
         f"reduced instance (exact_reduced_step: <= {100 * a.exact_step_err_reduced_2033.lo:.1f}%, "
         f"<= {100 * a.proxy_step_err_2033.lo * a.exact_over_proxy_step_2033.lo:.0f}% scaled to 5^3); the retired m_phi dt = 1 "
@@ -1079,17 +1374,19 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
         f"{shots_camp[0]}-{shots_camp[1]} shots = {wall_camp[0] / SECONDS_PER_YEAR:.2f}-"
         f"{wall_camp[1] / SECONDS_PER_YEAR:.2f} yr.",
         f"T-depth {dx['t_depth_per_shot'][0]:.3g}-{dx['t_depth_per_shot'][1]:.3g}, F* = "
-        f"{dx['f_star'][0]:.0f}-{dx['f_star'][1]:.0f}; floor {dx['floor_wall_s'][0]:.3g}-{dx['floor_wall_s'][1]:.3g} s.",
+        f"{dx['f_star'][0]:.1f}-{dx['f_star'][1]:.1f}. Floor {dx['floor_wall_s'][0]:.3g}-{dx['floor_wall_s'][1]:.3g} s. "
+        + (f"{n_flight} phasing group(s) in flight: {d_meas:.3g} measurement layers, reaction depth {d_react[1]:.3g}, "
+           f"shot {t_shot_s:.4g} s against {t_shot_tlim_s:.4g} s at the ten-factory rate." if hwp else ""),
         f"Readout: scalar conjugate setting +{t_qft_readout:.3g} T; fermion out-basis <= {n_givens} Givens = "
         f"{t_ferm_readout:.3g} T ({100 * t_ferm_readout / t_total:.2f}% of the shot), priced as a bound; vacuum "
         f"reference run {100 * t_vacuum_reference / t_total:.1f}% per shot, in the wall times (2026-10-09).",
-        f"eps_l: 0.1 / {t_total:.4g} = {eps_l_for_budget:.3g}, printed '<~7e-12' ({faults_at_printed:.3f} faults); "
+        f"eps_l: 0.1 / {t_total:.4g} = {eps_l_for_budget:.3g}, printed '<~{a.eps_l_2033.lo:g}' ({faults_at_printed:.3f} faults). "
         f"{faults_at_rfi:.0f} expected faults per shot at the RFI 1e-8. No split-circuit route (U4).",
         f"G4: idle qubit-cycles {idle_qubit_cycles:.3g} = {idle_over_t:.0f}x N_T; late-fault bias <= "
         f"{100 * f_faulted:.1f}% x {dn_ferm:.2f} / n_k on a fermion shell ({100 * bias_ferm[0.5]:.1f}% at n = 0.5).",
         f"Fermion shots: binomial, m' = {m_f:g}; the priced shots reach target for n_k >= {n_ferm_min:.3f}; scalar "
         f"shells (n <= {ns:g}) read to {scalar_eps_at_priced[1]:.2f}-{scalar_eps_at_priced[0]:.2f}.",
-        f"de Sitter variant: 20 steps = {t_ds_variant:.3g} T at its own R-TOL eps ('~1.2e7').",
+        f"de Sitter variant: 20 steps = {t_ds_variant:.3g} T at its own R-TOL eps (1.19e7 with plain synthesis).",
     ) + ((f"WARNING: prep_fraction = {t_prep / t_evol:.3f}; the chapter prints "
           f"{a.prep_fraction_printed.lo:g}.",)
          if abs(t_prep / t_evol - a.prep_fraction_printed.lo) > 0.0005 else ())
@@ -1675,8 +1972,12 @@ PUBLISHED = {
                           "summary. Smaller ruling (b) (2026-10-05), option (c): one macro-step at K = 8 "
                           "(6.475e4 T) + 3e4 prep = 9.475e4 (was four steps at K = 4, 9.437e4, 160-180 LQ).",
                       rel_tol=0.10),
-    "2033": Published(lq=(1050, 1050), hard_ops=(1.5e10, 1.5e10),
-                      src="app04:2033 box ('1050', '1.5e10 T-gates'); requirements summary. Referee U2 "
+    "2033": Published(lq=(1061, 1081), hard_ops=(4.7e9, 4.7e9),
+                      src="app04:2033 box ('1061--1081', '4.7e9 T gates') since cards R4-ch07-S05, S06 and S07 (phasing "
+                          "groups at 2033, one group at a time; accepted 2026-12-21 and 2026-12-22). Until then the "
+                          "chapter and Table 1.1 printed the plain count, 1030-1050 LQ and 1.5e10 T (RETIRED_S05). "
+                          "Earlier record: "
+                          "app04:2033 box ('1050', '1.5e10 T-gates'); requirements summary. Referee U2 "
                           "(2026-10-04): m_phi dt = 0.05; 2e4 evolution + 500 ramp steps x 7.246e5 + boost + "
                           "closing block = 1.486e10, 14.9x the 1e9 reference budget (was 1.0e9 at m_phi dt = 1). "
                           "LQ 1000+30-50 = 1030-1050 (prose, no Hadamard qubits, R6).",

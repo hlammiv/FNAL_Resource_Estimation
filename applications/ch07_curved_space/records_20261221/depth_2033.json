@@ -1,0 +1,99 @@
+{
+ "card": "R4-ch07-N03, R4-ch07-S05",
+ "date": "2026-12-21",
+ "rotations_per_step": 24375,
+ "rotations_on_busiest_scalar_qubit": 43,
+ "rotations_on_busiest_fermion_qubit": 53,
+ "plain_schedules": {
+  "no_limit_end_modes": {
+   "layers_per_step": 110,
+   "t_depth_per_shot": 66828489.50385685,
+   "f_star": 222.93913388968843
+  },
+  "no_limit_jw_tails": {
+   "layers_per_step": 4944,
+   "t_depth_per_shot": 3003636837.336985,
+   "f_star": 4.960215357578018
+  },
+  "cap_50_end_modes": {
+   "layers_per_step": 487,
+   "t_depth_per_shot": 295867948.98525715,
+   "f_star": 50.355861864200676
+  },
+  "cap_30_end_modes": {
+   "layers_per_step": 813,
+   "t_depth_per_shot": 493923290.6057784,
+   "f_star": 30.16396645493939
+  },
+  "cap_50_jw_tails": {
+   "layers_per_step": 4951,
+   "t_depth_per_shot": 3007889559.396321,
+   "f_star": 4.953202328391381
+  },
+  "cap_30_jw_tails": {
+   "layers_per_step": 4966,
+   "t_depth_per_shot": 3017002535.2377563,
+   "f_star": 4.938240984266154
+  }
+ },
+ "plain_model_record": {
+  "layers_per_step": [
+   27,
+   92
+  ],
+  "t_depth_per_shot": [
+   16403356.514583046,
+   55892918.49413483
+  ],
+  "f_star": [
+   266.557660085497,
+   908.2705454765085
+  ],
+  "rotations_in_flight_needed": [
+   903,
+   265
+  ],
+  "n_anc": [
+   30,
+   50
+  ],
+  "source": "factory.json, not on record"
+ },
+ "plain_lower_bound_layers_at_n_anc": [
+  488,
+  813
+ ],
+ "phasing_sets": {
+  "n_sets": 315,
+  "sizes": {
+   "25": 60,
+   "50": 120,
+   "125": 135
+  },
+  "members_share_a_qubit": false,
+  "synth_per_step": 4725,
+  "ands_per_step": 22890,
+  "groups_per_step": 840,
+  "and_layers_per_step": 6810,
+  "model": {
+   "synth_per_step": 4725,
+   "ands_per_step": 22890,
+   "groups_per_step": 840,
+   "and_layers_per_step": 6810
+  }
+ },
+ "phasing_depth": {
+  "groups_in_flight": 1,
+  "t_per_rotation": 28.274659138470724,
+  "adder_layers_k32": 9,
+  "t_layers_per_step": 30578.71367631541,
+  "meas_layers_per_step": 6810,
+  "t_depth_per_shot_steps_only": 628392566.0482817,
+  "model_t_depth_per_shot": 628641940.9560819,
+  "model_meas_layers_per_shot": 139948732.0,
+  "model_f_star": 7.4452435329960105,
+  "model_t_per_shot": 4680392345.473329,
+  "model_wall_per_shot_s": 7685.9068295608195,
+  "model_wall_per_shot_t_limited_s": 4680.392445473329
+ }
+}

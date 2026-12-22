@@ -1,0 +1,22 @@
+2033 step of the 5^3 instance, from the model's term structure
+  rotations per step 24375, on the busiest scalar qubit 43, on the busiest fermion qubit 53
+
+1. plain synthesis (the model until 2026-12-21): greedy rotation layers per step
+   schedule                 layers/step   T-depth/shot    F*
+   no_limit_end_modes            110     6.683e+07      222.9
+   no_limit_jw_tails            4944     3.004e+09        5.0
+   cap_50_end_modes              487     2.959e+08       50.4
+   cap_30_end_modes              813     4.939e+08       30.2
+   cap_50_jw_tails              4951     3.008e+09        5.0
+   cap_30_jw_tails              4966     3.017e+09        4.9
+   model (factory.json)        27-92     1.64e+07-5.59e+07  267-908
+   27 and 92 layers need 903 and 265 rotations in one layer. N_anc holds 30 to 50.
+
+2. equal-angle sets of the phasing model (card R4-ch07-S05)
+   315 sets per step, sizes {'25': 60, '50': 120, '125': 135}, no two members of a set share a qubit or mode
+   per step: 4725 synthesized rotations, 22890 ANDs, 840 groups, 6810 AND layers. The model has the same.
+
+3. T-depth of the phasing model, one group in flight
+   T layers per step 30578.7, measurement layers per step 6810
+   steps only 6.2839e+08, model 6.2864e+08 (adds the boost, the closing block and the readout)
+   F* = 7.45, wall per shot 7686 s against 4680 s at the ten-factory rate

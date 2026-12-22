@@ -1,0 +1,97 @@
+{
+ "card": "R4-ch07-N02",
+ "date": "2026-12-21",
+ "n_anc_allowance": [
+  30,
+  50
+ ],
+ "items": [
+  {
+   "item": "rotation-synthesis ancilla, plain synthesis at the ten-factory rate",
+   "qubits": 10,
+   "eras": "2028, and 2033 before card R4-ch07-S05",
+   "basis": "FACTORY_BASELINE x RUS_ANCILLA. A rotation's T gates are in sequence"
+  },
+  {
+   "item": "Z-string rotations (ZZ, ZZZZ, Yukawa, link, hop strings)",
+   "qubits": 0,
+   "eras": "both",
+   "basis": "the parity is computed in place on one qubit of the string by CNOTs"
+  },
+  {
+   "item": "QFT of the conjugate basis and its controlled phases",
+   "qubits": 0,
+   "eras": "both",
+   "basis": "controlled-S is three T on the two qubits, controlled-R_k is three R_z on the two qubits"
+  },
+  {
+   "item": "adiabatic switch-on",
+   "qubits": 0,
+   "eras": "2033",
+   "basis": "the same Trotter step with a classical schedule of angles (n_prep steps at the step's count). No control or clock qubit is in the count"
+  },
+  {
+   "item": "control qubit of the evolution",
+   "qubits": 0,
+   "eras": "both",
+   "basis": "no controlled evolution: n_hadamard = 0 since ruling R6"
+  },
+  {
+   "item": "fermion change to the out-mode basis",
+   "qubits": 0,
+   "eras": "2033",
+   "basis": "Givens rotations in place on the mode qubits. Their synthesis ancillas are the same ones"
+  },
+  {
+   "item": "rotation-synthesis ancilla of one phasing group",
+   "qubits": 6,
+   "eras": "2033 since card R4-ch07-S05",
+   "basis": "the floor(log2 32) + 1 = 6 weight-register rotations of a group run side by side"
+  },
+  {
+   "item": "carry qubits of one phasing group",
+   "qubits": 31,
+   "eras": "2033 since card R4-ch07-S05",
+   "basis": "k - w(k) = 31 at k = 32. Added to the register beside N_anc, not taken from it"
+  }
+ ],
+ "counted_need_inside_n_anc": {
+  "2028": 10,
+  "2033 plain synthesis (record)": 10,
+  "2033 phasing groups": 6
+ },
+ "not_assigned": {
+  "2028": [
+   20,
+   40
+  ],
+  "2033 plain synthesis (record)": [
+   20,
+   40
+  ],
+  "2033 phasing groups": [
+   24,
+   44
+  ]
+ },
+ "what_the_model_does_with_the_allowance": {
+  "t_depth_2028": "the 2028 T-depth input schedules at most 50 and 30 rotations in flight, the whole of N_anc",
+  "fermion_readout_2033": "the depth of the Givens bound takes at most N_anc (low end) rotations in flight"
+ },
+ "registers": {
+  "lq_2028": [
+   222,
+   242
+  ],
+  "lq_2033": [
+   1061,
+   1081
+  ],
+  "lq_2033_plain_record": [
+   1030,
+   1050
+  ],
+  "lq_2028_at_counted_need": 202,
+  "lq_2033_at_counted_need": 1037
+ }
+}

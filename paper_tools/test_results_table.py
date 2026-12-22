@@ -230,9 +230,9 @@ def test_hard_operations_bullet(era, target, lo_end, count, fmt):
 
 
 def test_co_design_band_in_bullet():
-    assert ("three of those (Chs.~\\ref{ch:collider}, \\ref{ch:curved_space} and~\\ref{ch:baryogenesis}) reach the "
-            "co-design band, Chs.~\\ref{ch:collider} and~\\ref{ch:baryogenesis} only at their upper ends") in top_line()
-    assert [ch for ch in DIGITAL if over(ch, "2033") >= 10] == [6, 7, 8]   # CH91121: Ch. 9 left (0.93x); RV1118-8b-mark: Ch. 8 at 13x   # staggered ruling 2026-11-13: Ch. 5 on 2^3 is 2.5-9.4x (was [5, 6, 7, 9])
+    assert ("two of those (Chs.~\\ref{ch:collider} and~\\ref{ch:baryogenesis}) reach the "
+            "co-design band, only at their upper ends") in top_line()
+    assert [ch for ch in DIGITAL if over(ch, "2033") >= 10] == [6, 8]   # card R4-ch07-S06 (2026-12-22): Ch. 7 with phasing groups is 4.7x (was [6, 7, 8])   # CH91121: Ch. 9 left (0.93x); RV1118-8b-mark: Ch. 8 at 13x   # staggered ruling 2026-11-13: Ch. 5 on 2^3 is 2.5-9.4x (was [5, 6, 7, 9])
     assert over(6, "2033", 0) < 10 <= over(6, "2033", 1)      # "Ch. 6 at its upper end"
     assert over(8, "2033", 0) < 10 <= over(8, "2033", 1)      # RV1118-8b-mark: "Chs. 6 and 8 only at their upper ends"
 
@@ -315,11 +315,11 @@ def test_measured_reaction_time_sentence():
     assert [ch for ch in DIGITAL if ch not in has_depth] == [2, 9]
     over = {ch: campaign_at_measured_reaction(ch) / WINDOW_S for ch in has_depth}
     exceed = [ch for ch in has_depth if over[ch] > 1]
-    assert exceed == [4, 5, 6, 8, 10]
+    assert exceed == [4, 5, 6, 7, 8, 10]   # card R4-ch07-S07 (2026-12-22): Ch. 7 with one phasing group runs at its depth bound, 1.8x the window at 63 us
     named = [ch for ch in exceed if campaign_status(ch) != r"\fitsno"]
-    assert named == [4, 8, 10]
+    assert named == [4, 7, 8, 10]
     assert [ch for ch in named if over[ch] > 5] == [4, 10]
-    assert ("At the measured $63\\,\\mu$s, the campaigns of Chs.~\\ref{ch:hybrid_lqcd}, \\ref{ch:baryogenesis} and~"
+    assert ("At the measured $63\\,\\mu$s, the campaigns of Chs.~\\ref{ch:hybrid_lqcd}, \\ref{ch:curved_space}, \\ref{ch:baryogenesis} and~"
             "\\ref{ch:finite_density} exceed five years, Chs.~\\ref{ch:hybrid_lqcd} and~\\ref{ch:finite_density} by more "
             "than $5\\times$ at their upper ends.") in top_line()
 

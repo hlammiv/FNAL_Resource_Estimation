@@ -1,0 +1,14 @@
+Workspace counted from the model's primitives, beside N_anc = 30 to 50
+   10  rotation-synthesis ancilla, plain synthesis at the ten-factory rate (2028, and 2033 before card R4-ch07-S05)
+    0  Z-string rotations (ZZ, ZZZZ, Yukawa, link, hop strings) (both)
+    0  QFT of the conjugate basis and its controlled phases (both)
+    0  adiabatic switch-on (2033)
+    0  control qubit of the evolution (both)
+    0  fermion change to the out-mode basis (2033)
+    6  rotation-synthesis ancilla of one phasing group (2033 since card R4-ch07-S05)
+   31  carry qubits of one phasing group (2033 since card R4-ch07-S05)
+  counted need inside N_anc, 2028: 10. Not assigned to any step: 20 to 40
+  counted need inside N_anc, 2033 plain synthesis (record): 10. Not assigned to any step: 20 to 40
+  counted need inside N_anc, 2033 phasing groups: 6. Not assigned to any step: 24 to 44
+  registers in the model: 2028 [222, 242], 2033 [1061, 1081]
+  registers at the counted need: 2028 202, 2033 1037
