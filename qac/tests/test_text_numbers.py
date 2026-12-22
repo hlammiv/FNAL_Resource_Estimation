@@ -607,3 +607,54 @@ def test_su2_compilers():
     assert (c["pieces"], c["pieces_per_step"], c["pieces_compiled"]) == (SU2.walk_steps + 1, 1, 2)
     assert c["t_like"] == c["t_like_whole_circuit"] == SU2.walk_steps * c["t_like_generic_step"] + c["t_like_epilogue"]
 
+
+
+def test_pbc_cut_note():
+    """The note of the PBC reproductions on the cut (card QAC-1222-10) against the cut runs of
+    qac/side_runs.json and the committed results. A cut run is the circuit file of the record
+    compiled in other pieces, so its T-like count is that of the record."""
+    note = re.sub(r"\s+", " ", (R.HERE / "text" / "common.yaml").read_text(encoding="utf-8"))
+    cuts = SIDE["pbc"]["cut_runs"]
+    ds, he4 = I.BY_SLUG["scalar-de-sitter-step-lamm-2026"], HE4
+
+    def record(inst):
+        rows = results(inst, "pbc-2026-12")["physical"]
+        return rows[0]["tool_counts"], {p["scenario_id"]: p["tool_counts"]["makespan_cycles"] for p in rows}
+
+    def shorter(inst, run):
+        """Percent by which the makespans of the cut run are below those of the record, least and most."""
+        _, makespans = record(inst)
+        assert set(run["makespan_cycles"]) == set(makespans)
+        change = [100 * (1 - run["makespan_cycles"][s] / makespans[s]) for s in makespans]
+        return min(change), max(change)
+
+    c_ds, _ = record(ds)
+    run = cuts[ds.slug]
+    assert run["t_like"] == c_ds["t_like"] and run["mean_pauli_weight"] > c_ds["mean_pauli_weight"]
+    lo, hi = shorter(ds, run)
+    assert f"{WORDS[run['pieces']].capitalize()} pieces in place of {WORDS[c_ds['pieces']]} give the scalar de Sitter step " \
+           f"a depth of {run['depth']:,} against {c_ds['depth']:,} and makespans {lo:.0f} to {hi:.0f} percent shorter." in note
+
+    c_he, _ = record(he4)
+    run = cuts[he4.slug]
+    assert run["t_like"] == c_he["t_like"] and run["mean_pauli_weight"] > c_he["mean_pauli_weight"]
+    lo, hi = shorter(he4, run)
+    assert max(abs(lo), abs(hi)) < 4 and lo < 0 < hi          # either way, as the note says of the frame
+    assert f"{WORDS[run['pieces']].capitalize()} pieces in place of {WORDS[c_he['pieces']]} change the depth of the He4 circuit " \
+           f"by {c_he['depth'] - run['depth']} in {c_he['depth']:,} and its makespans by less than 4 percent." in note
+
+    c_su2, m_su2 = record(SU2)
+    ten, two = cuts[SU2.slug]["ten_equal_pieces"], cuts[SU2.slug]["two_pieces_per_step"]
+    assert ten["t_like"] == two["t_like"] == c_su2["t_like"]
+    assert (ten["pieces"], two["pieces"], c_su2["pieces"]) == (10, 2 * SU2.walk_steps + 1, SU2.walk_steps + 1)
+    s = "pbc-f10-p10-d13"
+    cycle_s = scenario(SU2, "pbc-2026-12", s)["code"]["cycle_time_ns"] * 1e-9
+    assert f"The second-order SU(2) circuit has a depth of {ten['depth']:,} in ten pieces of equal T count, {two['depth']:,} with " \
+           f"each step in two pieces and {c_su2['depth']:,} with each step whole. Its makespans in the scenario {s} are " \
+           f"{ten['makespan_cycles'][s] * cycle_s:.2f}, {two['makespan_cycles'][s] * cycle_s:.2f} and {m_su2[s] * cycle_s:.2f} s." in note
+    # the summed depth of the pieces bounds the depth of fewer pieces, in each pair of runs of one circuit
+    assert cuts[ds.slug]["depth"] <= c_ds["depth"] and cuts[he4.slug]["depth"] <= c_he["depth"]
+    # the records cut inside the circuit or the step are those the note names
+    inside = sorted(i.chapter for i in I.INSTANCES
+                    if results(i, "pbc-2026-12")["physical"][0]["tool_counts"]["pieces"] > 1 and i.slug != SU2.slug)
+    assert inside == [3, 7, 8] and "The figures of the records of Chs. 3, 7 and 8 hold for the cut of each record." in note

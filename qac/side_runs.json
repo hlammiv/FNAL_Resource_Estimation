@@ -4,6 +4,7 @@
     "Each comes from a run beside a reproduction, or from the public source of a tool at its pinned commit.",
     "The values were copied from the logs of those runs on a 32-core workstation. The logs are not in this repository.",
     "None of these runs is a reproduction of a record, and nobody outside the source's group has repeated them.",
+    "The PBC cut runs compile the circuit of a record in other pieces than the record does. They are side runs of qac/reproduce_pbc.py on the circuit file of the record, on 2026-12-22.",
     "qac/tests/test_text_numbers.py compares the sentences with this file."
   ],
   "read_on": "2026-12-19",
@@ -93,6 +94,19 @@
       "he4-dipole-hadamard-lamm-2026": {"workers": 8, "stages": 10, "sum_seconds": 798.5},
       "scalar-bubble-6x6-lamm-2026": {"workers": 6, "stages": 11, "sum_seconds": 1062.2},
       "scalar-bubble-8x8-lamm-2026": {"workers": 3, "stages": 16, "sum_seconds": 24367.5}
+    },
+    "cut_runs": {
+      "what": "The circuit file of a record compiled by qac/reproduce_pbc.py with another cut than that of the record, same tool, commit and scenarios. The record figures are in the results.json of each PBC reproduction. Clifford frames are applied at each cut and not counted, as in the records.",
+      "he4-dipole-hadamard-lamm-2026": {"cut": "pieces of at most 70,000 T-like rotations (PIECE_T = 70000)", "pieces": 3, "t_like": 172781, "depth": 20844, "mean_pauli_weight": 5.123,
+       "makespan_cycles": {"pbc-f10-p10-d8": 230884, "pbc-f10-p10-d13": 440909, "pbc-f10-p50-d8": 1043124, "pbc-f10-p50-d13": 1050089, "pbc-f10-p100-d8": 2086224, "pbc-f10-p100-d13": 2086239, "pbc-f4-p100-d8": 2130824, "pbc-f4-p100-d13": 2130839, "pbc-f30-p10-d8": 230674, "pbc-f30-p10-d13": 440499}},
+      "scalar-de-sitter-step-lamm-2026": {"cut": "pieces of at most 70,000 T-like rotations (PIECE_T = 70000)", "pieces": 3, "t_like": 165696, "depth": 3802, "mean_pauli_weight": 7.288,
+       "makespan_cycles": {"pbc-f10-p10-d8": 554618, "pbc-f10-p10-d13": 853938, "pbc-f10-p50-d8": 889048, "pbc-f10-p50-d13": 1496528, "pbc-f10-p100-d8": 1778048, "pbc-f10-p100-d13": 1778078, "pbc-f4-p100-d8": 4226348, "pbc-f4-p100-d13": 4226378, "pbc-f30-p10-d8": 231488, "pbc-f30-p10-d13": 355128}},
+      "su2-bt-2p1d-transport-lamm-2026": {
+        "ten_equal_pieces": {"cut": "ten consecutive pieces of equal T count across the whole circuit", "pieces": 10, "t_like": 194080, "depth": 27071,
+         "makespan_cycles": {"pbc-f10-p10-d8": 680320, "pbc-f10-p10-d13": 1110885, "pbc-f10-p50-d8": 1618480, "pbc-f10-p50-d13": 2152405, "pbc-f10-p100-d8": 3236680, "pbc-f10-p100-d13": 3236855, "pbc-f4-p100-d8": 5301160, "pbc-f4-p100-d13": 5301260, "pbc-f30-p10-d8": 584560, "pbc-f30-p10-d13": 953765}},
+        "two_pieces_per_step": {"cut": "each step in two pieces", "pieces": 13, "t_like": 194080, "depth": 16645, "mean_pauli_weight": 6.64,
+         "makespan_cycles": {"pbc-f10-p10-d8": 278894, "pbc-f10-p10-d13": 522769, "pbc-f10-p50-d8": 1174154, "pbc-f10-p50-d13": 1219219, "pbc-f10-p100-d8": 2348204, "pbc-f10-p100-d13": 2348269, "pbc-f4-p100-d8": 4654004, "pbc-f4-p100-d13": 4654069, "pbc-f30-p10-d8": 207058, "pbc-f30-p10-d13": 391083}}
+      }
     }
   },
   "su2_workspace": {

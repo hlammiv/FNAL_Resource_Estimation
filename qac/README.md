@@ -268,7 +268,7 @@ the number of processes.
 | `qlx_precheck.py` | the factory check of the QLX script, made from the circuit and the scenarios before the scheduler runs |
 | `schema_proposal/` | the changes to QAC's schema v1.0 that these records need |
 | `text/` | every sentence of the records |
-| `side_runs.json` | figures from runs that are no reproduction. The figures of QLX as shipped for the five records with a QLX result, and what the sentences of the records of Chs. 3 and 8 quote: the stopped QLX runs, the scheduling part of the corrected QLX script on the two Ch. 8 circuits, the stage times of the PBC runs, a depth diagnostic of the QDK, the presets of the bicycle compiler and a trace of its compiled instructions |
+| `side_runs.json` | figures from runs that are no reproduction. The figures of QLX as shipped for the five records with a QLX result, and what the sentences of the records of Chs. 3 and 8 quote: the stopped QLX runs, the scheduling part of the corrected QLX script on the two Ch. 8 circuits, the stage times of the PBC runs, the PBC runs with another cut, a depth diagnostic of the QDK, the presets of the bicycle compiler and a trace of its compiled instructions |
 | `bicycle_trace/` | the scripts of that trace of the bicycle compiler |
 | `claims/` | the records, in QAC's layout. Generated, never edited by hand |
 | `tests/` | checks of the counts, the committed results and the schemas |

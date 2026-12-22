@@ -190,9 +190,14 @@ notes:
   A step of at most 70,000 T-like rotations is compiled whole. Otherwise the lowered circuit is cut into
   pieces of about 21,000 T-like rotations each. The Clifford frame is applied at each cut and is not counted.
 - >-
-  Compiling the first two of the eight pieces of the scalar de Sitter step as one gives the depth of the
-  deeper piece, against the sum of both, and a makespan 5 to 7 percent below the sum. The summed depth
-  is thus a loose upper bound, and the summed makespan is close to that of the whole.
+  The depth and the makespan depend on the cut. The summed depth is an upper bound on that of the whole
+  circuit. A cut also resets the Clifford frame, which lowers the Pauli weight of the later rotations,
+  so the makespan can move either way. Three pieces in place of eight give the scalar de Sitter step a
+  depth of 3,802 against 8,315 and makespans 4 to 21 percent shorter. Three pieces in place of nine change
+  the depth of the He4 circuit by 5 in 20,849 and its makespans by less than 4 percent. The second-order
+  SU(2) circuit has a depth of 27,071 in ten pieces of equal T count, 16,645 with each step in two pieces
+  and 13,591 with each step whole. Its makespans in the scenario pbc-f10-p10-d13 are 1.11, 0.52 and 0.74
+  s. The figures of the records of Chs. 3, 7 and 8 hold for the cut of each record.
 - >-
   Because every Clifford moves to the end, rotations late in a long circuit carry the accumulated Clifford
   frame and their Pauli weight grows. Two Trotter steps of the first-order SU(2) circuit compiled as one
