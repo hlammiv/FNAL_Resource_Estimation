@@ -5,7 +5,7 @@
   ],
   "runs": {
     "four-nucleon-correlator-lamm-2026/pbc-2026-12": {
-      "results_sha256": "f24382aace41a56293d6391f32c3f1736f08bb3d90f8c906be236b6fbcbf496a",
+      "results_sha256": "84982033ea673688182233764a4e1bb2f30afeee1dd8f9345baf2281970231c7",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "2e0543465c3936e1b38b57297f059a76493b6b07f46999616783b7a4f2755894",
@@ -13,7 +13,7 @@
         "eps_syn": 0.01
       },
       "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
-      "pinned_from": "git dc2780647060"
+      "pinned_from": "the files of the run"
     },
     "four-nucleon-correlator-lamm-2026/qdk-2026-12": {
       "results_sha256": "6dc483d1befc3039be028c050b16676e99022f802161dca8f8c795d08e012adf",
@@ -27,7 +27,7 @@
       "pinned_from": "git dc2780647060"
     },
     "four-nucleon-correlator-lamm-2026/qlx-2026-12": {
-      "results_sha256": "5af2f87d39120c2d14ac798b5bdb3cbafa33f3fe19f605eea55e7e94f69e54de",
+      "results_sha256": "e5411a9da09e036ba0bf60af503288e279ff605c8ec3f988a3999d913d01b716",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
@@ -35,7 +35,7 @@
         "eps_syn": 0.01
       },
       "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
-      "pinned_from": "git dc2780647060"
+      "pinned_from": "the files of the run"
     },
     "four-nucleon-correlator-lamm-2026/tour-de-gross-2026-12": {
       "results_sha256": "548e37e837179b55fd92c08b1059ee3a72469d643bd90572cc1d4e0ed3702ed3",
@@ -60,7 +60,7 @@
       "pinned_from": "git dc2780647060"
     },
     "he4-dipole-hadamard-lamm-2026/pbc-2026-12": {
-      "results_sha256": "7df17540af1df16a3302a6e0c64ad786bf583c6dfc4159cd92687ed12f71681b",
+      "results_sha256": "9ffd583dbcd422358a8c323baecb38b62c15262fb02e55b9f4e993cf71be359e",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "113e208a0f03b67127de3cc5ed83126aa2a72ee289c2b1bd64617bd5c3b83db9",
@@ -68,7 +68,7 @@
         "eps_syn": 0.01
       },
       "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
-      "pinned_from": "git 2b009ffbe9ea"
+      "pinned_from": "the files of the run"
     },
     "he4-dipole-hadamard-lamm-2026/qdk-2026-12": {
       "results_sha256": "0cccb10e79a9ecb0a74419c00c10224002207fd4f5dca480d6297300adfd5a1c",
@@ -82,7 +82,7 @@
       "pinned_from": "git 2461c374a9bf"
     },
     "he4-dipole-hadamard-lamm-2026/qlx-2026-12": {
-      "results_sha256": "9cddd7899e6a80591d08739ee9ec618f87a5e77c0ddf90ccf276e3f9ac234e7b",
+      "results_sha256": "50cc4a5fa89d189d85d125bb70f79bcf2eb7abc0377c9df9f074d3519d77142c",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "569338b4b9a37180a4cf4bab4ccd4f76e7c2c2aff57b97aa1b484292f9107f21",
@@ -90,10 +90,10 @@
         "eps_syn": 0.01
       },
       "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
-      "pinned_from": "git f0b28ce79886"
+      "pinned_from": "the files of the run"
     },
     "he4-dipole-hadamard-lamm-2026/tour-de-gross-2026-12": {
-      "results_sha256": "8fad91026398a1726b218d80826a0a2bdba42b371fccfad609740872a51ff43f",
+      "results_sha256": "14d93b303f79a376bfbb70d4f5d764a3a8d471e4d4545a567310c36050dcbbc2",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "113e208a0f03b67127de3cc5ed83126aa2a72ee289c2b1bd64617bd5c3b83db9",
@@ -101,7 +101,7 @@
         "eps_syn": 0.01
       },
       "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
-      "pinned_from": "git 2b009ffbe9ea"
+      "pinned_from": "the files of the run"
     },
     "he4-dipole-hadamard-lamm-2026/vendor-tables-2026-12": {
       "results_sha256": "aa81d521a1f9a97ba9b383abec126ff7b32becabd7417336451248c0ff5b4c74",
@@ -115,7 +115,7 @@
       "pinned_from": "git 2461c374a9bf"
     },
     "logdet-staggered-lamm-2026/pbc-2026-12": {
-      "results_sha256": "9d02696000c76ada15c3223c6395f002e92987e4e8559169d076db53bdae80f7",
+      "results_sha256": "6696d4375a2c39e84436f6fc192eab55b285e60ce1a6a9686689b0180d97d8e7",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "4425627d09a950d8cd01258f7239bb5e1bbe69a049b23707558ec1633571baa8",
@@ -123,7 +123,7 @@
         "eps_syn": 0.00017843630188106908
       },
       "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
-      "pinned_from": "git dc2780647060"
+      "pinned_from": "the files of the run"
     },
     "logdet-staggered-lamm-2026/qdk-2026-12": {
       "results_sha256": "cd337f9005735ef1b9894f02efd3d952130ce0b8332e164facb8bc276c9b7c57",
@@ -137,7 +137,7 @@
       "pinned_from": "git dc2780647060"
     },
     "logdet-staggered-lamm-2026/qlx-2026-12": {
-      "results_sha256": "af057a6d91a76cb6b8c572e4eadb2cf3502e64ac4f4aceada60c5e3ab37f67d7",
+      "results_sha256": "f449442cd6fdb48ce4bf3f42e87ebd16330cb0655db828ad3ab4109b2d06d0be",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
@@ -145,7 +145,7 @@
         "eps_syn": 0.00017843630188106908
       },
       "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
-      "pinned_from": "git dc2780647060"
+      "pinned_from": "the files of the run"
     },
     "logdet-staggered-lamm-2026/tour-de-gross-2026-12": {
       "results_sha256": "06b1df84bea8610d3b38cdd4f7f4ba1b562d76019354a45a5ddf125c2b0f5ae6",
@@ -170,7 +170,7 @@
       "pinned_from": "git dc2780647060"
     },
     "scalar-bubble-6x6-lamm-2026/pbc-2026-12": {
-      "results_sha256": "c23d4f61a200f988df622223ae4c5d97bafce16391fef7ed66e8102daaf4dbd9",
+      "results_sha256": "d5c7a2641460d40048082f0608976954332b81b8c9fb1446aaa48b9a693c10f6",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "946509b5a042a2c8b7fa0644821e8058218a2d44b8a1419fe1cc98f2aadf47f2",
@@ -188,7 +188,7 @@
         }
       },
       "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
-      "pinned_from": "git 2b009ffbe9ea"
+      "pinned_from": "the files of the run"
     },
     "scalar-bubble-6x6-lamm-2026/qdk-2026-12": {
       "results_sha256": "0c8a4258e3554047352f4c21c114c70a1939773792121087c998e3b54b36269c",
@@ -212,7 +212,7 @@
       "pinned_from": "git 2461c374a9bf"
     },
     "scalar-bubble-6x6-lamm-2026/tour-de-gross-2026-12": {
-      "results_sha256": "1109d12bd8bfad15144afb819d33e7ae9c14582052e0cd8b00d127bf48924803",
+      "results_sha256": "f402b025867db0785fb3bde93c75fb5b49c35e1ccd5495787aefcb626be4b2de",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "946509b5a042a2c8b7fa0644821e8058218a2d44b8a1419fe1cc98f2aadf47f2",
@@ -230,7 +230,7 @@
         }
       },
       "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
-      "pinned_from": "git 2b009ffbe9ea"
+      "pinned_from": "the files of the run"
     },
     "scalar-bubble-6x6-lamm-2026/vendor-tables-2026-12": {
       "results_sha256": "6157518c9dde79a10d560acacf891b6c59be5c7b4616972530961db6b6b907fd",
@@ -254,7 +254,7 @@
       "pinned_from": "git 2461c374a9bf"
     },
     "scalar-de-sitter-step-lamm-2026/pbc-2026-12": {
-      "results_sha256": "6dffc529b50cac3db22a68ff0e0bb3baf9ce0ccd67c0a7a0d0277a39db47b93e",
+      "results_sha256": "0a8c3f2e5e83c08d9b39938d961d9c79a5ddfb00e399879c0f79fc8b384a96dd",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24",
@@ -262,7 +262,7 @@
         "eps_syn": 0.01
       },
       "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
-      "pinned_from": "git bcdd9df4854e"
+      "pinned_from": "the files of the run"
     },
     "scalar-de-sitter-step-lamm-2026/qdk-2026-12": {
       "results_sha256": "e92df83fe05f16b0f693ecc9e06614ae048d5e9f618cf78a18360fa2ef4c6b60",
@@ -276,7 +276,7 @@
       "pinned_from": "git 2461c374a9bf"
     },
     "scalar-de-sitter-step-lamm-2026/qlx-2026-12": {
-      "results_sha256": "d1d463bf04f61d53dea77c03bcc199df4d3347c1e344e1496f5632a959d7bb1a",
+      "results_sha256": "b80482cfa7d880d50b7e5ef93c2755c298048850d264382dd530f73d23169de5",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24",
@@ -284,10 +284,10 @@
         "eps_syn": 0.01
       },
       "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
-      "pinned_from": "git e4c1079d974d"
+      "pinned_from": "the files of the run"
     },
     "scalar-de-sitter-step-lamm-2026/tour-de-gross-2026-12": {
-      "results_sha256": "8f6068bb18c15a9b7201da8eef960a20701a8266a173ce2e4cf911b91963cb42",
+      "results_sha256": "dc8f29ec2038f664fefc3b8695aee18b15c160ad25babf48dfbc51e34d586079",
       "instance": {
         "circuit_file": "circuit.qasm",
         "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24",
@@ -295,7 +295,7 @@
         "eps_syn": 0.01
       },
       "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
-      "pinned_from": "git f9baef4a1fd3"
+      "pinned_from": "the files of the run"
     },
     "scalar-de-sitter-step-lamm-2026/vendor-tables-2026-12": {
       "results_sha256": "c2f61cd0a68791687650b77d5096e7d70410bc65595cc80c08bd2806d8020bbe",
@@ -309,59 +309,75 @@
       "pinned_from": "git 2461c374a9bf"
     },
     "su2-bt-2p1d-transport-lamm-2026/pbc-2026-12": {
-      "results_sha256": "5fa058ba9b9f5a1857e82fe985f61540c7b1b07926ec021f4a27b739fdf1f3a6",
+      "results_sha256": "6dcf420b0d6d8c9d15b629c461f944ffe8357d6b92684158d54f2bcd472aa9de",
       "instance": {
         "circuit_file": "circuit.qasm",
-        "circuit_sha256": "48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+        "circuit_sha256": "d58d2ac19f9a17cf9b4fcfe55ed49309df4de1e31bc990af93c93e88a7652a12",
         "walk_steps": 6,
-        "eps_syn": 0.01
+        "eps_syn": 0.01,
+        "assembly": {
+          "statement": "The file is 6 steps of 10,080 gates and an epilogue of 3,392 gates. Steps 2 to 6 are identical, and step 1 differs from them in the angles of 128 rz gates.",
+          "header_lines": 3,
+          "steps": 6,
+          "lines_per_step": 10080,
+          "first_step_changed_lines": 128,
+          "epilogue_lines": 3392
+        }
       },
       "scenarios_sha256": "599ca691e3d2e9c2464a574aedb93d42bb229a74b603cdb6aa04dad941070399",
-      "pinned_from": "git dc2780647060"
+      "pinned_from": "the files of the run"
     },
     "su2-bt-2p1d-transport-lamm-2026/qdk-2026-12": {
-      "results_sha256": "014678b0852178b720ef0e32e851bd64935864cf34d0a852b3af5a4461bc2cd9",
+      "results_sha256": "afdc447a69073c9a7f389fbd79844af0d3e6d1d4f4327332e1af8adae8751fa5",
       "instance": {
         "circuit_file": "circuit.qasm",
-        "circuit_sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+        "circuit_sha256": "93e6978663dd76e02e05bce3bcf502fdba47256962a62d559641400d66bb9386",
         "walk_steps": 6,
         "eps_syn": 0.01
       },
       "scenarios_sha256": "f09ca95ff13f6cb2fbc410fb6a8f4e35842fedce3a015e7eb7646dd0a10e91f8",
-      "pinned_from": "git dc2780647060"
+      "pinned_from": "the files of the run"
     },
     "su2-bt-2p1d-transport-lamm-2026/qlx-2026-12": {
-      "results_sha256": "8c34a73029d6b34e87c32519089110b9ff26975cbfd2c30f769ba523629650ae",
+      "results_sha256": "9890d1df9e35ea1867d5161ad43e4b1d6ae9d604f72d5ac56af06e7636f7479e",
       "instance": {
         "circuit_file": "circuit.qasm",
-        "circuit_sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+        "circuit_sha256": "93e6978663dd76e02e05bce3bcf502fdba47256962a62d559641400d66bb9386",
         "walk_steps": 6,
         "eps_syn": 0.01
       },
       "scenarios_sha256": "1de8cdc149c3a86bca33f496bf98ee0b4a134a7581158be9696cede93536a173",
-      "pinned_from": "git dc2780647060"
+      "pinned_from": "the files of the run"
     },
     "su2-bt-2p1d-transport-lamm-2026/tour-de-gross-2026-12": {
-      "results_sha256": "e7d2622e354837144aa813bd6519d23ef7f6448b5dfc29c95787e8f21af9a618",
+      "results_sha256": "346109ae8f57c71f638697b3a6d29c9e39ebf1acea61c7d30ab0e7e926c4bf78",
       "instance": {
         "circuit_file": "circuit.qasm",
-        "circuit_sha256": "48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+        "circuit_sha256": "d58d2ac19f9a17cf9b4fcfe55ed49309df4de1e31bc990af93c93e88a7652a12",
         "walk_steps": 6,
-        "eps_syn": 0.01
+        "eps_syn": 0.01,
+        "assembly": {
+          "statement": "The file is 6 steps of 10,080 gates and an epilogue of 3,392 gates. Steps 2 to 6 are identical, and step 1 differs from them in the angles of 128 rz gates.",
+          "header_lines": 3,
+          "steps": 6,
+          "lines_per_step": 10080,
+          "first_step_changed_lines": 128,
+          "epilogue_lines": 3392
+        }
       },
       "scenarios_sha256": "e8d9e1cf1261b08f21f1df70d8db30366605ca1dec988cfdb6ac4475eb20a5ab",
-      "pinned_from": "git dc2780647060"
+      "pinned_from": "the files of the run"
     },
     "su2-bt-2p1d-transport-lamm-2026/vendor-tables-2026-12": {
-      "results_sha256": "5a9e85c3599548405bf5bc2e00fe185897d098f46ae1bff27f5181fb2c782ea4",
+      "results_sha256": "0380a071311ae4605c84ee94a1cc7118976c963a3ae18235589b2c360e893755",
       "instance": {
         "circuit_file": "circuit.qasm",
-        "circuit_sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+        "circuit_sha256": "93e6978663dd76e02e05bce3bcf502fdba47256962a62d559641400d66bb9386",
         "walk_steps": 6,
         "eps_syn": 0.01
       },
       "scenarios_sha256": "482c872a3b9c508beb019777353b92dba6159d76b3625c12f4bf610bd2ef546b",
-      "pinned_from": "git dc2780647060"
+      "pinned_from": "the files of the run"
     }
   }
 }

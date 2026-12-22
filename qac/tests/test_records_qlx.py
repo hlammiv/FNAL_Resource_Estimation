@@ -7,10 +7,15 @@ container image (`python -m qac.registry execute --reproduction qlx-2026-12`).
 Every record holds the script of today, which corrects the qubits QLX loses after a gadget on
 two or three qubits (qac/reproduce_qlx.py). All five were run with it on a 32-core workstation
 without docker, on the files of the image outside the container (qac/bin/qlx-python). The
-figures of a scenario are the corrected ones, and `tool_counts` holds those of QLX as shipped.
-For the Ch. 7 record the latter are pinned here to the results it held before the correction. The
-records of Chs. 2, 4 and 5 were run again on their measured files on 2026-12-20, and their pins
-are the as-shipped figures of those runs, which have no earlier result.
+figures of a scenario are the corrected ones. Those of QLX as shipped are in qac/side_runs.json,
+from runs of the same script with QLX_AS_SHIPPED=1. For the Ch. 7 record they are pinned here to
+the results it held before the correction. The records of Chs. 2 and 4 were run on their
+measured files on 2026-12-20, and their pins are the as-shipped figures of those runs, which
+have no earlier result. The Ch. 5 pins are those of the second-order circuit, from a side run of
+2026-12-22.
+
+The script places the tasks of the scheduler itself, with the rule of QLX's list scheduler, and
+every record holds how much of that was checked against QLX in its run.
 """
 
 import hashlib
@@ -36,8 +41,8 @@ OLDER = ("scalar-de-sitter-step-lamm-2026",)
 # (physical qubits, seconds per shot, code distance, "n×CCZ, m×T") from the pinned image with the
 # correction of the script, in the order of Q.IDS.
 PINNED = {
-    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.22788, 17, "2×CCZ, 8×T"), (246600, 276.516, 17, "2×CCZ, 8×T"),
-                                        (128328, 276.516, 11, "2×CCZ, 8×T")],
+    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.24901, 17, "2×CCZ, 8×T"), (241408, 277.379, 17, "3×CCZ, 7×T"),
+                                        (123136, 277.379, 11, "3×CCZ, 7×T")],
     "four-nucleon-correlator-lamm-2026": [(84412, 0.078126, 13, "1×CCZ, 9×T"), (72952, 79.381, 13, "1×CCZ, 9×T"),
                                           (60280, 79.381, 9, "1×CCZ, 9×T")],
     "scalar-de-sitter-step-lamm-2026": [(275448, 0.22033, 17, "10×T"), (275448, 220.33, 17, "10×T"),
@@ -49,12 +54,12 @@ PINNED = {
 }
 # The same for QLX as shipped. For the Ch. 7 record these are the results it held before the
 # correction, from a run of the earlier script inside the container. The Ch. 3 circuit changed with
-# the ruling of 2026-12-19 after those runs, and the records of Chs. 2, 4 and 5 run measured files
-# since 2026-12-20. Their rows are the as-shipped figures of the runs on the new circuits, which
-# have no earlier result.
+# the ruling of 2026-12-19 after those runs, the records of Chs. 2, 4 and 5 run measured files
+# since 2026-12-20, and the Ch. 5 circuit is second order since 2026-12-22. Their rows are the
+# as-shipped figures of the runs on the new circuits, which have no earlier result.
 AS_SHIPPED = {
-    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.227844, 17, "2×CCZ, 8×T"), (246600, 276.492, 17, "2×CCZ, 8×T"),
-                                        (128328, 276.492, 11, "2×CCZ, 8×T")],
+    "su2-bt-2p1d-transport-lamm-2026": [(269520, 0.248884, 17, "2×CCZ, 8×T"), (241408, 277.254, 17, "3×CCZ, 7×T"),
+                                        (123136, 277.254, 11, "3×CCZ, 7×T")],
     "four-nucleon-correlator-lamm-2026": [(84412, 0.078125, 13, "1×CCZ, 9×T"), (72952, 79.375, 13, "1×CCZ, 9×T"),
                                           (60280, 79.375, 9, "1×CCZ, 9×T")],
     "scalar-de-sitter-step-lamm-2026": [(275448, 0.220328, 17, "10×T"), (275448, 220.328, 17, "10×T"),
@@ -66,7 +71,7 @@ AS_SHIPPED = {
 }
 # Failure probability of QLX as shipped in the results the records held before, same order.
 AS_SHIPPED_ERROR = {
-    "su2-bt-2p1d-transport-lamm-2026": [0.0030872450921760005, 0.003343707070800001, 0.0021678280859946217],
+    "su2-bt-2p1d-transport-lamm-2026": [0.0032882596025024004, 0.003437593821920001, 0.0022582693763642755],
     "four-nucleon-correlator-lamm-2026": [0.009298274841984, 0.0094332165872, 0.0015185473236872388],
     "scalar-de-sitter-step-lamm-2026": [0.0033358332600000005, 0.0033358332600000005, 0.008812566906080208],
     "logdet-staggered-lamm-2026": [0.0020290547681664005, 0.00237788043312, 0.007403200687522698],
@@ -75,12 +80,16 @@ AS_SHIPPED_ERROR = {
 # (tasks scheduled as shipped, tasks required, state injections scheduled as shipped, states,
 #  gates in the gate term as shipped, gates of the circuit). The same in every scenario.
 TASKS = {
-    "su2-bt-2p1d-transport-lamm-2026": (188943, 218304, 51474, 61440, 73719, 98592),
+    "su2-bt-2p1d-transport-lamm-2026": (202769, 236960, 52431, 65152, 82410, 110176),
     "four-nucleon-correlator-lamm-2026": (62560, 66127, 24268, 24512, 13998, 17321),
     "scalar-de-sitter-step-lamm-2026": (116586, 154368, 36447, 73344, 8842, 9984),
     "logdet-staggered-lamm-2026": (37467, 40155, 9660, 9744, 18137, 20741),
     "he4-dipole-hadamard-lamm-2026": (134513, 149641, 12159, 13156, 109900, 125027),
 }
+
+
+# QLX as shipped on the circuits of the records, from qac/side_runs.json.
+SIDE = json.loads((R.HERE / "side_runs.json").read_text(encoding="utf-8"))["qlx"]["as_shipped"]["records"]
 
 
 def sha(path):
@@ -261,10 +270,10 @@ def test_feed_forward_is_recorded(inst, results, circuit):
 
 CORRECTED_KEYS = {"magic_state_count", "required_tasks", "scheduled_tasks", "scheduled_state_productions",
                   "scheduled_state_injections", "scheduled_product_measurements", "code_cycles", "gate_term_gates"}
-AS_SHIPPED_KEYS = {"as_shipped_scheduled_tasks", "as_shipped_gate_term_gates", "as_shipped_scheduled_state_productions",
-                   "as_shipped_scheduled_state_injections", "as_shipped_scheduled_product_measurements",
-                   "as_shipped_code_distance", "as_shipped_physical_qubits", "as_shipped_code_cycles",
-                   "as_shipped_runtime_seconds", "as_shipped_achieved_error"}
+CHECK_KEYS = {"entries_checked_against_tool", "placements_checked_against_tool"}
+AS_SHIPPED_KEYS = {"scheduled_tasks", "gate_term_gates", "scheduled_state_productions", "scheduled_state_injections",
+                   "scheduled_product_measurements", "code_distance", "physical_qubits", "code_cycles",
+                   "runtime_seconds", "achieved_error"}
 
 
 def test_every_task_is_scheduled(inst, results, circuit):
@@ -278,7 +287,7 @@ def test_every_task_is_scheduled(inst, results, circuit):
         counts = p["tool_counts"]
         ladder = p["t_states_per_rotation"]
         states = logical["ccz_count"] + logical["t_count"] + ladder * logical["rotation_count"]
-        assert set(counts) == CORRECTED_KEYS | AS_SHIPPED_KEYS | set(X.classical_control(ops))
+        assert set(counts) == CORRECTED_KEYS | CHECK_KEYS | set(X.classical_control(ops))
         assert counts["magic_state_count"] == counts["scheduled_state_injections"] == counts["scheduled_state_productions"] == states
         required = dict.fromkeys(X.required_tasks([], ladder), 0)
         gates = 0
@@ -296,46 +305,74 @@ def test_every_task_is_scheduled(inst, results, circuit):
         assert (f"the schedule holds all {counts['required_tasks']} tasks that the gates and measurements of the circuit "
                 f"require, {states} injections of a T or CCZ state among them") in text_
         assert f"summed over all {gates} gates, preparations and measurements of the circuit" in text_
+        assert "As shipped" not in text_
+
+
+def test_placement_was_checked_against_the_tool(inst, results, circuit):
+    """The script places the tasks itself (`placements`). In the run of every scenario QLX's own
+    loop gave the same schedule for the smallest piece, entry by entry, and QLX's enumeration the
+    same placement wherever it was compared. The counts are those of the record."""
+    text, ops, parts = circuit
+    for p, spec in zip(results["physical"], Q.SCENARIOS):
+        counts, ladder = p["tool_counts"], p["t_states_per_rotation"]
+        planned = X.plan(parts, ladder, spec["max_tasks_per_piece"])
+        sizes = [sum(X.required_tasks(piece, ladder).values()) for piece, _ in planned]
+        piece = planned[min(range(len(planned)), key=sizes.__getitem__)][0]
+        required = X.required_tasks(piece, ladder)
+        # The schedule of the smallest piece holds its required tasks and entries that are no task
+        # of a gate: a barrier with each transversal CX, three entries that set up each qubit, and
+        # one entry for each measurement with feed-forward and each conditioned gate. A final
+        # readout adds two.
+        n_qubits = results["logical"]["num_qubits"]
+        entries = (min(sizes) + required["fabric.transversal_cx"] + 3 * n_qubits + required["fabric.measure_product"]
+                   + sum(1 for op in piece if X.conditioned(op)))
+        assert 0 <= counts["entries_checked_against_tool"] - entries <= 2 * required["fabric.mz"]
+        assert 0 < counts["placements_checked_against_tool"] < counts["required_tasks"] / X.SOLVER_CHECK
+        assert p["synthesis"].endswith(
+            "The tasks are placed by this script with the rule of QLX's list scheduler. QLX's own loop gives the same "
+            f"schedule for one piece of {counts['entries_checked_against_tool']} tasks, and QLX's enumeration of the patch "
+            f"slots the same placement in each of the {counts['placements_checked_against_tool']} cases compared")
 
 
 def test_as_shipped_figures_are_those_of_the_earlier_results(inst, results):
-    """What the script records for QLX as shipped, from the same run, is what the records held
-    before the correction: distance, qubits, run time and failure probability, to the last digit."""
+    """What a run of the script with QLX_AS_SHIPPED=1 records for QLX as shipped, kept in
+    qac/side_runs.json, is what the records held before the correction: distance, qubits, run
+    time and failure probability, to the last digit. The side run is of the record's circuit."""
     assert len(AS_SHIPPED[inst.slug]) == len(Q.SCENARIOS)
+    side = SIDE[inst.slug]
+    assert side["circuit_sha256"] == results["inputs"]["sha256"] and list(side["scenarios"]) == list(Q.IDS)
     tasks, required, injections, states, gates, all_gates = TASKS[inst.slug]
     for p, (qubits, seconds, distance, factories), error in zip(results["physical"], AS_SHIPPED[inst.slug], AS_SHIPPED_ERROR[inst.slug]):
-        counts = p["tool_counts"]
-        assert (counts["as_shipped_physical_qubits"], counts["as_shipped_code_distance"]) == (qubits, distance), p["scenario_id"]
-        assert counts["as_shipped_runtime_seconds"] == pytest.approx(seconds, rel=1e-12)
-        assert counts["as_shipped_achieved_error"] == pytest.approx(error, rel=1e-12)
-        assert counts["as_shipped_code_cycles"] * p["code"]["cycle_time_ns"] / 1e9 == pytest.approx(seconds, rel=1e-12)
+        counts, shipped = p["tool_counts"], side["scenarios"][p["scenario_id"]]
+        assert set(shipped) == AS_SHIPPED_KEYS
+        assert (shipped["physical_qubits"], shipped["code_distance"]) == (qubits, distance), p["scenario_id"]
+        assert shipped["runtime_seconds"] == pytest.approx(seconds, rel=1e-12)
+        assert shipped["achieved_error"] == pytest.approx(error, rel=1e-12)
+        assert shipped["code_cycles"] * p["code"]["cycle_time_ns"] / 1e9 == pytest.approx(seconds, rel=1e-12)
         assert p["factories"] == factories                              # the split of the factories does not depend on the schedule
         # as shipped: every state is produced, some injections and other tasks are missing
-        assert (counts["as_shipped_scheduled_tasks"], counts["required_tasks"]) == (tasks, required)
-        assert (counts["as_shipped_scheduled_state_injections"], counts["magic_state_count"]) == (injections, states)
-        assert (counts["as_shipped_gate_term_gates"], counts["gate_term_gates"]) == (gates, all_gates)
-        assert counts["as_shipped_scheduled_state_productions"] == states
+        assert (shipped["scheduled_tasks"], counts["required_tasks"]) == (tasks, required)
+        assert (shipped["scheduled_state_injections"], counts["magic_state_count"]) == (injections, states)
+        assert (shipped["gate_term_gates"], counts["gate_term_gates"]) == (gates, all_gates)
+        assert shipped["scheduled_state_productions"] == states
         assert tasks < required and injections < states and gates < all_gates
-        assert counts["as_shipped_scheduled_product_measurements"] <= counts["scheduled_product_measurements"]
+        assert shipped["scheduled_product_measurements"] <= counts["scheduled_product_measurements"]
         # the correction adds tasks: the schedule is no shorter and the failure probability no lower
-        assert counts["code_cycles"] >= counts["as_shipped_code_cycles"]
-        assert p["achieved_error"] > counts["as_shipped_achieved_error"] or p["code"]["distance"] > distance
-        assert (f"As shipped, the scheduler holds {tasks} of the tasks and {injections} of the injections, the gate count "
-                f"holds {gates} gates, and the script then selects distance {distance} with {qubits} physical qubits, "
-                f"{counts['as_shipped_code_cycles']} code cycles and a failure probability of {error:.3g}") in p["synthesis"]
+        assert counts["code_cycles"] >= shipped["code_cycles"]
+        assert p["achieved_error"] > shipped["achieved_error"] or p["code"]["distance"] > distance
 
 
 def test_readme_states_both(inst, results):
     """The table of qac/README.md holds, for every scenario, the figures as shipped and corrected."""
     readme = (R.HERE / "README.md").read_text(encoding="utf-8")
     for p in results["physical"]:
-        c = p["tool_counts"]
-        row = (f"| `{inst.slug}` | `{p['scenario_id']}` | {c['as_shipped_code_cycles']:,} | {c['code_cycles']:,} "
-               f"| {c['as_shipped_code_distance']} | {p['code']['distance']} "
-               f"| {c['as_shipped_physical_qubits']:,} | {p['physical_qubits']:,} "
-               f"| {c['as_shipped_achieved_error']:.3g} | {p['achieved_error']:.3g} "
-               f"| {c['as_shipped_scheduled_tasks']:,} of {c['required_tasks']:,} "
-               f"| {c['as_shipped_scheduled_state_injections']:,} of {c['magic_state_count']:,} |")
+        c, s = p["tool_counts"], SIDE[inst.slug]["scenarios"][p["scenario_id"]]
+        row = (f"| `{inst.slug}` | `{p['scenario_id']}` | {s['code_cycles']:,} | {c['code_cycles']:,} "
+               f"| {s['code_distance']} | {p['code']['distance']} "
+               f"| {s['physical_qubits']:,} | {p['physical_qubits']:,} "
+               f"| {s['achieved_error']:.3g} | {p['achieved_error']:.3g} "
+               f"| {s['scheduled_tasks']:,} of {c['required_tasks']:,} "
+               f"| {s['scheduled_state_injections']:,} of {c['magic_state_count']:,} |")
         assert row in readme, row
 
 

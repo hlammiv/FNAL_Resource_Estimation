@@ -31,7 +31,9 @@ For a circuit with two variants instance.json also holds
     parameters.circuit_variant        the name of the file's variant in its circuit directory
     assembly                          for an assembled circuit: the manifest, the assembly, one
                                       sentence on its relation to the directory's headline circuit,
-                                      and where the steps begin and end in circuit.qasm
+                                      and where the steps begin and end in circuit.qasm. For the
+                                      unitary Ch. 5 file, which is committed whole: one sentence
+                                      and where its steps begin and end
     record_circuit                    for a unitary run: checksum and source of the record's circuit
     fold_over_record_circuit          for a unitary run: T gates of this file over T gates of the
                                       record's circuit, both folded from counts.json
@@ -101,6 +103,13 @@ def staged_instance(inst: I.Instance, repro: dict) -> dict:
             "lines_per_step": entry["unit_gates"],
             "first_step_changed_lines": len(spec["first_step_replace"]),
             "epilogue_lines": len(spec["epilogue"]),
+        }
+    elif variant == "unitary" and inst.unitary_layout is not None:
+        steps, per, changed, tail = inst.unitary_layout
+        instance["assembly"] = {
+            "statement": I.layout_statement(inst),
+            "header_lines": 3, "steps": steps, "lines_per_step": per,
+            "first_step_changed_lines": changed, "epilogue_lines": tail,
         }
     if variant == "unitary":
         instance["record_circuit"] = {

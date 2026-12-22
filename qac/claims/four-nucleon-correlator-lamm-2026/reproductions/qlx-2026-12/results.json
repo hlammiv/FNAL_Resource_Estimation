@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "four-nucleon-correlator-lamm-2026",
   "reproduction_id": "qlx-2026-12",
-  "generated_at": "2026-12-20T23:41:48+00:00",
+  "generated_at": "2026-12-22T08:10:04+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -68,7 +68,7 @@
         "cycle_time_ns": 1000
       },
       "factories": "1\u00d7CCZ, 9\u00d7T",
-      "synthesis": "repeat-until-success T ladders of 19 T gates per rotation; catalysed CCZ factories at distances 15 and 27; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 3 consecutive pieces. The 1120 measurements with feed-forward are non-destructive Z measurements. The 2240 classically controlled Clifford gates are scheduled on every outcome, in 1120 blocks, with no wait for the outcome and no reaction time. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 66127 tasks that the gates and measurements of the circuit require, 24512 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 17321 gates, preparations and measurements of the circuit. As shipped, the scheduler holds 62560 of the tasks and 24268 of the injections, the gate count holds 13998 gates, and the script then selects distance 13 with 84412 physical qubits, 78125 code cycles and a failure probability of 0.0093",
+      "synthesis": "repeat-until-success T ladders of 19 T gates per rotation; catalysed CCZ factories at distances 15 and 27; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 3 consecutive pieces. The 1120 measurements with feed-forward are non-destructive Z measurements. The 2240 classically controlled Clifford gates are scheduled on every outcome, in 1120 blocks, with no wait for the outcome and no reaction time. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 66127 tasks that the gates and measurements of the circuit require, 24512 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 17321 gates, preparations and measurements of the circuit. The tasks are placed by this script with the rule of QLX's list scheduler. QLX's own loop gives the same schedule for one piece of 23162 tasks, and QLX's enumeration of the patch slots the same placement in each of the 107 cases compared",
       "physical_qubits": 84412,
       "compute_qubits": 24264,
       "factory_qubits": 60148,
@@ -90,16 +90,8 @@
         "scheduled_product_measurements": 1120,
         "code_cycles": 78126,
         "gate_term_gates": 17321,
-        "as_shipped_scheduled_tasks": 62560,
-        "as_shipped_gate_term_gates": 13998,
-        "as_shipped_scheduled_state_productions": 24512,
-        "as_shipped_scheduled_state_injections": 24268,
-        "as_shipped_scheduled_product_measurements": 1120,
-        "as_shipped_code_distance": 13,
-        "as_shipped_physical_qubits": 84412,
-        "as_shipped_code_cycles": 78125,
-        "as_shipped_runtime_seconds": 0.078125,
-        "as_shipped_achieved_error": 0.009298274841984
+        "entries_checked_against_tool": 23162,
+        "placements_checked_against_tool": 107
       }
     },
     {
@@ -118,7 +110,7 @@
         "cycle_time_ns": 1000000
       },
       "factories": "1\u00d7CCZ, 9\u00d7T",
-      "synthesis": "repeat-until-success T ladders of 19 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 3 consecutive pieces. The 1120 measurements with feed-forward are non-destructive Z measurements. The 2240 classically controlled Clifford gates are scheduled on every outcome, in 1120 blocks, with no wait for the outcome and no reaction time. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 66127 tasks that the gates and measurements of the circuit require, 24512 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 17321 gates, preparations and measurements of the circuit. As shipped, the scheduler holds 62560 of the tasks and 24268 of the injections, the gate count holds 13998 gates, and the script then selects distance 13 with 72952 physical qubits, 79375 code cycles and a failure probability of 0.00943",
+      "synthesis": "repeat-until-success T ladders of 19 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 3 consecutive pieces. The 1120 measurements with feed-forward are non-destructive Z measurements. The 2240 classically controlled Clifford gates are scheduled on every outcome, in 1120 blocks, with no wait for the outcome and no reaction time. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 66127 tasks that the gates and measurements of the circuit require, 24512 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 17321 gates, preparations and measurements of the circuit. The tasks are placed by this script with the rule of QLX's list scheduler. QLX's own loop gives the same schedule for one piece of 23162 tasks, and QLX's enumeration of the patch slots the same placement in each of the 107 cases compared",
       "physical_qubits": 72952,
       "compute_qubits": 24264,
       "factory_qubits": 48688,
@@ -140,16 +132,8 @@
         "scheduled_product_measurements": 1120,
         "code_cycles": 79381,
         "gate_term_gates": 17321,
-        "as_shipped_scheduled_tasks": 62560,
-        "as_shipped_gate_term_gates": 13998,
-        "as_shipped_scheduled_state_productions": 24512,
-        "as_shipped_scheduled_state_injections": 24268,
-        "as_shipped_scheduled_product_measurements": 1120,
-        "as_shipped_code_distance": 13,
-        "as_shipped_physical_qubits": 72952,
-        "as_shipped_code_cycles": 79375,
-        "as_shipped_runtime_seconds": 79.375,
-        "as_shipped_achieved_error": 0.0094332165872
+        "entries_checked_against_tool": 23162,
+        "placements_checked_against_tool": 107
       }
     },
     {
@@ -168,7 +152,7 @@
         "cycle_time_ns": 1000000
       },
       "factories": "1\u00d7CCZ, 9\u00d7T",
-      "synthesis": "repeat-until-success T ladders of 19 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 3 consecutive pieces. The 1120 measurements with feed-forward are non-destructive Z measurements. The 2240 classically controlled Clifford gates are scheduled on every outcome, in 1120 blocks, with no wait for the outcome and no reaction time. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 66127 tasks that the gates and measurements of the circuit require, 24512 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 17321 gates, preparations and measurements of the circuit. As shipped, the scheduler holds 62560 of the tasks and 24268 of the injections, the gate count holds 13998 gates, and the script then selects distance 9 with 60280 physical qubits, 79375 code cycles and a failure probability of 0.00152",
+      "synthesis": "repeat-until-success T ladders of 19 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 3 consecutive pieces. The 1120 measurements with feed-forward are non-destructive Z measurements. The 2240 classically controlled Clifford gates are scheduled on every outcome, in 1120 blocks, with no wait for the outcome and no reaction time. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 66127 tasks that the gates and measurements of the circuit require, 24512 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 17321 gates, preparations and measurements of the circuit. The tasks are placed by this script with the rule of QLX's list scheduler. QLX's own loop gives the same schedule for one piece of 23162 tasks, and QLX's enumeration of the patch slots the same placement in each of the 107 cases compared",
       "physical_qubits": 60280,
       "compute_qubits": 11592,
       "factory_qubits": 48688,
@@ -190,16 +174,8 @@
         "scheduled_product_measurements": 1120,
         "code_cycles": 79381,
         "gate_term_gates": 17321,
-        "as_shipped_scheduled_tasks": 62560,
-        "as_shipped_gate_term_gates": 13998,
-        "as_shipped_scheduled_state_productions": 24512,
-        "as_shipped_scheduled_state_injections": 24268,
-        "as_shipped_scheduled_product_measurements": 1120,
-        "as_shipped_code_distance": 9,
-        "as_shipped_physical_qubits": 60280,
-        "as_shipped_code_cycles": 79375,
-        "as_shipped_runtime_seconds": 79.375,
-        "as_shipped_achieved_error": 0.0015185473236872388
+        "entries_checked_against_tool": 23162,
+        "placements_checked_against_tool": 107
       }
     }
   ]

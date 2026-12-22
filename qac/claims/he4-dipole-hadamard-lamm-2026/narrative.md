@@ -85,26 +85,12 @@ hands a logical qubit to a gate as a patch and its syndrome record. After a gate
 qubits its scheduler and its count of gates lose the later qubits of that gate, and later gates on
 them get no task. The script pairs the values by type, and the schedule then holds all
 {{ reproductions.2.results.physical.0.tool_counts.required_tasks | n }} tasks that the
-circuit requires. As shipped it holds
-{{ reproductions.2.results.physical.0.tool_counts.as_shipped_scheduled_tasks | n }} of them,
-with {{ reproductions.2.results.physical.0.tool_counts.as_shipped_scheduled_state_injections | n }}
-of the {{ reproductions.2.results.physical.0.tool_counts.magic_state_count | n }} injections
-of a magic state. As shipped the script selects code distances
-{{ reproductions.2.results.physical.0.tool_counts.as_shipped_code_distance }}, {{ reproductions.2.results.physical.1.tool_counts.as_shipped_code_distance }} and
-{{ reproductions.2.results.physical.2.tool_counts.as_shipped_code_distance }} for the three rows, with
-{{ reproductions.2.results.physical.0.tool_counts.as_shipped_physical_qubits | n }},
-{{ reproductions.2.results.physical.1.tool_counts.as_shipped_physical_qubits | n }} and
-{{ reproductions.2.results.physical.2.tool_counts.as_shipped_physical_qubits | n }} physical qubits,
-run times per shot of {{ reproductions.2.results.physical.0.tool_counts.as_shipped_runtime_seconds | g }},
-{{ reproductions.2.results.physical.1.tool_counts.as_shipped_runtime_seconds | g }} and
-{{ reproductions.2.results.physical.2.tool_counts.as_shipped_runtime_seconds | g }} s and failure probabilities of
-{{ reproductions.2.results.physical.0.tool_counts.as_shipped_achieved_error | g }},
-{{ reproductions.2.results.physical.1.tool_counts.as_shipped_achieved_error | g }} and
-{{ reproductions.2.results.physical.2.tool_counts.as_shipped_achieved_error | g }}. With the correction the failure
-probabilities are {{ reproductions.2.results.physical.0.achieved_error | g }},
-{{ reproductions.2.results.physical.1.achieved_error | g }} and
-{{ reproductions.2.results.physical.2.achieved_error | g }}, and the table above gives the rest.
-`results.json` holds both sets of figures for every row. NVIDIA has not reviewed the correction.
+circuit requires. As shipped it holds 134,513 of them, with
+12,159 of the
+{{ reproductions.2.results.physical.0.tool_counts.magic_state_count | n }} injections of a
+magic state. The figures of this record are the corrected ones. Those the script selects with QLX
+as shipped are in `qac/side_runs.json` of the source repository, from a run of the same script.
+NVIDIA has not reviewed the correction.
 
 The file has mid-circuit measurements with feed-forward. QLX takes them as non-destructive measurements and schedules each classically controlled gate on every outcome, with no wait for the outcome. Its run time is thus a lower figure for a machine that must wait.
 
@@ -160,7 +146,7 @@ scenario it is built from T states. QLX needs
 {{ reproductions.2.results.physical.0.code.distance }}, of which
 {{ reproductions.2.results.physical.0.factory_qubits | n }} are in the factories.
 
-On the two-gross code the compiler needs {{ reproductions.3.results.physical.0.physical_qubits | n }} physical qubits at the same error rate and {{ reproductions.3.results.physical.0.runtime_seconds | g }} s per shot, for the unitary variant of the circuit. The architecture has one T factory, and every T gate is a measurement across the modules that takes several thousand physical operations. The surface-code estimates use many factories and far more qubits. For this circuit the run time is nearly the same at the two error rates, where every other record of this set is 1.9 to 3.7 times faster at the lower one. The compiled circuit has 58 measurements inside a module per T injection, and the other records have at most 11. A trace of the compiled instructions gives the cause. Qiskit moves the Clifford gates to the end of the circuit, and the rotations of the Toffoli gates then carry the CNOT gates before them. They act on 12 qubits on average and touch 3.9 of the 10 modules, where the rotations of the other records act on 1.7 to 3.6 qubits and touch 1.3 to 2.2 modules. The compiler measures every touched module, with 13 measurements per module here. The presets of the tool shorten only the T injection at the lower rate. The injection is made on the module beside the factory while the other modules measure, so it does not set the run time. One module, which holds ten qubits of the ancilla pool, is in 82 percent of the rotations, and its instructions take 87 percent of the run time. Eight other orders of the qubits gave no run that was faster at both error rates. These are figures of side runs and are in no record.
+On the two-gross code the compiler needs {{ reproductions.3.results.physical.0.physical_qubits | n }} physical qubits at the same error rate and {{ reproductions.3.results.physical.0.runtime_seconds | g }} s per shot, for the unitary variant of the circuit. The architecture has one T factory, and every T gate is a measurement across the modules that takes several thousand physical operations. The surface-code estimates use many factories and far more qubits. For this circuit the run time is nearly the same at the two error rates, where every other record of this set is 1.9 to 3.7 times faster at the lower one. The compiled circuit has 58 measurements inside a module per T injection, and the other records have at most 12. A trace of the compiled instructions gives the cause. Qiskit moves the Clifford gates to the end of the circuit, and the rotations of the Toffoli gates then carry the CNOT gates before them. They act on 12 qubits on average and touch 3.9 of the 10 modules, where the rotations of the other records act on 1.7 to 3.6 qubits and touch 1.3 to 2.2 modules. The compiler measures every touched module, with 13 measurements per module here. The presets of the tool shorten only the T injection at the lower rate. The injection is made on the module beside the factory while the other modules measure, so it does not set the run time. One module, which holds ten qubits of the ancilla pool, is in 82 percent of the rotations, and its instructions take 87 percent of the run time. Eight other orders of the qubits gave no run that was faster at both error rates. These are figures of side runs and are in no record.
 
 With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
 {{ reproductions.0.results.physical.1.runtime_seconds | g }} s, against {{ reproductions.1.results.physical.0.runtime_seconds | g }} s
@@ -191,15 +177,14 @@ The second command reruns the script and reports any difference from the committ
 The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs on the QLX alpha
 container image, which NVIDIA distributes and which is not part of the record. `results.json`
 records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. This run used the files of that image outside the
-container, after a check of their checksum. The script schedules every piece twice, as shipped and
-corrected, and took {{ reproductions.2.run.duration_seconds | hours }} on one core of a
-32-core workstation.
+container, after a check of their checksum. The script took
+{{ reproductions.2.run.duration_seconds | hours }} on a 32-core workstation.
 
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The
 script takes about {{ reproductions.3.run.duration_seconds | n }} seconds.
 
-The PBC reproduction, `reproductions/pbc-2026-12/reproduce.py`, needs Python 3.13 with the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit `b88d53ff0a26`. The run in `run.json` compiled three pieces at a time and took {{ reproductions.0.run.duration_seconds | hours }} on a 32-core workstation. The stage times of that run add up to 2.2 hours, which is the serial time on one machine. The sum is from the timing log of the run. It is in `qac/side_runs.json` of the source repository and not in the record.
+The PBC reproduction, `reproductions/pbc-2026-12/reproduce.py`, needs Python 3.13 with the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit `b88d53ff0a26`. The run in `run.json` compiled eight pieces at a time and took {{ reproductions.0.run.duration_seconds | hours }} on a 32-core workstation. The stage times of that run add up to 13.3 minutes, which is the serial time on one machine. The sum is from the timing log of the run. It is in `qac/side_runs.json` of the source repository and not in the record.
 
 The cost table, `reproductions/vendor-tables-2026-12/reproduce.py`, needs the Python standard
 library only.

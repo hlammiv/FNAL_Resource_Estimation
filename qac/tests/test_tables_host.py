@@ -36,7 +36,7 @@ ABOVE_BUDGET = {"scalar-bubble-6x6-lamm-2026"}
 # Runs of the records with two files, all on the measured file: T gates, syndrome extraction
 # cycles, seconds per shot, failure estimate, measurements with feed-forward, conditioned gates.
 RUNS = {
-    "su2-bt-2p1d-transport-lamm-2026": (83255, 699825, 3877.0305, 0.0072326920300000005, 7680, 15360),
+    "su2-bt-2p1d-transport-lamm-2026": (90469, 760464, 4212.97056, 0.0078593949776, 8832, 17664),
     "four-nucleon-correlator-lamm-2026": (27748, 233244, 1292.17176, 0.0024105657296, 1120, 2240),
     "logdet-staggered-lamm-2026": (16526, 138915, 769.5891, 0.0014356763859999999, 2352, 4704),
     "he4-dipole-hadamard-lamm-2026": (51224, 430579, 2385.40766, 0.0044500112436, 12691, 25382),

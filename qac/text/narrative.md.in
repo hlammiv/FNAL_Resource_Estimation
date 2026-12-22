@@ -100,26 +100,12 @@ hands a logical qubit to a gate as a patch and its syndrome record. After a gate
 qubits its scheduler and its count of gates lose the later qubits of that gate, and later gates on
 them get no task. The script pairs the values by type, and the schedule then holds all
 {{ reproductions.[[i_qlx]].results.physical.0.tool_counts.required_tasks | n }} tasks that the
-circuit requires. As shipped it holds
-{{ reproductions.[[i_qlx]].results.physical.0.tool_counts.as_shipped_scheduled_tasks | n }} of them,
-with {{ reproductions.[[i_qlx]].results.physical.0.tool_counts.as_shipped_scheduled_state_injections | n }}
-of the {{ reproductions.[[i_qlx]].results.physical.0.tool_counts.magic_state_count | n }} injections
-of a magic state. As shipped the script selects code distances
-{{ reproductions.[[i_qlx]].results.physical.0.tool_counts.as_shipped_code_distance }}, {{ reproductions.[[i_qlx]].results.physical.1.tool_counts.as_shipped_code_distance }} and
-{{ reproductions.[[i_qlx]].results.physical.2.tool_counts.as_shipped_code_distance }} for the three rows, with
-{{ reproductions.[[i_qlx]].results.physical.0.tool_counts.as_shipped_physical_qubits | n }},
-{{ reproductions.[[i_qlx]].results.physical.1.tool_counts.as_shipped_physical_qubits | n }} and
-{{ reproductions.[[i_qlx]].results.physical.2.tool_counts.as_shipped_physical_qubits | n }} physical qubits,
-run times per shot of {{ reproductions.[[i_qlx]].results.physical.0.tool_counts.as_shipped_runtime_seconds | g }},
-{{ reproductions.[[i_qlx]].results.physical.1.tool_counts.as_shipped_runtime_seconds | g }} and
-{{ reproductions.[[i_qlx]].results.physical.2.tool_counts.as_shipped_runtime_seconds | g }} s and failure probabilities of
-{{ reproductions.[[i_qlx]].results.physical.0.tool_counts.as_shipped_achieved_error | g }},
-{{ reproductions.[[i_qlx]].results.physical.1.tool_counts.as_shipped_achieved_error | g }} and
-{{ reproductions.[[i_qlx]].results.physical.2.tool_counts.as_shipped_achieved_error | g }}. With the correction the failure
-probabilities are {{ reproductions.[[i_qlx]].results.physical.0.achieved_error | g }},
-{{ reproductions.[[i_qlx]].results.physical.1.achieved_error | g }} and
-{{ reproductions.[[i_qlx]].results.physical.2.achieved_error | g }}, and the table above gives the rest.
-`results.json` holds both sets of figures for every row. NVIDIA has not reviewed the correction.
+circuit requires. As shipped it holds [[qlx_as_shipped_tasks]] of them, with
+[[qlx_as_shipped_injections]] of the
+{{ reproductions.[[i_qlx]].results.physical.0.tool_counts.magic_state_count | n }} injections of a
+magic state. The figures of this record are the corrected ones. Those the script selects with QLX
+as shipped are in `qac/side_runs.json` of the source repository, from a run of the same script.
+NVIDIA has not reviewed the correction.
 [[/qlx_section]]
 
 [[+qlx_note]]
@@ -246,9 +232,8 @@ The second command reruns the script and reports any difference from the committ
 The QLX reproduction, `reproductions/[[qlx_reproduction_id]]/reproduce.py`, runs on the QLX alpha
 container image, which NVIDIA distributes and which is not part of the record. `results.json`
 records the image id, `[[qlx_image_id]]`. This run used the files of that image outside the
-container, after a check of their checksum. The script schedules every piece twice, as shipped and
-corrected, and took {{ reproductions.[[i_qlx]].run.duration_seconds | hours }} on one core of a
-32-core workstation.
+container, after a check of their checksum. The script took
+{{ reproductions.[[i_qlx]].run.duration_seconds | hours }} on a 32-core workstation.
 [[/qlx_reproducing]]
 
 The bicycle reproduction, `reproductions/[[bicycle_reproduction_id]]/reproduce.py`, needs Qiskit and

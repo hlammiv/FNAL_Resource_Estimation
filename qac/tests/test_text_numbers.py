@@ -1,4 +1,4 @@
-"""Numbers written out in the sentences of the records of Chs. 3 and 8, against their sources.
+"""Numbers written out in the sentences of the records of Chs. 3, 5 and 8, against their sources.
 
 Most numbers of a record are slots that qac/build_records.py fills, or placeholders that QAC
 renders from results.json. The ones below are typed into qac/text/<slug>.yaml, inside a sentence.
@@ -93,8 +93,10 @@ def bicycle_speedup(inst):
             / scenario(inst, "tour-de-gross-2026-12", "bicycle-two-gross-p1e4")["runtime_seconds"])
 
 
-def pbc_serial_hours(inst):
-    return SIDE["pbc"]["stage_seconds"][inst.slug]["sum_seconds"] / 3600
+def pbc_serial_time(inst):
+    """The sum of the stage times of a PBC run, written as the narrative writes a duration."""
+    seconds = SIDE["pbc"]["stage_seconds"][inst.slug]["sum_seconds"]
+    return f"{seconds / 60:.1f} minutes" if seconds < 3600 else f"{seconds / 3600:.1f} hours"
 
 
 def test_side_runs_file_is_consistent():
@@ -223,7 +225,8 @@ def test_he4_tools():
     assert 0.22 < share < 0.28
     has(HE4, "about a quarter of its logical steps", "about a quarter of the steps of this circuit")
     counts = scenario(HE4, "qlx-2026-12", "qlx-surface-ten-factories")["tool_counts"]
-    made, placed = counts["magic_state_count"], counts["as_shipped_scheduled_state_injections"]
+    shipped = SIDE["qlx"]["as_shipped"]["records"][HE4.slug]["scenarios"]["qlx-surface-ten-factories"]
+    made, placed = counts["magic_state_count"], shipped["scheduled_state_injections"]
     assert made == counts["scheduled_state_injections"] == counts["scheduled_state_productions"]
     has(HE4, f"leaves {made - placed} of the {made:,} state injections of this circuit without a task",
         "With the correction every injection has a task")
@@ -248,9 +251,9 @@ def test_he4_tools():
         f"A period of 50 cycles gives {p50:.1f} times the makespan and a period of 100 cycles {p100:.1f} times")
     stages = SIDE["pbc"]["stage_seconds"][HE4.slug]
     has(HE4, f"compiled {WORDS[stages['workers']]} pieces at a time. The stage times of that run add up to "
-             f"{pbc_serial_hours(HE4):.1f} hours",
+             f"{pbc_serial_time(HE4)}",
         f"compiled {WORDS[stages['workers']]} pieces at a time and took",
-        f"that run add up to {pbc_serial_hours(HE4):.1f} hours, which is the serial time on one machine. The sum is from")
+        f"that run add up to {pbc_serial_time(HE4)}, which is the serial time on one machine. The sum is from")
 
 
 def test_he4_qlx_notes():
@@ -433,7 +436,8 @@ def test_bubble_circuit_and_qdk(inst):
         f"the script gave a factory term of {SIDE['qlx']['corrected_script_up_to_the_stop'][inst.slug]['corrected']['p_factory']:.3f} "
         "for the whole circuit at the first listed distance, as shipped and corrected alike",
         "The run used the corrected script",
-        "The directory holds the script of today. It differs from the script that was run only in the fold",
+        "The directory holds the script of today. Since the run the script folds the counts at four T gates per Toffoli",
+        "None of this enters the factory term, on which the run stopped",
         SIDE["qlx"]["stopped_runs"]["message"])
 
 
@@ -494,19 +498,18 @@ def test_bubble_pbc(inst):
     stages = SIDE["pbc"]["stage_seconds"][inst.slug]
     if stages["workers"] == 1:
         has(inst, "compiled one piece at a time, so its duration is the serial time on one machine. The stage times of "
-                  f"that run add up to {pbc_serial_hours(inst):.1f} hours",
+                  f"that run add up to {pbc_serial_time(inst)}",
             "compiled one piece at a time and took", "which is the\n  serial time on one machine".replace("\n  ", " "))
     else:
         has(inst, f"compiled {WORDS[stages['workers']]} pieces at a time. The stage times of that run add up to "
-                  f"{pbc_serial_hours(inst):.1f} hours",
+                  f"{pbc_serial_time(inst)}",
             f"compiled {WORDS[stages['workers']]} pieces at a time and took",
-            f"that run add up to {pbc_serial_hours(inst):.1f} hours, which is the serial time on one machine. The sum is from")
+            f"that run add up to {pbc_serial_time(inst)}, which is the serial time on one machine. The sum is from")
 
 
 def test_information_cutoff_is_not_before_the_runs():
-    """The cutoff of every record is the day of the ruling of 2026-12-20 or, for the records of
-    Chs. 2, 4 and 5, rerun on their measured files past midnight UTC, the day after. It is the day
-    of the last run of the record."""
+    """The cutoff of every record is the day of its last run, 2026-12-22, when the PBC and QLX
+    reproductions of all six records were run with the scripts of that day."""
     yaml = pytest.importorskip("yaml")
     for inst in I.INSTANCES:
         claim = yaml.safe_load((R.CLAIMS / inst.slug / "claim.yaml").read_text(encoding="utf-8"))
@@ -514,7 +517,7 @@ def test_information_cutoff_is_not_before_the_runs():
         assert cutoff == inst.information_cutoff
         runs = {run.parent.name: json.loads(run.read_text())["executed_at"][:10]
                 for run in (R.CLAIMS / inst.slug / "reproductions").glob("*/run.json")}
-        assert max(runs.values()) <= cutoff == ("2026-12-21" if inst.chapter in (2, 4, 5) else "2026-12-20"), inst.slug
+        assert max(runs.values()) == cutoff == "2026-12-22", inst.slug
 
 
 def test_bubble_cost_table():
@@ -544,3 +547,63 @@ def test_bubble_cost_table():
 #       README beside the circuit.
 #   That the presets of the bicycle compiler shorten only the T injection at the lower error
 #       rate is checked against qac/side_runs.json only, not against the source of the tool.
+
+
+SU2 = I.BY_SLUG["su2-bt-2p1d-transport-lamm-2026"]
+
+
+def test_su2_counts_and_depths():
+    """The Ch. 5 record on the second-order circuit: counts of the files, the reaction depth of the
+    model and of our walk, and the walks with 16 more workspace qubits, a side computation."""
+    counts = json.loads((I.REPO / SU2.counts_json).read_text(encoding="utf-8"))
+    unitary, measured = counts["circuit"]["full"], counts["measured"]["full"]
+    in_place, erased = measured["rewritten"]["in_place"], measured["rewritten"]["erase"]
+    assert in_place + erased == measured["n_toffoli"] == I.circuit_counts(SU2)["toffoli"]
+    side = SIDE["su2_workspace"]
+    qdk = results(SU2, "qdk-2026-12")["logical"]
+    bicycle = results(SU2, "tour-de-gross-2026-12")
+    fold = round(I.circuit_fold(SU2))
+    has(SU2,
+        f"Of them {in_place:,} act on a link through the workspace qubit and a CNOT",
+        f"reported: {unitary['reaction_depth']:,.0f} layers of non-Clifford gates and measurements on the longest path, "
+        f"{unitary['reaction_depth'] / 100:.0f} ms at ten microseconds each. The T gates take {fold / 1000:.0f} ms",
+        f"Our walk of the record's circuit gives {measured['reaction_depth']:,.0f} layers, "
+        f"{measured['reaction_depth'] / unitary['reaction_depth']:.2f} times the model's",
+        f"With 16 more workspace qubits the walk gives {side['reaction_walk']:,.0f} layers",
+        f"Each of the {qdk['measurement_count']:,} measurements of the file as one logical step",
+        f"{qdk['rotation_depth']:,} layers by the counter of the QDK, where the unitary variant has "
+        f"{bicycle['logical']['rotation_depth']}",
+        f"our walk under the QDK's rule gives {side['rotation_depth']} layers",
+        f"the {in_place:,} AND gates that act in place stay Toffoli gates on a link qubit, and a second Toffoli gate "
+        f"erases each of the other {erased} ancillas",
+        f"for the {measured['n_measure_feed_forward']:,} measurements with feed-forward and the "
+        f"{measured['n_conditioned']:,} classically controlled gates")
+    assert side["workspace_qubits"] == SU2.parameters["workspace_qubits"] + 16
+    assert unitary["reaction_depth"] < side["reaction_walk"] < measured["reaction_depth"]
+    assert bicycle["logical"]["rotation_depth"] < side["rotation_depth"] < qdk["rotation_depth"]
+
+
+def test_su2_compilers():
+    """The bicycle and PBC sentences of the Ch. 5 record against the committed results."""
+    unitary_fold = I.circuit_fold(SU2, "unitary")
+    bicycle = results(SU2, "tour-de-gross-2026-12")
+    lo = bicycle["logical"]
+    injections = bicycle["physical"][0]["tool_counts"]["t_injections"]
+    per_rotation = (injections - 7 * lo["toffoli_count"] - lo["t_count"]) / lo["rotation_count"]
+    pbc = scenario(SU2, "pbc-2026-12", "pbc-f10-p10-d13")
+    c = pbc["tool_counts"]
+    qdk = results(SU2, "qdk-2026-12")
+    has(SU2,
+        f"used: {injections:,} T injections, {injections / unitary_fold:.2f} times that fold",
+        f"spends about {per_rotation:.0f} T gates on each rotation",
+        f"used: {c['t_like']:,} T-like rotations after the tool's gridsynth step, {c['t_like'] / unitary_fold:.2f} times that fold",
+        f"spends {pbc['t_states_per_rotation']} T gates per rotation",
+        f"in the angles of its {SU2.unitary_layout[2]} magnetic rotations",
+        f"The makespan of the unitary variant is {pbc['runtime_seconds'] / qdk['physical'][0]['runtime_seconds']:.2f} times the QDK's run time",
+        f"schedules {c['t_like'] / unitary_fold:.2f} times as many T gates as the fold of that variant",
+        f"which is {qdk['logical']['rotation_depth'] / lo['rotation_depth']:.1f} times that of the unitary variant",
+        f"Of the compiler's batches, {100 * c['batches_tier3'] / c['batches']:.0f} percent are in the highest surgery tier")
+    # one piece per step and one for the half layer, and the pieces hold the T-like count of the file
+    assert (c["pieces"], c["pieces_per_step"], c["pieces_compiled"]) == (SU2.walk_steps + 1, 1, 2)
+    assert c["t_like"] == c["t_like_whole_circuit"] == SU2.walk_steps * c["t_like_generic_step"] + c["t_like_epilogue"]
+

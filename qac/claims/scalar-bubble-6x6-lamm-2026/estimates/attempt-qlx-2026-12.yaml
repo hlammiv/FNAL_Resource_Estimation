@@ -9,7 +9,7 @@ tool:
     scheduler then places every operation on a surface-code device with magic-state factories and returns
     physical qubits, run time and failure probability. The alpha release loses qubits after a gate on
     two or three qubits. The script of this reproduction corrects that while it runs, and results.json
-    holds the figures with the correction and those of the tool as shipped.
+    holds the figures with the correction.
 scenarios:
   qlx-surface-ten-factories:
     label: Surface code with ten factories
@@ -71,7 +71,7 @@ outcome:
     6x6 circuit of before the ruling, QLX assigned each T state of that factory a failure of 3.5e-8. At
     that rate the factories alone give 0.031 against the budget of 0.01, at any code distance of the compute
     region. The scenarios, the factory and the budget are shared by all records of this set and were not
-    changed for this circuit. The run used the corrected script, which schedules every piece as shipped
+    changed for this circuit. The run used the corrected script, which then scheduled every piece as shipped
     and corrected. QLX sums the factory term over the state productions of the lowered circuit before
     it schedules, and the correction acts on the tasks of the scheduler and on the gate term, so the correction
     does not change the stop. In a side run the scheduling part of the script gave a factory term of 0.031
@@ -95,11 +95,11 @@ notes:
   time is not in the record. The time and the failure per T state are in qac/side_runs.json of the source
   repository.
 - >-
-  The directory holds the script of today. It differs from the script that was run only in the fold of
-  the counts at four T gates per Toffoli. The fold enters neither the schedule nor the check the run stopped
-  on. The scheduling part of the script was also run on a side in the first scenario at the first listed
-  distance, with every piece scheduled as shipped and corrected. The figures of that run are in qac/side_runs.json
-  of the source repository.
+  The directory holds the script of today. Since the run the script folds the counts at four T gates per
+  Toffoli, places the tasks of the scheduler itself by the rule of QLX, and schedules QLX as shipped only
+  on request. None of this enters the factory term, on which the run stopped. The scheduling part of the
+  script was also run on a side in the first scenario at the first listed distance, with every piece scheduled
+  as shipped and corrected. The figures of that run are in qac/side_runs.json of the source repository.
 - >-
   QLX's own counts of the whole circuit are the first part of the script and are not written out when
   the script stops. The QDK and the cost-table script give the counts of this circuit.

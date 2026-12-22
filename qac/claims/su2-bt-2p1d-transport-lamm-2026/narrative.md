@@ -92,26 +92,12 @@ hands a logical qubit to a gate as a patch and its syndrome record. After a gate
 qubits its scheduler and its count of gates lose the later qubits of that gate, and later gates on
 them get no task. The script pairs the values by type, and the schedule then holds all
 {{ reproductions.2.results.physical.0.tool_counts.required_tasks | n }} tasks that the
-circuit requires. As shipped it holds
-{{ reproductions.2.results.physical.0.tool_counts.as_shipped_scheduled_tasks | n }} of them,
-with {{ reproductions.2.results.physical.0.tool_counts.as_shipped_scheduled_state_injections | n }}
-of the {{ reproductions.2.results.physical.0.tool_counts.magic_state_count | n }} injections
-of a magic state. As shipped the script selects code distances
-{{ reproductions.2.results.physical.0.tool_counts.as_shipped_code_distance }}, {{ reproductions.2.results.physical.1.tool_counts.as_shipped_code_distance }} and
-{{ reproductions.2.results.physical.2.tool_counts.as_shipped_code_distance }} for the three rows, with
-{{ reproductions.2.results.physical.0.tool_counts.as_shipped_physical_qubits | n }},
-{{ reproductions.2.results.physical.1.tool_counts.as_shipped_physical_qubits | n }} and
-{{ reproductions.2.results.physical.2.tool_counts.as_shipped_physical_qubits | n }} physical qubits,
-run times per shot of {{ reproductions.2.results.physical.0.tool_counts.as_shipped_runtime_seconds | g }},
-{{ reproductions.2.results.physical.1.tool_counts.as_shipped_runtime_seconds | g }} and
-{{ reproductions.2.results.physical.2.tool_counts.as_shipped_runtime_seconds | g }} s and failure probabilities of
-{{ reproductions.2.results.physical.0.tool_counts.as_shipped_achieved_error | g }},
-{{ reproductions.2.results.physical.1.tool_counts.as_shipped_achieved_error | g }} and
-{{ reproductions.2.results.physical.2.tool_counts.as_shipped_achieved_error | g }}. With the correction the failure
-probabilities are {{ reproductions.2.results.physical.0.achieved_error | g }},
-{{ reproductions.2.results.physical.1.achieved_error | g }} and
-{{ reproductions.2.results.physical.2.achieved_error | g }}, and the table above gives the rest.
-`results.json` holds both sets of figures for every row. NVIDIA has not reviewed the correction.
+circuit requires. As shipped it holds 202,769 of them, with
+52,431 of the
+{{ reproductions.2.results.physical.0.tool_counts.magic_state_count | n }} injections of a
+magic state. The figures of this record are the corrected ones. Those the script selects with QLX
+as shipped are in `qac/side_runs.json` of the source repository, from a run of the same script.
+NVIDIA has not reviewed the correction.
 
 **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which
 the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical
@@ -147,7 +133,7 @@ against a periodic supply of magic states. Its gridsynth step lowers the file to
 {{ reproductions.0.results.physical.1.tool_counts.t_like | n }} T-like rotations, about
 {{ reproductions.0.results.physical.1.t_states_per_rotation }} T gates per rotation. Their minimum depth is
 {{ reproductions.0.results.physical.1.tool_counts.depth | n }} layers, and a measurement acts on
-{{ reproductions.0.results.physical.1.tool_counts.mean_pauli_weight }} qubits on average. That is above the size at which the compiler is run on pieces. The file is six identical Trotter steps, so one step was lowered with a sixth of the synthesis budget and compiled. The depth and the makespans are six times those of the step. The six lowered steps hold exactly the T-like rotations of the whole file.
+{{ reproductions.0.results.physical.1.tool_counts.mean_pauli_weight }} qubits on average. That is above the size at which the compiler is run on pieces. The file is six Trotter steps and the closing magnetic half layer. Steps 2 to 6 are identical, and step 1 differs from them in the angles of its 128 magnetic rotations. One step and the half layer were lowered at the tolerance of the whole file and compiled, each as one piece. The depth and the makespans are six times those of the step plus those of the half layer. The lowered pieces hold exactly the T-like rotations of the whole file.
 
 | factories | period (cycles) | d | makespan (cycles) | run time per shot (s) | batches in the highest tier |
 |---|---|---|---|---|---|
@@ -196,11 +182,11 @@ physical operations. The surface-code estimates use many factories and far more 
 
 With ten factories every ten cycles at d = 13 the PBC compiler schedules one shot in
 {{ reproductions.0.results.physical.1.runtime_seconds | g }} s, against {{ reproductions.1.results.physical.0.runtime_seconds | g }} s
-from the QDK. The makespan of the unitary variant is 0.75 times the QDK's run time for the record's circuit, although the compiler schedules 2.05 times as many T gates as the fold of that variant. The QDK's run time follows the rotation depth of the record's circuit, which is 1.9 times that of the unitary variant. Of the compiler's batches, 38 percent are in the highest surgery tier.
+from the QDK. The makespan of the unitary variant is 0.72 times the QDK's run time for the record's circuit, although the compiler schedules 2.07 times as many T gates as the fold of that variant. The QDK's run time follows the rotation depth of the record's circuit, which is 2.0 times that of the unitary variant. Of the compiler's batches, 35 percent are in the highest surgery tier.
 
 ## What this does not show
 
-The file holds the six evolution steps only. The initial state, the Hadamard test and the observable are not built, so a full shot of the benchmark has more qubits and gates than this record. The source verified the circuit block by block and did not run it as one statevector.
+The file holds the six evolution steps and the closing magnetic half layer only. The initial state, the Hadamard test and the observable are not built, so a full shot of the benchmark has more qubits and gates than this record. The source verified the circuit block by block and did not run it as one statevector.
 
 The bicycle and PBC compilers alone synthesized the rotations, and the QDK compiled no layout or
 schedule of the circuit. The figures are for one shot. The source's shot counts multiply the run time and do not
@@ -223,9 +209,8 @@ The second command reruns the script and reports any difference from the committ
 The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs on the QLX alpha
 container image, which NVIDIA distributes and which is not part of the record. `results.json`
 records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. This run used the files of that image outside the
-container, after a check of their checksum. The script schedules every piece twice, as shipped and
-corrected, and took {{ reproductions.2.run.duration_seconds | hours }} on one core of a
-32-core workstation.
+container, after a check of their checksum. The script took
+{{ reproductions.2.run.duration_seconds | hours }} on a 32-core workstation.
 
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The

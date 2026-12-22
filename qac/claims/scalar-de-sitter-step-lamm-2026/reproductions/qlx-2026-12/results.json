@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "claim_id": "scalar-de-sitter-step-lamm-2026",
   "reproduction_id": "qlx-2026-12",
-  "generated_at": "2026-12-19T18:10:52+00:00",
+  "generated_at": "2026-12-22T08:18:35+00:00",
   "producer": {
     "entrypoint": "reproduce.py"
   },
@@ -48,7 +48,7 @@
   },
   "derived": {
     "hard_operations": 72661,
-    "hard_operations_convention": "7 T per Toffoli + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to QLX's Tier 0 counts",
+    "hard_operations_convention": "4 T per Toffoli (AND gate) + explicit T gates + (1.15 log2(1/eps_rot) + 9.2) T per rotation, eps_rot = sqrt(eps_syn / rotation_count), applied to QLX's Tier 0 counts",
     "eps_syn": 0.01
   },
   "physical": [
@@ -68,7 +68,7 @@
         "cycle_time_ns": 1000
       },
       "factories": "10\u00d7T",
-      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; catalysed CCZ factories at distances 15 and 27; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 154368 tasks that the gates and measurements of the circuit require, 73344 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 9984 gates, preparations and measurements of the circuit. As shipped, the scheduler holds 116586 of the tasks and 36447 of the injections, the gate count holds 8842 gates, and the script then selects distance 17 with 275448 physical qubits, 220328 code cycles and a failure probability of 0.00334",
+      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; catalysed CCZ factories at distances 15 and 27; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 154368 tasks that the gates and measurements of the circuit require, 73344 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 9984 gates, preparations and measurements of the circuit. The tasks are placed by this script with the rule of QLX's list scheduler. QLX's own loop gives the same schedule for one piece of 24862 tasks, and QLX's enumeration of the patch slots the same placement in each of the 136 cases compared",
       "physical_qubits": 275448,
       "compute_qubits": 221568,
       "factory_qubits": 53880,
@@ -87,16 +87,8 @@
         "scheduled_product_measurements": 0,
         "code_cycles": 220330,
         "gate_term_gates": 9984,
-        "as_shipped_scheduled_tasks": 116586,
-        "as_shipped_gate_term_gates": 8842,
-        "as_shipped_scheduled_state_productions": 73344,
-        "as_shipped_scheduled_state_injections": 36447,
-        "as_shipped_scheduled_product_measurements": 0,
-        "as_shipped_code_distance": 17,
-        "as_shipped_physical_qubits": 275448,
-        "as_shipped_code_cycles": 220328,
-        "as_shipped_runtime_seconds": 0.220328,
-        "as_shipped_achieved_error": 0.0033358332600000005
+        "entries_checked_against_tool": 24862,
+        "placements_checked_against_tool": 136
       }
     },
     {
@@ -115,7 +107,7 @@
         "cycle_time_ns": 1000000
       },
       "factories": "10\u00d7T",
-      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 154368 tasks that the gates and measurements of the circuit require, 73344 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 9984 gates, preparations and measurements of the circuit. As shipped, the scheduler holds 116586 of the tasks and 36447 of the injections, the gate count holds 8842 gates, and the script then selects distance 17 with 275448 physical qubits, 220328 code cycles and a failure probability of 0.00334",
+      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 154368 tasks that the gates and measurements of the circuit require, 73344 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 9984 gates, preparations and measurements of the circuit. The tasks are placed by this script with the rule of QLX's list scheduler. QLX's own loop gives the same schedule for one piece of 24862 tasks, and QLX's enumeration of the patch slots the same placement in each of the 136 cases compared",
       "physical_qubits": 275448,
       "compute_qubits": 221568,
       "factory_qubits": 53880,
@@ -134,16 +126,8 @@
         "scheduled_product_measurements": 0,
         "code_cycles": 220330,
         "gate_term_gates": 9984,
-        "as_shipped_scheduled_tasks": 116586,
-        "as_shipped_gate_term_gates": 8842,
-        "as_shipped_scheduled_state_productions": 73344,
-        "as_shipped_scheduled_state_injections": 36447,
-        "as_shipped_scheduled_product_measurements": 0,
-        "as_shipped_code_distance": 17,
-        "as_shipped_physical_qubits": 275448,
-        "as_shipped_code_cycles": 220328,
-        "as_shipped_runtime_seconds": 220.328,
-        "as_shipped_achieved_error": 0.0033358332600000005
+        "entries_checked_against_tool": 24862,
+        "placements_checked_against_tool": 136
       }
     },
     {
@@ -162,7 +146,7 @@
         "cycle_time_ns": 1000000
       },
       "factories": "10\u00d7T",
-      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 154368 tasks that the gates and measurements of the circuit require, 73344 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 9984 gates, preparations and measurements of the circuit. As shipped, the scheduler holds 116586 of the tasks and 36447 of the injections, the gate count holds 8842 gates, and the script then selects distance 9 with 115704 physical qubits, 220328 code cycles and a failure probability of 0.00881",
+      "synthesis": "repeat-until-success T ladders of 20 T gates per rotation; post-selected tricycle [[84,6]] CCZ blocks, 2 states per accepted batch of 130 rounds; 15-to-1 T factories at distance 15; QLX Tier 3 schedule, scheduled in 6 consecutive pieces. QLX ran with the correction of this script for the qubits its scheduler and its gate count lose after a gadget on two or three qubits. The values of a gadget call are paired with the arguments of the gadget by type, and the schedule holds all 154368 tasks that the gates and measurements of the circuit require, 73344 injections of a T or CCZ state among them. The gate term of the failure budget is summed over all 9984 gates, preparations and measurements of the circuit. The tasks are placed by this script with the rule of QLX's list scheduler. QLX's own loop gives the same schedule for one piece of 24862 tasks, and QLX's enumeration of the patch slots the same placement in each of the 136 cases compared",
       "physical_qubits": 146424,
       "compute_qubits": 92544,
       "factory_qubits": 53880,
@@ -181,16 +165,8 @@
         "scheduled_product_measurements": 0,
         "code_cycles": 220330,
         "gate_term_gates": 9984,
-        "as_shipped_scheduled_tasks": 116586,
-        "as_shipped_gate_term_gates": 8842,
-        "as_shipped_scheduled_state_productions": 73344,
-        "as_shipped_scheduled_state_injections": 36447,
-        "as_shipped_scheduled_product_measurements": 0,
-        "as_shipped_code_distance": 9,
-        "as_shipped_physical_qubits": 115704,
-        "as_shipped_code_cycles": 220328,
-        "as_shipped_runtime_seconds": 220.328,
-        "as_shipped_achieved_error": 0.008812566906080208
+        "entries_checked_against_tool": 24862,
+        "placements_checked_against_tool": 136
       }
     }
   ]

@@ -14,8 +14,8 @@ from qac import logical as L
 # 2026-12-20 those of Chs. 2, 4 and 5 are the unitary variants of the records' measured files.
 BEFORE_FEED_FORWARD = {
     "su2-bt-2p1d-transport-lamm-2026": {
-        "walk_steps": 6, "num_qubits": 176, "t_count": 3840, "rotation_count": 2496, "rotation_depth": 552,
-        "ccz_count": 8448, "ccix_count": 0, "measurement_count": 0, "toffoli_count": 8448},
+        "walk_steps": 6, "num_qubits": 176, "t_count": 3840, "rotation_count": 2624, "rotation_depth": 613,
+        "ccz_count": 9600, "ccix_count": 0, "measurement_count": 0, "toffoli_count": 9600},
     "four-nucleon-correlator-lamm-2026": {
         "walk_steps": 6, "num_qubits": 36, "t_count": 744, "rotation_count": 1192, "rotation_depth": 811,
         "ccz_count": 2240, "ccix_count": 0, "measurement_count": 1, "toffoli_count": 2240},
@@ -34,7 +34,7 @@ QDK_ROTATION_DEPTH = {"scalar-de-sitter-step-lamm-2026": BEFORE_FEED_FORWARD["sc
 # 295, 30, 1,153 and 935 for the measured files: it does not make a conditioned gate wait for the
 # measured bit (test_records.py).
 OUR_ROTATION_DEPTH = {
-    "su2-bt-2p1d-transport-lamm-2026": (1057, 552),
+    "su2-bt-2p1d-transport-lamm-2026": (1234, 613),
     "four-nucleon-correlator-lamm-2026": (596, 811),
     "logdet-staggered-lamm-2026": (336, 336),
     "he4-dipole-hadamard-lamm-2026": (15, 15),
@@ -42,9 +42,9 @@ OUR_ROTATION_DEPTH = {
 }
 # AND gates of the measured files that act in place on a data qubit through an ancilla and a CNOT.
 # The unitary file keeps each as one Toffoli gate.
-IN_PLACE = {"su2-bt-2p1d-transport-lamm-2026": 6912, "logdet-staggered-lamm-2026": 672}
+IN_PLACE = {"su2-bt-2p1d-transport-lamm-2026": 8064, "logdet-staggered-lamm-2026": 672}
 MEASUREMENTS = {
-    "su2-bt-2p1d-transport-lamm-2026": 7680,
+    "su2-bt-2p1d-transport-lamm-2026": 8832,
     "four-nucleon-correlator-lamm-2026": 1121,  # 1,120 AND erasures and the readout
     "scalar-de-sitter-step-lamm-2026": 0,
     "logdet-staggered-lamm-2026": 2353,         # 2,352 AND erasures and the readout
@@ -410,7 +410,7 @@ def test_ratio_of_the_two_folds(dual):
         block = block if dual.chapter == 2 else block[{4: "literal", 5: "full"}[dual.chapter]]
         measured = block["t_total_report" if dual.chapter == 2 else "t_total"]
         assert ratio == pytest.approx(block["t_total_tool_fold_unitary_file"] / measured, rel=1e-12)
-        assert f"{ratio:.3f}" == {2: "1.161", 4: "1.407", 5: "1.037"}[dual.chapter]
+        assert f"{ratio:.3f}" == {2: "1.161", 4: "1.407", 5: "1.034"}[dual.chapter]
     elif dual.chapter == 3:
         block = counts["without_prepare_dagger"]["circuit"]
         assert ratio == pytest.approx(block["D600_toffoli"]["t_total"] / block["D600_measured"]["t_total"], rel=1e-12)

@@ -91,7 +91,7 @@ deviations_from_reported:
   reported: Not stated
   used: >-
     58 measurements inside a module, 60 automorphisms and 6.9 measurements between modules per T injection.
-    The other five records of this set have at most 11, 9.1 and 2.9
+    The other five records of this set have at most 12, 9.5 and 3.1
   why: >-
     Nearly every T injection of this circuit is a Pauli rotation of its own, from a Toffoli gate. The
     circuit has 1.01 T injections per Pauli rotation, and the other records have 1.7 to 40. Per Pauli
@@ -197,7 +197,3 @@ notes:
 - >-
   The compiler is built from its public source. results.json records the repository and the commit, and
   the lockfile pins Qiskit.
-- >-
-  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
-  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
-  fold, so the run was not repeated.

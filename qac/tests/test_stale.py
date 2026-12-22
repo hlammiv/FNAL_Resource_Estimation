@@ -86,14 +86,19 @@ def test_tool_pin_is_compared(monkeypatch):
 
 
 def test_seven_t_fold_is_refolded_from_the_counts():
-    """A run folded at 7 T per Toffoli gives the 4-T fold of the run at 4 T on the same file."""
+    """A run folded at 7 T per Toffoli gives the 4-T fold of the run at 4 T on the same file.
+    No committed run folds at 7 T since 2026-12-22, so the earlier fold is put back here: the QLX
+    run of Ch. 3 recorded 89,297 before it was rerun."""
     base = R.CLAIMS / "he4-dipole-hadamard-lamm-2026" / "reproductions"
-    old = json.loads((base / Q.REPRODUCTION_ID / "results.json").read_text())
-    new = json.loads((base / "qdk-2026-12" / "results.json").read_text())
-    assert old["inputs"]["sha256"] == new["inputs"]["sha256"]
-    note = ST.fold_note(old)
-    assert note.endswith(f"{new['derived']['hard_operations']:,}")
-    assert ST.fold_note(new) is None
+    new = json.loads((base / Q.REPRODUCTION_ID / "results.json").read_text())
+    assert ST.fold_note(new) is None and new["derived"]["hard_operations_convention"].startswith("4 T per Toffoli")
+    old = json.loads(json.dumps(new))
+    old["derived"]["hard_operations"] = new["derived"]["hard_operations"] + 3 * new["logical"]["toffoli_count"]
+    old["derived"]["hard_operations_convention"] = "7 T per Toffoli" + new["derived"]["hard_operations_convention"][len("4 T per Toffoli"):]
+    assert old["derived"]["hard_operations"] == 89297
+    assert ST.fold_note(old).endswith(f"{new['derived']['hard_operations']:,}")
+    for run in R.CLAIMS.glob("*/reproductions/*/results.json"):
+        assert ST.fold_note(json.loads(run.read_text())) is None, run
 
 
 def test_attempt_rows():

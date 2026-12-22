@@ -60,4 +60,4 @@ def check_script(directory, today, older=()) -> None:
 # ancilla, a CNOT copies it onto the data qubit, and a measurement erases the ancilla. In the
 # unitary file each stays one Toffoli gate on the data qubit, so the unitary file has a second
 # Toffoli gate only for the other measured erasures (counts.json, measured, rewritten).
-IN_PLACE_ANDS = {"logdet-staggered-lamm-2026": 672, "su2-bt-2p1d-transport-lamm-2026": 6912}
+IN_PLACE_ANDS = {"logdet-staggered-lamm-2026": 672, "su2-bt-2p1d-transport-lamm-2026": 8064}

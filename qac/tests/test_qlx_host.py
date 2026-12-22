@@ -187,13 +187,17 @@ def test_pieces_cover_the_circuit_in_order(inst, circuit):
 
 
 def test_repeated_steps_are_scheduled_once():
-    """On the unitary Ch. 5 file. In the measured file, which the record runs, each step writes
-    other bits of the erasure register, so no two steps are equal and every piece is scheduled."""
+    """On six copies of the generic step of the unitary Ch. 5 file, steps 2 to 6 of that file. In
+    the measured file, which the record runs, each step writes other bits of the erasure register,
+    so no two steps are equal and every piece is scheduled."""
     inst = I.BY_SLUG["su2-bt-2p1d-transport-lamm-2026"]
     _, measured = X.parse(inst.qasm_path.read_text(encoding="utf-8"))
     ladder = math.ceil(X.t_per_rotation(X.count(measured, "rz"), I.eps_syn(inst)))
     assert all(times == 1 for _, times in X.plan([(measured, 1)], ladder, Q.SCENARIOS[0]["max_tasks_per_piece"]))
-    _, ops = X.parse(I.circuit_text(inst, "unitary"))
+    _, whole = X.parse(I.circuit_text(inst, "unitary"))
+    steps, per, _, tail = inst.unitary_layout
+    assert len(whole) == steps * per + tail and whole[per:2 * per] == whole[(steps - 1) * per:steps * per]
+    ops = whole[per:2 * per] * 6
     ladder = math.ceil(X.t_per_rotation(X.count(ops, "rz"), I.eps_syn(inst)))
     cut = X.pieces(ops, ladder, Q.SCENARIOS[0]["max_tasks_per_piece"])
     # six identical Trotter steps: every distinct piece is scheduled once and counted six times
@@ -397,6 +401,7 @@ def test_script_says_what_it_corrects():
     assert X.MODES == ("as_shipped", "corrected") and X.CORRECTION in source
     assert 'f"{qlx.__version__}, {CORRECTION}"' in source
     assert "The correction of lost qubits." in X.__doc__ and "changes no file of QLX" in X.__doc__
+    assert "QLX_AS_SHIPPED=1" in X.__doc__ and "QLX_TOOL_SOLVER=1" in X.__doc__ and "QLX_WORKERS=n" in X.__doc__
     for theirs in ("_copy_value_state", "_walk_block", "value_to_region", "Copyright"):
         assert theirs not in source
 

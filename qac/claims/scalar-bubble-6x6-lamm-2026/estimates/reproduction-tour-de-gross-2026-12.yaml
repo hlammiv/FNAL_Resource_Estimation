@@ -162,7 +162,3 @@ notes:
 - >-
   The compiler is built from its public source. results.json records the repository and the commit, and
   the lockfile pins Qiskit.
-- >-
-  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
-  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
-  fold, so the run was not repeated.

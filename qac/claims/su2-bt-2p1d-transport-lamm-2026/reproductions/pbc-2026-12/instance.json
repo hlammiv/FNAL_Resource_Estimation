@@ -2,7 +2,7 @@
   "claim_id": "su2-bt-2p1d-transport-lamm-2026",
   "reproduction_id": "pbc-2026-12",
   "circuit_file": "circuit.qasm",
-  "circuit_sha256": "48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+  "circuit_sha256": "d58d2ac19f9a17cf9b4fcfe55ed49309df4de1e31bc990af93c93e88a7652a12",
   "source_repository": "https://github.com/hlammiv/FNAL_Resource_Estimation",
   "source_path": "circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps.qasm",
   "walk_steps": 6,
@@ -18,12 +18,20 @@
     "circuit_variant": "toffoli"
   },
   "variant": "unitary",
+  "assembly": {
+    "statement": "The file is 6 steps of 10,080 gates and an epilogue of 3,392 gates. Steps 2 to 6 are identical, and step 1 differs from them in the angles of 128 rz gates.",
+    "header_lines": 3,
+    "steps": 6,
+    "lines_per_step": 10080,
+    "first_step_changed_lines": 128,
+    "epilogue_lines": 3392
+  },
   "record_circuit": {
     "variant": "measured",
     "circuit_variant": "measured",
-    "circuit_sha256": "27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+    "circuit_sha256": "93e6978663dd76e02e05bce3bcf502fdba47256962a62d559641400d66bb9386",
     "source_path": "circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps_measured.qasm"
   },
-  "fold_over_record_circuit": 1.0369,
+  "fold_over_record_circuit": 1.03396,
   "fold_locator": "circuits/ch05_bt_link_step/counts.json, circuit/full over measured/full, each folded as estimates/common.py does"
 }

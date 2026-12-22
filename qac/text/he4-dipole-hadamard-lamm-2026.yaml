@@ -85,7 +85,7 @@ bicycle_deviations:
     why: Qiskit writes each Toffoli gate as seven T gates, where the fold counts four. Gridsynth at the tolerance of one rotation spends about 36 T gates on each of the 29 rotations, where the source's repeat-until-success rule spends about 16.
   - aspect: Clifford instructions per T injection
     reported: Not stated
-    used: 58 measurements inside a module, 60 automorphisms and 6.9 measurements between modules per T injection. The other five records of this set have at most 11, 9.1 and 2.9
+    used: 58 measurements inside a module, 60 automorphisms and 6.9 measurements between modules per T injection. The other five records of this set have at most 12, 9.5 and 3.1
     why: Nearly every T injection of this circuit is a Pauli rotation of its own, from a Toffoli gate. The circuit has 1.01 T injections per Pauli rotation, and the other records have 1.7 to 40. Per Pauli rotation it has 58 measurements inside a module, against 12 to 35 in the other records. A side run traced the compiled instructions of all seven records. Qiskit moves every Clifford gate to the end of the circuit, so each rotation carries the CNOT gates before it. A Toffoli gate as written gives rotations on at most three qubits. After the rewriting the rotations of this circuit act on 12.1 qubits on average, against 1.7 to 3.6 in the other records, and touch 3.9 of the 10 modules, against 1.3 to 2.2. The 21,564 Toffoli gates that erase the index after the lookup give 85 percent of the rotations and 88 percent of the measurements inside a module. The compiler measures every module a rotation touches, and the Clifford table of the tool sets how many measurements the Pauli operator in a module needs. That is 13.2 per touched module here and 8.4 to 11.5 in the other records. The measurements between modules form a chain from the first touched module to the factory, and 54 percent of the rotations touch the first module of the line. The run time is 83.9 s at a physical error rate of one in a thousand and 82.1 s at one in ten thousand, where every other record is 1.9 to 3.7 times faster at the lower rate. The presets of the tool shorten only the T injection at the lower rate. The injection is made on the module beside the factory, which 700 of the 177,704 rotations touch, so it runs while the other modules measure. With an injection of zero duration the tool gives 82.0 s. One module holds ten qubits of the ancilla pool and is in 82 percent of the rotations. Its instructions alone take 87 percent of the run time at the lower rate. Eight other orders of the qubits were compiled in side runs. They gave between 3.5 percent fewer and 34 percent more measurements inside a module, and none was faster at both error rates. The rest of the run time was not decomposed. The trace inferred the measurements per module from the instructions and did not read the table of the tool, and which measurements the compiler removes was not predicted rotation by rotation. The figures of the side runs are in qac/side_runs.json of the source repository and in no record.
 
 pbc_deviations:
@@ -98,7 +98,7 @@ pbc_deviations:
     used: 172,781 T-like rotations after the tool's lowering, 1.69 times that fold
     why: The tool writes each Toffoli gate as seven T gates, where the fold counts four, and it lowers with Qiskit at an optimization level that merges T gates of neighbouring Toffoli gates. The second cause is from a probe outside the record. results.json has no T count per rotation for this circuit, because the T-like count less seven per Toffoli is negative.
 pbc_notes:
-  - The duration in run.json is the wall time of a run that compiled three pieces at a time. The stage times of that run add up to 2.2 hours, which is the serial time on one machine. The sum is in qac/side_runs.json of the source repository.
+  - The duration in run.json is the wall time of a run that compiled eight pieces at a time. The stage times of that run add up to 13.3 minutes, which is the serial time on one machine. The sum is in qac/side_runs.json of the source repository.
 
 tables_deviations:
   - aspect: Feed-forward
@@ -263,7 +263,7 @@ bicycle_comparison: >-
   surface-code estimates use many factories and far more qubits. For this circuit the run time is
   nearly the same at the two error rates, where every other record of this set is 1.9 to 3.7
   times faster at the lower one. The compiled circuit has 58 measurements inside a module per T
-  injection, and the other records have at most 11. A trace of the compiled instructions gives the
+  injection, and the other records have at most 12. A trace of the compiled instructions gives the
   cause. Qiskit moves the Clifford gates to the end of the circuit, and the rotations of the
   Toffoli gates then carry the CNOT gates before them. They act on 12 qubits on average and touch
   3.9 of the 10 modules, where the rotations of the other records act on 1.7 to 3.6 qubits and
@@ -290,8 +290,8 @@ limits_paragraph: >-
 pbc_reproducing: >-
   The PBC reproduction, `reproductions/[[pbc_reproduction_id]]/reproduce.py`, needs Python 3.13
   with the packages of the compiler's `requirements-lock.txt` and a checkout of its public source
-  at commit `[[pbc_commit]]`. The run in `run.json` compiled three pieces at a time and took
+  at commit `[[pbc_commit]]`. The run in `run.json` compiled eight pieces at a time and took
   {{ reproductions.0.run.duration_seconds | hours }} on a 32-core workstation. The stage times of
-  that run add up to 2.2 hours, which is the serial time on one machine. The sum is from the
+  that run add up to 13.3 minutes, which is the serial time on one machine. The sum is from the
   timing log of the run. It is in `qac/side_runs.json` of the source repository and not in the
   record.

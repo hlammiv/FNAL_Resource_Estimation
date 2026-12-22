@@ -94,26 +94,12 @@ hands a logical qubit to a gate as a patch and its syndrome record. After a gate
 qubits its scheduler and its count of gates lose the later qubits of that gate, and later gates on
 them get no task. The script pairs the values by type, and the schedule then holds all
 40,155 tasks that the
-circuit requires. As shipped it holds
-37,467 of them,
-with 9,660
-of the 9,744 injections
-of a magic state. As shipped the script selects code distances
-13, 13 and
-7 for the three rows, with
-84,816,
-45,244 and
-36,604 physical qubits,
-run times per shot of 0.031774,
-38.236 and
-38.236 s and failure probabilities of
-0.00202905,
-0.00237788 and
-0.0074032. With the correction the failure
-probabilities are 0.00203741,
-0.00238602 and
-0.00743063, and the table above gives the rest.
-`results.json` holds both sets of figures for every row. NVIDIA has not reviewed the correction.
+circuit requires. As shipped it holds 37,467 of them, with
+9,660 of the
+9,744 injections of a
+magic state. The figures of this record are the corrected ones. Those the script selects with QLX
+as shipped are in `qac/side_runs.json` of the source repository, from a run of the same script.
+NVIDIA has not reviewed the correction.
 
 **A third tool and another code.** IBM publishes a compiler for its bicycle architecture, in which
 the logical qubits sit in blocks of a bivariate bicycle code and are measured through a logical
@@ -225,9 +211,8 @@ The second command reruns the script and reports any difference from the committ
 The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, runs on the QLX alpha
 container image, which NVIDIA distributes and which is not part of the record. `results.json`
 records the image id, `sha256:8e545a9292d41cb23e147dbb4bae0384d11dc4937fda917a258922776e6126bc`. This run used the files of that image outside the
-container, after a check of their checksum. The script schedules every piece twice, as shipped and
-corrected, and took 3.4 minutes on one core of a
-32-core workstation.
+container, after a check of their checksum. The script took
+0.9 minutes on a 32-core workstation.
 
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The
@@ -235,7 +220,7 @@ script takes about 36 seconds.
 
 The PBC reproduction, `reproductions/pbc-2026-12/reproduce.py`, needs Python 3.13 with
 the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit
-`b88d53ff0a26`. The script took 19.7 minutes on a 32-core
+`b88d53ff0a26`. The script took 1.7 minutes on a 32-core
 workstation.
 
 The cost table, `reproductions/vendor-tables-2026-12/reproduce.py`, needs the Python standard

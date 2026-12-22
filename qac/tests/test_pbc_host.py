@@ -77,14 +77,17 @@ def test_qasm2_core(inst):
 
 
 def test_identical_steps():
-    """Only the Ch. 5 file is a run of identical steps, six blocks of 10,080 gates. The Ch. 8
-    circuits are not: their first step has other angles."""
+    """No file of the records is a run of identical steps. The Trotter circuits of Chs. 5 and 8
+    are second-order products, whose first step has other angles. Six copies of the generic
+    Ch. 5 step, 10,080 gates, are found."""
     found = {}
     for inst in I.INSTANCES:
         _, ops = X.parse(staged_text(inst))
         found[inst.slug] = X.identical_steps(ops, inst.walk_steps)
-    assert found.pop("su2-bt-2p1d-transport-lamm-2026") == 10080
-    assert len(found) == len(I.INSTANCES) - 1 and set(found.values()) == {None}
+    assert len(found) == len(I.INSTANCES) and set(found.values()) == {None}
+    su2 = I.BY_SLUG["su2-bt-2p1d-transport-lamm-2026"]
+    _, ops = X.parse(staged_text(su2))
+    assert X.identical_steps(ops[10080:2 * 10080] * 6, 6) == 10080
     gate = [("h", (0,), None)]
     assert X.identical_steps(gate * 6, 3) == 2 and X.identical_steps(gate * 6, 1) is None
     assert X.identical_steps(gate * 5 + [("x", (0,), None)], 3) is None
@@ -146,6 +149,27 @@ def test_step_layout_of_the_staged_circuit(inst):
     # the generic step is the committed one-step file, gate for gate
     _, unit = X.parse((I.REPO / inst.unitary_qasm).read_text(encoding="utf-8"))
     assert ops[size:2 * size] == unit
+
+
+def test_step_layout_of_the_unitary_ch5_file():
+    """The second-order SU(2) file is committed whole. Its layout is stated in qac/instances.py:
+    six steps, the first with a magnetic half layer, and the closing magnetic half layer."""
+    inst = I.BY_SLUG["su2-bt-2p1d-transport-lamm-2026"]
+    layout = staged_instance(inst)["assembly"]
+    steps, per, changed, tail = inst.unitary_layout
+    assert inst.assembly is None and layout["statement"] == I.layout_statement(inst) and "manifest" not in layout
+    assert (layout["steps"], layout["lines_per_step"], layout["first_step_changed_lines"], layout["epilogue_lines"]) \
+        == (steps, per, changed, tail) == (inst.walk_steps, 10080, 128, 3392)
+    text = staged_text(inst)
+    assert len(text.splitlines()) == layout["header_lines"] + steps * per + tail
+    n_qubits, ops = X.parse(text)
+    assert X.count(ops, "measure") == 0 and X.step_layout(ops, layout) == (per, changed)
+    # the epilogue is the magnetic half layer that step 1 begins with, and it holds as many
+    # rotations as step 1 has other angles
+    assert ops[steps * per:] == ops[:tail] and X.count(ops[steps * per:], "rz") == changed
+    # the measured file, which the other tools read, is given no layout
+    from qac import stage
+    assert "assembly" not in stage.staged_instance(inst, {"id": R.REPRODUCTION_ID, "variant": "measured"})
 
 
 def _toy(steps=3, first_angle="0.5", epilogue=(("s", (1,), None),)):
@@ -267,6 +291,15 @@ def test_plan_of_an_assembled_circuit(tmp_path, monkeypatch, capsys):
                              max_whole=5, piece_t=4)
     assert len(pieces) == 6 and head["tool_counts"]["t_like_epilogue"] == 0 and head["tool_counts"]["pieces_compiled"] == 2
     assert "3 steps and no epilogue" in head["synthesis"] and "Compiled as 3 copies of that step, each" in head["synthesis"]
+    assert "(7 T-like) is cut into 2 consecutive pieces of equal T count and compiled once. Step 1" in head["synthesis"]
+    # a step that fits is one piece, as in the Ch. 5 record, while the circuit of 24 does not fit
+    fits = tmp_path / "fits"
+    fits.mkdir()
+    head, pieces = _run_main(fits, monkeypatch, gates, {"walk_steps": 3, "assembly": LAYOUT}, max_whole=7, piece_t=4)
+    counts = head["tool_counts"]
+    assert len(pieces) == counts["pieces"] == 3 + 1 and pieces[0] == pieces[1] == pieces[2] and X.t_like(pieces[0]) == 7
+    assert (counts["pieces_per_step"], counts["pieces_compiled"], counts["t_like"]) == (1, 2, 24)
+    assert "The step (7 T-like) is compiled whole and once. Step 1" in head["synthesis"]
     capsys.readouterr()
 
 
@@ -288,6 +321,86 @@ def test_plan_of_the_other_circuits_is_unchanged(tmp_path, monkeypatch, capsys):
     with pytest.raises(ValueError):
         _run_main(four, monkeypatch, _toy(), {"walk_steps": 3, "assembly": {**LAYOUT, "epilogue_lines": 0}}, max_whole=5, piece_t=4)
     capsys.readouterr()
+
+
+def _stub_critical_path(monkeypatch, wrong_at=None):
+    """A stand-in for the compiler's critical_path_dp: the recurrence written out letter by letter."""
+    import types
+    from dataclasses import dataclass
+
+    @dataclass
+    class CriticalPathResult:
+        M0: int
+        dp: list
+        asap: list
+        slots: dict
+        wall_time_s: float
+
+    calls = []
+
+    def compute_asap_slots(paulis):
+        calls.append(len(paulis))
+        dp = []
+        for j, right in enumerate(paulis):
+            best = 0
+            for i in range(j):
+                if sum(a != "I" and b != "I" and a != b for a, b in zip(paulis[i], right)) % 2:
+                    best = max(best, dp[i])
+            dp.append(best + 1)
+        if wrong_at is not None and len(dp) > wrong_at:
+            dp[wrong_at] += 1
+        asap = [v - 1 for v in dp]
+        slots = {}
+        for j, slot in enumerate(asap):
+            slots.setdefault(slot, []).append(j)
+        return CriticalPathResult(max(dp, default=0), dp, asap, slots, 0.0)
+
+    module = types.ModuleType("critical_path_dp")
+    module.compute_asap_slots, module.CriticalPathResult = compute_asap_slots, CriticalPathResult
+    monkeypatch.setitem(sys.modules, "critical_path_dp", module)
+    return module, calls
+
+
+@pytest.mark.parametrize("width", [1, 5, 63, 64, 65, 130, 200])
+def test_asap_slots_is_the_recurrence_of_the_compiler(width, monkeypatch):
+    """The script's critical-path DP on random Pauli strings of every width around a machine
+    word: depth of every rotation, slots and M0 are those of the recurrence written out."""
+    import random
+    pytest.importorskip("numpy")
+    module, calls = _stub_critical_path(monkeypatch)
+    monkeypatch.delenv("PBC_TOOL_DP", raising=False)
+    monkeypatch.setattr(X, "DP_CHECK", 7)
+    rng = random.Random(width)
+    for weights in ("IIIIIXYZ", "IXYZ", "XYZ"):
+        paulis = ["".join(rng.choice(weights) for _ in range(width)) for _ in range(120)]
+        want = module.compute_asap_slots(paulis)
+        del calls[:]
+        got = X.asap_slots(paulis)
+        assert calls == [7]                                 # the tool's function ran on the prefix only
+        assert (got.M0, got.dp, got.asap, got.slots) == (want.M0, want.dp, want.asap, want.slots)
+        assert all(type(v) is int for v in got.dp + got.asap)
+    assert X.asap_slots([]).dp == []
+
+
+def test_asap_slots_stops_when_the_tool_differs(monkeypatch):
+    """A difference from the tool's function on the checked prefix stops the run. PBC_TOOL_DP=1
+    hands the whole piece to the tool's function. A string that is no Pauli word is refused."""
+    pytest.importorskip("numpy")
+    paulis = ["XIZ", "ZIX", "IYI", "XXX", "ZZZ", "YIY"]
+    module, calls = _stub_critical_path(monkeypatch, wrong_at=4)
+    monkeypatch.delenv("PBC_TOOL_DP", raising=False)
+    with pytest.raises(SystemExit, match="differs from the tool's on the first 6 rotations"):
+        X.asap_slots(paulis)
+    monkeypatch.setattr(X, "DP_CHECK", 3)
+    assert X.asap_slots(paulis).dp == _stub_critical_path(monkeypatch)[0].compute_asap_slots(paulis).dp
+    module, calls = _stub_critical_path(monkeypatch, wrong_at=4)
+    monkeypatch.setenv("PBC_TOOL_DP", "1")
+    assert X.asap_slots(paulis).dp == module.compute_asap_slots(paulis).dp and calls == [6, 6]
+    monkeypatch.delenv("PBC_TOOL_DP")
+    _stub_critical_path(monkeypatch)
+    for bad in (["XIZ", "ZI"], ["XIZ", "ZIA"]):
+        with pytest.raises(SystemExit, match="not a word in I, X, Y, Z of one length"):
+            X.asap_slots(bad)
 
 
 def test_timing_log_is_optional_and_outside_the_results(tmp_path, monkeypatch):

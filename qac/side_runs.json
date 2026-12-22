@@ -40,15 +40,66 @@
         "as_shipped": {"tasks": 1621824, "state_productions": 950784, "state_injections": 551616, "code_cycles": 3158064, "p_factory": 0.0331164103213056, "p_transfer": 0.0, "failure": 2073.249392410322},
         "corrected": {"tasks": 2033664, "state_productions": 950784, "state_injections": 950784, "code_cycles": 3158136, "p_factory": 0.0331164103213056, "p_transfer": 0.0, "failure": 2710.2336444103216}
       }
+    },
+    "as_shipped": {
+      "what": "QLX as shipped on the circuits of the five records with a QLX result. The reproduction script with QLX_AS_SHIPPED=1 in the environment schedules every piece with QLX as shipped as well. For every scenario: the tasks, gates and states the scheduler as shipped holds, and the code distance, physical qubits, code cycles, run time and failure probability the script then selects. The corrected figures of the same circuits are in results.json of each record.",
+      "records": {
+        "su2-bt-2p1d-transport-lamm-2026": {
+          "circuit_sha256": "93e6978663dd76e02e05bce3bcf502fdba47256962a62d559641400d66bb9386", "run_of": "2026-12-22",
+          "scenarios": {
+            "qlx-surface-ten-factories": {"scheduled_tasks": 202769, "gate_term_gates": 82410, "scheduled_state_productions": 65152, "scheduled_state_injections": 52431, "scheduled_product_measurements": 8831, "code_distance": 17, "physical_qubits": 269520, "code_cycles": 248884, "runtime_seconds": 0.248884, "achieved_error": 0.0032882596025024004},
+            "qlx-atoms-tricycle-ccz": {"scheduled_tasks": 202769, "gate_term_gates": 82410, "scheduled_state_productions": 65152, "scheduled_state_injections": 52431, "scheduled_product_measurements": 8831, "code_distance": 17, "physical_qubits": 241408, "code_cycles": 277254, "runtime_seconds": 277.254, "achieved_error": 0.003437593821920001},
+            "qlx-atoms-erasure-tricycle-ccz": {"scheduled_tasks": 202769, "gate_term_gates": 82410, "scheduled_state_productions": 65152, "scheduled_state_injections": 52431, "scheduled_product_measurements": 8831, "code_distance": 11, "physical_qubits": 123136, "code_cycles": 277254, "runtime_seconds": 277.254, "achieved_error": 0.0022582693763642755}
+          }
+        },
+        "four-nucleon-correlator-lamm-2026": {
+          "circuit_sha256": "6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d", "run_of": "2026-12-20",
+          "scenarios": {
+            "qlx-surface-ten-factories": {"scheduled_tasks": 62560, "gate_term_gates": 13998, "scheduled_state_productions": 24512, "scheduled_state_injections": 24268, "scheduled_product_measurements": 1120, "code_distance": 13, "physical_qubits": 84412, "code_cycles": 78125, "runtime_seconds": 0.078125, "achieved_error": 0.009298274841984},
+            "qlx-atoms-tricycle-ccz": {"scheduled_tasks": 62560, "gate_term_gates": 13998, "scheduled_state_productions": 24512, "scheduled_state_injections": 24268, "scheduled_product_measurements": 1120, "code_distance": 13, "physical_qubits": 72952, "code_cycles": 79375, "runtime_seconds": 79.375, "achieved_error": 0.0094332165872},
+            "qlx-atoms-erasure-tricycle-ccz": {"scheduled_tasks": 62560, "gate_term_gates": 13998, "scheduled_state_productions": 24512, "scheduled_state_injections": 24268, "scheduled_product_measurements": 1120, "code_distance": 9, "physical_qubits": 60280, "code_cycles": 79375, "runtime_seconds": 79.375, "achieved_error": 0.0015185473236872388}
+          }
+        },
+        "scalar-de-sitter-step-lamm-2026": {
+          "circuit_sha256": "7c22b00b994f661f62644358bf1415fbcd43e83e9d1dd9b5877bacf78203aa24", "run_of": "2026-12-19",
+          "scenarios": {
+            "qlx-surface-ten-factories": {"scheduled_tasks": 116586, "gate_term_gates": 8842, "scheduled_state_productions": 73344, "scheduled_state_injections": 36447, "scheduled_product_measurements": 0, "code_distance": 17, "physical_qubits": 275448, "code_cycles": 220328, "runtime_seconds": 0.220328, "achieved_error": 0.0033358332600000005},
+            "qlx-atoms-tricycle-ccz": {"scheduled_tasks": 116586, "gate_term_gates": 8842, "scheduled_state_productions": 73344, "scheduled_state_injections": 36447, "scheduled_product_measurements": 0, "code_distance": 17, "physical_qubits": 275448, "code_cycles": 220328, "runtime_seconds": 220.328, "achieved_error": 0.0033358332600000005},
+            "qlx-atoms-erasure-tricycle-ccz": {"scheduled_tasks": 116586, "gate_term_gates": 8842, "scheduled_state_productions": 73344, "scheduled_state_injections": 36447, "scheduled_product_measurements": 0, "code_distance": 9, "physical_qubits": 115704, "code_cycles": 220328, "runtime_seconds": 220.328, "achieved_error": 0.008812566906080208}
+          }
+        },
+        "logdet-staggered-lamm-2026": {
+          "circuit_sha256": "5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13", "run_of": "2026-12-20",
+          "scenarios": {
+            "qlx-surface-ten-factories": {"scheduled_tasks": 37467, "gate_term_gates": 18137, "scheduled_state_productions": 9744, "scheduled_state_injections": 9660, "scheduled_product_measurements": 2352, "code_distance": 13, "physical_qubits": 84816, "code_cycles": 31774, "runtime_seconds": 0.031774, "achieved_error": 0.0020290547681664005},
+            "qlx-atoms-tricycle-ccz": {"scheduled_tasks": 37467, "gate_term_gates": 18137, "scheduled_state_productions": 9744, "scheduled_state_injections": 9660, "scheduled_product_measurements": 2352, "code_distance": 13, "physical_qubits": 45244, "code_cycles": 38236, "runtime_seconds": 38.236, "achieved_error": 0.00237788043312},
+            "qlx-atoms-erasure-tricycle-ccz": {"scheduled_tasks": 37467, "gate_term_gates": 18137, "scheduled_state_productions": 9744, "scheduled_state_injections": 9660, "scheduled_product_measurements": 2352, "code_distance": 7, "physical_qubits": 36604, "code_cycles": 38236, "runtime_seconds": 38.236, "achieved_error": 0.007403200687522698}
+          }
+        },
+        "he4-dipole-hadamard-lamm-2026": {
+          "circuit_sha256": "569338b4b9a37180a4cf4bab4ccd4f76e7c2c2aff57b97aa1b484292f9107f21", "run_of": "2026-12-20",
+          "scenarios": {
+            "qlx-surface-ten-factories": {"scheduled_tasks": 134513, "gate_term_gates": 109900, "scheduled_state_productions": 13156, "scheduled_state_injections": 12159, "scheduled_product_measurements": 12691, "code_distance": 15, "physical_qubits": 205480, "code_cycles": 63208, "runtime_seconds": 0.063208, "achieved_error": 0.002059948815731201},
+            "qlx-atoms-tricycle-ccz": {"scheduled_tasks": 134513, "gate_term_gates": 109900, "scheduled_state_productions": 13156, "scheduled_state_injections": 12159, "scheduled_product_measurements": 12691, "code_distance": 15, "physical_qubits": 102340, "code_cycles": 93404, "runtime_seconds": 93.404, "achieved_error": 0.0030195215162100012},
+            "qlx-atoms-erasure-tricycle-ccz": {"scheduled_tasks": 134513, "gate_term_gates": 109900, "scheduled_state_productions": 13156, "scheduled_state_injections": 12159, "scheduled_product_measurements": 12691, "code_distance": 9, "physical_qubits": 41284, "code_cycles": 93404, "runtime_seconds": 93.404, "achieved_error": 0.0024560595538408382}
+          }
+        }
+      }
     }
   },
   "pbc": {
     "stage_seconds": {
       "what": "The times of the lowering and compile stages of the PBC reproductions, from the timing log of each run. run.json holds the wall time of the same run, which compiled several pieces at a time. The sum of the stages is the serial time on one machine.",
-      "he4-dipole-hadamard-lamm-2026": {"workers": 3, "stages": 10, "sum_seconds": 7878.9},
-      "scalar-bubble-6x6-lamm-2026": {"workers": 1, "stages": 11, "sum_seconds": 8845.9},
+      "he4-dipole-hadamard-lamm-2026": {"workers": 8, "stages": 10, "sum_seconds": 798.5},
+      "scalar-bubble-6x6-lamm-2026": {"workers": 6, "stages": 11, "sum_seconds": 1062.2},
       "scalar-bubble-8x8-lamm-2026": {"workers": 3, "stages": 16, "sum_seconds": 24367.5}
     }
+  },
+  "su2_workspace": {
+    "what": "The measured Ch. 5 circuit with 16 more idle workspace qubits: build.benchmark_circuit('full') of circuits/ch05_bt_link_step composed into a register of 192 qubits, rewritten by circuits/measured_erasure.py with all 32 workspace qubits. reaction_walk is measured_erasure.walk at one layer per measurement, the walk of counts.json measured/full. rotation_depth is that of qac/logical.py with every conditioned gate walked as a plain gate, which is the QDK's rule. Computed on 2026-12-22 for the second-order circuit.",
+    "workspace_qubits": 32,
+    "reaction_walk": 6700.2,
+    "rotation_depth": 760
   },
   "qdk": {
     "rotation_depth_diagnostic": {
@@ -65,10 +116,10 @@
       "two-gross_1e-4": {"t_injection": 623, "in_module_measurement": 216, "inter_module_measurement": 216, "shift": 12, "idle": 8}
     },
     "trace": {
-      "what": "The compiled instructions of the bicycle compiler, traced line by line on the unitary circuit of each record, at the accuracy and with the measurement table of the reproduction, in the scenario bicycle-two-gross-p1e3. The circuits of Chs. 3 and 8 are those of the records since the ruling of 2026-12-19. The four other records are those of the trace of 2026-12-19 before the ruling, whose circuits did not change. A line is one Pauli rotation or measurement of the input of the compiler.",
+      "what": "The compiled instructions of the bicycle compiler, traced line by line on the unitary circuit of each record, at the accuracy and with the measurement table of the reproduction, in the scenario bicycle-two-gross-p1e3. The circuits of Chs. 3 and 8 are those of the records since the ruling of 2026-12-19. The Ch. 5 circuit is the second-order one, traced on 2026-12-22. The three other records are those of the trace of 2026-12-19 before the ruling, whose circuits did not change. A line is one Pauli rotation or measurement of the input of the compiler.",
       "records": {
       "he4-dipole-hadamard-lamm-2026": {"lines": 177705, "sum_pauli_weight": 2158037, "sum_modules_touched": 700067, "in_module_on_touched": 9253068, "in_module_measurements": 10364662},
-      "su2-bt-2p1d-transport-lamm-2026": {"lines": 65472, "sum_pauli_weight": 238080, "sum_modules_touched": 145269, "in_module_on_touched": 1675801, "in_module_measurements": 2283446},
+      "su2-bt-2p1d-transport-lamm-2026": {"lines": 73664, "sum_pauli_weight": 268832, "sum_modules_touched": 163887, "in_module_on_touched": 1891692, "in_module_measurements": 2579177},
       "four-nucleon-correlator-lamm-2026": {"lines": 17617, "sum_pauli_weight": 46013, "sum_modules_touched": 31318, "in_module_on_touched": 314064, "in_module_measurements": 362099},
       "logdet-staggered-lamm-2026": {"lines": 28561, "sum_pauli_weight": 48889, "sum_modules_touched": 39649, "in_module_on_touched": 334329, "in_module_measurements": 350039},
       "scalar-de-sitter-step-lamm-2026": {"lines": 5248, "sum_pauli_weight": 8704, "sum_modules_touched": 6846, "in_module_on_touched": 75778, "in_module_measurements": 128822},

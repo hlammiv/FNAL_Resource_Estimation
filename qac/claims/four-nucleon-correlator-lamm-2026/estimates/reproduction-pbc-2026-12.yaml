@@ -165,16 +165,23 @@ notes:
   1, 1, 2 or 4 times d cycles by its surgery tier, rounded up to whole factory periods. tool_counts records
   the batches of each tier.
 - >-
-  A circuit above 70,000 T-like rotations is compiled in pieces. If it is a run of identical steps, the
-  pieces are the steps, each lowered with its share of the synthesis budget, and one step is compiled.
-  Otherwise the lowered circuit is cut into pieces of about 21,000 T-like rotations each. The Clifford
-  frame is applied at each cut and is not counted.
+  The depth of a piece is the tool's critical-path recurrence over the pairs of rotations that do not
+  commute. The script computes it on bit-packed Pauli strings and takes every other stage from the tool.
+  The tool's own function needs about seven minutes for 10,000 rotations on 176 qubits and grows as the
+  square of their number. It is run on the first 2,500 rotations of every piece, and the run stops if
+  the two differ. With PBC_TOOL_DP=1 the tool's function runs on the whole piece.
+- >-
+  A circuit above 70,000 T-like rotations is compiled in pieces. If its steps are identical from the second
+  on, one step is lowered at the tolerance of the whole circuit, compiled, and counted once per step.
+  A step of at most 70,000 T-like rotations is compiled whole. Otherwise the lowered circuit is cut into
+  pieces of about 21,000 T-like rotations each. The Clifford frame is applied at each cut and is not counted.
 - >-
   Compiling the first two of the eight pieces of the scalar de Sitter step as one gives the depth of the
   deeper piece, against the sum of both, and a makespan 5 to 7 percent below the sum. The summed depth
   is thus a loose upper bound, and the summed makespan is close to that of the whole.
 - >-
   Because every Clifford moves to the end, rotations late in a long circuit carry the accumulated Clifford
-  frame and their Pauli weight grows. Two SU(2) Trotter steps compiled as one have a mean weight of 24.9
-  against 8.1 for one step, and their makespan at fast supply is 3.4 times that of one step. Cutting at
-  the steps keeps the weight per step bounded. tool_counts records the mean weight.
+  frame and their Pauli weight grows. Two Trotter steps of the first-order SU(2) circuit compiled as one
+  have a mean weight of 24.9 against 8.1 for one step, and their makespan at fast supply is 3.4 times
+  that of one step. Cutting at the steps keeps the weight per step bounded. tool_counts records the mean
+  weight.

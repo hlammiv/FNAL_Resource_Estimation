@@ -12,7 +12,7 @@ what_is_claimed: >-
   Six Trotter steps of the Kogut-Susskind Hamiltonian for 2+1D pure-gauge SU(2), digitized on
   the binary tetrahedral group with five qubits per link on a periodic 4x4 lattice, need
   [[toffoli]] Toffoli gates, [[rotations]] rotations and [[fixed_t]] T gates. Each Toffoli gate is
-  an AND gate into a workspace qubit, which a measurement with feed-forward erases. Of them 6,912
+  an AND gate into a workspace qubit, which a measurement with feed-forward erases. Of them 8,064
   act on a link through the workspace qubit and a CNOT. With four T gates per AND gate and
   repeat-until-success synthesis at a one percent synthesis error per shot, this is [[hard_ops]]
   T gates per shot on [[lq_range]] logical qubits. The circuit folds to that figure and equals the
@@ -20,7 +20,7 @@ what_is_claimed: >-
 system: 2+1D pure-gauge SU(2) on the binary tetrahedral group 2T, Kogut-Susskind Hamiltonian, periodic 4x4 lattice with 32 links
 target_observable: shear-channel autocorrelator of the momentum-projected stress tensor at early times
 precision_note: Trotter error of one shot. The statistical precision of the measurement is set by the shot count, which the record does not include.
-method: Trotter evolution with group-element registers. Each step has one electric layer on the links and one magnetic layer on the plaquettes, built from group multiplication, inversion, trace and Fourier primitives.
+method: Second-order Trotter evolution with group-element registers. Each step has one magnetic layer on the plaquettes and one electric layer on the links, built from group multiplication, inversion, trace and Fourier primitives. The first magnetic layer has half the angle, and a magnetic half layer closes the circuit.
 
 classical_status_note: >-
   The source cites no classical computation of this real-time evolution at this lattice size.
@@ -28,7 +28,7 @@ classical_status_note: >-
   as one statevector.
 
 what_this_does_not_show:
-  - The circuit file holds the six evolution steps only. The initial state, the Hadamard test and the observable are not built.
+  - The circuit file holds the six evolution steps and the closing magnetic half layer only. The initial state, the Hadamard test and the observable are not built.
   - The couplings in the file are a stand-in at unit bare coupling. The counts do not depend on the angles.
 
 deviations:
@@ -37,19 +37,19 @@ deviations:
     used: The 160 link qubits and 16 workspace qubits of the circuit file
     why: The file holds the evolution steps. The Hadamard test is not built, and the synthesis ancillas are not part of the logical circuit.
   - aspect: Reaction depth
-    reported: 6,223 layers of non-Clifford gates and measurements on the longest path, 62 ms at ten microseconds each. The T gates take 83 ms and set the shot time
-    used: The model's value. Our walk of the record's circuit gives 6,584 layers, 1.06 times the model's
-    why: The model walks the unitary variant, which runs each AND gate that acts in place on its two controls and the link qubit, with no workspace qubit. In the file each of these holds one of the 16 workspace qubits until its erasure, and the 32 links share them. With 16 more workspace qubits the walk gives 6,261 layers. The shot time is set by the T gates either way.
+    reported: 6,660 layers of non-Clifford gates and measurements on the longest path, 67 ms at ten microseconds each. The T gates take 90 ms and set the shot time
+    used: The model's value. Our walk of the record's circuit gives 7,135 layers, 1.07 times the model's
+    why: The model walks the unitary variant, which runs each AND gate that acts in place on its two controls and the link qubit, with no workspace qubit. In the file each of these holds one of the 16 workspace qubits until its erasure, and the 32 links share them. With 16 more workspace qubits the walk gives 6,700 layers. The shot time is set by the T gates either way.
 
 qdk_deviations:
   - aspect: Mid-circuit measurements
     reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per layer of measurements on the longest path
-    used: Each of the 7,680 measurements of the file as one logical step. The classically controlled gates are Clifford gates and add no count
+    used: Each of the 8,832 measurements of the file as one logical step. The classically controlled gates are Clifford gates and add no count
     why: The estimator counts every measurement of the file.
   - aspect: Rotation depth
     reported: Not stated
-    used: 1,057 layers by the counter of the QDK, where the unitary variant has 552
-    why: The shared workspace qubits order rotations on different links that the unitary variant runs side by side. With 16 more workspace qubits our walk under the QDK's rule gives 669 layers. The run time of the estimator grows with the rotation depth.
+    used: 1,234 layers by the counter of the QDK, where the unitary variant has 613
+    why: The shared workspace qubits order rotations on different links that the unitary variant runs side by side. With 16 more workspace qubits our walk under the QDK's rule gives 760 layers. The run time of the estimator grows with the rotation depth.
 
 qlx_deviations:
   - aspect: Feed-forward
@@ -61,16 +61,16 @@ bicycle_deviations:
   - aspect: Circuit variant
     reported: Each AND ancilla erased by a measurement with feed-forward
     used: "The unitary variant, with [[unitary_toffoli]] Toffoli gates and no measurement. It folds to [[unitary_fold]] T gates, [[unitary_ratio]] times the record's circuit"
-    why: Qiskit reads the classically controlled gates, but its rewriting into Pauli rotations stops at them, and the input of the compiler has no classical condition. In the unitary variant the 6,912 AND gates that act in place stay Toffoli gates on a link qubit, and a second Toffoli gate erases each of the other 768 ancillas. Nothing was scaled back to the measured circuit.
+    why: Qiskit reads the classically controlled gates, but its rewriting into Pauli rotations stops at them, and the input of the compiler has no classical condition. In the unitary variant the 8,064 AND gates that act in place stay Toffoli gates on a link qubit, and a second Toffoli gate erases each of the other 768 ancillas. Nothing was scaled back to the measured circuit.
   - aspect: T injections
     reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
-    used: 203,424 T injections, 2.36 times that fold
-    why: Qiskit writes each Toffoli gate as seven T gates, where the fold counts four. Gridsynth at the tolerance of one rotation spends about 56 T gates on each rotation, where the source's repeat-until-success rule spends about 20.
+    used: 219,984 T injections, 2.35 times that fold
+    why: Qiskit writes each Toffoli gate as seven T gates, where the fold counts four. Gridsynth at the tolerance of one rotation spends about 57 T gates on each rotation, where the source's repeat-until-success rule spends about 20.
 
 tables_deviations:
   - aspect: Feed-forward
     reported: Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per layer of measurements on the longest path
-    used: No time and no failure term for the 7,680 measurements with feed-forward and the 15,360 classically controlled gates
+    used: No time and no failure term for the 8,832 measurements with feed-forward and the 17,664 classically controlled gates
     why: The table has a rate per T gate from the paper's compiled factoring circuit. Whether that rate contains the time of measurement and feed-forward was not checked.
 tables_notes:
   - The script counts the circuit with a port of our own reader, so its counts are not independent of ours.
@@ -115,7 +115,7 @@ logical_paragraph: >-
   fold of the circuit's counts is the reported figure. The circuit has {{ comparisons[aspect=logical_qubits].ratio | pctabs }} fewer qubits than the source
   provisions, because the Hadamard test and the synthesis ancillas are not in the file.
 limits_paragraph: >-
-  The file holds the six evolution steps only. The initial state, the Hadamard test and the
+  The file holds the six evolution steps and the closing magnetic half layer only. The initial state, the Hadamard test and the
   observable are not built, so a full shot of the benchmark has more qubits and gates than this
   record. The source verified the circuit block by block and did not run it as one statevector.
 
@@ -126,16 +126,18 @@ pbc_deviations:
     why: The compiler takes a unitary circuit and stops at a classically controlled gate. Nothing was scaled back to the measured circuit.
   - aspect: T count after lowering
     reported: "[[unitary_fold]] T gates for the unitary variant under the source's fold"
-    used: 177,024 T-like rotations after the tool's gridsynth step, 2.05 times that fold
-    why: Gridsynth at the tool's worst-case budget spends 46 T gates per rotation, where the source's repeat-until-success rule spends about 20. The tool also writes each Toffoli gate as seven T gates, where the fold counts four.
+    used: 194,080 T-like rotations after the tool's gridsynth step, 2.07 times that fold
+    why: Gridsynth at the tool's worst-case budget spends 47 T gates per rotation, where the source's repeat-until-success rule spends about 20. The tool also writes each Toffoli gate as seven T gates, where the fold counts four.
 pbc_paragraph: >-
-  That is above the size at which the compiler is run on pieces. The file is six identical
-  Trotter steps, so one step was lowered with a sixth of the synthesis budget and compiled. The
-  depth and the makespans are six times those of the step. The six lowered steps hold
-  exactly the T-like rotations of the whole file.
+  That is above the size at which the compiler is run on pieces. The file is six Trotter steps
+  and the closing magnetic half layer. Steps 2 to 6 are identical, and step 1 differs from them
+  in the angles of its 128 magnetic rotations. One step and the half layer were lowered at the
+  tolerance of the whole file and compiled, each as one piece. The depth and the makespans are
+  six times those of the step plus those of the half layer. The lowered pieces hold exactly the
+  T-like rotations of the whole file.
 pbc_comparison: >-
-  The makespan of the unitary variant is 0.75 times the QDK's run time for the record's circuit,
-  although the compiler schedules 2.05 times as many T gates as the fold of that variant. The
-  QDK's run time follows the rotation depth of the record's circuit, which is 1.9 times that of
-  the unitary variant. Of the compiler's batches, 38 percent are in the highest surgery
+  The makespan of the unitary variant is 0.72 times the QDK's run time for the record's circuit,
+  although the compiler schedules 2.07 times as many T gates as the fold of that variant. The
+  QDK's run time follows the rotation depth of the record's circuit, which is 2.0 times that of
+  the unitary variant. Of the compiler's batches, 35 percent are in the highest surgery
   tier.

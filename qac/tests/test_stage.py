@@ -78,7 +78,15 @@ def test_instance_json(pair):
     assert staged["circuit_sha256"] == I.circuit_sha256(inst, variant)
     assert staged["source_path"] == I.source_path(inst, variant)
     assert staged["parameters"] == {**inst.parameters, "circuit_variant": I.variant_name(inst, variant)}
-    assert ("assembly" in staged) == (inst.assembly is not None)
+    whole = variant == "unitary" and inst.unitary_layout is not None       # the Ch. 5 file, committed whole
+    assert ("assembly" in staged) == (inst.assembly is not None or whole)
+    if whole:
+        a = staged["assembly"]
+        assert a["statement"] == I.layout_statement(inst) and "manifest" not in a and a["steps"] == inst.walk_steps
+        lines = (committed(inst, repro) / "circuit.qasm").read_text().split("\n")
+        assert lines.pop() == "" and len(lines) == a["header_lines"] + a["steps"] * a["lines_per_step"] + a["epilogue_lines"]
+        step = [lines[a["header_lines"] + k * a["lines_per_step"]:][:a["lines_per_step"]] for k in range(a["steps"])]
+        assert all(s == step[1] for s in step[2:]) and step[0] != step[1]
     if inst.assembly is not None:
         a = staged["assembly"]
         assert a["statement"] == I.assembly_statement(inst, variant) and (I.REPO / a["manifest"]).exists()

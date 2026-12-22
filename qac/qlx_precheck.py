@@ -4,8 +4,8 @@
     python -m qac.qlx_precheck <slug> ...       some records
     python -m qac.qlx_precheck --write <slug>   also write attempt.json for a record that stops
 
-The QLX script (qac/reproduce_qlx.py) schedules the whole circuit at the first listed code
-distance of a scenario and then stops with the line
+The QLX script (qac/reproduce_qlx.py) schedules the whole circuit at one code distance of a
+scenario and then stops with the line
     "<scenario id>: the factories alone exceed the failure budget"
 when the factory and transfer terms of that schedule exceed the failure budget. QLX's factory
 term is the number of states each factory produces times the error of one state, summed over

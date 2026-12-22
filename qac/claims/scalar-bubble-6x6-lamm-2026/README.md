@@ -137,9 +137,9 @@ The QLX reproduction, `reproductions/qlx-2026-12/reproduce.py`, stops for this c
 
 The bicycle reproduction, `reproductions/tour-de-gross-2026-12/reproduce.py`, needs Qiskit and
 the two binaries of IBM's compiler, built from its public source at commit `ad97e823fc40`. The
-script takes about 608 seconds.
+script takes about 811 seconds.
 
-The PBC reproduction, `reproductions/pbc-2026-12/reproduce.py`, needs Python 3.13 with the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit `b88d53ff0a26`. The run in `run.json` compiled one piece at a time and took 2.5 hours on a 32-core workstation, which is the serial time on one machine.
+The PBC reproduction, `reproductions/pbc-2026-12/reproduce.py`, needs Python 3.13 with the packages of the compiler's `requirements-lock.txt` and a checkout of its public source at commit `b88d53ff0a26`. The run in `run.json` compiled six pieces at a time and took 5.3 minutes on a 32-core workstation. The stage times of that run add up to 17.7 minutes, which is the serial time on one machine. The sum is from the timing log of the run. It is in `qac/side_runs.json` of the source repository and not in the record.
 
 The cost table, `reproductions/vendor-tables-2026-12/reproduce.py`, needs the Python standard
 library only.

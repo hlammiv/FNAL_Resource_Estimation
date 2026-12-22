@@ -12,6 +12,9 @@ What is shown here
     control      circuits with gadgets on one qubit only, where the scheduler as shipped is right:
                  as shipped and corrected give the same schedule, task by task
     symmetry     a CZ acts alike on its two qubits, so exchanging them cannot change a schedule
+    placement    the script places the tasks itself, with the rule of QLX's list scheduler
+                 (`placements`). On random circuits its schedule is the one of QLX's own loop,
+                 entry by entry, as shipped and corrected
 What is not shown: that the durations QLX gives a task, its placement on the device and its
 failure terms are right. The correction does not touch them.
 """
@@ -318,16 +321,17 @@ def test_one_qubit_gadgets_give_the_same_schedule_as_shipped_and_corrected(seed)
 
 
 def test_last_piece_of_a_ch8_circuit_is_the_same_as_shipped_and_corrected():
-    """The gates after the last Trotter step of the 6x6 circuit of Ch. 8 are one-qubit gates
-    only: 72 rotations and 72 T gates on 174 qubits. Through the script's own `schedule` both
-    modes give the same totals."""
-    from qac import stage
+    """The last centering layer of the 6x6 circuit of Ch. 8, the epilogue of the `exact` assembly
+    of its manifest, holds one-qubit gates only, on 174 qubits. Through the script's own
+    `schedule` both modes give the same totals."""
     inst = I.BY_SLUG["scalar-bubble-6x6-lamm-2026"]
     text = I.circuit_text(inst, Q.CIRCUIT_VARIANT)
     n_qubits, ops = X.parse(text)
-    staged = stage.staged_instance(inst, {"id": Q.REPRODUCTION_ID, "variant": Q.CIRCUIT_VARIANT})
-    (step, _), (last, once) = X.segments(text, ops, staged["assembly"])
-    assert once == 1 and all(len(op[1]) == 1 for op in last)
+    head = [line for line in text.splitlines()[:8] if line.split()[0].rstrip(";") in ("OPENQASM", "include")
+            or line.startswith(("qubit", "bit"))]
+    epilogue = I.manifest_entry(inst)["full_circuits"]["exact"]["epilogue"]
+    declared, last = X.parse("\n".join(head + epilogue) + "\n")
+    assert declared == n_qubits == 174 and len(last) == len(epilogue) and all(len(op[1]) == 1 for op in last)
     ladder = math.ceil(X.t_per_rotation(X.count(ops, "rz"), I.eps_syn(inst)))
     totals = X.schedule(n_qubits, [(last, 1)], ladder, 15, SPEC, 1, 9)
     assert totals["as_shipped"] == totals["corrected"]
@@ -437,13 +441,113 @@ def test_correction_leaves_the_scheduler_as_it_was():
     assert walker._handle_call is before
 
 
+# ------------------------------------------------------------------ the placement of the script
+
+def placed(module, how: str, corrected: bool = True, **keywords):
+    with warnings.catch_warnings(), X.scheduler_calls(corrected), X.solver_calls(how) as checked:
+        warnings.simplefilter("error", RuntimeWarning)
+        estimate, diagram = est.schedule(module, **keywords)
+    return estimate, diagram, checked
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_placement_of_the_script_is_the_schedule_of_the_list_scheduler(seed, monkeypatch):
+    """Random circuits on devices with one to three factories of a kind. The entries of the
+    script's placement are those of QLX's own loop, as shipped and corrected, and so are the
+    figures. Here every placement on several patch slots is also made by QLX's enumeration."""
+    monkeypatch.setattr(X, "SOLVER_CHECK", 1)
+    rng = random.Random(3000 + seed)
+    n_qubits, ops, module = lowered(random_body(rng, rng.randint(4, 40)), n_ccz=rng.randint(1, 3), n_t=rng.randint(1, 3))
+    for corrected in (False, True):
+        tool, script, both = (placed(module, how, corrected) for how in ("tool", "script", "both"))
+        assert list(tool[1].entries) == list(script[1].entries) == list(both[1].entries)
+        assert figures(*tool[:2]) == figures(*script[:2]) == figures(*both[:2])
+        assert tool[2] == {"several": 0, "checked": 0, "whole": 0}
+        assert script[2]["checked"] == script[2]["several"] and script[2]["whole"] == 0
+        assert both[2]["whole"] == len(tool[1].entries) and both[2]["checked"] == script[2]["checked"]
+
+
+def test_placements_on_several_slots_occur_and_are_sampled():
+    body = "".join(f"cx q[{a}], q[{b}];\nt q[{b}];\n" for a, b in ((0, 1), (1, 2), (2, 3), (3, 0), (0, 2), (1, 3)))
+    _, _, module = lowered(body)
+    _, _, checked = placed(module, "script")
+    assert checked["several"] >= 6 and checked["checked"] == checked["several"] // X.SOLVER_CHECK
+
+
+def test_a_wrong_placement_stops_the_run(monkeypatch):
+    """With both loops, a schedule of the script that is not QLX's stops the run. So does a single
+    placement that QLX's enumeration does not make."""
+    _, _, module = lowered("cx q[0], q[1];\nt q[1];\ncx q[2], q[3];\ncx q[1], q[2];\n")
+    right = X.placements
+    monkeypatch.setattr(X, "placements", lambda *args: right(*args)[:-1])
+    with pytest.raises(SystemExit, match="not the schedule of QLX's own loop"):
+        placed(module, "both")
+    monkeypatch.setattr(X, "placements", right)
+    monkeypatch.setattr(X, "SOLVER_CHECK", 1)
+    solvers = __import__("importlib").import_module("qlx.estimate.schedule.solvers")
+    choices = solvers._slot_choices
+    monkeypatch.setattr(solvers, "_slot_choices", lambda task, regions: list(reversed(choices(task, regions))))
+    with pytest.raises(SystemExit, match="not the one of QLX's enumeration"):
+        placed(module, "script")
+
+
+def test_another_objective_is_left_to_the_tool():
+    objectives = __import__("importlib").import_module("qlx.estimate.schedule.objectives")
+    _, _, module = lowered("cx q[0], q[1];\nt q[1];\ncx q[1], q[2];\n")
+    tool = placed(module, "tool", objective=objectives.MinimizeQubitPeak())
+    script = placed(module, "script", objective=objectives.MinimizeQubitPeak())
+    assert list(tool[1].entries) == list(script[1].entries) and script[2] == {"several": 0, "checked": 0, "whole": 0}
+    wall = placed(module, "both", objective=objectives.MinimizeWallClock())
+    assert wall[2]["whole"] == len(wall[1].entries)
+
+
+def test_placement_leaves_the_scheduler_as_it_was():
+    solvers = __import__("importlib").import_module("qlx.estimate.schedule.solvers")
+    before = solvers.ListScheduler.solve
+    with X.solver_calls("script"):
+        assert solvers.ListScheduler.solve is not before
+    assert solvers.ListScheduler.solve is before
+    with pytest.raises(RuntimeError):
+        with X.solver_calls("both"):
+            raise RuntimeError("inside")
+    assert solvers.ListScheduler.solve is before
+
+
 @pytest.mark.parametrize("spec", Q.SCENARIOS, ids=lambda s: s["id"])
-def test_scenario_records_both(spec):
-    """One scenario of a small circuit through the script: the figures are the corrected ones,
-    and `tool_counts` and the sentence hold what QLX as shipped gives."""
+def test_scenario_holds_the_corrected_figures_only(spec, monkeypatch):
+    """One scenario of a small circuit through the script, as the records run it: nothing of QLX
+    as shipped, and the checks of the placement in `tool_counts` and in the sentence. With
+    QLX's own loop throughout the figures are the same and the checks are left out."""
     body = "ccx q[0], q[1], q[2];\ncx q[0], q[1];\nt q[1];\nrz(0.3) q[2];\nh q[1];\nc[0] = measure q[1];\n"
     n_qubits, ops = X.parse(HEAD + body)
+    monkeypatch.delenv("QLX_AS_SHIPPED", raising=False)
+    monkeypatch.delenv("QLX_TOOL_SOLVER", raising=False)
     found = X.physical(n_qubits, ops, LADDER, spec)
+    counts, text = found["tool_counts"], found["synthesis"]
+    assert not any(key.startswith("as_shipped") for key in counts) and "As shipped" not in text
+    assert counts["required_tasks"] == counts["scheduled_tasks"] == 14
+    assert counts["entries_checked_against_tool"] >= 14 and counts["placements_checked_against_tool"] >= 0
+    assert (f"QLX's own loop gives the same schedule for one piece of {counts['entries_checked_against_tool']} tasks") in text
+    assert text.endswith(f"the same placement in each of the {counts['placements_checked_against_tool']} cases compared")
+    monkeypatch.setenv("QLX_TOOL_SOLVER", "1")
+    tool = X.physical(n_qubits, ops, LADDER, spec)
+    assert "placed by this script" not in tool["synthesis"] and tool["synthesis"] in text
+    assert {k: v for k, v in counts.items() if "checked" not in k} == tool["tool_counts"]
+    assert {k: v for k, v in found.items() if k not in ("tool_counts", "synthesis")} == \
+           {k: v for k, v in tool.items() if k not in ("tool_counts", "synthesis")}
+    monkeypatch.setenv("QLX_AS_SHIPPED", "1")
+    assert X.physical(n_qubits, ops, LADDER, spec) == X.physical(n_qubits, ops, LADDER, spec, as_shipped=True)
+
+
+@pytest.mark.parametrize("spec", Q.SCENARIOS, ids=lambda s: s["id"])
+def test_scenario_records_both(spec, monkeypatch):
+    """One scenario of a small circuit through the script with QLX as shipped scheduled as well:
+    the figures are the corrected ones, and `tool_counts` and the sentence hold what QLX as
+    shipped gives."""
+    body = "ccx q[0], q[1], q[2];\ncx q[0], q[1];\nt q[1];\nrz(0.3) q[2];\nh q[1];\nc[0] = measure q[1];\n"
+    n_qubits, ops = X.parse(HEAD + body)
+    monkeypatch.delenv("QLX_TOOL_SOLVER", raising=False)
+    found = X.physical(n_qubits, ops, LADDER, spec, as_shipped=True)
     counts = found["tool_counts"]
     assert counts["magic_state_count"] == 4 == counts["scheduled_state_injections"] == counts["scheduled_state_productions"]
     assert counts["required_tasks"] == counts["scheduled_tasks"] == sum(X.required_tasks(ops, LADDER).values()) == 14

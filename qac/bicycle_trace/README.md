@@ -37,5 +37,9 @@ and the timesteps come from.
   models), `erase_block` (`byblock.py`, block `load.s5.erase`).
 - `qubit_orders.<order>`: `in_module_measurements`, `timesteps_1e-3`, `timesteps_1e-4` (`trace.py --perm`).
 
+The Ch. 5 circuit was rebuilt with a second-order step on 2026-12-22. Its `records` entry is from
+`run_trace.sh <work dir> su2-bt-2p1d-transport-lamm-2026` on the new unitary file, read off
+`<slug>.trace.json` as `trace_numbers.py` does.
+
 On one core, `mk_pbc.py` took 3 to 9 minutes per record and `trace.py` under a minute. The 30-start
 search is the longest step. The outputs (`.npz`, `.jsonl`) are not in the repository.

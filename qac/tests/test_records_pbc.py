@@ -33,7 +33,7 @@ from _ruling import IN_PLACE_ANDS, check_script, t_per_toffoli
 # Compiler at the pinned commit: (pieces, T-like after lowering, depth, makespan in cycles of
 # the headline scenario, T gates per rotation). None: the field is left out (see reproduce_pbc.py).
 PINNED = {
-    "su2-bt-2p1d-transport-lamm-2026": (6, 177024, 12420, 673632, 46),
+    "su2-bt-2p1d-transport-lamm-2026": (7, 194080, 13591, 736129, 47),
     "four-nucleon-correlator-lamm-2026": (1, 69394, 19117, 465563, 44),
     "scalar-de-sitter-step-lamm-2026": (8, 165696, 8315, 912907, 46),
     "logdet-staggered-lamm-2026": (1, 41056, 13019, 262613, 38),
@@ -44,6 +44,7 @@ PINNED = {
 # epilogue), pieces per step, pieces compiled.
 PINNED_STEPS = {
     "scalar-bubble-6x6-lamm-2026": (2393136, 119520, 119664, 0, 6, 6),
+    "su2-bt-2p1d-transport-lamm-2026": (194080, 29984, 29984, 14176, 1, 2),
 }
 # The script the four records of the first batch were run with. The Ch. 7 record still holds it.
 FIRST_BATCH = tuple(i.slug for i in I.INSTANCES if not I.has_unitary_variant(i))
@@ -84,7 +85,7 @@ def test_staged_inputs(inst):
     assert staged["claim_id"] == inst.slug and staged["reproduction_id"] == P.REPRODUCTION_ID
     assert staged["circuit_sha256"] == I.circuit_sha256(inst, variant(inst)) and staged["eps_syn"] == I.eps_syn(inst)
     assert staged.get("variant", "measured") == variant(inst)
-    assert ("assembly" in staged) == (inst.assembly is not None) == (inst.slug in PINNED_STEPS)
+    assert ("assembly" in staged) == (inst.assembly is not None or inst.unitary_layout is not None) == (inst.slug in PINNED_STEPS)
 
 
 def test_first_batch_is_the_circuits_with_one_file():
@@ -167,11 +168,11 @@ def test_schedule_numbers_of_the_pinned_tool(inst, results):
     assert head.get("t_states_per_rotation") == per_rotation
     fixed = 7 * results["logical"]["toffoli_count"] + results["logical"]["t_count"]
     assert (per_rotation is None) == (t_like < fixed)
-    assert {"whole": "compiled whole" in head["synthesis"], "steps": "one per step" in head["synthesis"],
+    assert {"whole": "; compiled whole; " in head["synthesis"], "steps": "one per step" in head["synthesis"],
             "layout": "copies of that step" in head["synthesis"],
             "equal": "consecutive pieces of equal T count; Clifford" in head["synthesis"]} == {
-        "whole": pieces == 1, "steps": inst.slug == "su2-bt-2p1d-transport-lamm-2026", "layout": inst.slug in PINNED_STEPS,
-        "equal": pieces > 1 and inst.slug not in PINNED_STEPS and inst.slug != "su2-bt-2p1d-transport-lamm-2026"}
+        "whole": pieces == 1, "steps": False, "layout": inst.slug in PINNED_STEPS,
+        "equal": pieces > 1 and inst.slug not in PINNED_STEPS}
     for p, spec in zip(physical, P.SCENARIOS):
         c = p["tool_counts"]
         assert p["scope"] == "logical_schedule" and "physical_qubits" not in p and "architecture" not in p
@@ -206,7 +207,9 @@ def test_step_counts_of_an_assembled_circuit(inst, results):
         assert c["t_like"] == steps * step + epilogue
     assert whole == first + (steps - 1) * step + epilogue
     assert abs(steps * step + epilogue - whole) == abs(step - first) < 0.005 * step
-    assert per_step == -(-step // P.PIECE_T)
+    # a step that fits is compiled whole (Ch. 5), a larger one in pieces of equal T count (Ch. 8)
+    assert per_step == (1 if step <= X.MAX_WHOLE_T else -(-step // P.PIECE_T))
+    assert ("compiled whole and once" in results["physical"][0]["synthesis"]) == (per_step == 1)
     staged = json.loads((repro_dir(inst) / "instance.json").read_text())
     assert f"angles of {staged['assembly']['first_step_changed_lines']} rz gates" in results["physical"][0]["synthesis"]
 

@@ -44,21 +44,21 @@ deviations_from_reported:
     not part of the logical circuit.
 - aspect: Reaction depth
   reported: >-
-    6,223 layers of non-Clifford gates and measurements on the longest path, 62 ms at ten microseconds
-    each. The T gates take 83 ms and set the shot time
+    6,660 layers of non-Clifford gates and measurements on the longest path, 67 ms at ten microseconds
+    each. The T gates take 90 ms and set the shot time
   used: >-
-    The model's value. Our walk of the record's circuit gives 6,584 layers, 1.06 times the model's
+    The model's value. Our walk of the record's circuit gives 7,135 layers, 1.07 times the model's
   why: >-
     The model walks the unitary variant, which runs each AND gate that acts in place on its two controls
     and the link qubit, with no workspace qubit. In the file each of these holds one of the 16 workspace
     qubits until its erasure, and the 32 links share them. With 16 more workspace qubits the walk gives
-    6,261 layers. The shot time is set by the T gates either way.
+    6,700 layers. The shot time is set by the T gates either way.
 - aspect: Feed-forward
   reported: >-
     Each AND ancilla erased by a measurement with feed-forward, at no T gate and ten microseconds per
     layer of measurements on the longest path
   used: >-
-    No time and no failure term for the 7,680 measurements with feed-forward and the 15,360 classically
+    No time and no failure term for the 8,832 measurements with feed-forward and the 17,664 classically
     controlled gates
   why: >-
     The table has a rate per T gate from the paper's compiled factoring circuit. Whether that rate contains

@@ -79,6 +79,11 @@ class Instance:
     # (manifest.json, name under full_circuits): `qasm` and `unitary_qasm` are then one step, and
     # the record's circuit is that assembly of walk_steps steps.
     assembly: tuple[str, str] | None = None
+    # The layout of a unitary file that is committed whole: (steps, gates per step, rz gates of
+    # step 1 whose angle is another than in the later steps, gates of the epilogue). The steps
+    # from the second on are identical. A reproduction that is given the unitary file gets it as
+    # `assembly` of instance.json, and a script that uses it checks it on the gates.
+    unitary_layout: tuple[int, int, int, int] | None = None
     # Model intermediates holding (logical qubits, T gates per shot) when the instance is a row
     # of the model other than its 2028 headline.
     model_keys: tuple[str, str] | None = None
@@ -97,9 +102,9 @@ class Instance:
     reaction_depth: tuple | None = None
     # A model intermediate (lo, hi) that replaces the model's lq as the register of this circuit.
     lq_key: str | None = None
-    # QAC's `review.information_cutoff`: the day of the model rulings of 2026-12-20 that every
-    # record follows, or the day of its last run in the time of run.json (UTC) if that is later.
-    information_cutoff: str = "2026-12-20"
+    # QAC's `review.information_cutoff`: the day of the last run of the record in the time of
+    # run.json (UTC). Every record has runs of 2026-12-22, made with the scripts of that day.
+    information_cutoff: str = "2026-12-22"
 
     @property
     def qasm_path(self) -> Path:
@@ -126,10 +131,9 @@ CH08_STEPS = "Trotter steps of (K V)^(n-1) K V^(1/2), the second-order product w
 INSTANCES: tuple[Instance, ...] = (
     Instance(
         slug="su2-bt-2p1d-transport-lamm-2026",
-        information_cutoff="2026-12-21",      # the reruns on the measured file ended after midnight UTC
         chapter=5,
         qasm="circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps_measured.qasm",
-        qasm_sha256="27e94b36730a5624a1615a9093556c478e06b2465c970296981ea32d1c9c3a31",
+        qasm_sha256="93e6978663dd76e02e05bce3bcf502fdba47256962a62d559641400d66bb9386",
         walk_steps=6,
         walk_steps_meaning="Trotter steps",
         counts_json="circuits/ch05_bt_link_step/counts.json",
@@ -145,16 +149,19 @@ INSTANCES: tuple[Instance, ...] = (
                     "qubits_per_link": 5, "workspace_qubits": 16},
         variant="measured",
         unitary_qasm="circuits/ch05_bt_link_step/bt_4x4_full_benchmark_6steps.qasm",
-        unitary_sha256="48b3e9bbd296f2e5c8f196f4a2cbbb6b3b54b12aa62d6f37acab4653488aef4e",
+        unitary_sha256="d58d2ac19f9a17cf9b4fcfe55ed49309df4de1e31bc990af93c93e88a7652a12",
         unitary_counts_path=("circuit", "full"),
         unitary_variant="toffoli",
+        # Second-order product (card R4-ch05-N06): each step is a magnetic and an electric layer, and
+        # the file ends with a magnetic half layer. The magnetic layer of step 1 is a half layer too,
+        # which is the same gates with other angles in its 128 rotations.
+        unitary_layout=(6, 10080, 128, 3392),
         # The source's D_R is the walk of count.py on the unitary file, with each in-place AND and each
         # erasure on its own qubits. The measured file's own walk is longer (counts.json, measured/full).
         reaction_depth=("counts", "reaction_depth", ("circuit", "full")),
     ),
     Instance(
         slug="four-nucleon-correlator-lamm-2026",
-        information_cutoff="2026-12-21",      # the reruns on the measured file ended after midnight UTC
         chapter=2,
         qasm="circuits/ch02_four_nucleon/ch02_3x3x3_steps6_re_p0p0_measured.qasm3",
         qasm_sha256="6b784d2c495a09e4689e0996ed33a92a8ea0f3870bc9eb030e0a32e1b207261d",
@@ -200,7 +207,6 @@ INSTANCES: tuple[Instance, ...] = (
     ),
     Instance(
         slug="logdet-staggered-lamm-2026",
-        information_cutoff="2026-12-21",      # the reruns on the measured file ended after midnight UTC
         chapter=4,
         qasm="circuits/ch04_logdet_staggered/logdet_4x4x4x4_d84_literal_measured.qasm",
         qasm_sha256="5df9263b643ef53a4e591b882747f2c3e54cf20c4958a5d4948ee41c5df06b13",
@@ -381,6 +387,15 @@ def assembly_statement(inst: Instance, variant: str = "measured") -> str | None:
     erased = "" if variant == "measured" else " with each controlled-phase ancilla erased by a second Toffoli"
     return (f"The circuit is the `{name}` assembly of {inst.walk_steps} steps that {manifest} states for "
             f"{Path(source_path(inst, variant)).name}. It is the headline circuit of that directory{erased}.")
+
+
+def layout_statement(inst: Instance) -> str | None:
+    """One sentence on the steps of a unitary file that is committed whole."""
+    if inst.unitary_layout is None:
+        return None
+    steps, per, changed, tail = inst.unitary_layout
+    return (f"The file is {steps} steps of {per:,} gates and an epilogue of {tail:,} gates. Steps 2 to {steps} are "
+            f"identical, and step 1 differs from them in the angles of {changed} rz gates.")
 
 
 def circuit_counts(inst: Instance, variant: str = "measured") -> dict[str, int]:

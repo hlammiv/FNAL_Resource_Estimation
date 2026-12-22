@@ -10,7 +10,7 @@ tool:
     scheduler then places every operation on a surface-code device with magic-state factories and returns
     physical qubits, run time and failure probability. The alpha release loses qubits after a gate on
     two or three qubits. The script of this reproduction corrects that while it runs, and results.json
-    holds the figures with the correction and those of the tool as shipped.
+    holds the figures with the correction.
 headline_scenario: qlx-surface-ten-factories
 scenarios:
   qlx-surface-ten-factories:
@@ -66,6 +66,7 @@ figure_map:
   logical_qubits: '#/logical/num_qubits'
   t_count: '#/logical/t_count'
   rotation_count: '#/logical/rotation_count'
+  hard_operations: '#/derived/hard_operations'
   runtime_seconds: '#/physical/0/runtime_seconds'
   toffoli_count: '#/logical/toffoli_count'
 deviations_from_reported:
@@ -168,9 +169,12 @@ notes:
   A QLX schedule is a number of code cycles. At another cycle time the run time is that number times the
   cycle, with the same qubits and distance.
 - >-
-  QLX estimates the failure probability at a given code distance. The script schedules the circuit at
-  the first listed distance, extrapolates with the scaling law of QLX, and schedules the chosen distance
-  again to confirm it. It records the smallest listed distance that meets the budget.
+  QLX estimates the failure probability at a given code distance. Its schedule does not depend on the
+  distance, and its gate and idling terms are a count times the error of one patch and round. The script
+  schedules the smallest piece at the first listed distance to guess the distance and schedules the circuit
+  there. The scaling law of QLX then gives the smallest listed distance that meets the budget, and if
+  that is not the guess the circuit is scheduled there as well. The figures are those of the schedule
+  at the recorded distance.
 - >-
   QLX reports a T depth and no rotation depth. The rotation depth in results.json is counted by the script
   with the layering rule of the QDK.
@@ -214,11 +218,18 @@ notes:
   gate, and takes that error times the gates the circuit has. The factory and transfer terms count states
   and are not changed.
 - >-
-  Every piece of the circuit is scheduled twice, as shipped and corrected. The figures of results.json
-  are the corrected ones, and its tool version and the synthesis field of every scenario say so. tool_counts
-  holds the tasks and gates required and scheduled. Under the names as_shipped it holds what the tool
-  as shipped schedules, and the code distance, physical qubits, code cycles, run time and failure probability
-  that the script then selects.
+  The figures of results.json are the corrected ones, and its tool version and the synthesis field of
+  every scenario say so. tool_counts holds the tasks and gates required and scheduled. What the tool as
+  shipped schedules on this circuit, and the code distance, physical qubits, code cycles, run time and
+  failure probability that the script then selects, are in qac/side_runs.json of the source repository.
+  They are from a run of the same script with QLX_AS_SHIPPED=1.
+- >-
+  Nearly all of QLX's run time on these circuits is one loop of its list scheduler, which scores every
+  choice of patch slots for a task. The script places the tasks itself by the same rule and changes no
+  file of QLX. In the run of every scenario QLX's own loop gave the same schedule for the smallest piece,
+  entry by entry. In every piece one placement in fifty on several patch slots was also made by QLX's
+  enumeration and was the same. tool_counts holds how many entries and placements were compared. With
+  QLX_TOOL_SOLVER=1 the script leaves every placement to QLX.
 - >-
   The correction was checked on QLX with small circuits. For circuits whose schedule is written out by
   hand, and for forty random circuits over the whole gate set with swaps and feed-forward, every task
@@ -235,7 +246,3 @@ notes:
 - >-
   As shipped, the scheduler of QLX leaves 997 of the 13,156 state injections of this circuit without a
   task. With the correction every injection has a task.
-- >-
-  This run was made before the ruling of 2026-12-20, and results.json folds its counts at seven T gates
-  per Toffoli. That fold is not compared with the reported figure. The tool's own figures do not use the
-  fold, so the run was not repeated.

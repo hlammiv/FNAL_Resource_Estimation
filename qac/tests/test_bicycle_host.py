@@ -104,8 +104,8 @@ def test_the_tool_is_given_the_unitary_variant():
 # Bicycle compiler 0.3.0 at the pinned commit with Qiskit 2.6.3 on the unitary file, in the order
 # of B.IDS: (modules, timesteps, T injections, physical qubits, failure probability).
 UNITARY_RUNS = {
-    "su2-bt-2p1d-transport-lamm-2026": [(16, 559104236, 203424, 12746, 0.0048896879821929955),
-                                        (16, 288971338, 203424, 30903, 8.212004599932252e-13)],
+    "su2-bt-2p1d-transport-lamm-2026": [(16, 606753055, 219984, 12746, 0.005317507257510318),
+                                        (16, 320121663, 219984, 30903, 9.178187699923802e-13)],
     "four-nucleon-correlator-lamm-2026": [(4, 217040563, 83604, 3530, 0.001796236412561805),
                                           (4, 87748802, 83604, 21687, 1.2415498999894593e-13)],
     "logdet-staggered-lamm-2026": [(2, 157128217, 49542, 1994, 0.001060347940789488),

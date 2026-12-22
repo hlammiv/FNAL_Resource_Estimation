@@ -14,11 +14,11 @@ figures:
     note: >-
       T and T-dagger gates written in the circuit. The source's folded total is the hard_operations figure
   rotation_count:
-    value: 2496
+    value: 2624
     unit: count
     locator: circuits/ch05_bt_link_step/counts.json, measured/full/n_rot
   hard_operations:
-    value: 83255
+    value: 90469
     unit: count
     qualifier: rounded
     locator: estimates/ch05_qgp_transport.py, model(Assumptions(), '2028').hard_ops
@@ -26,7 +26,7 @@ figures:
       Expected T gates per shot: 4 per AND gate, none for an AND erased by a measurement, the explicit
       T gates, and the repeat-until-success fit per rotation
   runtime_seconds:
-    value: 0.0833553
+    value: 0.0905693
     unit: seconds
     qualifier: lower_bound
     locator: >-
@@ -37,7 +37,7 @@ figures:
       layer of the reaction depth, which is the T depth and the layers of mid-circuit measurements on
       the longest path, plus 0.1 ms per shot
   toffoli_count:
-    value: 7680
+    value: 8832
     unit: count
     locator: circuits/ch05_bt_link_step/counts.json, measured/full/n_toffoli
 notes:

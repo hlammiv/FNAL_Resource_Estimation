@@ -573,8 +573,26 @@ def build(inst: I.Instance, claims: Path = CLAIMS) -> Path:
     t_count = results["logical"]["t_count"] if results else I.reported_figures(inst)["t_count"]["value"]
     slots["t_noun"] = "T gate" if t_count == 1 else "T gates"
     slots["walk_steps_meaning"] = text.get("walk_steps_phrase", inst.walk_steps_meaning)
+    slots.update(as_shipped_slots(inst, claim_dir, all_results[Q.REPRODUCTION_ID]))
     (claim_dir / "narrative.md").write_text(fill(template, slots), encoding="utf-8")
     return claim_dir
+
+
+def as_shipped_slots(inst: I.Instance, claim_dir: Path, results: dict | None) -> dict[str, str]:
+    """The tasks and state injections QLX schedules as shipped, for the narrative. They are from a
+    side run (qac/side_runs.json, qlx.as_shipped), which must be of the circuit of the record.
+    Every scenario of a record has the same two counts. A record without a QLX result has none."""
+    if results is None:
+        return {}
+    side = json.loads((HERE / "side_runs.json").read_text(encoding="utf-8"))["qlx"]["as_shipped"]["records"]
+    rec = side.get(inst.slug)
+    if rec is None or rec["circuit_sha256"] != results["inputs"]["sha256"]:
+        raise SystemExit(f"{inst.slug}: qac/side_runs.json has no as-shipped QLX run of the circuit of this record")
+    rows = {(row["scheduled_tasks"], row["scheduled_state_injections"]) for row in rec["scenarios"].values()}
+    if len(rows) != 1:
+        raise SystemExit(f"{inst.slug}: the scenarios of the as-shipped QLX run differ in their tasks")
+    (tasks, injections), = rows
+    return {"qlx_as_shipped_tasks": f"{tasks:,}", "qlx_as_shipped_injections": f"{injections:,}"}
 
 
 def main(argv: list[str] | None = None) -> int:

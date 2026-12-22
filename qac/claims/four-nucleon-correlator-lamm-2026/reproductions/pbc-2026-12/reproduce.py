@@ -12,7 +12,8 @@ its own directory:
 It writes results.json. The compiler is https://github.com/panand2257/ionq-qldpc-compiler at
 the commit named below (Apache-2.0, Python 3.13). It is not installed as a package: the
 environment variable PBC_SRC names a clean checkout at that commit, and the interpreter is
-that of the compiler's requirements-lock.txt. The stages that run, all of them the tool's own:
+that of the compiler's requirements-lock.txt. The stages that run are the tool's own, but for the
+critical-path DP of the depth stage, which this script computes itself (see below):
 
     lowering        the tool's gridsynth transpilation to Clifford+T (total budget 0.1, worst
                     case, seed 42), then its lowering to the generator basis
@@ -21,7 +22,7 @@ that of the compiler's requirements-lock.txt. The stages that run, all of them t
                     rotations, each one Pauli product measurement with a magic state
     depth           the critical-path DP (ASAP slots, which is also the single Kahn candidate,
                     K = 1), the greedy parallelizer, and the merging of same-axis rotations
-                    within a slot
+                    within a slot. The DP is that of `asap_slots` below, the two others the tool's
     schedule        the supply-limited scheduler, once per regime of scenarios.json. A batch
                     of up to F commuting measurements takes 1, 1, 2 or 4 times d EC cycles by
                     its surgery tier, and batches run one after another
@@ -30,7 +31,16 @@ The paper's Stage 6 (canonicalization of the code-surgery space) is not run, so 
 no physical qubits, code or failure probability. The seconds are the makespan at a cycle time
 from scenarios.json, which is our assumption.
 
-The time of the depth stage grows as the square of the T-like count. A circuit with more than
+The critical-path DP. The tool's compute_asap_slots tests every pair of rotations for
+commutation in a Python loop over the characters of their Pauli strings. On a piece of 70,000
+rotations that is over an hour and nine tenths of the run. `asap_slots` computes the same
+integers on bit-packed strings: dp[j] is one more than the largest dp[i] of an earlier rotation
+that anticommutes with rotation j, and two strings anticommute when x_i.z_j + z_i.x_j is odd.
+In every piece the tool's own function is run on the first DP_CHECK rotations, whose DP is the
+start of the DP of the piece, and the run stops unless the two agree. With PBC_TOOL_DP=1 the
+tool's function is run on the whole piece and this script's is not used.
+
+The number of pairs still grows as the square of the T-like count. A circuit with more than
 MAX_WHOLE_T T-like rotations after lowering is compiled in consecutive pieces, and the depths
 and makespans of the pieces are added. If the circuit is `walk_steps` identical steps, the
 pieces are the steps, each lowered with its share of the synthesis budget. Otherwise the
@@ -38,13 +48,15 @@ lowered circuit is cut into pieces of equal T count. Each piece is compiled on i
 Clifford frame is applied at every cut and is not counted. Identical pieces are compiled once.
 PBC_WORKERS (default 1) sets how many pieces are compiled at the same time, each in its own process.
 
-A circuit whose instance.json has an `assembly` block (the Trotter circuits of Ch. 8) is steps
-that are identical from the second on, a first step that differs from them in the angles of
-some rz gates, and a short epilogue. The script checks that layout on the gates. If the circuit
-is too large to compile whole, the generic step is lowered at the per-rotation epsilon of the
-whole circuit, cut into pieces of equal T count and compiled once, and the schedule is
-`walk_steps` copies of it and the epilogue. The first step is lowered and counted and is not
-compiled. tool_counts then also holds the T-like counts of the whole circuit, the first step,
+A circuit whose instance.json has an `assembly` block (the Trotter circuits of Chs. 5 and 8) is
+steps that are identical from the second on, a first step that differs from them in the angles
+of some rz gates, and a short epilogue. The script checks that layout on the gates. If the
+circuit is too large to compile whole, the generic step is lowered at the per-rotation epsilon
+of the whole circuit and compiled once, and the schedule is `walk_steps` copies of it and the
+epilogue. A step of at most MAX_WHOLE_T T-like rotations is compiled whole, and a larger one is
+cut into pieces of equal T count. The depth of a piece is that of its own rotations, so a cut
+inside a layer of gates that commute counts the layer on both sides. The first step is lowered
+and counted and is not compiled. tool_counts then also holds the T-like counts of the whole circuit, the first step,
 the generic step and the epilogue, and the number of pieces per step and of pieces compiled.
 
 The compiler refuses mid-circuit measurement and classical control (its characterize step), so
@@ -93,6 +105,7 @@ CANDIDATES = 1
 MAX_WHOLE_T = 70_000
 PIECE_T = 21_000
 TIERS = 4
+DP_CHECK = 2500                      # leading rotations of a piece on which the tool's own DP is run
 
 ONE_QUBIT = ("x", "y", "z", "h", "s", "sdg", "t", "tdg")
 _DECL = re.compile(r"^(qubit|bit)(?:\[(\d+)\])?\s+([A-Za-z_]\w*)$")
@@ -321,6 +334,46 @@ def lower_at(text: str, epsilon: float, work: Path, name: str) -> str:
     return lowered
 
 
+def asap_slots(paulis: list):
+    """The tool's critical-path DP (critical_path_dp.compute_asap_slots) on bit-packed strings.
+
+    Returns the tool's CriticalPathResult with the same dp, asap and slots. See the module
+    docstring for the rule and for the check against the tool's own function."""
+    import numpy as np
+    import critical_path_dp as cp
+    n = len(paulis)
+    if n == 0 or os.environ.get("PBC_TOOL_DP") == "1":
+        return cp.compute_asap_slots(paulis)
+    width = len(paulis[0])
+    if any(len(p) != width or set(p) - set("IXYZ") for p in paulis):
+        raise SystemExit("a Pauli string of the T-like sequence is not a word in I, X, Y, Z of one length")
+    letters = np.frombuffer("".join(paulis).encode("ascii"), dtype=np.uint8).reshape(n, width)
+
+    def packed(bits):
+        bits = np.concatenate([bits, np.zeros((n, (-width) % 64), dtype=bool)], axis=1)
+        return np.packbits(bits, axis=1, bitorder="little").view(np.uint64)
+
+    x = packed((letters == ord("X")) | (letters == ord("Y")))
+    z = packed((letters == ord("Z")) | (letters == ord("Y")))
+    dp = np.ones(n, dtype=np.int64)
+    for j in range(1, n):
+        overlap = np.bitwise_xor.reduce((x[:j] & z[j]) ^ (z[:j] & x[j]), axis=1)
+        for shift in (32, 16, 8, 4, 2, 1):          # parity of each 64-bit word
+            overlap ^= overlap >> np.uint64(shift)
+        anticommutes = (overlap & np.uint64(1)).astype(bool)
+        if anticommutes.any():
+            dp[j] = dp[:j][anticommutes].max() + 1
+    values = [int(v) for v in dp]
+    checked = min(n, DP_CHECK)
+    if cp.compute_asap_slots(paulis[:checked]).dp != values[:checked]:
+        raise SystemExit(f"the critical-path DP of this script differs from the tool's on the first {checked} rotations")
+    asap = [v - 1 for v in values]
+    slots: dict = {}
+    for j, slot in enumerate(asap):
+        slots.setdefault(slot, []).append(j)
+    return cp.CriticalPathResult(M0=max(values), dp=values, asap=asap, slots=slots, wall_time_s=0.0)
+
+
 def compile_piece(args: tuple[str, str, list[dict]]) -> dict:
     """Policy A, depth and the schedules of one lowered piece. Runs in a worker process."""
     src, lowered, scenarios = args
@@ -332,7 +385,7 @@ def compile_piece(args: tuple[str, str, list[dict]]) -> dict:
     import first_pass_ppr as fp
     with contextlib.redirect_stdout(io.StringIO()):
         fp.load_qiskit_support()
-    from critical_path_dp import compute_asap_slots, greedy_parallel_slots
+    from critical_path_dp import greedy_parallel_slots
     from ec_demand_pass import PPRToECDemandConfig
     from efficient_policy_a import run_efficient_policy_a
     from efficient_scheduler import EfficientSchedulerConfig, simplified_slots_to_cliques, solve_efficient_schedule
@@ -344,7 +397,7 @@ def compile_piece(args: tuple[str, str, list[dict]]) -> dict:
     policy = run_efficient_policy_a(raw)
     t_pprs = [p for p in policy.final_sequence if abs(abs(p.qiskit_angle) - math.pi / 4) < 1e-9]
     paulis = [str(p.pauli) for p in t_pprs]
-    asap = compute_asap_slots(paulis)
+    asap = asap_slots(paulis)
     greedy, _ = simplify_asap_slots(greedy_parallel_slots(paulis), t_pprs)
     # With K = 1 the tool's single candidate is the ASAP slot assignment (compute_candidate_slots).
     simplified, stats = simplify_asap_slots(asap.slots, t_pprs)
@@ -480,8 +533,9 @@ def main() -> None:
             # An assembly may have no epilogue. Nothing is then lowered for it.
             tail = gates[steps * size:]
             epilogue = lower_at(qasm2(n_qubits, tail), epsilon, work, "epilogue") if tail else ""
-            n = math.ceil(t_like(step) / PIECE_T)
-            n_tail = math.ceil(t_like(epilogue) / PIECE_T)
+            # A step or an epilogue that fits is one piece, as a whole circuit that fits is.
+            n, n_tail = (1 if 0 < t_like(part) <= MAX_WHOLE_T else math.ceil(t_like(part) / PIECE_T)
+                         for part in (step, epilogue))
             pieces = split_equal_t(step, n) * steps + (split_equal_t(epilogue, n_tail) if n_tail else [])
             extra = {"t_like_whole_circuit": n_whole, "t_like_first_step": first, "t_like_generic_step": t_like(step),
                      "t_like_epilogue": t_like(epilogue), "pieces_per_step": n, "pieces_compiled": n + n_tail}
@@ -490,7 +544,8 @@ def main() -> None:
             how = (f"{n_whole} T-like after lowering, above {MAX_WHOLE_T}: the circuit is {parts[0]}, and steps 2 to "
                    f"{steps} are identical. Compiled as {parts[1]}, "
                    f"each lowered at the epsilon of the whole circuit. The step ({t_like(step)} T-like) is "
-                   f"cut into {n} consecutive pieces of equal T count and compiled once. Step 1 differs from it in "
+                   + (f"cut into {n} consecutive pieces of equal T count and compiled once" if n > 1 else
+                      "compiled whole and once") + ". Step 1 differs from it in "
                    f"the angles of {changed} rz gates and lowers to {first} T-like. It is counted as one of the "
                    f"copies and not compiled. Clifford frame applied at each cut and not counted")
         else:

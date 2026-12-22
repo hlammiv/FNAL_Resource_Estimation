@@ -5,7 +5,7 @@ title: >-
   2026)
 short_title: 2+1D SU(2) on 2T, six Trotter steps (Lamm et al. 2026)
 headline: >-
-  Six Trotter steps of 2+1D SU(2) lattice gauge theory on a 4x4 lattice need about 8.3 × 10⁴ T gates on
+  Six Trotter steps of 2+1D SU(2) lattice gauge theory on a 4x4 lattice need about 9.0 × 10⁴ T gates on
   185 to 186 logical qubits.
 claim_type: literature_resource_estimate
 domain: high_energy_physics
@@ -23,11 +23,11 @@ source:
 assertion:
   what_is_claimed: >-
     Six Trotter steps of the Kogut-Susskind Hamiltonian for 2+1D pure-gauge SU(2), digitized on the binary
-    tetrahedral group with five qubits per link on a periodic 4x4 lattice, need 7,680 Toffoli gates, 2,496
+    tetrahedral group with five qubits per link on a periodic 4x4 lattice, need 8,832 Toffoli gates, 2,624
     rotations and 3,840 T gates. Each Toffoli gate is an AND gate into a workspace qubit, which a measurement
-    with feed-forward erases. Of them 6,912 act on a link through the workspace qubit and a CNOT. With
+    with feed-forward erases. Of them 8,064 act on a link through the workspace qubit and a CNOT. With
     four T gates per AND gate and repeat-until-success synthesis at a one percent synthesis error per
-    shot, this is 8.3 × 10⁴ T gates per shot on 185 to 186 logical qubits. The circuit folds to that figure
+    shot, this is 9.0 × 10⁴ T gates per shot on 185 to 186 logical qubits. The circuit folds to that figure
     and equals the model on every line item.
   workload:
     system: >-
@@ -42,9 +42,10 @@ assertion:
         Trotter error of one shot. The statistical precision of the measurement is set by the shot count,
         which the record does not include.
   method: >-
-    Trotter evolution with group-element registers. Each step has one electric layer on the links and
-    one magnetic layer on the plaquettes, built from group multiplication, inversion, trace and Fourier
-    primitives.
+    Second-order Trotter evolution with group-element registers. Each step has one magnetic layer on the
+    plaquettes and one electric layer on the links, built from group multiplication, inversion, trace
+    and Fourier primitives. The first magnetic layer has half the angle, and a magnetic half layer closes
+    the circuit.
   architecture_assumed: >-
     None. The source counts logical resources with all-to-all connectivity. Its wall time assumes one
     T gate per microsecond, which corresponds to about ten magic-state factories, or ten microseconds
@@ -128,18 +129,18 @@ assessment:
     for the circuit. The reader of the cost-table script is a port of ours.
   - >-
     The fold of those counts under the source's synthesis rule is the circuit's own T count per shot,
-    83,255. It equals the model's figure, which the record reports.
+    90,469. It equals the model's figure, which the record reports.
   - >-
     The source reports no physical resources. The scenarios give physical qubits and run time for one
     shot of this circuit.
   - >-
-    Qiskit and the PBC script read the unitary variant of the circuit and find its 8,448 Toffoli gates.
+    Qiskit and the PBC script read the unitary variant of the circuit and find its 9,600 Toffoli gates.
     The two compilers give a schedule of that variant, with its run time for several supplies of magic
     states.
   what_this_does_not_show:
   - >-
-    The circuit file holds the six evolution steps only. The initial state, the Hadamard test and the
-    observable are not built.
+    The circuit file holds the six evolution steps and the closing magnetic half layer only. The initial
+    state, the Hadamard test and the observable are not built.
   - >-
     The couplings in the file are a stand-in at unit bare coupling. The counts do not depend on the angles.
   - >-
@@ -193,7 +194,7 @@ review:
     github: hlammiv
   reviewed_by: []
   approved_by: []
-  information_cutoff: '2026-12-21'
+  information_cutoff: '2026-12-22'
 links:
 - label: Source repository
   url: https://github.com/hlammiv/FNAL_Resource_Estimation
