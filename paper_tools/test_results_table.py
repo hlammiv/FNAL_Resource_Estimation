@@ -80,7 +80,7 @@ def campaign_over_window(ch, end=1):
 # only; the register is a point value.
 # rn_est v2 (2026-11-14) to CH91121 (2026-11-21): Ch. 9's 2033 cell printed ${\gtrsim}$ for the SU(2)-Higgs N_CS test.
 # The gauged-ladder target is a point count (nothing omitted from the sweep), so (9, "2033") left the set.
-LOWER_BOUND = {(8, "2028"), (10, "2028"), (6, "2033"), (8, "2033"), (10, "2033")}
+LOWER_BOUND = {(5, "2028"), (8, "2028"), (10, "2028"), (5, "2033"), (6, "2033"), (8, "2033"), (10, "2033")}   # R5-ch01-K02 (2026-12-23): Ch. 5 added, its counts omit the controlled A_k (2028) and are stated lower bounds (2033)
 
 
 ORDER = (r"\fitsyes", r"\fitsopen", r"\fitsnear", r"\fitsno")

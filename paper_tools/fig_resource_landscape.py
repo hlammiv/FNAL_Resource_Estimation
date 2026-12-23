@@ -470,6 +470,10 @@ def main():
     # Chs. 2 and 4 sit below the inset's register range (37 and 19 LQ), so they are marked and
     # labelled in the main panel only (AUD1121-3: Ch. 2's 2028 point had no chapter number).
     zoomed = [i for i in INSTANCES if i["era"] == "2028" and i["ch"] not in (2, 4)]
+    # A zoomed mark whose label anchor is outside the inset window gets its chapter number in the main panel
+    # instead: Ch. 3's 2028 register is 91-106 LQ, centered at 98 LQ, below the inset's 105-LQ edge.
+    labelled_in_inset = [i for i in zoomed
+                         if zx[0] <= mark_geometry(i)[2][0] <= zx[1] and zy[0] <= mark_geometry(i)[2][1] <= zy[1]]
     for inst in zoomed:
         # The full stub would reach back past the Ch. 3 mark at 5.4e3 in the
         # tightened window; a short one still reads as an upper bound.
@@ -504,13 +508,13 @@ def main():
     # Labels last, once every axes has its final limits: placement is computed
     # in display space, and the same call serves the main panel, the co-design
     # panel and the inset, so all three obey one rule.
-    in_inset = {id(i) for i in zoomed}
+    in_inset = {id(i) for i in labelled_in_inset}
     draw_labels(ax, [i for i in INSTANCES
                      if not i["codesign"] and id(i) not in in_inset])
     draw_labels(axc, [i for i in INSTANCES if i["codesign"]])
     # In the inset the 1e5 envelope edge runs through the 2028 cluster; treating
     # it as an obstacle pushed Ch. 2's 1.004e5-T label beside the Ch. 7/8 marks.
-    draw_labels(axz, zoomed, merge_pts=17.0, lines_block=False)
+    draw_labels(axz, labelled_in_inset, merge_pts=17.0, lines_block=False)
 
     # Cut marks last: figure coordinates are only final after the layout is.
     fig.canvas.draw()

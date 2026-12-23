@@ -80,7 +80,7 @@ def response(ax):
     ax.annotate("", xy=(wc - sigma, 0.075), xytext=(wc + sigma, 0.075),
                 arrowprops=dict(arrowstyle="<|-|>", color=ff.ORANGE, lw=0.9,
                                 mutation_scale=6), zorder=6)
-    ct.txt(ax, (0.022, 0.70), r"resolution window" "\n" r"$\sigma\!\sim\!50\,$MeV",
+    ct.txt(ax, (0.022, 0.70), "resolution window",
            size=7.2, color=ff.ORANGE, ha="left")
     ct.arrow(ax, (0.175, 0.655), (0.352, 0.145), color=ff.ORANGE, lw=0.7,
              mut=5, z=6)

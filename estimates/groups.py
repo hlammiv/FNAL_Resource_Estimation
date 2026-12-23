@@ -409,10 +409,12 @@ GROUPS: dict[str, Group] = {
               "(4, 5, 10, 9, 18) are recorded in each primitive's note and `ancilla`; no model reads them for this group."),
     ),
 
-    "SU2": Group("SU(2)", 0, Cited(12, "Lamm_QC_RoundTable", "digitized; fig_qubit_budget.py"), None, None,
-                 used_by=("fig_qubit_budget",), note="Continuous group; order 0 = digitization-dependent."),
-    "SU3": Group("SU(3)", 0, Cited(27, "Lamm_QC_RoundTable", "digitized; fig_qubit_budget.py"), None, None,
-                 used_by=("fig_qubit_budget",), note="Continuous group; order 0 = digitization-dependent."),
+    "SU2": Group("SU(2)", 0, Cited(12, "Lamm_QC_RoundTable", "digitized, per site"), None, None,
+                 used_by=(), note="Continuous group; order 0 = digitization-dependent. R5-ch01-K01 (2026-12-23): "
+                 "fig_qubit_budget.py no longer draws this per-site value, it draws the subgroups' link_qubits."),
+    "SU3": Group("SU(3)", 0, Cited(27, "Lamm_QC_RoundTable", "digitized, per site"), None, None,
+                 used_by=(), note="Continuous group; order 0 = digitization-dependent. R5-ch01-K01 (2026-12-23): "
+                 "fig_qubit_budget.py no longer draws this per-site value, it draws the subgroups' link_qubits."),
 }
 
 

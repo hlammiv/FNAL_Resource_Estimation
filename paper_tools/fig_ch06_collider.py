@@ -3,12 +3,12 @@
 
 Three panels in one row at text width (layout since 2026-10-12, author decision):
 (a) the featured route (inject a colour-singlet pair, evolve, count by species),
-(b) the fragmentation instance (struck quark, shower, D(z)), (c) the light-cone
-obstruction that applies to (b) only.
+(b) the fragmentation instance (the same source on the vacuum, shower, a hadron h
+at momentum fraction z, D(z)), (c) the light-cone obstruction that applies to (b) only.
 """
 
 import numpy as np
-from matplotlib.patches import Circle, Ellipse
+from matplotlib.patches import Circle
 
 import cartoon as ct
 import fnalfig as ff
@@ -65,29 +65,18 @@ def fragmentation(ax):
     ax.set_xlim(0, 6.0)
     ax.set_ylim(-0.55, 2.75)
 
-    # A boosted pion streaming in: Lorentz-contracted along the boost, with
-    # motion lines behind it, in the same idiom as the beam in Fig. 2.1.
-    for k, dy in enumerate((0.20, 0.0, -0.20)):
-        ax.plot([0.02, 0.42 - 0.06 * abs(k - 1)], [1.42 + dy] * 2,
-                color=ff.GREY, lw=0.6, alpha=0.8, zorder=2,
-                solid_capstyle="round")
-    ax.add_patch(Ellipse((0.78, 1.42), 0.34, 0.62, facecolor=ff.BLUE,
-                         alpha=0.14, edgecolor=ff.BLUE, lw=0.9, zorder=3))
-    rng0 = np.random.default_rng(3)
-    for a in (0.7, 2.4):
-        ax.add_patch(Circle((0.78 + 0.09 * np.cos(a), 1.42 + 0.17 * np.sin(a)),
-                            0.062, facecolor=ff.BLUE, edgecolor="white",
-                            lw=0.4, zorder=4))
-    ct.txt(ax, (0.78, 0.92), r"boosted $\pi$", size=7, color=ff.BLUE)
-    ct.txt(ax, (0.60, 2.10), r"$P\!\sim\!2\,$GeV", size=7, color=ff.MIDGREY)
+    # The source of panel (a) again, acting on the vacuum as in Eq. (6.1): the quark q whose
+    # fragmentation is measured, tied by one flux link to the antiquark that keeps it a singlet.
+    y0 = 1.44
+    ax.plot([0.44, 0.96], [y0, y0], color=ff.ORANGE, lw=2.2, alpha=0.75, zorder=3,
+            solid_capstyle="round")
+    for x, lab in ((0.40, r"$\bar q$"), (1.00, r"$q$")):
+        ax.add_patch(Circle((x, y0), 0.085, facecolor=ff.BLUE, edgecolor="white", lw=0.5, zorder=5))
+        ct.txt(ax, (x, y0 + 0.30), lab, size=7.4, color=ff.BLUE)
+    ct.txt(ax, (0.72, 0.90), "source on\nthe vacuum", size=7, color=ff.ORANGE)
 
-    # the current comes in and terminates on the pion; the struck quark leaves
-    # from that point, so the three objects form one connected line
-    ct.wavy(ax, (1.46, 2.14), (0.94, 1.62), n=3, amp=0.065, color=ff.ORANGE,
-            lw=0.9)
-    ct.txt(ax, (1.62, 2.20), r"$J^\mu$", size=7.4, color=ff.ORANGE)
-    ct.arrow(ax, (0.98, 1.44), (2.30, 1.44), color=ff.INK, lw=1.0)
-    ct.txt(ax, (1.88, 1.70), "struck quark", size=7)
+    # the quark line leaves the source and ends where the shower starts
+    ct.arrow(ax, (1.10, y0), (2.30, y0), color=ff.INK, lw=1.0)
 
     # a gluon radiated off the quark line itself, not floating beside it
     ct.coil(ax, (1.84, 1.42), (2.44, 0.96), n=4, amp=0.065, color=ff.ORANGE,
@@ -99,12 +88,14 @@ def fragmentation(ax):
         ct.arrow(ax, (2.32, 1.44), tip, color=ff.GREY, lw=0.6, mut=5, z=2,
                  shrinkB=4)
 
-    # final-state hadrons, each a little blob, sorted by momentum fraction
+    # the outgoing hadrons, each a little blob; the second is the hadron h of N_h(P_h), whose
+    # momentum fraction z is binned, and the rest are the X of the out-state sum
     zs = [(3.52, 1.98, 0.20), (3.62, 1.10, 0.26), (3.98, 1.62, 0.16),
           (4.06, 0.78, 0.13), (3.46, 0.44, 0.11)]
     for n, (hx, hy, hr) in enumerate(zs):
-        ct.hadron(ax, (hx, hy), r=hr, quarks=2, color=ff.BLUE, seed=n + 1,
+        ct.hadron(ax, (hx, hy), r=hr, quarks=2, color=ff.ORANGE if n == 1 else ff.BLUE, seed=n + 1,
                   z=4, alpha=0.16, lw=0.7)
+    ct.txt(ax, (4.03, 1.12), r"$h$", size=7.4, color=ff.ORANGE)
     ct.txt(ax, (3.80, 2.44), "hadrons", size=7, color=ff.BLUE)
 
     # binned into the fragmentation function
@@ -114,11 +105,11 @@ def fragmentation(ax):
         ct.box(ax, (x0 + i * 0.26, 0.16), 0.21, h, color=ff.BLUE, fc=ff.BLUE,
                lw=0, r=0.03, alpha=0.28 + 0.11 * i, z=3)
     ax.plot([x0 - 0.06, x0 + 5 * 0.26], [0.16, 0.16], color=ff.INK, lw=0.7)
-    ct.txt(ax, (6.0, -0.10), r"momentum fraction $z$", size=7, ha="right")
+    ct.txt(ax, (6.0, -0.10), r"momentum fraction $z$ of $h$", size=7, ha="right")
     ct.txt(ax, (x0 + 0.62, 1.76), r"$D^h_q(z)$", size=7.6, color=ff.BLUE)
     ct.arrow(ax, (4.30, 1.20), (4.62, 1.20), color=ff.GREY, lw=0.7, mut=6)
 
-    caption(ax, "(b)  fragmentation instance:\nstruck quark to $D^h_q(z)$")
+    caption(ax, "(b)  fragmentation instance:\nsame source to $D^h_q(z)$")
 
 
 def featured(ax):

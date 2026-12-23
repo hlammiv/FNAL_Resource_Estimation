@@ -580,9 +580,9 @@ def test_2028_gauge_terms_come_from_groups(a, r28):
 
 
 def test_2028_t_count_chain(r28):
-    """'The step is 4.4e4 T. One ramp step and two evolution steps give 1.3e5 T, 1.3x the 1e5 first-generation limit, an
-    overshoot we accept; one evolution step would fit, at 8.7e4 T'; box '1.3e5 (1 ramp + 2 evolution steps; derived
-    here), 1.3x the 1e5 limit' (r18: E20 full fit; ruling of 2026-10-01 on the 2028 steps)."""
+    """'The step is 3.5e4 T. One ramp step and two evolution steps give 1.0e5 T, 1.04x the 1e5 first-generation limit, an
+    overshoot we accept; one evolution step would fit, at 6.8e4 T'; box '1.0e5 (1 ramp + 2 evolution steps; derived
+    here), 1.04x the 1e5 limit' (r18: E20 full fit; ruling of 2026-10-01 on the 2028 steps)."""
     i = r28.intermediates
     near(i["t_per_step_2028"], i["t_gauge_per_step_2028"] + i["t_hop_per_step_2028"] + i["t_mass_per_step_2028"], 1e-12)
     near(i["t_per_step_2028"], 34506.293, 1e-6)              # '4.4e4'   # CIRC1118-1: was 44058.29   # 4 T/AND (2026-12-20): was 41370.29
@@ -1522,7 +1522,7 @@ PHRASES = [
     # J4 floor-curve shots and the q-hat convention; G8 preparation mismatch
     r"D^h_q(z,\mu^2) = \frac{z^{d-3}}{2N_c}\int",
     # r27 (2026-10-05): J1 V/PS and calibration, J2 box term, J3 N_h, G8 dipole penalty
-    r"so nothing makes the box term cancel between the two",   # t2e (2026-11-13): was "in the trend"
+    r"so the box effect need not cancel between them",   # R5-ch06 (2026-12-23): was "so nothing makes the box term cancel between the two"; t2e (2026-11-13): was "in the trend"
     r"and global analyses combine lattice constraints with collider data~\cite{Ji_LaMET,arxiv_1711_07916}",   # re-pinned 2026-11-09 (referee cards): 1908_10439 dropped from the LaMET sentences on purpose
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "the string wraps the axis $3.9$, $7.7$ and $11.6$ times"
     r"the string wraps the axis several times and more often at higher momentum",
@@ -1530,7 +1530,7 @@ PHRASES = [
     r"the pair meets again after $0.4$ fm/$c$, before the $0.7$--$1$ fm/$c$ formation time",
     r"\mathcal{N}_h(P_h)\,\bar\psi_q(0)\,W_0^\dagger",
     r"matching in large-momentum effective theory (LaMET)~\cite{Ji_LaMET} has no established range of control for it",   # re-pinned 2026-11-09 (referee cards)
-    r"the logarithmic slope of $P_s$ is $0.85$ for SU(3) and $0.69$ for SU(2) of that of $|W|^2$",   # card R4-ch06-N11 (2026-12-21): was 0.96
+    r"the logarithmic slope of $P_s$ is $0.85\times$ that of $|W|^2$ for SU(3) and $0.69\times$ for SU(2)",   # R5-ch06 (2026-12-23): was "$0.85$ for SU(3) and $0.69$ for SU(2) of that of $|W|^2$"; card R4-ch06-N11 (2026-12-21): was 0.96
     r"$\Gamma=2|\mathrm{Im}\,V|N_c^2/(N_c^2-1)$",
     # R1
     # R2, R5: the convention sentence and the floor sentence
@@ -2026,7 +2026,7 @@ def test_g7_2033_step_numbers(r33):
     tex = TEX.read_text()
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "The worst-case bound at $g^2=1$, $6.3\\times 10^{2}$--$1.0\\times 10^{3}$"
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "the $4.65$ GeV point runs $575$ steps there"
-    assert ("By $50\\,a$ a gluon at $3.1$ GeV picks up a phase of $0.06$, a weak-coupling check not tested at "
+    assert ("By $50\\,a$ the phase error of a $3.1$ GeV gluon is $0.06$, a weak-coupling check not tested at "   # R5-ch06 (2026-12-23): was "a gluon at $3.1$ GeV picks up a phase of $0.06$"
             "$a\\approx 0.1$ fm, while the worst-case bound at $g^2=1$ is uninformative") in tex   # RV1118-6b (2026-11-18)
     assert "against an exact free-field error of $0.04$--$0.05$" in tex           # RV1118-6b: was '(0.04--0.05 for free fields)'
     assert "an eigenstate whose error does not grow" in tex

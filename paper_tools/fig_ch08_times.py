@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Ch. 8: 2033 wall times on one machine against the five-year window, from the Ch. 8 model.
 
-The first three rows are lower bounds. The last adds the Gibbs preparation at 3-20 mixing sweeps to each nucleation
-shot (bath_mixing_sensitivity); those sweeps are an estimate, not a measurement.
+All four rows are lower bounds, marked by an arrow. The last adds the Gibbs preparation at 3-20 mixing sweeps to each
+nucleation shot (bath_mixing_sensitivity); those sweeps are an estimate, not a measurement.
 """
 import matplotlib.pyplot as plt
 
@@ -36,7 +36,8 @@ def main():
     ax.text(plus / 1.2, n - 2, r"$\gtrsim 0.33$ yr", va="center", ha="right", fontsize=7)
     ax.text(camp / 1.2, n - 3, r"$\gtrsim 0.84$ yr", va="center", ha="right", fontsize=7)
     ax.barh(0, hi - lo, left=lo, height=0.42, color=ff.ORANGE)
-    ax.text(hi * 1.12, 0, "$7.7$\u2013$50$ yr", va="center", fontsize=7)
+    ax.annotate("", xy=(hi * 1.9, 0), xytext=(hi, 0), arrowprops=dict(arrowstyle="-|>", color=ff.ORANGE, lw=1.1, mutation_scale=7, shrinkA=0, shrinkB=0))
+    ax.text(hi * 2.1, 0, r"$\gtrsim 7.7$" "\u2013$50$ yr", va="center", fontsize=7)
     ax.text(window / 1.15, 0, "$0.4$\u2013$2.7\\times 10^{9}$ T per shot", va="center", ha="right", fontsize=7)
     ax.axvline(window, color=ff.INK, ls="--", lw=0.8)
     ax.text(window * 1.1, n - 0.72, "five-year window", fontsize=7, color=ff.INK, va="center")

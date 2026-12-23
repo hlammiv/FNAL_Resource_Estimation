@@ -2645,25 +2645,35 @@ def model(a: Assumptions, era: str) -> Result:
 
 PUBLISHED = {
     "2028": Published(lq=(230, 230), hard_ops=(1.0e5, 1.0e5),   # 2026-12-20 (4 T per AND): was 1.2e5; now 103,518.9. CIRC1118-1: was 1.3e5 (132,174.9); now 124,110.5
-                      src="app10:2028 box: '230 (150--250 envelope)' (exact: 64 + 144 + 22; r25 R10: two hop links at once "
-                          "for F* >= 10, was 216 = 64 + 144 + 8 at r22 E26); "
-                          "'Per-shot T 1.3e5 (1 ramp + 2 evolution "
-                          "steps; derived here), 1.3x the 1e5 limit' (exact 132,174.9; r18: every rotation at the full fit "
-                          "(E20), R-TOL eps = 1.6e-3, the overshoot accepted by ruling 2026-10-01). tol 0.02 covers "
-                          "132,175 -> 1.3e5; CIRC1118-1: 124,110.5 -> 1.2e5, tol 0.035",
+                      # R5-ch06-N02 (2026-12-23): src rewritten to the box as printed; it quoted '230 (150--250
+                      # envelope)' and 'Per-shot T 1.3e5 ..., 1.3x the 1e5 limit' (exact 132,174.9)
+                      src="app10:2028 box: 'Logical qubits 230' (exact: 64 + 144 + 22; r25 R10: two hop links at once, "
+                          "was 216 = 64 + 144 + 8 at r22 E26); "
+                          "'Per-shot T 1.0e5 (1 ramp + 2 evolution "
+                          "steps), 1.04x the 1e5 target' (exact 103,518.9 at 4 T per AND, ruling 2026-12-20; every "
+                          "rotation at the full fit (E20), R-TOL eps = 1.6e-3, the overshoot accepted by ruling "
+                          "2026-10-01). tol 0.035 covers 103,519 -> 1.0e5. Earlier prints: 1.3e5 (132,174.9) until "
+                          "CIRC1118-1, then 1.2e5 (124,110.5) until 2026-12-20",
                       rel_tol=0.035),
     "2033": Published(lq=(979, 979), hard_ops=(3.9e9, 2.0e10),   # 2026-12-21 (arXiv:2612.19261 hop): was 964, (4.4e9, 2.3e10); 2026-12-20 (4 T per AND): was (4.8e9, 2.5e10). CIRC1118-1: was (4.9e9, 2.5e10)
-                      src="app10:2033 box: '964 (at the 1000-LQ marker)'; 'Per-shot T 4.9e9--2.5e10 (window + 2 x 1e2--1e3 "
-                          "ramp steps; electric term a lower bound)' (t2e 2026-11-13: the top trend point is pa = pi/2, "
-                          "500 steps under the step rule, exact 4.9014e9 and 2.5381e10; 2026-10-04 to t2e the 4.65 GeV "
-                          "point ran 575 steps, 2.6159e10; referee J1: the readout "
-                          "map runs the ramp backwards on every shot; r25 was 3.9e9--1.5e10 without it; r25 R4: window "
-                          "30--50 a). Two-figure prints: tol 0.035",
+                      # R5-ch06-N02 (2026-12-23): src rewritten to the box as printed; it quoted '964 (at the
+                      # 1000-LQ marker)' and 'Per-shot T 4.9e9--2.5e10 ...' (exact 4.9014e9 and 2.5381e10)
+                      src="app10:2033 box: 'Logical qubits 979' (576 + 288 + 115); 'Per-shot T 3.9e9--2.0e10 (window + "
+                          "two ramps)' (exact 3.9301e9 and 2.0237e10 with the arXiv:2612.19261 hop, 2026-12-21; t2e "
+                          "2026-11-13: the top trend point is pa = pi/2, 500 steps under the step rule; referee J1: the "
+                          "readout map runs the ramp backwards on every shot; r25 R4: window 30--50 a; the electric "
+                          "term is a lower bound). Earlier prints: 964 LQ until 2026-12-21; 4.9e9--2.5e10 (4.9014e9, "
+                          "2.5381e10) until CIRC1118-1, 4.8e9--2.5e10 until 2026-12-20, 4.4e9--2.3e10 until 2026-12-21. "
+                          "Two-figure prints: tol 0.035",
                       rel_tol=0.035),
     "codesign": Published(lq=(2400, 2400), hard_ops=(2.5e10, 2.5e10),   # 2026-12-21 (arXiv:2612.19261 hop): was 2.8e10 (2419 LQ prints 2.4x); 2026-12-20 (4 T per AND): was 3.1e10. CIRC1118-1: was 3.2e10
-                          src="NOT A BOX. app10:95 plug-in prose: '1728+576+100 ~ 2400 LQ' (exact 2404), '3.2e10 T over 10^3 "
-                              "steps with no ramp priced' (exact 3.238e10; r19 E21, E20 full fit, eps = 3.6e-6). The 3+1D extension "
-                              "reserved for the heavy-ion / q-hat stretch. tol 0.02",
+                          # R5-ch06-N02 (2026-12-23): src rewritten to the sentence as printed; it quoted '1728+576+100
+                          # ~ 2400 LQ' (exact 2404) and '3.2e10 T over 10^3 steps' (exact 3.238e10, eps = 3.6e-6)
+                          src="NOT A BOX. app10 prose on the 3+1D extension: '2.4x the 2033 register target and 25x its T "
+                              "target over 10^3 steps without the adiabatic ramps' (exact 2419 LQ = 1728 + 576 + 115 and "
+                              "2.504e10 T; E20 full fit, R-TOL eps = 4.4e-6). The 3+1D extension reserved for the heavy-ion / "
+                              "q-hat stretch. Earlier values: 2404 LQ until 2026-12-21; 3.238e10 T until CIRC1118-1, 3.1e10 "
+                              "until 2026-12-20, 2.8e10 until 2026-12-21. tol 0.02",
                           rel_tol=0.02),
 }
 
@@ -2682,7 +2692,7 @@ def INSTANCE_ROWS(a, era, r):
                   "note": "3 steps (1 ramp + 2 evolution), eps = 1.6e-3 (R-TOL: sqrt(1e-2 / 3792)), every rotation "
                           "at 1.15 log2(1/eps) + 9.2 (E20); Z3 primitives from the dihedral basis with the Z2 dropped, Fourier "
                           "transform 4 T + 2 rotations (derived here, round E); hop 8 strings x HWP(9) per link (derived "
-                          "here; Z3 has no draft entry); 1.3x the 1e5 reference, an accepted overshoot"})]
+                          "here; Z3 has no draft entry); 1.04x the 1e5 reference, an accepted overshoot"})]   # R5-ch06-N02 (2026-12-23): was 1.3x
     if era == "2033":
         ds, dl = i["dipole_static"], i["dipole_lightlike"]
         return [(r"species ratios / fragmentation, $\Sigma(72{\times}3)$ $4{\times}8$, 3 stag.", r.lq, r.hard_ops,
@@ -2711,7 +2721,7 @@ def INSTANCE_ROWS(a, era, r):
                   "note": "R7 first-result row; s648: Sigma(216x3) (11 qubits/link, arxiv_2611_08161) with H_I as "
                           "Ch. 5's 2033 box, all primitives compiled in that paper; q1 (ruling B): medium quench-prepared "
                           "from the electric vacuum (20-step coupling ramp + c/T thermalization, c = 2-2 pi, 90-282 steps) "
-                          "before the sources enter, ETH / typicality assumed; 5.9-16x the 1e9-T limit, stated; step rule "
+                          "before the sources enter, ETH / typicality assumed; 4.7-13x the 1e9-T limit, stated; step rule "   # R5-ch06-N02 (2026-12-23): was 5.9-16x
                           "on the improved free dispersion (85 / 240 dipole steps); t = 0.5 and 1 fm/c, each shot at its "
                           "own time; shots binomial on P_s, no estimator penalty; measures P_s, not |W|^2 (J4)"}),
                 (r"light-like dipole $\hat q$, pure-gauge $2O$ $3{\times}3{\times}5$", (dl["lq"], dl["lq"]),

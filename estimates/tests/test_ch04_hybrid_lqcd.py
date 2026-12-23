@@ -609,7 +609,7 @@ def test_2033_per_shot_t():
     assert "$\\lesssim 4.7\\times 10^{-10}$ ($3.7\\times 10^{-10}$ for the Banks--Casher row) if faulty shots fail, else $3\\times 10^{-13}$ \\\\" in TEX   # MD1117-9 2026-11-17: was '...row; 0.1 expected faults per shot)'
     # E29 verifier: the box eps_l covers the Banks-Casher row at d = 640 (INSTANCE_ROWS value)
     assert round(0.1 / I33["bc_t_per_shot"][1], 11) == 3.7e-10
-    assert "on a coarser $a\\!\\approx\\!0.15\\,$fm ensemble of the same $8^3{\\times}16$ size, five configurations at $30\\%$:" in TEX   # MD1117-13 2026-11-17: was 'at $a\\!\\approx\\!0.15\\,$fm, five ...'
+    assert "on a coarser $a\\!\\approx\\!0.15\\,$fm ensemble of the same $8^3{\\times}16$ size, five-configuration mean to $30\\%$:" in TEX   # R5-ch04-K01 (2026-12-23): was "five configurations at"   # MD1117-13 2026-11-17: was 'at $a\\!\\approx\\!0.15\\,$fm, five ...'
     # E29 item 7: one round of amplitude amplification (k=1) = 3 QET applications per shot
     aa = 3 * R33.hard_ops[0]
     assert aa <= A.t_cap_2033.lo and round(aa, -7) == 6.4e8 and round(0.1 / aa, 11) == 1.6e-10

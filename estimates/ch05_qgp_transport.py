@@ -513,7 +513,8 @@ class Assumptions:
     grid_t: Tagged = Stated(2, "app03 r23 box (retired r25)", "RECORD: x 2 t-windows; r25: the two fit points of fit_x")
     n_grid_prose: Tagged = Stated(96, "app03 r23 box (retired r25)", "RECORD: N_grid = 96 of the reference campaign")
     mu_b_zero_fraction: Tagged = Stated(0.25, f"{TEX}:78,144",
-                                        "4 canonical N_B sectors, 1 of 4 at N_B = 0 (N_B = 1 is already 4.6 fm^-3 on the 0.6 fm box, "
+                                        "4 canonical N_B sectors, 1 of 4 at N_B = 0 (N_B = 1 is already 15.6 fm^-3 on the 0.4 fm box of 2^3 sites, "
+                                        "an ideal-gas mu_B of 1.5-1.9 GeV for the six tastes, export mu_B_ideal_gas_one_baryon_2033_MeV, "
                                         "so no mu_B in (0, 600) MeV maps to a single Fock sector; referee ch5-ch6-03); r25 campaign '4 points at "
                                         "mu_B=0 and 12 at mu_B>0' (ch05-mub-split option A). Since the quench ruling "
                                         "(2026-10-05) every point costs the same per shot (one thermal route)")
@@ -686,6 +687,21 @@ class Assumptions:
 # --------------------------------------------------------------------------- #
 # Lattice counting, Eq. (Nq) at app03:68
 # --------------------------------------------------------------------------- #
+
+def ideal_gas_mu_b_mev(n_b_fm3: float, T_mev: float, n_f: int, hbarc: float = HBARC_MEV_FM) -> float:
+    """Baryon chemical potential (MeV) of an ideal gas of n_f massless quark flavors with three colors at baryon
+    density n_b_fm3 and temperature T_mev. n_B = n_q / 3 with n_q = 3 n_f (mu_q T^2 / 3 + mu_q^3 / (3 pi^2)), and
+    mu_B = 3 mu_q. Solved by bisection in mu_q. Card R5-ch05-N01 (2026-12-23)."""
+    target = n_b_fm3 * hbarc ** 3                       # MeV^3
+    f = lambda mu: n_f * (mu * T_mev ** 2 / 3 + mu ** 3 / (3 * math.pi ** 2)) - target
+    lo, hi = 0.0, 1.0
+    while f(hi) < 0:
+        hi *= 2
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if f(mid) < 0 else (lo, mid)
+    return 3 * 0.5 * (lo + hi)
+
 
 def n_links(L: int, dim: int) -> int:
     return dim * L ** dim
@@ -1642,6 +1658,11 @@ def _common_2033(a: Assumptions) -> dict:
     tau_at_eta_s = tuple(T * a.hbarc.lo / (a.eta_s_assumed.lo * kmin ** 2) for T in Ts)   # 0.069, 0.092 fm/c (record)
     n_decay_at_eta_s = tuple(a.t_max_2033_fm.lo / x for x in tau_at_eta_s)                # 58, 43 (record)
 
+    # card R5-ch05-N01 (2026-12-23): one baryon in the box as an ideal gas of the 4+2 massless tastes (n_stag fields of
+    # two tastes each), the "ideal-gas mu_B >~ 1.5 GeV" of method (c). Pairs are (T lo, T hi) like Ts.
+    n_b_one = 1.0 / Lfm ** 3                                                                # 15.6 fm^-3 on 0.4 fm
+    mu_b_one = tuple(ideal_gas_mu_b_mev(n_b_one, T, 2 * int(a.n_stag.lo), a.hbarc.lo) for T in Ts)   # 1.94e3, 1.54e3 MeV
+
     n_grid = a.grid_T.lo * a.grid_muB.lo * a.grid_k.lo * a.grid_t.lo
     shots = a.shots_per_gridpt.lo * n_grid                       # r23 record (96 grid points x 1e3)
     n_grid_p = a.n_grid_prose.lo
@@ -1674,7 +1695,7 @@ def _common_2033(a: Assumptions) -> dict:
                 n_rot_link_step=n_rot_link_step, n_rot=n_rot, eps=eps, n_rot_be=n_rot_be, eps_be=eps_be,
                 per_link_be=per_link_be,
                 evol_prims=evol_prims, pc=pc, t_per_step=t_per_step, t_evol=t_evol, t_be=t_be,
-                t_evol_dense=t_evol_dense, Lfm=Lfm, kmin=kmin, Ts=Ts, LT=LT,
+                t_evol_dense=t_evol_dense, Lfm=Lfm, kmin=kmin, Ts=Ts, LT=LT, n_b_one=n_b_one, mu_b_one=mu_b_one,
                 n_grid=n_grid, shots=shots,
                 tau_at_eta_s=tau_at_eta_s, n_decay_at_eta_s=n_decay_at_eta_s, t0=t0,
                 mag_fid=mag_fid, elec_fid=elec_fid, hop_fid=hop_fid, t_evol_fid=t_evol_fid, hl=hl, ms=ms,
@@ -1753,7 +1774,9 @@ def _intermediates_2033(a: Assumptions, c: dict) -> dict:
         "t_per_shot_2033_mu0_evolution": c["t_evol"],                    # 5.269e9 -> box "5.3e9"
         "t_per_shot_2033_mu0_evolution_dense_fourier": c["t_evol_dense"],   # 3.040e11 -> "~3.0e11"
         "t_per_shot_2033_be": c["t_be"],                                 # 2.093e9 at the BE's own eps -> "~2.1e9"
-        "L_2033_fm": c["Lfm"],                                           # 0.6
+        "L_2033_fm": c["Lfm"],                                           # 0.4
+        "n_B_one_baryon_2033_fm3": c["n_b_one"],                         # 15.6 (card R5-ch05-N01)
+        "mu_B_ideal_gas_one_baryon_2033_MeV": c["mu_b_one"],             # 1.94e3 at 225 MeV, 1.54e3 at 300 MeV -> ">~ 1.5 GeV" (app03 method (c))
         "k_min_2033_GeV": c["kmin"] / 1e3,                               # 2.07 -> "~2.1"
         # temperature band (author ruling 2026-10-05): T = 1.5 T_c^lat, T_c^lat = 150-200 MeV; pairs are (T lo, T hi)
         "T_c_lat_2033_MeV": (a.Tc_lat_2033_MeV.lo, a.Tc_lat_2033_MeV.hi),   # (150, 200), ASSUMED range

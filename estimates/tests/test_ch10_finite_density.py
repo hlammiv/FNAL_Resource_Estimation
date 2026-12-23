@@ -527,6 +527,10 @@ def test_strong_coupling_nb_model(a, r33):
     assert _close(i["kappa2_by_point"][(200, 600)], 1.56, rel=0.01)                   # "1.6 at (200, 600) MeV"
     light = m.grid_shots_sc(a, 99.0, 0.1, 30.0)
     assert all(1.5 < v < 3.5 for v in light["kappa2_mu0"].values())                   # "a light quark ... kappa_2 ~ 2"
+    # card R5-ch10-N01 (2026-12-23): the printed range "kappa_2 ~ 1-3" is the whole grid, not mu_B = 0 alone
+    k_lo, k_hi = i["kappa2_light_range"]
+    assert _close(k_lo, min(light["kappa2"].values()), rel=0.01) and _close(k_hi, max(light["kappa2"].values()), rel=0.01)
+    assert 1.0 <= k_lo < 1.1 and 3.1 < k_hi < 3.3                                     # 1.04 at (100, 600) MeV, 3.17 at (200, 0)
     # sensitivity: heavier quarks starve the T = 100 MeV points of baryon events
     sens = i["grid_shots_sc_by_m_q"]
     assert round(sens[400.0], -4) == 2.0e5 and round(sens[500.0], -5) == 2.1e6         # "2.0e5 ... 2.1e6"
@@ -843,7 +847,7 @@ def test_r25_2033_first_result(a, r33):
 def test_r25_tex_prints_the_new_numbers():
     tex = (Path(m.__file__).resolve().parents[2] / "applications" / "app07_finite_density.tex").read_text()
     for s in (r"$0.56$--$1.15\,$s per shot (depth-limited)", r"$\gtrsim 19$--$38\,$min per sector", r"$\gtrsim 37$--$115\,$min for 2--3 sectors",   # card R4-ch10-N03-F (2026-12-22): were 0.25 s, 8.4 min, 17--25 min
-              r"with each hop's rotations assumed packed, could saturate $17$--$31$ factories", r"$2.2\%$", r"$1.0\times 10^{3}$ (one $T$ row, two reweighted ensembles)",
+              r"with each hop's rotations assumed parallel, could saturate $17$--$31$ factories", r"$2.2\%$", r"$1.0\times 10^{3}$ (one $T$ row, two reweighted ensembles)",
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "can keep $9.9$--$15$ magic-state factories busy"
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "The step's T-depth of $2.7$--$4.0\times 10^{4}$"
               r"The shot is depth-limited.", r"$4.6\times 10^{4}$", r"$1.2\times 10^{5}$",

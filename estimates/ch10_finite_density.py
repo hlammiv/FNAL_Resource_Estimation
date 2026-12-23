@@ -1701,6 +1701,8 @@ def _model_2033(a: Assumptions) -> Result:
         v4cubed_beta_h_assumed_record=v3_beta_h_assumed,
         # RV1118-10d: light quark a m_q = 0.1 (98.7 MeV), N_B at that mass, shots at the 313-MeV degree
         m_q_light_mev=mq_light, kappa2_mu0_light=g_light["kappa2_mu0"], shots_light_direct=g_light["total"],
+        # card R5-ch10-N01 (2026-12-23): the light-quark kappa_2 over the whole 5 x 5 grid, the printed "kappa_2 ~ 1-3"
+        kappa2_light_range=(min(g_light["kappa2"].values()), max(g_light["kappa2"].values())),
         shots_light_reweighted=sum(light_rw_rows.values()),
         wall_light_direct_yr=tuple(w / SECONDS_PER_YEAR for w in wall_light_direct_at_heavy_shot),
         wall_light_reweighted_yr=tuple(w / SECONDS_PER_YEAR for w in wall_light_rw_at_heavy_shot),

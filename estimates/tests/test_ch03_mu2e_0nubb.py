@@ -1585,7 +1585,7 @@ def test_insertion_share_and_moru_wording(a, tex):
         # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "to $49140$ (dense) Pauli strings besides the identity"
         assert "we bound the Pauli strings of the scalar $0\\nu\\beta\\beta$ operator from above by its selection rules" in tex
         # 2026-11-13 ruling: one rotation per Pauli string per Trotter step (was "a nominal N_orb^4 rotations")
-        assert "one rotation per Pauli string of the Hamiltonian, $N_{\\rm str}=12900$ in $sd$" in tex
+        assert "one rotation per Hamiltonian Pauli string, $N_{\\rm str}=12900$ in $sd$" in tex   # R5-ch03-S01 (2026-12-23): was "per Pauli string of the Hamiltonian"
         assert "from symmetry-restricted to dense Pauli strings" in tex and "nominal $N_{\\rm orb}^4$ rotations" not in tex
         assert "5.4$--$5.6" not in tex and "4.4$--$4.6" not in tex and "scaling by $N_{\\rm orb}^{4}$" not in tex
         assert "same factor of two in Eq." not in tex and "each register spans" not in tex
@@ -1748,7 +1748,7 @@ def test_referee_text_corrections(a, tex):
     # M2: the priced 2033 readout is the bare SD element; one rate fixes one combination
     assert "for all six operator categories (dipole primary)" not in tex
     assert "Since one conversion rate on one target fixes one combination of the coefficients," in tex
-    assert "spin-independent categories validated classically" in tex
+    assert "monopole categories validated classically" in tex   # R5-ch03-K02 (2026-12-23): was spin-independent categories
     # G5: no 0nubb spread transferred to Mu2e; the 3^4 range is not a realized gain
     assert "degraded by a factor $2$--$3$ by NME uncertainty alone" not in tex
     assert "is equivalent to a factor $3^{4}" not in tex and "more leverage than any feasible" not in tex

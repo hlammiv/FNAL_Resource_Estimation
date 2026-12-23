@@ -51,7 +51,7 @@ def wilson(ax):
     ct.txt(ax, (1.90, 0.10), "chirality broken by the\ndiscretization itself",
            size=7, color=ff.MIDGREY)
 
-    ax.annotate("(a)  a naive lattice fermion", xy=(0.5, -0.135),
+    ax.annotate("(a)  a Wilson fermion", xy=(0.5, -0.135),
                 xycoords="axes fraction", ha="center", fontsize=7.5,
                 color=ff.INK, annotation_clip=False)
 

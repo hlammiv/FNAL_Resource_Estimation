@@ -2,8 +2,9 @@
 """Ch. 6: serial wall time on one machine per deliverable, against the five-year window.
 
 Every value comes from the Ch. 6 model. An arrow marks a value that is a lower bound: the species counts take the
-electric term at its stated lower bound and omit the source insertion and the final Fourier layer, and the
-fragmentation count also omits the hadron-momentum transform.
+electric term at its stated lower bound and omit the source insertion and the final Fourier layer, the
+fragmentation count also omits the hadron-momentum transform, and the dipole rows are T-count times with no depth
+correction.
 """
 import matplotlib.pyplot as plt
 
@@ -38,8 +39,8 @@ def data():
         (r"$B/M$ campaign (trend + $L_\parallel=4$ check)", i["wall_campaign_2033_yr"], True, span(i["wall_campaign_2033_yr"], "yr"),
          rf"high end ${sig2(i['campaign_over_horizon'][1])}\times$ window"),
         (r"$L_\parallel=4$ check", i["wall_box_check_one_mode_yr"], True, span(i["wall_box_check_one_mode_yr"], "yr"), ""),
-        (r"Static dipole Im$\,V$, three temperatures", static, False, span(static, "yr"), ""),
-        (r"Light-like dipole $\hat q$, three temperatures", lightlike, False, span(tuple(x * d_per_yr for x in lightlike), "d"), ""),
+        (r"Static dipole Im$\,V$, three temperatures", static, True, span(static, "yr"), ""),
+        (r"Light-like dipole $\hat q$, three temperatures", lightlike, True, span(tuple(x * d_per_yr for x in lightlike), "d"), ""),
         (r"Fragmentation function (FCC era)", i["wall_ff_yr"], True, span(i["wall_ff_yr"], "yr", bound=True),
          rf"${sig2(ff_red[0])}$–${sig2(ff_red[1])}\times$ window"),
     ]

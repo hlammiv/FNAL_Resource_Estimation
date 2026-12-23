@@ -706,8 +706,8 @@ def _box33(r33, i33):
     return [
         r"four-leg ladder, $48\times 4$ sites, four spinless flavors of charge $3$, $4$, $5$, $0$, six-fermion terms on "
         rf"edge B at $g\approx {i33['g_target']}$",
-        rf"one $\mathbb{{Z}}_{{{i33['holonomy_order']}}}$ holonomy with Coulomb term, kick of two units of $E_w$, evolution for "
-        rf"${i33['evolution_periods']}$ periods, $\Delta t={i33['dt']}/t_1$",
+        rf"one $\mathbb{{Z}}_{{{i33['holonomy_order']}}}$ holonomy with Coulomb term, kick of two units of $E_w$, "
+        rf"${i33['evolution_periods']}$ periods at $e^2=0.0025$, $\Delta t={i33['dt']}/t_1$",   # R5-ch09-K02 (2026-12-23): the coupling of the counted instance (ladder_e2) is printed
         rf"$\omega$ to ${i33['eps_omega_first'] * 100:.0f}\%$ and $R$ to ${i33['eps_R_first'] * 100:.0f}\%$ in the first "
         rf"result, ${i33['R_chiral']:.0f}$ against ${i33['R_mirror']:.0f}$",
         rf"one strong kick, $g=0$ calibration",
@@ -745,7 +745,7 @@ def test_text_2033_prose(tex, i33):
         rf"ramps $g$ from zero to about ${i33['g_target']}$",
         rf"Each shot shifts $E_w$ by two units, evolves for up to ${i33['evolution_periods']}$ periods",
         rf"exact diagonalization stops near ${i33['ed_mode_limit']}$ fermion modes, against ${i33['n_modes_2033']}$",
-        rf"reproduces the mean of the exact quantum evolution to ${r(100 * i33['ehrenfest_error_4x2'], 1)}\%$",
+        rf"reproduces the frequency of the exact quantum evolution to ${r(100 * i33['ehrenfest_error_4x2'], 1)}\%$",
         r"Published DMRG reaches $40\times 2$ sites at bond dimension $6000$--$8000$",
         r"and $8\times 4$ at up to $17500$",
         r"while the ladder has $n_c=4$ flavors and a $\mathbb{Z}_{256}$ holonomy on $N_\theta=8$ qubits",

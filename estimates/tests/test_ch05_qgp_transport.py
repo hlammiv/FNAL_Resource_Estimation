@@ -1023,8 +1023,8 @@ def test_bad_inputs_rejected(a):
     r"Logical qubits & $186$ \\",
     r"Cross-checks & Turro--Ciavarella--Yao~\cite{arxiv_2402_04221,arxiv_2502_17551}, and the explicit 176-qubit circuit~\cite{FNAL_Resource_Estimation_repo} \\",   # CIRC1118-2
     r"T per link-step & $4.3\times 10^{2}$ (magnetic $2.2\times 10^{2}$, electric $2.1\times 10^{2}$; $19.6$ T per rotation at the six-step tolerance) \\",   # R4-ch05-N06 (2026-12-21): was 19.5   # CIRC1118-2: the explicit circuit; tables 2.6e3 (6.6e2, 2.0e3; 21.1)
-    r"Per-shot T & first result: $2.0\times 10^{4}$ (one step of $0.045$ fm/$c$)",   # R4-ch05-N06 (2026-12-21): was 1.3e4   # CIRC1118-2: was 8.0e4;   # style pass 2026-10-08: box row reworded, numbers unchanged
-    r"full benchmark: $9.0\times 10^{4}$ ($6$ Trotter steps of $a_t/4$ to $t_{\max} = 0.15$ fm/$c$)",   # CIRC1118-2: was 5.1e5;   # style pass 2026-10-08: box row reworded, numbers unchanged
+    r"Per-shot T & first result: $2.0\times 10^{4}$ (one $0.045$ fm/$c$ step, two magnetic layers)",   # R5-ch05-K01 (2026-12-23): was "(one step of $0.045$ fm/$c$)"   # R4-ch05-N06 (2026-12-21): was 1.3e4   # CIRC1118-2: was 8.0e4;   # style pass 2026-10-08: box row reworded, numbers unchanged
+    r"full benchmark: $9.0\times 10^{4}$ ($6$ steps of $a_t/4$, seven magnetic layers)",   # R5-ch05-K01 (2026-12-23): was "($6$ Trotter steps of $a_t/4$ to $t_{\max} = 0.15$ fm/$c$)"   # CIRC1118-2: was 5.1e5;   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"Shots & first result $2\times 10^{3}$ ($8.5\times 10^{4}$ for $30\%$); full benchmark $7\times 10^{3}$ ($7$ measurements) \\",   # MD1117-19 2026-11-17: was '($7$ measurement times)';   # re-pinned 2026-11-12 (batch 6): the 30% count added (shots_first_result_2028_at_30pct = 8.458e4);   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"first result $0.5$ min; full benchmark $8.0$ min per $k$; longest shot $\sim 0.1$ s \\",   # R4-ch05-N06 (2026-12-21): was 0.3 min, 7.0 min   # CIRC1118-2: was 1.4 min, 30 min, 0.5 s;   # MD1117-20b 2026-11-17: was 'per $k$ on one machine;';   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"Logical qubits & $619$, within the 2033 target \\",   # 2026-12-21 (arXiv:2612.19261 hop workspace 283): was ~490 (436-536)   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
@@ -1033,7 +1033,7 @@ def test_bad_inputs_rejected(a):
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "with $3.4$--$3.6\times 10^{4}$ shots per point"
     r"$4$ points at $N_B=0$ and $12$ at $N_B=1$--$3$, at two spacings, each estimated at $T=1.5\,T_c^{\rm lat}$.",   # re-pinned 2026-11-09 (referee cards)
     r"Required $\epsilon_l$ & $\lesssim 1.6\times 10^{-11}$ ($1.2\times 10^{-11}$ at the second spacing) \\",   # ruling 2026-12-20: was 1.2e-11, 9.0e-12   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # re-pinned 2026-11-12 (card RF3-ch5-s216; was 4.2e-12, 3.2e-12);   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
-    r"Shots & first result $1.5$--$2.0\times 10^{4}$; campaign $1.1$--$1.4\times 10^{6}$ \\",   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
+    r"Shots & first result $2.0$--$1.5\times 10^{4}$; campaign $1.4$--$1.1\times 10^{6}$ \\",   # R5-ch05-K02 (2026-12-23): ends in (fast, slow) order, was 1.5--2.0 and 1.1--1.4   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
     # verifier r25 items 1, 3, 8, 9, 10
     r"the eventual first-principles (continuum, larger-volume) $\eta/s$ and $\zeta/s$ at $20\%$",
     r"so it adds up to $1\times$ the $\eta/s$ campaign's shots, and the subtraction for $\zeta$ is not counted.",
@@ -1041,10 +1041,10 @@ def test_bad_inputs_rejected(a):
     r"campaign $350$--$1080$ yr \\",   # 2026-12-21 (arXiv:2612.19261): was 170-530 yr   # 2026-12-21: was 180-560 yr   # ruling 2026-12-20: was 130-390 yr   # MD1117-19 2026-11-17: was 'campaign $130$--$420$ yr, $27$--$83\times$ the five-year window'; the box check of 27-83x is retired, the prose pin below keeps it;   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # re-pinned 2026-11-12 (card RF3-ch5-s216; was 270-1000 yr, 54-200x);   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
     # R-TOL (H. Lamm 2026-09-29): the rule and each circuit's tolerance and T per rotation
     # card RF3-ch5-s216 (2026-11-12): the hop sentence, its share, the reference circuit, the BE line and the gap bullet
-    r"The $\Sigma(216\times 3)$ hopping term uses the gate counts of~\cite{arxiv_2612_19261}.",   # 2026-12-21: was unpublished gate counts~\cite{FermionPrimitives_unpub}
-    r"the register map is computed for each field,",   # 2026-12-21: the share sentence is in the gap bullet only (was "At 2033 the hopping term is $51\%$ of the step.")   # ruling 2026-12-20: was 48%
+    r"The $\Sigma(216\times 3)$ hopping term uses the gate counts of Ref.~\cite{arxiv_2612_19261}, with a color basis change on the link",   # R5-ch05-V02, R5-ch05-T07 (2026-12-23): was "of~\cite{arxiv_2612_19261}."   # 2026-12-21: was unpublished gate counts~\cite{FermionPrimitives_unpub}
+    r"and a register map for each field.",   # R5-ch05-T07 (2026-12-23): was "the register map is computed for each field,"   # 2026-12-21: the share sentence is in the gap bullet only (was "At 2033 the hopping term is $51\%$ of the step.")   # ruling 2026-12-20: was 48%
     r"each $1.0\times 10^{7}$ T ($4.4\times 10^{5}$ per link-step), or $4.2\times 10^{9}$ T in total.",   # 2026-12-21: was 4.3e5, 4.1e9   # ruling 2026-12-20: was 1.4e7, 5.8e5, 5.6e9   # staggered ruling 2026-11-13 (2^3); VP2-ch5 2026-11-15 wording
-    r"so the longest shot is $1.7$--$6.3$ times the 2033 target of $10^{9}$ T",   # 2026-12-21: was 1.7-6.2   # ruling 2026-12-20: was 2.3-8.4   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
+    # retired R5-ch05-T04 (2026-12-23), sentence cut, the multiple stays in the next pin: "so the longest shot is $1.7$--$6.3$ times the 2033 target of $10^{9}$ T"   # 2026-12-21: was 1.7-6.2   # ruling 2026-12-20: was 2.3-8.4   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
     r"puts every 2033 shot $1.7$--$6.3$ times above the 2033 target.",   # 2026-12-21: was 1.7-6.2   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
     r"the campaign is $70$--$215$ times the five-year window",   # 2026-12-21 (arXiv:2612.19261): was 34-106   # 2026-12-21: was 36-112   # ruling 2026-12-20: was 25-78
     r"the first result fits the five-year window only at the fast end of the band.",   # ruling 2026-12-20: 2.2-6.4 yr   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
@@ -1686,3 +1686,18 @@ def test_quench_coarser_step_record_card_n04(a, r33):
     # a record only: the 2033 count does not move with it
     b = dataclasses.replace(a, quench_step_coarser=c.Assumed((1.0, 1.0), "test"))
     assert m.model(b, "2033").hard_ops == r33.hard_ops and "coarser prep step is not counted" in a.quench_c.note
+
+
+def test_ideal_gas_mu_b_of_one_baryon(a, r33):
+    """Card R5-ch05-N01 (2026-12-23): the "ideal-gas mu_B >~ 1.5 GeV" of method (c) is one baryon in the 2^3 box as an
+    ideal gas of the six massless tastes, at the two ends of the temperature band."""
+    i = r33.intermediates
+    assert math.isclose(i["n_B_one_baryon_2033_fm3"], 1 / 0.4 ** 3, rel_tol=1e-12)            # 15.6 fm^-3
+    lo_T, hi_T = i["mu_B_ideal_gas_one_baryon_2033_MeV"]                                      # at 225 and 300 MeV
+    assert round(lo_T) == 1938 and round(hi_T) == 1542
+    # the closed form inverts: n_B = 2 mu_q T^2 + 2 mu_q^3 / pi^2 for six tastes
+    for mu_b, T in zip((lo_T, hi_T), i["T_2033_MeV"]):
+        mu_q = mu_b / 3
+        assert math.isclose((2 * mu_q * T ** 2 + 2 * mu_q ** 3 / math.pi ** 2) / a.hbarc.lo ** 3, 1 / 0.4 ** 3, rel_tol=1e-9)
+    assert r"has ideal-gas $\mu_B\gtrsim 1.5$ GeV, over twice the BES maximum" in TEX.read_text()
+    assert "15.6 fm^-3 on the 0.4 fm box" in a.mu_b_zero_fraction.note
