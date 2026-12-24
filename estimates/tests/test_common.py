@@ -383,9 +383,9 @@ def test_model_exports_depth(ch):
         missing = [k for k in c.DEPTH_EXPORTS if k not in i]
         assert not missing, f"Ch{ch} {era}: missing exports {missing}"
         if i.get("depth_status") == "serial_t_count_bound":
-            # Ch. 2 (ruling 2026-10-12): walls are serial T-count bounds on one machine; no depth schedule.
-            # Ch. 9 2033 (CH91121 redraft, 2026-11-21): nothing compiled, no T-depth, the same rule.
-            assert ch == 2 or (ch, era) == (9, "2033")
+            # Ch. 2 2028 (ruling 2026-10-12): the exports are the serial T-count walls on one machine.
+            # MD1223-08-N (2026-12-23): was 'ch == 2 or (ch, era) == (9, "2033")'. Both 2033 targets have a layer schedule.
+            assert (ch, era) == (2, "2028")
             assert i["t_per_shot"][0] > 0 and c._band(i["wall_campaign_s"])[0] > 0
             assert m.model(a, era).wall_time_s == i["wall_campaign_s"]
             assert all(i[k] is None for k in ("t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr"))

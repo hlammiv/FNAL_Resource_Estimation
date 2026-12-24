@@ -12,12 +12,13 @@ FIGS=(
   fig_qubit_budget
   fig_ch02_nu_nucleus
   fig_ch02_workflow_lattice
-  fig_ch03_mu2e_0nubb
+  fig_ch03_circuit_valence
   fig_ch04_hybrid_lqcd
   fig_ch05_qgp_transport
   fig_ch05_budget_split
   fig_ch05_measurement
   fig_ch06_collider
+  fig_ch06_lattice_observables
   fig_ch07_curved_space
   fig_ch07_model_circuit
   fig_ch08_baryogenesis

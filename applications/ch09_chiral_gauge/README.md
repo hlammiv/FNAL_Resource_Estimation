@@ -14,6 +14,9 @@ Since the ruling of 2026-12-20 the two headline instances count every Toffoli at
 ancilla erased by measurement (`headline_toffoli_convention = "and"`), and the 2028 walls add one measurement layer
 per adder layer (`meas_layer_s`): 7.4e4 / 8.4e4 T, shot 75-111 ms at 2028, 7.7e8 T at 2033. The records below keep
 7 T per Toffoli (`toffoli_convention = "textbook"`) and their own numbers.
+Since card MD1223-08-N (2026-12-23) the 2033 target has a T-depth from a layer schedule on its 833-LQ register
+(`ladder_depth`, record `ladder_2033/layer_schedule.py`): D_T = 0.76-0.99e8, F* = 7.8-10, shot 17-25 min, first result
+11-16 h, campaign 22-32 d (was 8.5 h and 16.9 d as serial T-counts). Nothing is compiled.
 
 Model: `estimates/ch09_chiral_gauge.py`. Tests: `estimates/tests/test_ch09_chiral_gauge.py`. Chapter text: `applications/app06_chiral_gauge.tex` in the paper source (not in this repository).
 

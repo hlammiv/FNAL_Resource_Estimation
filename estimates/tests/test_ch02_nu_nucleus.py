@@ -45,14 +45,17 @@ def test_fermionic_reference_and_observable_checks():
     assert d['L8_energy_same_couplings']-d['ground_energy']>2 # do not erase the volume limitation
 
 @pytest.mark.parametrize('era,limit',[('2028',1e5),('2033',1e9)])
-def test_complete_counts_shots_and_no_invented_schedule(era,limit):
+def test_complete_counts_shots_and_depth_status(era,limit):
     r=m.model(m.Assumptions(),era);i=r.intermediates
     assert r.breakdown_total()==pytest.approx(r.hard_ops[0])
     assert r.hard_ops[0]<limit and i['study_T_per_shot']<limit
     assert r.shots==(164424,164424)
     assert i['shots_per_estimate']==27404
     assert i['complete_circuit'] and not i['exact_synthesis']
-    assert i['t_depth_per_shot'] is None and i['f_star'] is None and i['depth_status']=='serial_t_count_bound'
+    if era=='2028':
+        assert i['t_depth_per_shot'] is None and i['f_star'] is None and i['depth_status']=='serial_t_count_bound'
+    else:   # MD1223-08-N (2026-12-23): was None, None and 'serial_t_count_bound' as in 2028
+        assert i['depth_status']=='layer_schedule' and i['f_star'][0]==pytest.approx(r.hard_ops[0]/i['t_depth_per_shot'][0])
     assert r.wall_time_s==i['wall_campaign_s']
     if era=='2033':
         assert i['first_result_shots']==7012
@@ -69,7 +72,8 @@ def test_tighter_synthesis_budget_increases_count():
 
 def test_ruling_2026_10_12_report_synthesis_convention_and_serial_walls():
     """Ruling 2026-10-12 (Ch. 2 items 1 and 2): rotations at the report's randomized BRS fit with eps_syn = 1e-2
-    per circuit; walls are serial T-count bounds (1 us per T + 0.1 ms per shot, one machine)."""
+    per circuit; walls at 1 us per T + 0.1 ms per shot on one machine. MD1223-08-N (2026-12-23): the 2033 walls come
+    from the layer schedule, which is limited by the T-count, so the values stay (test_2033_depth_and_walls)."""
     from estimates.common import t_per_rotation, eps_per_rotation
     a=m.Assumptions()
     r28=m.model(a,'2028');i28=r28.intermediates
@@ -132,19 +136,71 @@ def test_2028_depth_wall_matches_the_circuit():
     assert d['t_depth_report']['wall_s'] == pytest.approx(hi, rel=1e-9)
     assert (d['t_depth_toffoli_one_layer']['reaction_depth'], d['t_depth_report']['reaction_depth']) == pytest.approx(
         m.CIRCUIT_REACTION_DEPTH_2028, rel=1e-9)
+    # MD1223-08-N (2026-12-23): the serial campaign, was the constant CIRCUIT_SERIAL_WALL_2028_S in the retired ratio test
+    assert m.model(m.Assumptions(), '2028').wall_time_s[0] == pytest.approx(d['model_wall_campaign_s'], rel=1e-9)
 
 
+def _layer_schedule():
+    import importlib.util
+    f = MIRROR / '2033_model_study' / 'layer_schedule.py'
+    spec = importlib.util.spec_from_file_location('ch02_layer_schedule', f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
-def test_2033_campaign_at_the_2028_depth_ratio():
-    """AUD1121-6b (2026-11-21): the chapter sizes the missing 2033 T-depth with the 2028 circuit's ratio."""
-    r28, r33 = m.model(m.Assumptions(), '2028'), m.model(m.Assumptions(), '2033')
-    i = r33.intermediates
-    assert m.CIRCUIT_SERIAL_WALL_2028_S == pytest.approx(r28.intermediates['wall_campaign_s'][0], rel=1e-9)
-    assert round(i['depth_ratio_2028_circuit'], 2) == 3.70
-    assert round(i['wall_campaign_at_2028_depth_ratio_yr'], 1) == 2.5 and i['wall_campaign_at_2028_depth_ratio_yr'] < 5
+
+def test_2033_layer_schedule_record():
+    """MD1223-08-N (2026-12-23): the rotation layers of the model are those the record script derives from the Givens
+    network, the on-site strings and the register, and the stored json is the script's output."""
+    stored = read('editorial_review/2033_model_study/layer_schedule.json')
+    now = json.loads(json.dumps(_layer_schedule().derive()))
+    for x in (stored, now):
+        assert x['card'] == 'MD1223-08-N' and x['date'] == '2026-12-23'
+        assert x['rotation_layers']['derived'] == x['rotation_layers']['model'] == m.LAYERS_2033
+        assert x['and_layers'] == {'model': 37224, 'derived': 37224}
+    effects = stored.pop('effect_on_2033'), now.pop('effect_on_2033')
+    assert stored == now
+    assert effects[0].keys() == effects[1].keys()
+    for name, e in effects[0].items():
+        assert e.keys() == effects[1][name].keys()
+        for k, v in e.items():
+            assert v == (pytest.approx(effects[1][name][k], rel=1e-9)), (name, k)
+    assert stored['givens_layer_widths'] == [1, 1, 2, 2, 3, 2, 2, 1, 1] and stored['potential_per_site']['layers'] == [7, 4]
+    # the clean qubits are those of the printed register: 864 + 27 + 5 + 10 + 1 + 1 + the Hadamard ancilla = 909
+    q = stored['clean_qubits']
+    assert q['loading']['occupation'] + sum(q['evolution'].values()) + 1 == m.model(m.Assumptions(), '2033').lq[0] == 909
+    assert stored['rotations_in_flight'] == {'loading': (864 + 10 + 1) // 2, 'evolution': 44} == {'loading': 437, 'evolution': 44}
+    # the loader layout decides: a Gray-code chain is reaction-limited, a slower evolution is not
+    e = effects[1]
+    for k in ('givens_rotations_in_series', 'evolution_on_scratch_and_synthesis_only'):
+        assert e[k]['wall_campaign_d'] == pytest.approx(e['model']['wall_campaign_d'], rel=1e-12)
+    assert [round(e[k]['wall_campaign_d']) for k in ('loader_as_interleaved_gray_code_chain', 'loader_as_gray_code_chain')] == [391, 562]
+
+
+def test_2033_depth_and_walls():
+    """MD1223-08-N (2026-12-23): D_T = 4.4e6 and F* = 47 at the deepest circuit, and every shot is limited by its
+    T-count, so the walls equal the serial T-count walls. This test replaces
+    test_2033_campaign_at_the_2028_depth_ratio, which pinned the ratio 3.70, the campaign of 2.5 yr at that ratio and
+    the sentence 'the 2033 campaign fits the window at about $2.5$ yr'."""
+    a = m.Assumptions()
+    r = m.model(a, '2033'); i = r.intermediates
+    d = m.depth_2033(a, 100)
+    assert d['rotation_layers'] == 2411 + 11 + 100 * (2 * 684 + 40) + 101 * 220 == i['rotation_layers']
+    assert d['t_depth'] == pytest.approx(d['rotation_layers'] * i['t_per_rotation'] + 37224) and d['meas_layers'] == 37224
+    assert i['t_depth_per_shot'] == (d['t_depth'],) * 2 and i['t_depth_by_time'][-1] == d['t_depth']
+    assert round(d['t_depth'] / 1e6, 1) == 4.4 and round(i['f_star'][0]) == 47
+    assert [round(f) for f in i['f_star_by_time']] == [62, 52, 47]
+    serial = [t * 1e-6 + 1e-4 for t in i['costs_by_time']]
+    assert i['wall_per_shot_by_time_s'] == pytest.approx(serial, rel=1e-12)
+    assert i['wall_campaign_s'][0] == pytest.approx(2 * 27404 * sum(serial), rel=1e-12)
+    assert i['wall_first_result_s'][0] == pytest.approx(7012 * serial[1], rel=1e-12)
+    # the depth bound holds D_T + D_M: 49.6 d, and 0.86 yr at the measured 63 us, inside the window
+    floor = 2 * 27404 * sum(t + 37224 for t in i['t_depth_by_time']) * 1e-5
+    assert i['floor_wall_s'][0] == pytest.approx(floor) and round(floor / 86400, 1) == 49.6
     tex = Path(m.__file__).resolve().parents[2] / 'applications' / 'app01_neutrino_nucleus.tex'
     if tex.exists():
-        assert "the 2033 campaign fits the window at about $2.5$ yr" in tex.read_text()
+        assert (r"A layer schedule on the 2033 register gives $D_T=4.4\times10^{6}$ and $F^*=47$ for the deepest circuit, "
+                "so its shots are limited by the T-count.") in tex.read_text()
 
 
 def test_2033_fault_bias_threshold():

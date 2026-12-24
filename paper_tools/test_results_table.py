@@ -113,7 +113,7 @@ def wall_sources(ch, key):
 
 # Ranges printed as one number because the model gives one value at the printed precision.
 ONE_VALUE = {(2, "wall_first_result_s"), (2, "wall_campaign_s"), (8, "wall_first_result_s"),
-             (8, "wall_campaign_s"), (9, "wall_first_result_s"), (9, "wall_campaign_s")}
+             (8, "wall_campaign_s")}   # MD1223-08-N (2026-12-23): Ch. 9's two cells left, they print the range
 DIGITAL = sorted(LABEL.values())
 
 
@@ -315,12 +315,15 @@ def campaign_at_measured_reaction(ch, end=1):
 def test_measured_reaction_time_sentence():
     # AUD1121-1 (2026-11-21): no test covered this sentence. Ch. 4 joined it when RV1118-4d made its campaign fit at
     # 10 us while fully depth-bound (10-29 yr at 63 us). Chs. 5 and 6 miss by more than 3x at 10 us already and are
-    # not named. Ch. 2 has no 2033 T-depth. Chs. 3 and 7 stay inside the window.
+    # not named. Chs. 2, 3 and 9 stay inside the window.
     has_depth = [ch for ch in DIGITAL if result(ch, "2033").intermediates.get("floor_wall_s") is not None]
-    # CH91121 (2026-11-21): Ch. 9's 2033 ladder has no T-depth either (nothing compiled), so it leaves the sentence
-    assert [ch for ch in DIGITAL if ch not in has_depth] == [2, 9]
+    # MD1223-08-N (2026-12-23): every 2033 target has a T-depth (was: all but [2, 9]). Chs. 2 and 9 stay inside the
+    # window at 63 us, at 0.86 yr and 0.56 yr
+    assert has_depth == DIGITAL
+    assert "have no T-depth and thus no correction" not in top_line()
     over = {ch: campaign_at_measured_reaction(ch) / WINDOW_S for ch in has_depth}
     exceed = [ch for ch in has_depth if over[ch] > 1]
+    assert (round(5 * over[2], 2), round(5 * over[9], 2)) == (0.86, 0.56)
     assert exceed == [4, 5, 6, 7, 8, 10]   # card R4-ch07-S07 (2026-12-22): Ch. 7 with one phasing group runs at its depth bound, 1.8x the window at 63 us
     named = [ch for ch in exceed if campaign_status(ch) != r"\fitsno"]
     assert named == [4, 7, 8, 10]
@@ -335,7 +338,7 @@ def test_measured_reaction_time_sentence():
 # 2033 wall times lower bounds in the chapter (omitted shots and circuit parts), so their cells now carry it too.
 # Their marks do not move (a lower bound above its target takes the mark of its value). Ch. 2 is held: its campaign
 # is inside the window, so the mark rule would turn it open.
-WALL_LOWER_BOUND = {5, 6, 8, 10}      # CH91121 (2026-11-21): Ch. 9's ladder walls are the serial count, no mark (was in)
+WALL_LOWER_BOUND = {5, 6, 8, 10}      # CH91121 (2026-11-21): Ch. 9's ladder walls have no mark (was in). MD1223-08-N (2026-12-23): a layer schedule, still no mark
 
 
 @pytest.mark.parametrize("ch", DIGITAL)

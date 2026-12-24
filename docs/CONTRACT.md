@@ -142,4 +142,4 @@ authors' job and go through `NEEDS_AUTHOR.md`.
 
 ## Chapter 2 revision, 2026-10-04
 
-The accepted finite-volume benchmarks establish complete-circuit counts but no device schedule. Their depth/factory/wall-time exports are explicitly `None` with `depth_status="not_established"`; gate volumes are reported instead. Do not substitute legacy timing estimates. The carbon codesign comparator is evolution scaling, not a complete shot.
+The accepted finite-volume benchmarks establish complete-circuit counts. The 2028 depth and factory exports are `None` with `depth_status="serial_t_count_bound"`, and its walls are serial T-count bounds. The 2033 T-depth and walls come from a layer schedule on the register (`depth_status="layer_schedule"`, card MD1223-08-N). Do not substitute legacy timing estimates. The carbon codesign comparator is evolution scaling, not a complete shot.

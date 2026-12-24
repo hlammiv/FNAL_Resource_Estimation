@@ -16,11 +16,31 @@ of the 4 x 2 ladder with six-fermion terms (3.5e7 states), made on a 32-core hos
 | `trotter_test.py`, `trotter_test.out` | first- and second-order sweeps on 2 x 2 at g = 5.5 |
 | `shots_omega.py`, `shots_omega.out` | omega fitted to sampled shots of E_w at 40, 240 and 220 shots (card R4-ch09-N06, 2026-12-21) |
 | `ed_state_count.py`, `ed_state_count.out` | dimension of the ground-state sector at 4 x 2, 6 x 2, 8 x 2 and 4 x 4 (card R4-ch09-N07, 2026-12-21) |
+| `layer_schedule.py`, `layer_schedule.json` | T-depth and measurement layers of one sweep on the 833-LQ register (card MD1223-08-N, 2026-12-23) |
 | `count2033.py`, `count_final.py`, `count_final.out` | register and T count in the repository conventions (4 T per Toffoli since the ruling of 2026-12-20, was 7; `count_final.out` is the rerun) |
 
 The model (`_model_2033_ladder`) ports `count2033.py` and carries the emulated numbers as `LADDER_EMULATION`. The tests
 rerun the 48 x 4 static calibration and the 32 x 4 Ehrenfest run (`estimates/ch09_emulation.py`) and parse the other
 outputs here. Nothing is compiled and the mirror gap is not computed: the target is conditional on it.
+
+Card MD1223-08-N (2026-12-23), layer schedule. `layer_schedule.py` finds the commuting classes of one sweep from
+`ladder.bonds` (8 hop classes) and `ed_smg.Model.build_int` (4 classes of 24 six-fermion terms), lays them out on the
+clean qubits of the 833-LQ register and agrees with `ladder_depth` in the model on every piece.
+
+| piece | rotation layers | Toffoli or T layers | measurement layers |
+|---|---|---|---|
+| hops, 156 phasing groups in series | 156 | 1560-4836 | 1560-4836 |
+| hop phases | 0 | 8 | 0 |
+| six-fermion terms | 14 | 42-56 | 42-56 |
+| Coulomb prefix sum, 48 columns in series | 96 | 1824 | 1824 |
+| wrap phase, twice | 0 | 188 | 188 |
+| two Fourier transforms | 0 | 98 | 98 |
+| one sweep | 266 | 3720-7010 | 3712-7002 |
+
+A rotation layer is 27 T layers. The range is the adder depth of a 32-string group, 10 to 31 layers. The register holds
+one phasing group, so its 6 weight-bit rotations borrow 5 idle arithmetic qubits. On the 32 ancillas alone the campaign
+is 55-65 d. Every hop class at once would need 888 ancillas. The six-fermion rotation, the Coulomb prefix sum and the
+wrap phase follow the constructions sketched in `count2033.py`, and Clifford gates and routing take no time.
 
 Records added 2026-12-21.
 

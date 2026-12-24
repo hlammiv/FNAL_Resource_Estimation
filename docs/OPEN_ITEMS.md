@@ -40,7 +40,7 @@ Chapters 11 and 12 have no model in this package and are not listed.
 
 ## Ch. 2, neutrino-nucleus response (`ch02_nu_nucleus.py`)
 
-- The 2033 benchmark has no T-depth or device schedule (`depth_status`). Its walls are serial T-count bounds.
+- The 2033 T-depth is a layer schedule on the register (`depth_2033`), not a compiled circuit. It assumes that the loader rotations fan out onto the idle occupation qubits. With a Gray-code chain the campaign is 391 to 562 d instead of 249 d (`2033_model_study/layer_schedule.json`).
 - The 2033 primitive counts (`counts("2033", steps)`) are constructive allowances, not a compiled full-register circuit.
 - The chapter authors' study files count the rotations coherently at the leading Ross-Selinger term (`circuit(..., convention="study")`). Coherent accumulation under the report's fit is in `coherent_T_per_shot`.
 - The physical accuracy of the finite-volume correlators and the logical-noise behavior of the circuits are not derived.
@@ -120,7 +120,7 @@ Chapters 11 and 12 have no model in this package and are not listed.
 - The 2033 target needs a mirror gap that nobody has computed (`mirror_gap_needed`, `R_vs_mirror_gap`).
 - The ramp through the gapping transition is assumed (`ladder_ramp_per_column`) and not emulated.
 - The gauged Hamiltonian is this package's construction.
-- Nothing at 2033 is compiled, and there is no T-depth (`depth_status`).
+- Nothing at 2033 is compiled. The T-depth is a layer schedule on the 833-LQ register (`ladder_depth`), and the adder depth of the phasing groups sets its range. On the 32 ancillas alone, without the idle arithmetic qubits, the campaign is 55 to 65 d instead of 22 to 32 d (`ladder_2033/layer_schedule.json`).
 - The Trotter step is tested on 2 x 2 only (`trotter_gap_shift_2x2`), and the six-fermion terms are emulated at 4 x 2 only (`R_ed_4x2`).
 - The 2028 quantization budget is stated (`INFLOW_STATED`), and the shot split is not optimal (`shots_split`).
 

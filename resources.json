@@ -32,7 +32,23 @@
    "codesign": false,
    "src": "app01:2033 complete mobile-triton correlator box (report synthesis convention, ruling 2026-10-12; 4 T per AND, 2026-12-20)",
    "nucleus": "3H",
-   "t_note": "Randomized BRS synthesis at eps_syn 1e-2 (report convention); complete circuit; walls are serial T-count bounds, no depth schedule"
+   "t_note": "Randomized BRS synthesis at eps_syn 1e-2 (report convention); complete circuit; walls from a layer schedule on the register, limited by the T-count",
+   "t_depth_per_shot": [
+    4370773.150705935,
+    4370773.150705935
+   ],
+   "f_star": [
+    47.2831760705444,
+    47.2831760705444
+   ],
+   "wall_first_result_s": [
+    807546.2542281954,
+    807546.2542281954
+   ],
+   "wall_campaign_s": [
+    21484741.32460603,
+    21484741.32460603
+   ]
   },
   {
    "ch": 2,
@@ -687,8 +703,14 @@
      "over_target": 0.10648479981217097,
      "n_ramp_sweeps": 2000,
      "epsilon_l": 9.391011691470565e-10,
-     "wall_first_result_s": 4259.395992486839,
-     "wall_campaign_s": 202321.30964312484
+     "wall_first_result_s": [
+      6083.389380459262,
+      8675.09511213723
+     ],
+     "wall_campaign_s": [
+      288960.99557181494,
+      412067.0178265185
+     ]
     },
     "64x4": {
      "lq": 1089,
@@ -697,17 +719,31 @@
      "over_target": 1.3323989964844392,
      "n_ramp_sweeps": 8000,
      "epsilon_l": 7.50525933026458e-11,
-     "wall_first_result_s": 53295.96385937756,
-     "wall_campaign_s": 2531558.2833204344
+     "wall_first_result_s": [
+      69795.9064154978,
+      101215.48864388556
+     ],
+     "wall_campaign_s": [
+      3315305.5547361453,
+      4807735.710584564
+     ]
     }
    },
+   "t_depth_per_shot": [
+    75768945.34329452,
+    98637195.70384106
+   ],
+   "f_star": [
+    7.796295005629684,
+    10.14933852848237
+   ],
    "wall_first_result_s": [
-    30760.19104940695,
-    30760.19104940695
+    40626.94213731781,
+    58920.44228153642
    ],
    "wall_campaign_s": [
-    1461109.07484683,
-    1461109.07484683
+    1929779.751522596,
+    2798721.00837298
    ],
    "t_box": [
     770000000.0,

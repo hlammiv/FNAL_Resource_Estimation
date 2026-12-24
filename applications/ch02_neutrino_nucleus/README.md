@@ -36,10 +36,10 @@ python applications/ch02_neutrino_nucleus/dump_assumptions.py   # the tables in 
 `--chapter ch02` prints three blocks. ASSUMPTIONS lists all 143 fields of `Assumptions` with value, provenance tag and
 source. INSTANCES prints the three rows this chapter writes to `resources.json`. EXPORTS prints, per era, the model's
 register and per-shot T against the value printed in the chapter's benchmark box and its tolerance (`[ok]` when they
-agree). It then prints the shot count, wall time, ε_l (the per-operation hard-fault rate, section 4), the wall time (a serial T-count bound since the 2026-10-12 ruling) and the depth/factory keys (`-` for the two benchmarks; see section 4), and the primitive breakdown whose sum is the
+agree). It then prints the shot count, ε_l (the per-operation hard-fault rate, section 4), the wall time and the depth/factory keys (`-` for 2028, see section 4), and the primitive breakdown whose sum is the
 headline. Nothing is written to disk.
 
-The test file has ten test functions (twelve cases), and all run here: the study data they compare against (`neutrino_feasibility/`,
+The test file has eleven test functions (thirteen cases), and all run here: the study data they compare against (`neutrino_feasibility/`,
 `2033_model_study/`) is mirrored in this folder since 2026-10-12, so the tests read it from either the report tree or here. The register and per-shot T of each era are also pinned by `test_model_reproduces_published[2]` in
 `test_common.py` (section 5).
 
@@ -309,15 +309,36 @@ The deepest circuit binds, 1.4912e-10, which the chapter prints as 1.5e-10. At t
 model gives a bias of 0.1 × 0.64899 = 0.065 (`fault_bias_at_fault_budget`), 3.2 times the tolerance. No
 fault-propagation or noise simulation backs the assumption, and the tag of `fault_bias_tolerance` is Assumed.
 
-**Wall time.** Serial T-count bounds since the 2026-10-12 ruling: the report's 1 µs per T plus 0.1 ms per shot on one
-machine, with no T-depth, Clifford depth, routing or factory schedule derived in the model for either benchmark. So `t_depth_per_shot`,
-`f_star`, `floor_wall_s` and `factories_for_1yr` are `None`, `depth_status = "serial_t_count_bound"`, and
-`wall_per_shot_s` = 0.0278 s (2028) / 206.7 s = 3.4 min (2033); `wall_campaign_s` (= `Result.wall_time_s`) =
-4579 s = 1.3 h (2028) / 2.1485e+07 s = 249 d = 0.68 yr (2033); `wall_first_result_s` = 8.0755e+05 s = 9.3 d (2033 only). They are lower
-bounds. The explicit 2028 circuit (`circuits/ch02_four_nucleon`) gives the depth-bound campaign, 4.6-4.7 h, with one
-reaction time per measured AND erasure (ruling 2026-12-20; `wall_campaign_depth_s`), and the 2033 campaign at the same
-depth-to-count ratio, 3.70, is 2.5 yr (`wall_campaign_at_2028_depth_ratio_yr`). `test_common.py::test_model_exports_depth`
-allows this status for Ch. 2 alone.
+**Wall time.** The report's 1 µs per T plus 0.1 ms per shot on one machine, with no Clifford depth, routing or factory
+schedule for either benchmark.
+
+2028: the exports are the serial T-count bound (`depth_status = "serial_t_count_bound"`), so `t_depth_per_shot`, `f_star`,
+`floor_wall_s` and `factories_for_1yr` are `None`. `wall_per_shot_s` = 0.0278 s and `wall_campaign_s` = 4579 s = 1.3 h. The
+explicit circuit (`circuits/ch02_four_nucleon`) gives the depth-bound campaign, 4.6-4.7 h, with one reaction time per
+measured AND erasure (ruling 2026-12-20, `wall_campaign_depth_s`). `test_common.py::test_model_exports_depth` allows this
+status for this benchmark alone.
+
+2033 (card MD1223-08-N, 2026-12-23): `depth_2033` lays the circuit out in layers on the clean qubits of the 909-LQ register
+(`depth_status = "layer_schedule"`). A shot takes the longer of N_T × 1 µs and (D_T + D_M) × 10 µs, plus 0.1 ms.
+
+| part | rotation layers (`LAYERS_2033`) | from |
+|---|---|---|
+| loader | 2,411 | 2^20 - 1 commuting parity rotations, 437 in flight on 875 clean qubits |
+| current | 11 | 432 mode phases, 44 in flight, and the reference-energy phase |
+| Fourier transform, one way | 684 | 3 directions of 144 six-mode blocks, 15 Givens in 9 layers each |
+| momentum phases | 40 | 2 rotations per mode |
+| potential layer | 220 | 11 in-place layers of 4 rotations per site |
+
+A step holds two transforms, the momentum phases and one potential layer. The 37,224 ANDs of the preparation run in
+series, with one measurement layer per erasure. At 100 steps this gives D_T = 4.37e6, D_M = 3.7e4 and F* = 47 (62 at 25
+steps, 52 at 50). Every shot is thus limited by its T-count, and the walls equal the serial ones: `wall_per_shot_s` =
+206.7 s = 3.4 min, `wall_first_result_s` = 8.0755e+05 s = 9.3 d and `wall_campaign_s` = 2.1485e+07 s = 249 d = 0.68 yr. The
+depth bound alone (`floor_wall_s`) is 49.6 d.
+
+`2033_model_study/layer_schedule.py` re-derives the table from the Givens network and the on-site strings and stores it in
+`layer_schedule.json`. The schedule assumes the fan-out of the loader parities onto the idle occupation qubits, idle label
+and scratch qubits as synthesis ancillas, and Clifford gates and routing at no time. The loader layout decides the result.
+As a Gray-code chain it would give a first result of 16 to 24 d and a campaign of 391 to 562 d.
 
 ### 12C scaling row (codesign): `ch02_legacy._model_codesign`
 
@@ -373,14 +394,15 @@ How each printed number is backed:
 |---|---|---|
 | 2028: 37 LQ; 2.77e4 T | `lq` 37; `hard_ops` 27,748.32 | `test_common.py::test_model_reproduces_published[2]` against `PUBLISHED['2028']` = (37, 2.77e4) at rel_tol 0.005; `test_ruling_2026_10_12_report_synthesis_convention_and_serial_walls` (2.7748e4); in the report tree also `test_table.py` (box at its printed precision, both copies of Table 1.1) |
 | 2028: 6.91e4 in the study's coherent synthesis convention, rescaled to 4 T per AND | `study_T_per_shot` 69,102.18 | the ruling test (6.9102e4, 2.5x; 8.0302e4 at 7 T) and `test_2028_matches_independent_circuit_recount` against the study files |
-| 2028: 27,404 shots per estimate; 164,424 shots | `shots_per_estimate`, `Result.shots` | `test_complete_counts_shots_and_no_invented_schedule` (exact) |
+| 2028: 27,404 shots per estimate; 164,424 shots | `shots_per_estimate`, `Result.shots` | `test_complete_counts_shots_and_depth_status` (exact) |
 | 2028: at most 4.56e9 T; ≈ 1.3 h; 4.6-4.7 h with the circuit's depth | `campaign_T` 4.5625e+09; `wall_campaign_s` 4579 s; `wall_campaign_depth_s` | the ruling test; `test_2028_depth_wall_matches_the_circuit` |
 | 2028: ε_l ≲ 3.6e-6 | `epsilon_l` 3.6038e-06 | the ruling test |
 | 2028 table: 1.91e4, 2.34e4, 2.77e4 T | `costs_by_time` | the ruling test; `test_2028_matches_independent_circuit_recount` (n = 2, 6) compares the counts and the study-convention T with the study's recount files |
 | 2033: 909 LQ; 2.07e8 T | `lq` 909; `hard_ops` 2.0666e+08 | `test_model_reproduces_published[2]` against `PUBLISHED['2033']` = (909, 2.07e8) at rel_tol 0.005; the ruling test (2.0666e8); `test_table.py` in the report tree |
 | 2033: 7.23e8 in the study's coherent synthesis convention, rescaled to 4 T per AND; 3.4 min per shot | `study_T_per_shot` 7.2283e8; `wall_per_shot_s` 206.7 s | the ruling test (3.5x) and `test_2033_matches_construction_and_loader_checks` against the study files |
-| 2033: first result 7,012 shots, 8.08e11 T, ≈ 9.3 d | `first_result_shots`, `first_result_T` 8.0755e+11, `wall_first_result_s` 8.075e+05 s | `test_complete_counts_shots_and_no_invented_schedule` and the ruling test |
-| 2033: campaign 164,424 shots, 2.15e13 T, ≈ 250 d (about 2.5 yr at the 2028 depth ratio) | `Result.shots`, `campaign_T` 2.1485e+13, `wall_campaign_s` 2.148e+07 s, `wall_campaign_at_2028_depth_ratio_yr` | same tests; `test_2033_campaign_at_the_2028_depth_ratio` |
+| 2033: first result 7,012 shots, 8.08e11 T, ≈ 9.3 d | `first_result_shots`, `first_result_T` 8.0755e+11, `wall_first_result_s` 8.075e+05 s | `test_complete_counts_shots_and_depth_status` and the ruling test |
+| 2033: campaign 164,424 shots, 2.15e13 T, ≈ 250 d | `Result.shots`, `campaign_T` 2.1485e+13, `wall_campaign_s` 2.148e+07 s | same tests |
+| 2033: D_T = 4.4e6 and F* = 47 at the deepest circuit | `t_depth_per_shot` 4.3708e+06, `f_star` 47.28 | `test_2033_depth_and_walls`, `test_2033_layer_schedule_record` (the model's layers against the record script) |
 | 2033: ε_l ≲ 4.8e-10 | `epsilon_l` 4.8388e-10 | the ruling test |
 | 2033: ε_l ≲ 1.5e-10 to hold the fault bias below ±0.02 | `eps_l_fault_bias` 1.4912e-10 | `test_2033_fault_bias_threshold` (formula, the stored exact correlator, the three times) |
 | 2033 table: 7.02e7, 1.15e8, 2.07e8 T; 1,048,596 rotations; 60,066 Toffolis (37,224 ANDs) | `costs_by_time`, `counts` | the ruling test; `test_2033_matches_construction_and_loader_checks` (counts and study-convention T against the study files) |
@@ -390,8 +412,8 @@ Other tests. `test_fermionic_reference_and_observable_checks` checks the 2033 st
 cross-checks: energy and correlator agreement below 1e-9, second-order step convergence, and an 8^3 ground energy that
 differs from the 6^3 one by more than 2 MeV, so the volume limitation stays visible.
 `test_tighter_synthesis_budget_increases_count` checks that a tighter `eps_syn` raises the 2033 count and that
-`coherent_synthesis_allowance` moves only the study-convention sensitivity. The schedule test checks that `t_depth_per_shot`
-and `f_star` stay `None` and that `Result.wall_time_s` is the serial campaign bound.
+`coherent_synthesis_allowance` moves only the study-convention sensitivity. `test_complete_counts_shots_and_depth_status`
+checks that `t_depth_per_shot` and `f_star` stay `None` at 2028 and that `Result.wall_time_s` is the exported campaign.
 
 ## 6. Circuit status
 
@@ -417,10 +439,8 @@ has not been exported as a full-register circuit. The benchmark statuses are set
 
 From `docs/OPEN_ITEMS.md`:
 
-- The 2033 benchmark has no T-depth or device schedule (`depth_status = "serial_t_count_bound"`), and the depth and
-  factory exports of both benchmarks are `None`. The printed serial walls (1.3 h, 9.3 d and 250 d) are T-count lower
-  bounds. The explicit 2028 circuit's depth gives 4.6-4.7 h, 3.70 times its serial wall, and the same ratio puts the
-  2033 campaign at 2.5 yr.
+- The 2033 T-depth is a layer schedule on the register, not a compiled circuit, and it assumes the loader layout of
+  section 4. The 2028 exports are the serial T-count bound, 1.3 h, beside the explicit circuit's 4.6-4.7 h.
 - The 2033 primitive counts are constructive allowances, not a compiled full-register circuit.
 - Rotation synthesis follows the report convention since 2026-10-12 (randomized BRS fit at ε_syn = 1e-2,
   `exact_synthesis = False`); the chapter authors' study files price the same rotations coherently at the leading
@@ -465,5 +485,5 @@ The report-wide conventions are described in the top-level `README.md`:
 - the wall-time model (1 µs per T gate plus 0.1 ms per shot, serial on one machine).
 
 Chapter 2 uses all four since the 2026-10-12 ruling (before it the two benchmarks counted rotations with coherent
-Ross-Selinger synthesis at δ = 0.005 per circuit and quoted no wall time). The walls are the serial T-count form of the
-wall-time model only, since no T-depth has been derived.
+Ross-Selinger synthesis at δ = 0.005 per circuit and quoted no wall time). The 2028 export is the
+serial T-count form of the wall-time model, and the 2033 walls apply the depth correction with a layer schedule.

@@ -118,7 +118,7 @@ def test_every_new_assumption_is_read_by_the_model():
     new = names[names.index("instance_2028"):]
     src = "".join(inspect.getsource(f) for f in (
         m.model, m._model_2028_inflow, m._model_2033_ladder, m.inflow_layer_groups, m.inflow_preparation, m.inflow_cost,
-        m.inflow_depth, m._shot_wall, m.inflow_shots, m.ladder_fermion_sweep, m.ladder_gauge_sweep, m.ladder_instance,
+        m.inflow_depth, m._shot_wall, m.inflow_shots, m.ladder_fermion_sweep, m.ladder_gauge_sweep, m.ladder_depth, m.ladder_instance,
         m.ladder_physics))
     assert [n for n in new if f"a.{n}" not in src] == []
 
@@ -152,8 +152,13 @@ def test_depth_exports(r28, r33, i28, i33):
     assert min(i28["f_star"]) >= 10                       # the printed F* = N_T / D_T at 202 LQ
     d, m_, dr = i28["t_depth_per_shot"], i28["meas_layers_per_shot"], i28["reaction_depth_per_shot"]
     assert dr == pytest.approx((d[0] + m_[0], d[1] + m_[1]))   # D_R = D_T + D_M (ruling 2026-12-20)
-    assert i33["depth_status"] == "serial_t_count_bound"
-    assert all(i33[k] is None for k in ("t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr"))
+    # MD1223-08-N (2026-12-23): was 'serial_t_count_bound' with t_depth_per_shot, f_star, floor_wall_s and
+    # factories_for_1yr None
+    assert i33["depth_status"] == "layer_schedule"
+    d, m_, dr = i33["t_depth_per_shot"], i33["meas_layers_per_shot"], i33["reaction_depth_per_shot"]
+    assert dr == pytest.approx((d[0] + m_[0], d[1] + m_[1]))
+    assert i33["f_star"] == pytest.approx((r33.hard_ops[0] / d[1], r33.hard_ops[0] / d[0]))
+    assert i33["floor_wall_s"] == pytest.approx(tuple(1900 * x * 1e-5 for x in dr))
     assert r33.wall_time_s == i33["wall_campaign_s"]
 
 
@@ -362,13 +367,57 @@ def test_2033_sweep_and_shot(r33, i33, a):
 def test_2033_shots_and_walls(r33, i33):
     assert (i33["shots_first_result"], i33["shots_campaign"]) == (40, 1900)
     assert i33["shots_campaign_split"] == (960, 480, 240, 220)
-    assert r(i33["wall_first_result_s"][0] / 3600, 1) == "8.5"
-    assert r(i33["wall_campaign_s"][0] / 86400, 1) == "16.9"
+    # MD1223-08-N (2026-12-23): was '8.5' h and '16.9' d, the serial T-count walls
+    assert tuple(r(x / 3600, 0) for x in i33["wall_first_result_s"]) == ("11", "16")
+    assert tuple(r(x / 86400, 0) for x in i33["wall_campaign_s"]) == ("22", "32")
+    assert tuple(r(x / 60, 0) for x in i33["shot_time_band_s"]) == ("17", "25")
+    assert i33["wall_campaign_s"] == pytest.approx(tuple(x + 1900 * 1e-4 for x in i33["floor_wall_s"]))   # depth-limited
     assert (i33["eps_omega_first"], i33["eps_R_first"]) == (0.06, 0.12)
     assert i33["eps_R_first"] == pytest.approx(2 * i33["eps_omega_first"])   # R ~ omega^2 (CH9R-5)
     assert i33["eps_R_from_omega"] == pytest.approx(0.12)   # R ~ omega^2; the printed 11% is the study's
     assert i33["g_target"] == 5.5 and i33["g_campaign"] == (4.0, 7.0) and i33["kick_units"] == 2
     assert i33["evolution_periods"] == 1.5
+
+
+def test_2033_depth(r33, i33, a):
+    """MD1223-08-N (2026-12-23): the layers of one sweep on the clean qubits of the 833-LQ register."""
+    s, n = i33["layers_per_sweep"], i33["n_sweeps"]
+    assert i33["clean_pools"] == (32 + 8 + 9, 32 + 9, 32 + 8)
+    assert (s["hops"]["rot"], s["six_fermion"]["rot"], s["coulomb"]["rot"]) == (156, 14, 96)
+    assert s["sweep"] == {"rot": 266, "tof": (3720, 7010), "meas": (3712, 7002)}
+    assert i33["prep_rotation_layers"] == (2448, 2550)
+    for e in (0, 1):
+        want = n * (266 * i33["t_per_rotation"] + s["sweep"]["tof"][e]) + i33["prep_rotation_layers"][e] * i33["t_per_rotation"]
+        assert i33["t_depth_per_shot"][e] == pytest.approx(want)
+    assert tuple(r(x / 1e8, 2) for x in i33["t_depth_per_shot"]) == ("0.76", "0.99")
+    assert (r(i33["f_star"][0], 1), r(i33["f_star"][1], 0)) == ("7.8", "10")
+    # the register does not move, and the ancillas alone would give one rotation in flight in the hops
+    only = m.model(dataclasses.replace(a, ladder_idle_arithmetic=c.Assumed(False, "test")), "2033")
+    assert only.lq == r33.lq and only.hard_ops == r33.hard_ops
+    assert only.intermediates["layers_per_sweep"]["hops"]["rot"] == 936 == 6 * 156
+    assert tuple(r(x / 86400, 0) for x in only.wall_time_s) == ("55", "65")
+    assert [m.ladder_e2_rounds(8, pool) for pool in (32, 40, 64)] == [2, 2, 1]
+
+
+def test_2033_layer_schedule_record(i33):
+    """MD1223-08-N (2026-12-23): the model's layers are those the record script derives from ladder.bonds and
+    ed_smg.Model.build_int, and the stored json is the script's output."""
+    import json
+    stored = json.loads(out("ladder_2033/layer_schedule.json"))
+    now = json.loads(json.dumps(_script("ladder_2033/layer_schedule.py").derive()))
+    layers = json.loads(json.dumps({k: v for k, v in i33["layers_per_sweep"].items() if k != "sweep"}))
+    for x in (stored, now):
+        assert x["card"] == "MD1223-08-N" and x["date"] == "2026-12-23"
+        assert x["layers_per_sweep"]["derived"] == x["layers_per_sweep"]["model"] == layers
+        assert tuple(x["clean_pools"]["derived"]) == tuple(x["clean_pools"]["model"]) == i33["clean_pools"]
+        assert x["ancillas_if_every_hop_class_ran_at_once"] == 24 * (31 + 6) == 888
+        assert len(x["hop_classes"]) == 8 and list(x["six_fermion_classes"].values()) == [24] * 4
+    effects = stored.pop("effect_on_2033"), now.pop("effect_on_2033")
+    assert stored == now and effects[0].keys() == effects[1].keys()
+    for name, e in effects[0].items():
+        assert e.keys() == effects[1][name].keys()
+        for k, v in e.items():
+            assert v == pytest.approx(effects[1][name][k], rel=1e-9), (name, k)
 
 
 def test_2033_variants(i33):
@@ -723,8 +772,11 @@ def _box33(r33, i33):
         rf"of ${sci(i33['t_per_sweep'], 2)}$ T)",
         rf"Required $\epsilon_l$ & $\lesssim {sci(r33.epsilon_l[0])}$",
         rf"Shots & first result ${i33['shots_first_result']}$, campaign ${i33['shots_campaign']}$",
-        rf"first result ${r(i33['wall_first_result_s'][0] / 3600, 1)}$~h, campaign "
-        rf"${r(i33['wall_campaign_s'][0] / 86400, 1)}$~d",
+        # MD1223-08-N (2026-12-23): new T-depth row, and the wall row was 'first result $8.5$~h, campaign $16.9$~d'
+        rf"T-depth & ${r(i33['t_depth_per_shot'][0] / 1e8, 2)}$--${r(i33['t_depth_per_shot'][1] / 1e8, 2)}\times10^{{8}}$ "
+        rf"($F^*={r(i33['f_star'][0], 1)}$--${r(i33['f_star'][1], 0)}$)",
+        rf"first result ${r(i33['wall_first_result_s'][0] / 3600, 0)}$--${r(i33['wall_first_result_s'][1] / 3600, 0)}$~h, "
+        rf"campaign ${r(i33['wall_campaign_s'][0] / 86400, 0)}$--${r(i33['wall_campaign_s'][1] / 86400, 0)}$~d",
     ]
 
 
@@ -743,6 +795,7 @@ def test_text_2033_prose(tex, i33):
         rf"which is ${i33['R_chiral']:.0f}$ if only edge A is light and ${i33['R_mirror']:.0f}$ if the mirrors survive",
         rf"The target is conditional on a mirror gap above ${r(i33['mirror_gap_needed'], 2)}\,t_1$",
         r"separates a chiral edge at $R=50$ from surviving mirrors at $R=100$",
+        r"the wall times assume the ramp length and a layer schedule",   # MD1223-08-N (2026-12-23): was 'apply no T-depth correction'
         # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'ramps $g$ from zero to about $5.5$' (g_target stays in the box pin 'edge B at $g\approx 5.5$')
         # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'Each shot shifts $E_w$ by two units, evolves for up to $1.5$ periods' (evolution_periods stays in the box pin)
         rf"exact diagonalization stops near ${i33['ed_mode_limit']}$ fermion modes, against ${i33['n_modes_2033']}$",

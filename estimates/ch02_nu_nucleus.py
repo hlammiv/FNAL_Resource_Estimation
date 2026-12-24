@@ -19,24 +19,37 @@ counts are constructive allowances, not a compiled full-register circuit. The
 codesign row remains an evolution scaling estimate, not a complete response shot.
 
 WALL TIME AND FACTORIES
-No device schedule has been derived for the accepted benchmarks, so the depth and factory exports are
-None (status serial_t_count_bound). Since the 2026-10-12 ruling the walls are the report's serial
-T-count bounds on one machine (1 us per T + 0.1 ms per shot): lower bounds. The 2028 circuit's own
+2028: the depth and factory exports are None (status serial_t_count_bound) and the wall is the serial
+T-count bound on one machine (1 us per T + 0.1 ms per shot, ruling 2026-10-12). The circuit's own
 walk (circuits/ch02_four_nucleon/counts.json) gives the depth-bound wall, with each measured AND
 erasure one reaction layer (ruling 2026-12-20, common.MEAS_LAYER_TIME_S).
+2033 (card MD1223-08-N, 2026-12-23): the T-depth is a layer schedule on the clean qubits of the 909-LQ
+register (depth_2033, status layer_schedule). A shot takes max(N_T x 1 us, (D_T + D_M) x 10 us) + 0.1 ms.
+D_T = 4.4e6 and F* = 47 at 100 steps, so every shot is limited by its T-count and the walls equal the
+serial ones. No circuit is compiled. The schedule assumes:
+  - the 2^20 - 1 loader rotations run as commuting parity rotations of a multiplexor (Moettoenen et al.,
+    quant-ph/0407010, cited from memory), with the parities fanned out onto the idle occupation qubits;
+  - idle clean qubits serve as parity and synthesis ancillas, 875 while loading and 44 in the evolution,
+    where the coordinate and spin labels are back at zero (TRITON.md states this);
+  - a Givens rotation is two layers of two rotations, and a rotation is t_rot sequential T layers;
+  - the ANDs of the preparation run in series, with one measurement layer per erasure;
+  - Clifford gates, fan-out and routing take no time.
 """
 from dataclasses import dataclass
 import math
 from . import ch02_legacy as legacy
 from .common import (Result, Published, Primitive, CircuitStatus, DEPTH_EXPORTS, Tagged, Assumed,
-                     t_per_rotation, eps_per_rotation, RUS_ANCILLA, toffoli_t, T_PER_TOFFOLI)
+                     t_per_rotation, eps_per_rotation, RUS_ANCILLA, toffoli_t, T_PER_TOFFOLI,
+                     depth_exports, REACTION_TIME_S, MEAS_LAYER_TIME_S,
+                     FACTORY_BASELINE, SECONDS_PER_YEAR)
 
-# Card CIRC1118-3 rev 2 (2026-11-18): the register holds one clean repeat-until-success ancilla per rotation in
-# flight. No T-depth schedule exists, so rotations run one at a time: one ancilla. The 2028 circuit has no idle
-# workspace at 104 of its rotations (circuits/ch02_four_nucleon counts.json rus_workspace: 37 qubits), and the 2033
-# register table (TRITON.md) itemizes no synthesis qubit. Was 36 and 908.
+# Card CIRC1118-3 rev 2 (2026-11-18): the register adds one clean repeat-until-success ancilla to the study's. The
+# 2028 circuit has no idle workspace at 104 of its rotations (circuits/ch02_four_nucleon counts.json rus_workspace:
+# 37 qubits), so its rotations run one at a time. The 2033 register table (TRITON.md) itemizes no synthesis qubit.
+# Its schedule (LAYERS_2033) keeps the one ancilla and borrows idle clean qubits for the other rotations in flight.
+# Was 36 and 908.
 REGISTER_STUDY = {'2028': 36, '2033': 908}     # the study files' registers, before the synthesis ancilla
-RUS_IN_FLIGHT = 1
+SYNTHESIS_QUBITS = 1
 
 @dataclass(frozen=True)
 class Assumptions(legacy.Assumptions):
@@ -125,12 +138,37 @@ def circuit(a, era, steps, convention='report', toffoli_convention='and'):
     return nr*rate+toffoli_T(era,steps,toffoli_convention)+nfixed, rate
 
 
+# Rotation layers of the 2033 circuit (card MD1223-08-N, 2026-12-23), re-derived from the term structure in
+# applications/ch02_neutrino_nucleus/2033_model_study/layer_schedule.py and compared with its json by the tests. A
+# layer of w commuting rotations takes ceil(w / m) rounds, with m = 437 in flight while loading (875 clean qubits,
+# one parity and one synthesis qubit each) and m = 44 in the evolution.
+LAYERS_2033 = {'loader': 2411,       # sum over k < 20 of ceil(2^k / 437); the 21 centre-of-mass rotations run beside it
+               'current': 11,        # ceil(432 / 44) mode phases, then the reference-energy phase
+               'transform': 684,     # one way: 3 directions x 228, 144 six-mode blocks each of 15 Givens in 9 layers
+               'momentum': 40,       # 2 rotations on each of 864 modes
+               'potential': 220}     # 11 in-place layers of 4 rotations per site on 216 sites
+
+
+def depth_2033(a, steps):
+    """T-depth and measurement layers of the 2033 circuit with `steps` steps on the printed register, by the layer
+    schedule of the module docstring. A step holds two transforms, the momentum phases and one potential layer, and
+    the merged half-layers leave steps + 1 potential layers. The preparation's ANDs run in series and are erased by
+    measurement, one layer each. reaction_time_s is the shot's reaction-limited time (common.REACTION_TIME_S per T
+    layer, common.MEAS_LAYER_TIME_S per measurement layer)."""
+    x=LAYERS_2033
+    rot=x['loader']+x['current']+steps*(2*x['transform']+x['momentum'])+(steps+1)*x['potential']
+    ands=round(toffoli_T('2033',steps)/T_PER_TOFFOLI['and'])
+    t_depth=rot*circuit(a,'2033',steps)[1]+ands
+    return {'rotation_layers':rot,'and_layers':ands,'t_depth':t_depth,'meas_layers':ands,
+            'reaction_time_s':t_depth*REACTION_TIME_S+ands*MEAS_LAYER_TIME_S}
+
+
 def model(a,era):
     if era=='codesign':
         return legacy.model(a,era)
     if era not in ('2028','2033'):raise ValueError(era)
     steps=(2,4,6) if era=='2028' else (25,50,100)
-    lq=REGISTER_STUDY[era]+RUS_IN_FLIGHT*RUS_ANCILLA     # 37, 909 (CIRC1118-3)
+    lq=REGISTER_STUDY[era]+SYNTHESIS_QUBITS*RUS_ANCILLA     # 37, 909 (CIRC1118-3)
     costs=[circuit(a,era,n)[0] for n in steps]
     cost,rate=circuit(a,era,steps[-1]);nr,nt,nfixed=counts(era,steps[-1])
     study_cost=circuit(a,era,steps[-1],'study')[0]                       # rescaled to 4 T per AND (R2)
@@ -141,8 +179,8 @@ def model(a,era):
     # The 2028 box quotes a conservative deepest-shot bound for the campaign volume.
     volume=campaign*cost if era=='2028' else 2*repetitions*sum(costs)
     tg=a.t_gate_s.lo; t0=a.shot_overhead_s.lo
-    # Ruling 2026-10-12 (2): walls are serial T-count bounds on one machine (1 us per T + 0.1 ms per shot);
-    # no T-depth or factory schedule exists, so the depth keys stay None and the walls are lower bounds.
+    # Ruling 2026-10-12 (2): serial T-count walls on one machine (1 us per T + 0.1 ms per shot). They stay the 2028
+    # exports. The 2033 block below replaces them by the walls of its layer schedule.
     wall_campaign=volume*tg+campaign*t0
     inter={key:None for key in DEPTH_EXPORTS}
     inter.update(t_per_shot=(cost,cost),depth_status='serial_t_count_bound',
@@ -156,7 +194,7 @@ def model(a,era):
                  steps=steps,costs_by_time=costs,costs_by_time_study=[circuit(a,era,n,'study')[0] for n in steps],
                  shots_per_estimate=repetitions,campaign_shots=campaign,campaign_T=volume,
                  campaign_T_scope='deepest-shot upper estimate' if era=='2028' else 'sum of time-specific costs',
-                 register_study=REGISTER_STUDY[era],rus_ancilla=RUS_IN_FLIGHT*RUS_ANCILLA,
+                 register_study=REGISTER_STUDY[era],rus_ancilla=SYNTHESIS_QUBITS*RUS_ANCILLA,
                  complete_circuit=True,exact_synthesis=False)
     if era=='2028':
         # CIRC1118-4 / AUD1121-1 (2026-11-21), ruling 2026-12-20: the explicit circuit's depth-bound campaign wall
@@ -166,11 +204,20 @@ def model(a,era):
         inter.update(wall_campaign_depth_s=CIRCUIT_DEPTH_WALL_2028_S,reaction_depth_2028=CIRCUIT_REACTION_DEPTH_2028,
                      wall_campaign_depth_s_superseded_2026_12_20=(16570.20965245071,25908.872258314903))
     if era=='2033':
-        # AUD1121-6b (2026-11-21): no 2033 T-depth is derived. The chapter sizes the effect with the 2028 circuit's
-        # depth-to-count wall ratio (16,929 s / 4,579 s = 3.70 since 2026-12-20, was 4.04): 3.70 x the serial wall.
-        depth_ratio_2028=CIRCUIT_DEPTH_WALL_2028_S[1]/CIRCUIT_SERIAL_WALL_2028_S
-        inter.update(depth_ratio_2028_circuit=depth_ratio_2028,
-                     wall_campaign_at_2028_depth_ratio_yr=wall_campaign*depth_ratio_2028/(365.25*86400))
+        # MD1223-08-N (2026-12-23): the layer schedule replaces the 2028 depth-to-count ratio (3.70, 2.5 yr) of card
+        # AUD1121-6b. Each shot is charged at its own step count.
+        depth=[depth_2033(a,n) for n in steps]
+        shot=[max(c*tg,d['reaction_time_s'])+t0 for c,d in zip(costs,depth)]
+        wall_campaign=2*repetitions*sum(shot)
+        floor=2*repetitions*sum(d['reaction_time_s'] for d in depth)       # D_T + D_M, as in Chs. 5, 6 and 10
+        dx=depth_exports(cost,depth[-1]['t_depth'],campaign,a.t_gate_s,a.shot_overhead_s)
+        inter.update({k:dx[k] for k in ('t_per_shot','t_depth_per_shot','f_star')})
+        inter.update(depth_status='layer_schedule',floor_wall_s=(floor,floor),
+                     factories_for_1yr=(FACTORY_BASELINE*volume*tg/SECONDS_PER_YEAR,)*2,
+                     wall_campaign_s=(wall_campaign,)*2,wall_per_shot_s=shot[-1],wall_per_shot_by_time_s=shot,
+                     meas_layers_per_shot=depth[-1]['meas_layers'],rotation_layers=depth[-1]['rotation_layers'],
+                     t_depth_by_time=[d['t_depth'] for d in depth],
+                     f_star_by_time=[c/d['t_depth'] for c,d in zip(costs,depth)])
         # R4-ch02-N02 (2026-12-21): eps_l that holds the fault bias below eta at each time. The deepest circuit binds.
         eta=a.fault_bias_tolerance.lo
         c_abs=[math.hypot(*TRITON_EXACT_CORRELATOR[n]) for n in steps]                 # 0.9397, 0.8515, 0.6490
@@ -183,7 +230,7 @@ def model(a,era):
         nfirst=2*math.ceil(2*math.log(4/.05)/.05**2)
         first_T=nfirst*costs[1]
         inter.update(first_result_shots=nfirst,first_result_T=first_T,
-                     wall_first_result_s=(first_T*tg+nfirst*t0,)*2)
+                     wall_first_result_s=(nfirst*shot[1],)*2)
     status=CircuitStatus.COMPILED if era=='2028' else CircuitStatus.SCALING
     src='applications/ch02_neutrino_nucleus/neutrino_feasibility/LARGER_BOX.md' if era=='2028' else 'applications/ch02_neutrino_nucleus/2033_model_study/TRITON.md'
     breakdown=(Primitive('rotations',nr,rate,status,src,'randomized BRS synthesis at eps_R = sqrt(1e-2/N_R) (ruling 2026-10-12); '
@@ -193,11 +240,13 @@ def model(a,era):
     return Result(era=era,lq=(lq,lq),hard_ops=(cost,cost),breakdown=breakdown,
                   intermediates=inter,shots=(campaign,campaign),wall_time_s=(wall_campaign,wall_campaign),
                   epsilon_l=(a.fault_budget.lo/cost,)*2,
-                  notes=('Complete correlator; classically checkable finite-volume model. Walls are serial T-count bounds; no depth schedule.',))
+                  notes=('Complete correlator; classically checkable finite-volume model. '+WALL_NOTE[era],))
 
 CIRCUIT_DEPTH_WALL_2028_S=(16586.65205245071,16928.65397245072)   # 4.61 h, 4.70 h (counts.json depth_exports wall_s)
 CIRCUIT_REACTION_DEPTH_2028=(10077.73174989704,10285.731749897046) # D_R: AND one layer / Gidney gadget, + 1,120 erasures
-CIRCUIT_SERIAL_WALL_2028_S=4578.931696834834                      # the same campaign at the T-count rate (counts.json wall_serial_s)
+
+WALL_NOTE={'2028':'Walls are serial T-count bounds; no depth schedule.',
+           '2033':'Walls follow a layer schedule on the register, with no circuit compiled. Every shot is limited by its T-count.'}
 
 PUBLISHED={
     '2028':Published((37,37),(2.77e4,2.77e4),'app01:2028 complete four-nucleon correlator box (report synthesis convention, ruling 2026-10-12; 4 T per AND, 2026-12-20)',rel_tol=.005),
@@ -209,6 +258,9 @@ def INSTANCE_ROWS(a,era,r):
     if era=='codesign':
         return [('12C converged-basis evolution scaling (incomplete circuit)',r.lq,r.hard_ops,
                  {'route':'chiral scaling','nucleus':'12C','t_note':'Evolution scaling, not complete response; no step-error validation'})]
+    extra={} if era=='2028' else {k:r.intermediates[k] for k in ('t_depth_per_shot','f_star','wall_first_result_s','wall_campaign_s')}
+    walls=('walls are serial T-count bounds, no depth schedule' if era=='2028' else
+           'walls from a layer schedule on the register, limited by the T-count')
     label='Four-nucleon charge correlator, 3^3, complete' if era=='2028' else 'Mobile triton charge response, 6^3, complete'
     return [(label,r.lq,r.hard_ops,{'nucleus':'4N' if era=='2028' else '3H',
-                                 't_note':'Randomized BRS synthesis at eps_syn 1e-2 (report convention); complete circuit; walls are serial T-count bounds, no depth schedule'})]
+                                 't_note':'Randomized BRS synthesis at eps_syn 1e-2 (report convention); complete circuit; '+walls,**extra})]

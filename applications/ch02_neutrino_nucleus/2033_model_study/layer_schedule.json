@@ -1,0 +1,202 @@
+{
+ "card": "MD1223-08-N",
+ "date": "2026-12-23",
+ "command": "python applications/ch02_neutrino_nucleus/2033_model_study/layer_schedule.py --write",
+ "clean_qubits": {
+  "loading": {
+   "occupation": 864,
+   "arithmetic_scratch": 10,
+   "synthesis": 1
+  },
+  "evolution": {
+   "coordinates": 27,
+   "spin_and_decoding": 5,
+   "arithmetic_scratch": 10,
+   "sorting_flag": 1,
+   "synthesis": 1
+  }
+ },
+ "rotations_in_flight": {
+  "loading": 437,
+  "evolution": 44
+ },
+ "givens_layer_widths": [
+  1,
+  1,
+  2,
+  2,
+  3,
+  2,
+  2,
+  1,
+  1
+ ],
+ "potential_per_site": {
+  "diagonal_strings": 14,
+  "off_diagonal_strings": 8,
+  "ranks": [
+   4,
+   4
+  ],
+  "layers": [
+   7,
+   4
+  ]
+ },
+ "rotation_layers": {
+  "model": {
+   "loader": 2411,
+   "current": 11,
+   "transform": 684,
+   "momentum": 40,
+   "potential": 220
+  },
+  "derived": {
+   "loader": 2411,
+   "current": 11,
+   "transform": 684,
+   "momentum": 40,
+   "potential": 220
+  }
+ },
+ "and_layers": {
+  "model": 37224,
+  "derived": 37224
+ },
+ "clean_qubits_if_every_term_ran_at_once": {
+  "loading": 1048576,
+  "evolution": 864
+ },
+ "effect_on_2033": {
+  "model": {
+   "layers": {
+    "loader": 2411,
+    "current": 11,
+    "transform": 684,
+    "momentum": 40,
+    "potential": 220
+   },
+   "t_depth_by_time": [
+    1134839.9888749039,
+    2199059.4445975865,
+    4370773.150705935
+   ],
+   "f_star_by_time": [
+    61.83209859224458,
+    52.370672791641695,
+    47.2831760705444
+   ],
+   "wall_per_shot_by_time_s": [
+    70.1696380785348,
+    115.16632262238953,
+    206.66413644923682
+   ],
+   "wall_first_result_d": 9.346600164678188,
+   "wall_campaign_d": 248.66598755331054
+  },
+  "givens_rotations_in_series": {
+   "layers": {
+    "loader": 2411,
+    "current": 11,
+    "transform": 708,
+    "momentum": 40,
+    "potential": 220
+   },
+   "t_depth_by_time": [
+    1165229.4306784638,
+    2260795.3036565594,
+    4496503.2308753515
+   ],
+   "f_star_by_time": [
+    60.21950375702238,
+    50.94057937758552,
+    45.96105592233829
+   ],
+   "wall_per_shot_by_time_s": [
+    70.1696380785348,
+    115.16632262238953,
+    206.66413644923682
+   ],
+   "wall_first_result_d": 9.346600164678188,
+   "wall_campaign_d": 248.66598755331054
+  },
+  "evolution_on_scratch_and_synthesis_only": {
+   "layers": {
+    "loader": 2411,
+    "current": 41,
+    "transform": 2631,
+    "momentum": 158,
+    "potential": 869
+   },
+   "t_depth_by_time": [
+    4102976.7698285803,
+    8211334.6954287095,
+    16597473.378080882
+   ],
+   "f_star_by_time": [
+    17.1021046461997,
+    14.025274440037517,
+    12.451535950174412
+   ],
+   "wall_per_shot_by_time_s": [
+    70.1696380785348,
+    115.16632262238953,
+    206.66413644923682
+   ],
+   "wall_first_result_d": 9.346600164678188,
+   "wall_campaign_d": 248.66598755331054
+  },
+  "loader_as_interleaved_gray_code_chain": {
+   "layers": {
+    "loader": 699050,
+    "current": 11,
+    "transform": 684,
+    "momentum": 40,
+    "potential": 220
+   },
+   "t_depth_by_time": [
+    18776898.61269993,
+    20118895.744174205,
+    22618372.592193782
+   ],
+   "f_star_by_time": [
+    3.7370142708804415,
+    5.724281495704754,
+    9.136998500084937
+   ],
+   "wall_per_shot_by_time_s": [
+    188.14132612699933,
+    201.56129744174208,
+    226.55606592193786
+   ],
+   "wall_first_result_d": 16.358192334045086,
+   "wall_campaign_d": 390.9248408982078
+  },
+  "loader_as_gray_code_chain": {
+   "layers": {
+    "loader": 1048575,
+    "current": 11,
+    "transform": 684,
+    "momentum": 40,
+    "potential": 220
+   },
+   "t_depth_by_time": [
+    27628456.651357602,
+    29109823.30150234,
+    31773748.89869692
+   ],
+   "f_star_by_time": [
+    2.5397559828984084,
+    3.9562666330731684,
+    6.504238360671138
+   ],
+   "wall_per_shot_by_time_s": [
+    276.656906513576,
+    291.4705730150234,
+    318.1098289869692
+   ],
+   "wall_first_result_d": 23.654996041450737,
+   "wall_campaign_d": 562.186277837052
+  }
+ }
+}

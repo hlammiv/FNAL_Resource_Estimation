@@ -52,10 +52,20 @@ WALL TIME AND FACTORIES
   First result 49 shots at 30% (signal, domain-wall, trivial arms) -> wall_first_result_s 3.9-5.4 s; campaign 759
   shots at 10% (adds charges 3, 4 and opposite-chirality 5) -> wall_campaign_s 58-84 s. Before 2026-12-20 (7 T, no
   D_M): 94.5 ms, 4.9 s, 74 s.
-  2033: no T-depth (nothing compiled), depth_status 'serial_t_count_bound' as Ch. 2: depth exports None, walls the
-  serial T-count bound. The ANDs are erased by measurement here too, but with no schedule there is no D_R to set
-  against the bound, so the walls stay the serial T-count bound. First result 40 shots -> 8.5 h; campaign 1900
-  shots -> 16.9 d (10.3 h and 20.4 d at 7 T).
+  2033 (card MD1223-08-N, 2026-12-23): T-depth 0.76-0.99e8 per shot from a layer schedule on the printed 833-LQ
+  register (ladder_depth, depth_status 'layer_schedule'), F* = 7.8-10. With the measurement layers a shot has
+  1.0-1.5e8 layers and is limited by them: 17-25 min against 12.8 min at the T-count. First result 40 shots -> 11-16 h;
+  campaign 1900 shots -> 22-32 d (8.5 h and 16.9 d as serial T-counts). The range is the adder depth of a 32-string
+  phasing group, 10 (carry-save) to 31 (ripple) layers, the 2028 rule. Nothing is compiled. The schedule assumes:
+    - one phasing group at a time, since its 31 carries fill the ancillas. Its 6 weight-bit rotations run at once on
+      the synthesis ancilla and 5 idle arithmetic qubits. The phase-gradient register is never clean;
+    - a six-fermion term is a Clifford frame and a 5-controlled X rotation, 4 ANDs (tree of depth 3 or ladder of 4) and
+      2 rotations at once;
+    - the Coulomb prefix sum runs its columns in series: weights in 3 layers, five ripple additions in series, then
+      the E^2 rotations with parity copies on clean qubits;
+    - the wrap phase and the holonomy Fourier transforms are serial phase-gradient additions;
+    - the fermion and gauge parts of a sweep run in series, and an erasure takes one measurement layer per adder layer;
+    - Clifford gates and routing take no time.
 
 RECORDS
   instance_2028 = 'domain_wall' and instance_2033 = 'su2_higgs' return the retired instances (1+1D Z3 domain wall,
@@ -409,7 +419,7 @@ from estimates.common import (Assumed, Cited, Stated, Uncited, Tagged, Primitive
                               CircuitStatus, Result, Published, ERAS, T_PER_TOFFOLI,
                               SYNTHESIS_SRC, t_per_rotation, eps_per_rotation, toffoli_t,
                               EPS_SYN, EPS_SYN_SRC, eps_rot_for, RUS_ANCILLA, depth_exports,
-                              REACTION_TIME_S, FACTORY_BASELINE, DEPTH_EXPORTS,
+                              REACTION_TIME_S, FACTORY_BASELINE,
                               MEAS_LAYER_TIME_S, MEAS_LAYER_SRC)
 from estimates.groups import (GROUPS, PRIMCOST, RHOP_SRC, RHOP_N_PAULI_DIAGONAL, rhop_link, hop_link_cost,
                               wilson_mass_rotations, FERMION_PRIMITIVES, FP_KEY, FP_DIR)
@@ -1944,6 +1954,17 @@ class Assumptions:
                                                                                  "(the 2028 slab's determinants are real: 2)")
     ladder_qft_per_sweep: Tagged = Stated(2, "target2033/count2033.py gauge_sweep", "two Fourier transforms of the holonomy "
                                                                                   "register per sweep, (b - 1)^2 Toffolis each")
+    ladder_groups_per_slot: Tagged = Assumed(1, "card MD1223-08-N (2026-12-23): one phasing group at a time. The 31 "
+                                                "carries of a 32-string group fill the 32 ancillas with one synthesis qubit",
+                                             src="applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json")
+    ladder_rus_parallel: Tagged = Assumed(6, "card MD1223-08-N (2026-12-23): the 6 weight-bit rotations of a group at once, "
+                                             "on the synthesis ancilla and 5 idle arithmetic qubits",
+                                          src="applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json")
+    ladder_idle_arithmetic: Tagged = Assumed(True, "card MD1223-08-N (2026-12-23): the column-charge register (8) and the "
+                                                   "weights (9) serve as synthesis and AND ancillas while they are idle. "
+                                                   "False leaves the 32 ancillas only, with one rotation in flight in the "
+                                                   "hops (55-65 d campaign)",
+                                             src="applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json")
     ladder_shots_first: Tagged = Stated(40, f"{TEX}: 2033 target Shots and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py, shots_omega.out",
                                         "'first result 40': omega to 6%, R to 11%. Card R4-ch09-N06 (2026-12-21): no "
                                         "derivation of the 40 is on record. A fit of omega to 40 sampled shots of E_w with "
@@ -3990,6 +4011,84 @@ def ladder_gauge_sweep(a: Assumptions, Lx: int, Ly: int) -> dict:
             "col_tof": hw + add, "wrap_tof": wrap_tof, "qft_tof": qft_tof}
 
 
+def ladder_e2_rounds(b: int, pool: int) -> int:
+    """Rounds of the b + b(b-1)/2 rotations of exp(-i dt e^2 E^2 / 2) on `pool` clean qubits. A rotation in flight holds
+    one synthesis qubit. The pair rotations each need a parity copy on one more. b = 8: 2 rounds on 40, 1 on 64."""
+    if pool < 2:
+        raise ValueError("a pair rotation needs a parity qubit and a synthesis qubit")
+    singles, pairs, rounds = b, b * (b - 1) // 2, 0
+    while singles or pairs:
+        s = min(singles, pool)
+        p = min(pairs, (pool - s) // 2)
+        singles, pairs, rounds = singles - s, pairs - p, rounds + 1
+    return rounds
+
+
+def ladder_depth(a: Assumptions, li: dict) -> dict:
+    """T-depth and measurement layers (lo, hi) of one 2033 shot on the register of `li` (ladder_instance), by the layer
+    schedule of the module docstring (card MD1223-08-N, 2026-12-23). `parts` holds the layers of one sweep per piece:
+    rotation layers (t_rot T layers each), Toffoli or T layers, and measurement layers. The commuting classes are
+    re-derived from ladder.py and ed_smg.py in applications/ch09_chiral_gauge/ladder_2033/layer_schedule.py."""
+    Lx, Ly, b = li["Lx"], li["Ly"], li["lq_holonomy"]
+    fl, half = len(a.ladder_charges.value), Lx // 2
+    weights = li["lq_arithmetic"] - 2 * b                 # the phase gradient (b) is never clean, the column charge (b) is
+    idle = bool(a.ladder_idle_arithmetic.value)
+    anc = li["lq_ancilla"]
+    pool_out = anc + (b + weights if idle else 0)         # 49: outside the wrap sandwich
+    pool_wrap = anc + (weights if idle else 0)            # 41: the column charge holds the wrap phase
+    pool_col = anc + (b if idle else 0)                   # 40: the weights hold the column's Hamming weights
+    gps = int(a.ladder_groups_per_slot.value)
+    rus = int(a.ladder_rus_parallel.value) if idle else RUS_ANCILLA
+
+    # hops: 8 site-disjoint classes of bonds, 2 strings per bond and flavor. NN: x bonds of even and odd column, y bonds
+    # of even and odd row. NNN: two diagonals, each of even and odd column.
+    classes = [half * Ly] * 2 + [Lx * (Ly // 2), Lx * ((Ly - 1) // 2)] + [half * (Ly - 1)] * 4
+    slots = rot = add_lo = add_hi = 0
+    for bonds in classes:
+        g = _hwp_chunks(2 * bonds * fl, int(a.phasing_chunk.value))
+        for i in range(0, len(g), gps):
+            slot = g[i:i + gps]
+            slots += 1
+            rot += math.ceil(sum(hwp_synth_rotations(k) for k in slot) / rus)
+            add_lo += max(min(math.ceil(2 * math.log2(k)), hwp_toffolis(k)) for k in slot)
+            add_hi += max(hwp_toffolis(k) for k in slot)
+    parts = {"hops": {"rot": rot, "tof": (add_lo, add_hi), "meas": (add_lo, add_hi), "slots": slots},
+             "hop_phases": {"rot": 0, "tof": (8, 8), "meas": (0, 0)}}      # T and T^dag around each of the 4 NN classes
+
+    # six-fermion terms: channel x bond parity gives classes of Lx / 2 terms on disjoint modes. The odd bonds hold the
+    # wrap bond. A term in flight holds its ANDs and one synthesis qubit per rotation.
+    n_and, n_r = int(a.ladder_six_fermion_toffolis.value), int(a.ladder_six_fermion_rotations.value)
+    rounds = int(a.ladder_six_fermion_channels.value) * sum(
+        math.ceil(half / (pool // (n_and + n_r * RUS_ANCILLA))) for pool in (pool_out, pool_wrap))
+    six = (rounds * math.ceil(math.log2(n_and + 1)), rounds * n_and)       # AND tree or ladder on n_and + 1 controls
+    parts["six_fermion"] = {"rot": rounds, "tof": six, "meas": six}
+
+    # gauge part. A column: the weights of the charged flavors at once, then 5 additions in series.
+    column = hwp_toffolis(Ly) + 5 * (b - 1)
+    coulomb = Lx * column
+    parts["coulomb"] = {"rot": Lx * ladder_e2_rounds(b, pool_col), "tof": (coulomb,) * 2, "meas": (coulomb,) * 2}
+    wrap, qft = 2 * (column + b * (b - 1)), li["gauge"]["qft_tof"]
+    parts["wrap_phase"] = {"rot": 0, "tof": (wrap,) * 2, "meas": (wrap,) * 2}
+    parts["qft"] = {"rot": 0, "tof": (qft,) * 2, "meas": (qft,) * 2}
+
+    # preparation: Slater determinants at half filling, Givens layers of 1 .. n/2 .. 1, and the holonomy Gaussian. Low
+    # end: two rotations of a Givens at once and the Gaussian beside them. High end: every rotation of a Givens in series.
+    n_giv, half_n = int(a.ladder_givens_rotations.value), Lx * Ly // 2
+    widths = [fl * w for w in (*range(1, half_n + 1), *range(half_n - 1, 0, -1))]
+    prep = (sum(math.ceil(2 * w / pool_out) + math.ceil((n_giv - 2) * w / pool_out) for w in widths),
+            sum(n_giv * math.ceil(w / pool_out) for w in widths) + math.ceil((2 ** b - 1) / pool_out))
+
+    sweep = {"rot": sum(p["rot"] for p in parts.values()),
+             **{k: tuple(sum(p[k][e] for p in parts.values()) for e in (0, 1)) for k in ("tof", "meas")}}
+    n, t_rot = li["n_sweeps"], li["t_rot"]
+    t_depth = tuple(n * (sweep["rot"] * t_rot + sweep["tof"][e]) + prep[e] * t_rot for e in (0, 1))
+    meas = tuple(n * sweep["meas"][e] for e in (0, 1))
+    return {"parts": parts, "sweep": sweep, "prep_rotation_layers": prep, "pools": (pool_out, pool_wrap, pool_col),
+            "t_depth": t_depth, "meas_layers": meas,
+            # in units of t_r, as in inflow_depth
+            "reaction_depth": tuple(d + m * float(a.meas_layer_s.value) / REACTION_TIME_S for d, m in zip(t_depth, meas))}
+
+
 def ladder_instance(a: Assumptions, Lx: int | None = None) -> dict:
     """One ladder instance (count2033.py instance): register, per-sweep count, T per shot, walls, required mirror gap."""
     Lx = int(a.ladder_Lx.value) if Lx is None else int(Lx)
@@ -4017,18 +4116,20 @@ def ladder_instance(a: Assumptions, Lx: int | None = None) -> dict:
     lq_anc = hwp_ancilla(int(a.phasing_chunk.value)) + RUS_ANCILLA
     shots_first = int(a.ladder_shots_first.value)
     shots_camp = sum(int(s) for s in a.ladder_shots_campaign.value)
-    w_shot = T * float(a.t_gate_s.value) + float(a.shot_overhead_s.value)
-    return {"Lx": Lx, "Ly": Ly, "n_ramp": n_ramp, "n_evol": n_evol, "n_sweeps": n_sw, "fermion": f, "gauge": g,
-            "prep_rot": prep_rot, "n_rot": n_rot, "eps_rot": eps, "t_rot": t_rot, "parts": parts, "T": T,
-            "t_per_sweep": (f["rot"] + g["rot"]) * t_rot + (f["tof"] + g["tof"]) * tc + f["t_direct"],
-            "rot_per_sweep": f["rot"] + g["rot"], "tof_per_sweep": f["tof"] + g["tof"], "t_direct_per_sweep": f["t_direct"],
-            "lq_fermion": lq_f, "lq_holonomy": b, "lq_arithmetic": lq_arith, "lq_ancilla": lq_anc,
-            "lq": lq_f + b + lq_arith + lq_anc, "n_modes": lq_f,
-            "shots_first": shots_first, "shots_campaign": shots_camp, "shot_s": w_shot,
-            "wall_first_s": shots_first * w_shot, "wall_campaign_s": shots_camp * w_shot,
-            "epsilon_l": float(a.faults_per_shot.value) / T,
-            "mirror_gap_needed": 2 * math.pi * float(a.ladder_velocity.value) / Lx,
-            "over_target": T / float(a.envelope_2033.value)}
+    li = {"Lx": Lx, "Ly": Ly, "n_ramp": n_ramp, "n_evol": n_evol, "n_sweeps": n_sw, "fermion": f, "gauge": g,
+          "prep_rot": prep_rot, "n_rot": n_rot, "eps_rot": eps, "t_rot": t_rot, "parts": parts, "T": T,
+          "t_per_sweep": (f["rot"] + g["rot"]) * t_rot + (f["tof"] + g["tof"]) * tc + f["t_direct"],
+          "rot_per_sweep": f["rot"] + g["rot"], "tof_per_sweep": f["tof"] + g["tof"], "t_direct_per_sweep": f["t_direct"],
+          "lq_fermion": lq_f, "lq_holonomy": b, "lq_arithmetic": lq_arith, "lq_ancilla": lq_anc,
+          "lq": lq_f + b + lq_arith + lq_anc, "n_modes": lq_f,
+          "shots_first": shots_first, "shots_campaign": shots_camp,
+          "epsilon_l": float(a.faults_per_shot.value) / T,
+          "mirror_gap_needed": 2 * math.pi * float(a.ladder_velocity.value) / Lx,
+          "over_target": T / float(a.envelope_2033.value)}
+    d = ladder_depth(a, li)
+    w_shot = tuple(_shot_wall(a, T, x) for x in d["reaction_depth"])       # MD1223-08-N: was T x t_gate + t_0
+    return {**li, "depth": d, "shot_s": w_shot, "wall_first_s": tuple(shots_first * w for w in w_shot),
+            "wall_campaign_s": tuple(shots_camp * w for w in w_shot)}
 
 
 # ---- 2033 emulations and the classical baseline -----------------------------------------------------------------
@@ -4195,10 +4296,17 @@ def _model_2033_ladder(a: Assumptions) -> Result:
     T = li["T"]
     p = li["parts"]
     phys = ladder_physics(a)
-    inter = {key: None for key in DEPTH_EXPORTS}
-    inter.update(phys)
+    d = li["depth"]
+    x = depth_exports(T, d["t_depth"], li["shots_campaign"], a.t_gate_s, a.shot_overhead_s)
+    inter = {**phys, **{k: x[k] for k in ("t_per_shot", "t_depth_per_shot", "f_star", "factories_for_1yr")}}
     inter.update({
-        "instance": "ladder", "depth_status": "serial_t_count_bound", "t_per_shot": (T, T),
+        "instance": "ladder", "depth_status": "layer_schedule",
+        # D_T + D_M, as in Chs. 5, 6 and 10 (the depth bound of the overview's rule)
+        "floor_wall_s": tuple(li["shots_campaign"] * v * REACTION_TIME_S for v in d["reaction_depth"]),
+        "meas_layers_per_shot": d["meas_layers"], "reaction_depth_per_shot": d["reaction_depth"],
+        "f_star_reaction": (T / d["reaction_depth"][1], T / d["reaction_depth"][0]),
+        "layers_per_sweep": {**d["parts"], "sweep": d["sweep"]}, "prep_rotation_layers": d["prep_rotation_layers"],
+        "clean_pools": d["pools"], "groups_per_slot_2033": int(a.ladder_groups_per_slot.value),
         "Lx": li["Lx"], "Ly": li["Ly"], "charges": tuple(a.ladder_charges.value),
         "t1": float(a.ladder_t1.value), "t2": float(a.ladder_t2.value),
         "holonomy_order": 2 ** int(a.ladder_holonomy_qubits.value), "holonomy_qubits": int(a.ladder_holonomy_qubits.value),
@@ -4221,9 +4329,8 @@ def _model_2033_ladder(a: Assumptions) -> Result:
         "shots_campaign_split": tuple(int(s) for s in a.ladder_shots_campaign.value),
         "eps_omega_first": float(a.ladder_eps_omega_first.value), "eps_R_first": float(a.ladder_eps_R_first.value),
         "eps_R_from_omega": 2 * float(a.ladder_eps_omega_first.value),
-        "shot_time_s": li["shot_s"],
-        "wall_first_result_s": (li["wall_first_s"], li["wall_first_s"]),
-        "wall_campaign_s": (li["wall_campaign_s"], li["wall_campaign_s"]),
+        "shot_time_s": li["shot_s"][1], "shot_time_band_s": li["shot_s"],
+        "wall_first_result_s": li["wall_first_s"], "wall_campaign_s": li["wall_campaign_s"],
         "mirror_gap_needed": li["mirror_gap_needed"],
         "variants": {k: {"lq": v["lq"], "t_per_shot": v["T"], "mirror_gap_needed": v["mirror_gap_needed"],
                          "over_target": v["over_target"], "n_ramp_sweeps": v["n_ramp"], "epsilon_l": v["epsilon_l"],
@@ -4233,11 +4340,10 @@ def _model_2033_ladder(a: Assumptions) -> Result:
         "dmrg_40x2_bond_dim": LADDER_STATED["dmrg_40x2_bond_dim"].value,
         "dmrg_8x4_bond_dim": LADDER_STATED["dmrg_8x4_bond_dim"].value,
     })
-    wall = li["wall_campaign_s"]
     return Result(era="2033", lq=(li["lq"], li["lq"]), hard_ops=(T, T), breakdown=breakdown, intermediates=inter,
-                  shots=(li["shots_campaign"],) * 2, wall_time_s=(wall, wall), epsilon_l=(li["epsilon_l"],) * 2,
+                  shots=(li["shots_campaign"],) * 2, wall_time_s=li["wall_campaign_s"], epsilon_l=(li["epsilon_l"],) * 2,
                   notes=("Conditional on a mirror gap above 2 pi v / L = 0.26 t1 at 48 columns, which nobody has computed.",
-                         "Nothing compiled; no T-depth, so the walls are serial T-count bounds on one machine.",
+                         "Nothing compiled. The walls follow a layer schedule on the printed register (card MD1223-08-N).",
                          "Ramp length 6.25 L / t1 assumed, not emulated."))
 
 
@@ -4360,6 +4466,7 @@ def INSTANCE_ROWS(a: Assumptions, era: str, r: Result):
                           "which nobody has computed; the ramp length (6.25 L / t1) is assumed. Drawn as a dashed box in "
                           "the landscape figure, as Chs. 8 and 10.",
                   "mirror_gap_needed": i["mirror_gap_needed"], "variants": i["variants"],
+                  "t_depth_per_shot": i["t_depth_per_shot"], "f_star": i["f_star"],
                   "wall_first_result_s": i["wall_first_result_s"], "wall_campaign_s": i["wall_campaign_s"],
                   "t_box": PUBLISHED["2033"].hard_ops})]
     if era == "2028":

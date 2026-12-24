@@ -1,0 +1,232 @@
+{
+ "card": "MD1223-08-N",
+ "date": "2026-12-23",
+ "command": "python applications/ch09_chiral_gauge/ladder_2033/layer_schedule.py --write",
+ "lattice": [
+  48,
+  4
+ ],
+ "hop_classes": {
+  "NN x, column parity 0": 96,
+  "NN y, row parity 0": 96,
+  "NNN up, column parity 0": 72,
+  "NNN down, column parity 0": 72,
+  "NN y, row parity 1": 48,
+  "NN x, column parity 1": 96,
+  "NNN up, column parity 1": 72,
+  "NNN down, column parity 1": 72
+ },
+ "six_fermion_classes": {
+  "channel 1, bond parity 0": 24,
+  "channel 2, bond parity 0": 24,
+  "channel 1, bond parity 1": 24,
+  "channel 2, bond parity 1": 24
+ },
+ "clean_pools": {
+  "model": [
+   49,
+   41,
+   40
+  ],
+  "derived": [
+   49,
+   41,
+   40
+  ]
+ },
+ "layers_per_sweep": {
+  "model": {
+   "hops": {
+    "rot": 156,
+    "tof": [
+     1560,
+     4836
+    ],
+    "meas": [
+     1560,
+     4836
+    ],
+    "slots": 156
+   },
+   "hop_phases": {
+    "rot": 0,
+    "tof": [
+     8,
+     8
+    ],
+    "meas": [
+     0,
+     0
+    ]
+   },
+   "six_fermion": {
+    "rot": 14,
+    "tof": [
+     42,
+     56
+    ],
+    "meas": [
+     42,
+     56
+    ]
+   },
+   "coulomb": {
+    "rot": 96,
+    "tof": [
+     1824,
+     1824
+    ],
+    "meas": [
+     1824,
+     1824
+    ]
+   },
+   "wrap_phase": {
+    "rot": 0,
+    "tof": [
+     188,
+     188
+    ],
+    "meas": [
+     188,
+     188
+    ]
+   },
+   "qft": {
+    "rot": 0,
+    "tof": [
+     98,
+     98
+    ],
+    "meas": [
+     98,
+     98
+    ]
+   }
+  },
+  "derived": {
+   "hops": {
+    "rot": 156,
+    "tof": [
+     1560,
+     4836
+    ],
+    "meas": [
+     1560,
+     4836
+    ],
+    "slots": 156
+   },
+   "hop_phases": {
+    "rot": 0,
+    "tof": [
+     8,
+     8
+    ],
+    "meas": [
+     0,
+     0
+    ]
+   },
+   "six_fermion": {
+    "rot": 14,
+    "tof": [
+     42,
+     56
+    ],
+    "meas": [
+     42,
+     56
+    ]
+   },
+   "coulomb": {
+    "rot": 96,
+    "tof": [
+     1824,
+     1824
+    ],
+    "meas": [
+     1824,
+     1824
+    ]
+   },
+   "wrap_phase": {
+    "rot": 0,
+    "tof": [
+     188,
+     188
+    ],
+    "meas": [
+     188,
+     188
+    ]
+   },
+   "qft": {
+    "rot": 0,
+    "tof": [
+     98,
+     98
+    ],
+    "meas": [
+     98,
+     98
+    ]
+   }
+  }
+ },
+ "ancillas_if_every_hop_class_ran_at_once": 888,
+ "effect_on_2033": {
+  "model": {
+   "t_depth_per_shot": [
+    75768945.34329452,
+    98637195.70384106
+   ],
+   "meas_layers_per_shot": [
+    25798400,
+    48663900
+   ],
+   "f_star": [
+    7.796295005629684,
+    10.14933852848237
+   ],
+   "shot_s": [
+    1015.6735534329453,
+    1473.0110570384106
+   ],
+   "wall_first_result_h": [
+    11.285261704810504,
+    16.366789522649007
+   ],
+   "wall_campaign_d": [
+    22.335413790770787,
+    32.39260426357616
+   ]
+  },
+  "ancillas_only": {
+   "t_depth_per_shot": [
+    223223417.66965333,
+    246133421.95883808
+   ],
+   "meas_layers_per_shot": [
+    25923500,
+    48830700
+   ],
+   "f_star": [
+    3.124340734042115,
+    3.445000010586784
+   ],
+   "shot_s": [
+    2491.4692766965336,
+    2949.6413195883815
+   ],
+   "wall_first_result_h": [
+    27.68299196329482,
+    32.7737924398709
+   ],
+   "wall_campaign_d": [
+    54.78925492735433,
+    64.8647975372445
+   ]
+  }
+ }
+}
