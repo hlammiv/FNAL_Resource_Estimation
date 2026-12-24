@@ -1,0 +1,1967 @@
+{
+ "parameters": {
+  "s": 0.3,
+  "s3": 0.44,
+  "c2": -35.56,
+  "c3": 19.35,
+  "dt": 0.003
+ },
+ "inputs": {
+  "_note": "[central, unfavorable, favorable]; w is the weight of the total-momentum-zero, cubic-scalar component of the determinant; sources in README.md",
+  "w": 0.000195,
+  "gamma2": [
+   0.35,
+   0.2,
+   0.6
+  ],
+  "gap": [
+   7.0,
+   4.0,
+   10.0
+  ],
+  "dt": [
+   0.003,
+   0.002,
+   0.005
+  ]
+ },
+ "hand_check": {
+  "counted": {
+   "ands": 10176,
+   "rot_controlled": 1488,
+   "held": 716
+  },
+  "built": {
+   "ands": 9816,
+   "rot": 744,
+   "rot_controlled": 1488,
+   "held": 686,
+   "ands_per_nucleon": {
+    "shift": 132.0,
+    "axis": 132.0,
+    "displacements": 374.0,
+    "counters": 77.0,
+    "binomials": 103.0
+   }
+  }
+ },
+ "tradeoff": [
+  {
+   "name": "one pair at a time",
+   "ands": 7740,
+   "rot": 654,
+   "held": 62,
+   "T": 47310,
+   "cnot": 52490,
+   "layers_4": 11657,
+   "layers_8": 10036,
+   "layers_16": 9651
+  },
+  {
+   "name": "two pairs at a time",
+   "ands": 7628,
+   "rot": 654,
+   "held": 99,
+   "T": 46862,
+   "cnot": 56132,
+   "layers_4": 8513,
+   "layers_8": 6908,
+   "layers_16": 6511
+  },
+  {
+   "name": "four pairs at a time",
+   "ands": 7382,
+   "rot": 654,
+   "held": 172,
+   "T": 45878,
+   "cnot": 62346,
+   "layers_4": 6797,
+   "layers_8": 5206,
+   "layers_16": 4799
+  },
+  {
+   "name": "one nucleon at a time",
+   "ands": 4160,
+   "rot": 397,
+   "held": 458,
+   "T": 26565,
+   "cnot": 55701,
+   "layers_4": 3530,
+   "layers_8": 2583,
+   "layers_16": 2186
+  },
+  {
+   "name": "batches 1+1+1+1+2+2+4",
+   "ands": 4168,
+   "rot": 323,
+   "held": 685,
+   "T": 24747,
+   "cnot": 59019,
+   "layers_4": 2806,
+   "layers_8": 2074,
+   "layers_16": 1842
+  },
+  {
+   "name": "batches 1+2+2+3+4",
+   "ands": 4229,
+   "rot": 264,
+   "held": 851,
+   "T": 23516,
+   "cnot": 65007,
+   "layers_4": 2323,
+   "layers_8": 1799,
+   "layers_16": 1671
+  },
+  {
+   "name": "batches 3+2+7",
+   "ands": 4239,
+   "rot": 179,
+   "held": 1388,
+   "T": 21431,
+   "cnot": 76935,
+   "layers_4": 1690,
+   "layers_8": 1352,
+   "layers_16": 1300
+  },
+  {
+   "name": "batches 12",
+   "ands": 3926,
+   "rot": 96,
+   "held": 2972,
+   "T": 18104,
+   "cnot": 105449,
+   "layers_4": 818,
+   "layers_8": 639,
+   "layers_16": 584
+  }
+ ],
+ "points": {
+  "best": {
+   "name": "one nucleon at a time",
+   "V": {
+    "ands": 4160,
+    "rot": 397,
+    "t": 0,
+    "erase": 4160,
+    "cnot": 55701,
+    "held": 458,
+    "layers": 2292,
+    "T": 26565
+   },
+   "K": {
+    "ands": 194,
+    "rot": 22,
+    "t": 504,
+    "erase": 194,
+    "cnot": 2879,
+    "held": 64,
+    "layers": 317,
+    "T": 1830
+   },
+   "step_layers": 2609,
+   "orbital_step": {
+    "ands": 2933,
+    "rot": 10,
+    "t": 2,
+    "erase": 2933,
+    "cnot": 49937,
+    "lookup_ancillas": 108,
+    "layers": 2293
+   },
+   "symmetric_reflection": {
+    "ands": 517,
+    "rot": 4,
+    "t": 8,
+    "erase": 517,
+    "cnot": 2546,
+    "layers": 1056
+   },
+   "zero_reflection": {
+    "ands": 114,
+    "rot": 0,
+    "t": 0,
+    "erase": 114,
+    "cnot": 228,
+    "layers": 12
+   },
+   "amplification": {
+    "rounds": 56,
+    "success": 0.999947957861341
+   },
+   "LQ": {
+    "potential": 579,
+    "kinetic": 185,
+    "preparation": 600,
+    "reflection": 290,
+    "total": 600
+   },
+   "rotations_in_flight": 12
+  },
+  "compact": {
+   "name": "four pairs at a time",
+   "V": {
+    "ands": 7382,
+    "rot": 654,
+    "t": 0,
+    "erase": 7382,
+    "cnot": 62346,
+    "held": 172,
+    "layers": 5206,
+    "T": 45878
+   },
+   "K": {
+    "ands": 188,
+    "rot": 28,
+    "t": 504,
+    "erase": 188,
+    "cnot": 2440,
+    "held": 29,
+    "layers": 348,
+    "T": 1956
+   },
+   "step_layers": 5547,
+   "orbital_step": {
+    "ands": 2933,
+    "rot": 10,
+    "t": 2,
+    "erase": 2933,
+    "cnot": 49937,
+    "lookup_ancillas": 108,
+    "layers": 2293
+   },
+   "symmetric_reflection": {
+    "ands": 517,
+    "rot": 4,
+    "t": 8,
+    "erase": 517,
+    "cnot": 2546,
+    "layers": 1056
+   },
+   "zero_reflection": {
+    "ands": 220,
+    "rot": 0,
+    "t": 0,
+    "erase": 220,
+    "cnot": 460,
+    "layers": 430
+   },
+   "amplification": {
+    "rounds": 56,
+    "success": 0.999947957861341
+   },
+   "LQ": {
+    "potential": 289,
+    "kinetic": 146,
+    "preparation": 237,
+    "reflection": 164,
+    "total": 289
+   },
+   "rotations_in_flight": 8
+  },
+  "smallest": {
+   "name": "one pair at a time",
+   "V": {
+    "ands": 7740,
+    "rot": 654,
+    "t": 0,
+    "erase": 7740,
+    "cnot": 52490,
+    "held": 62,
+    "layers": 11657,
+    "T": 47310
+   },
+   "K": {
+    "ands": 188,
+    "rot": 28,
+    "t": 504,
+    "erase": 188,
+    "cnot": 2440,
+    "held": 29,
+    "layers": 436,
+    "T": 1956
+   },
+   "step_layers": 12082,
+   "orbital_step": {
+    "ands": 9735,
+    "rot": 10,
+    "t": 2,
+    "erase": 9735,
+    "cnot": 135325,
+    "lookup_ancillas": 23,
+    "layers": 19564
+   },
+   "symmetric_reflection": {
+    "ands": 517,
+    "rot": 4,
+    "t": 8,
+    "erase": 517,
+    "cnot": 2546,
+    "layers": 1056
+   },
+   "zero_reflection": {
+    "ands": 220,
+    "rot": 0,
+    "t": 0,
+    "erase": 220,
+    "cnot": 460,
+    "layers": 430
+   },
+   "amplification": {
+    "rounds": 56,
+    "success": 0.999947957861341
+   },
+   "LQ": {
+    "potential": 175,
+    "kinetic": 142,
+    "preparation": 152,
+    "reflection": 160,
+    "total": 175
+   },
+   "rotations_in_flight": 4
+  },
+  "fewest T": {
+   "name": "batches 1+2+2+3+4",
+   "V": {
+    "ands": 4229,
+    "rot": 264,
+    "t": 0,
+    "erase": 4229,
+    "cnot": 65007,
+    "held": 851,
+    "layers": 1722,
+    "T": 23516
+   },
+   "K": {
+    "ands": 194,
+    "rot": 22,
+    "t": 504,
+    "erase": 194,
+    "cnot": 2879,
+    "held": 64,
+    "layers": 317,
+    "T": 1830
+   },
+   "step_layers": 2039,
+   "orbital_step": {
+    "ands": 2933,
+    "rot": 10,
+    "t": 2,
+    "erase": 2933,
+    "cnot": 49937,
+    "lookup_ancillas": 108,
+    "layers": 2293
+   },
+   "symmetric_reflection": {
+    "ands": 517,
+    "rot": 4,
+    "t": 8,
+    "erase": 517,
+    "cnot": 2546,
+    "layers": 1056
+   },
+   "zero_reflection": {
+    "ands": 114,
+    "rot": 0,
+    "t": 0,
+    "erase": 114,
+    "cnot": 228,
+    "layers": 12
+   },
+   "amplification": {
+    "rounds": 56,
+    "success": 0.999947957861341
+   },
+   "LQ": {
+    "potential": 972,
+    "kinetic": 185,
+    "preparation": 600,
+    "reflection": 290,
+    "total": 972
+   },
+   "rotations_in_flight": 12
+  },
+  "best, one gate per qubit and layer": {
+   "name": "one nucleon at a time",
+   "V": {
+    "ands": 4160,
+    "rot": 397,
+    "t": 0,
+    "erase": 4160,
+    "cnot": 55701,
+    "held": 458,
+    "layers": 14832,
+    "T": 26565
+   },
+   "K": {
+    "ands": 194,
+    "rot": 22,
+    "t": 504,
+    "erase": 194,
+    "cnot": 2879,
+    "held": 64,
+    "layers": 870,
+    "T": 1830
+   },
+   "step_layers": 15700,
+   "orbital_step": {
+    "ands": 2933,
+    "rot": 10,
+    "t": 2,
+    "erase": 2933,
+    "cnot": 49937,
+    "lookup_ancillas": 108,
+    "layers": 5835
+   },
+   "symmetric_reflection": {
+    "ands": 517,
+    "rot": 4,
+    "t": 8,
+    "erase": 517,
+    "cnot": 2546,
+    "layers": 1056
+   },
+   "zero_reflection": {
+    "ands": 114,
+    "rot": 0,
+    "t": 0,
+    "erase": 114,
+    "cnot": 228,
+    "layers": 12
+   },
+   "amplification": {
+    "rounds": 56,
+    "success": 0.999947957861341
+   },
+   "LQ": {
+    "potential": 579,
+    "kinetic": 185,
+    "preparation": 600,
+    "reflection": 290,
+    "total": 600
+   },
+   "rotations_in_flight": 12
+  }
+ },
+ "hand_table": {
+  "central": {
+   "c_T": 25.81373125156082,
+   "rotations": 4986477.0,
+   "ands": 14812780.0,
+   "T_step": 92556.95265310915,
+   "T_prep": 54647731.13605749,
+   "T_filter": 127715488.11924611,
+   "T_evolution": 6280456.473591887,
+   "T_shot": 188643756.17008924,
+   "T_expected": 330096323.93824834,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 54.64773113605749,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 127.7154881192461,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 6.2804564735918875,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 26.541899516984376,
+   "campaign_yr": 1.7065542830964426,
+   "eps_l": 5.300997076724646e-10,
+   "filter_cycles": 12,
+   "filter_steps": 1379,
+   "LQ": 842
+  },
+  "unfavorable ends": {
+   "c_T": 26.397097744693912,
+   "rotations": 10074046.0,
+   "ands": 40802284.0,
+   "T_step": 93719.01870743028,
+   "T_prep": 55874581.20617402,
+   "T_filter": 365584525.3997906,
+   "T_evolution": 9451911.149284877,
+   "T_shot": 430911099.94654274,
+   "T_expected": 881879780.4186277,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 55.87458120617402,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 365.58452539979055,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 9.451911149284877,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 71.1908175733402,
+   "campaign_yr": 4.5744991453845625,
+   "eps_l": 2.320664285798292e-10,
+   "filter_cycles": 13,
+   "filter_steps": 3900,
+   "LQ": 842
+  },
+  "favorable ends": {
+   "c_T": 25.430556174474543,
+   "rotations": 3141883.0,
+   "ands": 5389804.0,
+   "T_step": 91793.66789955329,
+   "T_prep": 53841894.02384104,
+   "T_filter": 44139784.99549112,
+   "T_evolution": 3750316.8141259244,
+   "T_shot": 101732075.1251266,
+   "T_expected": 143571599.26851535,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 53.841894023841036,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 44.13978499549111,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 3.750316814125924,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 11.502917578139614,
+   "campaign_yr": 0.7400782275779663,
+   "eps_l": 9.829741492740004e-10,
+   "filter_cycles": 10,
+   "filter_steps": 480,
+   "LQ": 842
+  },
+  "step 0.001": {
+   "c_T": 26.447222320884723,
+   "rotations": 10701525.0,
+   "ands": 44007724.0,
+   "T_step": 93818.86686320236,
+   "T_prep": 55979995.79638126,
+   "T_filter": 386145038.4227814,
+   "T_evolution": 18843857.286676273,
+   "T_shot": 460968973.84750587,
+   "T_expected": 685761890.7383296,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 55.97999579638125,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 386.1450384227814,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 18.843857286676272,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 54.893270738903496,
+   "campaign_yr": 3.5322791970012055,
+   "eps_l": 2.1693433977854053e-10,
+   "filter_cycles": 12,
+   "filter_steps": 4115,
+   "LQ": 842
+  },
+  "overlap ten times smaller": {
+   "c_T": 25.920547535817768,
+   "rotations": 5671728.0,
+   "ands": 18313324.0,
+   "T_step": 92769.73069134899,
+   "T_prep": 54872371.336296625,
+   "T_filter": 159921934.4846882,
+   "T_evolution": 6294871.651601216,
+   "T_shot": 221089258.23422864,
+   "T_expected": 2328485390.538828,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 54.872371336296624,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 159.9219344846882,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 6.294871651601215,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 188.72561398311245,
+   "campaign_yr": 12.118707892698927,
+   "eps_l": 4.5230600888830604e-10,
+   "filter_cycles": 15,
+   "filter_steps": 1723,
+   "LQ": 842
+  },
+  "gap 1.1 MeV": {
+   "c_T": 26.953917800220793,
+   "rotations": 19711341.0,
+   "ands": 90033772.0,
+   "T_step": 94828.20425803983,
+   "T_prep": 57045602.73758994,
+   "T_filter": 831819341.3778853,
+   "T_evolution": 6434328.068893196,
+   "T_shot": 895299356.046122,
+   "T_expected": 1261528846.4394248,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 57.04560273758994,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 831.8193413778853,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 6.434328068893196,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 102.12846536469122,
+   "campaign_yr": 6.559253126190418,
+   "eps_l": 1.1169448444777886e-10,
+   "filter_cycles": 12,
+   "filter_steps": 8771,
+   "LQ": 842
+  }
+ },
+ "table": {
+  "best": {
+   "central": {
+    "c_T": 23.566660557857436,
+    "rotations": 332188.0,
+    "ands": 4763358.0,
+    "T_step": 27794.430773742264,
+    "T_prep": 5558491.437393253,
+    "T_filter": 19824207.573918093,
+    "T_evolution": 1888222.8260822012,
+    "T_shot": 27270937.837393545,
+    "T_expected": 43797116.38371843,
+    "layers_shot": 2355342.0,
+    "T_per_layer": 11.578334627155439,
+    "segments": {
+     "prep": {
+      "T_s": 5.558491437393252,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 19.82420757391809,
+      "depth_s": 18.593220000000002,
+      "layers": 1859322
+     },
+     "evolution": {
+      "T_s": 1.8882228260822012,
+      "depth_s": 1.7709500000000002,
+      "layers": 177095.0
+     }
+    },
+    "first_d": 3.480049909443104,
+    "campaign_yr": 0.224190556989914,
+    "eps_l": 3.6669072620920774e-09,
+    "filter_cycles": 12,
+    "filter_steps": 1379,
+    "LQ": 600
+   },
+   "unfavorable ends": {
+    "c_T": 24.369883079864252,
+    "rotations": 874773.0,
+    "ands": 10401594.0,
+    "T_step": 28130.98101046312,
+    "T_prep": 5562340.479718709,
+    "T_filter": 55563842.30707437,
+    "T_evolution": 2839412.944629018,
+    "T_shot": 63965611.7314221,
+    "T_expected": 120787353.20302536,
+    "layers_shot": 5733705.0,
+    "T_per_layer": 11.15606954515834,
+    "segments": {
+     "prep": {
+      "T_s": 5.562340479718709,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 55.56384230707437,
+      "depth_s": 51.51588,
+      "layers": 5151588
+     },
+     "evolution": {
+      "T_s": 2.839412944629018,
+      "depth_s": 2.63192,
+      "layers": 263192.0
+     }
+    },
+    "first_d": 9.688682332006312,
+    "campaign_yr": 0.623232031183853,
+    "eps_l": 1.5633400086890217e-09,
+    "filter_cycles": 13,
+    "filter_steps": 3900,
+    "LQ": 600
+   },
+   "favorable ends": {
+    "c_T": 22.792789768408827,
+    "rotations": 130689.0,
+    "ands": 2669472.0,
+    "T_step": 27470.178912963296,
+    "T_prep": 5554783.048570215,
+    "T_filter": 7124887.959416776,
+    "T_evolution": 1124495.8940565903,
+    "T_shot": 13804182.902043581,
+    "T_expected": 18466980.870585293,
+    "layers_shot": 1100997.0,
+    "T_per_layer": 12.537893293118493,
+    "segments": {
+     "prep": {
+      "T_s": 5.554783048570214,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 7.1248879594167756,
+      "depth_s": 6.754200000000001,
+      "layers": 675420
+     },
+     "evolution": {
+      "T_s": 1.1244958940565901,
+      "depth_s": 1.0665200000000001,
+      "layers": 106652.0
+     }
+    },
+    "first_d": 1.4541628403756568,
+    "campaign_yr": 0.09383392626524295,
+    "eps_l": 7.244181036256477e-09,
+    "filter_cycles": 10,
+    "filter_steps": 480,
+    "LQ": 600
+   },
+   "step 0.001": {
+    "c_T": 24.447961388613173,
+    "rotations": 961107.0,
+    "ands": 11298712.0,
+    "T_step": 28163.695821828922,
+    "T_prep": 5562714.630974234,
+    "T_filter": 58615587.190314546,
+    "T_evolution": 5659085.005037064,
+    "T_shot": 69837402.82632583,
+    "T_expected": 98509778.05247124,
+    "layers_shot": 6271451.0,
+    "T_per_layer": 11.135764725950315,
+    "segments": {
+     "prep": {
+      "T_s": 5.5627146309742335,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 58.61558719031454,
+      "depth_s": 54.28434000000001,
+      "layers": 5428434
+     },
+     "evolution": {
+      "T_s": 5.659085005037063,
+      "depth_s": 5.24092,
+      "layers": 524092.0
+     }
+    },
+    "first_d": 7.766257319331402,
+    "campaign_yr": 0.5010371602330513,
+    "eps_l": 1.43189746400913e-09,
+    "filter_cycles": 12,
+    "filter_steps": 4115,
+    "LQ": 600
+   },
+   "overlap ten times smaller": {
+    "c_T": 23.734560848470856,
+    "rotations": 406710.0,
+    "ands": 5537788.0,
+    "T_step": 27864.78099550929,
+    "T_prep": 5559296.015585872,
+    "T_filter": 24829064.279739745,
+    "T_evolution": 1893002.9473559652,
+    "T_shot": 32281379.24268158,
+    "T_expected": 277857537.171777,
+    "layers_shot": 2818868.0,
+    "T_per_layer": 11.451894605452111,
+    "segments": {
+     "prep": {
+      "T_s": 5.559296015585872,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 24.829064279739743,
+      "depth_s": 23.22848,
+      "layers": 2322848
+     },
+     "evolution": {
+      "T_s": 1.893002947355965,
+      "depth_s": 1.7709500000000002,
+      "layers": 177095.0
+     }
+    },
+    "first_d": 22.475807116191866,
+    "campaign_yr": 1.4437146464189556,
+    "eps_l": 3.0977610729774104e-09,
+    "filter_cycles": 15,
+    "filter_steps": 1723,
+    "LQ": 600
+   },
+   "gap 1.1 MeV": {
+    "c_T": 25.00489873457006,
+    "rotations": 1880812.0,
+    "ands": 20855742.0,
+    "T_step": 28397.052569784857,
+    "T_prep": 5565383.47473606,
+    "T_filter": 125209640.6570549,
+    "T_evolution": 1929169.4669732095,
+    "T_shot": 132704209.59876418,
+    "T_expected": 182219732.0283196,
+    "layers_shot": 11998206.0,
+    "T_per_layer": 11.060337653709578,
+    "segments": {
+     "prep": {
+      "T_s": 5.56538347473606,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 125.20964065705489,
+      "depth_s": 115.02186,
+      "layers": 11502186
+     },
+     "evolution": {
+      "T_s": 1.9291694669732093,
+      "depth_s": 1.7709500000000002,
+      "layers": 177095.0
+     }
+    },
+    "first_d": 14.712456583364704,
+    "campaign_yr": 0.9453245719222887,
+    "eps_l": 7.535555978393865e-10,
+    "filter_cycles": 12,
+    "filter_steps": 8771,
+    "LQ": 600
+   }
+  },
+  "compact": {
+   "central": {
+    "c_T": 23.966288670647543,
+    "rotations": 537776.0,
+    "ands": 7284284.0,
+    "T_step": 47129.00887338162,
+    "T_prep": 5584150.455309743,
+    "T_filter": 33627562.85352924,
+    "T_evolution": 3202845.5473071723,
+    "T_shot": 42414574.85614616,
+    "T_expected": 63307664.65300628,
+    "layers_shot": 5453281.0,
+    "T_per_layer": 7.777808415914412,
+    "segments": {
+     "prep": {
+      "T_s": 5.584150455309743,
+      "depth_s": 11.196520000000001,
+      "layers": 1119652.0
+     },
+     "filter": {
+      "T_s": 33.627562853529234,
+      "depth_s": 39.567660000000004,
+      "layers": 3956766
+     },
+     "evolution": {
+      "T_s": 3.202845547307172,
+      "depth_s": 3.7685500000000003,
+      "layers": 376855.0
+     }
+    },
+    "first_d": 6.9695859393725055,
+    "campaign_yr": 0.4489868172343023,
+    "eps_l": 2.3576801214950605e-09,
+    "filter_cycles": 12,
+    "filter_steps": 1379,
+    "LQ": 289
+   },
+   "unfavorable ends": {
+    "c_T": 24.772305477899373,
+    "rotations": 1420940.0,
+    "ands": 17087246.0,
+    "T_step": 47678.71233592737,
+    "T_prep": 5588012.887850094,
+    "T_filter": 94188434.53654096,
+    "T_evolution": 4813600.321375283,
+    "T_shot": 104590063.74576634,
+    "T_expected": 185547103.23659894,
+    "layers_shot": 12636330.0,
+    "T_per_layer": 8.276933551574416,
+    "segments": {
+     "prep": {
+      "T_s": 5.588012887850093,
+      "depth_s": 11.196520000000001,
+      "layers": 1119652.0
+     },
+     "filter": {
+      "T_s": 94.18843453654095,
+      "depth_s": 109.56764000000001,
+      "layers": 10956764
+     },
+     "evolution": {
+      "T_s": 4.813600321375283,
+      "depth_s": 5.599060000000001,
+      "layers": 559906.0
+     }
+    },
+    "first_d": 19.19782235584774,
+    "campaign_yr": 1.234903111748185,
+    "eps_l": 9.561137685418789e-10,
+    "filter_cycles": 13,
+    "filter_steps": 3900,
+    "LQ": 289
+   },
+   "favorable ends": {
+    "c_T": 23.18538866384589,
+    "rotations": 209786.0,
+    "ands": 3643490.0,
+    "T_step": 46596.435068742896,
+    "T_prep": 5580408.382477149,
+    "T_filter": 12096484.916820554,
+    "T_evolution": 1908548.646935871,
+    "T_shot": 19585457.946233574,
+    "T_expected": 24934934.635113247,
+    "layers_shot": 2785806.0,
+    "T_per_layer": 7.030445747562312,
+    "segments": {
+     "prep": {
+      "T_s": 5.580408382477149,
+      "depth_s": 11.196520000000001,
+      "layers": 1119652.0
+     },
+     "filter": {
+      "T_s": 12.096484916820554,
+      "depth_s": 14.390600000000001,
+      "layers": 1439060
+     },
+     "evolution": {
+      "T_s": 1.908548646935871,
+      "depth_s": 2.2708600000000003,
+      "layers": 227086.0
+     }
+    },
+    "first_d": 2.9339505414664493,
+    "campaign_yr": 0.18932215981571504,
+    "eps_l": 5.1058290428808035e-09,
+    "filter_cycles": 10,
+    "filter_steps": 480,
+    "LQ": 289
+   },
+   "step 0.001": {
+    "c_T": 24.85053315098832,
+    "rotations": 1561458.0,
+    "ands": 18646854.0,
+    "T_step": 47732.06360897403,
+    "T_prep": 5588387.754859536,
+    "T_filter": 99355331.06754082,
+    "T_evolution": 9592192.970475553,
+    "T_shot": 114535927.79287592,
+    "T_expected": 156004005.1274871,
+    "layers_shot": 13779328.0,
+    "T_per_layer": 8.31215628170517,
+    "segments": {
+     "prep": {
+      "T_s": 5.588387754859536,
+      "depth_s": 11.196520000000001,
+      "layers": 1119652.0
+     },
+     "filter": {
+      "T_s": 99.35533106754082,
+      "depth_s": 115.45062000000001,
+      "layers": 11545062
+     },
+     "evolution": {
+      "T_s": 9.592192970475551,
+      "depth_s": 11.14606,
+      "layers": 1114606.0
+     }
+    },
+    "first_d": 15.352236899257917,
+    "campaign_yr": 0.9904260873799582,
+    "eps_l": 8.730884878397079e-10,
+    "filter_cycles": 12,
+    "filter_steps": 4115,
+    "LQ": 289
+   },
+   "overlap ten times smaller": {
+    "c_T": 24.13503901825645,
+    "rotations": 659094.0,
+    "ands": 8631180.0,
+    "T_step": 47244.0966104509,
+    "T_prep": 5584959.106975485,
+    "T_filter": 42113481.51130508,
+    "T_evolution": 3210666.78841815,
+    "T_shot": 50909123.40669872,
+    "T_expected": 361445149.4048029,
+    "layers_shot": 6439699.0,
+    "T_per_layer": 7.905512882931131,
+    "segments": {
+     "prep": {
+      "T_s": 5.584959106975484,
+      "depth_s": 11.196520000000001,
+      "layers": 1119652.0
+     },
+     "filter": {
+      "T_s": 42.113481511305075,
+      "depth_s": 49.43184,
+      "layers": 4943184
+     },
+     "evolution": {
+      "T_s": 3.2106667884181497,
+      "depth_s": 3.7685500000000003,
+      "layers": 376855.0
+     }
+    },
+    "first_d": 45.04471822360635,
+    "campaign_yr": 2.8933993294712166,
+    "eps_l": 1.964284460392846e-09,
+    "filter_cycles": 15,
+    "filter_steps": 1723,
+    "LQ": 289
+   },
+   "gap 1.1 MeV": {
+    "c_T": 25.4082290912697,
+    "rotations": 3058448.0,
+    "ands": 35263004.0,
+    "T_step": 48112.41224024593,
+    "T_prep": 5591060.233805364,
+    "T_filter": 212152738.6120081,
+    "T_evolution": 3269676.601922168,
+    "T_shot": 221013491.44773564,
+    "T_expected": 297782384.5968946,
+    "layers_shot": 25954993.0,
+    "T_per_layer": 8.515259142922352,
+    "segments": {
+     "prep": {
+      "T_s": 5.591060233805364,
+      "depth_s": 11.196520000000001,
+      "layers": 1119652.0
+     },
+     "filter": {
+      "T_s": 212.15273861200808,
+      "depth_s": 244.58478000000002,
+      "layers": 24458478
+     },
+     "evolution": {
+      "T_s": 3.2696766019221677,
+      "depth_s": 3.7685500000000003,
+      "layers": 376855.0
+     }
+    },
+    "first_d": 28.814707667542436,
+    "campaign_yr": 1.851437332312048,
+    "eps_l": 4.524610662677468e-10,
+    "filter_cycles": 12,
+    "filter_steps": 8771,
+    "LQ": 289
+   }
+  },
+  "smallest": {
+   "central": {
+    "c_T": 23.966288670647543,
+    "rotations": 537776.0,
+    "ands": 10638744.0,
+    "T_step": 48561.00887338162,
+    "T_prep": 17882166.45530974,
+    "T_filter": 34650010.85352924,
+    "T_evolution": 3300221.5473071723,
+    "T_shot": 55832414.85614616,
+    "T_expected": 99884615.19752333,
+    "layers_shot": 18369051.0,
+    "T_per_layer": 3.039482815750588,
+    "segments": {
+     "prep": {
+      "T_s": 17.88216645530974,
+      "depth_s": 89.26144000000001,
+      "layers": 8926144.0
+     },
+     "filter": {
+      "T_s": 34.65001085352924,
+      "depth_s": 86.21748000000001,
+      "layers": 8621748
+     },
+     "evolution": {
+      "T_s": 3.300221547307172,
+      "depth_s": 8.21151,
+      "layers": 821151.0
+     }
+    },
+    "first_d": 30.227369444155375,
+    "campaign_yr": 1.94394576798151,
+    "eps_l": 1.7910742398954607e-09,
+    "filter_cycles": 12,
+    "filter_steps": 1379,
+    "LQ": 175
+   },
+   "unfavorable ends": {
+    "c_T": 24.772305477899373,
+    "rotations": 1420940.0,
+    "ands": 20905316.0,
+    "T_step": 49110.71233592737,
+    "T_prep": 17886028.887850095,
+    "T_filter": 97018066.53654096,
+    "T_evolution": 4958232.321375283,
+    "T_shot": 119862343.74576634,
+    "T_expected": 251772072.62600064,
+    "layers_shot": 34014841.0,
+    "T_per_layer": 3.5238249017764436,
+    "segments": {
+     "prep": {
+      "T_s": 17.886028887850095,
+      "depth_s": 89.26144000000001,
+      "layers": 8926144.0
+     },
+     "filter": {
+      "T_s": 97.01806653654096,
+      "depth_s": 238.68832000000003,
+      "layers": 23868832
+     },
+     "evolution": {
+      "T_s": 4.9582323213752835,
+      "depth_s": 12.19857,
+      "layers": 1219857.0
+     }
+    },
+    "first_d": 68.14527267755399,
+    "campaign_yr": 4.380152739366128,
+    "eps_l": 8.342903774024701e-10,
+    "filter_cycles": 13,
+    "filter_steps": 3900,
+    "LQ": 175
+   },
+   "favorable ends": {
+    "c_T": 23.18538866384589,
+    "rotations": 209786.0,
+    "ands": 6825752.0,
+    "T_step": 48028.435068742896,
+    "T_prep": 17878424.38247715,
+    "T_filter": 12468804.916820554,
+    "T_evolution": 1967260.646935871,
+    "T_shot": 32314505.946233574,
+    "T_expected": 45912805.56024443,
+    "layers_shot": 12558409.0,
+    "T_per_layer": 2.5731369273156792,
+    "segments": {
+     "prep": {
+      "T_s": 17.87842438247715,
+      "depth_s": 89.26144000000001,
+      "layers": 8926144.0
+     },
+     "filter": {
+      "T_s": 12.468804916820554,
+      "depth_s": 31.373200000000004,
+      "layers": 3137320
+     },
+     "evolution": {
+      "T_s": 1.967260646935871,
+      "depth_s": 4.94937,
+      "layers": 494937.0
+     }
+    },
+    "first_d": 15.168396964952626,
+    "campaign_yr": 0.9759050650646065,
+    "eps_l": 3.0945854523162074e-09,
+    "filter_cycles": 10,
+    "filter_steps": 480,
+    "LQ": 175
+   },
+   "step 0.001": {
+    "c_T": 24.85053315098832,
+    "rotations": 1561458.0,
+    "ands": 22538672.0,
+    "T_step": 49164.06360897403,
+    "T_prep": 17886403.754859537,
+    "T_filter": 102336755.06754082,
+    "T_evolution": 9880024.970475553,
+    "T_shot": 130103199.79287592,
+    "T_expected": 195343378.07422405,
+    "layers_shot": 36504133.0,
+    "T_per_layer": 3.5640676575684163,
+    "segments": {
+     "prep": {
+      "T_s": 17.886403754859536,
+      "depth_s": 89.26144000000001,
+      "layers": 8926144.0
+     },
+     "filter": {
+      "T_s": 102.33675506754082,
+      "depth_s": 251.49924000000001,
+      "layers": 25149924
+     },
+     "evolution": {
+      "T_s": 9.880024970475553,
+      "depth_s": 24.28057,
+      "layers": 2428057.0
+     }
+    },
+    "first_d": 48.485741338392884,
+    "campaign_yr": 3.123262382710158,
+    "eps_l": 7.686206039451746e-10,
+    "filter_cycles": 12,
+    "filter_steps": 4115,
+    "LQ": 175
+   },
+   "overlap ten times smaller": {
+    "c_T": 24.13503901825645,
+    "rotations": 659094.0,
+    "ands": 12049364.0,
+    "T_step": 48676.0966104509,
+    "T_prep": 17882975.106975485,
+    "T_filter": 43390825.51130508,
+    "T_evolution": 3308042.78841815,
+    "T_shot": 64581859.40669872,
+    "T_expected": 718940095.1275101,
+    "layers_shot": 20518447.0,
+    "T_per_layer": 3.147502313732551,
+    "segments": {
+     "prep": {
+      "T_s": 17.882975106975483,
+      "depth_s": 89.26144000000001,
+      "layers": 8926144.0
+     },
+     "filter": {
+      "T_s": 43.390825511305074,
+      "depth_s": 107.71144000000001,
+      "layers": 10771144
+     },
+     "evolution": {
+      "T_s": 3.30804278841815,
+      "depth_s": 8.21151,
+      "layers": 821151.0
+     }
+    },
+    "first_d": 248.5581339115791,
+    "campaign_yr": 15.960717882819619,
+    "eps_l": 1.5484224350100944e-09,
+    "filter_cycles": 15,
+    "filter_steps": 1723,
+    "LQ": 175
+   },
+   "gap 1.1 MeV": {
+    "c_T": 25.4082290912697,
+    "rotations": 3058448.0,
+    "ands": 39940632.0,
+    "T_step": 49544.41224024593,
+    "T_prep": 17889076.233805366,
+    "T_filter": 218467858.6120081,
+    "T_evolution": 3367052.601922168,
+    "T_shot": 239724003.44773564,
+    "T_expected": 341308156.6491638,
+    "layers_shot": 63024123.0,
+    "T_per_layer": 3.803686462209647,
+    "segments": {
+     "prep": {
+      "T_s": 17.889076233805365,
+      "depth_s": 89.26144000000001,
+      "layers": 8926144.0
+     },
+     "filter": {
+      "T_s": 218.4678586120081,
+      "depth_s": 532.7682000000001,
+      "layers": 53276820
+     },
+     "evolution": {
+      "T_s": 3.367052601922168,
+      "depth_s": 8.21151,
+      "layers": 821151.0
+     }
+    },
+    "first_d": 77.8085413784891,
+    "campaign_yr": 4.998643284327162,
+    "eps_l": 4.171463790099847e-10,
+    "filter_cycles": 12,
+    "filter_steps": 8771,
+    "LQ": 175
+   }
+  },
+  "fewest T": {
+   "central": {
+    "c_T": 23.25511695116212,
+    "rotations": 228182.0,
+    "ands": 4817316.0,
+    "T_step": 24846.963448032366,
+    "T_prep": 5556998.520429969,
+    "T_filter": 17719790.67382683,
+    "T_evolution": 1687801.9018932753,
+    "T_shot": 24964607.096150074,
+    "T_expected": 40829512.23194303,
+    "layers_shot": 1909602.0,
+    "T_per_layer": 13.073199072974408,
+    "segments": {
+     "prep": {
+      "T_s": 5.556998520429969,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 17.71979067382683,
+      "depth_s": 14.523420000000002,
+      "layers": 1452342
+     },
+     "evolution": {
+      "T_s": 1.6878019018932753,
+      "depth_s": 1.38335,
+      "layers": 138335.0
+     }
+    },
+    "first_d": 3.2471007408904526,
+    "campaign_yr": 0.20915338282112567,
+    "eps_l": 4.005670892990803e-09,
+    "filter_cycles": 12,
+    "filter_steps": 1379,
+    "LQ": 972
+   },
+   "unfavorable ends": {
+    "c_T": 24.055081901389745,
+    "rotations": 598532.0,
+    "ands": 10544907.0,
+    "T_step": 25075.75342379747,
+    "T_prep": 5560831.952471459,
+    "T_filter": 49526794.44412944,
+    "T_evolution": 2530841.8840017137,
+    "T_shot": 57618484.280602604,
+    "T_expected": 110677879.95868194,
+    "layers_shot": 4549815.0,
+    "T_per_layer": 12.663918045151858,
+    "segments": {
+     "prep": {
+      "T_s": 5.560831952471459,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 49.526794444129436,
+      "depth_s": 40.252680000000005,
+      "layers": 4025268
+     },
+     "evolution": {
+      "T_s": 2.5308418840017137,
+      "depth_s": 2.05622,
+      "layers": 205622.0
+     }
+    },
+    "first_d": 8.880621410739517,
+    "campaign_yr": 0.5712220980922467,
+    "eps_l": 1.7355541585057842e-09,
+    "filter_cycles": 13,
+    "filter_steps": 3900,
+    "LQ": 972
+   },
+   "favorable ends": {
+    "c_T": 22.48938336878787,
+    "rotations": 90656.0,
+    "ands": 2690241.0,
+    "T_step": 24627.963643473333,
+    "T_prep": 5553329.1251032315,
+    "T_filter": 6385972.670629309,
+    "T_evolution": 1007971.7429482932,
+    "T_shot": 12947289.538680833,
+    "T_expected": 17509598.069011115,
+    "layers_shot": 929427.0,
+    "T_per_layer": 13.930399631903132,
+    "segments": {
+     "prep": {
+      "T_s": 5.5533291251032315,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 6.385972670629308,
+      "depth_s": 5.272200000000001,
+      "layers": 527220
+     },
+     "evolution": {
+      "T_s": 1.0079717429482933,
+      "depth_s": 0.8328200000000001,
+      "layers": 83282.0
+     }
+    },
+    "first_d": 1.381077470754767,
+    "campaign_yr": 0.08909250413423418,
+    "eps_l": 7.723624292269342e-09,
+    "filter_cycles": 10,
+    "filter_steps": 480,
+    "LQ": 972
+   },
+   "step 0.001": {
+    "c_T": 24.132989971702955,
+    "rotations": 657468.0,
+    "ands": 11456239.0,
+    "T_step": 25098.035131907047,
+    "T_prep": 5561205.287944401,
+    "T_filter": 52232957.22703726,
+    "T_evolution": 5042894.135733939,
+    "T_shot": 62837072.6507156,
+    "T_expected": 89509432.53889884,
+    "layers_shot": 4970141.0,
+    "T_per_layer": 12.642915492883521,
+    "segments": {
+     "prep": {
+      "T_s": 5.5612052879444,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 52.232957227037254,
+      "depth_s": 42.416940000000004,
+      "layers": 4241694
+     },
+     "evolution": {
+      "T_s": 5.042894135733938,
+      "depth_s": 4.09522,
+      "layers": 409522.0
+     }
+    },
+    "first_d": 7.060692719037463,
+    "campaign_yr": 0.4554739004176561,
+    "eps_l": 1.5914172284227373e-09,
+    "filter_cycles": 12,
+    "filter_steps": 4115,
+    "LQ": 972
+   },
+   "overlap ten times smaller": {
+    "c_T": 23.42200222119459,
+    "rotations": 279030.0,
+    "ands": 5604028.0,
+    "T_step": 24894.69263526165,
+    "T_prep": 5557798.234643964,
+    "T_filter": 22179839.229987036,
+    "T_evolution": 1691043.815148926,
+    "T_shot": 29428697.279779926,
+    "T_expected": 265115451.53836071,
+    "layers_shot": 2271668.0,
+    "T_per_layer": 12.954664713232711,
+    "segments": {
+     "prep": {
+      "T_s": 5.557798234643964,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 22.179839229987035,
+      "depth_s": 18.144080000000002,
+      "layers": 1814408
+     },
+     "evolution": {
+      "T_s": 1.691043815148926,
+      "depth_s": 1.38335,
+      "layers": 138335.0
+     }
+    },
+    "first_d": 21.44964695536656,
+    "campaign_yr": 1.3777529267016009,
+    "eps_l": 3.398043720702129e-09,
+    "filter_cycles": 15,
+    "filter_steps": 1723,
+    "LQ": 972
+   },
+   "gap 1.1 MeV": {
+    "c_T": 24.689039673136158,
+    "rotations": 1285238.0,
+    "ands": 21164724.0,
+    "T_step": 25257.06534651694,
+    "T_prep": 5563869.878113668,
+    "T_filter": 111362372.80861816,
+    "T_evolution": 1715657.284690343,
+    "T_shot": 118641915.97142217,
+    "T_expected": 163821627.80332989,
+    "layers_shot": 9445746.0,
+    "T_per_layer": 12.560354255918185,
+    "segments": {
+     "prep": {
+      "T_s": 5.563869878113668,
+      "depth_s": 3.1891700000000003,
+      "layers": 318917.0
+     },
+     "filter": {
+      "T_s": 111.36237280861815,
+      "depth_s": 89.88486,
+      "layers": 8988486
+     },
+     "evolution": {
+      "T_s": 1.715657284690343,
+      "depth_s": 1.38335,
+      "layers": 138335.0
+     }
+    },
+    "first_d": 13.227723639590252,
+    "campaign_yr": 0.8499178906077438,
+    "eps_l": 8.428724298761954e-10,
+    "filter_cycles": 12,
+    "filter_steps": 8771,
+    "LQ": 972
+   }
+  },
+  "best, one gate per qubit and layer": {
+   "central": {
+    "c_T": 23.566660557857436,
+    "rotations": 332188.0,
+    "ands": 4763358.0,
+    "T_step": 27794.430773742264,
+    "T_prep": 5558491.437393253,
+    "T_filter": 19824207.573918093,
+    "T_evolution": 1888222.8260822012,
+    "T_shot": 27270937.837393545,
+    "T_expected": 43797116.38371843,
+    "layers_shot": 12985587.0,
+    "T_per_layer": 2.1000928057694694,
+    "segments": {
+     "prep": {
+      "T_s": 5.558491437393252,
+      "depth_s": 7.191630000000001,
+      "layers": 719163.0
+     },
+     "filter": {
+      "T_s": 19.82420757391809,
+      "depth_s": 111.99684,
+      "layers": 11199684
+     },
+     "evolution": {
+      "T_s": 1.8882228260822012,
+      "depth_s": 10.66732,
+      "layers": 1066732.0
+     }
+    },
+    "first_d": 14.046430616810722,
+    "campaign_yr": 0.9061395376982264,
+    "eps_l": 3.6669072620920774e-09,
+    "filter_cycles": 12,
+    "filter_steps": 1379,
+    "LQ": 600
+   },
+   "unfavorable ends": {
+    "c_T": 24.369883079864252,
+    "rotations": 874773.0,
+    "ands": 10401594.0,
+    "T_step": 28130.98101046312,
+    "T_prep": 5562340.479718709,
+    "T_filter": 55563842.30707437,
+    "T_evolution": 2839412.944629018,
+    "T_shot": 63965611.7314221,
+    "T_expected": 120787353.20302536,
+    "layers_shot": 33316244.0,
+    "T_per_layer": 1.9199526732791996,
+    "segments": {
+     "prep": {
+      "T_s": 5.562340479718709,
+      "depth_s": 7.191630000000001,
+      "layers": 719163.0
+     },
+     "filter": {
+      "T_s": 55.56384230707437,
+      "depth_s": 310.12241,
+      "layers": 31012241
+     },
+     "evolution": {
+      "T_s": 2.839412944629018,
+      "depth_s": 15.848320000000001,
+      "layers": 1584832.0
+     }
+    },
+    "first_d": 44.39640752257427,
+    "campaign_yr": 2.8570533453723814,
+    "eps_l": 1.5633400086890217e-09,
+    "filter_cycles": 13,
+    "filter_steps": 3900,
+    "LQ": 600
+   },
+   "favorable ends": {
+    "c_T": 22.792789768408827,
+    "rotations": 130689.0,
+    "ands": 2669472.0,
+    "T_step": 27470.178912963296,
+    "T_prep": 5554783.048570215,
+    "T_filter": 7124887.959416776,
+    "T_evolution": 1124495.8940565903,
+    "T_shot": 13804182.902043581,
+    "T_expected": 18466980.870585293,
+    "layers_shot": 5435573.0,
+    "T_per_layer": 2.5396003148230335,
+    "segments": {
+     "prep": {
+      "T_s": 5.554783048570214,
+      "depth_s": 7.191630000000001,
+      "layers": 719163.0
+     },
+     "filter": {
+      "T_s": 7.1248879594167756,
+      "depth_s": 40.7357,
+      "layers": 4073570
+     },
+     "evolution": {
+      "T_s": 1.1244958940565901,
+      "depth_s": 6.42832,
+      "layers": 642832.0
+     }
+    },
+    "first_d": 4.990918303505134,
+    "campaign_yr": 0.32314223008967863,
+    "eps_l": 7.244181036256477e-09,
+    "filter_cycles": 10,
+    "filter_steps": 480,
+    "LQ": 600
+   },
+   "step 0.001": {
+    "c_T": 24.447961388613173,
+    "rotations": 961107.0,
+    "ands": 11298712.0,
+    "T_step": 28163.695821828922,
+    "T_prep": 5562714.630974234,
+    "T_filter": 58615587.190314546,
+    "T_evolution": 5659085.005037064,
+    "T_shot": 69837402.82632583,
+    "T_expected": 98509778.05247124,
+    "layers_shot": 36551287.0,
+    "T_per_layer": 1.9106687768976736,
+    "segments": {
+     "prep": {
+      "T_s": 5.5627146309742335,
+      "depth_s": 7.191630000000001,
+      "layers": 719163.0
+     },
+     "filter": {
+      "T_s": 58.61558719031454,
+      "depth_s": 326.77284000000003,
+      "layers": 32677284
+     },
+     "evolution": {
+      "T_s": 5.659085005037063,
+      "depth_s": 31.548320000000004,
+      "layers": 3154832.0
+     }
+    },
+    "first_d": 37.77234013009735,
+    "campaign_yr": 2.438606914890726,
+    "eps_l": 1.43189746400913e-09,
+    "filter_cycles": 12,
+    "filter_steps": 4115,
+    "LQ": 600
+   },
+   "overlap ten times smaller": {
+    "c_T": 23.734560848470856,
+    "rotations": 406710.0,
+    "ands": 5537788.0,
+    "T_step": 27864.78099550929,
+    "T_prep": 5559296.015585872,
+    "T_filter": 24829064.279739745,
+    "T_evolution": 1893002.9473559652,
+    "T_shot": 32281379.24268158,
+    "T_expected": 277857537.171777,
+    "layers_shot": 15777658.0,
+    "T_per_layer": 2.0460184421972882,
+    "segments": {
+     "prep": {
+      "T_s": 5.559296015585872,
+      "depth_s": 7.191630000000001,
+      "layers": 719163.0
+     },
+     "filter": {
+      "T_s": 24.829064279739743,
+      "depth_s": 139.91755,
+      "layers": 13991755
+     },
+     "evolution": {
+      "T_s": 1.893002947355965,
+      "depth_s": 10.66732,
+      "layers": 1066732.0
+     }
+    },
+    "first_d": 70.68851039420105,
+    "campaign_yr": 4.542544724511103,
+    "eps_l": 3.0977610729774104e-09,
+    "filter_cycles": 15,
+    "filter_steps": 1723,
+    "LQ": 600
+   },
+   "gap 1.1 MeV": {
+    "c_T": 25.00489873457006,
+    "rotations": 1880812.0,
+    "ands": 20855742.0,
+    "T_step": 28397.052569784857,
+    "T_prep": 5565383.47473606,
+    "T_filter": 125209640.6570549,
+    "T_evolution": 1929169.4669732095,
+    "T_shot": 132704209.59876418,
+    "T_expected": 182219732.0283196,
+    "layers_shot": 71012787.0,
+    "T_per_layer": 1.8687368177616261,
+    "segments": {
+     "prep": {
+      "T_s": 5.56538347473606,
+      "depth_s": 7.191630000000001,
+      "layers": 719163.0
+     },
+     "filter": {
+      "T_s": 125.20964065705489,
+      "depth_s": 692.2688400000001,
+      "layers": 69226884
+     },
+     "evolution": {
+      "T_s": 1.9291694669732093,
+      "depth_s": 10.66732,
+      "layers": 1066732.0
+     }
+    },
+    "first_d": 75.87596209910168,
+    "campaign_yr": 4.87557762796695,
+    "eps_l": 7.535555978393865e-10,
+    "filter_cycles": 12,
+    "filter_steps": 8771,
+    "LQ": 600
+   }
+  }
+ },
+ "waterfall_central": {
+  "hand count": {
+   "c_T": 25.81373125156082,
+   "rotations": 4986477.0,
+   "ands": 14812780.0,
+   "T_step": 92556.95265310915,
+   "T_prep": 54647731.13605749,
+   "T_filter": 127715488.11924611,
+   "T_evolution": 6280456.473591887,
+   "T_shot": 188643756.17008924,
+   "T_expected": 330096323.93824834,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 54.64773113605749,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 127.7154881192461,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 6.2804564735918875,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 26.541899516984376,
+   "campaign_yr": 1.7065542830964426,
+   "eps_l": 5.300997076724646e-10,
+   "filter_cycles": 12,
+   "filter_steps": 1379
+  },
+  "potential layer built, still two rotations per controlled phase": {
+   "c_T": 25.62703721232007,
+   "rotations": 3981565.0,
+   "ands": 6101612.0,
+   "T_step": 50335.89430159145,
+   "T_prep": 54255103.86344414,
+   "T_filter": 69450519.26092495,
+   "T_evolution": 3409518.4127904214,
+   "T_shot": 127115221.41827115,
+   "T_expected": 249606718.0435407,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 54.25510386344414,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 69.45051926092495,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 3.4095184127904212,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 20.122647983241524,
+   "campaign_yr": 1.2932669398560623,
+   "eps_l": 7.866878481134149e-10,
+   "filter_cycles": 12,
+   "filter_steps": 1379
+  },
+  "and kinetic layer built": {
+   "c_T": 25.47540085135591,
+   "rotations": 3316405.0,
+   "ands": 6382136.0,
+   "T_step": 39268.38591343626,
+   "T_prep": 53936204.71124575,
+   "T_filter": 54188302.82311563,
+   "T_evolution": 2667874.799877057,
+   "T_shot": 110792461.760441,
+   "T_expected": 227915960.691043,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 53.93620471124575,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 54.18830282311563,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 2.667874799877057,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 18.391923291288645,
+   "campaign_yr": 1.181847367932062,
+   "eps_l": 9.025884831065781e-10,
+   "filter_cycles": 12,
+   "filter_steps": 1379
+  },
+  "and one rotation per controlled phase": {
+   "c_T": 25.307807116123342,
+   "rotations": 2709737.0,
+   "ands": 6382136.0,
+   "T_step": 28523.97118165568,
+   "T_prep": 53583746.37117743,
+   "T_filter": 39361572.460420795,
+   "T_evolution": 1937818.5764031475,
+   "T_shot": 94883216.33142272,
+   "T_expected": 206712662.91456202,
+   "layers_shot": 0.0,
+   "T_per_layer": null,
+   "segments": {
+    "prep": {
+     "T_s": 53.583746371177426,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 39.361572460420795,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "evolution": {
+     "T_s": 1.9378185764031475,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 16.69989424710567,
+   "campaign_yr": 1.0729210236174538,
+   "eps_l": 1.0539271734919336e-09,
+   "filter_cycles": 12,
+   "filter_steps": 1379
+  },
+  "and half the filter steps": {
+   "c_T": 25.217572040386877,
+   "rotations": 2430448.0,
+   "ands": 3480238.0,
+   "T_step": 28486.1626849221,
+   "T_prep": 53393977.314679705,
+   "T_filter": 20317707.93974469,
+   "T_evolution": 1935224.2759898144,
+   "T_shot": 75646925.5304142,
+   "T_expected": 181164858.0105338,
+   "layers_shot": 308.0,
+   "T_per_layer": 245606.90107277335,
+   "segments": {
+    "prep": {
+     "T_s": 53.3939773146797,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 20.317707939744686,
+     "depth_s": 0.003,
+     "layers": 300.0
+    },
+    "evolution": {
+     "T_s": 1.9352242759898144,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 14.626607088724473,
+   "campaign_yr": 0.9398155353315083,
+   "eps_l": 1.32193078963658e-09,
+   "filter_cycles": 12,
+   "filter_steps": 1379
+  },
+  "and reference by table lookup": {
+   "c_T": 23.566660557857436,
+   "rotations": 332188.0,
+   "ands": 4763358.0,
+   "T_step": 27794.430773742264,
+   "T_prep": 5558491.437393253,
+   "T_filter": 19824207.573918093,
+   "T_evolution": 1888222.8260822012,
+   "T_shot": 27270937.837393545,
+   "T_expected": 43797116.38371843,
+   "layers_shot": 308.0,
+   "T_per_layer": 88542.00596556345,
+   "segments": {
+    "prep": {
+     "T_s": 5.558491437393252,
+     "depth_s": 0.0,
+     "layers": 0.0
+    },
+    "filter": {
+     "T_s": 19.82420757391809,
+     "depth_s": 0.003,
+     "layers": 300.0
+    },
+    "evolution": {
+     "T_s": 1.8882228260822012,
+     "depth_s": 0.0,
+     "layers": 0.0
+    }
+   },
+   "first_d": 3.480049909443104,
+   "campaign_yr": 0.224190556989914,
+   "eps_l": 3.6669072620920774e-09,
+   "filter_cycles": 12,
+   "filter_steps": 1379
+  }
+ }
+}
