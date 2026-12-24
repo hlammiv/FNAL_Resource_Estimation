@@ -1,0 +1,116 @@
+{
+ "L4": {
+  "uniform": {
+   "overlap2_first": 0.5456280729658971,
+   "overlap2": 0.5456280729658971,
+   "iterations": 1,
+   "zero_momentum_weight": 1.0,
+   "overlap2_after_P0_projection": 0.5456280729658971,
+   "central_density": 0.015625,
+   "rms_sites": 2.1213203435596424
+  },
+  "gauss b2=0.7": {
+   "overlap2_first": 0.03596170407253413,
+   "overlap2": 0.5456280391617243,
+   "iterations": 9,
+   "zero_momentum_weight": 0.9999999860948312,
+   "overlap2_after_P0_projection": 0.5456280467487744,
+   "central_density": 0.015629533342297428,
+   "rms_sites": 2.121252291354246
+  },
+  "gauss b2=1.5": {
+   "overlap2_first": 0.16862462621482535,
+   "overlap2": 0.5456280476319476,
+   "iterations": 8,
+   "zero_momentum_weight": 0.9999999410649957,
+   "overlap2_after_P0_projection": 0.5456280797885409,
+   "central_density": 0.01563435063378078,
+   "rms_sites": 2.1211802015949255
+  },
+  "gauss b2=3": {
+   "overlap2_first": 0.3622347464041353,
+   "overlap2": 0.545628019627607,
+   "iterations": 8,
+   "zero_momentum_weight": 0.9999999812733342,
+   "overlap2_after_P0_projection": 0.5456280298454007,
+   "central_density": 0.015630252889508364,
+   "rms_sites": 2.1212413217120862
+  }
+ },
+ "L6": {
+  "uniform": {
+   "overlap2_first": 0.27087781499961094,
+   "overlap2": 0.27087781499961094,
+   "iterations": 1,
+   "zero_momentum_weight": 1.0,
+   "overlap2_after_P0_projection": 0.27087781499961094,
+   "central_density": 0.004629629629629629,
+   "rms_sites": 3.082207001484488
+  },
+  "gauss b2=0.7": {
+   "overlap2_first": 0.0071805009804936796,
+   "overlap2": 0.27087772631027074,
+   "iterations": 11,
+   "zero_momentum_weight": 0.9999998250593778,
+   "overlap2_after_P0_projection": 0.27087777369779703,
+   "central_density": 0.004634390118980533,
+   "rms_sites": 3.081874601985612
+  },
+  "gauss b2=1.5": {
+   "overlap2_first": 0.0317236545628931,
+   "overlap2": 0.2708777708643516,
+   "iterations": 11,
+   "zero_momentum_weight": 0.9999999177253043,
+   "overlap2_after_P0_projection": 0.2708777931507396,
+   "central_density": 0.0046328924741228196,
+   "rms_sites": 3.0819790491930976
+  },
+  "gauss b2=3": {
+   "overlap2_first": 0.09855443682768258,
+   "overlap2": 0.27087772747784666,
+   "iterations": 10,
+   "zero_momentum_weight": 0.9999998266313377,
+   "overlap2_after_P0_projection": 0.27087777443956407,
+   "central_density": 0.004634366499922318,
+   "rms_sites": 3.081876108767952
+  }
+ },
+ "L8": {
+  "uniform": {
+   "overlap2_first": 0.056897859462967645,
+   "overlap2": 0.056897859462967645,
+   "iterations": 1,
+   "zero_momentum_weight": 0.9999999999999999,
+   "overlap2_after_P0_projection": 0.05689785946296765,
+   "central_density": 0.0019531249999999996,
+   "rms_sites": 4.0620192023179795
+  },
+  "gauss b2=0.7": {
+   "overlap2_first": 0.003849313715890952,
+   "overlap2": 0.05689784089833722,
+   "iterations": 20,
+   "zero_momentum_weight": 0.9999984416351995,
+   "overlap2_after_P0_projection": 0.05689792956606788,
+   "central_density": 0.0019591124213788457,
+   "rms_sites": 4.060734022941316
+  },
+  "gauss b2=1.5": {
+   "overlap2_first": 0.010513812603372218,
+   "overlap2": 0.05689785036035091,
+   "iterations": 20,
+   "zero_momentum_weight": 0.9999990030683623,
+   "overlap2_after_P0_projection": 0.0568979070836746,
+   "central_density": 0.0019579116957774167,
+   "rms_sites": 4.060991293943078
+  },
+  "gauss b2=3": {
+   "overlap2_first": 0.020543568149719065,
+   "overlap2": 0.05689785145015536,
+   "iterations": 19,
+   "zero_momentum_weight": 0.9999989818936245,
+   "overlap2_after_P0_projection": 0.05689790937827965,
+   "central_density": 0.0019579621836165197,
+   "rms_sites": 4.060980436659275
+  }
+ }
+}

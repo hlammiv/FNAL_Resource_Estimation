@@ -1,0 +1,61 @@
+{
+ "A": 12,
+ "w_T": [
+  0.95,
+  0.02
+ ],
+ "refs": {
+  "hub_clusters": {
+   "overlap2": 0.20763904935831023,
+   "err": 0.008972975603492712,
+   "overlap2_with_trial": 0.21824622495171647,
+   "err_trial": 0.007421500459260724,
+   "antisymmetrization_weight": [
+    0.0018855938299151345,
+    4.446983568737023e-05
+   ],
+   "dilute_value": 0.004629629629629629,
+   "zero_momentum_weight": 1.0
+  },
+  "hf_det": {
+   "overlap2": 3.883926614285552e-05,
+   "err": 2.9077961326135774e-05,
+   "overlap2_with_trial": 4.818440025275214e-06,
+   "err_trial": 1.2569499355199179e-06,
+   "zero_momentum_weight": 0.005333559442904321,
+   "overlap2_after_P0": 0.007282053675154336
+  },
+  "planewave_det": {
+   "overlap2": 1.4570390400894566e-07,
+   "err": 3.685028238819042e-07,
+   "overlap2_with_trial": 9.074840492979767e-07,
+   "err_trial": 1.7400555993102816e-06,
+   "zero_momentum_weight": 1.0000000000000056,
+   "overlap2_after_P0": 1.4570390400894484e-07
+  },
+  "brink_det_b2_0.5": {
+   "overlap2": 4.391262608079007e-08,
+   "err": 4.309831359062798e-08,
+   "overlap2_with_trial": 8.089410916161396e-08,
+   "err_trial": 5.147903979046638e-08,
+   "zero_momentum_weight": 0.001973764760591475,
+   "overlap2_after_P0": 2.2248155888461015e-05
+  },
+  "brink_det_b2_0.8": {
+   "overlap2": 1.451293277696091e-06,
+   "err": 1.3149649244774874e-06,
+   "overlap2_with_trial": 2.824907722443335e-06,
+   "err_trial": 1.629543825389565e-06,
+   "zero_momentum_weight": 0.0022365407934519525,
+   "overlap2_after_P0": 0.0006489008749337927
+  },
+  "brink_det_b2_1.2": {
+   "overlap2": 7.913358636582534e-06,
+   "err": 5.094883385399568e-06,
+   "overlap2_with_trial": 6.5395025613953045e-06,
+   "err_trial": 2.7550418630903642e-06,
+   "zero_momentum_weight": 0.0030794024242148848,
+   "overlap2_after_P0": 0.0025697708666966774
+  }
+ }
+}

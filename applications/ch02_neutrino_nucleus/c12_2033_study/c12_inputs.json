@@ -1,0 +1,23 @@
+{
+ "_note": "[central, unfavorable, favorable]; sources in README.md",
+ "NA": 0.00189,
+ "gamma2": [
+  0.2,
+  0.1,
+  0.21
+ ],
+ "gap": [
+  3.5,
+  2.5,
+  3.8
+ ],
+ "dt": [
+  0.004,
+  0.0025,
+  0.005
+ ],
+ "determinant": {
+  "g2_after_P0": 0.0073,
+  "w0": 0.0053
+ }
+}

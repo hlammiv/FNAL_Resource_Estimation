@@ -2,7 +2,9 @@
 
 Run from anywhere:  python3 scoping.py            (writes results.json, prints the tables of README.md)
 
-Conventions (imported from estimates/common.py, never copied): 7 T per Toffoli; rotations by randomized
+Conventions (imported from estimates/common.py, never copied): 4 T per AND (report convention since 2026-12-20: a
+compute and uncompute pair is one temporary AND with a measured uncompute at 0 T, an in-place Toffoli is one AND, and
+Toffolis taken from published T counts keep the 4 T of their source); rotations by randomized
 repeat-until-success synthesis at eps_syn = 1e-2 per shot, eps_rot = sqrt(eps_syn / N_rot),
 c_T = 1.15 log2(1/eps_rot) + 9.2; 0.1 expected faults per shot; 1 us per T plus 0.1 ms per shot; ONE machine,
 serial shots; 2033 targets 1000 LQ and 1e9 T; five-year window.
@@ -32,7 +34,7 @@ INFID = 1e-3             # Assumed: residual excited-state weight after the filt
 TRITON_REF = dict(steps=100, tau=0.20, bias=0.00731)                 # chapter: measured second-order bias
 SHOTS_FIRST = 2 * math.ceil(2 * math.log(4 / .05) / .05 ** 2)        # 7,012  (chapter Eq. Nshot, m=2)
 SHOTS_PER_EST = math.ceil(2 * math.log(12 / .05) / .02 ** 2)         # 27,404 (m=6)
-CURRENT = dict(lq=908, t_shot=2.07e8, first_d=9.4, campaign_d=250.0)
+CURRENT = dict(lq=909, t_shot=2.07e8, first_d=9.3, campaign_d=250.0)        # chapter 2033 box since 2026-12-20
 
 NUCLEI = {  # A, Z, gap proxy (MeV), overlap^2
     "3H":   dict(A=3, Z=1, gap=None, gamma2=1.0),
@@ -52,21 +54,21 @@ INPUTS = [
     ("system register", "(3m+2) A qubits, m=3", "Cited", "arXiv:2507.22814 Eq. (5)", "Labeled triton: (3m+1) A = 30."),
     ("Lemma 1, Lemma 3, Thm 2-5, App. A, Eqs. (90), (108), (217)", "formulas", "Cited", "arXiv:2507.22814",
      "Implemented in spagnoli_lemmas.py; Table 5 reproduced (README section 2)."),
-    ("7 T/Toffoli, RUS synthesis, eps_syn=1e-2", "common.py", "Cited", "main-overview.tex conventions; estimates/common.py", ""),
+    ("4 T/AND, RUS synthesis, eps_syn=1e-2", "common.py", "Cited", "main-overview.tex conventions; estimates/common.py", ""),
     ("1 us per T, 0.1 ms per shot, 0.1 faults per shot", "report", "Cited", "main-overview.tex", "Serial T count on one machine; no T-depth derived."),
     ("spin-dependent contact, exclusive-pair form", "V_excl", "Computed", "spin_contact_check.py",
      "Equal to the chapter's on-site interaction on antisymmetric states; all terms commute. Circuit is a construction-level count, not compiled."),
-    ("potential layer counts", "P(6(dm-1)+14) Toffoli, P+6A rotations", "Computed", "scoping.py potential_layer",
-     "Three equality sweeps; compute and uncompute both counted at 7 T per Toffoli."),
+    ("potential layer counts", "P(3(dm-1)+9) ANDs, P+6A rotations", "Computed", "scoping.py potential_layer",
+     "Three equality sweeps; compute at 4 T per AND, uncompute measured at 0 T."),
     ("kinetic layer counts (8^3)", "14 rotations + 12 T per coordinate", "Computed", "scoping.py kinetic_layer; Walsh count in spin_contact_check.py",
      "Exact QFT_8 (2 CS + 1 CT each way) and 4 controlled Walsh phases for the hopping dispersion."),
-    ("kinetic layer counts (6^3)", "<= 40 rotations + 16 Toffoli per coordinate", "Computed (bound)", "scoping.py kinetic_layer",
+    ("kinetic layer counts (6^3)", "<= 40 rotations + 16 ANDs per coordinate", "Computed (bound)", "scoping.py kinetic_layer",
      "CRT relabeling, generic two-qubit QFT_3; no circuit constructed."),
     ("generalized alpha_2 for C_t != C_s", "Eq. (217) with C -> Cbar and +|dC| terms", "Computed", "scoping.py alpha2_chapter",
      "Our extension of the paper's semi-norm bound; hopping dispersion uses max single-particle kinetic energy 12 t."),
     ("block-encoding norm", "lambda = A(6t + (3|Cbar|+4D)/2) + |dC| A(A-1)/2", "Computed (bound)", "scoping.py lam_chapter",
      "Paper Eq. (90) form with hopping kinetic LCU and a pair-SWAP LCU. The paper leaves the SWAP block encoding to future work."),
-    ("spin SELECT cost", "2(A-1)(dm+2)+2(dm-1)+5 Toffoli plus a second PREPARE", "Computed (bound)", "scoping.py walk_step",
+    ("spin SELECT cost", "2(A-1)(dm+2)+2(dm-1)+5 ANDs plus a second PREPARE", "Computed (bound)", "scoping.py walk_step",
      "Second swap network and comparator; construction-level, self-inverse property not verified."),
     ("Slater-determinant preparation", "A^2 orbital unitaries, A(A-1)/2 swap+C^kX, A^2-4A+3 rotations", "Cited",
      "arXiv:2509.07279 Sec. 2-3", "Each orbital unitary costed here as a 511-rotation real loader on 9 spatial qubits (Computed)."),
@@ -85,7 +87,7 @@ INPUTS = [
     ("charge-operator LCU norm", "(A/Z)^2 on the correlator, (A/Z)^4 on shots", "Computed", "scoping.py shot_factor",
      "Antisymmetrized registers carry no proton label. Isoscalar density has factor 1."),
     ("qubitized-route extra qubits", "A + 6", "Assumed", "this study", "Second unary register and flags; not laid out."),
-    ("current triton numbers", "908 LQ, 2.07e8 T, 9.4 d, 250 d", "Cited", "app01 2033 box", ""),
+    ("current triton numbers", "909 LQ, 2.07e8 T, 9.3 d, 250 d", "Cited", "app01 2033 box", ""),
 ]
 
 
@@ -95,7 +97,7 @@ INPUTS = [
 @dataclass
 class G:
     rot: float = 0.0     # synthesized rotations
-    tof: float = 0.0     # Toffolis
+    tof: float = 0.0     # ANDs (4 T each; the measured uncompute is free)
     fix: float = 0.0     # exact T gates
 
     def __add__(s, o):
@@ -112,7 +114,7 @@ def c_T(n_rot):
 
 def T_of(g, n_rot_circuit):
     """T count of gate bundle g inside a circuit whose total rotation count is n_rot_circuit."""
-    return g.rot * c_T(n_rot_circuit) + toffoli_t(g.tof, "textbook") + g.fix
+    return g.rot * c_T(n_rot_circuit) + toffoli_t(g.tof, "and") + g.fix
 
 
 # ----------------------------------------------------------------------------------------------
@@ -133,15 +135,17 @@ def kinetic_layer(A, L=8):
 
 def potential_layer(A, dm=9, store_flags=False, labeled_triton=False):
     """Controlled exp(-i V dt), V = sum_i g(n_i) + dC sum_{i<j} e_ij SWAP_ij (spin_contact_check.py).
-    Per pair, one equality flag costs (dm-1) Toffolis to compute and the same to uncompute (as in Lemma 3)."""
+    Per pair, one equality flag costs (dm-1) ANDs. Its ladder is held while the flag is used, so the uncompute is
+    measured and free. Holding all three triton flags at once needs two more ladders than the register below lists
+    (VERIFICATION.md section 1): 16 more qubits, or 21 more ANDs per layer, which is 0.03% of the shot."""
     P = A * (A - 1) // 2
     if labeled_triton:
         # three flags kept; diagonal: 3 controlled pair phases + 1 triple phase; spin: 3 exclusive-pair phases
-        return G(rot=6 + 1 + 3, tof=3 * 2 * (dm - 1) + 2 + 3 * 4)
+        return G(rot=6 + 1 + 3, tof=3 * (dm - 1) + 1 + 3 * 2)
     sweeps = 1 if store_flags else 3
-    tof = P * (sweeps * 2 * (dm - 1)      # equality flags, compute + uncompute
-               + 2 * 2                    # counter increments (compute sweep and uncompute sweep, 2 counters)
-               + 2 * 5)                   # AND of (flag, n_lo, not n_hi, s_i, s_j, control), compute + uncompute
+    tof = P * (sweeps * (dm - 1)          # equality flags, uncompute measured
+               + 2 * 2                    # counter increments in place (compute sweep and uncompute sweep, 2 counters)
+               + 5)                       # AND of (flag, n_lo, not n_hi, s_i, s_j, control), uncompute measured
     rot = P + 6 * A                       # one singlet phase per pair; 3 Walsh phases per counter, controlled
     return G(rot=rot, tof=tof)
 
@@ -300,7 +304,7 @@ def instance(nuc, route, L=8, steps="calibrated", encoding="labeled", gap=None, 
             evol[tau] = pf_evolution(A, stepf(A, tau), L, **kw)
         out["steps"] = {str(t): stepf(A, t) for t in TAUS}
         g1 = pf_evolution(A, 1, L, **kw) + (-1) * pf_evolution(A, 0, L, **kw)
-        out["per_step"] = dict(rot=g1.rot, toffoli=g1.tof, fixed_T=g1.fix)
+        out["per_step"] = dict(rot=g1.rot, ands=g1.tof, fixed_T=g1.fix)
         if not triton:
             ncyc, tf = rodeo(gap, gamma2)
             dt = TAUS[-1] / stepf(A, TAUS[-1])
@@ -325,7 +329,7 @@ def instance(nuc, route, L=8, steps="calibrated", encoding="labeled", gap=None, 
             evol[tau] = Q * w + G(rot=3)
         out["lambda_MeV"] = lam
         out["walk_queries"] = {str(t): Q_evol(lam, t) for t in TAUS}
-        out["per_step"] = dict(rot=w.rot, toffoli=w.tof, fixed_T=0)
+        out["per_step"] = dict(rot=w.rot, ands=w.tof, fixed_T=0)
         tmax = TAUS[-1]
         if not triton:
             deg = filter_degree(lam, gap, gamma2)
@@ -346,11 +350,11 @@ def instance(nuc, route, L=8, steps="calibrated", encoding="labeled", gap=None, 
     T = lambda g: T_of(g, n_rot)          # one synthesis tolerance, set by the deepest circuit  # noqa: E731
     out["c_T"] = c_T(n_rot)
     out["rotations_deepest"] = n_rot
-    out["toffolis_deepest"] = deepest.tof
+    out["ands_deepest"] = deepest.tof
     out["T_prep_deterministic"] = T(prep_det)
     out["T_filter_per_attempt"] = T(filt)
     out["T_evolution"] = {str(t): T(evol[t]) for t in TAUS}
-    out["T_per_step"] = T(G(**{k: v for k, v in zip(("rot", "tof", "fix"), (out["per_step"]["rot"], out["per_step"]["toffoli"], out["per_step"]["fixed_T"]))}))
+    out["T_per_step"] = T(G(**{k: v for k, v in zip(("rot", "tof", "fix"), (out["per_step"]["rot"], out["per_step"]["ands"], out["per_step"]["fixed_T"]))}))
     out["T_deepest_circuit"] = T(deepest)
     out["attempts_per_accepted_shot"] = attempts
     T_fail = 0.0 if fail_g is None else T(fail_g)
@@ -381,7 +385,8 @@ def instance(nuc, route, L=8, steps="calibrated", encoding="labeled", gap=None, 
 # ----------------------------------------------------------------------------------------------
 def su4_converted(A, tau, eps, m=3, d=3):
     """Lemma 1, Lemma 3, Thm 2 and Thm 5 of arXiv:2507.22814 with the paper's couplings and q^2 dispersion.
-    Conversion: Toffoli-derived T counts x 7/4; T_ROT -> report c_T. Uncontrolled, as published."""
+    Conversion: Toffoli-derived T counts keep the 4 T of the source (no compute/uncompute split is printed
+    there); T_ROT -> report c_T. Uncontrolled, as published."""
     # --- PF2 ---
     r = math.ceil(math.sqrt(4 * tau ** 3 * sp.alpha2(A, m, d) / eps))
     gam = sp.Gamma(A)
@@ -390,7 +395,7 @@ def su4_converted(A, tau, eps, m=3, d=3):
     tofT = sp.T_kin(A, m, bd, eps / (4 * r) / (3 * d * A), d) / 4
     nrot = r * gam
     ct = c_T(nrot)
-    TV, TT = 7 * tofV + gam * ct, 7 * tofT
+    TV, TT = toffoli_t(tofV, "and") + gam * ct, toffoli_t(tofT, "and")
     pf = dict(steps=r, T_V_step=TV, T_T_step=TT, T_step=TV + TT, T_total=r * TV + (r + 1) * TT,
               T_paper_convention=sp.pf2(A, m, tau, eps, d)["T"],
               qubits=(d * m + 2) * A + sp.pf2(A, m, tau, eps, d)["ancilla"])
@@ -400,7 +405,7 @@ def su4_converted(A, tau, eps, m=3, d=3):
     e = eps / (4 * sp.lam_H(A, m) * tau)
     tof = (Q * sp.T_sel(A, m, e, d) + 2 * (Q + 1) * (sp.T_prep(A, m, e) - 4 * sp.T_ROT(e / 32)) + 2 * Q * sp.T_MCX(A + 2 * m + 10)) / 4
     nrot = 2 * (Q + 1) * 4 + 3 * (Q + 1)
-    Tg = 7 * tof + nrot * c_T(nrot)
+    Tg = toffoli_t(tof, "and") + nrot * c_T(nrot)
     gq = dict(Q=Q, lambda_MeV=sp.lam_H(A, m), T_step=Tg / Q, T_total=Tg, T_paper_convention=g["T"],
               qubits=(d * m + 2) * A + g["ancilla"])
     return dict(A=A, tau=tau, eps=eps, PF2=pf, GQSP=gq)
@@ -416,7 +421,7 @@ def days(x):
 
 
 def main():
-    res = dict(conventions=dict(T_per_toffoli=7, eps_syn=EPS_SYN, t_gate_s=T_GATE_S, shot_overhead_s=T0_S,
+    res = dict(conventions=dict(T_per_and=toffoli_t(1, "and"), eps_syn=EPS_SYN, t_gate_s=T_GATE_S, shot_overhead_s=T0_S,
                                 faults_per_shot=FAULTS, target_LQ=RFI_LQ_2033, target_T=RFI_T_2033, window_yr=WINDOW_YR),
                current_triton=CURRENT, inputs=[dict(zip(("name", "value", "tag", "source", "note"), i)) for i in INPUTS])
 
@@ -463,7 +468,7 @@ def main():
     print(hdr)
     for c in tritons + c12_6 + cases + eq5:
         print(row(c))
-    print(f"| 3H 6^3 occupation (current) | PF2 | charge | 908 | 1.7e6 | 1.8e8 | none | 2.07e8 | 2.07e8 | 1.64e+05 | 9.4 d | 250.0 d | 4.8e-10 | yes | yes |")
+    print(f"| 3H 6^3 occupation (current) | PF2 | charge | 909 | 1.8e6 | 1.8e8 | none | 2.07e8 | 2.07e8 | 1.64e+05 | 9.3 d | 250.0 d | 4.8e-10 | yes | yes |")
 
     # registers
     print("\n== Registers ==")

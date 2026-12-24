@@ -1,0 +1,17 @@
+hub preparation {'rounds': 18, 'rotations': 171313.0, 'ands': 7901, 'T': 4225495.151509417}
+yesterday (all assumed)                                    PF2  g2 0.1 gap 4.44 dt None LQ 160 T/shot 2e+08 (filter 1.95e+08, evol 5.16e+06) E[T] 4.62e+08 first 37.3 d campaign 2.40 yr
+yesterday, GQSP                                            GQSP g2 0.1 gap 4.44 dt None LQ 223 T/shot 1.09e+08 (filter 9.72e+07, evol 1.17e+07) E[T] 9.93e+08 first 80.1 d campaign 5.15 yr
+computed overlap, best determinant, P measured             PF2  g2 0.0073 gap 4.44 dt None LQ 160 T/shot 2.59e+08 (filter 2.54e+08, evol 5.23e+06) E[T] 1.69e+10 first 1368.9 d campaign 87.88 yr
+computed overlap, hub reference only                       PF2  g2 0.2 gap 4.44 dt None LQ 160 T/shot 1.9e+08 (filter 1.81e+08, evol 5.15e+06) E[T] 3.2e+08 first 25.8 d campaign 1.66 yr
+computed gap only                                          PF2  g2 0.1 gap 3.5 dt None LQ 160 T/shot 2.54e+08 (filter 2.48e+08, evol 5.18e+06) E[T] 5.85e+08 first 47.3 d campaign 3.04 yr
+computed step only                                         PF2  g2 0.1 gap 4.44 dt 0.004 LQ 160 T/shot 4.9e+07 (filter 4.73e+07, evol 1.26e+06) E[T] 1.19e+08 first 9.6 d campaign 0.62 yr
+all computed, central, PF2                                 PF2  g2 0.2 gap 3.5 dt 0.004 LQ 160 T/shot 6.16e+07 (filter 5.6e+07, evol 1.27e+06) E[T] 1.14e+08 first 9.2 d campaign 0.59 yr
+all computed, unfavorable ends, PF2                        PF2  g2 0.1 gap 2.5 dt 0.0025 LQ 160 T/shot 1.44e+08 (filter 1.37e+08, evol 2.06e+06) E[T] 3.62e+08 first 29.3 d campaign 1.88 yr
+all computed, favorable ends, PF2                          PF2  g2 0.21 gap 3.8 dt 0.005 LQ 160 T/shot 4.63e+07 (filter 4.11e+07, evol 1.01e+06) E[T] 8.64e+07 first 7.0 d campaign 0.45 yr
+all computed, central, GQSP                                GQSP g2 0.2 gap 3.5 dt None LQ 224 T/shot 1.3e+08 (filter 1.14e+08, evol 1.17e+07) E[T] 6.02e+08 first 48.4 d campaign 3.11 yr
+all computed, unfavorable ends, GQSP                       GQSP g2 0.1 gap 2.5 dt None LQ 224 T/shot 1.89e+08 (filter 1.73e+08, evol 1.17e+07) E[T] 1.78e+09 first 144.3 d campaign 9.27 yr
+all computed, favorable ends, GQSP                         GQSP g2 0.21 gap 3.8 dt None LQ 223 T/shot 1.2e+08 (filter 1.04e+08, evol 1.17e+07) E[T] 5.28e+08 first 42.4 d campaign 2.73 yr
+all computed, overlap 10 times smaller                     PF2  g2 0.02 gap 3.5 dt 0.004 LQ 160 T/shot 7.48e+07 (filter 6.92e+07, evol 1.27e+06) E[T] 7.15e+08 first 58.0 d campaign 3.72 yr
+all computed, chapter step rule kept (0.001)               PF2  g2 0.2 gap 3.5 dt 0.001 LQ 160 T/shot 2.4e+08 (filter 2.3e+08, evol 5.18e+06) E[T] 4.01e+08 first 32.3 d campaign 2.08 yr
+all computed, rigorous step bound                          PF2  g2 0.2 gap 3.5 dt 1.8465515649524514e-05 LQ 160 T/shot 1.38e+10 (filter 1.35e+10, evol 3.02e+08) E[T] 2.22e+10 first 1789.3 d campaign 115.01 yr
+five-year thresholds {'gamma2': 0.014638347532035892, 'gap': 0.3553045141894047, 'dt': 0.0004098360655729307}
