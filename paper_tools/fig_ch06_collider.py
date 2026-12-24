@@ -5,14 +5,24 @@ Three panels in one row at text width (layout since 2026-10-12, author decision)
 (a) the featured route (inject a colour-singlet pair, evolve, count by species),
 (b) the fragmentation instance (the same source on the vacuum, shower, a hadron h
 at momentum fraction z, D(z)), (c) the light-cone obstruction that applies to (b) only.
+
+Labels carry no background patch and none may touch a line, a shape or another label:
+labelcheck.check() fails the build when one does (card MD1223-52, 2026-12-23).
+
+Usage: fig_ch06_collider.py [OUT.pdf]   (default: ch06_collider.pdf in FNALFIG_DIR)
 """
+
+import sys
 
 import numpy as np
 from matplotlib.patches import Circle
 
 import cartoon as ct
 import fnalfig as ff
+import labelcheck
 import matplotlib.pyplot as plt
+
+DASH = "\u2013"   # en dash: "--" outside math mode prints as two hyphens
 
 
 def caption(ax, s):
@@ -23,38 +33,34 @@ def caption(ax, s):
 
 
 def lightcone(ax):
+    """Coordinates are inches on the panel, so label sizes can be read off directly."""
     ff.blank(ax)
     ax.set_aspect("auto")
-    ax.set_xlim(-1.15, 1.55)
-    ax.set_ylim(-0.30, 1.65)
+    ax.set_xlim(0, 1.58)
+    ax.set_ylim(0, 1.32)
+    x0, y0 = 0.48, 0.70      # the apex
 
-    # light cone
-    ax.plot([-1.05, 1.05], [1.05, 1.05], color="none")
-    for s in (-1, 1):
-        ax.plot([0, s * 1.05], [0, 1.05], color=ff.GREY, lw=0.7, ls=(0, (3, 2)))
-    ct.txt(ax, (0.80, 1.16), "light cone", size=7, color=ff.GREY)
+    # light cone, labelled above its opening
+    for sgn in (-1, 1):
+        ax.plot([x0, x0 + sgn * 0.45], [y0, y0 + 0.45], color=ff.GREY, lw=0.7, ls=(0, (3, 2)))
+    ct.txt(ax, (x0, 1.245), "light cone", size=7, color=ff.GREY)
 
-    # the light-cone separation (what is wanted)
-    ct.arrow(ax, (0, 0), (0.82, 0.82), color=ff.ORANGE, lw=1.3, style="-|>")
-    ct.txt(ax, (0.55, 0.40), "light-cone\nseparation", size=7, color=ff.ORANGE, ha="left",
-           bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none"))
+    # the light-cone separation (what is wanted), label in the open wedge right of the arrow
+    ct.arrow(ax, (x0, y0), (x0 + 0.37, y0 + 0.37), color=ff.ORANGE, lw=1.3, style="-|>")
+    ct.txt(ax, (1.53, 0.925), "light-cone\nseparation", size=7, color=ff.ORANGE, ha="right",
+           linespacing=1.1)
 
-    # the equal-time surrogate in a boosted frame (what is computed)
-    ct.arrow(ax, (0, 0), (0.92, 0.0), color=ff.BLUE, lw=1.3, style="-|>")
-    ct.txt(ax, (0.46, -0.19), r"equal-time, boost $P$", size=7, color=ff.BLUE)
+    # the equal-time surrogate in a boosted frame (what is computed), label below its arrow
+    ct.arrow(ax, (x0, y0), (1.30, y0), color=ff.BLUE, lw=1.3, style="-|>")
+    ct.txt(ax, (0.55, 0.565), r"equal-time, boost $P$", size=7, color=ff.BLUE, ha="left")
 
-    ax.plot([0], [0], "o", ms=3.2, color=ff.INK, zorder=6)
+    ax.plot([x0], [y0], "o", ms=3.2, color=ff.INK, zorder=6)
 
-    # matching, and where it fails
-    # Set below the left cone line, which owns the upper-left corner.
-    bb = dict(boxstyle="round,pad=0.12", fc="white", ec="none")
-    ct.txt(ax, (-1.10, 0.52), "LaMET matching", size=7, color=ff.INK,
-           ha="left", bbox=bb)
-    ct.txt(ax, (-1.10, 0.34), r"needs large $zP$", size=7,
-           color=ff.MIDGREY, ha="left", bbox=bb)
-    ct.txt(ax, (-1.10, 0.17), r"breaks down as $z\to 0$", size=7,
-           color=ff.ORANGE, ha="left", bbox=bb)
-    ct.arrow(ax, (-0.44, 0.60), (-0.10, 0.86), color=ff.MIDGREY, lw=0.7, mut=6)
+    # matching, and where it fails: below the apex, where nothing is drawn. It is the
+    # equal-time separation that is matched, so the block sits under that label.
+    ct.txt(ax, (0.06, 0.405), "LaMET matching", size=7, color=ff.INK, ha="left")
+    ct.txt(ax, (0.06, 0.280), r"needs large $zP$", size=7, color=ff.MIDGREY, ha="left")
+    ct.txt(ax, (0.06, 0.155), r"breaks down as $z\to 0$", size=7, color=ff.ORANGE, ha="left")
 
     caption(ax, "(c)  light-cone obstruction,\n(b) only")
 
@@ -73,7 +79,7 @@ def fragmentation(ax):
     for x, lab in ((0.40, r"$\bar q$"), (1.00, r"$q$")):
         ax.add_patch(Circle((x, y0), 0.085, facecolor=ff.BLUE, edgecolor="white", lw=0.5, zorder=5))
         ct.txt(ax, (x, y0 + 0.30), lab, size=7.4, color=ff.BLUE)
-    ct.txt(ax, (0.72, 0.90), "source on\nthe vacuum", size=7, color=ff.ORANGE)
+    ct.txt(ax, (0.80, 0.90), "source on\nthe vacuum", size=7, color=ff.ORANGE)
 
     # the quark line leaves the source and ends where the shower starts
     ct.arrow(ax, (1.10, y0), (2.30, y0), color=ff.INK, lw=1.0)
@@ -105,7 +111,8 @@ def fragmentation(ax):
         ct.box(ax, (x0 + i * 0.26, 0.16), 0.21, h, color=ff.BLUE, fc=ff.BLUE,
                lw=0, r=0.03, alpha=0.28 + 0.11 * i, z=3)
     ax.plot([x0 - 0.06, x0 + 5 * 0.26], [0.16, 0.16], color=ff.INK, lw=0.7)
-    ct.txt(ax, (6.0, -0.10), r"momentum fraction $z$ of $h$", size=7, ha="right")
+    # axis label under the bars only, on two lines
+    ct.txt(ax, (x0 + 0.62, -0.22), "momentum\n" r"fraction $z$ of $h$", size=7, linespacing=1.1)
     ct.txt(ax, (x0 + 0.62, 1.76), r"$D^h_q(z)$", size=7.6, color=ff.BLUE)
     ct.arrow(ax, (4.30, 1.20), (4.62, 1.20), color=ff.GREY, lw=0.7, mut=6)
 
@@ -127,39 +134,42 @@ def featured(ax):
     for x, lab in ((0.58, r"$q$"), (1.42, r"$\bar q$")):
         ax.add_patch(Circle((x, ax_y), 0.085, facecolor=ff.BLUE, edgecolor="white", lw=0.5, zorder=5))
         ct.txt(ax, (x, ax_y + 0.30), lab, size=7.4, color=ff.BLUE)
-    ct.arrow(ax, (0.50, ax_y - 0.26), (0.18, ax_y - 0.26), color=ff.MIDGREY, lw=0.7, mut=5)
-    ct.arrow(ax, (1.50, ax_y - 0.26), (1.82, ax_y - 0.26), color=ff.MIDGREY, lw=0.7, mut=5)
-    ct.txt(ax, (1.62, 0.62), "color-singlet source,\n" r"$P\!\sim\!1.5$--$3.1$ GeV", size=7, color=ff.MIDGREY)
+    # short motion arrows under each quark, clear of the time label to their right
+    ct.arrow(ax, (0.68, ax_y - 0.26), (0.38, ax_y - 0.26), color=ff.MIDGREY, lw=0.7, mut=5)
+    ct.arrow(ax, (1.32, ax_y - 0.26), (1.62, ax_y - 0.26), color=ff.MIDGREY, lw=0.7, mut=5)
+    ct.txt(ax, (1.62, 0.60), "color-singlet source,\n" rf"$P\!\sim\!1.5${DASH}$3.1$ GeV", size=7, color=ff.MIDGREY)
     ct.txt(ax, (1.00, 2.20), "injected into\nthe vacuum", size=7, color=ff.ORANGE)
 
     # real-time evolution across the window
     ct.arrow(ax, (1.95, ax_y), (3.05, ax_y), color=ff.INK, lw=1.0)
     ct.txt(ax, (2.50, ax_y + 0.24), r"evolve $e^{-iHt}$", size=7)
-    ct.txt(ax, (2.50, ax_y - 0.26), r"$t = 30$--$50\,a$", size=7, color=ff.MIDGREY)
+    ct.txt(ax, (2.54, ax_y - 0.26), rf"$t = 30${DASH}$50\,a$", size=7, color=ff.MIDGREY)
 
     # the hadrons that come out: mesons (2 quarks), a baryon pair (3), a kaon pair marked s
-    had = [((3.42, 2.02), 0.19, 2, "M"), ((3.46, 1.14), 0.20, 2, "M"), ((3.92, 1.66), 0.22, 3, "B"),
-           ((3.90, 0.78), 0.22, 3, r"$\bar B$"), ((3.40, 0.44), 0.17, 2, "K")]
+    # two columns, so that each label has a clear slot to the right of its hadron
+    had = [((3.40, 2.08), 0.19, 2, "M"), ((3.40, 1.26), 0.20, 2, "M"), ((3.98, 1.67), 0.22, 3, "B"),
+           ((3.98, 0.85), 0.22, 3, r"$\bar B$"), ((3.40, 0.44), 0.17, 2, "K")]
     for n, (xy, r, nq, lab) in enumerate(had):
         ct.hadron(ax, xy, r=r, quarks=nq, color=ff.BLUE, seed=n + 11, z=4, alpha=0.16, lw=0.7)
-        ct.txt(ax, (xy[0] + r + 0.17, xy[1]), lab, size=7, color=ff.BLUE)
-    ct.txt(ax, (3.62, -0.24), "hadrons", size=7, color=ff.BLUE)
+        ct.txt(ax, (xy[0] + r + 0.20, xy[1]), lab, size=7, color=ff.BLUE)
+    ct.txt(ax, (3.40, 2.60), "hadrons", size=7, color=ff.BLUE)
 
     # the species tally: N_h = U Pi_h U^dagger, three bars
     x0 = 4.85
-    ct.arrow(ax, (4.34, 1.20), (4.72, 1.20), color=ff.GREY, lw=0.7, mut=6)
+    ct.arrow(ax, (4.36, 1.26), (4.72, 1.26), color=ff.GREY, lw=0.7, mut=6)
     for i, (lab, h) in enumerate((("M", 1.10), ("B", 0.42), ("K", 0.30))):
         ct.box(ax, (x0 + i * 0.34, 0.16), 0.26, h, color=ff.BLUE, fc=ff.BLUE, lw=0, r=0.03,
                alpha=0.30 + 0.12 * i, z=3)
-        ct.txt(ax, (x0 + i * 0.34 + 0.13, -0.08), lab, size=7)
+        ct.txt(ax, (x0 + i * 0.34 + 0.13, 0.16 + h + 0.17), lab, size=7)
     ax.plot([x0 - 0.06, x0 + 3 * 0.34], [0.16, 0.16], color=ff.INK, lw=0.7)
-    ct.txt(ax, (6.1, 2.55), r"count by species, $\mathcal{N}_h$", size=7, ha="right", color=ff.BLUE)
-    ct.txt(ax, (6.1, 2.22), r"$B/M$, strangeness", size=7, ha="right", color=ff.MIDGREY)
+    # the count label over the tally it describes, what is read off the tally under it
+    ct.txt(ax, (x0 + 0.47, 2.46), "count by\n" r"species, $\mathcal{N}_h$", size=7, color=ff.BLUE, linespacing=1.1)
+    ct.txt(ax, (x0 + 0.45, -0.22), "$B/M$,\nstrangeness", size=7, color=ff.MIDGREY, linespacing=1.1)
 
     caption(ax, "(a)  featured route: evolve a\ncolor-singlet pair, count species")
 
 
-def main():
+def main(out=None):
     # canvas = printed size (full textwidth), so every label prints at >= 7pt
     ff.setup(truetype=True, tight=False)
     W, H = ff.TEXTWIDTH_IN, 1.63
@@ -173,8 +183,13 @@ def main():
     featured(axes[0])
     fragmentation(axes[1])
     lightcone(axes[2])
-    ff.save(fig, "ch06_collider")
+    labelcheck.check(fig)
+    if out:
+        fig.savefig(out)
+        print(f"wrote {out}")
+    else:
+        ff.save(fig, "ch06_collider")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

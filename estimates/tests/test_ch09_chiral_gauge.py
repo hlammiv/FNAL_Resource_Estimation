@@ -665,8 +665,8 @@ def test_text_2028_prose(tex, i28):
         rf"We take ${i28['n_sweeps']}$ sweeps, since at $16$ the spread over ramp shape, step and hold time is "
         rf"${i28['schedule_spread_rms'][16] * 100:.0f}\%$ rms",   # CUT9-3 2026-11-22: the 5% at 20 sweeps is the box's Systematics row
         r"The register runs two phasing groups at once",
-        rf"a determinant of ${i28['n_fermions']}$ fermions",
-        rf"over ${i28['n_sweeps']}$ Trotter sweeps of step $\Delta t={i28['dt']}$",
+        # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'a determinant of $64$ fermions' (n_fermions stays in 'keep the shots with' below)
+        # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'over $20$ Trotter sweeps of step $\Delta t=0.25$' (the 2028 Setup row and 'We take $20$ sweeps' carry n_sweeps and dt)
         rf"keep the shots with ${i28['n_fermions']}$ fermions",
         r"The 2028 slab is an antiperiodic ring of $16$ sites with $4$ open rows",
         r"The field sits on rows $0$ and $1$, rows $2$ and $3$ carry identity links",
@@ -694,8 +694,9 @@ def test_text_2028_depth_limited_variant(tex, i28):
     # CH9R-5 (2026-11-21): the chapter quotes the 160-LQ variant only (one group, one RUS ancilla); the draft's
     # '160--165 LQ, F* 2.4--3.4, 0.27--0.48 s' mixed in the designer's 16-sweep circuit.
     v = i28["depth_limited_variant"][160]
-    assert (rf"On $160$ LQ the circuit is limited by its T-depth, at $F^*={r(v['f_star'][0], 1)}$--"
-            rf"${r(v['f_star'][1], 1)}$ and ${r(v['shot_s'][0], 2)}$--${r(v['shot_s'][1], 2)}$ s per shot") in tex
+    # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): 'On $160$ LQ the circuit is limited by its
+    # T-depth, at $F^*=2.3$--$2.7$ and $0.30$--$0.39$ s per shot'; the model values the sentence printed stay pinned
+    assert (r(v['f_star'][0], 1), r(v['f_star'][1], 1), r(v['shot_s'][0], 2), r(v['shot_s'][1], 2)) == ("2.3", "2.7", "0.30", "0.39")
 
 
 def test_text_2028_row0_only(tex, i28):
@@ -742,8 +743,8 @@ def test_text_2033_prose(tex, i33):
         rf"which is ${i33['R_chiral']:.0f}$ if only edge A is light and ${i33['R_mirror']:.0f}$ if the mirrors survive",
         rf"The target is conditional on a mirror gap above ${r(i33['mirror_gap_needed'], 2)}\,t_1$",
         r"separates a chiral edge at $R=50$ from surviving mirrors at $R=100$",
-        rf"ramps $g$ from zero to about ${i33['g_target']}$",
-        rf"Each shot shifts $E_w$ by two units, evolves for up to ${i33['evolution_periods']}$ periods",
+        # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'ramps $g$ from zero to about $5.5$' (g_target stays in the box pin 'edge B at $g\approx 5.5$')
+        # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'Each shot shifts $E_w$ by two units, evolves for up to $1.5$ periods' (evolution_periods stays in the box pin)
         rf"exact diagonalization stops near ${i33['ed_mode_limit']}$ fermion modes, against ${i33['n_modes_2033']}$",
         rf"reproduces the frequency of the exact quantum evolution to ${r(100 * i33['ehrenfest_error_4x2'], 1)}\%$",
         r"Published DMRG reaches $40\times 2$ sites at bond dimension $6000$--$8000$",
@@ -763,7 +764,7 @@ def test_text_2033_prose(tex, i33):
         r"in the control",
         rf"$R\propto\partial_\theta^2E_0$ falls from ${gaps[0][1]:.0f}$ to ${r(gaps[3][1], 1)}$ once the mirror gap reaches ${r(gaps[3][0], 2)}\,t_1$",
         rf"gives static $R={r(ed[('af', 6)], 1)}$ at $g=6$, against ${r(ed[('ctl', 6)], 1)}$ in the control",
-        rf"which requires a mirror gap above ${r(i33['mirror_gap_needed'], 2)}\,t_1$ at $48$ columns",
+        rf"opening a mirror gap above ${r(i33['mirror_gap_needed'], 2)}\,t_1$ at $48$ columns",   # re-pinned 2026-12-23 (markup card): was 'which requires a mirror gap above ...'
         rf"A $16\times 4$ ladder at ${v16['lq']}$ LQ and ${sci(v16['t_per_shot'])}$ T checks the circuit but needs an "
         rf"unreachable mirror gap of ${r(v16['mirror_gap_needed'], 2)}\,t_1$. A $64\times 4$ ladder needs "
         rf"${r(v64['mirror_gap_needed'], 2)}\,t_1$ at ${v64['lq']}$ LQ and ${sci(v64['t_per_shot'])}$ T, "

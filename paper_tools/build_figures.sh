@@ -18,6 +18,7 @@ FIGS=(
   fig_ch05_measurement
   fig_ch06_collider
   fig_ch07_curved_space
+  fig_ch07_model_circuit
   fig_ch08_baryogenesis
   fig_ch08_nucleation
   fig_ch09_chiral

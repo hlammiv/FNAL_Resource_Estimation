@@ -274,7 +274,7 @@ def test_2028_ancilla_budget_accounting(r28):
     if tex.exists():
         text = tex.read_text()
         # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "so $106$--$133$ of the $\sim 180$ LQ are accounted for"
-        assert r"of which the primitive workspace with reuse ($76$, or $131$ without) and a Hadamard-test qubit are accounted for and the rest is margin" in text   # 2026-12-21 (arXiv:2612.19261 hop registers): was 29--56
+        assert r"which holds the primitive workspace of $76$ with reuse and a Hadamard-test qubit" in text   # re-pinned 2026-12-23 (markup card): was 'of which the primitive workspace with reuse ($76$, or $131$ without) and a Hadamard-test qubit are accounted for and the rest is margin'; the no-reuse $131$ is cut from the chapter and stays pinned on the model above   # 2026-12-21 (arXiv:2612.19261 hop registers): was 29--56
         assert r"$31$--$60$" not in text and r"$108$--$137$" not in text
 
 
@@ -856,14 +856,14 @@ def test_r25_tex_prints_the_new_numbers():
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "a ten-step adiabatic evolution needs $4.2\times 10^{6}$ T"
               r"$\gtrsim 2.4\times 10^{5}$", r"a ten-step evolution with $26\times$", r"$3.2\%$",
               # author ruling 2026-10-05: the QSVT/TPQ headline
-              r"$2.3$--$6.5\times 10^{9}$", r"$d_\beta\geq 46$", r"$2m+1=17$",
+              r"$2.3$--$6.5\times 10^{9}$", r"$d_\beta\geq$ & $46$ & $33$", r"$2m+1$ & \multicolumn{2}{c|}{$17$}",   # re-pinned 2026-12-23 (markup card): the prose '$d_\beta\geq 46$' and '$2m+1=17$' became rows of Table ch10_shot
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "or $510$ block-encoding queries"
               r"first result: $\gtrsim 31$--$62$~d", r"campaign: $\gtrsim 4.0$--$8.0$~yr", r"$0.40$--$0.82$~yr", r"$1.3$--$4.7$~yr",   # card R4-ch10-N03-F: was 0.72--4.7
               r"$17$--$31$", r"$38$--$108$~min", r"\lesssim 1.5\times 10^{-11}$",
               r"$4.4\times 10^{-11}$", r"$230$--$650", r"$23$--$65$ faults", r"a campaign of $26$--$53$~yr", r"$m_q=99$~MeV ($am_q=0.1$)",
-              r"$5.4\times 10^{10}$--$1.5\times 10^{11}$", r"2362--2862", r"counted at 7 T per Toffoli since its source gives no Toffoli count", r"at 7 T per Toffoli without clean ancillas",   # RV1118-10c (was 6.7e10--1.4e11)   # V=4^3 row (staggered ruling 2026-11-13; was the V=3^3 '1.8--3.7e10')
+              r"$5.4\times 10^{10}$--$1.5\times 10^{11}$", r"2362--2862", r"counted at 7 T per Toffoli. It would cost", r"Reference preparation, phases and reflections, at 7 T per Toffoli, add under $10^{-4}$ of the shot",   # re-pinned 2026-12-23 (markup cards): were 'counted at 7 T per Toffoli since its source gives no Toffoli count' and 'at 7 T per Toffoli without clean ancillas'     # RV1118-10c (was 6.7e10--1.4e11)   # V=4^3 row (staggered ruling 2026-11-13; was the V=3^3 '1.8--3.7e10')
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "costs $\sim 8\times 10^{13}$--$4\times 10^{14}$ T per shot" (Gibbs sampler; "four to five orders of magnitude" stays)
-              r"At $20$ assumed sweeps it costs four to five orders of magnitude more T per shot here",
+              r"at $20$ assumed sweeps it costs four to five orders of magnitude more T per shot here",   # re-pinned 2026-12-24 (markup card): the sentence was merged into the one before it, was 'At $20$ ...'
               r"\cite{arxiv_2311_09207,arxiv_2405_20322}", r"lattice cutoff"):
         assert s in tex, s
     # retired numbers: the referee round and the Gibbs-sampler headline (2026-10-04 to 2026-10-05)

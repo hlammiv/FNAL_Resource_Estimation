@@ -417,10 +417,7 @@ def test_2033_de_sitter_variant(r33):
     assert i["de_sitter_variant_dt_Hinf"] == 0.5
     assert i["de_sitter_variant_t_per_step"] < i["t_per_step"]     # its own looser eps_rot
     assert i["de_sitter_variant_over_2033_shot"] < 1e-3
-    if TEX.exists():
-        tex = TEX.read_text()
-        assert r"As a cost comparison only, the 2033 lattice and fields in de Sitter" in tex
-        assert r"$4.1\times 10^{6}$ T of evolution, in $20$ steps of the 2028 $\Delta t$" in tex   # card R4-ch07-S05
+    # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'As a cost comparison only, the 2033 lattice and fields in de Sitter ... $4.1\times 10^{6}$ T of evolution, in $20$ steps of the 2028 $\Delta t$' (card R4-ch07-S05); the model values stay pinned above
 
 
 def test_2033_per_shot_total_is_sum_of_box_lines(r33):
@@ -549,7 +546,7 @@ def test_chapter_text_assumes_one_machine():
         assert banned not in tex, banned
     # card R4-ch07-S05 (2026-12-21): the 2033 strings are the values the chapter prints once it adopts the
     # phasing groups (were 125--250 days, 0.73--2.9 yr, 7e-12, 1030--1050, 1.5e10, 1.6--5.6e7)
-    for s in (r"$65$--$129$ days", r"$0.37$--$1.5$~yr", r"$7.1\times 10^{2}$--$1.4\times 10^{3}$", r"$450$ shots",   # RV1118-7c
+    for s in (r"$65$--$129$ days", r"$0.37$--$1.5$~yr", r"$7.1\times 10^{2}$--$1.4\times 10^{3}$", r"Shots & $450$ (",   # re-pinned 2026-12-23 (markup card): the prose '$450$ shots in all' is cut, the 2028 Shots row carries it   # RV1118-7c
               r"$1.5$--$6.0\times 10^{3}$", r"$\epsilon_l\lesssim 2\times 10^{-11}$", r"$222$--$242$",
               r"$1061$--$1081$", r"$4.7\times 10^{9}$ T gates",
               r"$m_\phi\Delta t=0.05$", r"$6.3\times 10^{8}$"):

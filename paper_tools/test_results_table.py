@@ -225,13 +225,16 @@ def test_hard_operations_bullet(era, target, lo_end, count, fmt):
     assert len(above) == {"Two": 2, "Three": 3, "Five": 5, "Six": 6, "Seven": 7}[count]   # RV1118-8b-mark: Ch. 8's nucleation circuit with the dissipator (13x)
     lo = min(over(ch, era, lo_end) for ch in above)
     hi = max(over(ch, era) for ch in above)
+    # re-pinned 2026-12-23 (markup card): the 2033 sentence lost its comma, 'exceed $10^{9}$ by factors of' (was ', by factors of' in both)
+    sep = {"2028": ",", "2033": ""}[era]
     assert (f"{count} of the nine {era} " in top_line()
-            and f"exceed {target}, by factors of {fmt[0].format(lo)} to {fmt[1].format(hi)}" in top_line())
+            and f"exceed {target}{sep} by factors of {fmt[0].format(lo)} to {fmt[1].format(hi)}" in top_line())
 
 
 def test_co_design_band_in_bullet():
-    assert ("two of those (Chs.~\\ref{ch:collider} and~\\ref{ch:baryogenesis}) reach the "
-            "co-design band, only at their upper ends") in top_line()
+    # re-pinned 2026-12-23 (markup card): its own sentence, was ', and two of those (...) reach the co-design band, only at their upper ends'
+    assert ("Two of those (Chs.~\\ref{ch:collider} and~\\ref{ch:baryogenesis}) reach the "
+            "co-design band only at their upper ends.") in top_line()
     assert [ch for ch in DIGITAL if over(ch, "2033") >= 10] == [6, 8]   # card R4-ch07-S06 (2026-12-22): Ch. 7 with phasing groups is 4.7x (was [6, 7, 8])   # CH91121: Ch. 9 left (0.93x); RV1118-8b-mark: Ch. 8 at 13x   # staggered ruling 2026-11-13: Ch. 5 on 2^3 is 2.5-9.4x (was [5, 6, 7, 9])
     assert over(6, "2033", 0) < 10 <= over(6, "2033", 1)      # "Ch. 6 at its upper end"
     assert over(8, "2033", 0) < 10 <= over(8, "2033", 1)      # RV1118-8b-mark: "Chs. 6 and 8 only at their upper ends"
@@ -253,7 +256,8 @@ def test_machine_time_bullet():
     # T count its schedule was built for puts its floor at 4.7 yr, inside the window, so more factories close its gap only
     assert [ch for ch in misses if x(ch, "2033", "floor_wall_s") <= WINDOW_S] == [10]
     # 2026-12-21: the floor is shots x D_R x t_r in Chs. 5, 6 and 10 alike, the bound of the overview's rule (was D_T)
-    assert ("The depth bound alone (the shots times $(D_T+D_M)\\times 10\\,\\mu$s) exceeds five years at the upper "
+    # re-pinned 2026-12-23 (markup card): two sentences, was 'The depth bound alone (the shots times ...) exceeds five years at the upper ends of ...'
+    assert ("The depth bound is the shots times $(D_T+D_M)\\times 10\\,\\mu$s. Alone it exceeds five years at the upper "
             "ends of Chs.~\\ref{ch:qgp_transport} and~\\ref{ch:collider}, so more factories close only "
             "Ch.~\\ref{ch:finite_density}'s gap.") in text   # VP2-ch1-a 2026-11-15 split;   # re-pinned 2026-11-12 (batch 6): the sentence now continues with Ch. 8's scan  # NUM1117-1 2026-11-17: was 'At the upper end of every range but Ch.~\\ref{ch:finite_density}'s, ...'
     assert f"{float(f'{campaign_over_window(5):.2g}'):.0f}\\times$ (Ch." in text
@@ -294,7 +298,8 @@ def test_wall_time_sentence():
     # the longest; Ch. 9's first result is 3.9-5.4 s, its low end still the shortest.
     assert min(lo, key=lo.get) == 9 and max(hi, key=hi.get) == 4
     assert x(8, "2028", "slope_wall_min") * 60 == pytest.approx(hi[8])
-    assert (f"from ${lo[9]:.2g}$~s (the first result of Ch.~\\ref{{ch:chiral}}) to "
+    # re-pinned 2026-12-23 (markup card): was 'from $3.9$~s (the first result of Ch.~\ref{ch:chiral}) to'
+    assert (f"from ${lo[9]:.2g}$~s (Ch.~\\ref{{ch:chiral}}) to "
             f"${hi[4] / 3600:.1f}$~h (Ch.~\\ref{{ch:hybrid_lqcd}})") in text
 
 
@@ -319,8 +324,9 @@ def test_measured_reaction_time_sentence():
     named = [ch for ch in exceed if campaign_status(ch) != r"\fitsno"]
     assert named == [4, 7, 8, 10]
     assert [ch for ch in named if over[ch] > 5] == [4, 10]
+    # re-pinned 2026-12-23 (markup card): two sentences, was '... exceed five years, Chs. 4 and 10 by more than $5\times$ at their upper ends.'
     assert ("At the measured $63\\,\\mu$s, the campaigns of Chs.~\\ref{ch:hybrid_lqcd}, \\ref{ch:curved_space}, \\ref{ch:baryogenesis} and~"
-            "\\ref{ch:finite_density} exceed five years, Chs.~\\ref{ch:hybrid_lqcd} and~\\ref{ch:finite_density} by more "
+            "\\ref{ch:finite_density} exceed five years. Chs.~\\ref{ch:hybrid_lqcd} and~\\ref{ch:finite_density} do so by more "
             "than $5\\times$ at their upper ends.") in top_line()
 
 

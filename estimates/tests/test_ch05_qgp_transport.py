@@ -659,7 +659,7 @@ def test_temperature_is_1p5_tc_lat(a):
     assert r"\cite{arxiv_1903_04801}" in tex and r"\cite{arxiv_1812_08235}" in tex
     assert "160" not in tex.replace("$160$ T per site-step", "")      # no physical-QCD 160 MeV left in the chapter
     assert r"$LT\approx 0.5$--$0.6$" in tex   # 2^3; was 0.7--0.9
-    assert True and "With $LT<1$ the box is smaller than the thermal wavelength, so it cannot hold a hydrodynamic medium" in tex   # MD1117-16 2026-11-17: was '... so it is not a medium'
+    assert True and r"With $LT<1$ the lattice is shorter than the thermal length $1/T$, so no hydrodynamic modes $k\ll T$ exist" in tex   # re-pinned 2026-12-23 (markup card): was 'the box is smaller than the thermal wavelength, so it cannot hold a hydrodynamic medium'   # MD1117-16 2026-11-17: was '... so it is not a medium'
     # re-pinned 2026-11-09 (referee cards, Q5-6): the decay-time sentence became Fig. (eta/s = 0.15 is in the plot label); T stays in the prose
     assert r"The counts are for $T=225$--$300$ MeV ($1.5\,T_c^{\rm lat}$ over that range)" in tex
 
@@ -979,8 +979,10 @@ def test_s648_assumptions_are_noted(a, r33, rcd):
     near(6 / a.beta_f_S216x3.lo, 1.58, 0.002)
     tex = TEX.read_text()
     # RV1118-9d (2026-11-19): the beta_f values are cut from the prose, the g^2_f stay
-    assert r"$\Sigma(72\times 3)$ at $g^2_f=1.89$~\cite{arxiv_2511_17437} and $\Sigma(216\times 3)$ at $1.58$~\cite{arxiv_2611_08161}" in tex
-    assert r"one extra single-plaquette term" in tex and r"$H_I$ is a different modification, an $\mathcal O(a^2)$ improvement." in tex
+    # re-pinned 2026-12-24 (markup card): was '$\Sigma(72\times 3)$ at $g^2_f=1.89$~\cite{arxiv_2511_17437} and $\Sigma(216\times 3)$ at $1.58$~\cite{...}';
+    # the Sigma(72x3) value is cut from the chapter and stays pinned on the model above (6 / beta_f = 1.89)
+    assert r"$\Sigma(216\times 3)$ at $g^2_f=1.58$~\cite{arxiv_2611_08161}" in tex
+    assert r"one extra single-plaquette term" in tex and r"$H_I$ is a different modification" in tex   # re-pinned 2026-12-24 (markup card): was '..., an $\mathcal O(a^2)$ improvement.'
     assert r"\cite{arxiv_1906_11213,arxiv_2203_02330}" in tex and r"\cite{arxiv_2611_08161}" in tex
 
 
@@ -1022,14 +1024,14 @@ def test_bad_inputs_rejected(a):
     # r16 sweep: box derivation rows moved to the prose; pins follow them there
     r"Logical qubits & $186$ \\",
     r"Cross-checks & Turro--Ciavarella--Yao~\cite{arxiv_2402_04221,arxiv_2502_17551}, and the explicit 176-qubit circuit~\cite{FNAL_Resource_Estimation_repo} \\",   # CIRC1118-2
-    r"T per link-step & $4.3\times 10^{2}$ (magnetic $2.2\times 10^{2}$, electric $2.1\times 10^{2}$; $19.6$ T per rotation at the six-step tolerance) \\",   # R4-ch05-N06 (2026-12-21): was 19.5   # CIRC1118-2: the explicit circuit; tables 2.6e3 (6.6e2, 2.0e3; 21.1)
+    # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): the 2028 box row "T per link-step & $4.3\times 10^{2}$ (magnetic $2.2\times 10^{2}$, electric $2.1\times 10^{2}$; $19.6$ T per rotation at the six-step tolerance) \\" (the values stay pinned on the model tests above)   # R4-ch05-N06 (2026-12-21): was 19.5   # CIRC1118-2: the explicit circuit; tables 2.6e3 (6.6e2, 2.0e3; 21.1)
     r"Per-shot T & first result: $2.0\times 10^{4}$ (one $0.045$ fm/$c$ step, two magnetic layers)",   # R5-ch05-K01 (2026-12-23): was "(one step of $0.045$ fm/$c$)"   # R4-ch05-N06 (2026-12-21): was 1.3e4   # CIRC1118-2: was 8.0e4;   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"full benchmark: $9.0\times 10^{4}$ ($6$ steps of $a_t/4$, seven magnetic layers)",   # R5-ch05-K01 (2026-12-23): was "($6$ Trotter steps of $a_t/4$ to $t_{\max} = 0.15$ fm/$c$)"   # CIRC1118-2: was 5.1e5;   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"Shots & first result $2\times 10^{3}$ ($8.5\times 10^{4}$ for $30\%$); full benchmark $7\times 10^{3}$ ($7$ measurements) \\",   # MD1117-19 2026-11-17: was '($7$ measurement times)';   # re-pinned 2026-11-12 (batch 6): the 30% count added (shots_first_result_2028_at_30pct = 8.458e4);   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"first result $0.5$ min; full benchmark $8.0$ min per $k$; longest shot $\sim 0.1$ s \\",   # R4-ch05-N06 (2026-12-21): was 0.3 min, 7.0 min   # CIRC1118-2: was 1.4 min, 30 min, 0.5 s;   # MD1117-20b 2026-11-17: was 'per $k$ on one machine;';   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"Logical qubits & $619$, within the 2033 target \\",   # 2026-12-21 (arXiv:2612.19261 hop workspace 283): was ~490 (436-536)   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
     r"Per-shot T & $1.7\times 10^{9}$--$6.3\times 10^{9}$, mostly the quench (Fig.~\ref{fig:budget_split}); second spacing $8.4\times 10^{9}$ \\",   # 2026-12-21: was 6.2e9, 8.3e9   # ruling 2026-12-20 (4 T per AND): was 2.3e9-8.4e9, 1.1e10   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # re-pinned 2026-11-12 (card RF3-ch5-s216: Sigma(216x3) hop row; was 6.7e9-2.4e10, 3.2e10);   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
-    r"The hydrodynamic decay time (bar) has no basis at this $k$",   # MD1117-16 2026-11-17: was 'The hydrodynamic $\tau$ has no basis';   # re-pinned 2026-11-09 (referee cards, Q5-6): sentence became the measurement figure; the caption keeps the claim
+    # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'The hydrodynamic decay time (bar) has no basis at this $k$' (caption of Fig. ch05_measurement)
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "with $3.4$--$3.6\times 10^{4}$ shots per point"
     r"$4$ points at $N_B=0$ and $12$ at $N_B=1$--$3$, at two spacings, each estimated at $T=1.5\,T_c^{\rm lat}$.",   # re-pinned 2026-11-09 (referee cards)
     r"Required $\epsilon_l$ & $\lesssim 1.6\times 10^{-11}$ ($1.2\times 10^{-11}$ at the second spacing) \\",   # ruling 2026-12-20: was 1.2e-11, 9.0e-12   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # re-pinned 2026-11-12 (card RF3-ch5-s216; was 4.2e-12, 3.2e-12);   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
@@ -1051,13 +1053,13 @@ def test_bad_inputs_rejected(a):
     r"the 4 fm/$c$ reference circuit would be $\sim 4.1\times 10^{8}$ T.",   # 2026-12-21: was 4.0e8   # ruling 2026-12-20: was 5.5e8   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
     r"The $\Sigma(216\times 3)$ hop is $52\%$ of the 2033 step.  Sharing its register map among the three fields gives $3.4\times 10^{9}$ T at 4 fm/$c$.  The inverse color basis change ($2.6\times 10^{4}$ T per link-step) may be unnecessary.",   # 2026-12-21 (arXiv:2612.19261): was 51%, recomputing ... 6.3e9, 4.7e4;   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
     r"(the second spacing's late circuit) is $5.8\times 10^{9}$ T.",   # 2026-12-21: was 5.7e9   # ruling 2026-12-20: was 7.3e9
-    r"Its Fourier transform stays at 7 T per Toffoli, since the source does not split its T-count into Toffolis.",   # ruling 2026-12-20 (R1 hold)   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
+    r"Its Fourier transform stays at 7 T per Toffoli.",   # re-pinned 2026-12-24 (markup card): was "..., since the source does not split its T-count into Toffolis."   # ruling 2026-12-20 (R1 hold)   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers
     r"on $\Sigma(216\times 3)$ (11 qubits/link)",   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
 
     # E27 (2026-10-02): one machine, serial; the excess over the horizon is an algorithmic reduction, never a machine count
     # referee verifier 2026-10-04 (T3, G8)
-    r"so $\Sigma(72\times 3)$ under $H_{\rm KS}$ would give a coarse, confined lattice.",
-    r"The Hamiltonian limit moves freezing to stronger coupling, and freezing persists in that limit~\cite{arxiv_2609_07886}, so",   # AUD1121-5b 2026-11-21: the paper shows persistence only; the direction is uncited by ruling (E)
+    # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): "so $\Sigma(72\times 3)$ under $H_{\rm KS}$ would give a coarse, confined lattice."
+    # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): "The Hamiltonian limit moves freezing to stronger coupling, and freezing persists in that limit~\cite{arxiv_2609_07886}, so"   # AUD1121-5b 2026-11-21: the paper shows persistence only; the direction is uncited by ruling (E)
     # quench thermal route (author ruling 2026-10-05)
     r"\cite{arxiv_cond-mat_9403051,arxiv_0708_1324,arxiv_1509_06411,arxiv_0902_0927}",
     r"\cite{arxiv_2303_14264,arxiv_2308_16202,arxiv_2610_36608,Vaia_2026_D3_ETH}",

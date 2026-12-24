@@ -606,7 +606,7 @@ def test_2033_per_shot_t():
     assert near(R33.epsilon_l[0], 0.1 / R33.hard_ops[0], 1e-12)           # 4.695e-10, printed '<~ 4.7e-10'
     assert near(R33.epsilon_l[0], 4.7e-10, 0.002)
     # style pass 2026-10-08: box row is now the number only; '(derived here)' anchor retired
-    assert "$\\lesssim 4.7\\times 10^{-10}$ ($3.7\\times 10^{-10}$ for the Banks--Casher row) if faulty shots fail, else $3\\times 10^{-13}$ \\\\" in TEX   # MD1117-9 2026-11-17: was '...row; 0.1 expected faults per shot)'
+    assert "$\\lesssim 4.7\\times 10^{-10}$ ($3.7\\times 10^{-10}$ for the Banks--Casher demonstration) if shots with a fault do not count as successes, else $3\\times 10^{-13}$ \\\\" in TEX   # re-pinned 2026-12-24 (markup card): was 'if faulty shots fail'   # re-pinned 2026-12-23 (markup card): was 'the Banks--Casher row'   # MD1117-9 2026-11-17: was '...row; 0.1 expected faults per shot)'
     # E29 verifier: the box eps_l covers the Banks-Casher row at d = 640 (INSTANCE_ROWS value)
     assert round(0.1 / I33["bc_t_per_shot"][1], 11) == 3.7e-10
     assert "on a coarser $a\\!\\approx\\!0.15\\,$fm ensemble of the same $8^3{\\times}16$ size, five-configuration mean to $30\\%$:" in TEX   # R5-ch04-K01 (2026-12-23): was "five configurations at"   # MD1117-13 2026-11-17: was 'at $a\\!\\approx\\!0.15\\,$fm, five ...'
@@ -737,7 +737,8 @@ def test_2033_depth_factories_and_walls():
         assert I33[k] == dx[k]
     assert near(I33["floor_wall_s"][1], I33["wall_campaign_s"][1] - s2[1] * 1e-4, 1e-9)
     for s in ("\\textbf{Wall time} & $530\\,$s per shot \\\\", "$70$--$249\\,$d \\\\", "$1.3$--$4.6$ yr \\\\",   # R4-ch04-N10-F2: were 86--249 d, 1.6--4.6 yr. RV1118-4d: were 530--2100 s, 86 d--2.7 yr, 1.6--18 yr
-              "instead of $213\\,$s"):
+              "at $F^*=4$, for which a shot takes $530\\,$s"):   # re-pinned 2026-12-23 (markup card): was 'instead of $213\,$s'
+    # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): the $213\,$s baseline; wall_per_shot_baseline_s stays pinned above
         assert s in TEX, s
     # the model follows its inputs: F* = 10 everywhere restores the baseline wall
     r = m.model(replace(A, parallelism_2033=c.Cited((10, 10), "x")), "2033")
@@ -1047,7 +1048,7 @@ def test_referee_h2_svt_readout_identity_and_hvp_estimate():
     assert np.allclose(svt, p0 * am * Minv)
     P = np.mean(np.sum(np.abs(svt) ** 2, axis=0))
     assert near(P, p0 ** 2 * am * c, 1e-10)
-    assert "Normality alone does not give this identity" in TEX and "nothing is postselected" in TEX
+    assert "This relation needs $M=am+A$ with the hopping term $A$ anti-Hermitian" in TEX and "nothing is postselected" in TEX   # re-pinned 2026-12-24 (markup card): was 'Normality alone does not give this identity'
     # HVP: noise-matched loops need V_F var / (p0 am)^2 per configuration, ~8e12 at 48^3x96, kappa = 1e3
     assert near(ICD["am_production"], 4 / 999, 1e-12) and ICD["v_f_production"] == 3 * 48 ** 3 * 96
     assert near(ICD["hvp_noise_matched_shots_per_cfg"], 7.95e12, 0.001)

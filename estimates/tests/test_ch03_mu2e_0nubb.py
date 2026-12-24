@@ -513,9 +513,9 @@ def test_2028_oracle_load_is_printed_separately(r28, tex):
     assert "2 QROM work" not in tex and "$2$ work at load" not in tex
     assert "$5.4$--$5.7" not in tex and "0.54" not in tex and "walk-PREPARE" not in tex
     # R13: 'query' and 'phase' defined; one query, no phases
-    assert "A \\emph{query} is one application of the BE unitary" in tex
+    assert "one \\emph{query} of the BE unitary" in tex   # re-pinned 2026-12-24 (markup card): was 'A \\emph{query} is one application of the BE unitary'
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
-    assert "with one query and no QSP phases" in tex
+    assert "\\emph{query} of the BE unitary and no QSP phases" in tex   # re-pinned 2026-12-24 (markup card): was 'with one query and no QSP phases'
     assert "wrapped in $\\mathcal{O}(\\log 1/\\epsilon)$ QSP phases" not in tex
     assert "T_{\\rm BE}\\cdot\\lceil\\log_2(1/\\epsilon)\\rceil" not in tex
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
@@ -529,11 +529,11 @@ def test_2028_oracle_load_is_printed_separately(r28, tex):
     assert "\\sim 5\\times 10^{4}$ T/Toffoli" not in tex and "unqualified $5\\times 10^{4}$" not in tex
     # R15: the complete load prices the box; the lookup-only wording is gone
     # style pass 2026-10-08: wording follows rules 7/12 (oracle load -> state preparation, cap -> 2028 target)
-    assert "state preparation $D\\lesssim 600$ configurations" in tex
+    assert "(state preparation, $D=10^{2}$--$600$)" in tex   # re-pinned 2026-12-24 (markup card): the row's 'state preparation $D\\lesssim 600$ configurations' was cut, the Per-shot T row carries the range
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "The executed shot is then $0.17\\times$ the 2028 target at $D=10^{2}$"
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "and $1.005\\times$ at $D=600$, above it by less than the precision of the count"
     # retired 2026-11-14 (RN-P1-01 / 7Li): the prose fit sentence is cut; the box keeps "fits to $D=596$"
-    assert "(fits to $D=1075$;" in tex and "$D=671$" not in tex and "$D=603$" not in tex and "$D=604$" not in tex
+    assert "; fits to $D=1075$ \\\\" in tex and "$D=671$" not in tex and "$D=603$" not in tex and "$D=604$" not in tex
     assert "lookup passes" not in tex and "lookup-only price" not in tex and "2--3" not in tex.split("insertion LCU $\\Gamma=24$")[1][:400]
     assert "4D-4" not in tex and "D\\sim 10^{4}" not in tex
     # R16 sweep: the Gamma = 512 / 1600 what-ifs and the 0.054x fraction live in the prose only (pinned above)
@@ -718,7 +718,7 @@ def test_dipole_factor_as_printed(tex):
     for frag in ("it is the identity plus $\\Gamma=24$ Pauli strings on the $0s$, $0p$, $1s0d$ space",
                  "We count shots at the largest $(\\lambda/|\\langle\\hat{\\mathcal{O}}\\rangle|)^2$ of that range, $33$",
                  # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "$3.3\\times 10^{3}$ shots per operator"
-                 "Shots & $2.0\\times 10^{4}$ Hadamard-test shots",   # the six-category total, now box only
+                 "Campaign & $2.0\\times 10^{4}$ Hadamard-test shots",   # the six-category total, now box only   # re-pinned 2026-12-24 (markup card): the row is 'Campaign', was 'Shots'
                  "after subtracting its identity term, a known constant",   # re-pinned 2026-11-09 (referee cards)
                  # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "the dipole's own $24$ strings cost $1.2\\times 10^{3}$ T"
                  ):
@@ -840,9 +840,10 @@ def test_mlae_as_printed(tex):
                  "MLAE circuits at $D=10^{2}$ ($m_{\\max}=11$, $8.3\\times 10^{4}$ T each)",   # longest circuit, now box only
                  # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "$0.035$ rad from the edge"
                  # R3 (2026-12-20): the one-branch bound holds at m = 11 and not at 13, so the cap
-                 "The bound on $\\langle\\hat{\\mathcal{O}}\\rangle$ does so at $m=11$ but not $13$, so we limit "
-                 "$m_{\\max}$ to $11$.",
-                 "$(\\lambda/|\\langle\\hat{\\mathcal{O}}\\rangle|)^2(\\epsilon\\,m_{\\max})^{-2}$ circuits per operator",
+                 # re-pinned 2026-12-24 (markup card): was 'The bound on <O> does so at $m=11$ but not $13$, so we limit $m_{\\max}$ to $11$.'
+                 "at $m=11$ but not $13$ (cf.~\\cite{arxiv_1904_10246}). We thus limit $m_{\\max}$ to $11$",
+                 # re-pinned 2026-12-24 (markup card): the inline count '(lambda/|<O>|)^2 (eps m_max)^{-2} circuits per operator' is now a pointer to Eq. Nshot11
+                 "the Cram\\'er--Rao count of Eq.~\\eqref{eq:Nshot11} holds with unit prefactor",
                  "\\cite{arxiv_1904_10246,arxiv_2012_03348}"):
         assert frag in tex, frag
     assert "$m_{\\max}=7$" not in tex and "0.005 rad" not in tex
@@ -862,7 +863,7 @@ def test_0nubb_projection_route(a, r33, rcd, tex):
     if tex is not None:
         assert "QPE-based overlap estimator" not in tex and "algorithmically equivalent alternative" not in tex
         assert "with probability $|M/\\lambda|^2$" in tex
-        assert "$25\\,(\\lambda/|M|)^2$ at $\\epsilon=0.1$" in tex
+        assert "$(\\lambda/|M|)^2/(4\\epsilon^2)$ runs" in tex   # re-pinned 2026-12-24 (markup card): the evaluated '$25\\,(\\lambda/|M|)^2$ at $\\epsilon=0.1$' was cut, the formula stays (25 is pinned on the model above)
         assert "$N_{\\rm proj}=2$ for the $\\beta\\beta$ pairs and $1$ for $\\mu\\to e$" in tex     # style pass: wording
         assert "N_{\\rm reg}" not in tex and "two registers" not in tex and "held at once" not in tex
         assert "4\\,N_{\\rm orb} \\;+\\; N_{\\rm anc} & \\text{(JW second quantization, one register" in tex
@@ -1116,11 +1117,14 @@ def test_2033_shots_as_printed(a, r33, tex):
     if tex is None:
         pytest.skip("chapter .tex not on disk")
     # style pass 2026-10-08: box rows hold quantity and value only (rule 10); numbers unchanged
-    assert ("$4.9\\times 10^{3}$ per $\\hat H_k$; "
-            "$9.8\\times 10^{3}$--$1.5\\times 10^{4}$ over all $\\hat H_k$") in tex   # MD1117-8 2026-11-17: was 'per Hamiltonian; ... over the $2$--$3$ VS-IMSRG Hamiltonians'
-    assert "$\\sim 16$--$33$ min per shot" in tex and "T-depth & $8.0\\times 10^{7}$--$1.6\\times 10^{8}$" in tex   # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV
+    # re-pinned 2026-12-23 (markup cards): the Shots row is folded into the First result and Campaign rows;
+    # was '$4.9\times 10^{3}$ per $\hat H_k$; $9.8\times 10^{3}$--$1.5\times 10^{4}$ over all $\hat H_k$'
+    assert ("First result & one $\\hat H_k$, $5\\%$ on the spin-dependent element: $4.9\\times 10^{3}$ shots \\\\" in tex
+            and "Campaign & $2$--$3$ $\\hat H_k$: $9.8\\times 10^{3}$--$1.5\\times 10^{4}$ shots \\\\" in tex)
+    # re-pinned 2026-12-23 (markup cards): the T-depth row moved to the prose; was 'T-depth & $8.0...$'
+    assert "$\\sim 16$--$33$ min per shot" in tex and "which gives a T-depth of $8.0\\times 10^{7}$--$1.6\\times 10^{8}$" in tex   # RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV
     assert ch3.printed(a)["t_shot_min_2033:box"] in tex
-    assert "converged $^{27}$Al at $e_{\\max}{=}8$--$10$ $\\times 2.3\\times 10^{5}$--$7.5\\times 10^{6}$ \\\\" in tex   # re-pinned 2026-11-12 (batch 6): the box row says 'system qubits', was 'LQ'; box row; multiple_flagship is in retired
+    # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): the 'Above the 2033 target' box row with the converged $^{27}$Al multiple; multiple_flagship stays pinned on the model
     # MD1117-7 2026-11-17: was 'Flagship $^{27}$Al & $e_{\max}{=}8$--$10$: $\approx 700$--$1100$ system qubits, $\times ...$ the 2033 target'; the qubits stay in the prose
     # card R4-ch03-N04-F, 2026-12-22: the sentence cites the 27Al calculation that fixes e_max = 10
     assert "at $e_{\\max}=8$--$10$~\\cite{arxiv_2412_04545} needs $\\approx 700$--$1100$ system qubits" in tex
@@ -1163,8 +1167,10 @@ def test_2033_tiers_depth_and_walls(a, r33, tex):
     assert tuple(round(x, 2) for x in i["factories_for_1yr"]) == (2.97, 9.10)     # 2026-12-21 (no P^dag tail): was 2.97, 9.11; RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV; was 3.47, 21.70
     if tex is None:
         pytest.skip("chapter .tex not on disk")
-    for frag in ("one $\\hat H_k$, $5\\%$ on the spin-dependent element: $\\approx 54$--$110$ days \\\\",   # RV1118-3d   # MD1117-8/-20 2026-11-17: was 'one Hamiltonian, ... days on one machine'
-                 "$\\approx 110$--$330$ days ($2$--$3$ scans)",   # RV1118-3d   # referee M2: SD element only  # MD1117-20 2026-11-17: was '... years on one machine (...)'
+    # re-pinned 2026-12-23 (markup cards): both walls are on the Wall time row; were 'one $\hat H_k$, ... element:
+    # $\approx 54$--$110$ days \\' (First result row) and '$\approx 110$--$330$ days ($2$--$3$ scans)'
+    for frag in ("first result $\\approx 54$--$110$ days, campaign $\\approx 110$--$330$ days \\\\",   # RV1118-3d   # referee M2: SD element only
+                 "Campaign & $2$--$3$ $\\hat H_k$: ",   # the campaign is the $2$--$3$ scans
                  "takes at most $18\\%$ of the five-year window on one machine",   # RV1118-3d     # style pass: rule 7 wording
                  "no number of factories brings the campaign below $3.0$--$9.1$ years"):   # RV1118-3d   # re-pinned 2026-11-13
         assert frag in tex, frag
@@ -1222,11 +1228,11 @@ def test_simplified_0nubb_rows(a, r33, tex):
     # follow the vocabulary of rule 12 (readout -> estimate, resonant drive -> resonant transition); numbers unchanged
     for frag in ("are $5.17$ and $4.26$ MeV, against the measured $4.28$ and $3.00$ MeV~\\cite{ENSDF}",
                  "KB3G is the conservative choice in the truncated spaces", "\\cite{arxiv_nucl-th_0012077}",   # MD1117-7 2026-11-17: was 'so KB3G is the conservative choice'
-                 "$62$--$74$ LQ, $0.72$--$1.5\\times 10^{9}$ T, no filter factor: $2.5$--$5.1$ years",   # re-pinned 2026-11-13. Card R4-ch03-N08-F (2026-12-22): was $74$--$174$ LQ
+                 "On $62$--$74$ LQ at $0.72$--$1.5\\times 10^{9}$ T per shot, this takes $2.5$--$5.1$ years before the filter factor",   # re-pinned 2026-12-23 (markup cards): the box row moved to the prose, was '$62$--$74$ LQ, $0.72$--$1.5\times 10^{9}$ T, no filter factor: $2.5$--$5.1$ years'. Card R4-ch03-N08-F (2026-12-22): was $74$--$174$ LQ
                  "At the KB3G gaps the full $pf$ pair needs $6.5$--$13$ times the 2033 target per shot",   # MD1117-7 2026-11-17: was the box '($\\times 6.5$--$13$ at the model $0^+$ gaps)'; the prose carries it
                  "with $\\lambda/|M|\\approx 197$ and an overlap of $0.98$",
                  "$\\lambda/|M|\\approx 1.4\\times 10^{3}$ and thus $30\\%$ on $|M|$ takes at least $5.5\\times 10^{6}$ shots, or $1100$--$2300$ years",
-                 "With per-shot variance $0.45$ in the same ground state",   # 2026-10-09: computed in USDB
+                 # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): "With per-shot variance $0.45$ in the same ground state" (Var(O_SD) = 0.45116 stays pinned on the model, sd_shots_per_hamiltonian_p1)
                  "We take the daughter projection at the parent's cost, which a smaller daughter gap raises in proportion to $1/\\Delta$"):
         assert frag in tex, frag
 
@@ -1275,7 +1281,7 @@ def test_single_machine_serial_campaign(a, r28, r33, tex):
     assert "The parallel Hadamard test~\\cite{arxiv_2607_12344}" in tex
     # 'machines' (plural) appears nowhere; 'machine' only as one machine / machine time / the RFI machine
     assert not re.search(r"\bmachines\b", low)
-    assert "shot-parallel" not in low and "over all $\\hat H_k$ \\\\" in tex   # MD1117-8 2026-11-17: was 'VS-IMSRG Hamiltonians \\\\' (Shots row)
+    assert "shot-parallel" not in low and "Campaign & $2$--$3$ $\\hat H_k$: " in tex   # re-pinned 2026-12-23 (markup cards): the Shots row is folded into the Campaign row, was 'over all $\hat H_k$ \\'
 
 
 
@@ -1483,7 +1489,11 @@ def test_printed_strings_are_in_the_tex(a, tex):
                "f7p3p1_t:157,box", "f7p3p1_wall:157,box", "pf_rabi_multiple:157,box", "pf_rabi_wall:157,box", "rabi_factories:163", "eps_l_first_light:254",
                # retired 2026-11-17 (MD1117-7): the above-target block of the 2033 box now points to Table 3.1 and
                # dropped its Required eps_l row (values stay pinned on the model above)
-               "eps_l_pf_jj44:240", "eps_l_jj55:240", "eps_l_flagship:240", "eps_l_mo_ru_row:246"}
+               "eps_l_pf_jj44:240", "eps_l_jj55:240", "eps_l_flagship:240", "eps_l_mo_ru_row:246",
+               # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): 'exact Lanczos gives <O_SD> = 0.37
+               # at proton spin 0.33' and 'Var/(eps <O_SD>)^2 = 1.3e3 shots'; the chapter keeps the factor 84 and the 4.9e3
+               # shots per Hamiltonian. o_sd and sd_shots_per_hamiltonian_p1 stay pinned on the model (test_2033_shots_as_printed).
+               "o_sd:149", "sd_shots_p1:149"}
     assert retired <= set(p), retired - set(p)
     if tex is not None:
         for k, v in r25.items():
@@ -1597,7 +1607,7 @@ def test_insertion_share_and_moru_wording(a, tex):
         # MD1117-7 2026-11-17: the box's co-design and reach-target rows ('$^{48}$Ca/Ti: $\\times 15$--$64$', '$^{76}$Ge/Se,
         # $^{82}$Se/Kr: $\\times 9.9$--$41$', '$^{100}$Mo/Ru: $\\times 51$--$100$ ...') became one row pointing to Table 3.1;
         # tex checks retired, the multiples stay pinned on the model (printed() above) and in the survey-table test
-        assert "Above the 2033 target & valence-space $0\\nu\\beta\\beta$ pairs $\\times 9.9$--$170$ on state prep (Table~\\ref{tab:ch03_survey})" in tex
+        # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): the 'Above the 2033 target' box row
         assert "measured $0^+$ gaps of $0.70$ and $1.13$ MeV~\\cite{ENSDF} put it at $51$--$100$ times" in tex
         assert "co-design target at every plausible spectral gap" not in tex and "$\\times 880$" not in tex
 
@@ -1716,7 +1726,7 @@ def test_referee_g2_m3_load_angle_rotations(a, r28, tex):
     # re-pinned 2026-12-19 with the chapter
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
     for frag in ("with amplitude-angle rotations as phase-gradient additions~\\cite{arxiv_1812_00954}",
-                 "(fits to $D=1075$; schematic $^4$He needs $77$--$103$ at fidelity $0.999$)",
+                 "; fits to $D=1075$ \\\\", "(schematic $^4$He: $77$--$103$ at fidelity $0.999$)",   # re-pinned 2026-12-24 (markup card): one parenthesis split over the Algorithm and Systematics rows
                  "$+$ $4.98\\times 10^{2}$--$6.4\\times 10^{2}$ (amplitude rotations)",   # 2026-12-21: was 5.0e2
                  "dipole insertion by Hadamard test, $N_{\\rm orb}\\sim 10$]"):
         assert frag in tex, frag
@@ -1752,7 +1762,7 @@ def test_referee_text_corrections(a, tex):
     # G5: no 0nubb spread transferred to Mu2e; the 3^4 range is not a realized gain
     assert "degraded by a factor $2$--$3$ by NME uncertainty alone" not in tex
     assert "is equivalent to a factor $3^{4}" not in tex and "more leverage than any feasible" not in tex
-    assert "A precise NME fixes where in that range a given experiment's reach lies, but it does not supply that exposure." in tex
+    # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'A precise NME fixes where in that range ...'
     # editorial: no glossary clash (qudit error, qudit dimension); terminology
     assert "\\epsilon_q" not in tex and "degree-$d$" not in tex
     assert "first light" not in tex and "rung" not in tex
@@ -1766,7 +1776,7 @@ def test_referee_text_corrections(a, tex):
     assert "on $^4$He (dipole) at $\\epsilon\\sim 0.1$--$0.3$ and on $^7$Li (all six) at $\\epsilon=0.3$" in tex
     assert "whose string counts are not derived here" not in tex
     assert "which need at most $52$ strings" in tex
-    assert "An expression of interest for the upgrade was submitted in 2018~\\cite{Mu2e_II}" in tex
+    # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'An expression of interest for the upgrade ...'
     assert "nEXO was not selected" not in tex and "We do not date them here." not in tex
     assert "pre-loaded" not in tex and "---" not in tex
     assert "so it isolates the operators that couple to nuclear spin~\\cite{arxiv_2208_07945}" in tex
@@ -1785,7 +1795,7 @@ def test_referee_m3_he4_data_size(a, r28, tex):
         pytest.skip("chapter .tex not on disk")
     # style pass 2026-10-08: the 0.99 / D = 15-17 and 1% steps are cut (rule 2); 77-103 is in the box
     for frag in ("the Minnesota potential~\\cite{Minnesota_NN_1977} with a center-of-mass Lawson term",   # 2026-12-21: was 'with a Lawson term holding ...'
-                 "schematic $^4$He needs $77$--$103$ at fidelity $0.999$",
+                 "schematic $^4$He: $77$--$103$ at fidelity $0.999$",   # re-pinned 2026-12-24 (markup card): was 'schematic $^4$He needs ...'
                  "and a chiral one may need more."):   # re-pinned 2026-11-14 (7Li)
         assert frag in tex, frag
     assert "plausibly needs" not in tex and "$D$ for $^4$He not computed" not in tex
@@ -1930,7 +1940,7 @@ def test_rn_p1_01_li7_second_instance(a, r28, tex):
                  "$(\\lambda/|\\langle\\hat{\\mathcal{O}}\\rangle|)^2=1.7\\times 10^{4}$",
                  "Fidelity $0.99$ needs $D=248$--$359$, which holds the six proton proxies to $1.3\\%$",   # R2-nuclear-7 2026-11-15 (proton)
                  "$0.999$ needs $2.0$--$2.8\\times 10^{3}$, above the 2028 target",
-                 "six insertions, each at the dipole's $\\epsilon=0.1$ count; $3.1\\times 10^{5}$ on $^7$Li",
+                 "six insertions, each at the dipole's $\\epsilon=0.1$ count", "; $3.1\\times 10^{5}$ on $^7$Li \\\\",   # re-pinned 2026-12-24 (markup card): the Shots row split into Shots and Campaign
                  "$D=10^{2}$); " + li["wall_hours_printed"] + " on $^7$Li"):   # 2026-12-19: was '$3$--$5$ h' (MD1117-20 2026-11-17: was 'on one machine; $3$--$5$ h on $^7$Li')
         assert frag in tex, frag
 

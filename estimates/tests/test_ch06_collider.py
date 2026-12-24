@@ -1526,12 +1526,12 @@ PHRASES = [
     r"and global analyses combine lattice constraints with collider data~\cite{Ji_LaMET,arxiv_1711_07916}",   # re-pinned 2026-11-09 (referee cards): 1908_10439 dropped from the LaMET sentences on purpose
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "the string wraps the axis $3.9$, $7.7$ and $11.6$ times"
     r"the string wraps the axis several times and more often at higher momentum",
-    r"${\gtrsim}\,4.7\times$ the shots if bin occupation equals signal share, ${\gtrsim}\,23\times$ at the variance bound",
+    r"${\gtrsim}\,4.7$--$23\times$ the shots",   # re-pinned 2026-12-24 (markup card): was "${\gtrsim}\,4.7\times$ the shots if bin occupation equals signal share, ${\gtrsim}\,23\times$ at the variance bound"
     r"the pair meets again after $0.4$ fm/$c$, before the $0.7$--$1$ fm/$c$ formation time",
     r"\mathcal{N}_h(P_h)\,\bar\psi_q(0)\,W_0^\dagger",
     r"matching in large-momentum effective theory (LaMET)~\cite{Ji_LaMET} has no established range of control for it",   # re-pinned 2026-11-09 (referee cards)
     r"the logarithmic slope of $P_s$ is $0.85\times$ that of $|W|^2$ for SU(3) and $0.69\times$ for SU(2)",   # R5-ch06 (2026-12-23): was "$0.85$ for SU(3) and $0.69$ for SU(2) of that of $|W|^2$"; card R4-ch06-N11 (2026-12-21): was 0.96
-    r"$\Gamma=2|\mathrm{Im}\,V|N_c^2/(N_c^2-1)$",
+    r"\Gamma=\frac{2|\mathrm{Im}\,V|\,N_c^2}{N_c^2-1}",   # re-pinned 2026-12-23 (markup card): displayed, was inline '$\Gamma=2|\mathrm{Im}\,V|N_c^2/(N_c^2-1)$'
     # R1
     # R2, R5: the convention sentence and the floor sentence
     # ruling R-TOL: the rule, one sentence, and each circuit's tolerance and T per rotation
@@ -1545,8 +1545,8 @@ PHRASES = [
     r"we find $230$ LQ from Eq.~\eqref{eq:Nq_collider}",
     r"Its $22$ ancillas apply the hopping term on two links at once",
     # 2033
-    r"The magnetic term is $3.5\times 10^{3}$ T per link per step~\cite{arxiv_2511_17437}",   # 2026-12-20: was 6.1e3
-    r"With no circuit it stays at 7 T per Toffoli.",   # 2026-12-20: the held electric floor
+    r"2033 step, T per link: magnetic $3.5\times 10^{3}$~\cite{arxiv_2511_17437}, electric $3.4\times 10^{4}$, hopping $8.6\times 10^{4}$.",   # re-pinned 2026-12-23 (markup card): the sentence became a row of Table ch06_tcounts, was 'The magnetic term is $3.5\times 10^{3}$ T per link per step~\cite{arxiv_2511_17437}'   # 2026-12-20: was 6.1e3
+    r"$3.4\times 10^{4}$ T per link per step at 7 T per Toffoli.",   # re-pinned 2026-12-23 (markup card): was 'With no circuit it stays at 7 T per Toffoli.'   # 2026-12-20: the held electric floor
     r"and we keep it at 7 T per Toffoli",   # 2026-12-20: the held static dipole. Card R4-ch06-N08-F dropped "no spare qubits"
     r"whose compiled Fourier transform we keep at 7 T per Toffoli",   # 2026-12-20: the 2O U_FFT (216 T, not whole Toffolis)
     # r19 (E21 (1)): the color squish held per link; the undo drawn in the draft but not counted there
@@ -1574,7 +1574,7 @@ PHRASES = [
     r"Campaign & trend $+\,L_\parallel{=}4$ check: $1.8$--$1.9\times 10^{4}$ shots, $3.2$--$43$ yr, the high end $8.5\times$ the five-year window \\",   # 2026-12-20: was 2.3--18 yr, 3.7x   # MD1117-20b 2026-11-17: was '... $2.3$--$18$ yr on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview}), ...';   # t2e (2026-11-13): two trend energies   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 8.6x
     # cut pass 2026-10-06: the gap paragraph's one-machine sentence restated the campaign box row (pinned above) and is cut
     # requirements
-    r"Subroutine calls & $\sim 130$",
+    # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): the requirements row "Subroutine calls & $\sim 130$" (n_subroutine_calls = 128 stays pinned on the model above)
     r"\textbf{Wall time} & $6.6\times 10^{3}$--$8.5\times 10^{4}$ s per shot",   # 2026-12-20: was 4.8e3--3.6e4   # t2e: 3.7 -> 3.6e4 (no 575-step point)
     # cut pass 2026-10-06: the Hard-op row restated the box Per-shot T and is cut; the Size row is back (template rows kept for cross-chapter consistency)
     r"$3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $292$ shots",   # card R4-ch06-N11 (2026-12-21): was 653
@@ -1589,7 +1589,7 @@ PHRASES = [
     r"Static dipole $\mathrm{Im}\,V$ & $\Sigma(216{\times}3)$ $H_I$ $3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $292$ shots, $22$--$38$ d \\",   # card R4-ch06-N11 (2026-12-21): was 653 shots, 50--86 d   # MD1117-21 2026-11-17: was 'First: $\mathrm{Im}\,V$, one temperature & static dipole, ...';   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
     r"Light-like dipole $\hat q$ & $2O$ $3{\times}3{\times}5$: $912$ LQ, $1.1$--$3.0\times 10^{8}$ T, $405$ shots, $0.7$--$1.2$ d \\",   # 2026-12-20: was 1.4--4.0e8 T, 0.9--1.6 d   # MD1117-21 2026-11-17: was 'First: $\hat q$, one temperature & light-like, ...';
     r"$7.5\times 10^{4}$--$1.2\times 10^{6}$ shots, ${\geq}\,16$--$3200$ yr \\",   # 2026-12-20: was 11--1400 yr   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
-    r"$\sim 130$: $2$ sampling configurations ($2$ pair energies, one spacing); $120$ fragmentation ($10{\cdot}4{\cdot}3$); $2$ dipole rows $\times$ $3$ temperatures \\",
+    # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): "$\sim 130$: $2$ sampling configurations ($2$ pair energies, one spacing); $120$ fragmentation ($10{\cdot}4{\cdot}3$); $2$ dipole rows $\times$ $3$ temperatures \\" (2 + 120 + 2 x 3 stays pinned on the model above)
 ]
 
 RETIRED = [
@@ -1885,7 +1885,7 @@ def test_tex_states_the_conventions():
     assert text.count("7 T per Toffoli") == 3               # the held electric floor, static dipole and 2O U_FFT (2026-12-20)
     assert text.count(r"$1.15\log_2(1/\epsilon)$ T per rotation") == 0   # E20: no slope-only price anywhere
     assert text.count("papers' convention") == 0             # R16 sweep: the convention lives in the plug-in sentence
-    assert "the lower bound that paper states for one" in text   # r26: 'floor' -> 'lower bound' (editorial); the box tag moved to the omission sentence (style pass 2026-10-08)
+    assert r"We count the electric term instead at the lower bound of Ref.~\cite{arxiv_2511_17437}" in text   # re-pinned 2026-12-23 (markup card): was 'the lower bound that paper states for one'   # r26: 'floor' -> 'lower bound' (editorial); the box tag moved to the omission sentence (style pass 2026-10-08)
     assert text.count(r"$1\,\mu$s per T gate") == 0   # 2026-12-20: the 2028 box wall is depth-limited and drops it; re-pinned 2026-11-12 (batch 6): 'T-gate' -> 'T gate' in the three pins here  # MD1117-20b 2026-11-17: was == 2, the campaign row dropped it
     assert text.count(r"\cite{arxiv_2409_17349}") == 1      # round-E ruling E1: the published structure
     assert r"s/shot, depth-limited; Ch.~\ref{ch:overview})" in text   # 2026-12-20: was 'at 1 us per T gate; Ch. 1)'
@@ -2027,8 +2027,8 @@ def test_g7_2033_step_numbers(r33):
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "The worst-case bound at $g^2=1$, $6.3\\times 10^{2}$--$1.0\\times 10^{3}$"
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "the $4.65$ GeV point runs $575$ steps there"
     assert ("By $50\\,a$ the phase error of a $3.1$ GeV gluon is $0.06$, a weak-coupling check not tested at "   # R5-ch06 (2026-12-23): was "a gluon at $3.1$ GeV picks up a phase of $0.06$"
-            "$a\\approx 0.1$ fm, while the worst-case bound at $g^2=1$ is uninformative") in tex   # RV1118-6b (2026-11-18)
-    assert "against an exact free-field error of $0.04$--$0.05$" in tex           # RV1118-6b: was '(0.04--0.05 for free fields)'
+            "$a\\approx 0.1$ fm.") in tex   # re-pinned 2026-12-24 (markup card): the clause ', while the worst-case bound at $g^2=1$ is uninformative' was cut   # RV1118-6b (2026-11-18)
+    assert "the exact free-field error is $0.04$--$0.05$" in tex           # re-pinned 2026-12-24 (markup card): was 'against an exact free-field error of ...'   # RV1118-6b: was '(0.04--0.05 for free fields)'
     assert "an eigenstate whose error does not grow" in tex
 
 
@@ -2110,8 +2110,9 @@ def test_pair_convention_and_baseline_2026_10_12(a, r33):
     near(i["shots_campaign_2033"][0], 18144, 1e-9); near(i["shots_campaign_2033"][1], 19008, 1e-9)   # '1.8--1.9e4' (t2e)
     if TEX.exists():
         tex = TEX.read_text()
-        for frag in ("after $\\big(2/\\bar n_s+1/\\bar n_M\\big)/\\delta_{\\rm rel}^2$ shots.  Here $\\bar n_s$ counts $B+\\bar B$",   # VP2-ch6 2026-11-15 split
-                     "$1.1$--$1.5$ for an assumed $b/\\bar n_s=0.002$--$0.04$ and not included below.",
+        for frag in ("N_{\\rm shot}=\\frac{2/\\bar n_s+1/\\bar n_M}{\\delta_{\\rm rel}^2}",   # re-pinned 2026-12-23 (markup card): displayed, was inline 'after $\\big(2/\\bar n_s+1/\\bar n_M\\big)/\\delta_{\\rm rel}^2$ shots.  Here ...'
+                     "shots.  Here $\\bar n_s$ counts $B+\\bar B$",   # VP2-ch6 2026-11-15 split
+                     "$1.1$--$1.5$ for an assumed $b/\\bar n_s=0.002$--$0.04$, which is not included below.",   # re-pinned 2026-12-24 (markup card): was '... and not included below.'
                      # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "($6.0$--$6.3\\times 10^{3}$ shots each)"
                      "so an assumed $25\\%$ change at $3\\sigma$ needs $5.9\\%$ points.", "First result & $\\approx 240$ shots, $18$--$240$ d",
                      "$1.8$--$1.9\\times 10^{4}$ shots, $3.2$--$43$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):
