@@ -1,0 +1,41 @@
+{
+ "fourier3_error": 1.2212453270876722e-15,
+ "own_simulator_error_against_qiskit": 1.3092278833360675e-16,
+ "start_state": {
+  "norm_reference": 0.9999999999999732,
+  "weight_outside_legal": 9.08162434143378e-14,
+  "max_error": 1.4485583072034808e-16,
+  "overlap": 0.9999999999999474,
+  "counts": {
+   "rotations": 31,
+   "toffoli": 0,
+   "fixed_T": 92,
+   "clifford": 708
+  }
+ },
+ "potential_layer": {
+  "configurations": 1200,
+  "max_phase_error": 5.972319578071406e-15,
+  "pairs": 13,
+  "triples": 12,
+  "counts_controlled": {
+   "rotations": 75,
+   "toffoli": 394,
+   "fixed_T": 0,
+   "clifford": 938
+  }
+ },
+ "complete_circuit_3^1": {
+  "qubits": 16,
+  "circuit": [
+   0.1320509218931717,
+   -0.0637139386812159
+  ],
+  "engine": [
+   0.13205092189318524,
+   -0.06371393868122258
+  ],
+  "error": 1.5100263973083356e-14,
+  "circuits_run": 18
+ }
+}

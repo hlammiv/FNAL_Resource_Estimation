@@ -1,0 +1,257 @@
+{
+ "nucleus": "he4",
+ "mode": 2,
+ "E0_MeV": -52.672202687420985,
+ "residual": [
+  1.5889708031459768e-13,
+  6.063223304326454e-11
+ ],
+ "dim": 560,
+ "runs": [
+  {
+   "layers": 2,
+   "seed": "ramp2",
+   "overlap2": 0.7627566905063454,
+   "E_MeV": -41.75611965057982,
+   "norm": 0.9999999999999999,
+   "iterations": 12,
+   "evaluations": 15,
+   "converged": true,
+   "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+   "gradient_norm": 1.8130762047043627e-07,
+   "seconds": 0.1280534267425537,
+   "theta": [
+    0.7610176069918196,
+    1.8127608555604677,
+    1.1380203731925809,
+    1.088155930711797
+   ]
+  },
+  {
+   "layers": 4,
+   "seed": "he4like",
+   "overlap2": 0.9297239997567059,
+   "E_MeV": -48.84464043117437,
+   "norm": 1.0,
+   "iterations": 20,
+   "evaluations": 22,
+   "converged": true,
+   "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+   "gradient_norm": 3.710271040229973e-08,
+   "seconds": 1.3074843883514404,
+   "theta": [
+    0.56282928972971,
+    1.8850668664096915,
+    1.0006365963903503,
+    1.8754966454293114,
+    1.2292847782586322,
+    1.6998227855839263,
+    1.1790149454806114,
+    0.9200373509994031
+   ]
+  },
+  {
+   "layers": 6,
+   "seed": "padded",
+   "overlap2": 0.9887409906077443,
+   "E_MeV": -51.75804319987654,
+   "norm": 1.000000000000001,
+   "iterations": 59,
+   "evaluations": 74,
+   "converged": true,
+   "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+   "gradient_norm": 4.1639838575917325e-07,
+   "seconds": 2.5413827896118164,
+   "theta": [
+    0.44962770255299295,
+    1.785498412761792,
+    0.8805337391213856,
+    1.800671410628726,
+    1.084712071975163,
+    1.7138009234443756,
+    1.1708635490340324,
+    1.6508712456615922,
+    1.2274177537752593,
+    1.5031724858665287,
+    1.118652375788779,
+    0.730339894100314
+   ]
+  },
+  {
+   "layers": 8,
+   "seed": "padded",
+   "overlap2": 0.9979426963604908,
+   "E_MeV": -52.45932865653206,
+   "norm": 0.9999999999999999,
+   "iterations": 128,
+   "evaluations": 149,
+   "converged": true,
+   "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "gradient_norm": 3.94115684861784e-06,
+   "seconds": 8.149468898773193,
+   "theta": [
+    0.27568099799253865,
+    1.739198586388372,
+    0.673743945116913,
+    1.7286054600219825,
+    0.9572727311773465,
+    1.7077501085736548,
+    1.114536570950758,
+    1.6832246468062018,
+    1.200343888385131,
+    1.6196666667460407,
+    1.259307414044081,
+    1.535621524119924,
+    1.2815549014164287,
+    1.3675295649921853,
+    1.0634900149851871,
+    0.592104722028924
+   ]
+  }
+ ],
+ "start_overlap2": 0.5074528828342894,
+ "gradient_check_max_error": 4.348948978716294e-11,
+ "check_saved_8_layer_angles": {
+  "overlap2": 0.9979428690431672,
+  "E_MeV": -52.459328652887514,
+  "saved_overlap2": 0.997942869043216,
+  "saved_E": -52.459328652899615
+ },
+ "all_seeds": [
+  {
+   "layers": 2,
+   "seed": "ramp2",
+   "overlap2": 0.7627566905063454,
+   "E_MeV": -41.75611965057982,
+   "iterations": 12,
+   "converged": true,
+   "seconds": 0.1280534267425537
+  },
+  {
+   "layers": 2,
+   "seed": "ramp5",
+   "overlap2": 0.7627567344535897,
+   "E_MeV": -41.75611965054115,
+   "iterations": 14,
+   "converged": true,
+   "seconds": 0.14014387130737305
+  },
+  {
+   "layers": 2,
+   "seed": "he4like",
+   "overlap2": 0.7627566421978726,
+   "E_MeV": -41.756119650569154,
+   "iterations": 8,
+   "converged": true,
+   "seconds": 0.05782747268676758
+  },
+  {
+   "layers": 4,
+   "seed": "interpolated",
+   "overlap2": 0.9297240595316714,
+   "E_MeV": -48.84464043112814,
+   "iterations": 17,
+   "converged": true,
+   "seconds": 0.44171762466430664
+  },
+  {
+   "layers": 4,
+   "seed": "padded",
+   "overlap2": 0.9297239684772898,
+   "E_MeV": -48.844640431169935,
+   "iterations": 47,
+   "converged": true,
+   "seconds": 0.9396321773529053
+  },
+  {
+   "layers": 4,
+   "seed": "ramp2",
+   "overlap2": 0.9297239799250293,
+   "E_MeV": -48.8446404311416,
+   "iterations": 32,
+   "converged": true,
+   "seconds": 0.9027717113494873
+  },
+  {
+   "layers": 4,
+   "seed": "ramp5",
+   "overlap2": 0.9297241026906781,
+   "E_MeV": -48.84464043037918,
+   "iterations": 19,
+   "converged": true,
+   "seconds": 0.7913694381713867
+  },
+  {
+   "layers": 4,
+   "seed": "he4like",
+   "overlap2": 0.9297239997567059,
+   "E_MeV": -48.84464043117437,
+   "iterations": 20,
+   "converged": true,
+   "seconds": 1.3074843883514404
+  },
+  {
+   "layers": 6,
+   "seed": "interpolated",
+   "overlap2": 0.9887410547173872,
+   "E_MeV": -51.75804319965596,
+   "iterations": 25,
+   "converged": true,
+   "seconds": 0.8655076026916504
+  },
+  {
+   "layers": 6,
+   "seed": "padded",
+   "overlap2": 0.9887409906077443,
+   "E_MeV": -51.75804319987654,
+   "iterations": 59,
+   "converged": true,
+   "seconds": 2.5413827896118164
+  },
+  {
+   "layers": 6,
+   "seed": "ramp2",
+   "overlap2": 0.9887411068565618,
+   "E_MeV": -51.758043199332114,
+   "iterations": 46,
+   "converged": true,
+   "seconds": 3.5150232315063477
+  },
+  {
+   "layers": 6,
+   "seed": "ramp5",
+   "overlap2": 0.9887409916574317,
+   "E_MeV": -51.75804319980453,
+   "iterations": 41,
+   "converged": true,
+   "seconds": 1.3716888427734375
+  },
+  {
+   "layers": 6,
+   "seed": "he4like",
+   "overlap2": 0.9887410289989963,
+   "E_MeV": -51.75804319899848,
+   "iterations": 30,
+   "converged": true,
+   "seconds": 1.1539537906646729
+  },
+  {
+   "layers": 8,
+   "seed": "interpolated",
+   "overlap2": 0.9979427359322032,
+   "E_MeV": -52.45932865635402,
+   "iterations": 47,
+   "converged": true,
+   "seconds": 4.40862774848938
+  },
+  {
+   "layers": 8,
+   "seed": "padded",
+   "overlap2": 0.9979426963604908,
+   "E_MeV": -52.45932865653206,
+   "iterations": 128,
+   "converged": true,
+   "seconds": 8.149468898773193
+  }
+ ]
+}

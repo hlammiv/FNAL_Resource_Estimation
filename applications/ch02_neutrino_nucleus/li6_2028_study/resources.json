@@ -1,0 +1,6132 @@
+{
+ "he4_present": {
+  "LQ": 37,
+  "rotations": 1192,
+  "ands": 1120,
+  "fixed_T": 744,
+  "T_per_rotation": 18.896239208386206,
+  "T_per_shot": 27748.317136396356,
+  "T_coherent_ross_selinger": 69102.17636380711,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 4562489296.834834,
+  "wall_serial_h": 1.2719254713430095,
+  "eps_l": 3.6038221528336943e-06,
+  "reaction_depth_toffoli_one_layer": 10077.73174989704,
+  "reaction_depth_report": 10285.731749897046,
+  "wall_depth_h": [
+   4.6074033479029755,
+   4.702403881236311
+  ],
+  "families": {
+   "init": {
+    "rotations": 12,
+    "ands": 0.0,
+    "fixed_T": 24,
+    "T": 250.75487050063447
+   },
+   "prep/potential": {
+    "rotations": 80,
+    "ands": 592.0,
+    "fixed_T": 0,
+    "T": 3879.699136670896
+   },
+   "prep/kinetic": {
+    "rotations": 480,
+    "ands": 0.0,
+    "fixed_T": 384,
+    "T": 9454.19482002538
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 113.37743525031723
+   },
+   "evolve/kinetic": {
+    "rotations": 427,
+    "ands": 84.0,
+    "fixed_T": 336,
+    "T": 8740.69414198091
+   },
+   "evolve/potential": {
+    "rotations": 180,
+    "ands": 444.0,
+    "fixed_T": 0,
+    "T": 5177.323057509517
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 113.37743525031723
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 18.896239208386206
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  }
+ },
+ "li6_layers8_steps2": {
+  "LQ": 49,
+  "rotations": 1387,
+  "ands": 2024,
+  "fixed_T": 884,
+  "T_per_rotation": 19.02192475070654,
+  "T_per_shot": 35363.409629229966,
+  "T_coherent_ross_selinger": 84217.57197859115,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 5814593264.876508,
+  "wall_serial_h": 1.6197321291323634,
+  "eps_l": 2.827781626501989e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 681.6796672719028
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10108.384950141308
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14271.785820508709
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 114.13154850423923
+   },
+   "evolve/kinetic": {
+    "rotations": 273,
+    "ands": 54.0,
+    "fixed_T": 216,
+    "T": 5624.985456942885
+   },
+   "evolve/potential": {
+    "rotations": 150,
+    "ands": 394.0,
+    "fixed_T": 0,
+    "T": 4429.288712605981
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 114.13154850423923
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.02192475070654
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1253,
+   "ands": 2154,
+   "fixed_T": 884,
+   "T_per_rotation": 18.937640461230536,
+   "T_per_shot": 33228.86349792186,
+   "T_coherent_ross_selinger": 76917.76607611406,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 5463622651.782304,
+   "wall_serial_h": 1.522240292161751,
+   "eps_l": 3.0094318454874032e-06
+  }
+ },
+ "li6_layers8_steps3": {
+  "LQ": 49,
+  "rotations": 1553,
+  "ands": 2239,
+  "fixed_T": 956,
+  "T_per_rotation": 19.11570152489316,
+  "T_per_shot": 39598.68446815908,
+  "T_coherent_ross_selinger": 94914.04939909087,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 6510974094.992589,
+  "wall_serial_h": 1.8131712486090523,
+  "eps_l": 2.5253364181936156e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 684.586747271688
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10127.140304978631
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14339.305097923076
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 114.69420914935897
+   },
+   "evolve/kinetic": {
+    "rotations": 364,
+    "ands": 72.0,
+    "fixed_T": 288,
+    "T": 7534.115355061111
+   },
+   "evolve/potential": {
+    "rotations": 225,
+    "ands": 591.0,
+    "fixed_T": 0,
+    "T": 6665.032843100961
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 114.69420914935897
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.11570152489316
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1380,
+   "ands": 2382,
+   "fixed_T": 956,
+   "T_per_rotation": 19.017727526328144,
+   "T_per_shot": 36728.46398633284,
+   "T_coherent_ross_selinger": 85311.63818956265,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 6039040962.488791,
+   "wall_serial_h": 1.6820787118024418,
+   "eps_l": 2.7226839662342362e-06
+  }
+ },
+ "li6_layers8_steps4": {
+  "LQ": 49,
+  "rotations": 1719,
+  "ands": 2454,
+  "fixed_T": 1028,
+  "T_per_rotation": 19.19994576107035,
+  "T_per_shot": 43848.70676327993,
+  "T_coherent_ross_selinger": 105687.47006928662,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 7209779760.845539,
+  "wall_serial_h": 2.0072839335682056,
+  "eps_l": 2.2805689695674822e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 687.1983185931808
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10143.98915221407
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14399.960947970652
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.19967456642209
+   },
+   "evolve/kinetic": {
+    "rotations": 455,
+    "ands": 90.0,
+    "fixed_T": 360,
+    "T": 9455.97532128701
+   },
+   "evolve/potential": {
+    "rotations": 300,
+    "ands": 788.0,
+    "fixed_T": 0,
+    "T": 8911.983728321105
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.19967456642209
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.19994576107035
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1507,
+   "ands": 2610,
+   "fixed_T": 1028,
+   "T_per_rotation": 19.090758937539213,
+   "T_per_shot": 40237.7737188716,
+   "T_coherent_ross_selinger": 93756.1672288953,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 6616055705.951744,
+   "wall_serial_h": 1.8423605849865956,
+   "eps_l": 2.4852269585953707e-06
+  }
+ },
+ "li6_layers8_steps5": {
+  "LQ": 49,
+  "rotations": 1885,
+  "ands": 2669,
+  "fixed_T": 1100,
+  "T_per_rotation": 19.276417873810182,
+  "T_per_shot": 48112.04769213219,
+  "T_coherent_ross_selinger": 116530.37926329841,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 7910775329.731143,
+  "wall_serial_h": 2.2020049249253177,
+  "eps_l": 2.078481478067563e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 689.5689540881157
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10159.283574762037
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14455.02086914333
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.65850724286109
+   },
+   "evolve/kinetic": {
+    "rotations": 546,
+    "ands": 108.0,
+    "fixed_T": 432,
+    "T": 11388.92415910036
+   },
+   "evolve/potential": {
+    "rotations": 375,
+    "ands": 985.0,
+    "fixed_T": 0,
+    "T": 11168.656702678818
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.65850724286109
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.276417873810182
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1634,
+   "ands": 2838,
+   "fixed_T": 1100,
+   "T_per_rotation": 19.157877863304233,
+   "T_per_shot": 43755.972428639114,
+   "T_coherent_ross_selinger": 102247.07354072585,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 7194532010.606558,
+   "wall_serial_h": 2.0030484473907104,
+   "eps_l": 2.2854022993795497e-06
+  }
+ },
+ "li6_layers8_steps6": {
+  "LQ": 49,
+  "rotations": 2051,
+  "ands": 2884,
+  "fixed_T": 1172,
+  "T_per_rotation": 19.34643158059638,
+  "T_per_shot": 52387.53117180317,
+  "T_coherent_ross_selinger": 127436.64089636442,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 8613767425.392565,
+  "wall_serial_h": 2.39728050705349,
+  "eps_l": 1.9088511667414394e-06,
+  "reaction_depth_toffoli_one_layer": 21130.413106574277,
+  "reaction_depth_report": 21592.4131065743,
+  "wall_depth_h": [
+   9.655531346209358,
+   9.866542146209369
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 691.7393789984878
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10173.286316119276
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14505.430738029394
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.07858948357828
+   },
+   "evolve/kinetic": {
+    "rotations": 637,
+    "ands": 126.0,
+    "fixed_T": 504,
+    "T": 13331.676916839895
+   },
+   "evolve/potential": {
+    "rotations": 450,
+    "ands": 1182.0,
+    "fixed_T": 0,
+    "T": 13433.89421126837
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.07858948357828
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.34643158059638
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1761,
+   "ands": 3066,
+   "fixed_T": 1172,
+   "T_per_rotation": 19.219970345573408,
+   "T_per_shot": 47282.36777855477,
+   "T_coherent_ross_selinger": 110780.74493159013,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 7774356039.62109,
+   "wall_serial_h": 2.1641106776725247,
+   "eps_l": 2.1149533049687004e-06
+  }
+ },
+ "li6_layers8_steps7": {
+  "LQ": 49,
+  "rotations": 2217,
+  "ands": 3099,
+  "fixed_T": 1244,
+  "T_per_rotation": 19.410993315669167,
+  "T_per_shot": 56674.17218083854,
+  "T_coherent_ross_selinger": 138401.11572611413,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 9318594086.662197,
+  "wall_serial_h": 2.593065690739499,
+  "eps_l": 1.7644721775717417e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 693.7407927857441
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10186.198663133833
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14551.9151872818
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.465959894015
+   },
+   "evolve/kinetic": {
+    "rotations": 728,
+    "ands": 144.0,
+    "fixed_T": 576,
+    "T": 15283.203133807154
+   },
+   "evolve/potential": {
+    "rotations": 525,
+    "ands": 1379.0,
+    "fixed_T": 0,
+    "T": 15706.771490726313
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.465959894015
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.410993315669167
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1888,
+   "ands": 3294,
+   "fixed_T": 1244,
+   "T_per_rotation": 19.277737062503526,
+   "T_per_shot": 50816.367574006654,
+   "T_coherent_ross_selinger": 119354.0916904695,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 8355430421.98847,
+   "wall_serial_h": 2.325520228330131,
+   "eps_l": 1.9678698965321466e-06
+  }
+ },
+ "li6_layers8_steps8": {
+  "LQ": 49,
+  "rotations": 2383,
+  "ands": 3314,
+  "fixed_T": 1316,
+  "T_per_rotation": 19.47089116992987,
+  "T_per_shot": 60971.13365794288,
+  "T_coherent_ross_selinger": 149419.43647622375,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 10025117680.5736,
+  "wall_serial_h": 2.7893222446037775,
+  "eps_l": 1.640120397974144e-06,
+  "reaction_depth_toffoli_one_layer": 25465.29354366214,
+  "reaction_depth_report": 26011.29354366216,
+  "wall_depth_h": [
+   11.635415737841956,
+   11.884792137841965
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 695.597626267826
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10198.178233985975
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14595.041642349508
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.82534701957923
+   },
+   "evolve/kinetic": {
+    "rotations": 819,
+    "ands": 162.0,
+    "fixed_T": 648,
+    "T": 17242.659868172566
+   },
+   "evolve/potential": {
+    "rotations": 600,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 17986.53470195792
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.82534701957923
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.47089116992987
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2015,
+   "ands": 3522,
+   "fixed_T": 1316,
+   "T_per_rotation": 19.33174168008428,
+   "T_per_shot": 54357.45948536983,
+   "T_coherent_ross_selinger": 127964.44079323387,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 8937670918.42245,
+   "wall_serial_h": 2.4872536995617915,
+   "eps_l": 1.8396739094643442e-06
+  }
+ },
+ "li6_layers8_steps9": {
+  "LQ": 49,
+  "rotations": 2549,
+  "ands": 3529,
+  "fixed_T": 1388,
+  "T_per_rotation": 19.526753812483232,
+  "T_per_shot": 65277.69546801976,
+  "T_coherent_ross_selinger": 160487.8459201031,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 10733219799.63368,
+  "wall_serial_h": 2.9860172776760225,
+  "eps_l": 1.5319168252346021e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 697.3293681869802
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10209.350762496646
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14635.262744987927
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.16052287489939
+   },
+   "evolve/kinetic": {
+    "rotations": 910,
+    "ands": 180.0,
+    "fixed_T": 720,
+    "T": 19209.34596935974
+   },
+   "evolve/potential": {
+    "rotations": 675,
+    "ands": 1773.0,
+    "fixed_T": 0,
+    "T": 20272.55882342618
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.16052287489939
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.526753812483232
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2142,
+   "ands": 3750,
+   "fixed_T": 1388,
+   "T_per_rotation": 19.38244439885186,
+   "T_per_shot": 57905.19590234068,
+   "T_coherent_ross_selinger": 136609.45688177753,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 9521003931.046465,
+   "wall_serial_h": 2.649290647512907,
+   "eps_l": 1.7269607405983708e-06
+  }
+ },
+ "li6_layers8_steps10": {
+  "LQ": 49,
+  "rotations": 2715,
+  "ands": 3744,
+  "fixed_T": 1460,
+  "T_per_rotation": 19.579090786668203,
+  "T_per_shot": 69593.23148580416,
+  "T_coherent_ross_selinger": 171603.07731723922,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 11442797493.821863,
+  "wall_serial_h": 3.183122192728296,
+  "eps_l": 1.4369213480250346e-06,
+  "reaction_depth_toffoli_one_layer": 29824.900769162083,
+  "reaction_depth_report": 30454.900769162086,
+  "wall_depth_h": [
+   13.626593677968629,
+   13.914335677968632
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 698.9518143867143
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10219.81815733364
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14672.945366401107
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.47454472000922
+   },
+   "evolve/kinetic": {
+    "rotations": 1001,
+    "ands": 198.0,
+    "fixed_T": 792,
+    "T": 21182.66987745487
+   },
+   "evolve/potential": {
+    "rotations": 750,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 22564.31809000115
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.47454472000922
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.579090786668203
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2269,
+   "ands": 3978,
+   "fixed_T": 1460,
+   "T_per_rotation": 19.43022582298206,
+   "T_per_shot": 61459.182392346294,
+   "T_coherent_ross_selinger": 145287.08204702416,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 10105364605.679148,
+   "wall_serial_h": 2.811613057133096,
+   "eps_l": 1.6270961654129216e-06
+  }
+ },
+ "li6_layers8_steps12": {
+  "LQ": 49,
+  "rotations": 3047,
+  "ands": 4174,
+  "fixed_T": 1604,
+  "T_per_rotation": 19.674792235315195,
+  "T_per_shot": 78249.0919410054,
+  "T_coherent_ross_selinger": 193962.8709965499,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 12866028693.307873,
+  "wall_serial_h": 3.5784641925855203,
+  "eps_l": 1.277970101881736e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 701.9185592947711
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10238.95844706304
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14741.850409426941
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.04875341189117
+   },
+   "evolve/kinetic": {
+    "rotations": 1183,
+    "ands": 234.0,
+    "fixed_T": 936,
+    "T": 25147.279214377875
+   },
+   "evolve/potential": {
+    "rotations": 900,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 27163.313011783677
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.04875341189117
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.674792235315195
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2523,
+   "ands": 4434,
+   "fixed_T": 1604,
+   "T_per_rotation": 19.51824889143184,
+   "T_per_shot": 68584.54195308253,
+   "T_coherent_ross_selinger": 162733.04497260452,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 11276944726.093641,
+   "wall_serial_h": 3.1370519794704563,
+   "eps_l": 1.4580544996335797e-06
+  }
+ },
+ "li6_layers8_steps16": {
+  "LQ": 49,
+  "rotations": 3711,
+  "ands": 5034,
+  "fixed_T": 1892,
+  "T_per_rotation": 19.838332873396546,
+  "T_per_shot": 95648.05329317458,
+  "T_coherent_ross_selinger": 239137.62587743258,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 15726835514.676937,
+  "wall_serial_h": 4.373132754076927,
+  "eps_l": 1.0454995847483284e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 706.9883190752929
+   },
+   "prep/potential": {
+    "rotations": 200,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 10271.66657467931
+   },
+   "prep/kinetic": {
+    "rotations": 720,
+    "ands": 0.0,
+    "fixed_T": 576,
+    "T": 14859.599668845512
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.02999724037927
+   },
+   "evolve/kinetic": {
+    "rotations": 1547,
+    "ands": 306.0,
+    "fixed_T": 1224,
+    "T": 33137.90095514446
+   },
+   "evolve/potential": {
+    "rotations": 1200,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 36413.999448075854
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.02999724037927
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.838332873396546
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3031,
+   "ands": 5346,
+   "fixed_T": 1892,
+   "T_per_rotation": 19.670424737771455,
+   "T_per_shot": 82897.05738018529,
+   "T_coherent_ross_selinger": 197947.3863314015,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 13630265762.679586,
+   "wall_serial_h": 3.7907522674109964,
+   "eps_l": 1.2063154370049183e-06
+  }
+ },
+ "li6_layers10_steps2": {
+  "LQ": 49,
+  "rotations": 1617,
+  "ands": 2418,
+  "fixed_T": 1028,
+  "T_per_rotation": 19.149202088117818,
+  "T_per_shot": 41664.25977648651,
+  "T_coherent_ross_selinger": 99487.65970340792,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 6850604249.489018,
+  "wall_serial_h": 1.9075129581913939,
+  "eps_l": 2.4001386448832492e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 685.6252647316524
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12667.300522029454
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 17954.281879306036
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 114.8952125287069
+   },
+   "evolve/kinetic": {
+    "rotations": 273,
+    "ands": 54.0,
+    "fixed_T": 216,
+    "T": 5659.732170056164
+   },
+   "evolve/potential": {
+    "rotations": 150,
+    "ands": 394.0,
+    "fixed_T": 0,
+    "T": 4448.380313217673
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 114.8952125287069
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.149202088117818
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1469,
+   "ands": 2574,
+   "fixed_T": 1028,
+   "T_per_rotation": 19.069573050440326,
+   "T_per_shot": 39337.20281109684,
+   "T_coherent_ross_selinger": 91374.84075354873,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 6467980235.011786,
+   "wall_serial_h": 1.8012285097254963,
+   "eps_l": 2.542122796077165e-06
+  }
+ },
+ "li6_layers10_steps3": {
+  "LQ": 49,
+  "rotations": 1783,
+  "ands": 2633,
+  "fixed_T": 1100,
+  "T_per_rotation": 19.230269627004837,
+  "T_per_shot": 45919.570744949626,
+  "T_coherent_ross_selinger": 110288.6734519111,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 7550279500.167597,
+  "wall_serial_h": 2.1018671944909992,
+  "eps_l": 2.177720705522891e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 688.1383584371499
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12687.567406751208
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18027.242664304355
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.38161776202902
+   },
+   "evolve/kinetic": {
+    "rotations": 364,
+    "ands": 72.0,
+    "fixed_T": 288,
+    "T": 7575.818144229761
+   },
+   "evolve/potential": {
+    "rotations": 225,
+    "ands": 591.0,
+    "fixed_T": 0,
+    "T": 6690.810666076089
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.38161776202902
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.230269627004837
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1596,
+   "ands": 2802,
+   "fixed_T": 1100,
+   "T_per_rotation": 19.138358147448315,
+   "T_per_shot": 42852.819603327516,
+   "T_coherent_ross_selinger": 99852.27619127398,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 7046032010.457523,
+   "wall_serial_h": 1.9617984473493122,
+   "eps_l": 2.333568734231785e-06
+  }
+ },
+ "li6_layers10_steps4": {
+  "LQ": 49,
+  "rotations": 1949,
+  "ands": 2848,
+  "fixed_T": 1172,
+  "T_per_rotation": 19.30411537489375,
+  "T_per_shot": 50187.72086566792,
+  "T_coherent_ross_selinger": 121156.6740817457,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 8252065815.616582,
+  "wall_serial_h": 2.296807837671273,
+  "eps_l": 1.9925192512259973e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 690.4275766217063
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12706.028843723438
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18093.703837404377
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.8246922493625
+   },
+   "evolve/kinetic": {
+    "rotations": 455,
+    "ands": 90.0,
+    "fixed_T": 360,
+    "T": 9503.372495576657
+   },
+   "evolve/potential": {
+    "rotations": 300,
+    "ands": 788.0,
+    "fixed_T": 0,
+    "T": 8943.234612468124
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.8246922493625
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.30411537489375
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1723,
+   "ands": 3030,
+   "fixed_T": 1172,
+   "T_per_rotation": 19.201873826199808,
+   "T_per_shot": 46376.82860254227,
+   "T_coherent_ross_selinger": 108373.4970567423,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 7625463666.14441,
+   "wall_serial_h": 2.122751685040114,
+   "eps_l": 2.1562492092121677e-06
+  }
+ },
+ "li6_layers10_steps5": {
+  "LQ": 49,
+  "rotations": 2115,
+  "ands": 3063,
+  "fixed_T": 1244,
+  "T_per_rotation": 19.37192142922467,
+  "T_per_shot": 54467.61382281018,
+  "T_coherent_ross_selinger": 132085.94168422703,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 8955782935.20174,
+  "wall_serial_h": 2.4922848153338166,
+  "eps_l": 1.8359533855349761e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 692.5295643059648
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12722.980357306167
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18154.729286302205
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.23152857534802
+   },
+   "evolve/kinetic": {
+    "rotations": 546,
+    "ands": 108.0,
+    "fixed_T": 432,
+    "T": 11441.06910035667
+   },
+   "evolve/potential": {
+    "rotations": 375,
+    "ands": 985.0,
+    "fixed_T": 0,
+    "T": 11204.470535959252
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.23152857534802
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.37192142922467
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1850,
+   "ands": 3258,
+   "fixed_T": 1244,
+   "T_per_rotation": 19.260870303477578,
+   "T_per_shot": 49908.610061433516,
+   "T_coherent_ross_selinger": 116935.26988574011,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 8206173300.741144,
+   "wall_serial_h": 2.28405991687254,
+   "eps_l": 2.003662291474517e-06
+  }
+ },
+ "li6_layers10_steps6": {
+  "LQ": 49,
+  "rotations": 2281,
+  "ands": 3278,
+  "fixed_T": 1316,
+  "T_per_rotation": 19.434601479624945,
+  "T_per_shot": 58758.3259750245,
+  "T_coherent_ross_selinger": 143071.6572609974,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 9661278990.117428,
+  "wall_serial_h": 2.6882559416992855,
+  "eps_l": 1.701886470395795e-06,
+  "reaction_depth_toffoli_one_layer": 23119.715062119903,
+  "reaction_depth_report": 23629.715062119903,
+  "wall_depth_h": [
+   10.56411185937223,
+   10.797045859372231
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 694.4726458683733
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12738.650369906236
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18211.14133166245
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.60760887774967
+   },
+   "evolve/kinetic": {
+    "rotations": 637,
+    "ands": 126.0,
+    "fixed_T": 504,
+    "T": 13387.84114252109
+   },
+   "evolve/potential": {
+    "rotations": 450,
+    "ands": 1182.0,
+    "fixed_T": 0,
+    "T": 13473.570665831225
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.60760887774967
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.434601479624945
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1977,
+   "ands": 3486,
+   "fixed_T": 1316,
+   "T_per_rotation": 19.315948173664758,
+   "T_per_shot": 53447.62953933523,
+   "T_coherent_ross_selinger": 125534.80629218383,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 8788073039.375656,
+   "wall_serial_h": 2.445698733159904,
+   "eps_l": 1.870990366867518e-06
+  }
+ },
+ "li6_layers10_steps7": {
+  "LQ": 49,
+  "rotations": 2447,
+  "ands": 3493,
+  "fixed_T": 1388,
+  "T_per_rotation": 19.492876381116115,
+  "T_per_shot": 63059.06850459114,
+  "T_coherent_ross_selinger": 154109.70524134507,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 10368424279.798893,
+  "wall_serial_h": 2.8846851888330254,
+  "eps_l": 1.5858147348421316e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 696.2791678145995
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12753.21909527903
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18263.588743004504
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.95725828669669
+   },
+   "evolve/kinetic": {
+    "rotations": 728,
+    "ands": 144.0,
+    "fixed_T": 576,
+    "T": 15342.814005452532
+   },
+   "evolve/potential": {
+    "rotations": 525,
+    "ands": 1379.0,
+    "fixed_T": 0,
+    "T": 15749.760100085961
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.95725828669669
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.492876381116115
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2104,
+   "ands": 3714,
+   "fixed_T": 1388,
+   "T_per_rotation": 19.36759572796354,
+   "T_per_shot": 56993.42141163529,
+   "T_coherent_ross_selinger": 134169.67693027106,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 9371086322.18672,
+   "wall_serial_h": 2.607646867274089,
+   "eps_l": 1.7545884686892102e-06
+  }
+ },
+ "li6_layers10_steps8": {
+  "LQ": 49,
+  "rotations": 2613,
+  "ands": 3708,
+  "fixed_T": 1460,
+  "T_per_rotation": 19.54732486947948,
+  "T_per_shot": 67369.15988394988,
+  "T_coherent_ross_selinger": 165196.5298293037,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 11077106744.758575,
+  "wall_serial_h": 3.081541429099604,
+  "eps_l": 1.4843587209972637e-06,
+  "reaction_depth_toffoli_one_layer": 27465.102640955687,
+  "reaction_depth_report": 28059.10264095569,
+  "wall_depth_h": [
+   12.548795212879163,
+   12.820094812879162
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 697.9670709538639
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12766.831217369869
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18312.59238253153
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.28394921687686
+   },
+   "evolve/kinetic": {
+    "rotations": 819,
+    "ands": 162.0,
+    "fixed_T": 648,
+    "T": 17305.259068103693
+   },
+   "evolve/potential": {
+    "rotations": 600,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 18032.394921687686
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.28394921687686
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.54732486947948
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2231,
+   "ands": 3942,
+   "fixed_T": 1460,
+   "T_per_rotation": 19.416215318110847,
+   "T_per_shot": 60545.5763747053,
+   "T_coherent_ross_selinger": 142837.74630281026,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 9955145849.834543,
+   "wall_serial_h": 2.76988562495404,
+   "eps_l": 1.651648328213421e-06
+  }
+ },
+ "li6_layers10_steps9": {
+  "LQ": 49,
+  "rotations": 2779,
+  "ands": 3923,
+  "fixed_T": 1532,
+  "T_per_rotation": 19.598418627660788,
+  "T_per_shot": 71688.00536626932,
+  "T_coherent_ross_selinger": 176329.02799792695,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 11787228594.343468,
+  "wall_serial_h": 3.278797498428741,
+  "eps_l": 1.394933496741591e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 699.5509774574845
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12779.604656915197
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18358.576764894708
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.59051176596472
+   },
+   "evolve/kinetic": {
+    "rotations": 910,
+    "ands": 180.0,
+    "fixed_T": 720,
+    "T": 19274.560951171316
+   },
+   "evolve/potential": {
+    "rotations": 675,
+    "ands": 1773.0,
+    "fixed_T": 0,
+    "T": 20320.93257367103
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.59051176596472
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.598418627660788
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2358,
+   "ands": 4170,
+   "fixed_T": 1532,
+   "T_per_rotation": 19.462142410833827,
+   "T_per_shot": 64103.73180474617,
+   "T_coherent_ross_selinger": 151537.12245954524,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 10540191998.263584,
+   "wall_serial_h": 2.9323984439621067,
+   "eps_l": 1.55997158331734e-06
+  }
+ },
+ "li6_layers10_steps10": {
+  "LQ": 49,
+  "rotations": 2945,
+  "ands": 4138,
+  "fixed_T": 1604,
+  "T_per_rotation": 19.646547162383214,
+  "T_per_shot": 76015.08139321857,
+  "T_coherent_ross_selinger": 187504.46813853167,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 12498703742.99857,
+  "wall_serial_h": 3.4764294841662693,
+  "eps_l": 1.3155284210341077e-06,
+  "reaction_depth_toffoli_one_layer": 31833.503142021167,
+  "reaction_depth_report": 32511.503142021138,
+  "wall_depth_h": [
+   14.5439893350658,
+   14.85365453506579
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 701.0429620338797
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12791.636790595803
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18401.89244614489
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.87928297429929
+   },
+   "evolve/kinetic": {
+    "rotations": 1001,
+    "ands": 198.0,
+    "fixed_T": 792,
+    "T": 21250.193709545598
+   },
+   "evolve/potential": {
+    "rotations": 750,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 22614.91037178741
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.87928297429929
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.646547162383214
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2485,
+   "ands": 4398,
+   "fixed_T": 1604,
+   "T_per_rotation": 19.505659637579015,
+   "T_per_shot": 67667.56419938385,
+   "T_coherent_ross_selinger": 160266.1175620027,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 11126171575.91949,
+   "wall_serial_h": 3.095170548866525,
+   "eps_l": 1.4778129105600428e-06
+  }
+ },
+ "li6_layers10_steps12": {
+  "LQ": 49,
+  "rotations": 3277,
+  "ands": 4568,
+  "fixed_T": 1748,
+  "T_per_rotation": 19.73515928470755,
+  "T_per_shot": 84692.11697598663,
+  "T_coherent_ross_selinger": 209974.74074427818,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 13925416641.659626,
+  "wall_serial_h": 3.8727386226832294,
+  "eps_l": 1.1807474363682953e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 703.789937825934
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12813.789821176888
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18481.643356236793
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.4109557082453
+   },
+   "evolve/kinetic": {
+    "rotations": 1183,
+    "ands": 234.0,
+    "fixed_T": 936,
+    "T": 25218.693433809032
+   },
+   "evolve/potential": {
+    "rotations": 900,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 27217.643356236793
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.4109557082453
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.73515928470755
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2739,
+   "ands": 4854,
+   "fixed_T": 1748,
+   "T_per_rotation": 19.586391600776057,
+   "T_per_shot": 74811.12659452562,
+   "T_coherent_ross_selinger": 177807.051797525,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 12300744679.17828,
+   "wall_serial_h": 3.4214408553273,
+   "eps_l": 1.3366995599731767e-06
+  }
+ },
+ "li6_layers10_steps16": {
+  "LQ": 49,
+  "rotations": 3941,
+  "ands": 5428,
+  "fixed_T": 2036,
+  "T_per_rotation": 19.888216278749717,
+  "T_per_shot": 102127.46035455263,
+  "T_coherent_ross_selinger": 255339.31489331817,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 16792205541.336962,
+  "wall_serial_h": 4.6690688725936,
+  "eps_l": 9.79168576725919e-07,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 708.5347046412412
+   },
+   "prep/potential": {
+    "rotations": 250,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 12852.05406968743
+   },
+   "prep/kinetic": {
+    "rotations": 900,
+    "ands": 0.0,
+    "fixed_T": 720,
+    "T": 18619.394650874743
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.3292976724983
+   },
+   "evolve/kinetic": {
+    "rotations": 1547,
+    "ands": 306.0,
+    "fixed_T": 1224,
+    "T": 33215.07058322581
+   },
+   "evolve/potential": {
+    "rotations": 1200,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 36473.85953449966
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.3292976724983
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.888216278749717
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3247,
+   "ands": 5766,
+   "fixed_T": 2036,
+   "T_per_rotation": 19.727530018959968,
+   "T_per_shot": 89155.289971563,
+   "T_coherent_ross_selinger": 213186.51289511137,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 14659269398.284275,
+   "wall_serial_h": 4.0765866106345205,
+   "eps_l": 1.1216384359458202e-06
+  }
+ },
+ "li6_layers12_steps2": {
+  "LQ": 49,
+  "rotations": 1847,
+  "ands": 2812,
+  "fixed_T": 1172,
+  "T_per_rotation": 19.259523995935368,
+  "T_per_shot": 47992.34082049262,
+  "T_coherent_ross_selinger": 114899.82167213544,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 7891092647.068679,
+  "wall_serial_h": 2.196537513074633,
+  "eps_l": 2.0836658160524696e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 689.0452438739964
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15233.85719878061
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 21664.2859156102
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.5571439756122
+   },
+   "evolve/kinetic": {
+    "rotations": 273,
+    "ands": 54.0,
+    "fixed_T": 216,
+    "T": 5689.850050890355
+   },
+   "evolve/potential": {
+    "rotations": 150,
+    "ands": 394.0,
+    "fixed_T": 0,
+    "T": 4464.928599390305
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.5571439756122
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.259523995935368
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1685,
+   "ands": 2994,
+   "fixed_T": 1172,
+   "T_per_rotation": 19.183373712860266,
+   "T_per_shot": 45471.98470616955,
+   "T_coherent_ross_selinger": 105969.87672784114,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 7476685613.327222,
+   "wall_serial_h": 2.081424448146451,
+   "eps_l": 2.199156263932157e-06
+  }
+ },
+ "li6_layers12_steps3": {
+  "LQ": 49,
+  "rotations": 2013,
+  "ands": 3027,
+  "fixed_T": 1244,
+  "T_per_rotation": 19.330917896850234,
+  "T_per_shot": 52265.13772635952,
+  "T_coherent_ross_selinger": 125792.06639839752,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 8593643005.518938,
+  "wall_serial_h": 2.391690390421927,
+  "eps_l": 1.9133212759059807e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 691.2584548023573
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15255.27536905507
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 21741.391328598253
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.9855073811014
+   },
+   "evolve/kinetic": {
+    "rotations": 364,
+    "ands": 72.0,
+    "fixed_T": 288,
+    "T": 7612.454114453485
+   },
+   "evolve/potential": {
+    "rotations": 225,
+    "ands": 591.0,
+    "fixed_T": 0,
+    "T": 6713.456526791303
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 115.9855073811014
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.330917896850234
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1812,
+   "ands": 3222,
+   "fixed_T": 1244,
+   "T_per_rotation": 19.24365347214705,
+   "T_per_shot": 49001.500091530455,
+   "T_coherent_ross_selinger": 114519.82656450673,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 8057022651.049804,
+   "wall_serial_h": 2.242629180847168,
+   "eps_l": 2.0407538506618958e-06
+  }
+ },
+ "li6_layers12_steps4": {
+  "LQ": 49,
+  "rotations": 2179,
+  "ands": 3242,
+  "fixed_T": 1316,
+  "T_per_rotation": 19.39665133576211,
+  "T_per_shot": 56549.30326062564,
+  "T_coherent_ross_selinger": 136743.62570761205,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 9298062639.32511,
+  "wall_serial_h": 2.5873625109236413,
+  "eps_l": 1.7683683835876434e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 693.2961914086254
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15274.995400728632
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 21812.383442623082
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.37990801457266
+   },
+   "evolve/kinetic": {
+    "rotations": 455,
+    "ands": 90.0,
+    "fixed_T": 360,
+    "T": 9545.47635777176
+   },
+   "evolve/potential": {
+    "rotations": 300,
+    "ands": 788.0,
+    "fixed_T": 0,
+    "T": 8970.995400728632
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.37990801457266
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.39665133576211
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1939,
+   "ands": 3450,
+   "fixed_T": 1316,
+   "T_per_rotation": 19.299848134781872,
+   "T_per_shot": 52538.40553334205,
+   "T_coherent_ross_selinger": 123108.33321743678,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 8638574791.414232,
+   "wall_serial_h": 2.4041714420595093,
+   "eps_l": 1.9033695252996927e-06
+  }
+ },
+ "li6_layers12_steps5": {
+  "LQ": 49,
+  "rotations": 2345,
+  "ands": 3457,
+  "fixed_T": 1388,
+  "T_per_rotation": 19.45755632837704,
+  "T_per_shot": 60843.969590044166,
+  "T_coherent_ross_selinger": 147749.97177414346,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 10004208855.873423,
+  "wall_serial_h": 2.7835142377426174,
+  "eps_l": 1.6435482542276943e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 695.1842461796883
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15293.266898513113
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 21878.160834647206
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.74533797026226
+   },
+   "evolve/kinetic": {
+    "rotations": 546,
+    "ands": 108.0,
+    "fixed_T": 432,
+    "T": 11487.825755293865
+   },
+   "evolve/potential": {
+    "rotations": 375,
+    "ands": 985.0,
+    "fixed_T": 0,
+    "T": 11236.58362314139
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.74533797026226
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.45755632837704
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2066,
+   "ands": 3678,
+   "fixed_T": 1388,
+   "T_per_rotation": 19.352476418967875,
+   "T_per_shot": 56082.21628158763,
+   "T_coherent_ross_selinger": 131732.86755610938,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 9221262329.883764,
+   "wall_serial_h": 2.566029091634379,
+   "eps_l": 1.7830964364514788e-06
+  }
+ },
+ "li6_layers12_steps6": {
+  "LQ": 49,
+  "rotations": 2511,
+  "ands": 3672,
+  "fixed_T": 1460,
+  "T_per_rotation": 19.51429393925158,
+  "T_per_shot": 65148.39208146072,
+  "T_coherent_ross_selinger": 158807.2195554472,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 10711959219.602097,
+  "wall_serial_h": 2.9801115610005824,
+  "eps_l": 1.5349572998664538e-06,
+  "reaction_depth_toffoli_one_layer": 25111.521778657658,
+  "reaction_depth_report": 25669.521778657625,
+  "wall_depth_h": [
+   11.47383638037224,
+   11.728693580372227
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 696.9431121167989
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15310.288181775475
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 21939.437454391707
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.08576363550948
+   },
+   "evolve/kinetic": {
+    "rotations": 637,
+    "ands": 126.0,
+    "fixed_T": 504,
+    "T": 13438.605239303257
+   },
+   "evolve/potential": {
+    "rotations": 450,
+    "ands": 1182.0,
+    "fixed_T": 0,
+    "T": 13509.43227266321
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.08576363550948
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.51429393925158
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2193,
+   "ands": 3906,
+   "fixed_T": 1460,
+   "T_per_rotation": 19.40196411470778,
+   "T_per_shot": 59632.507303554165,
+   "T_coherent_ross_selinger": 140391.21201854348,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 9805015380.87959,
+   "wall_serial_h": 2.728182716910997,
+   "eps_l": 1.6769377059890938e-06
+  }
+ },
+ "li6_layers12_steps7": {
+  "LQ": 49,
+  "rotations": 2677,
+  "ands": 3887,
+  "fixed_T": 1532,
+  "T_per_rotation": 19.567398127713915,
+  "T_per_shot": 69461.92478789015,
+  "T_coherent_ross_selinger": 169911.9988933399,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 11421207521.32405,
+  "wall_serial_h": 3.17712497814557,
+  "eps_l": 1.4396376188157948e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 698.5893419591314
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15326.219438314174
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 21996.78997793103
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.40438876628349
+   },
+   "evolve/kinetic": {
+    "rotations": 728,
+    "ands": 144.0,
+    "fixed_T": 576,
+    "T": 15397.06583697573
+   },
+   "evolve/potential": {
+    "rotations": 525,
+    "ands": 1379.0,
+    "fixed_T": 0,
+    "T": 15788.884017049806
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.40438876628349
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.567398127713915
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2320,
+   "ands": 4134,
+   "fixed_T": 1532,
+   "T_per_rotation": 19.448665035879053,
+   "T_per_shot": 63188.9028832394,
+   "T_coherent_ross_selinger": 149081.40634733601,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 10389772167.673756,
+   "wall_serial_h": 2.8906151576871544,
+   "eps_l": 1.5825563577956122e-06
+  }
+ },
+ "li6_layers12_steps8": {
+  "LQ": 49,
+  "rotations": 2843,
+  "ands": 4102,
+  "fixed_T": 1604,
+  "T_per_rotation": 19.61730637973504,
+  "T_per_shot": 73784.00203758673,
+  "T_coherent_ross_selinger": 181061.35845697424,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 12131860751.02816,
+  "wall_serial_h": 3.374528653063378,
+  "eps_l": 1.3553073462870505e-06,
+  "reaction_depth_toffoli_one_layer": 29466.77742201275,
+  "reaction_depth_report": 30108.77742201278,
+  "wall_depth_h": [
+   13.463026807880622,
+   13.756249607880639
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 700.1364977717863
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15341.191913920513
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 22050.690890113845
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.70383827841025
+   },
+   "evolve/kinetic": {
+    "rotations": 819,
+    "ands": 162.0,
+    "fixed_T": 648,
+    "T": 17362.573925003
+   },
+   "evolve/potential": {
+    "rotations": 600,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 18074.383827841026
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.70383827841025
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.61730637973504
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2447,
+   "ands": 4362,
+   "fixed_T": 1604,
+   "T_per_rotation": 19.492876381116115,
+   "T_per_shot": 66751.06850459114,
+   "T_coherent_ross_selinger": 157801.70524134507,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 10975477687.798893,
+   "wall_serial_h": 3.0533111354996922,
+   "eps_l": 1.4981033598454235e-06
+  }
+ },
+ "li6_layers12_steps9": {
+  "LQ": 49,
+  "rotations": 3009,
+  "ands": 4317,
+  "fixed_T": 1676,
+  "T_per_rotation": 19.664381634137136,
+  "T_per_shot": 78114.12433711864,
+  "T_coherent_ross_selinger": 192252.6921936625,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 12843836780.006395,
+  "wall_serial_h": 3.572299772223999,
+  "eps_l": 1.2801782116692247e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 701.5958306582512
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15355.31449024114
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 22101.532164868106
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.98628980482282
+   },
+   "evolve/kinetic": {
+    "rotations": 910,
+    "ands": 180.0,
+    "fixed_T": 720,
+    "T": 19334.587287064795
+   },
+   "evolve/potential": {
+    "rotations": 675,
+    "ands": 1773.0,
+    "fixed_T": 0,
+    "T": 20365.457603042567
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.98628980482282
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.664381634137136
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2574,
+   "ands": 4590,
+   "fixed_T": 1676,
+   "T_per_rotation": 19.53485020359737,
+   "T_per_shot": 70318.70442405963,
+   "T_coherent_ross_selinger": 166550.5448211807,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 11562082656.22158,
+   "wall_serial_h": 3.2162569600615503,
+   "eps_l": 1.4220967354140399e-06
+  }
+ },
+ "li6_layers12_steps10": {
+  "LQ": 49,
+  "rotations": 3175,
+  "ands": 4532,
+  "fixed_T": 1748,
+  "T_per_rotation": 19.708928313134926,
+  "T_per_shot": 82451.84739420339,
+  "T_coherent_ross_selinger": 203483.68205671338,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 13557062555.944498,
+  "wall_serial_h": 3.770418043317916,
+  "eps_l": 1.2128291015954884e-06,
+  "reaction_depth_toffoli_one_layer": 33843.5407462373,
+  "reaction_depth_report": 34569.540746237304,
+  "wall_depth_h": [
+   15.462040510164782,
+   15.793628910164786
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 702.9767777071827
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15368.678493940479
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 22149.64257818572
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.25356987880956
+   },
+   "evolve/kinetic": {
+    "rotations": 1001,
+    "ands": 198.0,
+    "fixed_T": 792,
+    "T": 21312.63724144806
+   },
+   "evolve/potential": {
+    "rotations": 750,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 22661.696234851195
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.25356987880956
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.708928313134926
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2701,
+   "ands": 4818,
+   "fixed_T": 1748,
+   "T_per_rotation": 19.57480211571312,
+   "T_per_shot": 73891.54051454114,
+   "T_coherent_ross_selinger": 175326.51572804074,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 12149542657.562912,
+   "wall_serial_h": 3.3794402937674755,
+   "eps_l": 1.3533348919734726e-06
+  }
+ },
+ "li6_layers12_steps12": {
+  "LQ": 49,
+  "rotations": 3507,
+  "ands": 4962,
+  "fixed_T": 1892,
+  "T_per_rotation": 19.791429795390833,
+  "T_per_shot": 91148.54429243565,
+  "T_coherent_ross_selinger": 226056.53543879473,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 14987008246.739439,
+  "wall_serial_h": 4.1676251796498445,
+  "eps_l": 1.0971102256901203e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 705.5343236571158
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15393.42893861725
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 22238.7441790221
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.748578772345
+   },
+   "evolve/kinetic": {
+    "rotations": 1183,
+    "ands": 234.0,
+    "fixed_T": 936,
+    "T": 25285.261447947356
+   },
+   "evolve/potential": {
+    "rotations": 900,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 27268.28681585175
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.748578772345
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.791429795390833
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2955,
+   "ands": 5274,
+   "fixed_T": 1892,
+   "T_per_rotation": 19.64935919778278,
+   "T_per_shot": 81051.85642944812,
+   "T_coherent_ross_selinger": 192954.85963190324,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 13326870441.555578,
+   "wall_serial_h": 3.706475789320994,
+   "eps_l": 1.2337780330428997e-06
+  }
+ },
+ "li6_layers12_steps16": {
+  "LQ": 49,
+  "rotations": 4171,
+  "ands": 5822,
+  "fixed_T": 2180,
+  "T_per_rotation": 19.935269427331768,
+  "T_per_shot": 108618.0087814008,
+  "T_coherent_ross_selinger": 271599.132772526,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 17859407475.873047,
+  "wall_serial_h": 4.9655138544091795,
+  "eps_l": 9.20657643441568e-07,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 709.9933522472849
+   },
+   "prep/potential": {
+    "rotations": 300,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 15436.58082819953
+   },
+   "prep/kinetic": {
+    "rotations": 1080,
+    "ands": 0.0,
+    "fixed_T": 864,
+    "T": 22394.09098151831
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.61161656399061
+   },
+   "evolve/kinetic": {
+    "rotations": 1547,
+    "ands": 306.0,
+    "fixed_T": 1224,
+    "T": 33287.86180408225
+   },
+   "evolve/potential": {
+    "rotations": 1200,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 36530.32331279812
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.61161656399061
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.935269427331768
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3463,
+   "ands": 6186,
+   "fixed_T": 2180,
+   "T_per_rotation": 19.780956145633873,
+   "T_per_shot": 95425.4511323301,
+   "T_coherent_ross_selinger": 228487.87547302662,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 15690234376.982244,
+   "wall_serial_h": 4.362965771383957,
+   "eps_l": 1.0479384568098735e-06
+  }
+ },
+ "li6_layers14_steps2": {
+  "LQ": 49,
+  "rotations": 2077,
+  "ands": 3206,
+  "fixed_T": 1316,
+  "T_per_rotation": 19.35688147210614,
+  "T_per_shot": 54344.24281756445,
+  "T_coherent_ross_selinger": 130436.26687424933,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 8935497781.035217,
+  "wall_serial_h": 2.4866500502875604,
+  "eps_l": 1.8401213231676362e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 692.0633256352903
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17806.908515237148
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 25397.670654853733
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.14128883263683
+   },
+   "evolve/kinetic": {
+    "rotations": 273,
+    "ands": 54.0,
+    "fixed_T": 216,
+    "T": 5716.428641884976
+   },
+   "evolve/potential": {
+    "rotations": 150,
+    "ands": 394.0,
+    "fixed_T": 0,
+    "T": 4479.532220815921
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.14128883263683
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.35688147210614
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 1901,
+   "ands": 3414,
+   "fixed_T": 1316,
+   "T_per_rotation": 19.28342942869338,
+   "T_per_shot": 51629.79934394612,
+   "T_coherent_ross_selinger": 120685.08353363194,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 8489178127.328997,
+   "wall_serial_h": 2.3626723687024995,
+   "eps_l": 1.9368659431314555e-06
+  }
+ },
+ "li6_layers14_steps3": {
+  "LQ": 49,
+  "rotations": 2243,
+  "ands": 3421,
+  "fixed_T": 1388,
+  "T_per_rotation": 19.42066530454507,
+  "T_per_shot": 58632.5522780946,
+  "T_coherent_ross_selinger": 141409.44666831964,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 9640598775.773426,
+  "wall_serial_h": 2.6825114377148402,
+  "eps_l": 1.7055372163520927e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 694.0406244408972
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17829.232856590774
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 25478.03828372679
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.52399182727044
+   },
+   "evolve/kinetic": {
+    "rotations": 364,
+    "ands": 72.0,
+    "fixed_T": 288,
+    "T": 7645.122170854406
+   },
+   "evolve/potential": {
+    "rotations": 225,
+    "ands": 591.0,
+    "fixed_T": 0,
+    "T": 6733.649693522641
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.52399182727044
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.42066530454507
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2028,
+   "ands": 3642,
+   "fixed_T": 1388,
+   "T_per_rotation": 19.337076422897386,
+   "T_per_shot": 55171.5909856359,
+   "T_coherent_ross_selinger": 129299.08340331775,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 9071533676.222197,
+   "wall_serial_h": 2.5244377989506104,
+   "eps_l": 1.8125270309140682e-06
+  }
+ },
+ "li6_layers14_steps4": {
+  "LQ": 49,
+  "rotations": 2409,
+  "ands": 3636,
+  "fixed_T": 1460,
+  "T_per_rotation": 19.479893049107588,
+  "T_per_shot": 62931.06235530018,
+  "T_coherent_ross_selinger": 152435.84707113137,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 10347376996.707876,
+  "wall_serial_h": 2.8788387213077438,
+  "eps_l": 1.589040392094665e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 695.8766845223353
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17849.962567187657
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 25552.665241875562
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.87935829464553
+   },
+   "evolve/kinetic": {
+    "rotations": 455,
+    "ands": 90.0,
+    "fixed_T": 360,
+    "T": 9583.351337343953
+   },
+   "evolve/potential": {
+    "rotations": 300,
+    "ands": 788.0,
+    "fixed_T": 0,
+    "T": 8995.967914732277
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.87935829464553
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.479893049107588
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2155,
+   "ands": 3870,
+   "fixed_T": 1460,
+   "T_per_rotation": 19.387463797656928,
+   "T_per_shot": 58719.98448395068,
+   "T_coherent_ross_selinger": 137947.5277423514,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 9654974728.789106,
+   "wall_serial_h": 2.686504757996974,
+   "eps_l": 1.7029977252008975e-06
+  }
+ },
+ "li6_layers14_steps5": {
+  "LQ": 49,
+  "rotations": 2575,
+  "ands": 3851,
+  "fixed_T": 1532,
+  "T_per_rotation": 19.535172421371282,
+  "T_per_shot": 67239.06898503104,
+  "T_coherent_ross_selinger": 163511.79470450984,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 11055716678.794744,
+  "wall_serial_h": 3.075599744109651,
+  "eps_l": 1.4872305864654714e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 697.5903450625098
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17869.31034747995
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 25622.317250927816
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.21103452822769
+   },
+   "evolve/kinetic": {
+    "rotations": 546,
+    "ands": 108.0,
+    "fixed_T": 432,
+    "T": 11530.20414206872
+   },
+   "evolve/potential": {
+    "rotations": 375,
+    "ands": 985.0,
+    "fixed_T": 0,
+    "T": 11265.689658014231
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.21103452822769
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.535172421371282
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2282,
+   "ands": 4098,
+   "fixed_T": 1532,
+   "T_per_rotation": 19.43496507798646,
+   "T_per_shot": 62274.590307965096,
+   "T_coherent_ross_selinger": 146628.3842154701,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 10239437236.796852,
+   "wall_serial_h": 2.8488554546657925,
+   "eps_l": 1.605791375029082e-06
+  }
+ },
+ "li6_layers14_steps6": {
+  "LQ": 49,
+  "rotations": 2741,
+  "ands": 4066,
+  "fixed_T": 1604,
+  "T_per_rotation": 19.586997111495286,
+  "T_per_shot": 71555.95908260858,
+  "T_coherent_ross_selinger": 174634.09086578392,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 11765517016.198833,
+  "wall_serial_h": 3.272766504499676,
+  "eps_l": 1.3975076469110544e-06,
+  "reaction_depth_toffoli_one_layer": 27105.80020103894,
+  "reaction_depth_report": 27711.80020103894,
+  "wall_depth_h": [
+   12.384689811821186,
+   12.661470211821188
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 699.1969104563539
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17887.44898902335
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 25687.616360484062
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.52198266897172
+   },
+   "evolve/kinetic": {
+    "rotations": 637,
+    "ands": 126.0,
+    "fixed_T": 504,
+    "T": 13484.917160022498
+   },
+   "evolve/potential": {
+    "rotations": 450,
+    "ands": 1182.0,
+    "fixed_T": 0,
+    "T": 13542.148700172878
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.52198266897172
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.586997111495286
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2409,
+   "ands": 4326,
+   "fixed_T": 1604,
+   "T_per_rotation": 19.479893049107588,
+   "T_per_shot": 65835.06235530018,
+   "T_coherent_ross_selinger": 155339.84707113137,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 10824864292.707876,
+   "wall_serial_h": 3.0114740813077434,
+   "eps_l": 1.5189474487062488e-06
+  }
+ },
+ "li6_layers14_steps7": {
+  "LQ": 49,
+  "rotations": 2907,
+  "ands": 4281,
+  "fixed_T": 1676,
+  "T_per_rotation": 19.635773638898804,
+  "T_per_shot": 75881.19396827882,
+  "T_coherent_ross_selinger": 185799.9250518895,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 12476689437.040277,
+  "wall_serial_h": 3.470314399177855,
+  "eps_l": 1.3178495852582888e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 700.7089828058629
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17904.520773614582
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 25749.074785012494
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.81464183339283
+   },
+   "evolve/kinetic": {
+    "rotations": 728,
+    "ands": 144.0,
+    "fixed_T": 576,
+    "T": 15446.84320911833
+   },
+   "evolve/potential": {
+    "rotations": 525,
+    "ands": 1379.0,
+    "fixed_T": 0,
+    "T": 15824.781160421873
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.81464183339283
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.635773638898804
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2536,
+   "ands": 4554,
+   "fixed_T": 1676,
+   "T_per_rotation": 19.522512251450625,
+   "T_per_shot": 69401.09106967878,
+   "T_coherent_ross_selinger": 164080.3012331067,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 11411204998.040863,
+   "wall_serial_h": 3.1743464994557953,
+   "eps_l": 1.4408995371499258e-06
+  }
+ },
+ "li6_layers14_steps8": {
+  "LQ": 49,
+  "rotations": 3073,
+  "ands": 4496,
+  "fixed_T": 1748,
+  "T_per_rotation": 19.68184073878642,
+  "T_per_shot": 80214.29659029067,
+  "T_coherent_ross_selinger": 197006.8082971687,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 13189155502.561954,
+  "wall_serial_h": 3.6682216396005423,
+  "eps_l": 1.2466605611561798e-06,
+  "reaction_depth_toffoli_one_layer": 31470.343964433643,
+  "reaction_depth_report": 32160.34396443365,
+  "wall_depth_h": [
+   14.378122433355658,
+   14.693268433355662
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 702.1370629023791
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17920.644258575245
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 25807.11933087089
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.09104443271852
+   },
+   "evolve/kinetic": {
+    "rotations": 819,
+    "ands": 162.0,
+    "fixed_T": 648,
+    "T": 17415.42756506608
+   },
+   "evolve/potential": {
+    "rotations": 600,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 18113.10444327185
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.09104443271852
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.68184073878642
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2663,
+   "ands": 4782,
+   "fixed_T": 1748,
+   "T_per_rotation": 19.563048419216567,
+   "T_per_shot": 72972.39794037372,
+   "T_coherent_ross_selinger": 172848.29360194987,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 11998413558.948008,
+   "wall_serial_h": 3.337459988596669,
+   "eps_l": 1.3703811690786252e-06
+  }
+ },
+ "li6_layers14_steps9": {
+  "LQ": 49,
+  "rotations": 3239,
+  "ands": 4711,
+  "fixed_T": 1820,
+  "T_per_rotation": 19.725483641977696,
+  "T_per_shot": 84554.84151636576,
+  "T_coherent_ross_selinger": 208252.52095495185,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 13902845261.486925,
+  "wall_serial_h": 3.8664687948574787,
+  "eps_l": 1.1826643892490154e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 703.4899929013086
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17935.919274692194
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 25862.1093888919
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.35290185186618
+   },
+   "evolve/kinetic": {
+    "rotations": 910,
+    "ands": 180.0,
+    "fixed_T": 720,
+    "T": 19390.190114199704
+   },
+   "evolve/potential": {
+    "rotations": 675,
+    "ands": 1773.0,
+    "fixed_T": 0,
+    "T": 20406.701458334945
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.35290185186618
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.725483641977696
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2790,
+   "ands": 5010,
+   "fixed_T": 1820,
+   "T_per_rotation": 19.60169571798248,
+   "T_per_shot": 76548.73105317113,
+   "T_coherent_ross_selinger": 181642.50984263196,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 12586448554.68661,
+   "wall_serial_h": 3.500803042968503,
+   "eps_l": 1.3063573833841807e-06
+  }
+ },
+ "li6_layers14_steps10": {
+  "LQ": 49,
+  "rotations": 3405,
+  "ands": 4926,
+  "fixed_T": 1892,
+  "T_per_rotation": 19.76694478178764,
+  "T_per_shot": 88902.44698198691,
+  "T_coherent_ross_selinger": 219535.07121036653,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 14617695942.566216,
+  "wall_serial_h": 4.065038428490615,
+  "eps_l": 1.1248284315533142e-06,
+  "reaction_depth_toffoli_one_layer": 35855.06627761375,
+  "reaction_depth_report": 36629.0662776138,
+  "wall_depth_h": [
+   16.380771271195453,
+   16.734282871195475
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 704.7752882354168
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17950.430673625673
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 25914.350425052427
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.60166869072583
+   },
+   "evolve/kinetic": {
+    "rotations": 1001,
+    "ands": 198.0,
+    "fixed_T": 792,
+    "T": 21370.71172656943
+   },
+   "evolve/potential": {
+    "rotations": 750,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 22705.20858634073
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.60166869072583
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.76694478178764
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2917,
+   "ands": 5238,
+   "fixed_T": 1892,
+   "T_per_rotation": 19.638622369886917,
+   "T_per_shot": 80129.86145296015,
+   "T_coherent_ross_selinger": 190461.75540674856,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 13175272339.54152,
+   "wall_serial_h": 3.6643652054281994,
+   "eps_l": 1.2479742032089313e-06
+  }
+ },
+ "li6_layers14_steps12": {
+  "LQ": 49,
+  "rotations": 3737,
+  "ands": 5356,
+  "fixed_T": 2036,
+  "T_per_rotation": 19.844124596939395,
+  "T_per_shot": 97617.49361876251,
+  "T_coherent_ross_selinger": 242203.66235876095,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 16050658770.771408,
+  "wall_serial_h": 4.463083658547613,
+  "eps_l": 1.0244065514583092e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 707.1678625051212
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 17977.44360892879
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 26011.596992143637
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.06474758163637
+   },
+   "evolve/kinetic": {
+    "rotations": 1183,
+    "ands": 234.0,
+    "fixed_T": 936,
+    "T": 25347.599398179304
+   },
+   "evolve/potential": {
+    "rotations": 900,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 27315.712137245457
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.06474758163637
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.844124596939395
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3171,
+   "ands": 5694,
+   "fixed_T": 2036,
+   "T_per_rotation": 19.707882552330172,
+   "T_per_shot": 87305.69557343898,
+   "T_coherent_ross_selinger": 208171.0638614208,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 14355151688.96713,
+   "wall_serial_h": 3.9921094691575365,
+   "eps_l": 1.145400644748119e-06
+  }
+ },
+ "li6_layers14_steps16": {
+  "LQ": 49,
+  "rotations": 4401,
+  "ands": 6216,
+  "fixed_T": 2324,
+  "T_per_rotation": 19.979796311547332,
+  "T_per_shot": 115119.08356711981,
+  "T_coherent_ross_selinger": 287913.8707849729,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 18928340196.44011,
+  "wall_serial_h": 5.262439610122253,
+  "eps_l": 8.686657059921375e-07,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 711.3736856579673
+   },
+   "prep/potential": {
+    "rotations": 350,
+    "ands": 2758.0,
+    "fixed_T": 0,
+    "T": 18024.928709041567
+   },
+   "prep/kinetic": {
+    "rotations": 1260,
+    "ands": 0.0,
+    "fixed_T": 1008,
+    "T": 26182.543352549637
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.878777869284
+   },
+   "evolve/kinetic": {
+    "rotations": 1547,
+    "ands": 306.0,
+    "fixed_T": 1224,
+    "T": 33356.744893963725
+   },
+   "evolve/potential": {
+    "rotations": 1200,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 36583.7555738568
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.878777869284
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.979796311547332
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3679,
+   "ands": 6606,
+   "fixed_T": 2324,
+   "T_per_rotation": 19.831148636679927,
+   "T_per_shot": 101706.79583434545,
+   "T_coherent_ross_selinger": 243847.58696180236,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 16723038198.266417,
+   "wall_serial_h": 4.64985572174067,
+   "eps_l": 9.832184681432164e-07
+  }
+ },
+ "li6_layers16_steps2": {
+  "LQ": 49,
+  "rotations": 2307,
+  "ands": 3600,
+  "fixed_T": 1460,
+  "T_per_rotation": 19.44400362511318,
+  "T_per_shot": 60717.3163631361,
+  "T_coherent_ross_selinger": 146083.1723294058,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 9983384025.692291,
+  "wall_serial_h": 2.777729562692303,
+  "eps_l": 1.6469766121072174e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 694.7641123785086
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20385.601450045273
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29151.365220162977
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.66402175067907
+   },
+   "evolve/kinetic": {
+    "rotations": 273,
+    "ands": 54.0,
+    "fixed_T": 216,
+    "T": 5740.212989655898
+   },
+   "evolve/potential": {
+    "rotations": 150,
+    "ands": 394.0,
+    "fixed_T": 0,
+    "T": 4492.600543766977
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 116.66402175067907
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.44400362511318
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2117,
+   "ands": 3834,
+   "fixed_T": 1460,
+   "T_per_rotation": 19.37270550267483,
+   "T_per_shot": 57808.017549162614,
+   "T_coherent_ross_selinger": 135506.7437347615,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 9505025477.503513,
+   "wall_serial_h": 2.6448521881954203,
+   "eps_l": 1.729863853486333e-06
+  }
+ },
+ "li6_layers16_steps3": {
+  "LQ": 49,
+  "rotations": 2473,
+  "ands": 3815,
+  "fixed_T": 1532,
+  "T_per_rotation": 19.50164406064468,
+  "T_per_shot": 65019.56576197429,
+  "T_coherent_ross_selinger": 157129.08223638762,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 10690777080.84686,
+  "wall_serial_h": 2.9742276335685727,
+  "eps_l": 1.5379985828586306e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 696.550965879985
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20408.657624257874
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29234.36744732834
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.00986436386808
+   },
+   "evolve/kinetic": {
+    "rotations": 364,
+    "ands": 72.0,
+    "fixed_T": 288,
+    "T": 7674.598438074663
+   },
+   "evolve/potential": {
+    "rotations": 225,
+    "ands": 591.0,
+    "fixed_T": 0,
+    "T": 6751.869913645053
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.00986436386808
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.50164406064468
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2244,
+   "ands": 4062,
+   "fixed_T": 1532,
+   "T_per_rotation": 19.42103506147052,
+   "T_per_shot": 61360.80267793984,
+   "T_coherent_ross_selinger": 144178.10092838184,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 10089188619.51758,
+   "wall_serial_h": 2.8071197276437725,
+   "eps_l": 1.6297048870899395e-06
+  }
+ },
+ "li6_layers16_steps4": {
+  "LQ": 49,
+  "rotations": 2639,
+  "ands": 4030,
+  "fixed_T": 1604,
+  "T_per_rotation": 19.555538299433067,
+  "T_per_shot": 69331.06557220386,
+  "T_coherent_ross_selinger": 168223.25515932456,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 11399691125.644049,
+  "wall_serial_h": 3.1711482015677914,
+  "eps_l": 1.442354868985194e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 698.2216872824251
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20430.215319773226
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29311.975151183615
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.3332297965984
+   },
+   "evolve/kinetic": {
+    "rotations": 455,
+    "ands": 90.0,
+    "fixed_T": 360,
+    "T": 9617.769926242045
+   },
+   "evolve/potential": {
+    "rotations": 300,
+    "ands": 788.0,
+    "fixed_T": 0,
+    "T": 9018.66148982992
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.3332297965984
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.555538299433067
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2371,
+   "ands": 4290,
+   "fixed_T": 1604,
+   "T_per_rotation": 19.46670327892262,
+   "T_per_shot": 64919.55347432553,
+   "T_coherent_ross_selinger": 152880.58334430715,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 10674332660.4625,
+   "wall_serial_h": 2.9696597390173616,
+   "eps_l": 1.5403679576993416e-06
+  }
+ },
+ "li6_layers16_steps5": {
+  "LQ": 49,
+  "rotations": 2805,
+  "ands": 4245,
+  "fixed_T": 1676,
+  "T_per_rotation": 19.606143716030754,
+  "T_per_shot": 73651.23312346626,
+  "T_coherent_ross_selinger": 179362.65107895446,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 12110030355.092815,
+  "wall_serial_h": 3.3684646541924486,
+  "eps_l": 1.3577505190220459e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 699.7904551969534
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20450.457486412302
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29384.846951084284
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.63686229618452
+   },
+   "evolve/kinetic": {
+    "rotations": 546,
+    "ands": 108.0,
+    "fixed_T": 432,
+    "T": 11568.954468952792
+   },
+   "evolve/potential": {
+    "rotations": 375,
+    "ands": 985.0,
+    "fixed_T": 0,
+    "T": 11292.303893511533
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.63686229618452
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.606143716030754
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2498,
+   "ands": 4518,
+   "fixed_T": 1676,
+   "T_per_rotation": 19.509988022045043,
+   "T_per_shot": 68483.95007906851,
+   "T_coherent_ross_selinger": 161612.52215166183,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 11260405007.80076,
+   "wall_serial_h": 3.132457613277989,
+   "eps_l": 1.4601961464627036e-06
+  }
+ },
+ "li6_layers16_steps6": {
+  "LQ": 49,
+  "rotations": 2971,
+  "ands": 4460,
+  "fixed_T": 1748,
+  "T_per_rotation": 19.65383872077583,
+  "T_per_shot": 77979.55483942499,
+  "T_coherent_ross_selinger": 190544.5904665652,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 12821710324.917616,
+  "wall_serial_h": 3.5661535346993376,
+  "eps_l": 1.2823874181626116e-06,
+  "reaction_depth_toffoli_one_layer": 29102.4923662373,
+  "reaction_depth_report": 29756.492366237308,
+  "wall_depth_h": [
+   13.296645680072784,
+   13.595349280072785
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 701.2690003440507
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20469.535488310332
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29453.527757917196
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.92303232465498
+   },
+   "evolve/kinetic": {
+    "rotations": 637,
+    "ands": 126.0,
+    "fixed_T": 504,
+    "T": 13527.495265134205
+   },
+   "evolve/potential": {
+    "rotations": 450,
+    "ands": 1182.0,
+    "fixed_T": 0,
+    "T": 13572.227424349123
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.92303232465498
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.65383872077583
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2625,
+   "ands": 4746,
+   "fixed_T": 1748,
+   "T_per_rotation": 19.55112579089895,
+   "T_per_shot": 72053.70520110975,
+   "T_coherent_ross_selinger": 170372.41844057263,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 11847358423.98727,
+   "wall_serial_h": 3.295500228885353,
+   "eps_l": 1.3878536810964695e-06
+  }
+ },
+ "li6_layers16_steps7": {
+  "LQ": 49,
+  "rotations": 3137,
+  "ands": 4675,
+  "fixed_T": 1820,
+  "T_per_rotation": 19.698939952080536,
+  "T_per_shot": 82315.57462967664,
+  "T_coherent_ross_selinger": 201766.69372005208,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 13534656042.909952,
+  "wall_serial_h": 3.7641940119194315,
+  "eps_l": 1.2148369303121858e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 702.6671385144966
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20487.575980832215
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29518.473530995972
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.19363971248322
+   },
+   "evolve/kinetic": {
+    "rotations": 728,
+    "ands": 144.0,
+    "fixed_T": 576,
+    "T": 15492.82828511463
+   },
+   "evolve/potential": {
+    "rotations": 525,
+    "ands": 1379.0,
+    "fixed_T": 0,
+    "T": 15857.943474842281
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.19363971248322
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.698939952080536
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2752,
+   "ands": 4974,
+   "fixed_T": 1820,
+   "T_per_rotation": 19.590319543074173,
+   "T_per_shot": 75628.55938254012,
+   "T_coherent_ross_selinger": 179158.91851760066,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 12435150247.914776,
+   "wall_serial_h": 3.458775735531882,
+   "eps_l": 1.3222518161979742e-06
+  }
+ },
+ "li6_layers16_steps8": {
+  "LQ": 49,
+  "rotations": 3303,
+  "ands": 4890,
+  "fixed_T": 1892,
+  "T_per_rotation": 19.74171503033464,
+  "T_per_shot": 86658.8847451953,
+  "T_coherent_ross_selinger": 213026.83345319302,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 14248800465.343992,
+  "wall_serial_h": 3.9625674625955534,
+  "eps_l": 1.1539497686132453e-06,
+  "reaction_depth_toffoli_one_layer": 33475.79975143146,
+  "reaction_depth_report": 34213.79975143152,
+  "wall_depth_h": [
+   15.294080939803798,
+   15.631150139803824
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 703.9931659403738
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20504.686012133854
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29580.06964368188
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.45029018200783
+   },
+   "evolve/kinetic": {
+    "rotations": 819,
+    "ands": 162.0,
+    "fixed_T": 648,
+    "T": 17464.46460984407
+   },
+   "evolve/potential": {
+    "rotations": 600,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 18149.02901820078
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.45029018200783
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.74171503033464
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2879,
+   "ands": 5202,
+   "fixed_T": 1892,
+   "T_per_rotation": 19.627744751419442,
+   "T_per_shot": 79208.27713933657,
+   "T_coherent_ross_selinger": 187970.79377045168,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 13023741760.358276,
+   "wall_serial_h": 3.622273377877299,
+   "eps_l": 1.262494320184346e-06
+  }
+ },
+ "li6_layers16_steps9": {
+  "LQ": 49,
+  "rotations": 3469,
+  "ands": 5105,
+  "fixed_T": 1964,
+  "T_per_rotation": 19.782392181160134,
+  "T_per_shot": 91009.1184764445,
+  "T_coherent_ross_selinger": 224323.09639884092,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 14964083296.37091,
+  "wall_serial_h": 4.161257137880809,
+  "eps_l": 1.098790996705265e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 705.2541576159641
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20520.956872464056
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29638.644740870594
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.6943530869608
+   },
+   "evolve/kinetic": {
+    "rotations": 910,
+    "ands": 180.0,
+    "fixed_T": 720,
+    "T": 19441.97688485572
+   },
+   "evolve/potential": {
+    "rotations": 675,
+    "ands": 1773.0,
+    "fixed_T": 0,
+    "T": 20445.11472228309
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.6943530869608
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.782392181160134
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3006,
+   "ands": 5430,
+   "fixed_T": 1964,
+   "T_per_rotation": 19.663554153122377,
+   "T_per_shot": 82792.64378428587,
+   "T_coherent_ross_selinger": 196806.92409192625,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 13613097661.58742,
+   "wall_serial_h": 3.7859833504409504,
+   "eps_l": 1.2078367766651766e-06
+  }
+ },
+ "li6_layers16_steps10": {
+  "LQ": 49,
+  "rotations": 3635,
+  "ands": 5320,
+  "fixed_T": 2036,
+  "T_per_rotation": 19.821167607184464,
+  "T_per_shot": 95365.94425211553,
+  "T_coherent_ross_selinger": 235653.75261973322,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 15680450017.709845,
+  "wall_serial_h": 4.360247893808291,
+  "eps_l": 1.0485923542646796e-06,
+  "reaction_depth_toffoli_one_layer": 37868.105459879065,
+  "reaction_depth_report": 38690.10545987915,
+  "wall_depth_h": [
+   17.3001933670421,
+   17.675628167042138
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 706.4561958227184
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20536.467042873785
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29694.481354345626
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.92700564310678
+   },
+   "evolve/kinetic": {
+    "rotations": 1001,
+    "ands": 198.0,
+    "fixed_T": 792,
+    "T": 21424.988774791647
+   },
+   "evolve/potential": {
+    "rotations": 750,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 22745.875705388346
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.92700564310678
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.821167607184464
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3133,
+   "ands": 5658,
+   "fixed_T": 2036,
+   "T_per_rotation": 19.69788151538382,
+   "T_per_shot": 86381.4627876975,
+   "T_coherent_ross_selinger": 205666.28410972617,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 14203185637.404373,
+   "wall_serial_h": 3.9498966770567705,
+   "eps_l": 1.1576557836925409e-06
+  }
+ },
+ "li6_layers16_steps12": {
+  "LQ": 49,
+  "rotations": 3967,
+  "ands": 5750,
+  "fixed_T": 2180,
+  "T_per_rotation": 19.893671101354002,
+  "T_per_shot": 104098.19325907133,
+  "T_coherent_ross_selinger": 258412.09526472,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 17116241328.429544,
+  "wall_serial_h": 4.759078813452651,
+  "eps_l": 9.606314660152453e-07,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 708.703804141974
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20565.4684405416
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29798.88638594976
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.36202660812401
+   },
+   "evolve/kinetic": {
+    "rotations": 1183,
+    "ands": 234.0,
+    "fixed_T": 936,
+    "T": 25406.212912901785
+   },
+   "evolve/potential": {
+    "rotations": 900,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 27360.303991218603
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.36202660812401
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.893671101354002
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3387,
+   "ands": 6114,
+   "fixed_T": 2180,
+   "T_per_rotation": 19.762547865229607,
+   "T_per_shot": 93571.74961953268,
+   "T_coherent_ross_selinger": 223450.9980149531,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 15385441359.442041,
+   "wall_serial_h": 4.2783010442894565,
+   "eps_l": 1.0686986233195906e-06
+  }
+ },
+ "li6_layers16_steps16": {
+  "LQ": 49,
+  "rotations": 4631,
+  "ands": 6610,
+  "fixed_T": 2468,
+  "T_per_rotation": 20.022054433100088,
+  "T_per_shot": 121630.13407968651,
+  "T_coherent_ross_selinger": 304280.65606792964,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 19998913165.918373,
+  "wall_serial_h": 5.559820990532883,
+  "eps_l": 8.221646778296288e-07,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 712.6836874261028
+   },
+   "prep/potential": {
+    "rotations": 400,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 20616.821773240037
+   },
+   "prep/kinetic": {
+    "rotations": 1440,
+    "ands": 0.0,
+    "fixed_T": 1152,
+    "T": 29983.758383664128
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 120.13232659860053
+   },
+   "evolve/kinetic": {
+    "rotations": 1547,
+    "ands": 306.0,
+    "fixed_T": 1224,
+    "T": 33422.118208005835
+   },
+   "evolve/potential": {
+    "rotations": 1200,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 36634.465319720104
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 120.13232659860053
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 20.022054433100088
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3895,
+   "ands": 7026,
+   "fixed_T": 2468,
+   "T_per_rotation": 19.87847668656616,
+   "T_per_shot": 107998.66669417519,
+   "T_coherent_ross_selinger": 259262.2175348271,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 17757572772.52306,
+   "wall_serial_h": 4.937226436811962,
+   "eps_l": 9.259373570154771e-07
+  }
+ },
+ "li6_layers20_steps2": {
+  "LQ": 49,
+  "rotations": 2767,
+  "ands": 4388,
+  "fixed_T": 1748,
+  "T_per_rotation": 19.594828793071187,
+  "T_per_shot": 73518.89127042796,
+  "T_coherent_ross_selinger": 177666.17184571124,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 12088270178.248848,
+  "wall_serial_h": 3.36242016062468,
+  "eps_l": 1.3601946149074167e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 699.4396925852068
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25557.414396535594
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 36710.691827528135
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.56897275842712
+   },
+   "evolve/kinetic": {
+    "rotations": 273,
+    "ands": 54.0,
+    "fixed_T": 216,
+    "T": 5781.388260508434
+   },
+   "evolve/potential": {
+    "rotations": 150,
+    "ands": 394.0,
+    "fixed_T": 0,
+    "T": 4515.224318960678
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.56897275842712
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.594828793071187
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2549,
+   "ands": 4674,
+   "fixed_T": 1748,
+   "T_per_rotation": 19.526753812483232,
+   "T_per_shot": 70217.69546801975,
+   "T_coherent_ross_selinger": 165427.8459201031,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 11545474359.63368,
+   "wall_serial_h": 3.2116435443426887,
+   "eps_l": 1.4241424377925424e-06
+  }
+ },
+ "li6_layers20_steps3": {
+  "LQ": 49,
+  "rotations": 2933,
+  "ands": 4603,
+  "fixed_T": 1820,
+  "T_per_rotation": 19.643160088680716,
+  "T_per_shot": 77845.38854010054,
+  "T_coherent_ross_selinger": 188838.59238313325,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 12799650165.317492,
+  "wall_serial_h": 3.560025712588192,
+  "eps_l": 1.2845976091247454e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 700.9379627491022
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25581.580044340357
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 36797.688159625286
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.8589605320843
+   },
+   "evolve/kinetic": {
+    "rotations": 364,
+    "ands": 72.0,
+    "fixed_T": 288,
+    "T": 7726.1102722797805
+   },
+   "evolve/potential": {
+    "rotations": 225,
+    "ands": 591.0,
+    "fixed_T": 0,
+    "T": 6783.711019953161
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 117.8589605320843
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.643160088680716
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2676,
+   "ands": 4902,
+   "fixed_T": 1820,
+   "T_per_rotation": 19.567088189489304,
+   "T_per_shot": 73789.52799507338,
+   "T_coherent_ross_selinger": 174198.58084386113,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 12132769351.061945,
+   "wall_serial_h": 3.374781041961652,
+   "eps_l": 1.3552058498961612e-06
+  }
+ },
+ "li6_layers20_steps4": {
+  "LQ": 49,
+  "rotations": 3099,
+  "ands": 4818,
+  "fixed_T": 1892,
+  "T_per_rotation": 19.68882985688254,
+  "T_per_shot": 82179.68372647898,
+  "T_coherent_ross_selinger": 200051.69770336864,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 13512312317.04258,
+  "wall_serial_h": 3.757987421400717,
+  "eps_l": 1.216845763641935e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 702.3537255633587
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25604.41492844127
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 36879.89374238857
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.13297914129524
+   },
+   "evolve/kinetic": {
+    "rotations": 455,
+    "ands": 90.0,
+    "fixed_T": 360,
+    "T": 9678.417584881556
+   },
+   "evolve/potential": {
+    "rotations": 300,
+    "ands": 788.0,
+    "fixed_T": 0,
+    "T": 9058.64895706476
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.13297914129524
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.68882985688254
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2803,
+   "ands": 5130,
+   "fixed_T": 1892,
+   "T_per_rotation": 19.60555202581415,
+   "T_per_shot": 77366.36232835706,
+   "T_coherent_ross_selinger": 182995.41214794992,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 12720886759.477781,
+   "wall_serial_h": 3.5381469887438284,
+   "eps_l": 1.2925514007700351e-06
+  }
+ },
+ "li6_layers20_steps5": {
+  "LQ": 49,
+  "rotations": 3265,
+  "ands": 5033,
+  "fixed_T": 1964,
+  "T_per_rotation": 19.732115993069897,
+  "T_per_shot": 86521.35871737322,
+  "T_coherent_ross_selinger": 211303.30635151244,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 14226187885.745375,
+  "wall_serial_h": 3.9562861904848265,
+  "eps_l": 1.1557839761469248e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 703.6955957851668
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25626.057996534946
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 36957.80878752581
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.39269595841938
+   },
+   "evolve/kinetic": {
+    "rotations": 546,
+    "ands": 108.0,
+    "fixed_T": 432,
+    "T": 11637.735332216163
+   },
+   "evolve/potential": {
+    "rotations": 375,
+    "ands": 985.0,
+    "fixed_T": 0,
+    "T": 11339.543497401211
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.39269595841938
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.732115993069897
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 2930,
+   "ands": 5358,
+   "fixed_T": 1964,
+   "T_per_rotation": 19.64231115497349,
+   "T_per_shot": 80947.97168407233,
+   "T_coherent_ross_selinger": 191817.1566125513,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 13309789296.181908,
+   "wall_serial_h": 3.7017310267171966,
+   "eps_l": 1.235361404610419e-06
+  }
+ },
+ "li6_layers20_steps6": {
+  "LQ": 49,
+  "rotations": 3431,
+  "ands": 5248,
+  "fixed_T": 2036,
+  "T_per_rotation": 19.773255020191115,
+  "T_per_shot": 90870.03797427572,
+  "T_coherent_ross_selinger": 222591.45899622116,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 14941215123.88231,
+  "wall_serial_h": 4.154904867745087,
+  "eps_l": 1.1004727435935361e-06,
+  "reaction_depth_toffoli_one_layer": 33102.83048807818,
+  "reaction_depth_report": 33852.83048807818,
+  "wall_depth_h": [
+   15.123733444921575,
+   15.466283444921576
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 704.9709056259246
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25646.627510095557
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 37031.85903634401
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.63953012114669
+   },
+   "evolve/kinetic": {
+    "rotations": 637,
+    "ands": 126.0,
+    "fixed_T": 504,
+    "T": 13603.563447861741
+   },
+   "evolve/potential": {
+    "rotations": 450,
+    "ands": 1182.0,
+    "fixed_T": 0,
+    "T": 13625.964759086002
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.63953012114669
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.773255020191115
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3057,
+   "ands": 5586,
+   "fixed_T": 2036,
+   "T_per_rotation": 19.677510290330474,
+   "T_per_shot": 84534.14895754025,
+   "T_coherent_ross_selinger": 200662.7336915144,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 13899442908.1946,
+   "wall_serial_h": 3.8655236967207216,
+   "eps_l": 1.1829538858932374e-06
+  }
+ },
+ "li6_layers20_steps7": {
+  "LQ": 49,
+  "rotations": 3597,
+  "ands": 5463,
+  "fixed_T": 2108,
+  "T_per_rotation": 19.81244991449831,
+  "T_per_shot": 95225.38234245042,
+  "T_coherent_ross_selinger": 233914.38613452393,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 15657338266.275068,
+  "wall_serial_h": 4.353827962854185,
+  "eps_l": 1.0501401783862527e-06,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 706.1859473494476
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25666.224957249156
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 37102.409846096954
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.87469948698985
+   },
+   "evolve/kinetic": {
+    "rotations": 728,
+    "ands": 144.0,
+    "fixed_T": 576,
+    "T": 15575.46353775477
+   },
+   "evolve/potential": {
+    "rotations": 525,
+    "ands": 1379.0,
+    "fixed_T": 0,
+    "T": 15917.536205111612
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 118.87469948698985
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.81244991449831
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3184,
+   "ands": 5814,
+   "fixed_T": 2108,
+   "T_per_rotation": 19.71127646593306,
+   "T_per_shot": 88124.70426753086,
+   "T_coherent_ross_selinger": 209531.1527001611,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 14489816374.484495,
+   "wall_serial_h": 4.029516326245693,
+   "eps_l": 1.1347555810958283e-06
+  }
+ },
+ "li6_layers20_steps8": {
+  "LQ": 49,
+  "rotations": 3763,
+  "ands": 5678,
+  "fixed_T": 2180,
+  "T_per_rotation": 19.849876164209498,
+  "T_per_shot": 99587.08400592033,
+  "T_coherent_ross_selinger": 245270.48177001916,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 16374506700.589445,
+  "wall_serial_h": 4.553041416830402,
+  "eps_l": 1.0041462805965393e-06,
+  "reaction_depth_toffoli_one_layer": 37492.28690826541,
+  "reaction_depth_report": 38326.28690826542,
+  "wall_depth_h": [
+   17.128544507235087,
+   17.509460107235093
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 707.3461610904944
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25684.93808210475
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 37169.7770955771
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.09925698525699
+   },
+   "evolve/kinetic": {
+    "rotations": 819,
+    "ands": 162.0,
+    "fixed_T": 648,
+    "T": 17553.04857848758
+   },
+   "evolve/potential": {
+    "rotations": 600,
+    "ands": 1576.0,
+    "fixed_T": 0,
+    "T": 18213.925698525698
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.09925698525699
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.849876164209498
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3311,
+   "ands": 6042,
+   "fixed_T": 2180,
+   "T_per_rotation": 19.74372180397374,
+   "T_per_shot": 91719.46289295706,
+   "T_coherent_ross_selinger": 218421.50205021075,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 15080880966.711573,
+   "wall_serial_h": 4.193700935197659,
+   "eps_l": 1.090281133860399e-06
+  }
+ },
+ "li6_layers20_steps9": {
+  "LQ": 49,
+  "rotations": 3929,
+  "ands": 5893,
+  "fixed_T": 2252,
+  "T_per_rotation": 19.88568651928421,
+  "T_per_shot": 103954.86233426766,
+  "T_coherent_ross_selinger": 256658.28174400522,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 17092674284.449625,
+  "wall_serial_h": 4.752532412347119,
+  "eps_l": 9.619559658349529e-07,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 708.4562820978105
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25702.843259642104
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 37234.235734711576
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.31411911570527
+   },
+   "evolve/kinetic": {
+    "rotations": 910,
+    "ands": 180.0,
+    "fixed_T": 720,
+    "T": 19535.97473254863
+   },
+   "evolve/potential": {
+    "rotations": 675,
+    "ands": 1773.0,
+    "fixed_T": 0,
+    "T": 20514.83840051684
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.31411911570527
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.88568651928421
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3438,
+   "ands": 6270,
+   "fixed_T": 2252,
+   "T_per_rotation": 19.77494576107035,
+   "T_per_shot": 95318.26352655987,
+   "T_coherent_ross_selinger": 227332.94013857323,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 15672610162.09108,
+   "wall_serial_h": 4.358070156136411,
+   "eps_l": 1.0491168879942468e-06
+  }
+ },
+ "li6_layers20_steps10": {
+  "LQ": 49,
+  "rotations": 4095,
+  "ands": 6108,
+  "fixed_T": 2324,
+  "T_per_rotation": 19.92001475762428,
+  "T_per_shot": 108328.46043247143,
+  "T_coherent_ross_selinger": 268076.44573463354,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 17811798778.14868,
+  "wall_serial_h": 4.952289216152411,
+  "eps_l": 9.231184455200199e-07,
+  "reaction_depth_toffoli_one_layer": 41898.742003617954,
+  "reaction_depth_report": 42816.74200361805,
+  "wall_depth_h": [
+   19.141119431119105,
+   19.56040063111915
+  ],
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 709.5204574863527
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25720.00737881214
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 37296.0265637237
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.52008854574568
+   },
+   "evolve/kinetic": {
+    "rotations": 1001,
+    "ands": 198.0,
+    "fixed_T": 792,
+    "T": 21523.934772381905
+   },
+   "evolve/potential": {
+    "rotations": 750,
+    "ands": 1970.0,
+    "fixed_T": 0,
+    "T": 22820.01106821821
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.52008854574568
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.92001475762428
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3565,
+   "ands": 6498,
+   "fixed_T": 2324,
+   "T_per_rotation": 19.805036966885936,
+   "T_per_shot": 98920.95678694836,
+   "T_coherent_ross_selinger": 236264.6875840784,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 16264979398.737196,
+   "wall_serial_h": 4.5226171663158885,
+   "eps_l": 1.0109081356276774e-06
+  }
+ },
+ "li6_layers20_steps12": {
+  "LQ": 49,
+  "rotations": 4427,
+  "ands": 6538,
+  "fixed_T": 2468,
+  "T_per_rotation": 19.984682662526737,
+  "T_per_shot": 117092.19014700587,
+  "T_coherent_ross_selinger": 290999.0355495959,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 19252766272.731293,
+  "wall_serial_h": 5.352557964647581,
+  "eps_l": 8.540279234204509e-07,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 711.5251625383288
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25752.34133126337
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 37412.428792548126
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.90809597516042
+   },
+   "evolve/kinetic": {
+    "rotations": 1183,
+    "ands": 234.0,
+    "fixed_T": 936,
+    "T": 25513.87958976913
+   },
+   "evolve/potential": {
+    "rotations": 900,
+    "ands": 2364.0,
+    "fixed_T": 0,
+    "T": 27442.214396274063
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 119.90809597516042
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 19.984682662526737
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 3819,
+   "ands": 6954,
+   "fixed_T": 2468,
+   "T_per_rotation": 19.86213035177841,
+   "T_per_shot": 106137.47581344175,
+   "T_coherent_ross_selinger": 254186.26511360917,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 17451548323.149345,
+   "wall_serial_h": 4.852219645319263,
+   "eps_l": 9.421742813610001e-07
+  }
+ },
+ "li6_layers20_steps16": {
+  "LQ": 49,
+  "rotations": 5091,
+  "ands": 7398,
+  "fixed_T": 2756,
+  "T_per_rotation": 20.10061398552216,
+  "T_per_shot": 134680.22580029332,
+  "T_coherent_ross_selinger": 337160.2650450087,
+  "shots_per_estimate": 27404,
+  "campaign_shots": 164424,
+  "campaign_T": 22144661446.98743,
+  "wall_serial_h": 6.15586217971873,
+  "eps_l": 7.424994976492103e-07,
+  "families": {
+   "init": {
+    "rotations": 31,
+    "ands": 0.0,
+    "fixed_T": 92,
+    "T": 715.1190335511869
+   },
+   "prep/potential": {
+    "rotations": 500,
+    "ands": 3940.0,
+    "fixed_T": 0,
+    "T": 25810.306992761078
+   },
+   "prep/kinetic": {
+    "rotations": 1800,
+    "ands": 0.0,
+    "fixed_T": 1440,
+    "T": 37621.10517393988
+   },
+   "test/open": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   },
+   "current/in": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 120.60368391313295
+   },
+   "evolve/kinetic": {
+    "rotations": 1547,
+    "ands": 306.0,
+    "fixed_T": 1224,
+    "T": 33543.64983560278
+   },
+   "evolve/potential": {
+    "rotations": 1200,
+    "ands": 3152.0,
+    "fixed_T": 0,
+    "T": 36728.73678262659
+   },
+   "current/out": {
+    "rotations": 6,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 120.60368391313295
+   },
+   "energy_phase": {
+    "rotations": 1,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 20.10061398552216
+   },
+   "test/close": {
+    "rotations": 0,
+    "ands": 0.0,
+    "fixed_T": 0,
+    "T": 0.0
+   }
+  },
+  "counter_variant": {
+   "LQ": 56,
+   "rotations": 4327,
+   "ands": 7866,
+   "fixed_T": 2756,
+   "T_per_rotation": 19.965729367238055,
+   "T_per_shot": 120611.71097203906,
+   "T_coherent_ross_selinger": 290244.3615932473,
+   "shots_per_estimate": 27404,
+   "campaign_shots": 164424,
+   "campaign_T": 19831459964.86655,
+   "wall_serial_h": 5.513306212462931,
+   "eps_l": 8.291068851778632e-07
+  }
+ }
+}

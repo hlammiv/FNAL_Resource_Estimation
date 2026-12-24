@@ -1,0 +1,36 @@
+{
+ "L": 4,
+ "d": {
+  "E_MeV": -8.940740152892591,
+  "residual": 8.21439003238894e-14,
+  "states_after_translations": 64,
+  "dim_reduced": 10,
+  "start_state_overlap2": 0.6873683085591551,
+  "seconds": 0.10333919525146484
+ },
+ "Li6_minus_He4_minus_d_MeV": 0.8942054731405698,
+ "t": {
+  "E_MeV": -23.018845516000567,
+  "residual": 3.76565298892661e-09,
+  "states_after_translations": 4096,
+  "dim_reduced": 220,
+  "start_state_overlap2": 0.37130534650956376,
+  "seconds": 0.013932228088378906
+ },
+ "He4": {
+  "E_MeV": -36.97228828982204,
+  "residual": 7.288288179595336e-09,
+  "states_after_translations": 262144,
+  "dim_reduced": 8436,
+  "start_state_overlap2": 0.30612059749698134,
+  "seconds": 0.1353316307067871
+ },
+ "Li6": {
+  "E_MeV": -45.01882296957406,
+  "residual": 2.688522155128091e-08,
+  "states_after_translations": 260112384,
+  "dim_reduced": 5908056,
+  "start_state_overlap2": 0.16498261226757843,
+  "seconds": 308.59964871406555
+ }
+}
