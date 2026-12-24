@@ -774,7 +774,8 @@ def _box33(r33, i33):
         rf"Shots & first result ${i33['shots_first_result']}$, campaign ${i33['shots_campaign']}$",
         # MD1223-08-N (2026-12-23): new T-depth row, and the wall row was 'first result $8.5$~h, campaign $16.9$~d'
         rf"T-depth & ${r(i33['t_depth_per_shot'][0] / 1e8, 2)}$--${r(i33['t_depth_per_shot'][1] / 1e8, 2)}\times10^{{8}}$ "
-        rf"($F^*={r(i33['f_star'][0], 1)}$--${r(i33['f_star'][1], 0)}$)",
+        rf"($F^*={r(i33['f_star'][0], 1)}$--${r(i33['f_star'][1], 0)}$), "   # MD1223-08-M (2026-12-24): measurement layers added
+        rf"${r(i33['reaction_depth_per_shot'][0] / 1e8, 1)}$--${r(i33['reaction_depth_per_shot'][1] / 1e8, 1)}\times10^{{8}}$ with measurements",
         rf"first result ${r(i33['wall_first_result_s'][0] / 3600, 0)}$--${r(i33['wall_first_result_s'][1] / 3600, 0)}$~h, "
         rf"campaign ${r(i33['wall_campaign_s'][0] / 86400, 0)}$--${r(i33['wall_campaign_s'][1] / 86400, 0)}$~d",
     ]
