@@ -1,0 +1,138 @@
+{
+ "inputs": {
+  "_note": "[central, unfavorable, favorable]; w is the weight of the total-momentum-zero, cubic-scalar component of the determinant; sources in README.md",
+  "w": 0.000195,
+  "gamma2": [
+   0.35,
+   0.2,
+   0.6
+  ],
+  "gap": [
+   7.0,
+   4.0,
+   10.0
+  ],
+  "dt": [
+   0.003,
+   0.002,
+   0.005
+  ]
+ },
+ "identity_error": 7.105427357601002e-15,
+ "rows": {
+  "central": {
+   "route": "PF2",
+   "gamma2": 0.35,
+   "gap": 7.0,
+   "dt": 0.003,
+   "LQ": 842,
+   "T_per_shot": 188643756.17008924,
+   "T_filter": 127715488.11924611,
+   "T_prep_with_repeats": 54647731.13605749,
+   "T_evolution": 6280456.473591887,
+   "T_step": 92556.95265310915,
+   "steps": 67,
+   "T_expected": 330096323.93824834,
+   "attempts": 2.857142857142857,
+   "first_d": 26.54189951698437,
+   "campaign_yr": 1.7065542830964424,
+   "eps_l": 5.300997076724646e-10
+  },
+  "unfavorable ends": {
+   "route": "PF2",
+   "gamma2": 0.2,
+   "gap": 4.0,
+   "dt": 0.002,
+   "LQ": 842,
+   "T_per_shot": 431006471.59151477,
+   "T_filter": 365679519.195072,
+   "T_prep_with_repeats": 55874926.13926886,
+   "T_evolution": 9451944.06538865,
+   "T_step": 93719.34542627742,
+   "steps": 100,
+   "T_expected": 882035637.8874454,
+   "attempts": 5.0,
+   "first_d": 71.2034652356518,
+   "campaign_yr": 4.575311135843344,
+   "eps_l": 2.320150777104218e-10
+  },
+  "favorable ends": {
+   "route": "PF2",
+   "gamma2": 0.6,
+   "gap": 10.0,
+   "dt": 0.005,
+   "LQ": 842,
+   "T_per_shot": 101732075.1251266,
+   "T_filter": 44139784.99549112,
+   "T_prep_with_repeats": 53841894.02384104,
+   "T_evolution": 3750316.8141259244,
+   "T_step": 91793.66789955329,
+   "steps": 40,
+   "T_expected": 143571599.26851535,
+   "attempts": 1.6666666666666667,
+   "first_d": 11.502917578139614,
+   "campaign_yr": 0.7400782275779663,
+   "eps_l": 9.829741492740004e-10
+  },
+  "central, step 0.001": {
+   "route": "PF2",
+   "gamma2": 0.35,
+   "gap": 7.0,
+   "dt": 0.001,
+   "LQ": 842,
+   "T_per_shot": 460968973.84750587,
+   "T_filter": 386145038.4227814,
+   "T_prep_with_repeats": 55979995.79638126,
+   "T_evolution": 18843857.286676273,
+   "T_step": 93818.86686320236,
+   "steps": 200,
+   "T_expected": 685761890.7383296,
+   "attempts": 2.857142857142857,
+   "first_d": 54.89327073890348,
+   "campaign_yr": 3.532279197001205,
+   "eps_l": 2.1693433977854053e-10
+  },
+  "central, overlap 10 times smaller": {
+   "route": "PF2",
+   "gamma2": 0.034999999999999996,
+   "gap": 7.0,
+   "dt": 0.003,
+   "LQ": 842,
+   "T_per_shot": 221089258.23422864,
+   "T_filter": 159921934.4846882,
+   "T_prep_with_repeats": 54872371.336296625,
+   "T_evolution": 6294871.651601216,
+   "T_step": 92769.73069134899,
+   "steps": 67,
+   "T_expected": 2328485390.538828,
+   "attempts": 28.571428571428573,
+   "first_d": 188.7256139831125,
+   "campaign_yr": 12.118707892698929,
+   "eps_l": 4.5230600888830604e-10
+  },
+  "central, gap 1.1 MeV": {
+   "route": "PF2",
+   "gamma2": 0.35,
+   "gap": 1.1,
+   "dt": 0.003,
+   "LQ": 842,
+   "T_per_shot": 895299356.046122,
+   "T_filter": 831819341.3778853,
+   "T_prep_with_repeats": 57045602.73758994,
+   "T_evolution": 6434328.068893196,
+   "T_step": 94828.20425803983,
+   "steps": 67,
+   "T_expected": 1261528846.4394248,
+   "attempts": 2.857142857142857,
+   "first_d": 102.12846536469124,
+   "campaign_yr": 6.559253126190418,
+   "eps_l": 1.1169448444777886e-10
+  }
+ },
+ "potential": {
+  "ands": 10176,
+  "rot": 1488
+ },
+ "LQ": 842,
+ "amplification_rounds": 56
+}

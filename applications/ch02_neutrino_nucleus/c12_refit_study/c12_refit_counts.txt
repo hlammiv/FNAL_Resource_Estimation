@@ -1,0 +1,8 @@
+site sum against per-particle sum, largest difference 7.105427357601002e-15
+potential layer 10176 ANDs + 1488 rotations (on-site model 2178 + 138); LQ 842; 56 rounds
+central                                      g2 0.35 gap 7.0 dt 0.003 LQ 842 T/step 9.26e+04 T/shot 1.89e+08 (prep 5.46e+07 filter 1.28e+08 evol 6.28e+06) E[T] 3.3e+08 eps_l 5.3e-10 first 26.5 d campaign 1.71 yr
+unfavorable ends                             g2 0.20 gap 4.0 dt 0.002 LQ 842 T/step 9.37e+04 T/shot 4.31e+08 (prep 5.59e+07 filter 3.66e+08 evol 9.45e+06) E[T] 8.82e+08 eps_l 2.3e-10 first 71.2 d campaign 4.58 yr
+favorable ends                               g2 0.60 gap 10.0 dt 0.005 LQ 842 T/step 9.18e+04 T/shot 1.02e+08 (prep 5.38e+07 filter 4.41e+07 evol 3.75e+06) E[T] 1.44e+08 eps_l 9.8e-10 first 11.5 d campaign 0.74 yr
+central, step 0.001                          g2 0.35 gap 7.0 dt 0.001 LQ 842 T/step 9.38e+04 T/shot 4.61e+08 (prep 5.6e+07 filter 3.86e+08 evol 1.88e+07) E[T] 6.86e+08 eps_l 2.2e-10 first 54.9 d campaign 3.53 yr
+central, overlap 10 times smaller            g2 0.03 gap 7.0 dt 0.003 LQ 842 T/step 9.28e+04 T/shot 2.21e+08 (prep 5.49e+07 filter 1.6e+08 evol 6.29e+06) E[T] 2.33e+09 eps_l 4.5e-10 first 188.7 d campaign 12.12 yr
+central, gap 1.1 MeV                         g2 0.35 gap 1.1 dt 0.003 LQ 842 T/step 9.48e+04 T/shot 8.95e+08 (prep 5.7e+07 filter 8.32e+08 evol 6.43e+06) E[T] 1.26e+09 eps_l 1.1e-10 first 102.1 d campaign 6.56 yr
