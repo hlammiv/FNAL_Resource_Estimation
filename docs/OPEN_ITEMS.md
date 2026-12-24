@@ -90,6 +90,7 @@ Chapters 11 and 12 have no model in this package and are not listed.
 - The species row runs Sigma(72x3) with H_KS, where the freezing point is unchecked.
 - The qubitized block encoding behind the 10x cut is assumed.
 - n_s and n_M are working assumptions (`pair_clustering`). The vacuum-baseline subtraction (`baseline_subtraction_factor`) and the calibration circuits are in no printed number.
+- The Sigma(72x3) transforms run on every link at once, beyond the 115 ancillas. The 6-round schedule that fits is recorded, not used (`applications/ch06_collider/depth_outside_hop.json`).
 - The 2033 hop runs one link at a time (`f_star_per_circuit_2033`). A streamed-flag schedule is not adopted.
 
 ## Ch. 7, quantum fields in curved space (`ch07_curved_space.py`)

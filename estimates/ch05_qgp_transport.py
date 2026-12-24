@@ -63,7 +63,7 @@ INPUTS AND SOURCES
   Sigma(72x3): |G|=216, 9 qubits/link                    GROUPS["S72x3"].link_qubits (arxiv_2511_17437 :150)
   Sigma(72x3) magnetic term per link-step (H_KS, d=3)    groups.magnetic_per_link: 6 U_mul + 6 U_inv + U_Tr
                                                           = 1.888e4 T at eps=8.68e-6 (arxiv_2511_17437 tab:tgatecost)
-  Sigma(72x3) electric term per link-step                2 x U_FFT LOWER BOUND (532 + 448 rot, arxiv_2511_17437 :905)
+  Sigma(72x3) electric term per link-step                2 x U_FFT (4846 T + 62 rot) + U_phi (512 rot), arxiv_2612_19261 Table XIII
                                                           + U_phi (256 rot) = 3.39e4 T at the full fit; no FFT exists, a floor
   N_stag=3, N_c=3                                        app03:72,138
   staggered hop per link-step (arXiv:2612.19261)        groups.hop_link_cost("S216x3", 3): 3,232 AND + 126,972 T + 3,101
@@ -741,12 +741,10 @@ def hop_ws_2033(a: Assumptions) -> int:
 # --------------------------------------------------------------------------- #
 
 def electric_lower_bound_per_link(group: str, ham: str, d: int, eps: float, papers: bool = False) -> float:
-    """nF x U_FFT (the COMPILED transform where one exists, else the paper's stated
-    lower bound for one) + U_phi where the paper lists it. For 2T this equals
-    groups.electric_per_link; for Sigma(72x3), whose U_FFT is CONJECTURE (no FFT
-    constructed, arxiv_2511_17437 :905), groups.electric_per_link falls back to the
-    dense U_F and this function prices the ruled floor instead. Rotations at the full fit (E20); papers=True
-    gives the papers' slope-only price (legacy record)."""
+    """nF x U_FFT + U_phi where the paper lists it. Every group with a U_FFT entry now has a COMPILED one (Sigma(72x3)
+    since card MD1223-55, 2026-12-23), so this equals groups.electric_per_link. The name dates from the Sigma(72x3)
+    estimate of arxiv_2511_17437. Rotations at the full fit (E20); papers=True gives the papers' slope-only price
+    (legacy record)."""
     g = GROUPS[group]
     price = (lambda pc: pc.t_papers(eps)) if papers else (lambda pc: pc.t(eps))
     t = PRIMCOST[ham]["U_F"](d) * price(g.primitives["U_FFT"])
@@ -844,7 +842,7 @@ def link_step_primitives(a: Assumptions, group: str, d: int, links: int, steps: 
     ham = ham_for(a, group)
     m = PRIMCOST[ham]
     conv = a.toffoli_convention.value
-    conv_fft = a.fft_hold_convention.value if group == "S216x3" else conv   # ruling 2026-12-20: split derived
+    conv_fft = a.fft_hold_convention.value if group in ("S216x3", "S72x3") else conv   # ruling 2026-12-20: split derived
     prims = []
     for p in MAGNETIC:
         pc = g.primitives[p]
@@ -1740,7 +1738,7 @@ def _intermediates_2033(a: Assumptions, c: dict) -> dict:
         "electric_t_per_link_step_2033_dense": pc["electric_dense_per_link"],   # 9.25e6 (compiled U_F)
         "electric_dense_over_magnetic_2033": pc["electric_dense_per_link"] / pc["magnetic_per_link"],   # 490 -> "~490x"
         "electric_over_magnetic_2033": pc["electric_per_link"] / pc["magnetic_per_link"],   # 1.80
-        "fft_compiled_2033": pc["fft_compiled"],                         # False: no Sigma(72x3) FFT
+        "fft_compiled_2033": pc["fft_compiled"],                         # True: Sigma(216x3)
         "gauge_t_per_link_step_2033": pc["gauge_per_link"],              # 5.281e4 (magnetic + electric floor)
         "hop_t_per_link_step_2033": pc["hop_per_link"],                  # 2.257e5 (arXiv:2612.19261 Sigma(216x3) counts, squish per field, full fit)
         "hop_toffoli_per_link_step_2033": c["hl"]["toffoli"],            # 3,232 AND (flags; the squish is T)

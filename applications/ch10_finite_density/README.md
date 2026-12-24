@@ -405,7 +405,7 @@ From `docs/OPEN_ITEMS.md` and the chapter's own gap list.
 - **Adiabatic steps 3-10 times larger.** The range the chapter gives for a measured Trotter bound is an assumption. Section 9.4 says what it corresponds to (card R4-ch10-N04, 2026-12-21).
 - **Physics systematics outside the cost model.** Sigma(36x3) truncation (5-10%, a conjecture), O(a^2) discretization at one spacing (~20-30%), uncontrolled finite volume (m_pi L <~ 1), and the 4+2 taste content, which shifts the universality class and the critical point. The digitized Sigma(36x3) path integral has its own sign problem at mu_B = 0, so the classical-comparator verdict is not established.
 - **Fault budget.** 0.1 expected faults per shot counts T gates only; Clifford, idle, measurement and injection faults are excluded.
-- **Stretch.** The Sigma(72x3) instance has a register count only; no Sigma(72x3) Fourier transform circuit exists (arXiv:2511.17437 gives a lower bound only).
+- **Stretch.** The Sigma(72x3) instance has a register count only. A Sigma(72x3) fast Fourier transform exists (4846 T + 62 rotations, arXiv:2612.19261 Table XIII), but no gate count is made for this row.
 
 ## 8. Conventions used
 

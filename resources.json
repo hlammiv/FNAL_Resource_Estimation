@@ -385,11 +385,11 @@
     979
    ],
    "t": [
-    3930137037.551456,
-    20237385334.917233
+    3728372259.222203,
+    19118334872.75047
    ],
    "codesign": false,
-   "src": "app10:2033 box: 'Logical qubits 979' (576 + 288 + 115); 'Per-shot T 3.9e9--2.0e10 (window + two ramps)' (exact 3.9301e9 and 2.0237e10 with the arXiv:2612.19261 hop, 2026-12-21; t2e 2026-11-13: the top trend point is pa = pi/2, 500 steps under the step rule; referee J1: the readout map runs the ramp backwards on every shot; r25 R4: window 30--50 a; the electric term is a lower bound). Earlier prints: 964 LQ until 2026-12-21; 4.9e9--2.5e10 (4.9014e9, 2.5381e10) until CIRC1118-1, 4.8e9--2.5e10 until 2026-12-20, 4.4e9--2.3e10 until 2026-12-21. Two-figure prints: tol 0.035",
+   "src": "app10:2033 box: 'Logical qubits 979' (576 + 288 + 115); 'Per-shot T 3.7e9--1.9e10 (window + two ramps)' (exact 3.7284e9 and 1.9118e10 with the arXiv:2612.19261 hop, transform and phase gate; t2e 2026-11-13: the top trend point is pa = pi/2, 500 steps under the step rule; referee J1: the readout map runs the ramp backwards on every shot; r25 R4: window 30--50 a). Earlier prints: 3.9e9--2.0e10 (3.9301e9, 2.0237e10) until card MD1223-55 (2026-12-23); 964 LQ until 2026-12-21; 4.9e9--2.5e10 (4.9014e9, 2.5381e10) until CIRC1118-1, 4.8e9--2.5e10 until 2026-12-20, 4.4e9--2.3e10 until 2026-12-21. Two-figure prints: tol 0.035",
    "group": "S72x3",
    "lattice": "4x8 (cut from 4x16)",
    "observable": "B/M, kaon rates (sampling; V/PS conditional); D_pi^q(z) (FCC era)",
@@ -407,18 +407,18 @@
     1200000.0
    ],
    "wall_time_s_first_result": [
-    1544877,
-    20802938
+    1524329,
+    20639082
    ],
    "wall_time_s_campaign": [
-    100387499,
-    1347756032
+    98863230,
+    1336073966
    ],
    "wall_time_s_fragmentation": [
-    496567733,
-    102123515560
+    489962748,
+    101319129626
    ],
-   "note": "window 30-50 a plus a 1e2-1e3-step ramp and the same ramp backwards for the species readout map (R4; r26 J1); electric term at the Sigma(72x3) fast-transform lower bound, a floor; hop from the color-diagonalized gate counts of arXiv:2612.19261, squish and flags per field, 8.6e4 T per link, 70% of the step; walls on one machine with the T-depth correction; eps at the two ramp ends from R-TOL; every rotation at the full fit (E20)"
+   "note": "window 30-50 a plus a 1e2-1e3-step ramp and the same ramp backwards for the species readout map (R4; r26 J1); electric term at the published Sigma(72x3) fast transform and phase gate (arXiv:2612.19261 Table XIII); hop from the color-diagonalized gate counts of arXiv:2612.19261, squish and flags per field, 8.5e4 T per link, 73% of the step; walls on one machine with the T-depth correction; eps at the two ramp ends from R-TOL; every rotation at the full fit (E20)"
   },
   {
    "ch": 6,
@@ -433,7 +433,7 @@
     13264715656.394283
    ],
    "codesign": false,
-   "src": "app10:2033 box: 'Logical qubits 979' (576 + 288 + 115); 'Per-shot T 3.9e9--2.0e10 (window + two ramps)' (exact 3.9301e9 and 2.0237e10 with the arXiv:2612.19261 hop, 2026-12-21; t2e 2026-11-13: the top trend point is pa = pi/2, 500 steps under the step rule; referee J1: the readout map runs the ramp backwards on every shot; r25 R4: window 30--50 a; the electric term is a lower bound). Earlier prints: 964 LQ until 2026-12-21; 4.9e9--2.5e10 (4.9014e9, 2.5381e10) until CIRC1118-1, 4.8e9--2.5e10 until 2026-12-20, 4.4e9--2.3e10 until 2026-12-21. Two-figure prints: tol 0.035",
+   "src": "app10:2033 box: 'Logical qubits 979' (576 + 288 + 115); 'Per-shot T 3.7e9--1.9e10 (window + two ramps)' (exact 3.7284e9 and 1.9118e10 with the arXiv:2612.19261 hop, transform and phase gate; t2e 2026-11-13: the top trend point is pa = pi/2, 500 steps under the step rule; referee J1: the readout map runs the ramp backwards on every shot; r25 R4: window 30--50 a). Earlier prints: 3.9e9--2.0e10 (3.9301e9, 2.0237e10) until card MD1223-55 (2026-12-23); 964 LQ until 2026-12-21; 4.9e9--2.5e10 (4.9014e9, 2.5381e10) until CIRC1118-1, 4.8e9--2.5e10 until 2026-12-20, 4.4e9--2.3e10 until 2026-12-21. Two-figure prints: tol 0.035",
    "group": "S216x3",
    "hamiltonian": "I",
    "lattice": "3^3",
@@ -461,7 +461,7 @@
     302674956.0069797
    ],
    "codesign": false,
-   "src": "app10:2033 box: 'Logical qubits 979' (576 + 288 + 115); 'Per-shot T 3.9e9--2.0e10 (window + two ramps)' (exact 3.9301e9 and 2.0237e10 with the arXiv:2612.19261 hop, 2026-12-21; t2e 2026-11-13: the top trend point is pa = pi/2, 500 steps under the step rule; referee J1: the readout map runs the ramp backwards on every shot; r25 R4: window 30--50 a; the electric term is a lower bound). Earlier prints: 964 LQ until 2026-12-21; 4.9e9--2.5e10 (4.9014e9, 2.5381e10) until CIRC1118-1, 4.8e9--2.5e10 until 2026-12-20, 4.4e9--2.3e10 until 2026-12-21. Two-figure prints: tol 0.035",
+   "src": "app10:2033 box: 'Logical qubits 979' (576 + 288 + 115); 'Per-shot T 3.7e9--1.9e10 (window + two ramps)' (exact 3.7284e9 and 1.9118e10 with the arXiv:2612.19261 hop, transform and phase gate; t2e 2026-11-13: the top trend point is pa = pi/2, 500 steps under the step rule; referee J1: the readout map runs the ramp backwards on every shot; r25 R4: window 30--50 a). Earlier prints: 3.9e9--2.0e10 (3.9301e9, 2.0237e10) until card MD1223-55 (2026-12-23); 964 LQ until 2026-12-21; 4.9e9--2.5e10 (4.9014e9, 2.5381e10) until CIRC1118-1, 4.8e9--2.5e10 until 2026-12-20, 4.4e9--2.3e10 until 2026-12-21. Two-figure prints: tol 0.035",
    "group": "2O",
    "lattice": "3x3x5",
    "observable": "q-hat from singlet survival at L = 0.5 and 1 fm",
@@ -484,11 +484,11 @@
     2419
    ],
    "t": [
-    25036191623.346817,
-    25036191623.346817
+    23678253088.327263,
+    23678253088.327263
    ],
    "codesign": true,
-   "src": "NOT A BOX. app10 prose on the 3+1D extension: '2.4x the 2033 register target and 25x its T target over 10^3 steps without the adiabatic ramps' (exact 2419 LQ = 1728 + 576 + 115 and 2.504e10 T; E20 full fit, R-TOL eps = 4.4e-6). The 3+1D extension reserved for the heavy-ion / q-hat stretch. Earlier values: 2404 LQ until 2026-12-21; 3.238e10 T until CIRC1118-1, 3.1e10 until 2026-12-20, 2.8e10 until 2026-12-21. tol 0.02",
+   "src": "NOT A BOX. app10 prose on the 3+1D extension: '2.4x the 2033 register target and 24x its T target over 10^3 steps without the adiabatic ramps' (exact 2419 LQ = 1728 + 576 + 115 and 2.368e10 T; E20 full fit, R-TOL eps = 4.8e-6). The 3+1D extension reserved for the heavy-ion / q-hat stretch. Earlier values: 2404 LQ until 2026-12-21; 3.238e10 T until CIRC1118-1, 3.1e10 until 2026-12-20, 2.8e10 until 2026-12-21, 2.504e10 until card MD1223-55 (2026-12-23). tol 0.02",
    "group": "S72x3",
    "lattice": "4^3",
    "note": "plug-in prose, not a box; the full-QCD q-hat vehicle, past 2033 (2.4x the register limit; R7); no ramp priced; hop from the arXiv:2612.19261 gate counts; eps from R-TOL; every rotation at the full fit (E20), gauge tables from the subgroup papers"

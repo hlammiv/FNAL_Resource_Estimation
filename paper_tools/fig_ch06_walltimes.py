@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Ch. 6: serial wall time on one machine per deliverable, against the five-year window.
 
-Every value comes from the Ch. 6 model. An arrow marks a value that is a lower bound: the species counts take the
-electric term at its stated lower bound and omit the source insertion and the final Fourier layer, the
-fragmentation count also omits the hadron-momentum transform, and the dipole rows are T-count times with no depth
-correction.
+Every value comes from the Ch. 6 model. An arrow marks a value that is a lower bound: the species counts omit the
+source insertion and the final Fourier layer, the fragmentation count also omits the hadron-momentum transform, and
+the dipole rows are T-count times with no depth correction.
 """
 import matplotlib.pyplot as plt
 

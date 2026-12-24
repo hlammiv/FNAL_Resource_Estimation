@@ -211,7 +211,8 @@ E20_N_ROT = {
     ("2T", "U_Tr"): 11, ("2T", "U_F"): 1000, ("2T", "U_FFT"): 42,
     ("2O", "U_Tr"): 4, ("2O", "U_F"): 11370.1 / 1.15, ("2O", "U_FFT"): 42,
     ("S36x3", "U_Tr"): 7, ("S36x3", "U_phi"): 256, ("S36x3", "U_F"): 185898 / 1.15, ("S36x3", "U_FFT"): 102,
-    ("S72x3", "U_Tr"): 7, ("S72x3", "U_phi"): 256, ("S72x3", "U_F"): 161996, ("S72x3", "U_FFT"): 448,
+    ("S72x3", "U_Tr"): 7, ("S72x3", "U_phi"): 512, ("S72x3", "U_F"): 161996, ("S72x3", "U_FFT"): 62,   # MD1223-55 (2026-12-23): was 256, 448
+    ("S72x3", "U_phi_2511_17437"): 256,   # MD1223-55: the 2^8 gate of the paper's closed form
 }
 
 
@@ -270,7 +271,9 @@ def _compose_papers(group, ham, d, eps, with_phi):
     grp, m = G.GROUPS[group], dict(G.PRIMCOST[ham])
     m["U_mul"] = G.PRIMCOST_TABLE_U_MUL[ham]
     t = sum(m[p](d) * grp.primitives[p].t_papers(eps) for p in G.MAGNETIC) + m["U_F"](d) * grp.primitives["U_F"].t_papers(eps)
-    return t + (grp.primitives["U_phi"].t_papers(eps) if with_phi else 0.0)
+    # MD1223-55 (2026-12-23): Sigma(72x3) keeps the U_phi of its own paper under a legacy key
+    phi = grp.primitives.get("U_phi_2511_17437", grp.primitives["U_phi"]) if with_phi else None
+    return t + (phi.t_papers(eps) if with_phi else 0.0)
 
 
 @pytest.mark.parametrize("group,ham,with_phi,paper", [

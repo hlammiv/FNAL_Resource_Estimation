@@ -218,6 +218,7 @@ def test_registers_bullet():
 # Ruling R1 (H. Lamm, 2026-12-20), 4 T per AND: Ch. 5 (0.83x) and Ch. 9 (0.84x) fall under 1e5, and Ch. 6 (1.035x)
 # is over it though it rounds to 1.0 (ruling 2026-12-20: marked near), so three 2028 benchmarks exceed it
 # (Chs. 6, 8, 10), from 1.04 (Ch. 6) to 9.0 (Ch. 8). 2033: six, from 2 to 23 (Ch. 6's upper end, was 25).
+# MD1223-55 (2026-12-23): Ch. 6's upper end is 19 with the published electric transform (was 20).
 @pytest.mark.parametrize("era,target,lo_end,count,fmt", [("2028", r"$10^{5}$", 1, "Three", ("{:.3g}", "{:.1f}")),
                                                          ("2033", r"$10^{9}$", 1, "Six", ("{:.2g}", "{:.2g}"))])
 def test_hard_operations_bullet(era, target, lo_end, count, fmt):

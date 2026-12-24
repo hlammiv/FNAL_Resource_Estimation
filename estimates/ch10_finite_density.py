@@ -1785,7 +1785,7 @@ def _model_codesign(a: Assumptions) -> Result:
             "BE ancilla of the 2033 route = 2554-3054, box '~2600-3100'; 'exceeds 2033 register anchor by "
             "~2.6-3.1x' (2.554-3.054).",
             "No hard-op count is stated for the stretch (resources.py carries it as LQ-only); hard_ops=(0,0) here. "
-            "No Sigma(72x3) FFT exists (arXiv:2511.17437 gives a lower bound only).",
+            "A Sigma(72x3) fast Fourier transform exists (4846 T + 62 rotations, arXiv:2612.19261 Table XIII); not costed here.",
             "Ancilla carried V-independently from the 2033 Gibbs route (ruling ch10-stretch-ancilla a); the "
             "earlier ~50 (2354 LQ) is retired.",
         ),

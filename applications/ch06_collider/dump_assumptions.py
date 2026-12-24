@@ -115,7 +115,7 @@ SECTIONS = [
         ("trotter_temp_lat", "temperature of the free-field Trotter checks of the 2033 window (vacuum)"),
         ("depth_link_const_2033", "hop Toffoli layers per link per step, hop links one at a time"),
         ("depth_link_rot_2033", "hop rotation layers per link per step (each one rotation deep)"),
-        ("depth_step_const_2033", "Toffoli layers per step outside the hop (electric, magnetic, mass). Re-derived in depth_outside_hop.json (card R4-ch06-N03). The high end is the derived 3575 at 6 U_mul per plaquette since card R4-ch06-N03-F (2026-12-22, was 5495). The low magnetic part has no derivation"),
+        ("depth_step_const_2033", "Toffoli layers per step outside the hop (electric, magnetic, mass). Re-derived in depth_outside_hop.json (card R4-ch06-N03). The electric part is 1472 since card MD1223-55 (2026-12-23, was 152, sums 874 and 3575). The high magnetic part is at 6 U_mul per plaquette since card R4-ch06-N03-F (2026-12-22). The low magnetic part has no derivation"),
         ("depth_step_rot_2033", "rotation layers per step outside the hop. Re-derived in depth_outside_hop.json and it agrees"),
         ("erasure_on_path_packed_2028", "share of in-place-AND erasures on the longest path of the Ch. 5 circuit walk, packed schedule. Weights the low-end magnetic layers in D_M"),
         ("erasure_on_path_serial_2028", "the same share with one non-Clifford gate at a time. Weights the high-end magnetic layers in D_M"),

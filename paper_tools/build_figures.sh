@@ -11,6 +11,7 @@ FIGS=(
   fig_resource_landscape
   fig_qubit_budget
   fig_ch02_nu_nucleus
+  fig_ch02_workflow_lattice
   fig_ch03_mu2e_0nubb
   fig_ch04_hybrid_lqcd
   fig_ch05_qgp_transport

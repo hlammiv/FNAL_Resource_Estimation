@@ -2,6 +2,15 @@
 applications/app10_collider_physics.tex, the 2026-08-28/29 rewrite (in-tree since 2026-09-29; author
 rulings on its framing and instances in ch6_rewrite/CHANGE_MAP.md).
 
+Card MD1223-55 (2026-12-23, accepted option (a)): the Sigma(72x3) electric term is the published pair of
+arxiv_2612_19261 Table XIII, the truncated recursive transform (4846 T + 62 rotations, held at 7 T per Toffoli) and a
+phase gate of 2^9 rotations. Until then it was the estimate of arxiv_2511_17437 (532 T + 448 rotations, a lower bound)
+with 256. Electric 33,544 -> 27,514 T per link per step, step 7.860e6 -> 7.457e6 T, shot 3.930e9-2.024e10 ->
+3.728e9-1.912e10 T. The depth takes every link at once, 1472 Toffoli and T layers and 636 rotation layers in place of 152 and
+1152. depth_outside_hop.json records the schedule in 6 rounds that fits the 115 ancillas beside it. The electric term is
+no longer a lower bound. The shot still is one, for its other reasons (U^dagger at the length of U, the source
+insertion and the final Fourier layer left out).
+
 Card R4-ch06-N03-F (2026-12-22, accepted option "Take 6 U_mul per plaquette in the depth"): the high end of
 depth_step_const_2033 is 3575 Toffoli layers (was 5495), the value applications/ch06_collider/depth_outside_hop.json
 derives at the 6 U_mul per plaquette the T-count uses. High-end shot 85,184 -> 85,103 s (0.1%), first result
@@ -134,7 +143,7 @@ Report-wide rulings:
   R1  registers as the published circuits state them: Z3 2 qubits/link, Sigma(72x3) 9 (groups.link_qubits)
   R2  every term priced per LINK (the mass per SITE) per Trotter step, papers' tables (rotations at the full fit
       since E20), d = 2 (3 for the
-      3+1D extension); the Sigma(72x3) electric term at the paper's stated lower bound (a floor)
+      3+1D extension); the Sigma(72x3) electric term at the published transform and phase gate (MD1223-55)
   R3  epsilon_l = 0.1 expected logical faults per shot
   R4  carry exact, round the printed result once
   R5  7 T per Toffoli; Hamming-weight phasing with measurement-based uncompute (Ch. 9 ruling)
@@ -221,7 +230,7 @@ INPUTS AND SOURCES
   Z3 primitives                    groups.py: D_N primitives of arxiv_2108_13305 with the Z2 dropped, circuits of
                                    arxiv_2408_00075; the Fourier transform is U_FFT (4 T + 2 rotations, derived here,
                                    round E), not the transpiler U_F (14 R_Z); checked in tests/test_ch06_collider.py
-  Sigma(72x3) primitives           groups.py, arxiv_2511_17437 tab:tgatecost; U_FFT is the stated LOWER BOUND (:905)
+  Sigma(72x3) primitives           groups.py, arxiv_2511_17437 tab:tgatecost; U_FFT and U_phi arxiv_2612_19261 Table XIII
   multiplicities                   groups.PRIMCOST (tab:primcost, group-independent)
   hopping and mass                 groups.hop_link_cost, groups.staggered_mass_site (r17), app10:88,95;
                                    arxiv_2612_19261 for Sigma(72x3)
@@ -248,7 +257,6 @@ WHAT IS NOT DERIVED HERE, OR RESTS ON A COMPARISON
     Recorded variants per link at the 2033 low-end eps (central 8.57e4, share='field' + undo): share='link' (squish
     held once per link, the E21 reading) 6.07e4, no undo 7.20e4.
   The Z3 Re/Im split of the dressed hop into two commuting blocks is a Trotter split (as Kan-Nam's U(1) split).
-  The Sigma(72x3) electric term is a FLOOR: no fast Fourier transform exists for the group.
   n_s ~ 0.1, A ~ 0.05-0.2: the chapter's declared working assumptions.
   ~100 linear-response ancilla, 10x qubitized trim, the 1e3 per-step target of the algorithm gap: Stated.
   RETIRED in round D: the working figures 5e3 (2028 hopping), 3.4e5 (2033 hopping and current insertion) and
@@ -350,13 +358,13 @@ class Assumptions:
                                        "paper's squish T taken as printed) and the mass; the light-like 2O dipole")
     hold_convention: Tagged = Cited("textbook", "arxiv_2511_17437,arxiv_2611_08161",
                                     "7 T per Toffoli kept where no spare-qubit construction is counted: the Sigma(72x3) "
-                                    "electric U_FFT (the paper's stated lower bound, no circuit) and the whole static "
+                                    "electric U_FFT (taken at its printed T count) and the whole static "
                                     "Sigma(216x3) dipole row (995 LQ, register full)")
     meas_layer_s: Tagged = Assumed(MEAS_LAYER_TIME_S, "one layer of mid-circuit measurements with feed-forward (AND "
                                                       "uncompute, erase of an in-place AND) is one reaction time. Reaction "
                                                       "depth D_R = D_T + D_M with D_M = the Toffoli/AND layers of the "
                                                       "factory.json schedules (2028: magnetic U_mul, hop and mass adders; "
-                                                      "2033: everything but the electric U_FFT floor), each such layer "
+                                                      "2033: everything but the held electric U_FFT), each such layer "
                                                       "one measurement layer, except the 2033 magnetic layers, of which "
                                                       "the Ch. 5 circuit's share counts (erasure_on_path_*_2028). Shot time "
                                                       "max(N_T t_gate, D_R t_r) + t0; F* stays N_T / D_T",
@@ -705,10 +713,12 @@ class Assumptions:
                                             src="factory.json")
     depth_link_rot_2033: Tagged = Assumed((205, 613), "RECORD since 2026-12-21: rotation layers per link per step of the "
                                                       "retired draft hop, same schedule", src="factory.json")
-    depth_step_const_2033: Tagged = Assumed((874, 3575), "per-step Toffoli layers outside the hop: electric 152, magnetic "
+    depth_step_const_2033: Tagged = Assumed((2194, 4895), "per-step Toffoli and T layers outside the hop: electric 1,472, magnetic "
                                                          "718 to 3,416, mass 4 to 7. Re-derived from groups.py (card "
                                                          "R4-ch06-N03, 2026-12-21, applications/ch06_collider/"
-                                                         "depth_outside_hop.py): the electric 152, the mass 4 to 7 and the high "
+                                                         "depth_outside_hop.py): the electric 1,472 (2 transforms x (685 Toffolis "
+                                                         "+ 51 T) in series, every link at once; 152 until card MD1223-55, "
+                                                         "2026-12-23, when the sums were 874 and 3,575), the mass 4 to 7 and the high "
                                                          "magnetic 3,416 follow, the last at the 6 U_mul per plaquette the "
                                                          "T-count uses since card CIRC1118-1 (2026-11-18). Card R4-ch06-N03-F "
                                                          "(2026-12-22, accepted option 'Take 6 U_mul per plaquette in the "
@@ -730,11 +740,11 @@ class Assumptions:
         "COMPUTED (2026-12-21), the same walk with one non-Clifford gate at a time: 785 of 1152 erasures on the path "
         "(0.68). Applied to the high-end (serial) 2033 magnetic Toffoli layers",
         "circuits/ch05_bt_link_step/counts.json first_order.first.erasures_on_path.serial; ch05 erasure_on_path_serial_2028")
-    depth_step_rot_2033: Tagged = Assumed((1155, 1170), "per-step rotation layers outside the hop: electric 1,152 (serial "
-                                                        "rotations, 9-way U_phi needs 576 RUS ancilla), magnetic 2 to 14, "
+    depth_step_rot_2033: Tagged = Assumed((639, 654), "per-step rotation layers outside the hop: electric 636 (serial "
+                                                        "rotations; 1,152 until card MD1223-55, 2026-12-23), magnetic 2 to 14, "
                                                         "mass 1 to 4. Re-derived from groups.py and it agrees (card "
                                                         "R4-ch06-N03, 2026-12-21, applications/ch06_collider/"
-                                                        "depth_outside_hop.py): 2 x 448 + 256 rotations per link in series, "
+                                                        "depth_outside_hop.py): 2 x 62 + 512 rotations per link in series, "
                                                         "2 plaquette classes x 1 to 7 U_Tr rotations, 1 to 4 for the mass "
                                                         "phasing group. From factory.json, not on disk",
                                           src="applications/ch06_collider/depth_outside_hop.json")
@@ -886,17 +896,20 @@ def quadrature(*xs: float) -> float:
     return math.sqrt(sum(x * x for x in xs))
 
 
+# U_FFT held at 7 T per Toffoli: the recursive Sigma(216x3) transform and its Sigma(72x3) truncation, whose papers print
+# T counts only (as Ch. 5's fft_hold_convention)
+FFT_HELD_GROUPS = ("S216x3", "S72x3")
+
+
 def fourier_key(group: str) -> str:
-    """The Fourier-transform entry ruling R2 prices: the fast transform where groups.py lists one (COMPILED for
-    2T, 2O, Sigma(36x3); the paper's stated LOWER BOUND for Sigma(72x3), where none has been constructed), else
-    the group's only transform (Z3: the 14-rotation H_3 of arxiv_2408_00075)."""
+    """The Fourier-transform entry ruling R2 prices: the fast transform where groups.py lists one (2T, 2O and
+    the three Sigma groups; Sigma(72x3) since card MD1223-55), else the group's only transform (Z3: the 14-rotation H_3 of arxiv_2408_00075)."""
     return "U_FFT" if "U_FFT" in GROUPS[group].primitives else "U_F"
 
 
-def electric_floor_per_link(group: str, ham: str, d: int, eps: float, papers: bool = False) -> float:
-    """n_F x (Fourier transform of fourier_key) + U_phi, per link per Trotter step. For Sigma(72x3) this is a
-    floor (ruling R2); groups.electric_per_link would fall back to the dense U_F there. Rotations at the full fit
-    (E20); papers=True gives the papers' slope-only price (legacy record)."""
+def electric_fft_per_link(group: str, ham: str, d: int, eps: float, papers: bool = False) -> float:
+    """n_F x (Fourier transform of fourier_key) + U_phi, per link per Trotter step. The papers' own
+    7 T per Toffoli; rotations at the full fit (E20); papers=True gives the papers' slope-only price (legacy record)."""
     g = GROUPS[group]
     k_phi = g.phi_mult.get(ham, 1)                                        # s648: U_phi twice under H_I for Sigma(216x3)
     if papers:
@@ -917,10 +930,11 @@ def gauge_step(a: Assumptions, group: str, d: int, ham: str | None = None, conv:
     conv = a.toffoli_convention.value if conv is None else conv
     m = PRIMCOST[ham]
     fk = fourier_key(group)
-    # a Fourier transform with no circuit (the Sigma(72x3) lower bound) stays at 7 T per Toffoli
-    conv_f = conv if g.primitives[fk].status is CircuitStatus.COMPILED else a.hold_convention.value
+    # a Fourier transform with no circuit, and the ones taken at their printed T count, stay at 7 T per Toffoli
+    held = group in FFT_HELD_GROUPS or g.primitives[fk].status is not CircuitStatus.COMPILED
+    conv_f = a.hold_convention.value if held else conv
     mag_papers = magnetic_per_link(group, ham, d, eps, papers=True)
-    el_papers = electric_floor_per_link(group, ham, d, eps, papers=True)
+    el_papers = electric_fft_per_link(group, ham, d, eps, papers=True)
     mag = sum(m[p](d) * g.primitives[p].t_report(eps, conv) for p in MAGNETIC)
     k_phi = g.phi_mult.get(ham, 1)
     el = m["U_F"](d) * g.primitives[fk].t_report(eps, conv_f) + k_phi * g.primitives["U_phi"].t_report(eps, conv)
@@ -966,7 +980,7 @@ def gauge_primitives(a: Assumptions, group: str, d: int, n_links: int, steps: fl
         term = "magnetic" if p in MAGNETIC else "electric"
         extra = ""
         if p == "U_FFT" and pc.status is not CircuitStatus.COMPILED:
-            extra = "; NOT CONSTRUCTED: the paper's stated lower bound, a FLOOR (ruling R2)"
+            extra = "; no circuit exists"
         out.append(Primitive(f"{p}_{group}_{tag}", k * n_links * steps, t_each, pc.status, pc.src,
                              f"{term} term, {k:g} per link-step (tab:primcost H_{ham}) x {n_links} links x {steps:g} steps; "
                              f"{what}{extra}" + (f"; {pc.note}" if pc.note.startswith(("DERIVED", "STATED")) else "")))
@@ -1202,7 +1216,7 @@ def depth_2033_step(a: Assumptions, t_rot: float, n_links: int, est: int, meas: 
     (low) / 1 (high)."""
     pick = lambda v: (v.lo, v.hi)[est]
     hop = hop_layers_2033(a)
-    if meas:   # D_M: Toffoli/AND layers outside the electric U_FFT floor (held, no measured uncomputes)
+    if meas:   # D_M: Toffoli/AND layers outside the electric U_FFT (held, no measured uncomputes)
         # 2026-12-21: the magnetic table primitives are in-place ANDs, and only the share of their erasures that the
         # Ch. 5 2028 circuit walk leaves on the longest path counts (erasure_on_path_*_2028); hop and mass one each
         mag = pick(a.depth_step_const_2033) - ELECTRIC_TOFFOLI_LAYERS_2033 - MASS_TOFFOLI_LAYERS_2033[est]
@@ -1212,7 +1226,8 @@ def depth_2033_step(a: Assumptions, t_rot: float, n_links: int, est: int, meas: 
             + n_links * (hop["toffoli"][est] + hop["rotation"][est] * t_rot))
 
 
-ELECTRIC_TOFFOLI_LAYERS_2033 = 152   # depth_step_const_2033's electric part (factory.json, re-derived 2026-12-21)
+ELECTRIC_TOFFOLI_LAYERS_2033 = 1472   # depth_step_const_2033's electric part, 2 x (685 Toffolis + 51 T), every link at
+#                                       once (depth_outside_hop.py; 152 until card MD1223-55, 2026-12-23)
 MASS_TOFFOLI_LAYERS_2033 = (4, 7)    # depth_step_const_2033's mass part (factory.json, re-derived 2026-12-21,
 #                                      applications/ch06_collider/depth_outside_hop.py). The magnetic part is the rest.
 
@@ -1839,8 +1854,7 @@ def _model_2033(a: Assumptions) -> Result:
     t_ramps = (n_ramps * t_ramp[0], n_ramps * t_ramp[1])                  # prep + backward readout ramp
     # the r25 headline (no readout map), each end at its own R-TOL eps: record
     t_total_r25 = tuple(n * _step(_at_eps(a, rtol_eps(a, n * n_rot_step), n * n_rot_step), V)[0] for n in n_steps_r25)
-    # J1: the electric-basis measurement after the backward ramp, one Fourier transform per link (not added; the
-    # Sigma(72x3) transform is the paper's lower bound)
+    # J1: the electric-basis measurement after the backward ramp, one Fourier transform per link (not added)
     t_readout_fourier = n_links * GROUPS[gk].primitives[fourier_key(gk)].t(float(a.eps_rot))
     # J2: the gauge-invariant source and the box geometry. r26 v1 priced a single nearest-neighbor bilinear (one
     # link's hop, record); v2 is the wave packet sum_d f_p(d) psibar_x W_{x,x+d} psi_{x+d}, d = 1..L_par, priced
@@ -1948,7 +1962,7 @@ def _model_2033(a: Assumptions) -> Result:
     f_star_circuit = ((t_total[0] / (n_steps[0] * d_step[(0, 1)]), t_total[0] / (n_steps[0] * d_step[(0, 0)])),
                       (t_total[1] / (n_steps[1] * d_step[(1, 1)]), t_total[1] / (n_steps[1] * d_step[(1, 0)])))   # 7.0-18.5
     # per-shot time with ~10 factories on one machine: max(N_T t_gate, D_T t_r) + t0 (the corrected wall)
-    # ruling 2026-12-20: reaction depth D_R = D_T + D_M, D_M = the schedule's Toffoli/AND layers outside the U_FFT floor
+    # ruling 2026-12-20: reaction depth D_R = D_T + D_M, D_M = the schedule's Toffoli/AND layers outside the held U_FFT
     m_step = {k: depth_2033_step(a, 0.0, n_links, k, meas=True) for k in (0, 1)}
     m_shot = (n_steps[0] * m_step[0], n_steps[1] * m_step[1])
     r_shot = (d_shot[0] + m_shot[0], d_shot[1] + m_shot[1])
@@ -2207,12 +2221,12 @@ def _model_2033(a: Assumptions) -> Result:
         "t_per_toffoli": gs["t_per_toffoli"],                             # 7
         # per link, per step (ruling R2)
         "magnetic_t_per_link_2033": gs["magnetic"],                       # 9.44e3 -> '9.4e3'
-        "electric_floor_t_per_link_2033": gs["electric"],                 # 3.47e4 -> '3.5e4' (a floor: no Sigma(72x3) FFT)
+        "electric_t_per_link_2033": gs["electric"],                 # 2.7514e4 -> '2.8e4' (2 U_FFT + U_phi)
         "electric_dense_t_per_link_2033": gs["electric_dense"],           # 9.5e6 (full fit)
-        "fft_compiled_2033": gs["fft_compiled"],                          # False
-        "fourier_key_2033": gs["fourier_key"],                            # 'U_FFT' (the stated lower bound)
+        "fft_compiled_2033": gs["fft_compiled"],                          # True since MD1223-55
+        "fourier_key_2033": gs["fourier_key"],                            # 'U_FFT'
         "t_per_link_2033": gs["per_link"],                                # 4.412e4 (hi end 4.469e4) -> '4.4--4.5e4'
-        "electric_floor_share_of_step_2033": n_links * gs["electric"] / t_step,   # 0.15
+        "electric_share_of_step_2033": n_links * gs["electric"] / t_step,   # 0.236
         "t_gauge_per_step_2033": t_gauge_step,                            # 2.82e6 -> '2.8e6'
         # hop (arXiv:2612.19261 color-diagonalized staggered hop; share=field + undo, 2026-12-21)
         "hop_toffoli_per_link_2033": hl["toffoli"],                       # 1,060 AND (was 3,672 under the draft)
@@ -2446,7 +2460,7 @@ def _model_2033(a: Assumptions) -> Result:
         f"Pre-r17 (R-HOP, slope-only): {t_total_pre[0]:.4g}-{t_total_pre[1]:.4g} T.",
         f"Gauge terms (R2 tables, E20 full fit, low end's eps = {float(a.eps_rot):.4g}): {gs['magnetic']:.4g} magnetic + "
         f"{gs['electric']:.4g} electric = {gs['per_link']:.4g} T per link per step, {t_gauge_step:.4g} T per step on "
-        f"{n_links} links. The electric term is the paper's stated lower bound for a fast transform: a FLOOR "
+        f"{n_links} links. The electric term is two published fast transforms and one phase gate (arXiv:2612.19261 Table XIII) "
         f"(the dense transform is {gs['electric_dense']:.3g} T per link).",
         f"Hopping (arXiv:2612.19261 color-diagonalized hop for {n_stag} fields, groups.hop_link_cost; "
         f"share='{a.hop_share.value}'): {hl['toffoli']} Toffoli + {hl['t_direct']} T + {hl['n_rot']} rotations = {hl['t']:.4g} T per link, "
@@ -2577,7 +2591,7 @@ def _model_3d_stretch(a: Assumptions) -> Result:
                                      gauge + fermion + int(a.ch10_stretch_n_anc.hi)),   # (2554, 3054): 250-750 ancilla, not 100
         "gauge_fermion_same_lattice_3d": gauge + fermion,                 # 2304, shared with Ch. 10's stretch
         "magnetic_t_per_link_3d": gs["magnetic"],                         # 1.889e4
-        "electric_floor_t_per_link_3d": gs["electric"],                   # 3.564e4
+        "electric_t_per_link_3d": gs["electric"],                   # 2.89e4
         "t_per_link_3d": gs["per_link"],                                  # 5.452e4 -> '5.5e4'
         "t_gauge_per_step_3d": t_gauge_step,                              # 1.047e7
         "t_hop_per_link_3d": hl["t"],                                     # 1.141e5 -> '1.1e5'
@@ -2655,25 +2669,25 @@ PUBLISHED = {
                           "2026-10-01). tol 0.035 covers 103,519 -> 1.0e5. Earlier prints: 1.3e5 (132,174.9) until "
                           "CIRC1118-1, then 1.2e5 (124,110.5) until 2026-12-20",
                       rel_tol=0.035),
-    "2033": Published(lq=(979, 979), hard_ops=(3.9e9, 2.0e10),   # 2026-12-21 (arXiv:2612.19261 hop): was 964, (4.4e9, 2.3e10); 2026-12-20 (4 T per AND): was (4.8e9, 2.5e10). CIRC1118-1: was (4.9e9, 2.5e10)
+    "2033": Published(lq=(979, 979), hard_ops=(3.7e9, 1.9e10),   # MD1223-55 (2026-12-23, published Sigma(72x3) transform): was (3.9e9, 2.0e10); 2026-12-21 (arXiv:2612.19261 hop): was 964, (4.4e9, 2.3e10); 2026-12-20 (4 T per AND): was (4.8e9, 2.5e10). CIRC1118-1: was (4.9e9, 2.5e10)
                       # R5-ch06-N02 (2026-12-23): src rewritten to the box as printed; it quoted '964 (at the
                       # 1000-LQ marker)' and 'Per-shot T 4.9e9--2.5e10 ...' (exact 4.9014e9 and 2.5381e10)
-                      src="app10:2033 box: 'Logical qubits 979' (576 + 288 + 115); 'Per-shot T 3.9e9--2.0e10 (window + "
-                          "two ramps)' (exact 3.9301e9 and 2.0237e10 with the arXiv:2612.19261 hop, 2026-12-21; t2e "
+                      src="app10:2033 box: 'Logical qubits 979' (576 + 288 + 115); 'Per-shot T 3.7e9--1.9e10 (window + "
+                          "two ramps)' (exact 3.7284e9 and 1.9118e10 with the arXiv:2612.19261 hop, transform and phase gate; t2e "
                           "2026-11-13: the top trend point is pa = pi/2, 500 steps under the step rule; referee J1: the "
-                          "readout map runs the ramp backwards on every shot; r25 R4: window 30--50 a; the electric "
-                          "term is a lower bound). Earlier prints: 964 LQ until 2026-12-21; 4.9e9--2.5e10 (4.9014e9, "
+                          "readout map runs the ramp backwards on every shot; r25 R4: window 30--50 a). "
+                          "Earlier prints: 3.9e9--2.0e10 (3.9301e9, 2.0237e10) until card MD1223-55 (2026-12-23); 964 LQ until 2026-12-21; 4.9e9--2.5e10 (4.9014e9, "
                           "2.5381e10) until CIRC1118-1, 4.8e9--2.5e10 until 2026-12-20, 4.4e9--2.3e10 until 2026-12-21. "
                           "Two-figure prints: tol 0.035",
                       rel_tol=0.035),
-    "codesign": Published(lq=(2400, 2400), hard_ops=(2.5e10, 2.5e10),   # 2026-12-21 (arXiv:2612.19261 hop): was 2.8e10 (2419 LQ prints 2.4x); 2026-12-20 (4 T per AND): was 3.1e10. CIRC1118-1: was 3.2e10
+    "codesign": Published(lq=(2400, 2400), hard_ops=(2.4e10, 2.4e10),   # MD1223-55 (2026-12-23): was 2.5e10; 2026-12-21 (arXiv:2612.19261 hop): was 2.8e10 (2419 LQ prints 2.4x); 2026-12-20 (4 T per AND): was 3.1e10. CIRC1118-1: was 3.2e10
                           # R5-ch06-N02 (2026-12-23): src rewritten to the sentence as printed; it quoted '1728+576+100
                           # ~ 2400 LQ' (exact 2404) and '3.2e10 T over 10^3 steps' (exact 3.238e10, eps = 3.6e-6)
-                          src="NOT A BOX. app10 prose on the 3+1D extension: '2.4x the 2033 register target and 25x its T "
+                          src="NOT A BOX. app10 prose on the 3+1D extension: '2.4x the 2033 register target and 24x its T "
                               "target over 10^3 steps without the adiabatic ramps' (exact 2419 LQ = 1728 + 576 + 115 and "
-                              "2.504e10 T; E20 full fit, R-TOL eps = 4.4e-6). The 3+1D extension reserved for the heavy-ion / "
+                              "2.368e10 T; E20 full fit, R-TOL eps = 4.8e-6). The 3+1D extension reserved for the heavy-ion / "
                               "q-hat stretch. Earlier values: 2404 LQ until 2026-12-21; 3.238e10 T until CIRC1118-1, 3.1e10 "
-                              "until 2026-12-20, 2.8e10 until 2026-12-21. tol 0.02",
+                              "until 2026-12-20, 2.8e10 until 2026-12-21, 2.504e10 until card MD1223-55 (2026-12-23). tol 0.02",
                           rel_tol=0.02),
 }
 
@@ -2706,10 +2720,10 @@ def INSTANCE_ROWS(a, era, r):
                   "wall_time_s_campaign": [round(x) for x in i["wall_campaign_s"]],
                   "wall_time_s_fragmentation": [round(x) for x in i["wall_ff_s"]],
                   "note": "window 30-50 a plus a 1e2-1e3-step ramp and the same ramp backwards for the species "
-                          "readout map (R4; r26 J1); electric term at the Sigma(72x3) fast-transform "
-                          "lower bound, a floor; hop from the color-diagonalized gate counts of "
-                          "arXiv:2612.19261, squish and flags per field, 8.6e4 T per "
-                          "link, 70% of the step; walls on one "
+                          "readout map (R4; r26 J1); electric term at the published Sigma(72x3) fast "
+                          "transform and phase gate (arXiv:2612.19261 Table XIII); hop from the color-diagonalized gate counts of "
+                          "arXiv:2612.19261, squish and flags per field, 8.5e4 T per "
+                          "link, 73% of the step; walls on one "
                           "machine with the T-depth correction; eps at the two ramp ends from R-TOL; every "
                           "rotation at the full fit (E20)"}),
                 (r"static dipole $\mathrm{Im}\,V(r,T)$, pure-gauge $\Sigma(216{\times}3)$ $H_I$ $3^3$", (ds["lq"], ds["lq"]),

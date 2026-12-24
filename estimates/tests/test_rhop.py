@@ -164,7 +164,7 @@ def test_ch6_headlines_unchanged():
     assert r28.intermediates["t_per_step_2028_round_e"] == pytest.approx(25046.264, abs=0.01)   # 2026-12-20: was 30758.264. CIRC1118-1: was 33446.26
     assert r28.intermediates["t_total_2028_round_e"] == pytest.approx(75138.792, abs=0.1)   # 2026-12-20: was 92274.792. CIRC1118-1: was 100338.79
     assert r28.intermediates["twosteps_t_total_2028"] == pytest.approx(82709.45, abs=0.1)   # 2026-12-20: was 94133.45. CIRC1118-1: was 99509.45
-    assert r33.intermediates["pre_r17_t_total_2033"][0] == pytest.approx(2.5275747e9, rel=1e-6)   # 2026-12-20: was 2.531271e9. CIRC1118-1: was 2.767815e9
+    assert r33.intermediates["pre_r17_t_total_2033"][0] == pytest.approx(2.4248952e9, rel=1e-6)   # MD1223-55 (2026-12-23): was 2.5275747e9   # 2026-12-20: was 2.531271e9. CIRC1118-1: was 2.767815e9
     # r18 headlines (E20, 1 ramp + 2 evolution steps, R-TOL eps 1.6e-3): Z3 hop 8 x HWP(9) at the full fit,
     # Sigma(72x3) hop from the draft. r17 was 32,532.37 / 84,027.89 (1 ramp + 1 evolution step).
     assert r28.intermediates["t_hop_per_step_2028"] == pytest.approx(27500.79, abs=0.01)   # 2026-12-20: was 32876.79
@@ -173,7 +173,7 @@ def test_ch6_headlines_unchanged():
     # 2026-12-21 (arXiv:2612.19261): squish and flags per field (share="field"); r19-r20 held them once per link.
     # r25 (R4, window 30-50 a): the tolerance moves with the shorter shot; r19-r24 pin was 7.1452493e6.
     # r26 (J1, backward readout ramp): more rotations per shot, tighter R-TOL eps; r25 pin was 6.9877264e6.
-    assert r33.intermediates["t_hop_per_step_2033"] == pytest.approx(5.4840476e6, rel=1e-6)   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 5.4851996e6; 2026-12-21: was 6.3174495e6; 2026-12-20: was 7.0224735e6
+    assert r33.intermediates["t_hop_per_step_2033"] == pytest.approx(5.4664918e6, rel=1e-6)   # MD1223-55 (2026-12-23): was 5.4840476e6   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 5.4851996e6; 2026-12-21: was 6.3174495e6; 2026-12-20: was 7.0224735e6
 
 
 # --------------------------------------------------------------------------- #

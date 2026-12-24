@@ -8,7 +8,8 @@ section, which says so. `log` means log2(1/eps) throughout.
 Sources: **P36** = arXiv:2405.05973v4 `mainV2.tex` (Sigma(36x3)); **FFT** =
 arXiv:2408.00075v2 `main.tex` (fast Fourier transforms); **P72** = arXiv:2511.17437v1
 `main_s216.tex` (Sigma(72x3)); **BT** = arXiv:2208.12309 `apssamp.tex` (2T);
-**BO** = arXiv:2312.10285v1 `main.tex` (2O). Line numbers are into those files.
+**BO** = arXiv:2312.10285v1 `main.tex` (2O); **S648** = arXiv:2611.08161 (Sigma(216x3)); **FP** =
+arXiv:2612.19261 (fermion primitives). Line numbers are into those files.
 
 ## 1. Register per link — stated
 
@@ -33,9 +34,9 @@ T-gates / clean ancilla, in the paper's own convention (Sec. 4).
 | U_inv | 28 / 0 | 112 / 1 | 119 / 4 | 637 / 4 |
 | U_mult | 154 / 1 | **392 / 4** | 308 / 2 | 1120 / 5 |
 | U_Tr | 12.65 log / 0 | 350 + 4.6 log / 2 (188 with 6 more ancilla) | 378 + 8.05 log / 7 | 1414 + 8.05 log / 12 |
-| U_phi (electric phase) | (U_Tr plays this role) | (U_Tr plays this role) | 294.4 log / 0 | 294.4 log / 0 |
+| U_phi (electric phase) | (U_Tr plays this role) | (U_Tr plays this role) | 294.4 log / 0 | 294.4 log / 0 (P72); 2^9 (9.2 + 1.15 log) (FP Table XIII, used since MD1223-55) |
 | U_F (naive Fourier) | 1150 log / 0 | 11370.1 log / 0 | 185898 log / 0 | 186295.4 log + 112 / 5 |
-| U_FFT | 98 + 48.3 log / 2 (FFT :871-893) | 216 + 48.3 log / 4 (FFT) | 532 + 117.3 log / 8 (FFT :835) | **not constructed**; lower bound 515.2 log + 532 (P72 :905) |
+| U_FFT | 98 + 48.3 log / 2 (FFT :871-893) | 216 + 48.3 log / 4 (FFT) | 532 + 117.3 log / 8 (FFT :835) | 5416.4 + 71.3 log (FP Table XIII, 9.2 T per rotation inside the constant) = 4846 T + 62 R_Z, the levels Delta(27) to X of S648 Table 9 / 9 for the whole S648 transform. P72 constructs none and gives a lower bound 515.2 log + 532 (:905) |
 
 Not stated anywhere: a controlled or multiplexed group action; "190 T"; that the
 2O fundamental irrep is the single-qubit Clifford group. The nearest number to
@@ -113,6 +114,8 @@ tables in the report's convention; the papers' own price is kept as a legacy rec
 
 - Implied Toffoli counts at 7 T: Sigma(36x3) U_inv 17, U_mult 44, U_Tr const 54;
   Sigma(72x3) U_inv 91, U_mult 160; 2T U_mult 22; 2O U_mult 56.
+- Sigma(72x3) U_FFT: 685 Toffolis + 51 T, read from the qubit circuits of S648 App. D and its Table XIX by level:
+  Delta(27) 0 + 9, V^2 30 + 0, V 62 + 16, X 593 + 26. 7 x 685 + 51 = 4846.
 - Implied rotation counts at 1.15 T/log: U_phi 256; Sigma(36x3) U_F 161650; U_Tr 7;
   Sigma(36x3) FFT 102 (the text's "36 R_z" increment does not match its own 36.8 log;
   internal inconsistency at FFT :834-835); 2O U_F 9887; 2T U_Tr 11.
@@ -142,9 +145,9 @@ Rotation counts per primitive (n_rot):
 |---|---|---|---|---|---|
 | U_inv, U_mult | 0 | 0 | 0 | 0 | 0 |
 | U_Tr | 1 | 11 | 4 | 7 | 7 |
-| U_phi | 1 | -- | -- | 256 | 256 |
+| U_phi | 1 | -- | -- | 256 | 512 (P72: 256) |
 | U_F (naive) | 14 | 1000 | 9887.04 | 161650.43 | 161996 |
-| U_FFT | 2 (+4 exact T) | 42 | 42 | 102 | 448 (lower bound) |
+| U_FFT | 2 (+4 exact T) | 42 | 42 | 102 | 62 (P72's lower bound: 448) |
 
 Two printed coefficients are not multiples of 1.15 (2O U_F 11370.1, Sigma(36x3) U_F 185898).
 They are carried exactly as b / 1.15. The FFT text's "36 R_z" increment (FFT :834-835) is

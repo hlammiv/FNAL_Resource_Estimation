@@ -6,9 +6,10 @@ paper and line; the quotable record is PAPER_COSTS.md next to this file.
 
 Sources (bib keys): arxiv_2208_12309 (2T), arxiv_2312_10285 (2O),
 arxiv_2405_05973 (Sigma(36x3)), arxiv_2408_00075 (fast Fourier transforms),
-arxiv_2511_17437 (Sigma(72x3)), arxiv_2611_08161 (Sigma(216x3), Table 11; replaced the
-October draft on 2026-11-06, ruling S648); arxiv_2612_19261 (the fermion hop and mass, since
-2026-12-21; replaced the authors' unpublished draft).
+arxiv_2511_17437 (Sigma(72x3) register, magnetic primitives and dense transform), arxiv_2611_08161
+(Sigma(216x3), Table 11; replaced the October draft on 2026-11-06, ruling S648; its transform cut at the X
+level is the Sigma(72x3) one, card MD1223-55); arxiv_2612_19261 (the fermion hop and mass, since 2026-12-21;
+replaced the authors' unpublished draft; its Table XIII prints the Sigma(72x3) transform and phase gate).
 
 What the papers give, and what they do not:
 - Register per link: 2T 5, 2O 6, Sigma(36x3) 8, Sigma(72x3) 9. The chapters'
@@ -29,8 +30,9 @@ What the papers give, and what they do not:
   The chapters' "per plaquette" figure is the magnetic term's per-link cost;
   `magnetic_per_link` and `electric_per_link` price the two pieces separately
   from the papers' tables so the split is explicit.
-- Fast Fourier transforms exist for 2T, 2O and Sigma(36x3) (arxiv_2408_00075).
-  None exists for Sigma(72x3); its paper gives a strict lower bound only. Z3's U_FFT
+- Fast Fourier transforms exist for 2T, 2O and Sigma(36x3) (arxiv_2408_00075), for Sigma(216x3)
+  (arxiv_2611_08161) and, as the truncation of the latter, for Sigma(72x3) (card MD1223-55, 2026-12-23;
+  until then the entry was the estimate of arxiv_2511_17437 :905, 532 T + 448 rotations). Z3's U_FFT
   (4 T + 2 rotations) is an explicit circuit DERIVED HERE (Ch. 6 round E, 2026-09-29) on
   the published two-level structure of arxiv_2409_17349; `t_gates` carries its 4 exact T.
 - Not in any paper: a controlled/multiplexed group action; "190 T" (the figure
@@ -74,7 +76,7 @@ class PrimitiveCost:
     status: CircuitStatus = CircuitStatus.COMPILED
     src: str = ""
     note: str = ""
-    t_gates: float = 0.0    # exact T/T^dag gates inside t_const that are NOT from Toffolis (Z3 U_FFT: 4)
+    t_gates: float = 0.0    # exact T/T^dag gates inside t_const that are NOT from Toffolis (Z3 U_FFT: 4, Sigma(72x3) U_FFT: 51)
 
     @staticmethod
     def _snap(x: float) -> float:
@@ -339,17 +341,33 @@ GROUPS: dict[str, Group] = {
             "U_inv": _pc(637, 0, 4, "arxiv_2511_17437 tab:tgatecost :874-893"),
             "U_mul": _pc(1120, 0, 5, "arxiv_2511_17437 tab:tgatecost"),
             "U_Tr":  _pc(1414, 8.05, 12, "arxiv_2511_17437 tab:tgatecost"),
-            "U_phi": _pc(0, 294.4, 0, "arxiv_2511_17437 tab:tgatecost"),
+            # Card MD1223-55 (2026-12-23, accepted option (a)): the electric term is the pair arxiv_2612_19261 Table XIII
+            # prints, the truncated transform and a diagonal of 2^9 rotations on the 9-qubit register. That diagonal
+            # holds for any output layout of the transform. The transform's output agrees with the irrep basis only up to
+            # a unitary on the multiplicity index and a phase, so the phase gate of arxiv_2511_17437, 256 rotations with no
+            # printed circuit, does not carry over. It is kept below for that paper's closed form (c_t) only.
+            "U_phi": _pc(0, 588.8, 0, "arxiv_2612_19261 Table XIII", "2^9 = 512 R_Z, a general diagonal on the register"),
+            "U_phi_2511_17437": _pc(0, 294.4, 0, "arxiv_2511_17437 tab:tgatecost",
+                                    "LEGACY: 256 rotations, no circuit printed; read by that paper's closed form only"),
             "U_F":   _pc(112, 186295.4, 5, "arxiv_2511_17437 tab:tgatecost"),
-            # NO FFT is constructed for Sigma(72x3). The paper's 'strict lower bound' (:905).
-            "U_FFT": _pc(532, 515.2, 0, "arxiv_2511_17437 :905", "NOT CONSTRUCTED; 'estimated ... a strict lower bound'",
-                         status=CircuitStatus.CONJECTURE),
+            # The recursive Sigma(216x3) transform cut before its D level (arxiv_2611_08161 Table 9, qubit columns, T and
+            # R_Z): Delta(27) 9, 38; V^2 210, 2; V 450, 8; X 4177, 14. Sum 4846 T + 62 R_Z = the printed 5416.4 + 71.3 log.
+            # TOFFOLI SPLIT, read here from the qubit circuits of the paper's App. D and its Table XIX (the paper
+            # prints T only): Delta(27) 0 Toffolis + 9 T (three H_3 at 3 T); V^2 30 + 0; V 62 + 16 (four controlled S at
+            # 3 T, two Y windows at 2 T); X 593 + 26 (six controlled S, four Y windows). Sum 685 Toffolis + 51 T, and
+            # 7 x 685 + 51 = 4846. CLEAN ANCILLAS: 9, the printed value of the whole transform. The X level sets it: six
+            # sector flags, the two-qubit phase register and one staircase qubit.
+            "U_FFT": _pc(4846, 71.3, 9, "arxiv_2611_08161 Table 9; arxiv_2612_19261 Table XIII",
+                         "truncation of the recursive Sigma(216x3) transform: printed 5416.4 + 71.3 log2(1/eps); t_const = "
+                         "5416.4 - 62 x 9.2 = 4846, 62 rotations. 685 Toffolis + 51 T, split read from the level circuits; "
+                         "9 clean ancillas. Flags are counted per sector without sharing, so the paper calls it an upper bound",
+                         t_gates=51),
         },
         c_t={"KS": lambda d, e: 9338 * d - 9114 + (372881 + 4.025 * d) * _log(e),     # :949-964
              "I":  lambda d, e: 38248 * d - 32046 + (745758 + 12.075 * d) * _log(e)},
         benchmark={"I": 7.1e12, "KS": 3.5e12},
         dominant="U_F, 'over 99%' (:965); '700 times more expensive than Sigma(36x3) with the fast Fourier transform'",
-        used_by=("Ch5 2033", "Ch6 2033"),
+        used_by=("Ch6 2033",),
         note="LINK-WIDTH: chapter 8 (ceil log2), compiled 9. Toffoli 7 T; C^nNOT = 4(n-1) clean; R_Z 1.15 log average; eps 1e-10 in Fig., eps_T 1e-8 benchmark.",
     ),
 

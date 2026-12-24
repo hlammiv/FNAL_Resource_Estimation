@@ -14,6 +14,27 @@
    3575
   ]
  },
+ "followup_transform": {
+  "card": "MD1223-55",
+  "date": "2026-12-23",
+  "accepted": "option (a): the published transform with the 2^9-rotation phase gate, every link at once",
+  "depth_step_const_2033_before": [
+   874,
+   3575
+  ],
+  "depth_step_const_2033_after": [
+   2194,
+   4895
+  ],
+  "depth_step_rot_2033_before": [
+   1155,
+   1170
+  ],
+  "depth_step_rot_2033_after": [
+   639,
+   654
+  ]
+ },
  "command": "python applications/ch06_collider/depth_outside_hop.py --write",
  "lattice": {
   "group": "S72x3",
@@ -28,14 +49,14 @@
  },
  "pieces": {
   "electric_toffoli_layers": {
-   "model": 152,
-   "derived": 152.0,
-   "how": "2 U_FFT x 76 Toffolis per link, every link at once"
+   "model": 1472,
+   "derived": 1472.0,
+   "how": "2 U_FFT x (685 Toffolis + 51 T) per link in series, every link at once"
   },
   "electric_rotation_layers": {
-   "model": 1152,
-   "derived": 1152.0,
-   "how": "2 x 448 (U_FFT) + 256 (U_phi) rotations per link in series, every link at once"
+   "model": 636,
+   "derived": 636.0,
+   "how": "2 x 62 (U_FFT) + 512 (U_phi) rotations per link in series, every link at once"
   },
   "magnetic_toffoli_layers_high": {
    "model": 3416,
@@ -85,19 +106,19 @@
  },
  "sums": {
   "toffoli_layers_model": [
-   874,
-   3575
+   2194,
+   4895
   ],
-  "toffoli_layers_from_pieces_high_table_u_mul": 5495.0,
-  "toffoli_layers_from_pieces_high_counted_u_mul": 3575.0,
-  "toffoli_layers_low_with_model_magnetic": 874.0,
+  "toffoli_layers_from_pieces_high_table_u_mul": 6815.0,
+  "toffoli_layers_from_pieces_high_counted_u_mul": 4895.0,
+  "toffoli_layers_low_with_model_magnetic": 2194.0,
   "rotation_layers_model": [
-   1155,
-   1170
+   639,
+   654
   ],
   "rotation_layers_from_pieces": [
-   1155.0,
-   1170.0
+   639.0,
+   654.0
   ]
  },
  "workspace_if_run_as_scheduled": {
@@ -107,105 +128,136 @@
   "magnetic_class_U_mul": 80,
   "magnetic_class_U_Tr": 192,
   "mass_every_site": 224,
-  "U_FFT": "no circuit, no ancilla count"
+  "electric_U_FFT_every_link": 576
  },
  "effect_on_2033": {
   "model": {
-   "t_depth_per_step_high": 2851638.438289196,
+   "t_depth_per_step_high": 2824825.5738181057,
    "meas_depth_per_step_high": 552478.7430555555,
    "wall_per_shot_s": [
-    6620.9031112889215,
-    85102.9296336188
+    6532.836643671099,
+    84432.60802184154
    ],
    "wall_first_result_d": [
-    17.88052537770928,
-    240.77474947783097
+    17.642691553124113,
+    238.8782634362801
    ],
    "wall_campaign_yr": [
-    3.1810878850042674,
-    42.707811489662
+    3.1327866990152384,
+    42.33762915073859
    ],
    "wall_fragmentation_yr": [
-    15.735281939902556,
-    3236.0989289534855
+    15.52598259295169,
+    3210.6094768363187
    ]
   },
   "high_magnetic_at_table_u_mul": {
    "toffoli_layers": [
-    874,
-    5495.0
+    2194,
+    6815.0
    ],
-   "t_depth_per_step_high": 2853558.438289196,
+   "t_depth_per_step_high": 2826745.5738181057,
    "meas_depth_per_step_high": 553787.0763888889,
    "wall_per_shot_s": [
-    6620.9031112889215,
-    85183.63796695214
+    6532.836643671099,
+    84513.31635517487
    ],
    "wall_first_result_d": [
-    17.88052537770928,
-    241.00309095588315
+    17.642691553124113,
+    239.10660491433222
    ],
    "wall_campaign_yr": [
-    3.1810878850042674,
-    42.756424311929855
+    3.1327866990152384,
+    42.386241973006435
    ],
    "wall_fragmentation_yr": [
-    15.735281939902556,
-    3239.1679202582745
+    15.52598259295169,
+    3213.6784681411073
    ]
   },
   "high_magnetic_at_counted_u_mul": {
    "toffoli_layers": [
-    874,
-    3575.0
+    2194,
+    4895.0
    ],
-   "t_depth_per_step_high": 2851638.438289196,
+   "t_depth_per_step_high": 2824825.5738181057,
    "meas_depth_per_step_high": 552478.7430555555,
    "wall_per_shot_s": [
-    6620.9031112889215,
-    85102.9296336188
+    6532.836643671099,
+    84432.60802184154
    ],
    "wall_first_result_d": [
-    17.88052537770928,
-    240.77474947783097
+    17.642691553124113,
+    238.8782634362801
    ],
    "wall_campaign_yr": [
-    3.1810878850042674,
-    42.707811489662
+    3.1327866990152384,
+    42.33762915073859
    ],
    "wall_fragmentation_yr": [
-    15.735281939902556,
-    3236.0989289534855
+    15.52598259295169,
+    3210.6094768363187
+   ]
+  },
+  "electric_in_rounds_within_the_ancillas": {
+   "toffoli_layers": [
+    9554.0,
+    12255.0
+   ],
+   "rotation_layers": [
+    1259.0,
+    1274.0
+   ],
+   "clean_ancillas_per_transform": 9,
+   "transforms_at_once": 12,
+   "rounds": 6,
+   "t_depth_per_step_high": 2850386.5814988534,
+   "meas_depth_per_step_high": 552478.7430555555,
+   "wall_per_shot_s": [
+    6656.502845245702,
+    85071.63321386023
+   ],
+   "wall_first_result_d": [
+    17.976666634537004,
+    240.68620508036588
+   ],
+   "wall_campaign_yr": [
+    3.203546801221033,
+    42.720741974587405
+   ],
+   "wall_fragmentation_yr": [
+    15.819888502085945,
+    3234.9088605163965
    ]
   },
   "also_u_tr_within_the_ancillas": {
    "toffoli_layers": [
-    874,
-    3979.0
+    2194,
+    5299.0
    ],
    "rotation_layers": [
-    1155,
-    1184.0
+    639,
+    668.0
    ],
    "u_tr_rounds_per_class": 2,
    "mass_rounds_not_applied": 2,
-   "t_depth_per_step_high": 2852455.8456137204,
+   "t_depth_per_step_high": 2825640.564314123,
    "meas_depth_per_step_high": 552754.0381944445,
    "wall_per_shot_s": [
-    6620.9031112889215,
-    85130.24719520414
+    6532.836643671099,
+    84459.86516271418
    ],
    "wall_first_result_d": [
-    17.88052537770928,
-    240.85203681770722
+    17.642691553124113,
+    238.95537983278192
    ],
    "wall_campaign_yr": [
-    3.1810878850042674,
-    42.724225193195025
+    3.1327866990152384,
+    42.35400646123454
    ],
    "wall_fragmentation_yr": [
-    15.735281939902556,
-    3237.137698501943
+    15.52598259295169,
+    3211.645948844556
    ]
   }
  }
