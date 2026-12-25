@@ -16,14 +16,19 @@ the potential layer alone gives 1.5. The rest comes from the kinetic layer, the 
 | T per shot | 1.89e8 | 2.73e7 | 4.24e7 | 5.58e7 |
 | of which reference, filter, evolution | 5.5e7, 1.3e8, 6.3e6 | 5.6e6, 2.0e7, 1.9e6 | 5.6e6, 3.4e7, 3.2e6 | 1.8e7, 3.5e7, 3.3e6 |
 | time from T-count, from depth | 189 s, not scheduled | 27 s, 24 s | 42 s, 55 s | 56 s, 184 s |
-| first result, campaign | 26.5 d, 1.7 yr | 3.5 d, 0.22 yr | 7.0 d, 0.45 yr | 30 d, 1.9 yr |
+| first result, campaign | 166 d, 1.7 yr | 22 d, 0.22 yr | 44 d, 0.45 yr | 189 d, 1.9 yr |
 
 Status of the numbers: ANDs, rotations and ancillas of the layers are computed from gate lists. Shot totals are counted from them. The
 overlap, gap, step and symmetric weight are inputs of the refit study, extrapolated or assumed there. They are not tested here.
 
+Since card R6-ch02-02 (2026-12-25) the first result holds the campaign tolerance 0.02: both components at tau = 0.10 MeV^-1 with 95%
+simultaneous coverage, 43,822 accepted shots (`SHOTS_FIRST` in `c12_circuit_counts.py`). It was 0.05 with 7,012 shots, so every first
+result here is 6.25 times longer than before (3.5 d became 22 d for the best point). The three `.json` files were rerun and nothing else
+in them moved. `../c12_refit_study` keeps 0.05, so its first results are 6.25 times shorter than the hand count column here.
+
 At the best point the T-count limits the shot, by only 15%. The compact and smallest points are limited by depth. This rests on the
 fan-out convention of `../2033_model_study/layer_schedule.py`. If a qubit may enter one non-Clifford gate per layer, the best point
-is limited by depth: 130 s per shot, 14 d and 0.91 yr.
+is limited by depth: 130 s per shot, 88 d and 0.91 yr.
 
 The counts do not depend on s, s3, c2, c3 or dt. These enter only the rotation angles. The frozen values of
 `../c12_target_study/hamiltonian.json` (s3 = 0.44, c2 = -35.56, c3 = 19.35 MeV) give identical counts and pass the same tests.
@@ -82,12 +87,12 @@ The batches point gives 972 LQ, 2.5e7 T per shot and 0.21 yr, a small gain for 3
 ## 4. The table of the refit study, side by side (hand count / best point)
 | case | T per step | T per shot | expected T per accepted shot | first result | campaign |
 |---|---|---|---|---|---|
-| central | 9.3e4 / 2.8e4 | 1.9e8 / 2.7e7 | 3.3e8 / 4.4e7 | 27 d / 3.5 d | 1.7 yr / 0.22 yr |
-| unfavorable ends together | 9.4e4 / 2.8e4 | 4.3e8 / 6.4e7 | 8.8e8 / 1.2e8 | 71 d / 9.7 d | 4.6 yr / 0.62 yr |
-| favorable ends together | 9.2e4 / 2.8e4 | 1.0e8 / 1.4e7 | 1.4e8 / 1.9e7 | 12 d / 1.5 d | 0.74 yr / 0.09 yr |
-| step 0.001 | 9.4e4 / 2.8e4 | 4.6e8 / 7.0e7 | 6.9e8 / 9.9e7 | 55 d / 7.8 d | 3.5 yr / 0.50 yr |
-| overlap ten times smaller | 9.3e4 / 2.8e4 | 2.2e8 / 3.2e7 | 2.3e9 / 2.8e8 | 189 d / 22 d | 12 yr / 1.4 yr |
-| gap 1.1 MeV | 9.5e4 / 2.8e4 | 9.0e8 / 1.3e8 | 1.3e9 / 1.8e8 | 102 d / 15 d | 6.6 yr / 0.95 yr |
+| central | 9.3e4 / 2.8e4 | 1.9e8 / 2.7e7 | 3.3e8 / 4.4e7 | 166 d / 22 d | 1.7 yr / 0.22 yr |
+| unfavorable ends together | 9.4e4 / 2.8e4 | 4.3e8 / 6.4e7 | 8.8e8 / 1.2e8 | 445 d / 61 d | 4.6 yr / 0.62 yr |
+| favorable ends together | 9.2e4 / 2.8e4 | 1.0e8 / 1.4e7 | 1.4e8 / 1.9e7 | 72 d / 9.1 d | 0.74 yr / 0.09 yr |
+| step 0.001 | 9.4e4 / 2.8e4 | 4.6e8 / 7.0e7 | 6.9e8 / 9.9e7 | 343 d / 49 d | 3.5 yr / 0.50 yr |
+| overlap ten times smaller | 9.3e4 / 2.8e4 | 2.2e8 / 3.2e7 | 2.3e9 / 2.8e8 | 1,179 d / 140 d | 12 yr / 1.4 yr |
+| gap 1.1 MeV | 9.5e4 / 2.8e4 | 9.0e8 / 1.3e8 | 1.3e9 / 1.8e8 | 638 d / 92 d | 6.6 yr / 0.95 yr |
 
 LQ is 842 / 600 in every row. The best point needs a logical error of 3.7e-9 per T in the central case (hand count 5.3e-10).
 Walls take the larger of T-count and depth for each part of the shot, plus 0.1 ms per attempt.
@@ -128,13 +133,13 @@ layers do not depend on the angles, and the model test builds both layers again 
 
 | case | hand count, 842 LQ | best, 600 LQ | best, one non-Clifford gate per qubit and layer | compact, 289 LQ |
 |---|---|---|---|---|
-| central (overlap 0.57, gap 7.5 MeV, step 0.004) | 1.6e8 T, 1.2 yr | 2.1e7 T, 2.3 d, 0.15 yr | 0.52 yr | 3.0e7 T, 0.30 yr |
-| unfavorable ends together (0.35, 4 MeV, 0.003) | 3.1e8 T, 2.8 yr | 4.5e7 T, 5.7 d, 0.37 yr | 1.5 yr | 7.0e7 T, 0.73 yr |
-| favorable ends together (0.74, 11 MeV, 0.005) | 1.2e8 T, 0.79 yr | 1.5e7 T, 1.5 d, 0.10 yr | 0.29 yr | 2.0e7 T, 0.19 yr |
-| step 0.001 | 4.0e8 T, 2.6 yr | 6.0e7 T, 5.7 d, 0.37 yr | 1.7 yr | 9.5e7 T, 0.73 yr |
-| step 0.001, unfavorable overlap and gap | 7.9e8 T, 6.0 yr | 1.2e8 T, 13 d, 0.84 yr | 4.1 yr | 1.9e8 T, 1.7 yr |
-| gap 1.1 MeV | 6.0e8 T, 3.9 yr | 8.7e7 T, 8.5 d, 0.55 yr | 2.7 yr | 1.4e8 T, 1.1 yr |
-| overlap ten times smaller | 2.0e8 T, 9.4 yr | 2.7e7 T, 17 d, 1.1 yr | 2.7 yr | 4.0e7 T, 2.1 yr |
+| central (overlap 0.57, gap 7.5 MeV, step 0.004) | 1.6e8 T, 1.2 yr | 2.1e7 T, 14.6 d, 0.15 yr | 0.52 yr | 3.0e7 T, 0.30 yr |
+| unfavorable ends together (0.35, 4 MeV, 0.003) | 3.1e8 T, 2.8 yr | 4.5e7 T, 36 d, 0.37 yr | 1.5 yr | 7.0e7 T, 0.73 yr |
+| favorable ends together (0.74, 11 MeV, 0.005) | 1.2e8 T, 0.79 yr | 1.5e7 T, 9.2 d, 0.10 yr | 0.29 yr | 2.0e7 T, 0.19 yr |
+| step 0.001 | 4.0e8 T, 2.6 yr | 6.0e7 T, 35 d, 0.37 yr | 1.7 yr | 9.5e7 T, 0.73 yr |
+| step 0.001, unfavorable overlap and gap | 7.9e8 T, 6.0 yr | 1.2e8 T, 82 d, 0.84 yr | 4.1 yr | 1.9e8 T, 1.7 yr |
+| gap 1.1 MeV | 6.0e8 T, 3.9 yr | 8.7e7 T, 53 d, 0.55 yr | 2.7 yr | 1.4e8 T, 1.1 yr |
+| overlap ten times smaller | 2.0e8 T, 9.4 yr | 2.7e7 T, 103 d, 1.1 yr | 2.7 yr | 4.0e7 T, 2.1 yr |
 
 T is per shot, then first result where given, then the campaign. Every case of the best and compact points fits five years, the two that
 the hand count misses included. The loader was tested on the older orbitals. With the new ones only its table changes, and its angle rounding was

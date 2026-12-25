@@ -31,7 +31,12 @@ the check of the product formula. `model(a, '2033')` carries it under keys that 
 Card MD1223-98-1 (2026-12-25) changed two inputs of the 12C target. The charge insertion moved from one unit of lattice
 momentum (111 MeV) to three (332 MeV), where the signal is inelastic. The step moved from 0.003 MeV^-1 (0.002 to 0.005)
 to 0.004 (0.003 to 0.005). Both rest on `c12_step_study/` and `c12_momentum_study/`. The numbers below are those of
-the new inputs: 2.13e7 T per shot (was 2.56e7), first result 2.3 d (2.7 d), campaign 55 d (64 d).
+the new inputs: 2.13e7 T per shot (was 2.56e7), campaign 55 d (64 d). The first result was then 2.3 d (2.7 d).
+
+Card R6-ch02-02 (2026-12-25) set the first result of the 12C target to the campaign tolerance 0.02, still Re and Im at
+τ = 0.10 with 95% simultaneous coverage over those two estimates. It is 43,822 accepted shots, 1.2585e+12 T and 14.6 d.
+It was 7,012 shots at 0.05, 2.0137e+11 T and 2.33 d. The campaign and the 2028 benchmark did not change, and the triton
+record keeps its first result at 0.05.
 
 The register descriptions are from the chapter text. The model carries the totals: 37 (the study register 36,
 `REGISTER_STUDY`, plus one synthesis ancilla), 600 for 12C (`c12_register`, the largest of the four parts of the shot),
@@ -410,8 +415,8 @@ complete circuit once and the average failed attempt, 1.0691e+07 T, 0.754 times.
 (`T_expected_by_time`): 2.8387e+07, 2.8718e+07, 2.9409e+07 at the three times. The chapter prints 2.1e7 T per shot and
 2.9e7 per accepted shot.
 
-**Shots and totals.** 27,404 accepted shots per estimate and 164,424 for the six, 7,012 for the first result (Re and Im
-at τ = 0.10, η = 0.05). First result: 7,012 × 2.8718e+07 = 2.0137e+11 T (`first_result_T`). Campaign:
+**Shots and totals.** 27,404 accepted shots per estimate and 164,424 for the six, 43,822 for the first result (Re and Im
+at τ = 0.10, m = 2, η = 0.02). First result: 43,822 × 2.8718e+07 = 1.2585e+12 T (`first_result_T`). Campaign:
 2 × 27,404 × (2.8387e+07 + 2.8718e+07 + 2.9409e+07) = 4.7416e+12 T (`campaign_T`).
 
 **Logical error rate.** `epsilon_l` = 0.1 / 2.1343e+07 = 4.6853e-09, the rate at which the deepest circuit expects 0.1
@@ -440,7 +445,7 @@ run is limited by its T-count. Each attempt adds 0.1 ms.
 | export | value |
 |---|---|
 | `wall_per_accepted_shot_s` (τ = 0.20, failed attempts included) | 29.41 s |
-| `wall_first_result_s` | 2.0137e+05 s = 2.33 d |
+| `wall_first_result_s` | 1.2585e+06 s = 14.57 d |
 | `wall_campaign_s` | 4.7417e+06 s = 54.9 d = 0.150 yr |
 | `floor_wall_s`, the depth bound of the campaign with D_T + D_M | 3.5814e+06 s = 41.5 d |
 | `wall_campaign_unfavorable_s`, overlap 0.35, gap 4 MeV, step 0.003 together | 1.1533e+07 s = 133.5 d = 0.365 yr |
@@ -609,7 +614,7 @@ How each printed number is backed:
 | 2028 table: 1.91e4, 2.34e4, 2.77e4 T | `costs_by_time` | the ruling test; `test_2028_matches_independent_circuit_recount` (n = 2, 6) compares the counts and the study-convention T with the study's recount files |
 | 2033: 600 LQ, 108 position plus 492 workspace; 2.1e7 T | `lq` 600, `position_qubits`, `workspace_qubits`; `hard_ops` 2.1343e+07 | `test_model_reproduces_published[2]` against `PUBLISHED['2033']` = (600, 2.1e7) at rel_tol 0.02; `test_c12_headline_and_register`; `test_table.py` in the report tree |
 | 2033: 2.9e7 T per accepted shot; ≈ 29 s per accepted shot | `T_per_accepted_shot` 2.9409e+07; `wall_per_accepted_shot_s` 29.41 s | `test_c12_accepted_shots_and_walls` |
-| 2033: first result 7,012 accepted shots, 2.0e11 T, ≈ 2.3 d | `first_result_shots`, `first_result_T` 2.0137e+11, `wall_first_result_s` 2.0137e+05 s | same test |
+| 2033: first result 43,822 accepted shots, 1.3e12 T, ≈ 14.6 d | `first_result_shots`, `first_result_T` 1.2585e+12, `wall_first_result_s` 1.2585e+06 s | same test |
 | 2033: campaign 164,424 accepted shots, 4.7e12 T, ≈ 55 d; 133 d at the unfavorable ends | `Result.shots`, `campaign_T` 4.7416e+12, `wall_campaign_s` 4.7417e+06 s, `wall_campaign_unfavorable_s` 1.1533e+07 s | same test |
 | 2033: ε_l ≲ 4.7e-9 at the deepest circuit | `epsilon_l` 4.6853e-09 | `test_c12_headline_and_register` |
 | 2033 tally table: 8.4e6 (39%), 1.2e7 (54%), 1.4e6 (7%); 84 rounds, 800 filter steps, 50 steps; one step 2.8e4 T | `T_preparation`, `T_filter`, `T_evolution_with_insertions`, the three `share_` keys, `amplification_rounds`, `filter_steps`, `steps`, `T_step` | `test_c12_tally_table`; `test_c12_shot_reproduces_the_study_table` (every part against `c12_circuit_counts_target.json`) |
@@ -619,9 +624,9 @@ How each printed number is backed:
 | 12C model: couplings, -92.4(5) MeV, 7.4(5) MeV below three 4He, q = 3π/(4a) ≈ 332 MeV, weight 8.7e-5, overlap 0.57 (0.35-0.74), gap 7.5 MeV (4-11), step 0.004 (0.003-0.005) | `couplings`, `c12_energy_mev`, `c12_below_three_he4_mev`, `momentum_transfer_mev`, `reference_weight`, `overlap2`, `gap_mev`, `step_input` | `test_c12_model_and_energies`, `test_c12_inputs_are_the_target_study_files` |
 | 12C model: 8Be bound by 1.6 MeV | `be8_bound_against_two_he4_mev` 1.647 | `test_c12_model_and_energies` (1.65 from the stored energies -58.29 and twice -28.320) and the text pin in `test_text_model_and_comparison`. The text printed 1.7 until card MD1223-97-7 |
 | 12C step: inside the allowance at 0.004 in eighteen exact cases with A = 3 to 10, and a fixed-node estimate of 0.0003 (0.0013 unfavorable) | `step_exact_cases` 18, `step_exact_nucleons` (3, 10), `step_bias_largest_exact` 0.0060, `step_bias_c12_estimate` (3.35e-4, 1.29e-3) | `test_c12_step_and_signal_records_are_the_study_files` against `momentum_result.json` and `step_result.json`; text pin in `test_text_tally_table_and_step` |
-| 12C signal: static strength 0.185(3), no elastic line, limit 0.024, tolerance about 12% of the inelastic strength | `static_strength` 0.1848, `static_strength_error` 0.0027, `elastic_strength_limit` 0.0241, `tolerance_over_inelastic_strength` 0.116 | same two tests |
+| 12C signal: static strength 0.185 (0.170 to 0.188), no elastic line above 0.024, correlator at most 0.19, tolerance at least 11% of it | `static_strength` 0.1848, `static_strength_error` 0.0027, `elastic_strength_limit` 0.0241, `tolerance_over_inelastic_strength` 0.116 | same two tests |
 | triton check: 909 LQ, 2.07e8 T; biases 0.00205, 0.00395, 0.00731, 0.00183; 0.706545, 0.293455, 9%; -8.48180, -6.44750 MeV (the 1.13% of the correlator magnitude left the text with card MD1223-98-1 and stays in the test as a record) | `triton_check_lq`, `triton_check_T_per_shot`; `2033_model_study/triton_results.json` | `test_triton_check_numbers_the_chapter_prints`, `test_triton_record_matches_construction_and_loader_checks` |
-| Table 1.1: 600 LQ, 2e7 T, 2.3 d, 55 d | `lq`, `hard_ops`, `wall_first_result_s`, `wall_campaign_s` | `test_text_overview`, `test_table.py`, `test_results_table.py` in the report tree |
+| Table 1.1: 600 LQ, 2e7 T, 14.6 d, 55 d | `lq`, `hard_ops`, `wall_first_result_s`, `wall_campaign_s` | `test_text_overview`, `test_table.py`, `test_results_table.py` in the report tree |
 | converged-basis 12C: 800-1000 LQ; 9.5e12-2.8e13 T | `lq` (800, 1000); `hard_ops` (9.5320e12, 2.8298e13) | `test_model_reproduces_published[2]` against `PUBLISHED['codesign']` at rel_tol 0.1; the second-instance check in `test_table.py` |
 
 Other tests. `test_fermionic_reference_and_observable_checks` checks the triton study's classical

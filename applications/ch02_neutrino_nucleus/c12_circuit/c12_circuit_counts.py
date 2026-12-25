@@ -23,7 +23,7 @@ from hand_layer import hand_layer                                      # noqa: E
 from kinetic import kinetic_layer                                      # noqa: E402
 
 A, TH = 12, sc.T_HOP
-LAYER_S = 10e-6
+LAYER_S, SHOTS_FIRST = 10e-6, 2 * math.ceil(2 * math.log(4 / .05) / .02 ** 2)   # 43,822: first result at the campaign tolerance 0.02 (card R6-ch02-02, 2026-12-25). Was sc.SHOTS_FIRST, 7,012 at 0.05
 ROT_LAYERS = 25                                                        # c_T = 24.0 to 25.0 here, rounded up
 W = 0.000195                                                           # weight of the reference in the symmetric sector, set from the inputs in main()
 
@@ -70,7 +70,7 @@ def shot(prep, step, V, estep, eV, ins, inp, halved):
     return dict(c_T=ct, rotations=deep.rot, ands=deep.tof, T_step=T(step), T_prep=T(prep), T_filter=T(filt), T_evolution=T(ev[0.20]),
                 T_shot=T(deep), T_expected=eT[0.20], layers_shot=deep.dep, T_per_layer=T(deep) / deep.dep if deep.dep else None,
                 segments={k: dict(T_s=T(b) * 1e-6, depth_s=b.dep * LAYER_S, layers=b.dep) for k, b in (("prep", prep), ("filter", filt), ("evolution", ev[0.20]))},
-                first_d=sc.SHOTS_FIRST * eW[0.10] / 86400, campaign_yr=2 * sc.SHOTS_PER_EST * sum(eW.values()) / yr,
+                first_d=SHOTS_FIRST * eW[0.10] / 86400, campaign_yr=2 * sc.SHOTS_PER_EST * sum(eW.values()) / yr,
                 eps_l=0.1 / T(deep), filter_cycles=n, filter_steps=nf)
 
 

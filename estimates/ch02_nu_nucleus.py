@@ -3,7 +3,9 @@ Reproduces applications/app01_neutrino_nucleus.tex after cards MD1223-97-1 to -7
 2033 target is 12C on a periodic 8^3 lattice in first quantization. Until then it was the fully mobile triton on 6^3
 (909 LQ, 2.07e8 T), which stays here as a record (triton_check) because the chapter still prints it as the exact
 check of the product formula. Card MD1223-98-1 moved the charge insertion from one unit of lattice momentum to three
-(332 MeV) and the step from 0.003 to 0.004 MeV^-1.
+(332 MeV) and the step from 0.003 to 0.004 MeV^-1. Card R6-ch02-02 (2026-12-25) set the first result of the 12C target
+to the campaign tolerance 0.02: Re and Im at tau = 0.10 MeV^-1 with 95% simultaneous coverage over those two
+estimates, 43,822 accepted shots. It was 0.05 with 7,012 shots. The triton record keeps 0.05.
 
 INPUTS AND SOURCES
 2028: explicit 36-qubit circuits in applications/ch02_neutrino_nucleus/neutrino_feasibility. The exported register is
@@ -503,7 +505,9 @@ def c12_shot(a, case='central', layers='fan_out'):
     expected_T = [(attempts - 1)*T(failed) + T(c) for c in complete]
     wall_accepted = [(attempts - 1)*run_s(failed) + run_s(c) + attempts*t0 for c in complete]
     depth_accepted = [(attempts - 1)*depth_s(failed) + depth_s(c) for c in complete]
-    per_estimate = shots_for(CAMPAIGN_TOLERANCE, 6); first = 2*shots_for(.05, 2)
+    # Card R6-ch02-02 (2026-12-25): the first result holds the campaign tolerance, both components at tau = 0.10 with
+    # 95% simultaneous coverage over those two estimates. Was 2*shots_for(.05, 2) = 7,012 accepted shots.
+    per_estimate = shots_for(CAMPAIGN_TOLERANCE, 6); first = 2*shots_for(CAMPAIGN_TOLERANCE, 2)
     study_rate = 3*math.log2(deep[0]/a.coherent_synthesis_allowance.lo)
     return dict(
         case=case, layers=layers, overlap2=overlap2, gap_mev=gap, step_input=step_in, step=dt,
