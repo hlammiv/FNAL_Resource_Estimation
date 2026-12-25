@@ -828,7 +828,7 @@ def test_text_2033_target_box(r33, tex):
          rf"$\approx {i['wall_first_result_s'][0] / 86400:.1f}$ d, campaign $\approx {r33.wall_time_s[0] / 86400:.0f}$ d; "
          rf"${i['wall_campaign_unfavorable_s'] / 86400:.0f}$ d with gap, overlap, and step at their unfavorable ends\\"),   # MD1223-97-4 (2026-12-25): was '$\approx 3.4$ min per shot; first result $\approx 9.3$ d, campaign $\approx 250$ d'
         rf"Required $\epsilon_l$ & $\lesssim{sci(r33.epsilon_l[0])}$ at the deepest circuit\\",   # MD1223-97-4 (2026-12-25): was '$\lesssim4.8\times10^{-10}$ ...; ${\lesssim}1.5\times10^{-10}$ to hold the fault bias below $\pm0.02$'
-        (rf"step ${i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$ exact to $A={i['step_exact_nucleons'][1]}$, estimated for $^{{12}}$C; gap and overlap "
+        (rf"step ${i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$ exact for $A\le4$ and on $2^3$ to $A={i['step_exact_nucleons'][1]}$, estimated for $^{{12}}$C; gap and overlap "
          rf"estimated; elastic part below {i['elastic_strength_limit']:.3f}; "),   # MD1223-98-1 (2026-12-25): was 'step $0.003\,\mathrm{MeV}^{-1}$ extrapolated from $A=3$ and 4; gap and overlap estimated; elastic part not computed'
         r"Target observable & Re and Im $C$ at $\tau=0.05,0.10,0.20\,\mathrm{MeV}^{-1}$\\",
     ):
@@ -845,29 +845,41 @@ def test_text_tally_table_and_step(r33, tex):
     v, k = (dict(f.value) for f in (m.Assumptions().c12_potential_layer, m.Assumptions().c12_kinetic_layer))
     for s in (   # MD1223-97-3 (2026-12-25): was the triton table 'tau, evolution steps, T, absolute complex bias'
         rf"Reference determinant and {i['amplification_rounds']} amplification rounds & ${sci(i['T_preparation'])}$ & ${100 * i['share_preparation']:.0f}\%$ \\",
-        rf"Filter, ${thousands(i['filter_steps'])}$ steps & ${sci(i['T_filter'])}$ & ${100 * i['share_filter']:.0f}\%$ \\",   # MD1223-98-1 (2026-12-25): was 'Filter, $1{,}072$ steps & $1.5\times10^{7}$ & $60\%$'
+        # R6-ch02-07 (2026-12-25): was 'Filter, $800$ steps', the window. The circuit runs filter_steps_run steps
+        rf"Filter, ${thousands(i['filter_steps_run'])}$ steps run forward and backward & ${sci(i['T_filter'])}$ & ${100 * i['share_filter']:.0f}\%$ \\",   # MD1223-98-1 (2026-12-25): was 'Filter, $1{,}072$ steps & $1.5\times10^{7}$ & $60\%$'
         rf"Evolution to $\tau=0.20$, {i['steps'][-1]} steps, with the insertions & ${sci(i['T_evolution_with_insertions'])}$ & ${100 * i['share_evolution_with_insertions']:.0f}\%$ \\ \hline",
         (rf"One step: potential layer ${thousands(v['ands'])}$ ANDs and {v['rotations']} rotations, kinetic layer "
          rf"{k['ands']} ANDs, {k['rotations']} rotations, and {k['fixed_T']} T: ${sci(i['T_step'])}$ T}}"),
         rf"Register: {i['position_qubits']} position, {i['workspace_qubits']} workspace, synthesis, and Hadamard: \textbf{{{r33.lq[0]} LQ}}}}",
         r"The layers are counted from gate lists. The insertions are estimated, and the complete shot is not compiled as one circuit.",
         r"which is exact with 11 T",
-        rf"has weight ${sci(i['reference_weight'])}$, which {i['amplification_rounds']} rounds of amplitude amplification raise to one",
-        rf"which we estimate at ${i['overlap2'][0]}$ (${i['overlap2'][1]}$--${i['overlap2'][2]}$)",
+        rf"has weight ${sci(i['reference_weight'])}$, which {i['amplification_rounds']} rounds of amplitude amplification~\cite{{arxiv_quant-ph_0005055}} raise to one",   # R6-ch02-14: cite added
+        rf"The filter succeeds with probability ${i['overlap2'][0]}$ (${i['overlap2'][1]}$--${i['overlap2'][2]}$)",   # R6-ch02-05: was 'which we estimate at'
         rf"which we estimate at ${i['gap_mev'][0]}\,$MeV (${i['gap_mev'][1]:.0f}$--${i['gap_mev'][2]:.0f}$)",
         # MD1223-98-1 (2026-12-25): was 'Exact $^3$H and $^4$He biases, scaled by 1.6 for the growth with $A$, give
         # $\Delta\tau=0.003\,\mathrm{MeV}^{-1}$ ($0.002$--$0.005$). This extrapolation is the least tested input.'
         # The numbers are tested against the study files in test_c12_step_and_signal_records_are_the_study_files.
-        r"For $^{12}$C we allow the same endpoint bias. The filter prepares the eigenstate of the step, so the shift of the ground-state energy cancels.",
-        (rf"With the $^{{12}}$C couplings the exact bias then stays within the allowance at $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$ "
-         rf"in {WORDS[i['step_exact_cases']]} cases with $A={i['step_exact_nucleons'][0]}$ to {i['step_exact_nucleons'][1]}, without growth in $A$, "
-         rf"and a fixed-node estimate for $^{{12}}$C gives {i['step_bias_c12_estimate'][0]:.4f} ({i['step_bias_c12_estimate'][1]:.4f} unfavorable). "
+        # R6-ch02-05 (2026-12-25): was 'The filter prepares the eigenstate of the step, so the shift of the ground-state energy cancels.'
+        (r"For $^{12}$C we allow the same endpoint bias. Only the insertions are controlled and the filter prepares the eigenstate of the step, "
+         r"so the ground-state phase and its shift cancel in the circuit, and the energy is not needed."),
+        # R6-ch02-03 (2026-12-25): was '... at $\Delta\tau=0.004$ in eighteen cases with $A=3$ to 10, without growth in $A$, and a
+        # fixed-node estimate for $^{12}$C gives 0.0003 (0.0013 unfavorable).' Fifteen of the cases have A <= 4 (twelve on 4^3 to
+        # 8^3, 3H and 4He on 3^3, A = 4 on 2^3), three are 2^3 lattices with A = 6, 8, 10 (the model's note on c12_step_exact_cases)
+        (rf"With these couplings and $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$, the exact bias, scaled as $\Delta\tau^2$, then stays "
+         rf"within the allowance in {WORDS[i['step_exact_cases']]} cases, fifteen with $A\le4$ and three dense eight-site lattices with $A=6$ to "
+         rf"{i['step_exact_nucleons'][1]}. The estimate for $^{{12}}$C from fixed-node inputs is {i['step_bias_c12_estimate'][0]:.4f} "
+         rf"({i['step_bias_c12_estimate'][1]:.4f} unfavorable), below nearly every exact value. "
          rf"We thus use this step (${i['step_input'][1]}$--${i['step_input'][2]}$)."),
         # MD1223-98-1 (2026-12-25): was 'For $^{12}$C the elastic form factor is not computed, so the size of the
         # inelastic signal against this tolerance is not known.'
-        (rf"For $^{{12}}$C our fixed-node Monte Carlo gives static strength {i['static_strength']:.3f}({1000 * i['static_strength_error']:.0f}) "
-         rf"and no elastic line, with a limit of {i['elastic_strength_limit']:.3f}, so the tolerance is about "
-         rf"${100 * i['tolerance_over_inelastic_strength']:.0f}\%$ of the inelastic strength."),
+        # R6-ch02-01 (2026-12-25): was 'gives static strength 0.185(3) and no elastic line, with a limit of 0.024, so the tolerance
+        # is about $12\%$ of the inelastic strength.' The correlator is at most S in size, so the tolerances are compared with S.
+        # The range of S is the upper end of the inelastic range and the drift quoted in the note of c12_static_strength.
+        # The bound and the two percentages use the upper end of that range
+        (rf"For $^{{12}}$C our fixed-node Monte Carlo gives a static strength of {i['static_strength']:.3f} (0.170--{i['inelastic_strength_range'][1]:.3f}), "
+         rf"close to the $1/6$ of uncorrelated protons, and no elastic line above {i['elastic_strength_limit']:.3f}. Thus $|C(\tau)|\le{i['inelastic_strength_range'][1]:.2f}$, "
+         rf"and the tolerance is at least ${100 * m.CAMPAIGN_TOLERANCE / i['inelastic_strength_range'][1]:.0f}\%$ of the signal in the campaign and "
+         rf"${100 * .05 / i['inelastic_strength_range'][1]:.0f}\%$ in the first result. We have not computed $|C|$ at the three times."),
         # MD1223-98-1 (2026-12-25): was 'All three are estimates or extrapolations, and they set the filter, which is $60\%$ of the shot.'
         rf"All three are estimates for $^{{12}}$C, and they set the filter, which is ${100 * i['share_filter']:.0f}\%$ of the shot.",
         r"No exact $^{12}$C correlator exists on $8^3$, and its strength is a fixed-node estimate.",   # was 'and its elastic part is not computed'
@@ -890,13 +902,16 @@ def test_text_model_and_comparison(a, r33, tex):
         rf"nine position qubits per nucleon, {i['position_qubits']} in all, where the occupation encoding would need {i['occupation_encoding_qubits']:,}",
         rf"$a={m.A_FM}\,$fm and $t={k['t']}\,$MeV",
         rf"with density $\rho$, $c_2={k['c2']}\,$MeV, $c_3={k['c3']}\,$MeV, $s={k['s']}$, and $s_3={k['s3']}$",
-        (rf"The fixed-node energy is ${i['c12_energy_mev']:.1f}({10 * i['c12_energy_error_mev']:.0f})\,$MeV, "
+        (rf"The fixed-node~\cite{{arxiv_cond-mat_9412037}} energy is ${i['c12_energy_mev']:.1f}({10 * i['c12_energy_error_mev']:.0f})\,$MeV, "
          rf"${i['c12_below_three_he4_mev']:.1f}({10 * i['c12_energy_error_mev']:.0f})\,$MeV below three $^4$He"),
         # MD1223-97-7 (2026-12-25): pinned since the chapter prints 1.6. Was not pinned, the chapter printed 1.7
         rf"Alas, $^8$Be is bound by ${i['be8_bound_against_two_he4_mev']:.1f}\,$MeV against two $^4$He, while nature has it unbound.",
         # MD1223-98-1 (2026-12-25): was 'with $q=2\pi/(8a)\simeq111\,$MeV'
         rf"with $q={q_units.numerator}\pi/({q_units.denominator}a)\simeq{i['momentum_transfer_mev']:.0f}\,$MeV",
-        "or $" + "$, $".join(f"{t:.2f}" for t in i['times_fm_per_c'][:2]) + rf"$, and ${i['times_fm_per_c'][2]:.2f}\,$fm/$c$. It extends to {m.TAUS_2033[-1] / .03:.2f} times the 2028 endpoint.",
+        "or $" + "$, $".join(f"{t:.2f}" for t in i['times_fm_per_c'][:2]) + rf"$, and ${i['times_fm_per_c'][2]:.2f}\,$fm/$c$. We take three units of lattice momentum because at one unit the signal is the elastic line.",
+        # R6-ch02-08 (2026-12-25): was 'It extends to 6.67 times the 2028 endpoint.' Lattice 2 t (1 - cos q a) against q^2 / 2 m
+        (rf"a struck nucleon has lattice kinetic energy ${2 * k['t'] * (1 - math.cos(math.pi * q_units)):.0f}\,$MeV where the continuum has "
+         rf"${i['momentum_transfer_mev'] ** 2 / (2 * 938.92):.0f}\,$MeV"),
         r"so the 2033 circuits are verified on $^3$H and $^4$He",
         # MD1223-98-1 (2026-12-25): pinned since the chapter prints D_T and N_T / D_T. Was not pinned: the chapter printed
         # '$D_T=2.1\times10^{6}$ and $F^*=12$', which were D_T + D_M and N_T over that sum (test_c12_depth)
@@ -922,8 +937,10 @@ def test_text_triton_check(tri, tex):
         # endpoint. We find that halving the step reduces it to 0.00183, consistent with second-order convergence.'
         (rf"With $\Delta\tau=0.002\,\mathrm{{MeV}}^{{-1}}$ the absolute complex bias is {bias[.002, 25]:.5f}, {bias[.002, 50]:.5f}, and "
          rf"{bias[.002, 100]:.5f} at the three times, and half the step gives {bias[.001, 200]:.5f}."),
-        (rf"$|F(q)|^2={d['elastic_weight']:.6f}$ leaves normalized inelastic strength {d['inelastic_strength']:.6f}, and the $\pm0.02$ "
-         rf"tolerance is ${100 * .02 / math.hypot(*end['inelastic_exact']):.0f}\%$ of the elastic-subtracted magnitude"),
+        # R6-ch02-01 (2026-12-25): was '$|F(q)|^2=0.706545$ leaves normalized inelastic strength 0.293455, and the $\pm0.02$
+        # tolerance is $9\%$ of the elastic-subtracted magnitude'
+        (rf"For the triton the elastic line holds {d['elastic_weight']:.2f} of the strength, and the $\pm0.02$ "
+         rf"tolerance is ${100 * .02 / math.hypot(*end['inelastic_exact']):.0f}\%$ of the rest at the last time."),
         rf"drifts from ${d['ground_energy']:.5f}$ to ${d['L8_energy_same_couplings']:.5f}\,$MeV between the $6^3$ and $8^3$ lattices",
     ):
         assert s in tex, s
