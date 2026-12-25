@@ -210,7 +210,8 @@ E20_N_ROT = {
     ("Z3", "U_Tr"): 1, ("Z3", "U_phi"): 1, ("Z3", "U_F"): 14, ("Z3", "U_FFT"): 2,
     ("2T", "U_Tr"): 11, ("2T", "U_F"): 1000, ("2T", "U_FFT"): 42,
     ("2O", "U_Tr"): 4, ("2O", "U_F"): 11370.1 / 1.15, ("2O", "U_FFT"): 42,
-    ("S36x3", "U_Tr"): 7, ("S36x3", "U_phi"): 256, ("S36x3", "U_F"): 185898 / 1.15, ("S36x3", "U_FFT"): 102,
+    ("S36x3", "U_Tr"): 7, ("S36x3", "U_phi"): 256, ("S36x3", "U_F"): 185898 / 1.15, ("S36x3", "U_FFT"): 48,   # MD1223-92 (2026-12-24): was 102
+    ("S36x3", "U_FFT_2408_00075"): 102,   # MD1223-92: the transform of arxiv_2408_00075, read by that paper's closed form
     ("S72x3", "U_Tr"): 7, ("S72x3", "U_phi"): 512, ("S72x3", "U_F"): 161996, ("S72x3", "U_FFT"): 62,   # MD1223-55 (2026-12-23): was 256, 448
     ("S72x3", "U_phi_2511_17437"): 256,   # MD1223-55: the 2^8 gate of the paper's closed form
 }
@@ -237,8 +238,12 @@ def test_e20_every_primitive_priced_at_the_full_fit(eps):
 
 def test_e20_examples_from_the_ruling():
     s36 = G.GROUPS["S36x3"].primitives
-    assert s36["U_Tr"].n_rot == 7 and s36["U_phi"].n_rot == 256 and s36["U_FFT"].n_rot == 102
-    assert s36["U_FFT"].t(1e-4) == pytest.approx(532 + 102 * (1.15 * math.log2(1e4) + 9.2), rel=1e-12)
+    # MD1223-92 (2026-12-24): the ruling's example was the transform of arxiv_2408_00075 (532 T + 102 rotations), now
+    # under the legacy key. The transform in use is 669 T + 48 rotations (arxiv_2612_19261 Table XIII).
+    assert s36["U_Tr"].n_rot == 7 and s36["U_phi"].n_rot == 256 and s36["U_FFT_2408_00075"].n_rot == 102
+    assert s36["U_FFT_2408_00075"].t(1e-4) == pytest.approx(532 + 102 * (1.15 * math.log2(1e4) + 9.2), rel=1e-12)
+    assert s36["U_FFT"].n_rot == 48
+    assert s36["U_FFT"].t(1e-4) == pytest.approx(669 + 48 * (1.15 * math.log2(1e4) + 9.2), rel=1e-12)
 
 
 @pytest.mark.parametrize("group,ham", [("2T", "I"), ("2O", "KS"), ("2O", "I"), ("S36x3", "KS"),
@@ -295,9 +300,10 @@ def test_legacy_fft_paper_reproduced():
     in the papers' convention (tab:tgatecostbt; Sigma(36x3) 532 + 117.3 log, :835)."""
     assert G.GROUPS["Z3"].primitives["U_F"].t_papers(1e-4) == pytest.approx(213.93, abs=0.005)
     L = math.log2(1e4)
-    for g, a, b in (("2T", 98, 48.3), ("2O", 216, 48.3), ("S36x3", 532, 117.3)):
-        assert G.GROUPS[g].primitives["U_FFT"].t_papers(1e-4) == pytest.approx(a + b * L, rel=1e-12)
-        assert G.papers_convention_t(G.GROUPS[g].primitives["U_FFT"], 1e-4) == pytest.approx(a + b * L, rel=1e-12)
+    # MD1223-92 (2026-12-24): Sigma(36x3) keeps the transform of this paper under a legacy key
+    for g, key, a, b in (("2T", "U_FFT", 98, 48.3), ("2O", "U_FFT", 216, 48.3), ("S36x3", "U_FFT_2408_00075", 532, 117.3)):
+        assert G.GROUPS[g].primitives[key].t_papers(1e-4) == pytest.approx(a + b * L, rel=1e-12)
+        assert G.papers_convention_t(G.GROUPS[g].primitives[key], 1e-4) == pytest.approx(a + b * L, rel=1e-12)
 
 
 # --------------------------------------------------------------------------- #

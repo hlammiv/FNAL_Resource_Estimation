@@ -6,7 +6,7 @@ Model: `estimates/ch08_baryogenesis.py`. Tests: `estimates/tests/test_ch08_baryo
 
 The chapter has two real-time calculations. The first is the false-vacuum decay rate Γ/V, measured as the slope of ln P_FV(t). The second is the reflection asymmetry of fermions off a bubble wall, A_R = |R_p|² − |R_p̄|², which builds the charge asymmetry Δn. The model prices two instances and no co-design instance. `model(a, "codesign")` raises, and `test_codesign_is_refused` checks that it does.
 
-- **2028 benchmark: pure-scalar bubble nucleation on 6² (2+1)D.** One real φ⁴ scalar with a biased double well, N_φ = 16 field values per site (4 qubits). The false vacuum is prepared adiabatically and evolved in closed real time with 20 Trotter steps of δt = 0.1/m_φ, in the second-order field-basis form of the ruling of 2026-12-19 (section 4.7). P_FV is measured at two times, 10 and 20 steps (1.0 and 2.0/m_φ, both inside the chapter's 1-2/m_φ exponential window; ruling 2026-10-11, was 4 and 12 steps), and the slope gives Γ_vac/V to 20% at one parameter point. The same function also records three side instances. Two are 8² family rows kept at the r16 record's 12 steps (`n_trot_family`; N_φ = 4 and N_φ = 16). The third is an interim 4² scalar plus two Wilson flavors at N_φ = 4, flagged conditional in `resources.json`. The model also records the cost the fermion arm would have at N_φ = 16 on 6²; that arm waits for 2033.
+- **2028 benchmark: pure-scalar bubble nucleation on 6² (2+1)D.** One real φ⁴ scalar with a biased double well, N_φ = 16 field values per site (4 qubits). The false vacuum is prepared adiabatically and evolved in closed real time with 20 Trotter steps of δt = 0.1/m_φ, in the second-order field-basis form of the ruling of 2026-12-19 (section 4.7). P_FV is measured at two times, 10 and 20 steps (1.0 and 2.0/m_φ, both inside the chapter's 1-2/m_φ exponential window; ruling 2026-10-11, was 4 and 12 steps), and the slope gives Γ_vac/V to 20% at one parameter point. The same function also records three side instances. Two are 8² family rows kept at the r16 record's 12 steps (`n_trot_family`; N_φ = 8 and N_φ = 16). The third is an interim 4² scalar plus two Wilson flavors at N_φ = 4, flagged conditional in `resources.json`. The model also records the cost the fermion arm would have at N_φ = 16 on 6²; that arm waits for 2033.
 - **2033 target: wall scattering on a 15×8 cylinder.** One scalar (N_φ = 16) plus two 2-component Wilson fermion flavors (r = 1), coupled by the C-violating Yukawa term |y|φ[e^{iθ_C(z)} ψ̄_L ψ_R + h.c.], at a m_φ = 0.5. The 15-site axis is the scattering axis and is open; the 8-site transverse axis is periodic. The instance has two arms.
   - *Nucleation:* a Lindblad bath on 30 shared ancillas prepares the thermal state. P_FV is measured at t/3 and t (33 and 100 steps) at 10 temperatures and one Δθ_C (ruling 2026-11-12, card RF3-ch8-M3; was a ~100-point (T, Δθ_C) scan).
   - *Δn readout:* one base circuit A = U_evo U_pk U_vac prepares the free vacuum of the wall background (U_vac), loads a flavor-L particle or antiparticle packet chosen by a control qubit (U_pk), and evolves for 100 steps (U_evo). The amplitude of a flag on the incident-side charge is then read by depth-capped maximum-likelihood amplitude estimation (MLAE).
@@ -34,7 +34,7 @@ Test status in this repository on 2026-12-21: 69 passed, 6 skipped. Seven of the
 
 ## 3. Assumptions
 
-Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass (lines 293-577). The model has a single dataclass. The rows are grouped by its section comments, and each row states which instance it serves. The provenance tags are the code's own. **Cited** means a published source or report-wide ruling gives the value. **Assumed** means a working assumption the model declares. **Stated-not-derived** means a chapter value taken without a derivation; many of these are printed values the tests compare against the model. Source tags of the form `app05:NN` name the chapter; their line numbers do not match the current file, so find the passage by the quoted phrase. Some quoted phrases (for example in `c_t_2028_quoted`, `eps_l_2033_base_quoted`, `lq_two_register_quoted`, `shots_2028`, `t_gate_s`) are not in the current chapter text; those values are model inputs the chapter uses without printing them.
+Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass (lines 368-802). The model has a single dataclass. The rows are grouped by its section comments, and each row states which instance it serves. The provenance tags are the code's own. **Cited** means a published source or report-wide ruling gives the value. **Assumed** means a working assumption the model declares. **Stated-not-derived** means a chapter value taken without a derivation; many of these are printed values the tests compare against the model. Source tags of the form `app05:NN` name the chapter; their line numbers do not match the current file, so find the passage by the quoted phrase. Some quoted phrases (for example in `c_t_2028_quoted`, `eps_l_2033_base_quoted`, `lq_two_register_quoted`, `shots_2028`, `t_gate_s`) are not in the current chapter text; those values are model inputs the chapter uses without printing them.
 
 119 fields: Cited 9, Assumed 48, Stated-not-derived 62
 
@@ -80,7 +80,7 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 | `toffoli_convention` | and | Cited | main-overview:39 (report-wide); ruling H. Lamm 2026-12-20 | 4 T per temporary AND, measured uncompute at 0 T (arxiv_1709_06648): the QFT ANDs and the S_chi counter target counted ancillas. Was 7 T (rulings R5, 2026-12-19) |
 | `s0_toffoli_convention` | textbook | Assumed | ruling H. Lamm 2026-12-20 | 2033 S_0 reflection held at 7 T per Toffoli (ruling 2026-12-20): its lq - 2 Toffolis assume ~997 clean ancillas not in the 1000-qubit register, so there is no spare qubit for the AND |
 | `c_t_2028_quoted` | 1250 | Stated-not-derived | r12 record | c_T 1245.1 T/site/step at 20 steps at 4 T per AND (1263.1 at 7 T; the rotations of a longer shot are synthesized tighter; 1221.8 at 12 steps); derived here, no longer printed since the Oct 6 cut |
-| `c_t_2033_quoted` | 2500 | Stated-not-derived | app05:91,165 | 'c_T ~ 2.5e3 (1.6e3 scalar, 8.9e2 fermion)' at the deepest circuit's budget |
+| `c_t_2033_quoted` | 2400 | Stated-not-derived | app05:91,165 | 'c_T ~ 2.4e3 (1.6e3 scalar, 8.9e2 fermion)' at the deepest circuit's budget (2.5e3 at 7 T per Toffoli, before 2026-12-20) |
 | `c_t_range_quoted` | (1200, 2400) | Stated-not-derived | app05:82 | 'c_site of 1.2e3 in 2028 and 2.4e3 in 2033' (1.3e3 and 2.5e3 at 7 T per Toffoli, before 2026-12-20); the unprinted 8^2 N_phi=8 family row has 6.2e2 (family_8x8_nphi8_c_t), the superseded N_phi=4 row had 2.5e2 |
 | `ct_reduction` | (3, 4) | Assumed | - | model-internal sanity span for the banked ~3.3x (not printed in the chapter); assumed development target, not derived or cited |
 | `ct_reduction_banked` | 3.3 | Assumed | app05:91,126,162,163,179 | assumed development target, not derived or cited: 'divided by an assumed ~3.3x reduction that is a development target, not derived or cited'; carried exactly, printed results rounded once |
@@ -219,11 +219,11 @@ Output of `dump_assumptions.py`, generated from the live `Assumptions` dataclass
 
 ## 4. How the numbers are built
 
-The module docstring (lines 1-210) narrates the same derivation. Its closing paragraph (lines 200-209) gives walls at unit flag contrast, without the priced preparation and reflections. The computed intermediates and the tests include both and carry the numbers the paper prints; those are quoted here.
+The module docstring (lines 1-329) narrates the same derivation. Its paragraph on the walls gives them at unit flag contrast, without the priced preparation and reflections. The computed intermediates and the tests include both and carry the numbers the paper prints; those are quoted here.
 
 ### 4.1 Qubits
 
-`qubits_per_site(n_phi, n_f, components)` (lines 467-469) gives log₂N_φ + N_f × components per site. LQ is then V × that count + N_anc. This is the chapter's Eq. (Nq_baryo), with the 2N_f term as the 2-component case.
+`qubits_per_site(n_phi, n_f, components)` (lines 809-811) gives log₂N_φ + N_f × components per site. LQ is then V × that count + N_anc. This is the chapter's Eq. (Nq_baryo), with the 2N_f term as the 2-component case.
 
 | instance | per site | system | ancilla | LQ | test |
 |---|---|---|---|---|---|
@@ -239,15 +239,15 @@ At N_φ = 16 the fermion arm on 6² needs 288 system qubits. A 4-component spino
 
 Every count is for one site and one Trotter step. Each term is either a synthesized rotation or exact T.
 
-**Scalar**, `scalar_counts` (lines 535-544). n_q = log₂N_φ qubits, with φ linear in Z on the centered grid.
+**Scalar**, `scalar_counts` (lines 873-882). n_q = log₂N_φ qubits, with φ linear in Z on the centered grid.
 
 - On-site polynomial (mass, φ⁴, bias, and the gradient's φ² share): one R_Z per Z-string of weight 1 to min(4, n_q), so Σ_{w≤4} C(n_q, w). That is 15 at n_q = 4 and 3 at n_q = 2 (arXiv:2407.13819 Eq. rzTrotter; arXiv:2210.07985 Eqs. trdispl to trphi4).
 - Gradient φ_iφ_j: n_q² ZZ rotations per link, with 2 links per site. That is 32 at n_q = 4.
 - Kinetic π²: conjugating by the centered QFT turns it into C(n_q, 2) ZZ rotations, so 6 at n_q = 4 (arXiv:2210.07985 Eqs. fftqft, trpi2). The diagonal phase matrices around the QFT commute through or merge into the weight-1 on-site rotations, so they add nothing.
-- Two exact QFTs per site per step, from `qft_cost` (lines 516-532), counted by controlled phase π/2^k at distance k. A k = 1 phase is a controlled-S at 3 T. A k = 2 phase is a Toffoli into an ancilla plus one T, 8 T. Each k ≥ 3 phase is a Toffoli plus one synthesized rotation. At n_q = 4 one QFT is 3×3 + 2×8 + 1×7 = 32 T plus 1 rotation. The AQFT formula of arXiv:2407.13819 would give more than 500 T per 4-qubit QFT and is not used (`test_scalar_counts_are_the_papers_term_counts`).
-- Scalar total at N_φ = 16: **55 rotations + 64 exact T**. At N_φ = 8: 28 rotations + 28 T. At N_φ = 4: 12 rotations + 6 T.
+- Two exact QFTs per site per step, from `qft_cost` (lines 814-831), counted by controlled phase π/2^k at distance k. A k = 1 phase is a controlled-S at 3 T. A k = 2 phase is a Toffoli (4 T) into an ancilla plus one T, 5 T. Each k ≥ 3 phase is a Toffoli plus one synthesized rotation. At n_q = 4 one QFT is 3×3 + 2×5 + 1×4 = 23 T plus 1 rotation. The AQFT formula of arXiv:2407.13819 would give more than 500 T per 4-qubit QFT and is not used (`test_scalar_counts_are_the_papers_term_counts`).
+- Scalar total at N_φ = 16: **55 rotations + 46 exact T**. At N_φ = 8: 28 rotations + 22 T. At N_φ = 4: 12 rotations + 6 T.
 
-**Fermions**, `fermion_counts` (lines 547-560). Two Wilson flavors at r = 1 under Jordan-Wigner. The JW strings are parity ladders and cost CNOTs only.
+**Fermions**, `fermion_counts` (lines 885-898). Two Wilson flavors at r = 1 under Jordan-Wigner. The JW strings are parity ladders and cost CNOTs only.
 
 - Hopping: at r = 1 the hopping matrix (σ₃ − iσ_j)/2 has rank one. A π/4 Givens basis change per site per direction (2 T, in and out) leaves one c†c + h.c. per link per flavor, which is 2 R_Z. Per site this is 8 rotations, plus 16 exact T for the basis change.
 - Mass plus Wilson term: 2 R_Z per flavor, so 4. This equals the Fermion-Primitives count 2N at d = 2 (`test_wilson_mass_matches_fermion_primitives`).
@@ -256,7 +256,7 @@ Every count is for one site and one Trotter step. Each term is either a synthesi
 
 ### 4.3 From counts to c_T and T per circuit
 
-`price_instance` (lines 563-616) multiplies the per-site-step counts by V × N_Trot. It then applies the report's synthesis rule from `estimates/common.py`. The per-rotation tolerance is ε_rot = √(ε_syn / N_rot), with ε_syn = 10⁻² per circuit (`eps_rot_for`, line 172). The cost per rotation is t_rot = 1.15 log₂(1/ε_rot) + 9.2 T (`t_per_rotation`, line 125), and a Toffoli is 7 T (`toffoli_t`, line 201). Then
+`price_instance` (lines 901-954) multiplies the per-site-step counts by V × N_Trot. It then applies the report's synthesis rule from `estimates/common.py`. The per-rotation tolerance is ε_rot = √(ε_syn / N_rot), with ε_syn = 10⁻² per circuit (`eps_rot_for`, line 172). The cost per rotation is t_rot = 1.15 log₂(1/ε_rot) + 9.2 T (`t_per_rotation`, line 125), and a Toffoli is 4 T (ruling 2026-12-20) (`toffoli_t`, line 209). Then
 
   c_T = n_rot × t_rot + n_T,  T_circuit = c_T × V × N_Trot.
 
@@ -264,89 +264,90 @@ N_rot counts the synthesized rotations in the whole circuit, so c_T varies betwe
 
 | instance | site-steps | N_rot | ε_rot | t_rot | c_T | T raw |
 |---|---|---|---|---|---|---|
-| 2028 6², N_φ=16 (20 steps) | 720 | 39,600 | 5.025e-4 | 21.802 | 1263.1 | 9.095e5 |
-| 2028 6², N_φ=16 at 12 steps (r12 record) | 432 | 23,760 | 6.487e-4 | 21.379 | 1239.8 | 5.356e5 |
+| 2028 6², N_φ=16 (20 steps) | 720 | 39,600 | 5.025e-4 | 21.802 | 1245.1 | 8.965e5 |
+| 2028 6², N_φ=16 at 12 steps (r12 record) | 432 | 23,760 | 6.487e-4 | 21.379 | 1221.8 | 5.278e5 |
+| 8², N_φ=8 | 768 | | | | 618.3 | 4.748e5 |
 | 8², N_φ=4 | 768 | | | | 253.1 | 1.944e5 |
-| 8², N_φ=16 | 768 | | | | 1266 | 9.723e5 |
-| 6², N_φ=16 + fermions | 432 | | | | 1973 | 8.523e5 |
+| 8², N_φ=16 | 768 | | | | 1248.1 | 9.585e5 |
+| 6², N_φ=16 + fermions | 432 | | | | 1955.0 | 8.446e5 |
 | interim 4², N_φ=4 + fermions | 192 | | | | 754.8 (250.3 scalar + 504.5 fermion) | 1.449e5 |
-| 2033 nucleation, own budget | 12,000 | 1,044,000 | 9.787e-5 | | 2212.9 | 2.656e7 |
-| 2033 Δn, depth-33 budget | 12,000 | 33 × 1,060,672 = 35,002,176 | 1.690e-5 | 27.430 | 2466.4 (1572.7 scalar + 893.8 fermion) | 2.960e7 |
+| 2033 nucleation, own budget | 12,000 | 1,044,000 | 9.787e-5 | | 2194.9 | 2.634e7 |
+| 2033 Δn, depth-33 budget | 12,000 | 33 × 1,060,672 = 35,002,176 | 1.690e-5 | 27.430 | 2448.4 (1554.7 scalar + 893.8 fermion) | 2.938e7 |
 
-All values are from the `--intermediates` output. They are pinned by `test_ct_is_priced_by_rtol_per_instance` (c_T 1263.1 at 20 steps, 1239.82 at 12, and 2466.43; N_rot budget 33 × (1,044,000 + 1800 + 14400 + 472)), by `test_ct_range_is_the_instances` (the instances span 6.2e2 to 2.5e3 since the family row moved to N_φ = 8, 2.5e2 to 2.5e3 before), and by the family, interim and fermion-arm tests.
+All values are from the `--intermediates` output. They are pinned by `test_ct_is_priced_by_rtol_per_instance` (c_T 1245.1 at 20 steps, 1221.8 at 12, and 2448.4; N_rot budget 33 × (1,044,000 + 1800 + 14400 + 472)), by `test_ct_range_is_the_instances` (the instances span 6.2e2 to 2.5e3 since the family row moved to N_φ = 8, 2.5e2 to 2.5e3 before), and by the family, interim and fermion-arm tests.
 
-### 4.4 The 2028 box (`_model_2028`, lines 689-866)
+### 4.4 The 2028 box (`_model_2028`, lines 1075-1380)
 
-- **Per-shot T.** The raw count is c_T × 720 = 9.095e5 (20 steps; ruling 2026-10-11, was 5.356e5 at 12). The box divides it by an assumed 3.3× c_T reduction (`ct_reduction_banked`). That factor is a development target, neither derived nor cited, and it is carried exactly: 9.095e5 / 3.3 = **2.756e5** (`resources.json`: 275591.4), printed 2.8e5. In the breakdown, every primitive's T-per-unit is divided by the same 3.3 (rotations 21.802/3.3 = 6.607 T; QFT exact T 64/3.3 = 19.39 per site-step):
+- **Per-shot T.** The count is c_T × 720 = **8.965e5** T (20 steps; ruling 2026-10-11, was 12), printed 9e5 (`resources.json`: 896491.7). Since 2026-11-18 it carries no reduction. The assumed 3.3× c_T reduction (`ct_reduction_banked`), neither derived nor cited, is kept as a record and would give 2.717e5 T (`t_if_reduced`). The rotations cost 21.802 T each and the QFT 46 exact T per site-step:
 
   | primitive | count | T each | T total |
   |---|---|---|---|
-  | scalar_onsite_polynomial | 10,800 | 6.607 | 7.135e4 |
-  | scalar_gradient_links | 23,040 | 6.607 | 1.522e5 |
-  | scalar_kinetic_pi2_zz | 4320 | 6.607 | 2.854e4 |
-  | scalar_qft_controlled_phase | 1440 | 6.607 | 9514 |
-  | scalar_qft_exact | 720 | 19.39 | 1.396e4 |
+  | scalar_onsite_polynomial | 10,800 | 21.802 | 2.355e5 |
+  | scalar_gradient_links | 23,040 | 21.802 | 5.023e5 |
+  | scalar_kinetic_pi2_zz | 4320 | 21.802 | 9.419e4 |
+  | scalar_qft_controlled_phase | 1440 | 21.802 | 3.140e4 |
+  | scalar_qft_exact | 720 | 46 | 3.312e4 |
   | adiabatic_state_prep | 1 | 0 | 0 (UNSOURCED) |
   | basin_projector_and_readout | 1 | 0 | 0 (UNSOURCED) |
 
-  The sum is 2.756e5 (`test_2028_breakdown_is_primitive_level_and_compiled`).
-- **ε_l.** `eps_l_required` (lines 676-678) gives ε_l = 0.1 / T = **3.63e-7**, printed ≲ 4e-7.
-- **Shots.** The slope of ln P_FV comes from two times, t/2 (10 steps, 1.343e5 T after the 3.3) and t (20 steps), both inside the chapter's 1-2/m_φ exponential window. The shots follow from the lever arm, `slope_shots`: N = (1 + r)/(ε² δ₂ (1 − r)²) at each time, with r = t₁/t₂ and δ₂ the decrement at the late time (binomial statistics, decrement growing linearly with t). The r23 single-time count 5e3 at 20% fixed δ(1.2/m_φ) = 5e-3 (`shots_2028`, `decrement_ref_time_2028`), so δ(2.0/m_φ) = 8.33e-3 and r = 1/2 gives 6 × the single-time count: **1.8e4 shots at each time**, `Result.shots` = 3.6e4 (`slope_shot_factor` 6; the r25 schedule's factor 3 is the r = 1/3 case of the same formula).
-- **Wall time.** 1.8e4 × [(2.756e5 + 1.343e5) × 1 µs + 2 × 0.1 ms] = 7382 s = **2.05 h** per parameter point, printed ~2.1 h. At the unreduced c_T it is 6.8 h. One shot takes 0.276 s (`shot_s`).
+  The sum is 8.965e5 (`test_2028_breakdown_is_primitive_level_and_compiled`).
+- **ε_l.** `eps_l_required` (lines 1062-1064) gives ε_l = 0.1 / T = **1.12e-7**, printed ≲ 1e-7.
+- **Shots.** The slope of ln P_FV comes from two times, t/2 (10 steps, 4.369e5 T) and t (20 steps), both inside the chapter's 1-2/m_φ exponential window. The shots follow from the lever arm, `slope_shots`: N = (1 + r)/(ε² δ₂ (1 − r)²) at each time, with r = t₁/t₂ and δ₂ the decrement at the late time (binomial statistics, decrement growing linearly with t). The r23 single-time count 5e3 at 20% fixed δ(1.2/m_φ) = 5e-3 (`shots_2028`, `decrement_ref_time_2028`), so δ(2.0/m_φ) = 8.33e-3 and r = 1/2 gives 6 × the single-time count: **1.8e4 shots at each time**, `Result.shots` = 3.6e4 (`slope_shot_factor` 6; the r25 schedule's factor 3 is the r = 1/3 case of the same formula).
+- **Wall time.** 1.8e4 × [(8.965e5 + 4.369e5) × 1 µs + 2 × 0.1 ms] = 24,004 s = **6.7 h** per parameter point. With the assumed 3.3× reduction it would be 2.0 h. One shot takes 0.897 s (`shot_s`).
 - **Depth.** The T-depth input `t_depth_2028` is 28,779 to 30,929 for the 20-step shot (`t_depth_2028_ref_steps` = 20, `t_depth_scaled`). It is the range derived from the step structure and the built circuit with 30 and 29 rotations in flight (sections 4.8 and 4.9, card R4-ch08-N02-F, 2026-12-22). `depth_exports` in common.py turns it into F* = N_T/D_T = 29.0 to 31.2, printed 29-31. Since F* ≥ 10, the ten-factory baseline (section 8) behind 1 µs per T is fed. The depth floor is 7.7e3 to 8.3e3 s. Until 2026-12-22 the input was 5.4e3 to 7.0e3 per 12-step shot at the assumed 3.3× reduction, from the factory analysis, which scaled to 29,700 to 38,500 and F* = 23 to 30.
 - **Record.** The decrement 8.33e-3 at 2.0/m_φ on 6² (area 9/m_φ²) corresponds to a vacuum bounce action of about 8.0 (`bounce_action_implied_2028`, `bounce_action_implied`), the 2028 counterpart of the 2033 saddle below.
 
-### 4.5 The 2033 target (`_model_2033`, lines 1178-1580)
+### 4.5 The 2033 target (`_model_2033`, lines 1694-2164)
 
-**One application of A.** Per site-step the circuit has 87 rotations and 80 exact T, over 120 × 100 = 12,000 site-steps. The evolution is therefore c_T × 12,000 = 2.960e7 T, or 2.96e5 T per step. On top of that, `free_prep` (lines 974-984) prices the free part of the preparation for every application:
+**One application of A.** Per site-step the circuit has 87 rotations and 62 exact T, over 120 × 100 = 12,000 site-steps. The evolution is therefore c_T × 12,000 = 2.938e7 T, or 2.94e5 T per step. On top of that, `free_prep` (lines 1490-1500) prices the free part of the preparation for every application:
 
 - scalar product state: N_φ − 1 = 15 rotations per site, 1800 rotations, 4.937e4 T (`scalar_product_rotations`);
 - free-fermion vacuum of the wall background: the transverse axis is periodic, so the problem is block-diagonal in k_y. That gives 8 sectors of N = 60 modes at half filling, each needing (N − η)η = 900 Givens rotations (arXiv:1711.05395), at 2 rotations each: 14,400 rotations, 3.95e5 T (`slater_rotations_ky`);
 - inverse 8-point fermionic FFT on 60 chains: rotation-free (arXiv:1902.10673), 32 T per chain, 1920 T (`fft_transverse_t`);
 - selector-controlled packet in one k_y sector, ≤ 59 Givens per charge: 472 rotations, 1.295e4 T (`packet_rotations`).
 
-The free preparation totals 4.592e5 T, or 1.55% of the evolution (`r_free`). One application then costs t_A = **3.006e7** T, printed "Base circuit 3.0e7".
+The free preparation totals 4.592e5 T, or 1.56% of the evolution (`r_free`). One application then costs t_A = **2.984e7** T, printed "Base circuit 3.0e7".
 
-**Reflections.** `mlae_reflection_t` (lines 915-921) prices each Grover iterate. S_χ counts ≤ 480 fermion occupations into a 9-bit register using ≤ 10 Toffolis per increment, computed and uncomputed. S₀ is a controlled phase on the 1000-qubit input, at LQ − 2 Toffolis. Together that is (2 × 480 × 10 + 998) × 7 = **74,186 T** per iterate, 0.25% of the evolution (`test_b2_construction_priced`).
+**Reflections.** `mlae_reflection_t` (lines 1429-1437) prices each Grover iterate. S_χ counts ≤ 480 fermion occupations into a 9-bit register using ≤ 10 Toffolis per increment, computed and uncomputed. S₀ is a controlled phase on the 1000-qubit input, at LQ − 2 Toffolis. S_χ is at 4 T per Toffoli and S₀ at 7 T. Together that is 2 × 480 × 10 × 4 + 998 × 7 = **45,386 T** per iterate, 0.15% of the evolution (`test_b2_construction_priced`).
 
-**Depth cap and the headline.** `dn_schedule` (lines 987-1027) finds the deepest circuit that fits in 10⁹ T. The cost of a depth-m circuit is m t_A(m) + (m − 1)/2 × refl, where t_A(m) is priced with every rotation synthesized to that circuit's own budget. Because t_A rises with m, the depths that fit form an interval. The scan starts at m₀ = ⌊(10⁹ + refl/2)/(t_A(1) + refl/2)⌋ = 37 and steps down: 37, 36, 35 and 34 exceed 10⁹ (1.1171e9, 1.0861e9, 1.0550e9, 1.0240e9), and 33 fits at 9.9305e8. The headline, `Result.hard_ops`, is the deepest executed circuit:
+**Depth cap and the headline.** `dn_schedule` (lines 1503-1543) finds the deepest circuit that fits in 10⁹ T. The cost of a depth-m circuit is m t_A(m) + (m − 1)/2 × refl, where t_A(m) is priced with every rotation synthesized to that circuit's own budget. Because t_A rises with m, the depths that fit form an interval. The scan starts at m₀ = ⌊(10⁹ + refl/2)/(t_A(1) + refl/2)⌋ = 37 and steps down: 37, 36, 35 and 34 exceed 10⁹ (1.1086e9, 1.0778e9, 1.0470e9, 1.0162e9), and 33 fits at 9.8546e8. The headline, `Result.hard_ops`, is the deepest executed circuit:
 
-  33 × 3.0056e7 + 16 × 74,186 = **9.930e8 T** (`resources.json`: 993049073.3), printed ≳ 9.9e8.
+  33 × 2.9840e7 + 16 × 45,386 = **9.855e8 T** (`resources.json`: 985460273.3), printed ≳ 9.9e8.
 
-It is a lower bound because the interacting dressing ramp is not priced (section 7). The primitive breakdown multiplies each per-application count by 33. The largest pieces are the scalar gradient (3.476e8), the Yukawa bilinear (1.738e8) and the on-site polynomial (1.629e8). Preparation adds the Slater determinant (1.303e7), scalar loading (1.629e6), packet (4.27e5) and FFT (6.3e4), and the reflections add 1.187e6. The sum equals the headline (`test_2033_t_is_the_derived_product`, `test_2033_m_max_is_the_fixed_point`, `test_2033_breakdown_shows_the_unpriced_pieces`).
+It is a lower bound because the interacting dressing ramp is not priced (section 7). The primitive breakdown multiplies each per-application count by 33. The largest pieces are the scalar gradient (3.476e8), the Yukawa bilinear (1.738e8) and the on-site polynomial (1.629e8). Preparation adds the Slater determinant (1.303e7), scalar loading (1.629e6), packet (4.27e5) and FFT (6.3e4), and the reflections add 7.26e5. The sum equals the headline (`test_2033_t_is_the_derived_product`, `test_2033_m_max_is_the_fixed_point`, `test_2033_breakdown_shows_the_unpriced_pieces`).
 
-**ε_l.** At 0.1 expected faults, ε_l = 0.1/9.93e8 = **1.01e-10** for the deepest circuit and 0.1/2.96e7 = 3.38e-9 for one evolution (`test_epsilon_l_follows_r3`).
+**ε_l.** At 0.1 expected faults, ε_l = 0.1/9.855e8 = **1.01e-10** for the deepest circuit and 0.1/2.938e7 = 3.40e-9 for one evolution (`test_epsilon_l_follows_r3`).
 
-**Δn queries.** The flag fires on a threshold of the incident-side charge. The vacuum has no sharp value of that charge, so the good-outcome amplitude is a = ½ + ½ p₀ A_R. `flag_contrast` (lines 1069-1099) computes p₀ = P(q = 0) from the full counting statistics of the free vacuum restricted to the incident half, sector by sector in k_y. At a m_f = 0.5 it gives **p₀ = 0.6584**, which multiplies the query count by 1/p₀² = 2.31.
+**Δn queries.** The flag fires on a threshold of the incident-side charge. The vacuum has no sharp value of that charge, so the good-outcome amplitude is a = ½ + ½ p₀ A_R. `flag_contrast` (lines 1585-1615) computes p₀ = P(q = 0) from the full counting statistics of the free vacuum restricted to the incident half, sector by sector in k_y. At a m_f = 0.5 it gives **p₀ = 0.6584**, which multiplies the query count by 1/p₀² = 2.31.
 
-A second check covers the background. `c_prime_residual` (lines 1137-1146) confirms that charge conjugation combined with the flavor and spinor swap commutes with H on a C-violating wall; the residual is exactly 0. The vacuum background δ therefore vanishes, the flavor-summed Δn is zero, and the readout uses flavor-L packets.
+A second check covers the background. `c_prime_residual` (lines 1653-1662) confirms that charge conjugation combined with the flavor and spinor swap commutes with H on a C-violating wall; the residual is exactly 0. The vacuum background δ therefore vanishes, the flavor-summed Δn is zero, and the readout uses flavor-L packets.
 
-With every circuit at depth 33 the estimator constant is 1. Writing a = (1 + Δ)/2 with Δ = p₀A_R, this is the Cramér-Rao bound from Suzuki's Fisher information m²/(1 − Δ²) per circuit, and it requires |Δ| < sin(π/66) = 0.0476 (`balanced_branch_bound`, line 836; intermediate `mlae_branch_bound_needed`). The authors adopt |A_R| < 0.048, which implies it, as a prior; the ~10⁻³ estimate sits 47.6 times inside it (`dn_estimate_headroom`). The model checks that no derived bound supplies it (`mlae_derived_bound_ok = False`, `mlae_author_prior_ok = True`; `test_branch_condition_and_author_prior`). Then:
+With every circuit at depth 33 the estimator constant is 1. Writing a = (1 + Δ)/2 with Δ = p₀A_R, this is the Cramér-Rao bound from Suzuki's Fisher information m²/(1 − Δ²) per circuit, and it requires |Δ| < sin(π/66) = 0.0476 (`balanced_branch_bound`, line 1394; intermediate `mlae_branch_bound_needed`). The authors adopt |A_R| < 0.048, which implies it, as a prior; the comparator's largest bin, 0.056, sits 1.29 times inside it in p₀A_R (`dn_estimate_headroom`). The model checks that no derived bound supplies it (`mlae_derived_bound_ok = False`, `mlae_author_prior_ok = True`; `test_branch_condition_and_author_prior`). Then:
 
 - queries per bin = 1/(p₀² ε_C² m) = 1/(0.6584² × 9×10⁻⁶ × 33) = **7.77e3**, printed ~8e3 (ε_C = 3e-3 since 2026-10-12, a tenth of the comparator's typical bin; at the earlier 1e-3 it was 6.99e4);
 - 7 bins (`n_bin`, the incident |k_z| > 0 on the 15-site axis, floor(15/2) = 7, checked in `__post_init__`; SR-ch8-1 2026-11-09, was 8 counting k_z = 0; ruling 2026-10-11, batch 4 item 3b, was 100) give 5.44e4 queries in **1.65e3 circuits** of depth 33 (`Result.shots`);
 - this is 23.3 times the Heisenberg count ε_C⁻¹ N_bin = 2.33e3 (`test_2033_mlae_schedule`).
 
-**Walls.** All walls are serial on one machine. Each circuit costs T × 1 µs + 0.1 ms; `circuit_s` is at lines 1030-1032.
+**Walls.** All walls are serial on one machine. Each circuit costs T × 1 µs + 0.1 ms; `circuit_s` is at lines 1546-1548.
 
-- One depth-33 circuit takes 993 s (~17 min; `deepest_circuit_s`; with the 2028 `shot_s` pinned by `test_maximum_circuit_time`), and one application of A takes 30.06 s (`base_circuit_s`).
-- One campaign Δn point is 1.88e3 × 993 s = **0.059 yr** (`dn_arm_yr`; `Result.wall_time_s` = 1.87e6 s).
-- The nucleation circuits are single circuits, so each is synthesized to its own budget. The shots follow `slope_shots` at the decrement the box's 1e4 single-time count fixes, δ(10/m_φ) = 2.5e-3 (`nucleation_decrement_late`): 2.96e4 at 33 steps (8.446e6 T) and 2.96e4 at 100 steps (2.656e7 T), printed 3e4, which comes to **12.0 d** at T_c. The 10-temperature scan takes 0.33 yr (3.29 yr at 100 points).
-- **Critical bubble** (`bubble_saddle`, `bubble/critical_bubble.py`; card RV1118-8a rev 3, 2026-11-20). For V = m²φ²/2 − gφ³ + λφ⁴/4 the bubble's size in units of 1/m_φ depends only on α = λm²/2g², and a bubble is a saddle only on a periodic length above 2π/√(5/4) = 5.62/m_φ (`L_STAR_MIN_MPHI`). At a m_φ = 0.5 the cylinder is 4/m_φ around, and the script finds no bubble saddle on the cylinder or on any periodic 120-site lattice for α from 0 to 0.9. The nucleation circuits thus use a periodic 12×10 lattice at a m_φ = 1 (`nucl_*` fields): same 120 sites and 240 links, so the T counts do not move. At α = 0.5 the lattice saddle energy is 4.7345 (0.936 of the continuum droplet; finite volume −0.3%), the bubble is four sites wide at half maximum, and λ = 0.0853 m_φ gives E_c/T = 13.9 and the assumed decrement (2.49e-3 against 2.5e-3, `bubble_reproduces_assumed_decrement`). The second first-result point is assumed at half the decrement (`nucl_second_point_decrement_ratio`), so it costs 2 × the shots, **24.0 d** (`nucleation_point_days_0p9tc`; the key names keep `0p9tc`). `slab_saddle` and `sigma_over_mphi2` stay as a record of the cylinder; with the 15-site axis open its lowest saddle is a single wall at an open end, at half the wall-pair energy.
-- The campaign is 10 × 0.059 + 3.29 = **3.88 yr**, 0.78 of the 5-year horizon (`wall_campaign_s` 1.22e8 s; 8.62 yr at ε_C = 1e-3).
-- The first result runs at depth 31, not 33. MLAE depths are odd (`dn_schedule` returns the largest odd depth that fits as `m_top`). The 7-qubit label register drives 2⁷ label-controlled packets, which add 1.657e6 T per application. With the label packets t_A = 3.169e7, so depth 33 no longer fits in 10⁹ and the deepest odd depth that fits is 31 (`first_m_top`). Here S_int is the f_eq-weighted integral of A_R in the chapter's Eq. (deltan), taken at 10⁻³ (`s_int`, not computed). Each temperature then needs 9/(p₀² S_int² × 31) = 6.70e5 queries in 2.16e4 circuits, or 246.0 d. The first result is 2 × 246.0 + 12.0 + 24.1 d = 528 d = **1.45 yr** (`wall_first_result_s` 4.56e7 s; the 0.9 T_c nucleation point carries the slab factor 2). The nucleation scan plus the first result fits in **4.63 yr** (the two first-result nucleation points are already in the scan) (`test_2033_wall_time_and_campaign`, `test_2033_first_result_tier`).
+- One depth-33 circuit takes 985 s (~16 min; `deepest_circuit_s`; with the 2028 `shot_s` pinned by `test_maximum_circuit_time`), and one application of A takes 29.84 s (`base_circuit_s`).
+- One campaign Δn point is 1.65e3 × 985 s = **0.0514 yr** (`dn_arm_yr`; `Result.wall_time_s` = 1.62e6 s).
+- The nucleation circuits are single circuits, so each is synthesized to its own budget. The shots follow `slope_shots` at the decrement the box's 1e4 single-time count fixes, δ(10/m_φ) = 2.5e-3 (`nucleation_decrement_late`): 2.96e4 at 33 steps (8.375e6 T) and 2.96e4 at 100 steps (2.634e7 T), printed 3e4, which comes to **11.9 d** at T_c. The 10-temperature scan takes 0.33 yr (3.26 yr at 100 points).
+- **Critical bubble** (`bubble_saddle`, `bubble/critical_bubble.py`; card RV1118-8a rev 3, 2026-11-20). For V = m²φ²/2 − gφ³ + λφ⁴/4 the bubble's size in units of 1/m_φ depends only on α = λm²/2g², and a bubble is a saddle only on a periodic length above 2π/√(5/4) = 5.62/m_φ (`L_STAR_MIN_MPHI`). At a m_φ = 0.5 the cylinder is 4/m_φ around, and the script finds no bubble saddle on the cylinder or on any periodic 120-site lattice for α from 0 to 0.9. The nucleation circuits thus use a periodic 12×10 lattice at a m_φ = 1 (`nucl_*` fields): same 120 sites and 240 links, so the T counts do not move. At α = 0.5 the lattice saddle energy is 4.7345 (0.936 of the continuum droplet; finite volume −0.3%), the bubble is four sites wide at half maximum, and λ = 0.0853 m_φ gives E_c/T = 13.9 and the assumed decrement (2.49e-3 against 2.5e-3, `bubble_reproduces_assumed_decrement`). The second first-result point is assumed at half the decrement (`nucl_second_point_decrement_ratio`), so it costs 2 × the shots, **23.8 d** (`nucleation_point_days_0p9tc`; the key names keep `0p9tc`). `slab_saddle` and `sigma_over_mphi2` stay as a record of the cylinder; with the 15-site axis open its lowest saddle is a single wall at an open end, at half the wall-pair energy.
+- The campaign is 10 × 0.0514 + 0.326 = **0.840 yr**, 0.17 of the 5-year window (`wall_campaign_s` 2.65e7 s).
+- The first result runs at depth 31, not 33. MLAE depths are odd (`dn_schedule` returns the largest odd depth that fits as `m_top`). The 7-qubit label register drives 2⁷ label-controlled packets, which add 1.657e6 T per application. With the label packets t_A = 3.148e7, so depth 33 no longer fits in 10⁹ and the deepest odd depth that fits is 31 (`first_m_top`). Here S_int is the f_eq-weighted integral of A_R in the chapter's Eq. (deltan), taken at 1.6×10⁻² from the free-fermion comparator (`s_int`, section 7). Each temperature then needs 9/(p₀² S_int² × 31) = 2.62e3 queries in 84 circuits, or 0.95 d. The first result is 2 × 0.95 + 11.9 + 23.8 d = 37.6 d = **0.103 yr** (`wall_first_result_s` 3.25e6 s; the 0.9 T_c nucleation point carries the assumed factor 2). The nucleation scan plus the first result fits in **0.331 yr** (the two first-result nucleation points are already in the scan) (`test_2033_wall_time_and_campaign`, `test_2033_first_result_tier`).
 
-**Depth and factories.** The T-depth per evolution, 7.2e5 to 2.87e6, is an Assumed input from the factory analysis. The low end is A = 40, which borrows the 30 bath ancillas as rotation workspace; no Δn circuit needs the bath. The high end is A = 10, the workspace alone. This gives F* = 10.3 to 41.1, so the ten-factory baseline holds at both ends. A 1-year campaign would need about 86 factories (`factories_for_1yr`; 700 at 100 bins).
+**Depth and factories.** The T-depth per evolution, 7.2e5 to 2.87e6, is an Assumed input from the factory analysis. The low end is A = 40, which borrows the 30 bath ancillas as rotation workspace; no Δn circuit needs the bath. The high end is A = 10, the workspace alone. This gives F* = 10.2 to 40.8, so the ten-factory baseline holds at both ends. A 1-year campaign would need about 8.4 factories (`factories_for_1yr`).
 
-The first-result label leaves A = 3 of the workspace. Rescaled by rotation layers per step, its T-depth band is 8.7e5 to 9.6e6, with F* = 3.1 to 34. Without borrowing the bath, the first result is depth-bound at 4.47 yr (`test_2033_depth_exports`, `test_2033_first_result_depth`). Since 2026-12-21 both bands are derived again from the step structure and agree to 1% (section 4.8, cards R4-ch08-N03 and N04).
+The first-result label leaves A = 3 of the workspace. Rescaled by rotation layers per step, its T-depth band is 8.7e5 to 9.6e6, with F* = 3.1 to 34. Without borrowing the bath, the first result is depth-bound at 0.115 yr, 11% longer (`test_2033_depth_exports`, `test_2033_first_result_depth`). Since 2026-12-21 both bands are derived again from the step structure and agree to 1% (section 4.8, cards R4-ch08-N03 and N04).
 
 ### 4.6 Sensitivities the model computes but the boxes do not bank
 
-- **Suzuki's linearly incremental schedule** (LIS, m = 1, 3, …, 33) instead of the single depth: query constant 33 × 289/6545 = 1.457. That gives 1.019e5 per bin, 0.78 yr per Δn point and 11.0 yr for the campaign (9.70 and 100.3 at 100 bins) (`lis_query_constant`, `test_lis_constant_is_suzukis_fisher_ratio`).
-- **Bath mixing band** (`bath_mixing_sweeps` 3-20, `bath_mixing_sweeps_central` 8, `bath_mixing_sensitivity`; ruling 2026-10-11, words only). A dynamic-exponent heuristic (relaxation time τ = ξ^z = 4-4.5 sweeps at ξ = 1/m_φ = 2a and z = 2-2.17; warm start from a mean-field thermal state 2-3 τ = 3-14 sweeps, cold start to 1% local accuracy 7-21) puts the mixing time at 3-20 sweeps of the filtered dissipator. Every shot ends in a projective measurement, so every nucleation shot would pay the preparation: at 3 / 8 / 20 sweeps a nucleation shot is 4.2e8 / 1.1e9 / 2.7e9 T (the central value no longer fits 10⁹), a nucleation point 290 d / 2.0 yr / 5.1 yr, the 10-temperature scan 7.8 / 20 / 50 yr and the first result 3.7 / 7.4 / 16 yr. The chapter prints the band and the low-to-high consequence in words; the nucleation walls stay unpriced lower bounds (`bath_prep_dominates_nucleation_shot`, `test_bath_mixing_band_is_words_only`). The arithmetic of the heuristic is stored in `mixing/mixing_heuristic.json`. It reproduces the upper end of the band and not the lower end (section 4.8, card R4-ch08-N05).
-- **Dressing ramp** costing r × the evolution (`prep_sensitivity`, lines 1159-1172). At r = 0.2 the depth drops to 27 and a Δn point takes 0.78 yr. At r = 1 the depth is 15 and a point takes 2.32 yr (9.74 and 29.0 yr at 100 bins). Depth 33 leaves 0.71 Trotter steps of headroom per application, so any r > 0.007 lowers the depth (`test_b3_preparation_sensitivity`, `test_dn_schedule_depth_never_rises_with_r`).
+- **Suzuki's linearly incremental schedule** (LIS, m = 1, 3, …, 33) instead of the single depth: query constant 33 × 289/6545 = 1.457. That gives 1.13e4 per bin, 0.075 yr per Δn point and 1.08 yr for the campaign (`lis_query_constant`, `test_lis_constant_is_suzukis_fisher_ratio`).
+- **Bath mixing band** (`bath_mixing_sweeps` 3-20, `bath_mixing_sweeps_central` 8, `bath_mixing_sensitivity`; ruling 2026-10-11, words only). A dynamic-exponent heuristic (relaxation time τ = ξ^z = 4-4.5 sweeps at ξ = 1/m_φ = 2a and z = 2-2.17; warm start from a mean-field thermal state 2-3 τ = 3-14 sweeps, cold start to 1% local accuracy 7-21) puts the mixing time at 3-20 sweeps of the filtered dissipator. Every shot ends in a projective measurement, so every nucleation shot would pay the preparation: at 3 / 8 / 20 sweeps a nucleation shot is 4.2e8 / 1.1e9 / 2.7e9 T (the central value no longer fits 10⁹), a nucleation point 283 d / 2.0 yr / 5.0 yr, the 10-temperature scan 7.7 / 20 / 50 yr and the first result 2.3 / 6.0 / 15 yr. The chapter prints the band and the low-to-high consequence in words; the nucleation walls stay unpriced lower bounds (`bath_prep_dominates_nucleation_shot`, `test_bath_mixing_band_is_words_only`). The arithmetic of the heuristic is stored in `mixing/mixing_heuristic.json`. It reproduces the upper end of the band and not the lower end (section 4.8, card R4-ch08-N05).
+- **Dressing ramp** costing r × the evolution (`prep_sensitivity`, lines 1675-1688). At r = 0.2 the depth drops to 27 and a Δn point takes 0.075 yr. At r = 1 the depth is 15 and a point takes 0.224 yr. Depth 33 leaves 1.50 Trotter steps of headroom per application, so any r > 0.015 lowers the depth (`test_b3_preparation_sensitivity`, `test_dn_schedule_depth_never_rises_with_r`).
 - **Flag contrast in the wall background:** p₀ = 0.654, 0.646 and 0.603 at |y|φ_wall = 0.3, 0.5 and 1.0. The free p₀⁻² = 2.31 is therefore a lower bound on the query factor, which can reach 2.75.
-- **c_T reduction applied to 2033:** banking the 3.3× would give 8.97e6 T per evolution. It is recorded but not banked.
+- **c_T reduction applied to 2033:** banking the 3.3× would give 8.90e6 T per evolution. It is recorded but not banked.
 
 ### 4.7 Ruling 2026-12-19, after the explicit circuit
 
@@ -374,7 +375,7 @@ Model against circuit, 6² headline (`counts.json`, variant `measure_second_orde
 | T per rotation | 21.802 | 21.802 |
 | T total | 896,491.66 | 896,491.66 |
 
-The 8², N_φ = 16 row agrees on every item as well (286 qubits, 4,608 Toffolis, 42,240 rotations, 16,896 T gates, 958,519.21 T at 4 T per AND). So does the 8², N_φ = 8 row (222 qubits, 1,536 Toffolis, 21,504 rotations, 10,752 T gates, 474,840.88 T). The superseded 8², N_φ = 4 record agrees on every gate count (9,216 rotations, 4,608 T gates, 194,392.39 T) and differs in qubits, 128 in the circuit against 158 in the record. The 10-step early-time circuit has 443,340.83 T on both sides, so the campaign wall is the same 24,354 s. The tests are `test_ruling_2026_12_19_*` and `test_model_equals_the_explicit_circuit_line_item_by_line_item`.
+The 8², N_φ = 16 row agrees on every item as well (286 qubits, 4,608 Toffolis, 42,240 rotations, 16,896 T gates, 958,519.21 T at 4 T per AND). So does the 8², N_φ = 8 row (222 qubits, 1,536 Toffolis, 21,504 rotations, 10,752 T gates, 474,840.88 T). The superseded 8², N_φ = 4 record agrees on every gate count (9,216 rotations, 4,608 T gates, 194,392.39 T) and differs in qubits, 128 in the circuit against 158 in the record. The 10-step early-time circuit has 436,861 T at 4 T per AND on both sides, so the campaign wall is the same 24,004 s. The tests are `test_ruling_2026_12_19_*` and `test_model_equals_the_explicit_circuit_line_item_by_line_item`.
 
 **Ruling of 2026-12-20 (author, after the same circuit).**
 
@@ -437,7 +438,7 @@ The register (174), the T count (8.965e5), the shots and the 6.7 h wall time do 
 
 ## 5. What the paper prints
 
-The chapter's numbers come from `PUBLISHED` (lines 1595-1605), the box values the model is checked against within a 5% tolerance, and from `INSTANCE_ROWS` (lines 1608-1630), which writes `resources.json`. The tests check the model against `PUBLISHED`; the model never reads it (`test_model_does_not_read_published`).
+The chapter's numbers come from `PUBLISHED` (lines 2179-2191), the box values the model is checked against within a 5% tolerance, and from `INSTANCE_ROWS` (lines 2194-2221), which writes `resources.json`. The tests check the model against `PUBLISHED`; the model never reads it (`test_model_does_not_read_published`).
 
 **`resources.json` rows for chapter 8** (current values):
 
@@ -448,33 +449,33 @@ The chapter's numbers come from `PUBLISHED` (lines 1595-1605), the box values th
 | 2028 | family 8², N_φ=16 | 286 | 958519.2130768509 | false | false |
 | 2033 | wall scattering 15×8 | 1000 | 985460273.279399 to 13195998892.419205 | true | true |
 
-Table 1.1 of the paper prints the two headline rows as "174 LQ, ≳3×10⁵ T" (2028) and "1000 LQ, ≳10⁹ T" (2033). The check of Table 1.1 against `resources.json` is `paper_tools/test_table.py`; it needs the paper source and runs through `sync_paper.sh`. It checks the ≳ relation and the value for (8, "2028"); it does not check the conditional mark.
+Table 1.1 of the paper prints the two headline rows as "174 LQ, ≳9×10⁵ T" (2028) and "1000 LQ, ≳10¹⁰ T" (2033). The check of Table 1.1 against `resources.json` is `paper_tools/test_table.py`; it needs the paper source and runs through `sync_paper.sh`. It checks the ≳ relation and the value for (8, "2028"); it does not check the conditional mark.
 
 **Box values and the tests that pin them**
 
 | printed | model value | test |
 |---|---|---|
 | 2028 LQ 174 | `lq` 174 | `test_2028_register_is_a_component_sum`, `test_2028_box_row_closes`, `test_instance_rows` |
-| 2028 per-shot T 2.8e5 (c_T derived, /3.3; 20 steps) | 2.756e5; c_T 1263.1; raw 9.095e5 | `test_2028_banked_factor_is_assumed_and_carried_exactly`, `test_2028_raw_t_is_the_derived_product`, `test_ct_is_priced_by_rtol_per_instance` |
+| 2028 per-shot T 9e5 (c_T derived, no reduction; 20 steps) | 8.965e5; c_T 1245.1 | `test_2028_banked_factor_is_assumed_and_carried_exactly`, `test_2028_raw_t_is_the_derived_product`, `test_ct_is_priced_by_rtol_per_instance` |
 | 2028 T-depth 2.9e4-3.1e4, F* 29-31 | `t_depth_scaled` 28,779-30,929, `f_star` 29.0-31.2 (card R4-ch08-N02-F, 2026-12-22) | `test_2028_depth_exports` |
-| 2028 ε_l ≲ 4e-7 | 3.63e-7 | `test_epsilon_l_follows_r3` |
+| 2028 ε_l ≲ 1e-7 | 1.12e-7 | `test_epsilon_l_follows_r3` |
 | 2028 shots 1.8e4 at each of 10 and 20 steps | `slope_shots` at r = 1/2, δ₂ = 8.33e-3; 3.6e4 total | `test_2028_slope_two_times` |
-| 2028 wall ~2.1 h (6.8 h unreduced) | 123.0 min; 405.9 min | `test_2028_slope_two_times` |
-| 8² rows 222 LQ / 4.8e5 T (N_φ = 8) and 286 LQ / 9.7e5 T, unreduced. The superseded N_φ = 4 record is 158 LQ / 1.9e5 T | as in the table above | `test_2028_family_rows` |
+| 2028 wall 6.7 h | 400.1 min | `test_2028_slope_two_times` |
+| 8² rows 222 LQ / 4.7e5 T (N_φ = 8) and 286 LQ / 9.6e5 T, unreduced. The superseded N_φ = 4 record is 158 LQ / 1.9e5 T | as in the table above | `test_2028_family_rows` |
 | interim ~115 LQ, ~1.4e5 T raw, 4.4e4 / 1.1e5 with the reduction | 113; 1.449e5; 4.391e4 / 1.114e5 | `test_interim_variant` |
-| fermion arm 288 qubits, c_T ~2.0e3, 8.5e5 raw, ~2.6e5 | 288; 1973; 8.523e5; 2.583e5 | `test_2028_fermion_arm_numbers_are_facts` |
+| fermion arm 288 qubits, c_T ~2.0e3, 8.4e5 raw, ~2.6e5 | 288; 1955; 8.446e5; 2.559e5 | `test_2028_fermion_arm_numbers_are_facts` |
 | 2033 LQ 1000 | 960 + 40 | `test_2033_register_is_a_component_sum` |
-| 2033 deepest circuit ≳9.9e8 T at depth 33 | 9.930e8; m_max 33 | `test_2033_t_is_the_derived_product`, `test_2033_m_max_is_the_fixed_point` |
-| 2033 base circuit 3.0e7 T; c_T ≈ 2.5e3 | t_A 3.006e7; 2466.4 (1572.7 + 893.8) | `test_2033_t_is_the_derived_product`, `test_ct_is_priced_by_rtol_per_instance` |
-| 2033 T-depth 0.72-2.9e6, F* 10-41 | 10.3-41.1 | `test_2033_depth_exports` |
+| 2033 deepest circuit ≳9.9e8 T at depth 33 | 9.855e8; m_max 33 | `test_2033_t_is_the_derived_product`, `test_2033_m_max_is_the_fixed_point` |
+| 2033 base circuit 3.0e7 T; c_T ≈ 2.4e3 | t_A 2.984e7; 2448.4 (1554.7 + 893.8) | `test_2033_t_is_the_derived_product`, `test_ct_is_priced_by_rtol_per_instance` |
+| 2033 T-depth 0.72-2.9e6, F* 10-41 | 10.2-40.8 | `test_2033_depth_exports` |
 | 2033 ε_l ≲ 1e-10 | 1.01e-10 | `test_epsilon_l_follows_r3` |
 | flag contrast p₀ = 0.66 | 0.6584 | `test_b2_flag_contrast_and_c_prime` |
 | Δn shots: 2.6e3 queries at depth 31 (first result); 5.4e4 over 7 bins in 1.6e3 circuits at depth 33 (campaign) | 2.616e3; 5.437e4; 1.648e3 | `test_2033_first_result_tier`, `test_2033_mlae_schedule` |
-| nucleation 3e4 shots at each of two times; decrement 2.5e-3 at 10/m_φ from a critical bubble on the periodic 12×10 lattice with λ ≈ 0.085 m_φ; ×2 at the second point | 2.963e4 at 33 and 100 steps; `bubble_decrement` 2.49e-3; 24.0 d | `test_2033_wall_time_and_campaign`, `test_critical_bubble_point` |
-| wall times: first result ≳38 d; campaign ≳0.85 yr, inside the five-year window; scan + first result ≳0.33 yr | 38.0 d; 0.847, 0.17; 0.334 yr | `test_2033_first_result_tier`, `test_2033_wall_time_and_campaign` |
-| any ramp r > 0.007 forces a shallower schedule | 0.007 | `test_2033_m_max_is_the_fixed_point` |
-| bath sweep ≳1.3e8 T; mixing 3-20 sweeps (words): nucleation shot 0.4-2.7e9 T, scan 7.8-50 yr | 1.328e8; `bath_mixing_sensitivity` | `test_b5_filtered_bath_estimate`, `test_bath_mixing_band_is_words_only` |
-| ε_l ≲ 1e-12 per location with idles; ≲ 7e-14 to keep the fault bias below the first-result error | 9.97e-13; 6.87e-14 | `test_g4_fault_bias_model` |
+| nucleation 3e4 shots at each of two times; decrement 2.5e-3 at 10/m_φ from a critical bubble on the periodic 12×10 lattice with λ ≈ 0.085 m_φ; ×2 at the second point | 2.963e4 at 33 and 100 steps; `bubble_decrement` 2.49e-3; 23.8 d | `test_2033_wall_time_and_campaign`, `test_critical_bubble_point` |
+| wall times: first result ≳38 d; campaign ≳0.84 yr, inside the five-year window; scan + first result ≳0.33 yr | 37.6 d; 0.840, 0.17; 0.331 yr | `test_2033_first_result_tier`, `test_2033_wall_time_and_campaign` |
+| any ramp r > 0.015 forces a shallower schedule | 0.015 | `test_2033_m_max_is_the_fixed_point` |
+| bath sweep ≳1.3e8 T; mixing 3-20 sweeps (words): nucleation shot 0.4-2.7e9 T, scan 7.7-50 yr | 1.317e8; `bath_mixing_sensitivity` | `test_b5_filtered_bath_estimate`, `test_bath_mixing_band_is_words_only` |
+| ε_l ≲ 1e-12 per location with idles; ≲ 7e-11 per T to keep the fault bias below the per-bin error | 1.00e-12; 6.84e-11 | `test_g4_fault_bias_model` |
 
 `test_referee_text_hooks` and parts of the tests above also check that the quoted strings appear in the chapter text. Those checks run only with the paper source present.
 
@@ -495,20 +496,20 @@ From `docs/CIRCUIT_STATUS.md` (Ch. 8: COMPILED 20, SCALING 0, CONJECTURE 0, UNSO
 
 Taken from `docs/OPEN_ITEMS.md` and the chapter's algorithm-development gap. None of them changes a printed number.
 
-- **Unpriced preparation makes the 2033 numbers lower bounds.** The free part of the Δn preparation is priced (4.6e5 T per application). The interacting dressing ramp is not, and any ramp lowers the MLAE depth: r = 0.2 gives depth 27 and 9.7 yr per campaign point, and r = 1 gives depth 15 and 29 yr (`prep_sensitivity`). A static wall needs a degenerate well or a pinning term.
-- **The 2028 count is neither a lower nor an upper bound.** It includes the 3.3× c_T reduction, an assumed development target (`ct_reduction_banked`). It also omits the adiabatic preparation and the basin projector. If the reduction cuts T-count but not T-depth, F* falls to 7-9 and the 2028 wall becomes depth-bound at 1.1-1.4 times the quoted 2.1 h.
+- **Unpriced preparation makes the 2033 numbers lower bounds.** The free part of the Δn preparation is priced (4.6e5 T per application). The interacting dressing ramp is not, and any ramp lowers the MLAE depth: r = 0.2 gives depth 27 and 0.075 yr per campaign point, and r = 1 gives depth 15 and 0.224 yr (`prep_sensitivity`). A static wall needs a degenerate well or a pinning term.
+- **The 2028 count is a lower bound.** It carries no c_T reduction since 2026-11-18. It omits the adiabatic preparation and the basin projector.
 - **The 2028 run is scalar only.** N_φ = 4 cannot resolve the biased well. At N_φ = 16 the fermion arm needs 288 system qubits on 6², above the 2028 register reference, at c_T ≈ 2.0e3. It waits for 2033.
 - **The flag contrast depends on a fermion mass the chapter does not fix.** p₀ = 0.66 at a m_f = 0.5 (taken equal to a m_φ) and 0.57-0.77 for a m_f = 0.25-1. On the wall background p₀ = 0.60-0.65, so the query factor 2.3 is a lower bound and can reach 2.75.
 - **Δn is flavor-resolved by necessity.** An exact symmetry (charge conjugation with the flavor and spinor swap, `c_prime_residual` = 0) makes the flavor-summed asymmetry vanish identically.
-- **The bath is estimated, not priced.** One unit of Lindblad time is about 5.5e5 T (`filtered_jump_t`). One application of each of the 240 scalar jumps is 1.3e8 T, five nucleation circuits, and 7.3 such sweeps fit in 10⁹. A dynamic-exponent heuristic puts the sweeps needed to mix at 3-20 (`bath_mixing_sweeps`, printed as words); at any value in the band the preparation dominates the nucleation shot (section 4.6). The dissipator rate during evolution is open. The Gibbs preparation and the basin projector are carried at 0 T.
+- **The bath is estimated, not priced.** One unit of Lindblad time is about 5.5e5 T (`filtered_jump_t`). One application of each of the 240 scalar jumps is 1.3e8 T, five nucleation circuits, and 7.4 such sweeps fit in 10⁹. A dynamic-exponent heuristic puts the sweeps needed to mix at 3-20 (`bath_mixing_sweeps`, printed as words); at any value in the band the preparation dominates the nucleation shot (section 4.6). The dissipator rate during evolution is open. The Gibbs preparation and the basin projector are carried at 0 T.
 - **S_int comes from the free-fermion comparator on the chapter's own 15-site axis.** `sint/scatter15.py` (2026-11-09, referee SR-ch8-1) reruns the comparator on the 15 x 8 geometry and reads it at t_max = 10/m_phi, the end of the priced evolution: S_int = 1.6e-2 at T_c (1.7e-2 at 0.9 T_c; 0.6-1.6e-2 over readout times 5-10/m_phi, `s_int_readout_band`; 0.8-1.9e-2 over wall amplitudes 0.3-1 and widths 1-2 a at t_max). The 800-site chain of `sint/scatter.py` (2026-10-12, after the Bloch-sign fix) gives 2.14e-2 (`s_int_long_chain`; 1.9-2.7e-2 over profiles and temperatures, `s_int_band`) and per-bin |A_R| up to 0.056 with sign changes; the 15-site axis never reaches it. Both are a static prescribed tanh wall in the free theory; the interacting, plasma-dressed wall is what the calculation determines. The first-result Δn wall scales as S_int⁻². The 1+1D estimate 10⁻³ is kept as a record (`dn_estimate_1p1d_record`).
 - **The Δn readout rests on an adopted prior.** The single-depth schedule (estimator constant 1) uses the adopted prior |p₀A_R| < 0.048, and no bound is derived from the chapter's inputs; the comparator's largest bin gives p₀A_R = 0.037, headroom 1.3. Without the prior, Suzuki's LIS schedule costs 1.46 times the queries.
-- **Fault bias.** At the 0.1-fault budget the deepest circuit has p_f = 0.095, which can shift A_R by up to 4.4e-3, above the per-bin 3×10⁻³. The bias is below the first-result error (7e-3) but above the campaign's per-bin 3e-3; keeping it below the per-bin target needs ε_l ≲ 7e-11 per T, or ≲ 7e-13 per location once 9.9e10 idle qubit-cycles are counted. A null circuit (the flavor-R antiparticle branch, a = ½ exactly) quadruples the first-result Δn queries: 0.11 yr for the first result, 8.7 yr with the scan. The fault budget counts T gates only; idle, Clifford and measurement faults are outside it.
+- **Fault bias.** At the 0.1-fault budget the deepest circuit has p_f = 0.095, which can shift A_R by up to 4.4e-3, above the per-bin 3×10⁻³. The bias is below the first-result error (7e-3) but above the campaign's per-bin 3e-3; keeping it below the per-bin target needs ε_l ≲ 7e-11 per T, or ≲ 7e-13 per location once 9.9e10 idle qubit-cycles are counted. A null circuit (the flavor-R antiparticle branch, a = ½ exactly) quadruples the first-result Δn queries: 0.119 yr for the first result, 0.347 yr with the scan. The fault budget counts T gates only; idle, Clifford and measurement faults are outside it.
 - **Physics of the schedule.**
   - The 2028 slope now uses 1.0 and 2.0/m_φ (ruling 2026-10-11), both in the chapter's exponential window; the expected decrement there (5e-3 at 1.2/m_φ, from the r23 count) is still the chapter author's to confirm.
   - The decrement 2.5e-3 rests on the stated assumption λ = 0.0853 m_φ for the critical bubble on the periodic 12×10 lattice at a m_φ = 1 (`bubble_saddle`), a tree-level saddle of the bare lattice energy. The second point's factor 2 is assumed. The rate is that of a coarse lattice model (correlation length one site); no continuum limit is taken.
-  - The campaign uses the 7 incident momentum bins the 15-site axis resolves (SR-ch8-1; ruling 3b set 8, which counted k_z = 0). The nucleation scan is over temperature alone (10 points at one Δθ_C; author ruling 2026-11-12, card RF3-ch8-M3), 0.33 yr against 3.3 yr for the earlier 100-point scan; if the Gibbs preparation were priced at the mixing band, the nucleation scan (7.8-50 yr), not the Δn arm, would set the campaign.
-- **First-result workspace.** The first-result walls assume the 30 bath ancillas serve as rotation workspace during the closed Δn circuits. Without them, F* is 3.1 and the first result takes 4.5 yr.
+  - The campaign uses the 7 incident momentum bins the 15-site axis resolves (SR-ch8-1; ruling 3b set 8, which counted k_z = 0). The nucleation scan is over temperature alone (10 points at one Δθ_C; author ruling 2026-11-12, card RF3-ch8-M3), 0.33 yr against 3.3 yr for the earlier 100-point scan; if the Gibbs preparation were priced at the mixing band, the nucleation scan (7.7-50 yr), not the Δn arm, would set the campaign.
+- **First-result workspace.** The first-result walls assume the 30 bath ancillas serve as rotation workspace during the closed Δn circuits. Without them, F* is 3.1 and the first result takes 0.115 yr, 11% longer.
 - **Sources still owed after the records of 2026-12-21 (section 4.8).** The 2028 T-depth is no longer among them: since 2026-12-22 it is the derived range (section 4.9). The lower end of the mixing band (3 sweeps) has none. The 7-qubit label register has none, and the 56 bins need 6. The 30 bath ancillas are an allocation, not a count. The mixing band was not redone for the nucleation lattice at a m_φ = 1.
 - **Boundaries.** c_T counts 2 links per site, as for periodic boundaries. The 15×8 cylinder is open along z and has 8 of 240 links fewer, so the 2033 count is slightly conservative (~1% of c_T).
 - **Not estimated:** the tensor-network cost of the classical comparator for the 2+1D quantum scalar.

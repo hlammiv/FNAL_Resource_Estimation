@@ -1579,8 +1579,9 @@ PHRASES = [
     r"Per-shot T & $3.7\times 10^{9}$--$1.9\times 10^{10}$ (window $+$ two ramps) \\",   # 2026-12-20: was 4.8e9--2.5e10   # t2e (2026-11-13): 2.6 -> 2.5e10   # MD1223-55 (2026-12-23): was $3.9\times 10^{9}$--$2.0\times
     # R16 sweep: the 2033 step breakdown moved from the box to the plug-in prose
     # E27 (2026-10-02): one machine, shots in series; the horizon gap is a cost reduction, not a machine count
-    r"First result & $\approx 240$ shots, $18$--$240$ d \\",   # 2026-12-20: was 13--103 d   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
-    r"Campaign & trend $+\,L_\parallel{=}4$ check: $1.8$--$1.9\times 10^{4}$ shots, $3.1$--$42$ yr, the high end $8.5\times$ the five-year window \\",   # 2026-12-20: was 2.3--18 yr, 3.7x   # MD1117-20b 2026-11-17: was '... $2.3$--$18$ yr on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview}), ...';   # t2e (2026-11-13): two trend energies   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 8.6x   # MD1223-55 (2026-12-23): was $3.2$--$43$ yr
+    r"First result & $\approx 240$ shots \\",   # MD1223-90-ch06-1 (2026-12-24): the walls moved to the Wall time row, pinned below   # 2026-12-20: was 13--103 d   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
+    r"Campaign & trend $+\,L_\parallel{=}4$ check: $1.8$--$1.9\times 10^{4}$ shots \\",
+    r"first result $18$--$240$ d; campaign $3.1$--$42$ yr, the high end $8.5\times$ the five-year window \\",   # MD1223-90-ch06-1 (2026-12-24): Wall time row   # 2026-12-20: was 2.3--18 yr, 3.7x   # MD1117-20b 2026-11-17: was '... $2.3$--$18$ yr on one machine at $1\,\mu$s per T gate (Ch.~\ref{ch:overview}), ...';   # t2e (2026-11-13): two trend energies   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 8.6x   # MD1223-55 (2026-12-23): was $3.2$--$43$ yr
     # cut pass 2026-10-06: the gap paragraph's one-machine sentence restated the campaign box row (pinned above) and is cut
     # requirements
     # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): the requirements row "Subroutine calls & $\sim 130$" (n_subroutine_calls = 128 stays pinned on the model above)
@@ -2124,8 +2125,8 @@ def test_pair_convention_and_baseline_2026_10_12(a, r33):
                      "shots.  Here $\\bar n_s$ counts $B+\\bar B$",   # VP2-ch6 2026-11-15 split
                      "$1.1$--$1.5$ for an assumed $b/\\bar n_s=0.002$--$0.04$, which is not included below.",   # re-pinned 2026-12-24 (markup card): was '... and not included below.'
                      # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "($6.0$--$6.3\\times 10^{3}$ shots each)"
-                     "so an assumed $25\\%$ change at $3\\sigma$ needs $5.9\\%$ points.", "First result & $\\approx 240$ shots, $18$--$240$ d",
-                     "$1.8$--$1.9\\times 10^{4}$ shots, $3.1$--$42$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):   # MD1223-55 (2026-12-23): was $3.2$--$43$ yr
+                     "so an assumed $25\\%$ change at $3\\sigma$ needs $5.9\\%$ points.", "First result & $\\approx 240$ shots", "first result $18$--$240$ d",   # MD1223-90-ch06-1 (2026-12-24): walls in the Wall time row
+                     "$1.8$--$1.9\\times 10^{4}$ shots", "campaign $3.1$--$42$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):   # MD1223-55 (2026-12-23): was $3.2$--$43$ yr
             assert frag in tex, frag
 
 

@@ -32,7 +32,9 @@ What the papers give, and what they do not:
   from the papers' tables so the split is explicit.
 - Fast Fourier transforms exist for 2T, 2O and Sigma(36x3) (arxiv_2408_00075), for Sigma(216x3)
   (arxiv_2611_08161) and, as the truncation of the latter, for Sigma(72x3) (card MD1223-55, 2026-12-23;
-  until then the entry was the estimate of arxiv_2511_17437 :905, 532 T + 448 rotations). Z3's U_FFT
+  until then the entry was the estimate of arxiv_2511_17437 :905, 532 T + 448 rotations) and Sigma(36x3)
+  (card MD1223-92, 2026-12-24: 669 T + 48 rotations, arxiv_2612_19261 Table XIII; the transform of
+  arxiv_2408_00075, 532 T + 102 rotations, stays as U_FFT_2408_00075 for that paper's closed form). Z3's U_FFT
   (4 T + 2 rotations) is an explicit circuit DERIVED HERE (Ch. 6 round E, 2026-09-29) on
   the published two-level structure of arxiv_2409_17349; `t_gates` carries its 4 exact T.
 - Not in any paper: a controlled/multiplexed group action; "190 T" (the figure
@@ -321,13 +323,30 @@ GROUPS: dict[str, Group] = {
             "U_Tr":  _pc(378, 8.05, 7, "arxiv_2405_05973 tab:tgatecost"),
             "U_phi": _pc(0, 294.4, 0, "arxiv_2405_05973 tab:tgatecost", "electric phase; 256 R_Z + 254 CNOT (:588)"),
             "U_F":   _pc(0, 185898, 0, "arxiv_2405_05973 tab:tgatecost", "naive; 30956 CNOT, 2666 R_X, 32806 R_Y, 55234 R_Z (:586)"),
-            "U_FFT": _pc(532, 117.3, 8, "arxiv_2408_00075 :835, tab:tgatecostbt", "T-width 8; 34 Toffoli + implied 102 R_Z"),
+            # Card MD1223-92 (2026-12-24, accepted option (a)): the transform is the recursive Sigma(216x3) transform cut
+            # after its V level (arxiv_2612_19261 Table XIII, footnote a; level costs arxiv_2611_08161 Table 9, qubit
+            # columns, T and R_Z): Delta(27) 9, 38; V^2 210, 2; V 450, 8. Sum 669 T + 48 R_Z = the printed 1110.6 + 55.2 log.
+            # TOFFOLI SPLIT, inferred from the level split recorded at the Sigma(72x3) entry below: Delta(27) 0 Toffolis
+            # + 9 T; V^2 30 + 0; V 62 + 16. Sum 92 Toffolis + 25 T, and 7 x 92 + 25 = 669. CLEAN ANCILLAS: 9, the printed
+            # value of the whole Sigma(216x3) transform (none is printed for the truncation, so an upper bound). Same
+            # 8-qubit encoding and subgroup chain as arxiv_2408_00075. The output agrees with the irrep basis up to a
+            # unitary on the multiplicity index and a phase, which the 256-rotation diagonal U_phi absorbs.
+            "U_FFT": _pc(669, 55.2, 9, "arxiv_2612_19261 Table XIII; arxiv_2611_08161 Table 9",
+                         "truncation of the recursive Sigma(216x3) transform: printed 1110.6 + 55.2 log2(1/eps); t_const = "
+                         "1110.6 - 48 x 9.2 = 669, 48 rotations. 92 Toffolis + 25 T (split inferred from the level "
+                         "circuits); 9 clean ancillas (upper bound). Flags are counted per sector without sharing, so the "
+                         "paper calls it an upper bound",
+                         t_gates=25),
+            # The transform of arxiv_2408_00075: 76 Toffolis (24 Delta(27) + 18 Delta(54) + 34 last level) + 102 R_Z.
+            "U_FFT_2408_00075": _pc(532, 117.3, 8, "arxiv_2408_00075 :835, tab:tgatecostbt",
+                                    "LEGACY: T-width 8; 76 Toffoli at 7 T + implied 102 R_Z; read by that paper's closed "
+                                    "form (c_t['I_fft']) and the comparison in Ch. 10 only"),
         },
         c_t={"KS":    lambda d, e: 2394 * (d - 1) + (371791 + 4.025 * d) * _log(e),     # :666-681
              "I":     lambda d, e: 9884 * d - 8414 + (744167 + 12.075 * d) * _log(e),
              "I_fft": lambda d, e: 9632 * d - 6034 + (1045.93 + 12.075 * d) * _log(e)},  # arxiv_2408_00075 tab:simcost
         benchmark={"I": 7.0e12, "KS": 3.5e12, "I_fft": 1.2e10},
-        dominant="U_F, 'over 99% ... regardless of Hamiltonian' (:682); 51% with the FFT",
+        dominant="U_F, 'over 99% ... regardless of Hamiltonian' (:682); 51% with the FFT of arxiv_2408_00075",
         used_by=("Ch10 2028", "Ch10 2033"),
         note="LINK-WIDTH: chapter 7 (ceil log2), compiled 8. Toffoli 7 T; C^nNOT = 2ceil(log2 n)-1; R_Z 1.15 log2 average; fiducial eps 1e-8 (:664).",
     ),

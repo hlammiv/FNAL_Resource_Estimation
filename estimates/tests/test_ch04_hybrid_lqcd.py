@@ -609,7 +609,7 @@ def test_2033_per_shot_t():
     assert "$\\lesssim 4.7\\times 10^{-10}$ ($3.7\\times 10^{-10}$ for the Banks--Casher demonstration) if shots with a fault do not count as successes, else $3\\times 10^{-13}$ \\\\" in TEX   # re-pinned 2026-12-24 (markup card): was 'if faulty shots fail'   # re-pinned 2026-12-23 (markup card): was 'the Banks--Casher row'   # MD1117-9 2026-11-17: was '...row; 0.1 expected faults per shot)'
     # E29 verifier: the box eps_l covers the Banks-Casher row at d = 640 (INSTANCE_ROWS value)
     assert round(0.1 / I33["bc_t_per_shot"][1], 11) == 3.7e-10
-    assert "on a coarser $a\\!\\approx\\!0.15\\,$fm ensemble of the same $8^3{\\times}16$ size, five-configuration mean to $30\\%$:" in TEX   # R5-ch04-K01 (2026-12-23): was "five configurations at"   # MD1117-13 2026-11-17: was 'at $a\\!\\approx\\!0.15\\,$fm, five ...'
+    assert "On a coarser $a\\approx 0.15\\,$fm ensemble of the same $8^3{\\times}16$ size, the continuum" in TEX and "A five-configuration mean to $30\\%$ takes" in TEX   # MD1223-90-ch04-2 (2026-12-24): the demonstration left the result rows for the prose   # R5-ch04-K01 (2026-12-23): was "five configurations at"   # MD1117-13 2026-11-17: was 'at $a\\!\\approx\\!0.15\\,$fm, five ...'
     # E29 item 7: one round of amplitude amplification (k=1) = 3 QET applications per shot
     aa = 3 * R33.hard_ops[0]
     assert aa <= A.t_cap_2033.lo and round(aa, -7) == 6.4e8 and round(0.1 / aa, 11) == 1.6e-10
@@ -701,8 +701,9 @@ def test_2033_p_readout_two_tiers():
               "between the free-field $0.0275$ and the $0.098$ we compute on quenched $\\beta=5.85$ links",   # R4-ch04-N10-F2
               # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "would need $4.3\\times 10^{6}$--$3.7\\times 10^{7}$ shots"
               "A Hadamard test of the same trace would need $260$--$910\\times$ more shots for $30\\%$ on one configuration.",
-              "$0.77$--$2.7\\times 10^{5}$ shots, $1.6$--$5.8\\times 10^{13}$ T;",   # re-pinned 2026-11-12 (batch 6): 'T-gates' -> 'T gates' here and in the next two pins
-              "$2.4$--$8.6\\times 10^{12}$ T;", "$am\\!\\approx\\!0.04$"):   # MD1117-9 2026-11-17: was '... T gates' in both rows
+              "$0.77$--$2.7\\times 10^{5}$ shots, $1.6$--$5.8\\times 10^{13}$ T \\\\",   # MD1223-90-ch04-2 (2026-12-24): the walls moved to the Wall time row, was "... T;" here and in the next pin
+                # re-pinned 2026-11-12 (batch 6): 'T-gates' -> 'T gates' here and in the next two pins
+              "$2.4$--$8.6\\times 10^{12}$ T \\\\", "$am\\!\\approx\\!0.04$"):   # MD1117-9 2026-11-17: was '... T gates' in both rows
         assert s in TEX, s
 
 
@@ -736,7 +737,7 @@ def test_2033_depth_factories_and_walls():
     for k in ("f_star", "floor_wall_s", "factories_for_1yr"):
         assert I33[k] == dx[k]
     assert near(I33["floor_wall_s"][1], I33["wall_campaign_s"][1] - s2[1] * 1e-4, 1e-9)
-    for s in ("\\textbf{Wall time} & $530\\,$s per shot \\\\", "$70$--$249\\,$d \\\\", "$1.3$--$4.6$ yr \\\\",   # R4-ch04-N10-F2: were 86--249 d, 1.6--4.6 yr. RV1118-4d: were 530--2100 s, 86 d--2.7 yr, 1.6--18 yr
+    for s in ("\\textbf{Wall time} & $530\\,$s per shot; first result $70$--$249\\,$d, campaign $1.3$--$4.6$ yr \\\\",   # MD1223-90-ch04-2 (2026-12-24): one Wall time row, was three pins on three rows   # R4-ch04-N10-F2: were 86--249 d, 1.6--4.6 yr. RV1118-4d: were 530--2100 s, 86 d--2.7 yr, 1.6--18 yr
               "at $F^*=4$, for which a shot takes $530\\,$s"):   # re-pinned 2026-12-23 (markup card): was 'instead of $213\,$s'
     # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): the $213\,$s baseline; wall_per_shot_baseline_s stays pinned above
         assert s in TEX, s
@@ -763,8 +764,8 @@ def test_2033_banks_casher_demonstration():
     assert round(I33["bc_wall_band_days"][0]) == 29 and round(I33["bc_wall_band_days"][1]) == 272
     rows = m.INSTANCE_ROWS(A, "2033", R33)
     assert rows[1][2] == t and "Banks-Casher" in rows[1][0]
-    assert ("$1.8$--$2.7\\times 10^{8}$ T per shot, $1.1$--$1.7\\times 10^{4}$ shots; $58$--$136\\,$d "   # MD1117-9 2026-11-17: was 'T gates per shot'
-            "($29$--$272\\,$d within the $2\\times$ on $P$)") in TEX
+    assert ("takes $1.1$--$1.7\\times 10^{4}$ shots at $1.8$--$2.7\\times 10^{8}$ T each, or $58$--$136\\,$d "   # MD1223-90-ch04-2 (2026-12-24): prose, was the row '$1.8$--$2.7e8$ T per shot, $1.1$--$1.7e4$ shots; $58$--$136$ d ($29$--$272$ d within the $2x$ on $P$)'
+            "($29$--$272\\,$d within that band)") in TEX
     assert "four tastes give 18--27 modes below $\\Lambda$" in TEX and "$\\sin(\\pi/16)=0.195$" in TEX
     assert abs(math.sin(math.pi / 16) - 0.195) < 5e-4
 

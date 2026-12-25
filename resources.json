@@ -759,12 +759,12 @@
     176
    ],
    "t": [
-    243917.43013178126,
-    243917.43013178126
+    227745.42840488852,
+    227745.42840488852
    ],
    "codesign": false,
    "src": "app07:2028 box ('~180' rounds 176; 'Per-shot T >~4.0e5': one Trotter step, a lower bound, 4.0x the cap; gauge 1.0e5 (E20 full fit) + hops 3.0e5 (share='link' + undo, E21) + mass 1.9e2 = 399,957 at the R-TOL eps_rot 9.6e-4, r19); rel_tol 0.10",
-   "note": "one Trotter step (lower bound on the executed ramp), 2.4x the cap; gauge terms compiled (full fit), hops from the arXiv:2612.19261 counts (squish per field) and an estimated frame undo"
+   "note": "one Trotter step (lower bound on the executed ramp), 2.3x the cap; gauge terms compiled (full fit), hops from the arXiv:2612.19261 counts (squish per field) and an estimated frame undo"
   },
   {
    "ch": 10,
@@ -775,8 +775,8 @@
     1014
    ],
    "t": [
-    2278261378.0825343,
-    6482527513.535422
+    2202410283.515969,
+    6264168413.984868
    ],
    "codesign": false,
    "src": "app07:2033 box ('~500-1000' rounds 514-1014; '3.0e9-8.6e9' since RV1118-10c (2026-11-18, on the CIRC1118-1 recost): the degree per grid T from the mass-term bound, 33 (200 MeV, 2 c_step) to 46 (100 MeV, 4 c_step); was '2.7e9-5.5e9' at the assumed beta||H|| = 1e2: the QSVT/TPQ thermal state, author ruling 2026-10-05, Ch. 9's construction: 17 filter calls of degree 30, 2-4 c_step per query, 2.7726e9-5.6340e9; conditional on the reference state; was '8.4e13-4.4e14', the priced Chen-Kastoryano-Gilyen sampler, open item 1(a) 2026-10-04; before F2 '>~5.5e9'); rel_tol 0.10",

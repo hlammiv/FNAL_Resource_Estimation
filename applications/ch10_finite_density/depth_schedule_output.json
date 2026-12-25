@@ -23,8 +23,8 @@
  },
  "2028": {
   "model_f_star": [
-   2.1730652495886567,
-   4.439071859803977
+   2.076508387050577,
+   4.326237131087263
   ],
   "archived": {
    "t_rot_reference": 20.732749225446742,
@@ -59,19 +59,19 @@
   },
   "ends": {
    "shot": {
-    "eps_rot": 0.00112055808725882,
+    "eps_rot": 0.0011867816581938534,
     "steps": 1,
-    "t_per_shot": 243917.43013178126,
+    "t_per_shot": 227745.42840488852,
     "model_t_depth": [
-     54947.84446732348,
-     112245.79205707368
+     52642.84446369492,
+     109677.10500238946
     ],
     "model_f_star": [
-     2.1730652495886567,
-     4.439071859803977
+     2.076508387050577,
+     4.326237131087263
     ],
     "step": {
-     "t_rot": 20.471801874909755,
+     "t_rot": 20.376539211956125,
      "plaquette_classes": 2,
      "hop_matchings": 4,
      "hops_per_matching": 2,
@@ -82,16 +82,16 @@
      "hops_at_once_packed": 1,
      "hop_rounds_packed": 8,
      "layers": {
-      "electric": 9569.028862458486,
-      "plaquette_chain": 563.3026131243682,
-      "hop_serial": 12688.52679557708,
-      "hop_packed": 5526.283346858305,
-      "mass": 41.94360374981951
+      "electric": 7406.541802608556,
+      "plaquette_chain": 562.6357744836929,
+      "hop_serial": 12637.942321548702,
+      "hop_packed": 5508.659754211883,
+      "mass": 41.75307842391225
      },
      "pieces_constant_and_rotations": {
       "electric": [
-       152.0,
-       460.0
+       234.0,
+       352.0
       ],
       "plaquette": [
        420.0,
@@ -110,52 +110,52 @@
        2
       ]
      },
-     "serial": 180481.4301317813,
-     "link_parallel": 112245.79205707368,
-     "link_parallel_packed_hop": 54947.84446732348,
-     "link_parallel_all_matchings": 61491.68487476536,
+     "serial": 162773.4284048885,
+     "link_parallel": 109677.10500238946,
+     "link_parallel_packed_hop": 52642.84446369492,
+     "link_parallel_all_matchings": 59125.33571619466,
      "ancilla_for_all_matchings": 152
     },
     "schedules": {
      "serial": {
-      "t_depth": 180481.4301317813,
-      "f_star": 1.351482143917417,
+      "t_depth": 162773.4284048885,
+      "f_star": 1.3991560578203608,
       "model_depth_over_this": [
-       0.3044515129739523,
-       0.6219243274785428
+       0.32341178151478883,
+       0.6738022666056691
       ],
-      "wall_per_shot_s_if_used": 1.8413144998605229,
-      "wall_per_shot_s_model": 1.1451960895694968
+      "wall_per_shot_s_if_used": 1.6634931225926928,
+      "wall_per_shot_s_model": 1.120898056259238
      },
      "link_parallel": {
-      "t_depth": 112245.79205707368,
-      "f_star": 2.1730652495886567,
+      "t_depth": 109677.10500238946,
+      "f_star": 2.076508387050577,
       "model_depth_over_this": [
-       0.4895314422066185,
+       0.4799802516901593,
        1.0
       ],
-      "wall_per_shot_s_if_used": 1.1451960895694968,
-      "wall_per_shot_s_model": 1.1451960895694968
+      "wall_per_shot_s_if_used": 1.120898056259238,
+      "wall_per_shot_s_model": 1.120898056259238
      },
      "link_parallel_packed_hop": {
-      "t_depth": 54947.84446732348,
-      "f_star": 4.439071859803977,
+      "t_depth": 52642.84446369492,
+      "f_star": 4.326237131087263,
       "model_depth_over_this": [
        1.0,
-       2.042769705439934
+       2.083419050010266
       ],
-      "wall_per_shot_s_if_used": 0.5606605401921151,
-      "wall_per_shot_s_model": 1.1451960895694968
+      "wall_per_shot_s_if_used": 0.5380609331371504,
+      "wall_per_shot_s_model": 1.120898056259238
      },
      "link_parallel_all_matchings": {
-      "t_depth": 61491.68487476536,
-      "f_star": 3.966673390533146,
+      "t_depth": 59125.33571619466,
+      "f_star": 3.8519092643817014,
       "model_depth_over_this": [
-       0.8935817026193194,
-       1.8253816314461815
+       0.8903601785262394,
+       1.8549933573121087
       ],
-      "wall_per_shot_s_if_used": 0.6274187315149437,
-      "wall_per_shot_s_model": 1.1451960895694968
+      "wall_per_shot_s_if_used": 0.6043059675530472,
+      "wall_per_shot_s_model": 1.120898056259238
      }
     }
    }
@@ -163,8 +163,8 @@
  },
  "2033": {
   "model_f_star": [
-   17.430231970145282,
-   30.722625169473318
+   17.29792201225315,
+   31.105337590169583
   ],
   "archived": {
    "t_rot_reference": 28.64702924260332,
@@ -199,19 +199,19 @@
   },
   "ends": {
    "low": {
-    "eps_rot": 1.3434630677562753e-05,
+    "eps_rot": 1.3801742070816017e-05,
     "steps": 1122,
-    "t_per_shot": 2278261378.0825343,
+    "t_per_shot": 2202410283.515969,
     "model_t_depth": [
-     74155817.26871,
-     130707461.72424833
+     70804898.90622535,
+     127322246.10307933
     ],
     "model_f_star": [
-     17.430231970145282,
-     30.72262516947332
+     17.29792201225315,
+     31.105337590169583
     ],
     "step": {
-     "t_rot": 27.811236384609675,
+     "t_rot": 27.766508612022854,
      "plaquette_classes": 4,
      "hop_matchings": 6,
      "hops_per_matching": 4,
@@ -222,16 +222,16 @@
      "hops_at_once_packed": 3,
      "hop_rounds_packed": 12,
      "layers": {
-      "electric": 12945.16873692045,
-      "plaquette_chain": 614.6786546922677,
-      "hop_serial": 49650.05461514477,
-      "hop_packed": 4214.200038230261,
-      "mass": 118.2449455384387
+      "electric": 10007.811031432044,
+      "plaquette_chain": 614.36556028416,
+      "hop_serial": 49578.98218450431,
+      "hop_packed": 4210.219266470034,
+      "mass": 118.06603444809141
      },
      "pieces_constant_and_rotations": {
       "electric": [
-       152.0,
-       460.0
+       234.0,
+       352.0
       ],
       "plaquette": [
        420.0,
@@ -250,69 +250,69 @@
        4
       ]
      },
-     "serial": 1517983.6077264873,
-     "link_parallel": 313422.45599209657,
-     "link_parallel_packed_hop": 66092.5287599911,
-     "link_parallel_all_matchings": 313422.45599209657,
+     "serial": 1445772.3389048772,
+     "link_parallel": 310057.23241404264,
+     "link_parallel_packed_hop": 63105.97050465718,
+     "link_parallel_all_matchings": 310057.23241404264,
      "ancilla_for_all_matchings": 304
     },
     "schedules": {
      "serial": {
-      "t_depth": 1703177607.8691187,
-      "f_star": 1.3376534352943468,
+      "t_depth": 1622156564.2512722,
+      "f_star": 1.3577051266518902,
       "model_depth_over_this": [
-       0.04353968542452123,
-       0.07674329507406992
+       0.04364862212847272,
+       0.07848949288187025
       ],
-      "wall_per_shot_s_if_used": 17350.3903511347,
-      "wall_per_shot_s_model": 2278.2614780825343
+      "wall_per_shot_s_if_used": 16537.00068018837,
+      "wall_per_shot_s_model": 2202.410383515969
      },
      "link_parallel": {
-      "t_depth": 351659995.62313235,
-      "f_star": 6.478591271223542,
+      "t_depth": 347884214.7685558,
+      "f_star": 6.33087156593527,
       "model_depth_over_this": [
-       0.2108736227938234,
-       0.37168703677152165
+       0.20353007092699277,
+       0.3659902941781525
       ],
-      "wall_per_shot_s_if_used": 3582.3852438531453,
-      "wall_per_shot_s_model": 2278.2614780825343
+      "wall_per_shot_s_if_used": 3546.489747330273,
+      "wall_per_shot_s_model": 2202.410383515969
      },
      "link_parallel_packed_hop": {
-      "t_depth": 74155817.26871,
-      "f_star": 30.72262516947332,
+      "t_depth": 70804898.90622535,
+      "f_star": 31.105337590169583,
       "model_depth_over_this": [
        1.0,
-       1.7626056395632264
+       1.7982123845936997
       ],
-      "wall_per_shot_s_if_used": 2278.2614780825343,
-      "wall_per_shot_s_model": 2278.2614780825343
+      "wall_per_shot_s_if_used": 2202.410383515969,
+      "wall_per_shot_s_model": 2202.410383515969
      },
      "link_parallel_all_matchings": {
-      "t_depth": 351659995.62313235,
-      "f_star": 6.478591271223542,
+      "t_depth": 347884214.7685558,
+      "f_star": 6.33087156593527,
       "model_depth_over_this": [
-       0.2108736227938234,
-       0.37168703677152165
+       0.20353007092699277,
+       0.3659902941781525
       ],
-      "wall_per_shot_s_if_used": 3582.3852438531453,
-      "wall_per_shot_s_model": 2278.2614780825343
+      "wall_per_shot_s_if_used": 3546.489747330273,
+      "wall_per_shot_s_model": 2202.410383515969
      }
     }
    },
    "high": {
-    "eps_rot": 8.046392828544233e-06,
+    "eps_rot": 8.266279688422941e-06,
     "steps": 3128,
-    "t_per_shot": 6482527513.535422,
+    "t_per_shot": 6264168413.984868,
     "model_t_depth": [
-     211001744.73295352,
-     371912865.2239841
+     201385643.0854032,
+     362134157.4755386
     ],
     "model_f_star": [
-     17.430231970145286,
-     30.72262516947332
+     17.29792201225315,
+     31.105337590169587
     ],
     "step": {
-     "t_rot": 28.661710356107953,
+     "t_rot": 28.61697995010995,
      "plaquette_classes": 4,
      "hop_matchings": 6,
      "hops_per_matching": 4,
@@ -323,16 +323,16 @@
      "hops_at_once_packed": 1,
      "hop_rounds_packed": 24,
      "layers": {
-      "electric": 13336.386763809658,
-      "plaquette_chain": 620.6319724927557,
-      "hop_serial": 51001.45775585554,
-      "hop_packed": 4289.892221693608,
-      "mass": 121.64684142443181
+      "electric": 10307.176942438702,
+      "plaquette_chain": 620.3188596507696,
+      "hop_serial": 50930.38114072471,
+      "hop_packed": 4285.911215559785,
+      "mass": 121.4679198004398
      },
      "pieces_constant_and_rotations": {
       "electric": [
-       152.0,
-       460.0
+       234.0,
+       352.0
       ],
       "plaquette": [
        420.0,
@@ -351,52 +351,52 @@
        4
       ]
      },
-     "serial": 1559976.6105431863,
-     "link_parallel": 627958.0545654716,
-     "link_parallel_packed_hop": 118897.9748158517,
-     "link_parallel_all_matchings": 321949.3080303383,
+     "serial": 1485560.7899859438,
+     "link_parallel": 624074.4939895389,
+     "link_parallel_packed_hop": 115771.78947427706,
+     "link_parallel_all_matchings": 318492.2071451905,
      "ancilla_for_all_matchings": 304
     },
     "schedules": {
      "serial": {
-      "t_depth": 4879606837.779087,
-      "f_star": 1.3284938170317615,
+      "t_depth": 4646834151.076033,
+      "f_star": 1.3480507826031023,
       "model_depth_over_this": [
-       0.043241546244940754,
-       0.07621779327476662
+       0.04333824632815222,
+       0.07793137127385576
       ],
-      "wall_per_shot_s_if_used": 49689.17761572246,
-      "wall_per_shot_s_model": 6482.5276135354225
+      "wall_per_shot_s_if_used": 47352.704383828954,
+      "wall_per_shot_s_model": 6264.168513984868
      },
      "link_parallel": {
-      "t_depth": 1964252794.6807952,
-      "f_star": 3.300251134217619,
+      "t_depth": 1952105017.1992776,
+      "f_star": 3.2089300313218754,
       "model_depth_over_this": [
-       0.10742087031992376,
-       0.1893406318326876
+       0.10316332436578388,
+       0.18550956751040956
       ],
-      "wall_per_shot_s_if_used": 20002.04310170027,
-      "wall_per_shot_s_model": 6482.5276135354225
+      "wall_per_shot_s_if_used": 19892.565361665558,
+      "wall_per_shot_s_model": 6264.168513984868
      },
      "link_parallel_packed_hop": {
-      "t_depth": 371912865.2239841,
-      "f_star": 17.430231970145286,
+      "t_depth": 362134157.4755386,
+      "f_star": 17.29792201225315,
       "model_depth_over_this": [
-       0.5673418815610961,
+       0.5561078371874003,
        1.0
       ],
-      "wall_per_shot_s_if_used": 6482.5276135354225,
-      "wall_per_shot_s_model": 6482.5276135354225
+      "wall_per_shot_s_if_used": 6264.168513984868,
+      "wall_per_shot_s_model": 6264.168513984868
      },
      "link_parallel_all_matchings": {
-      "t_depth": 1007057435.5188982,
-      "f_star": 6.4370981087044195,
+      "t_depth": 996243623.9501559,
+      "f_star": 6.287787709141994,
       "model_depth_over_this": [
-       0.20952304932263607,
-       0.36930650835456236
+       0.20214497563045777,
+       0.3634995986620808
       ],
-      "wall_per_shot_s_if_used": 10254.895083465919,
-      "wall_per_shot_s_model": 6482.5276135354225
+      "wall_per_shot_s_if_used": 10152.036558765782,
+      "wall_per_shot_s_model": 6264.168513984868
      }
     }
    }

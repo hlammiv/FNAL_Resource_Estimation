@@ -18,19 +18,19 @@ Since card MD1223-08-N (2026-12-23) the 2033 target has a T-depth from a layer s
 (`ladder_depth`, record `ladder_2033/layer_schedule.py`): D_T = 0.76-0.99e8, F* = 7.8-10, shot 17-25 min, first result
 11-16 h, campaign 22-32 d (was 8.5 h and 16.9 d as serial T-counts). Nothing is compiled.
 
-Model: `estimates/ch09_chiral_gauge.py`. Tests: `estimates/tests/test_ch09_chiral_gauge.py`. Chapter text: `applications/app06_chiral_gauge.tex` in the paper source (not in this repository).
+Model: `estimates/ch09_chiral_gauge.py`. Tests: `estimates/tests/test_ch09_chiral_gauge.py` (the headline instances) and `estimates/tests/test_ch09_records.py` (the retired instances documented below). Chapter text: `applications/app06_chiral_gauge.tex` in the paper source (not in this repository).
 
-Every number below was produced by the model as it stands, through `python -m estimates --chapter ch09`, `resources.json`, `model(Assumptions(), era)` or a direct call of one of the model's functions (named where used). Where a number is pinned by a test, the test is named.
+The numbers of sections 1 to 7 are those of the retired instances, evaluated by the current model with `instance_2028 = "domain_wall"` and `instance_2033 = "su2_higgs"`. The headline instances are named where they appear. Every number comes from `python -m estimates --chapter ch09`, `resources.json`, `model(Assumptions(), era)` or a direct call of one of the model's functions (named where used). Where a number is pinned by a test, the test is named.
 
 ## 1. What is estimated
 
-The chapter has three instances (2028, the 2033 method test, and the 2033 rate instance in pure SU(2) on 4^3 with 2T at beta_L = 3: `sph_rate_point`, `SPH3D_CLASSICAL`, classical inputs in `sph3d/`) and no co-design row (`model(a, era)` raises for any era other than `2028` and `2033`).
+The retired chapter had three instances (2028, the 2033 method test, and the 2033 rate instance in pure SU(2) on 4^3 with 2T at beta_L = 3: `sph_rate_point`, `SPH3D_CLASSICAL`, classical inputs in `sph3d/`) and no co-design row (`model(a, era)` raises for any era other than `2028` and `2033`).
 
-**2028 benchmark: 1+1D domain-wall fermions with a Z3 gauge field.** One Dirac flavor, three colors, L = 8 sites, fifth-direction extent L5 = 4, gauge group Z3 inside SU(3) at 2 qubits per link. The state is prepared by an adiabatic ramp of 20 Trotter steps, and one probe step follows. The observable is the chiral condensate ⟨ψ̄ψ⟩ and its residual-mass scaling in L5, compared with a classical Z3 domain-wall calculation at the same L5. The benchmark exercises the register layout and the fifth-direction hopping. It does not exercise the overlap sign function, non-Abelian digitization, the Higgs sector or thermal-state preparation. The first result is L5 = 4 at 30%; the campaign is L5 = 2, 3, 4 at 10%.
+**2028 record (retired 2026-11-21): 1+1D domain-wall fermions with a Z3 gauge field.** One Dirac flavor, three colors, L = 8 sites, fifth-direction extent L5 = 4, gauge group Z3 inside SU(3) at 2 qubits per link. The state is prepared by an adiabatic ramp of 20 Trotter steps, and one probe step follows. The observable is the chiral condensate ⟨ψ̄ψ⟩ and its residual-mass scaling in L5, compared with a classical Z3 domain-wall calculation at the same L5. The benchmark exercises the register layout and the fifth-direction hopping. It does not exercise the overlap sign function, non-Abelian digitization, the Higgs sector or thermal-state preparation. The first result is L5 = 4 at 30%; the campaign is L5 = 2, 3, 4 at 10%.
 
-**2033 target: SU(2)-Higgs with overlap fermions on a 3^3 spatial lattice.** SU(2) is digitized to the binary octahedral group 2O (48 elements, 6 qubits per link). One Dirac flavor of overlap fermions (an SU(2) doublet), two gauge-singlet Dirac fields χ_b (the mass partners the projected Yukawa needs, since three SU(2) doublets contain no singlet), a Higgs field Φ = ρU with the radial mode on N_ρ = 16 levels, and a Ginsparg-Wilson-projected Yukawa ψ̄Φχ + h.c. The singlets hop on the free Wilson kernel H_W[1] inside the same block encoding (a species qubit gates the link read), so the single-particle modes are Q = 432 (216 doublet + 216 singlet; `fermion_content_2033`, 2026-11-06). The Hamiltonian is ψ†h_ov[U]ψ with h_ov = γ⁰ + sgn(H_W[U]); the sign function is a quantum-signal-processing (QSP) polynomial of the single-particle Wilson kernel, lifted to Fock space by the construction of arXiv:2607.28524. A thermal state at T a = 0.5 is prepared by a quantum-singular-value-transformation (QSVT) filter on a reference state and evolved to t = 10a. The observable is a method test: the early-time growth of the full ⟨(ΔN_CS)²⟩ (background included) at t = 5a and 10a at one temperature to 30%, compared with the free-field value and with classical real-time simulation. The campaign adds the condensate at 4-8 temperatures to 10%. No sphaleron rate is claimed at 3^3.
+**2033 record (retired 2026-11-21): SU(2)-Higgs with overlap fermions on a 3^3 spatial lattice.** SU(2) is digitized to the binary octahedral group 2O (48 elements, 6 qubits per link). One Dirac flavor of overlap fermions (an SU(2) doublet), two gauge-singlet Dirac fields χ_b (the mass partners the projected Yukawa needs, since three SU(2) doublets contain no singlet), a Higgs field Φ = ρU with the radial mode on N_ρ = 16 levels, and a Ginsparg-Wilson-projected Yukawa ψ̄Φχ + h.c. The singlets hop on the free Wilson kernel H_W[1] inside the same block encoding (a species qubit gates the link read), so the single-particle modes are Q = 432 (216 doublet + 216 singlet; `fermion_content_2033`, 2026-11-06). The Hamiltonian is ψ†h_ov[U]ψ with h_ov = γ⁰ + sgn(H_W[U]); the sign function is a quantum-signal-processing (QSP) polynomial of the single-particle Wilson kernel, lifted to Fock space by the construction of arXiv:2607.28524. A thermal state at T a = 0.5 is prepared by a quantum-singular-value-transformation (QSVT) filter on a reference state and evolved to t = 10a. The observable is a method test: the early-time growth of the full ⟨(ΔN_CS)²⟩ (background included) at t = 5a and 10a at one temperature to 30%, compared with the free-field value and with classical real-time simulation. The campaign adds the condensate at 4-8 temperatures to 10%. No sphaleron rate is claimed at 3^3.
 
-Headlines (`resources.json`): 2028, 250 logical qubits (LQ) and 2.690e5-2.885e5 T per shot; 2033, 1235 logical qubits and 4.147e10 T per shot.
+Headlines (`resources.json`): 2028, 202 logical qubits (LQ) and 7.45e4-8.43e4 T per shot; 2033, 833 logical qubits and 7.690e8 T per shot. The records: 250 LQ and 2.690e5-2.885e5 T, and 1235 LQ and 4.356e10 T.
 
 ## 2. How to run
 
@@ -45,7 +45,7 @@ python applications/ch09_chiral_gauge/dump_assumptions.py   # the table in secti
 
 `--chapter ch09` recomputes the model and writes nothing. It prints:
 
-- the 222 assumption fields with value, provenance and source;
+- the 286 assumption fields with value, provenance and source;
 - the two rows this chapter writes to `resources.json`;
 - for each era, the headline against the printed box, shots, wall time, ε_l, and the depth and factory exports;
 - the primitive breakdown (count × T each = T total, with its circuit status);
@@ -53,15 +53,15 @@ python applications/ch09_chiral_gauge/dump_assumptions.py   # the table in secti
 
 The 2033 model computes free-field backgrounds with `numpy` and takes a few seconds.
 
-The test file has 89 tests: 85 pass and 4 skip here (`test_r23_no_machine_count`, `test_r25_chapter_prints_the_model`, `test_utility_box_has_no_dollar_figure`, `test_chapter_open_prints`), because they read the chapter's `.tex` from `../applications/` (the repository's parent directory, `conftest.PAPER_ROOT`); with the paper source there, all four pass. `estimates/tests/test_rhop.py` (26 tests) also concerns this chapter: it pins the Z3 spatial-hop rule `groups.rhop_link` priced in the 2028 step and checks that the Hamming-weight-phasing helpers of this module agree with `common.py` for k = 1-256. `test_fermion_primitives.py` covers `groups.hop_link_cost`, which this chapter uses only in a consistency check of the Z3 hop (lines 1611-1613) and in the second-quantized comparison of section 4.3.
+The two test files have 136 tests: 127 pass and 9 skip here, because the 9 read the chapter's `.tex` from `../applications/` (the repository's parent directory, `conftest.PAPER_ROOT`). With the paper source there, all 136 pass. `estimates/tests/test_rhop.py` (26 tests) also concerns this chapter: it pins the Z3 spatial-hop rule `groups.rhop_link` priced in the 2028 step and checks that the Hamming-weight-phasing helpers of this module agree with `common.py` for k = 1-256. `test_fermion_primitives.py` covers `groups.hop_link_cost`, which this chapter uses only in a consistency check of the Z3 hop (lines 2209-2211) and in the second-quantized comparison of section 4.3.
 
 ## 3. Assumptions
 
-The table is printed by `dump_assumptions.py` from `Assumptions()` (lines 921-1510 of the model). Name, value and provenance are the code's. Sources and notes are quoted from the code, whitespace collapsed, notes cut at 150 characters (the full text is in the model). Notes use the code's own labels for report-wide conventions (R-TOL for the synthesis tolerance, R3 for the fault budget, R5 for 7 T per Toffoli, and so on); the conventions themselves are summarized in the top-level README.
+The table is printed by `dump_assumptions.py` from `Assumptions()` (lines 1303-2059 of the model). Name, value and provenance are the code's. Sources and notes are quoted from the code, whitespace collapsed, notes cut at 150 characters (the full text is in the model). Notes use the code's own labels for report-wide conventions (R-TOL for the synthesis tolerance, R3 for the fault budget, R5 for 7 T per Toffoli, and so on); the conventions themselves are summarized in the top-level README.
 
 Rows are grouped by instance and by role. *Inputs* are the fields the code does not mark otherwise. Most feed the headline; perturbing each by 20% shows that some feed only the comparisons and sensitivities of section 4.4. These are: the two envelopes, the 1+1D overlap comparison (`kappa_1p1d_*`, `delta_1p1d_a`, `sgn_T_1p1d_*`, `n_sgn_gs_prep`), the worst-case Trotter bound (`casimir_max_2O`, `hop_n_spin`), the Chern-Simons readout and unit checks (`ncs_e_max`, `ncs_b_max`, `tc_ew_gev`, `mr_rate_*`), the thermal-route alternatives (`haar_*`, `gibbs_*`), and `m0_wilson`, `L5_backup`, `kappa_physical`, `dt_empirical_fm`, `shots_2033`, `campaign_yr`, `lever_eps_obs`, `fpaa_reflection_ancilla`, `lcu_strings_per_bilinear`, `hop_mcx`. *Printed figures* are fields named `*_stated`: numbers the chapter prints, which the tests compare with the model's own value (their notes give the printed text and the model value it rounds). *Comparison records* are fields whose source or note carries the code's record marker: inputs of alternative constructions the model evaluates so that their costs can be compared. Perturbing each of them leaves every headline (qubits, T, shots, wall, ε_l) unchanged.
 
-223 fields: Cited 31, Assumed 68, Stated-not-derived 124.
+286 fields: Cited 37, Assumed 88, Stated-not-derived 161.
 
 #### Shared by both instances: inputs (9)
 
@@ -84,7 +84,7 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `t_per_rot` | 30 | Cited | bocharovRoettelerSvore2015,campbell2017 | RETIRED (R-TOL 2026-09-29): app06:108 was '~30 T-gates per rotation (~25 from the fit, rounded up)' at eps_gs ~ 1e-4; record only |
 | `eps_rot` | 1e-04 | Assumed | - | RETIRED (R-TOL 2026-09-29): app06:108 was 'eps_gs ~ 1e-4'; record only |
 
-#### 2028 benchmark (1+1D Z3 domain wall): inputs (26)
+#### 2028 benchmark (1+1D Z3 domain wall): inputs (27)
 
 | name | value | provenance | source | note |
 |---|---|---|---|---|
@@ -114,6 +114,7 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `n_sgn_gs_prep` | 10 | Stated-not-derived | app06 algorithm requirements | 'ground-state preparation needs at least O(10) of them' (a floor under the lifted normalization 2Q = 96) |
 | `spatial_concurrency_2028` | 3 | Assumed | - | r25 R10, DERIVED HERE: three spatial-hop phasing groups per slot on mutually non-adjacent links (disjoint sites, commuting strings); 3 x 10 adders fit ... |
 | `L5_campaign_2028` | (2, 4) | Assumed | - | shot audit (r25): residual-mass scaling needs at least three L5 values; the 2028 campaign is L5 = 2, 3, 4 at the box's 1125 shots each |
+| `instance_2028` | inflow | Assumed | - | CH91120-B rev 2 (H. Lamm, 2026-11-20): the 2028 benchmark is the slab anomaly-inflow test; 'domain_wall' returns the retired 1+1D Z3 record |
 
 #### 2028 benchmark (1+1D Z3 domain wall): printed figures (23)
 
@@ -151,7 +152,7 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `hop_synthesis_legacy` | rus-slope | Cited | TRACKED_CHANGES.md 'RULING, R-HOP report-wide' (H. Lamm 2026-09-29) | RETIRED by r17 ruling (e): R-HOP's slope-only price, kept so the 2.0e5 record stays reproducible |
 | `c_be_1p1d_sq_stated` | 2200.0 | Stated-not-derived | app06 (r21) | RECORD (second-quantized pricing, r21 e): 'c_be ~ 2.2e3 T per query' (240 Toffolis + 25 rotations) |
 
-#### 2033 target (3D 2O overlap + Higgs): inputs (72)
+#### 2033 target (3D 2O overlap + Higgs): inputs (132)
 
 | name | value | provenance | source | note |
 |---|---|---|---|---|
@@ -190,7 +191,7 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `trotter_rule_2033` | state | Cited | ruling E26 (ii), H. Lamm 2026-10-01 ('i dont think we can do such a wildly off result'); AlvesLammLiu_inprep (FERMILAB-PUB-26-0397-T), evaluation DERIVED HERE | N_Trotter from the state-dependent second-order estimate in the thermal state (trotter_state_dependent_steps): norms of the nested commutators replace ... |
 | `temp_lat_2033` | 0.5 | Assumed | - | r22: temperature in lattice units, T a, for the thermal-state variances. The chapter says T ~ T_c only; 0.15-1 moves the central count over 5008-5342 |
 | `g2_bare` | 1.0 | Assumed | - | r21 (3b): bare gauge coupling for the WORST-CASE bound. The chapter states none; an order-one coupling. The state-dependent estimate does not depend o ... |
-| `casimir_max_2O` | 3.75 | Assumed | - | r21 (3b): largest SU(2) Casimir j(j+1) kept by the 2O electric term, j = 3/2; enters the worst-case bound only |
+| `casimir_max_2O` | 12.0 | Assumed | - | RN-P3-02 2026-11-14: largest Casimir of the 2O electric term; the four irreps outside j <= 3/2 take the Casimir of the lowest SU(2) spin containing th ... |
 | `dt_empirical_fm` | 0.01 | Cited | app03 2033 box ('2nd-order Trotter at Delta t = a_t/10', a_t = 0.1 fm/c) | the fixed step of Ch. 5's 3^3 evolution, the printed comparison |
 | `beta_H_rule` | normalization | Assumed | - | referee C1 (2026-10-04), DERIVED HERE: the filter e^{-beta H/2} is a polynomial in H / 2Q, so beta\|\|H\|\| = 2Q / (T a) = 864 ('normalization'); 'stated' ... |
 | `delta_beta` | 1e-04 | Assumed | - | app06 'and delta_beta ~ 1e-4' (ch09-delta-beta); sqrt(1e2 ln 1e4) = 30.35 -> d_beta = 30; 1e-3 would give 26.3 |
@@ -206,7 +207,10 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `gibbs_eps_oft` | 0.001 | Assumed | - | E23 (3), r20: Gaussian time window truncated at 1e-3, T_OFT = beta sqrt(ln 1/eps) (central and high; the low end takes T_OFT = beta) |
 | `gibbs_sweeps_high` | 30 | Assumed | - | E23 (3), r20: the chapter calls ten sweeps optimistic; high end 30 |
 | `gibbs_accept_T` | 1000.0 | Assumed | - | E23 (3), r20: Metropolis weight on the frequency register and the local jump LCU, an upper allowance per jump; negligible next to the evolution |
-| `sigma2_ncs` | 100.0 | Stated-not-derived | app06 shot-count paragraph | 'sigma^2_NCS ~ 1e2 at the longest t'. Chapter-open pass (referee C3, 2026-10-05): an IDEAL-readout assumption; the Hadamard-test readout of the Kubo f ... |
+| `ncs_counting_chis` | (32.0, 56.0, 80.0) | Assumed | - | rn_est v2 (referee item 2): the three nonzero counting fields of the readout at 10a and 5a, with chi = 0: four settings for three fit parameters, so t ... |
+| `ncs_counting_floor` | 0.2 | Assumed | - | rn_est v2: least shot fraction per setting, so every setting enters the residual; +31% (10a) and +33% (5a) on sigma^2 over the optimal split |
+| `ncs_counting_unit_chi_max` | (1.0, 2.0) | Assumed | - | rn_est v2 (referee item 1): the largest setting of a readout that resolves unit Delta N_CS (chi <~ 1), with chi = 0 and chi_max/2 (ncs_counting_unit_s ... |
+| `count_ncs_counting_term` | True | Assumed | - | rn_est v2 (referee item 8): the counting term is the measurement, so it is counted in every evolution shot (NCS_COUNTING_LINK on each of the 81 links) ... |
 | `ncs_e_max` | 1.5 | Assumed | - | C3: \|\|E^a\|\| = j_max on the 2O irreps restricting SU(2) j <= 3/2 (the chapter's 'Casimir cut at j = 3/2'); E^a = 0 on the other four irreps |
 | `ncs_b_max` | 2.0 | Assumed | - | C3: B^a = -i Tr(sigma^a U_clover), \|B^a\| <= 2 |
 | `tc_ew_gev` | 159.0 | Cited | DOnofrio_Rummukainen_Tranberg_2014 | abstract: 'cross-over ... T_c = (159 +- 1) GeV' |
@@ -226,6 +230,64 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `anc_fanout_2033` | 5 | Assumed | - | r25 R10, factory analysis: ~5 LQ for the CNOT fan-out of the leaf flag (5 copy Toffolis), the orientation and Dirac flags and the mux ANDs |
 | `t_short_fm` | 1.0 | Assumed | - | ruling r25 (e): the first result reads one temperature at 5a and 10a; 5a = 1 fm, priced at its own evolution depth (ruling R4) |
 | `n_temperatures` | (4, 8) | Stated-not-derived | author ruling r25 (e), H. Lamm 2026-10-02 | 'campaign 4-8 temperatures (not 50 couplings)' on the symmetric / near-T_c side; the two-time linearity check at one of them, 10a only at the rest |
+| `rate_group_2033` | 2T | Assumed | - | author decision 2026-11-14: the 2033 sphaleron-rate deliverable is pure SU(2) near 4^3 on 2T, a same-lattice quantum-against-classical comparison; 4^3 ... |
+| `rate_L_2033` | 4 | Assumed | - | author decision 2026-11-14: 4^3; 5^3 on 2T is 1899 LQ, 3^3 is L g^2 T = 4.4 |
+| `rate_beta_L_2033` | 3.0 | Assumed | - | classical study 2026-11-14 (applications/ch09_chiral_gauge/sph3d): beta_L = 4/(g^2 a T) = 3 (g^2 = 8/3 at T a = 0.5); at 4^3 the Kubo rate is 1.04 +- ... |
+| `rate_t_window_2033` | (5.0, 20.0) | Assumed | - | classical study: the Kubo <(Delta N_CS)^2> is linear from 5a (slope over 5a-20a within 2% of 20a-80a at beta_L = 3); two times give the slope and its ... |
+| `rate_t_therm_2033` | 10.0 | Assumed | - | a quench from a product state, 10a of gauge evolution before the window; classical check (sph3d/quench.py): plaquette and kinetic energies settle in ~ ... |
+| `rate_counting_chis_2033` | (3.5, 6.0, 8.5) | Assumed | - | counting settings for <(Delta N)^2> ~ 0.02-0.09: chi^2 S/2 ~ 0.1-3; chi kappa <= 0.29 at g^2 = 8/3 |
+| `instance_2033` | ladder | Assumed | - | CH91120-B rev 2: the 2033 target is the gauged 3-4-5-0 ladder, conditional on the mirror gap; 'su2_higgs' returns the retired 3^3 SU(2)-Higgs record |
+| `phasing_chunk` | 32 | Stated-not-derived | app06: Per-system resource scaling | 'Hamming-weight phasing ... in groups of at most 32' (k - w(k) = 31 ancilla per group) |
+| `headline_toffoli_convention` | and | Cited | arxiv_1709_06648; ruling H. Lamm 2026-12-20 (R1) | the headline instances (inflow, ladder): every Toffoli is a temporary AND into a fresh, counted ancilla (HWP carries, the six-fermion ladder, the gaug ... |
+| `meas_layer_s` | 1e-05 | Assumed | arxiv_1905_09749; ruling H. Lamm 2026-12-20 | one reaction time per layer of mid-circuit measurements with Clifford feed-forward on the longest path; independent measurements in one layer count on ... |
+| `inflow_L` | 16 | Stated-not-derived | app06: 2028 benchmark Setup | 'antiperiodic ring of 16 sites' |
+| `inflow_W` | 4 | Stated-not-derived | app06: 2028 benchmark Setup | '4 open rows' |
+| `inflow_spinor` | 2 | Stated-not-derived | app06: Per-system resource scaling | 'The slab has n_c = 2 spinor components' |
+| `inflow_M` | 1.0 | Stated-not-derived | app06: eq. (Hslab) | 'M = r = 1' (arxiv_2312_04012 eq. (e1)) |
+| `inflow_r` | 1.0 | Stated-not-derived | app06: eq. (Hslab) | 'M = r = 1' |
+| `inflow_M_trivial` | -1.0 | Stated-not-derived | app06: Concrete instantiations | 'With a trivial bulk, M = -1' |
+| `inflow_field_rows` | (0, 1) | Stated-not-derived | app06: 2028 benchmark Setup | 'classical holonomy on rows 0--1' |
+| `inflow_ramp_shape` | sin2 | Stated-not-derived | app06: workflow | 'ramp theta to one flux quantum with a sin^2 profile' |
+| `inflow_n_sweeps` | 20 | Stated-not-derived | app06: workflow; verifyS/SUMMARY.md 'RECOMMENDED INSTANCE: 20 sweeps (not 16)' | 'over 20 Trotter sweeps of step Delta t = 0.25' |
+| `inflow_dt` | 0.25 | Stated-not-derived | app06: workflow | 'step Delta t = 0.25 in lattice units' |
+| `inflow_alternate` | True | Stated-not-derived | app06: Algorithm choice (e) | 'alternates the order of its five layers of commuting terms, which makes the sweeps second order' |
+| `inflow_merged_boundary` | True | Assumed | - | verifyS v6_count.py R1: the identical layers at the sweep boundaries (yo.yo and on.on, neither depends on theta) are applied once at twice the angle, ... |
+| `inflow_givens_rotations` | 2 | Stated-not-derived | verifyS v4.out sec. 4 | a real Givens rotation is 2 equal-angle Pauli rotations (256 Givens, 512 rotations) |
+| `inflow_frame_t` | 4 | Cited | estimates/ch08_baryogenesis.py frame rule; verifyS v4.out sec. 2 | frame changes: a pi/4 Givens (2 T) per site in and out per direction, 4 T per site per direction, 512 T per sweep on 64 sites |
+| `inflow_prep_rot_per_chain` | 16 | Stated-not-derived | verifyS v6_count.py prep() | 4 pi/8 twiddles of the 16-point stage + 12 antiperiodic phases pi x / 16, on 2 W chains |
+| `inflow_prep_t_per_chain` | 72 | Stated-not-derived | verifyS v6_count.py prep() | 32 F_2 x 2 T + exact twiddles (6) + the exact antiperiodic phases x = 4, 8, 12 (2) |
+| `inflow_groups_per_slot` | 2 | Assumed | - | verifyS v6.out D: two phasing groups of one layer at a time (62 adder ancilla) with 12 RUS ancilla; 202 LQ |
+| `inflow_rus_parallel` | 12 | Assumed | - | verifyS v6.out D: 12 repeat-until-success rotations in flight |
+| `inflow_eps_first` | 0.3 | Stated-not-derived | app06: 2028 benchmark Target observable | 'to 30% in the first result' |
+| `inflow_eps_campaign` | 0.1 | Stated-not-derived | app06: 2028 benchmark Target observable | '10% in the campaign' |
+| `inflow_common_flux` | 0.2 | Stated-not-derived | app06: Concrete instantiations | 'in a common field theta = 2 pi / 5' (a fifth of a flux quantum) |
+| `inflow_campaign_charges` | (3, 4, 5) | Stated-not-derived | app06: Concrete instantiations | 'species of charge 3 and 4 and a species of charge 5 and opposite chirality' |
+| `ladder_Lx` | 48 | Stated-not-derived | app06: 2033 target Setup | '48 x 4 sites' |
+| `ladder_Ly` | 4 | Stated-not-derived | app06: 2033 target Setup | 'four-leg ladder' |
+| `ladder_charges` | (3, 4, 5, 0) | Stated-not-derived | app06: Specific background | 'four spinless fermion flavors of charge 3, 4, 5 and 0' (NEWREF arXiv:2202.12355) |
+| `ladder_t1` | 1.0 | Cited | arxiv_2610_42103 | nearest-neighbour amplitude t1 e^{i pi/4} (units of t1) |
+| `ladder_t2` | 0.5 | Cited | arxiv_2610_42103 | 'the diagonal one +-t1/2' |
+| `ladder_velocity` | 2.0 | Stated-not-derived | target2033/SUMMARY.md 'edge velocity v = 2.00 t1' | free_spec.out gives 1.94 from the level spacing at 64 x 4; the count uses 2 |
+| `ladder_holonomy_qubits` | 8 | Stated-not-derived | app06: Per-system resource scaling | 'a Z_256 holonomy on N_theta = 8 qubits' |
+| `ladder_g` | 5.5 | Stated-not-derived | app06: workflow | 'ramps g from zero to about 5.5' |
+| `ladder_kick_units` | 2 | Stated-not-derived | app06: workflow | 'Each shot shifts E_w by two units' |
+| `ladder_periods` | 1.5 | Stated-not-derived | app06: workflow | 'evolves for up to 1.5 periods' |
+| `ladder_evolution_time` | 47.5 | Stated-not-derived | target2033/count_final.py | 1.5 periods of the chiral-count mode at e^2 = 0.0025 (omega = 0.20), in 1/t1 |
+| `ladder_e2` | 0.0025 | Stated-not-derived | target2033/count_final.py | the gauge coupling that sets the evolution time |
+| `ladder_dt` | 0.05 | Stated-not-derived | app06: Algorithm choice (e) | 'first-order sweeps at Delta t = 0.05/t1' |
+| `ladder_ramp_per_column` | 6.25 | Assumed | - | app06: Per-system resource scaling 'We assume a ramp time of 6.25 L/t1, which we have not emulated' (ramp time x level spacing = 78) |
+| `ladder_six_fermion_channels` | 2 | Cited | arxiv_2610_42103 eq. (Hint) | two six-fermion channels per bond of edge B, g1 = g2 = g |
+| `ladder_six_fermion_toffolis` | 4 | Stated-not-derived | target2033/count2033.py fermion_sweep | a rotation in a two-dimensional subspace of 6 qubits: 4 Toffolis (5 controls, uncomputed by measurement) |
+| `ladder_six_fermion_rotations` | 2 | Stated-not-derived | target2033/count2033.py fermion_sweep | 2 rotations per six-fermion term |
+| `ladder_givens_rotations` | 3 | Stated-not-derived | target2033/count2033.py givens | 3 rotations per complex Givens rotation (the 2028 slab's determinants are real: 2) |
+| `ladder_qft_per_sweep` | 2 | Stated-not-derived | target2033/count2033.py gauge_sweep | two Fourier transforms of the holonomy register per sweep, (b - 1)^2 Toffolis each |
+| `ladder_groups_per_slot` | 1 | Assumed | applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json | card MD1223-08-N (2026-12-23): one phasing group at a time. The 31 carries of a 32-string group fill the 32 ancillas with one synthesis qubit |
+| `ladder_rus_parallel` | 6 | Assumed | applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json | card MD1223-08-N (2026-12-23): the 6 weight-bit rotations of a group at once, on the synthesis ancilla and 5 idle arithmetic qubits |
+| `ladder_idle_arithmetic` | True | Assumed | applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json | card MD1223-08-N (2026-12-23): the column-charge register (8) and the weights (9) serve as synthesis and AND ancillas while they are idle. False leave ... |
+| `ladder_shots_first` | 40 | Stated-not-derived | app06: 2033 target Shots and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py, shots_omega.out | 'first result 40': omega to 6%, R to 11%. Card R4-ch09-N06 (2026-12-21): no derivation of the 40 is on record. A fit of omega to 40 sampled shots of E ... |
+| `ladder_shots_campaign` | (960, 480, 240, 220) | Stated-not-derived | app06: 2033 target; target2033/SUMMARY.md | both arms at two gauge couplings (960), g = 4 and 7 (480), one strong kick (240), g = 0 calibration (220). Card R4-ch09-N06 (2026-12-21): the split is ... |
+| `ladder_g_campaign` | (4.0, 7.0) | Stated-not-derived | app06: 2033 target Target observable | 'campaign: ... two gauge couplings, g = 4 and 7' |
+| `ladder_eps_R_first` | 0.12 | Stated-not-derived | app06: 2033 target Target observable | 'R to 12%': R ~ omega^2, so twice the 6% on omega (CH9R-5, 2026-11-21; target2033/SUMMARY.md printed 11%) |
 
 #### 2033 target (3D 2O overlap + Higgs): printed figures (50)
 
@@ -242,25 +304,25 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `n_modes_stated` | 156 | Stated-not-derived | app06 2033 derivation | '156 transverse oscillators (three colors, two polarizations, 26 nonzero momenta)' |
 | `n_trotter_bound_stated` | 7400.0 | Stated-not-derived | app06 2033 derivation | '7.4e3 steps' of the worst-case bound (r24: 7442 at t = 10a; r21-r23 83,195 at 50a) |
 | `lambda_2033_stated` | 5500.0 | Stated-not-derived | app06 2033 derivation | 'Lambda ~ 5.5e3 a^-3' of the worst-case bound (5537 at g^2 = 1) |
-| `t_shot_empirical_step_stated` | 3.6e+10 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 2.1e10. '200 steps ... the shot would be 1.4e10 T' at the fixed step of Ch. 5 (17 filter calls: 1.4989e10; C1: 1.3508e10; r ... |
+| `t_shot_empirical_step_stated` | 3.7e+10 | Stated-not-derived | app06 2033 derivation | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was 3.6e10. r26-yukawa 2026-11-06: was 2.1e10. '200 steps ... the shot would be 1.4e10 ... |
 | `n_dov_per_step_stated` | 43 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 25. '19 applications per step': the Jacobi-Anger order at 2Q dt = 9.6 (r24; r22 13 at 4.3) |
 | `n_dov_per_step_worst_stated` | 9 | Stated-not-derived | app06 2033 derivation | '7.4e3 steps of 6 applications each' at the worst-case step (r24) |
 | `n_dov_evolution_stated` | 19000.0 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 1.1e4. 'The evolution is then 8.6e3 applications' (r24: 8550; r22 65,403) |
 | `n_dov_floor_stated` | 13000.0 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 6.5e3. 'no step size takes the evolution below 2Qt = 4320 applications, 4.1e9 T' (r24; r22 21,600) |
 | `t_evolution_stated` | 3.6e+10 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 2.1e10. 'or 1.6e10 T-gates' (r25: 1.5798e10; r24 8.0e9) |
-| `t_shot_range_stated` | (3.3e+10, 5.6e+10) | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 1.9-3.7e10. batch 5 item 12 (2026-10-09): gauge steps and reflections counted, 1.354e10-2.959e10 (was 1.3-2.9e10); 'Over th ... |
-| `t_shot_bound_stated` | 1.4e+11 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 9.1e10. batch 5 item 12 (2026-10-09): 9.061e10 with the gauge steps (was 8.5e10); 'at the worst-case step ... 8.3e10 T' (17 ... |
+| `t_shot_range_stated` | (3.4e+10, 6.2e+10) | Stated-not-derived | app06 2033 derivation | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was (3.3e10, 5.6e10). r26-yukawa 2026-11-06: was 1.9-3.7e10. batch 5 item 12 (2026-10- ... |
+| `t_shot_bound_stated` | 2.8e+11 | Stated-not-derived | Fig. ch09_t_per_shot (RN-P3-02b 2026-11-14) | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was 2.1e11. RN-P3-02b: was 1.4e11 at casimir_max_2O = 3.75. r26-yukawa 2026-11-06: was ... |
 | `d_beta_stated` | 155 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 109. referee C1 (2026-10-04): 'degree d_beta = 89' at beta\|\|H\|\| = 2Q / (T a) = 864 (89.2); r25 '~30' at the record 1e2 |
 | `n_dov_tpq_stated` | 2600.0 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 1.9e3. '1.5e3 applications' (89 x 17 = 1513: 2k + 1 filter calls in k = 8 rounds, verifier 2026-10-04; first referee pass 7 ... |
 | `t_tpq_stated` | 4.9e+09 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 3.4e9. '2.8e9 T' inside the sphaleron shot (2.796e9 at 17 calls; first referee pass 1.3e9; r25: 4.4346e8; r24 2.3e8; r22 7. ... |
-| `t_per_shot_2033_stated` | 4.1e+10 | Stated-not-derived | app06 2033 derivation and box | r26-yukawa 2026-11-06: was 2.5e10. 'per-shot total over the N_Dov = 8.8e3 applications is 1.6e10 T-gates' (17 filter calls: 1.8597e10; C1 1.7115e10; r ... |
-| `ratio_representative_stated` | 41 | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 25. 'a factor 19 above the budget' (17 filter calls: 18.60; C1 2026-10-04: 17.11; r25: 16.24; r24 8.2; r22 2.0e2) |
+| `t_per_shot_2033_stated` | 4.4e+10 | Stated-not-derived | app06 2033 derivation and box | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was 4.1e10. r26-yukawa 2026-11-06: was 2.5e10. 'per-shot total over the N_Dov = 8.8e3 ... |
+| `ratio_representative_stated` | 44 | Stated-not-derived | app06 2033 derivation | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was 41. r26-yukawa 2026-11-06: was 25. 'a factor 19 above the budget' (17 filter calls ... |
 | `gibbs_T_stated` | (1.5e+13, 4.6e+14) | Stated-not-derived | app06 route (iv) | r26-yukawa 2026-11-06: was 7.2e12-2.3e14. 'The range is 5.5e11-1.7e13' (r25, re-priced at the Yukawa-inside application; r24 2.8e11-8.9e12; r22 9.2e11 ... |
 | `gibbs_T_central_stated` | 7.7e+13 | Stated-not-derived | app06 route (iv) | r26-yukawa 2026-11-06: was 3.8e13. '2.5e13 T' (C1 2026-10-04, beta\|\|H\|\| = 864: 2.518e13; r25: 2.914e12; r24 1.5e12; r22 4.8e12) |
 | `gibbs_over_tpq_stated` | 16000.0 | Stated-not-derived | app06 route (iv) | r26-yukawa 2026-11-06: was 1.1e4. '9.0e3 times' (17 filter calls: 9005; C1 2026-10-04: 1.914e4; r25 6.6e3; both scale with the application price) |
 | `t_physical_stated` | (1.3e+12, 1.3e+13) | Stated-not-derived | app06 2033 derivation | r26-yukawa 2026-11-06: was 8.0e11-8.0e12. '6.1e11-6.1e12 T' (17 filter calls: 6.107e11, 6.120e12; C1: 5.620e11, 5.632e12; r25: 5.333e11, 5.345e12; r24 ... |
-| `eps_l_2033_stated` | 2.4e-12 | Stated-not-derived | app06 2033 derivation and box | r26-yukawa 2026-11-06: was 4.1e-12. 'eps_l <~ 5.3e-12' (batch 5 item 12, 2026-10-09: 5.289e-12; 17 filter calls alone: 5.377e-12; C1: 5.843e-12; r25 ' ... |
-| `wall_per_shot_2033_stated` | 41000.0 | Stated-not-derived | app06 requirements and wall-time paragraph | r26-yukawa 2026-11-06: was 2.5e4. '1.9e4 s' per 10a shot (18,597; C1 17,115) (r25: 16,241.7; r24 8.2e3; r22 2.008e5) |
+| `eps_l_2033_stated` | 2.3e-12 | Stated-not-derived | app06 2033 derivation and box | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was 2.4e-12. r26-yukawa 2026-11-06: was 4.1e-12. 'eps_l <~ 5.3e-12' (batch 5 item 12, ... |
+| `wall_per_shot_2033_stated` | 44000.0 | Stated-not-derived | app06 requirements and wall-time paragraph | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was 4.1e4. r26-yukawa 2026-11-06: was 2.5e4. '1.9e4 s' per 10a shot (18,597; C1 17,115 ... |
 | `t_shot_condensate_stated` | 4.9e+09 | Stated-not-derived | app06 2033 box and wall-time paragraph | r26-yukawa 2026-11-06: was 3.4e9. 'condensate shot 2.8e9 T' (TPQ alone at its own R-TOL, 17 filter calls: 2.7901e9; C1 1.3119e9; r25 4.4166e8, r24 2.2 ... |
 | `eps_l_condensate_stated` | 2e-11 | Stated-not-derived | app06 2033 box | r26-yukawa 2026-11-06: was 2.9e-11. 'eps_l <~ 3.6e-11' for the condensate (17 filter calls: 3.584e-11; C1: 7.623e-11; r25 2.264e-10; r24 4.5e-10) |
 | `wall_day_condensate_point_stated` | 57 | Stated-not-derived | app06 wall-time paragraph | r26-yukawa 2026-11-06: was 40. '32 days per temperature' (1e3 condensate shots; 32.29; C1 15.18; r25 5.112; r24 2.6 days per coupling point) |
@@ -271,18 +333,18 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `wall_yr_lever_eps15_stated` | 1.2 | Stated-not-derived | app06 wall-time paragraph | '1.2 yr' at 15% (r24) |
 | `wall_yr_lever_both_stated` | 0.8 | Stated-not-derived | app06 wall-time paragraph | 'together 0.8 yr' (r24) |
 | `t_shot_short_stated` | 2.2e+10 | Stated-not-derived | app06 wall-time paragraph and box | r26-yukawa 2026-11-06: was 1.3e10. batch 5 item 12 (2026-10-09): 9.7007e9 with the gauge steps and reflections (was 9.6e9); '160 steps of 23 applicati ... |
-| `eps_l_short_stated` | 4.7e-12 | Stated-not-derived | app06 2033 box | r26-yukawa 2026-11-06: was 7.7e-12. '1.0e-11 at 5a' (17 filter calls: 1.043e-11; C1: 1.233e-11; r25: 1.382e-11) |
+| `eps_l_short_stated` | 4.5e-12 | Stated-not-derived | app06 2033 box | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was 4.7e-12. r26-yukawa 2026-11-06: was 7.7e-12. '1.0e-11 at 5a' (17 filter calls: 1.0 ... |
 | `wall_s_short_stated` | 22000.0 | Stated-not-derived | app06 wall-time paragraph | r26-yukawa 2026-11-06: was 1.3e4. '9.7e3 s' per 5a shot (batch 5 item 12, 2026-10-09: 9700.7; before 9589.7; C1 8109; r25 7236.6) |
 | `wall_s_condensate_stated` | 4900.0 | Stated-not-derived | app06 wall-time paragraph | r26-yukawa 2026-11-06: was 3.4e3. '2.8e3 s' per condensate shot (17 filter calls: 2790.1; C1: 1311.9; r25 441.7) |
 | `f_star_register_stated` | (5.6, 6.3) | Stated-not-derived | app06 wall-time paragraph | 'only 5.6-6.3 T gates per reaction layer' as itemized (10a shot: 5.59-6.32) |
 | `slowdown_register_stated` | (1.6, 1.8) | Stated-not-derived | app06 wall-time paragraph | '1.6-1.8 times slower' (10 / F*) |
 | `f_star_2033_stated` | 12 | Stated-not-derived | app06 wall-time paragraph | 'raises this to 12' (12.17-12.54 over the runs) |
-| `shots_first_stated` | (1100.0, 5500.0) | Stated-not-derived | app06 box and wall-time paragraph | '1.1e3 shots at 10a and 5.5e3 at 5a' (1111, 5497; r25 4444 under linear growth) |
-| `wall_yr_first_stated` | 5.2 | Stated-not-derived | app06 box and wall-time paragraph | r26-yukawa 2026-11-06: was 3.1. first result (method test) '2.4 yr' (batch 5 item 12, 2026-10-09: 2.355; before 2.325; before the 2026-10-05 ruling 2. ... |
-| `wall_yr_campaign_stated` | (5.8, 6.5) | Stated-not-derived | app06 box and wall-time paragraph | r26-yukawa 2026-11-06: was 3.6-4.0. campaign '2.7-3.1 yr' (batch 5 item 12, 2026-10-09: 2.709-3.063; before 2.7-3.0; method test + condensate at 4-8 t ... |
-| `campaign_over_horizon_stated` | (1.2, 1.3) | Stated-not-derived | app06 box and wall-time paragraph | r26-yukawa 2026-11-06: was 0.71-0.80. 'inside the 5-year horizon' (0.536-0.606; rate campaign before 2026-10-05: 7-12x) |
+| `shots_first_stated` | (500.0, 1200.0) | Stated-not-derived | app06 box | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was (3.8e2, 8.7e2). rn_est 2026-11-14: '3.8e2 at 10a + 8.7e2 at 5a' (377, 873), counti ... |
+| `wall_yr_first_stated` | 1.5 | Stated-not-derived | app06 box and wall-time paragraph | rn_est v2 2026-11-14 (counting term counted, four-setting fit): was 1.1. rn_est 2026-11-14: 1.090 with the counting-field shots, was 5.2. r26-yukawa 2 ... |
+| `wall_yr_campaign_stated` | (2.1, 2.7) | Stated-not-derived | app06 box and wall-time paragraph | CIRC1118-1 2026-11-18 (U_mul 3(d-1)): was (2.1, 2.8), 2.751 -> 2.748. rn_est v2 2026-11-14 (counting term counted, four-setting fit): was (1.7, 2.3). ... |
+| `campaign_over_horizon_stated` | (0.42, 0.55) | Stated-not-derived | app06 box | CIRC1118-1 2026-11-18: was (0.43, 0.55). rn_est v2 2026-11-14 (counting term counted, four-setting fit): was (0.34, 0.47). rn_est 2026-11-14: '0.34-0. ... |
 
-#### 2033 target (3D 2O overlap + Higgs): comparison records (38)
+#### 2033 target (3D 2O overlap + Higgs): comparison records (40)
 
 | name | value | provenance | source | note |
 |---|---|---|---|---|
@@ -296,7 +358,7 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `lcu_terms_stated_pre_r21` | 1700.0 | Stated-not-derived | app06 (pre-r21) | RECORD: '~1.7e3-term LCU', an absolute at V=27. 8Q = 1728 is exactly the 4Q + 4Q selected strings of U_L and U_R in arxiv_2607_28524: the old line was ... |
 | `lcu_terms_per_site_stated` | 72 | Stated-not-derived | app06 (r21) | RECORD (second-quantized construction): '72 Pauli strings per site': 24 hop + 8 on-site + 40 Higgs |
 | `lcu_terms_stated` | 1900.0 | Stated-not-derived | app06 (r21) | RECORD (second-quantized construction): '1944 at V = 27' |
-| `link_frame` | multiplexer | Cited | r21 ruling (1), H. Lamm 2026-10-01 ('promote'); DERIVED HERE r20 (colour_multiplexer_2O; arxiv_2312_10285 ordered-product encoding) | RECORD (second-quantized construction): the link-dressed Fock-space hop as the 2O color multiplexer W and W^dag on the far site plus the draft's spino ... |
+| `link_frame` | multiplexer | Cited | r21 ruling (1), H. Lamm 2026-10-01 ('promote'); DERIVED HERE r20 (colour_multiplexer_2O; arxiv_2312_10285 ordered-product encoding) | RECORD (second-quantized construction): the link-dressed Fock-space hop as the 2O color multiplexer W and W^dag on the far site plus the spinor frame; ... |
 | `hop_frame_undo` | True | Cited | ruling E21 (1), H. Lamm 2026-10-01 (apply_log/r19_core.md); arxiv_2612_19261 Fig. 1, Eq. 53 | RECORD (second-quantized, FP frame). OUR ESTIMATE, ruled in: the color frame V_g is applied AND undone on both sites of every link in every BE query. ... |
 | `hop_share` | field | Cited | ruling 2026-12-21 ('full alignment with the citation'); arxiv_2612_19261 Eq. 54 | RECORD (second-quantized, FP frame): the color squish and flags repeated per spinor component, as FP counts them; 'link' shares them (FP Sec. IX, the ... |
 | `hop_phasing_be` | none | Stated-not-derived | app06 (r21) | RECORD (second-quantized, draft frame): a block-encoding query carries no Trotter phasing |
@@ -316,6 +378,7 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `beta_H` | 100.0 | Assumed | - | RECORD (r25 and earlier): app06 'beta\|\|H\|\| ~ 1e2'. Referee C1 (2026-10-04): inconsistent with the chapter's own block encoding, whose normalization is ... |
 | `haar_rounds_stated` | 3e+07 | Stated-not-derived | app06 route (iv), RECORD | '~3e7 amplification rounds' (ch09-haar-rounds; was ~1e7); retired from the prose 2026-10-05 (typical_reference_tpq: 7.0e29 at 3^3) |
 | `gibbs_sampler_T` | (1e+10, 1e+12) | Stated-not-derived | app06 (pre-r20) | RETIRED from the prose (E23 (3)): the unrepriced '1e10 ... toward 1e12'; record only |
+| `sigma2_ncs` | 100.0 | Stated-not-derived | app06 shot-count paragraph | 'sigma^2_NCS ~ 1e2 at the longest t'. Chapter-open pass (referee C3, 2026-10-05): an IDEAL-readout assumption; the Hadamard-test readout of the Kubo f ... |
 | `wall_yr_per_point_stated` | 2.6 | Stated-not-derived | RECORD (r24 box) | '2.6 yr per point' for Gamma_sph (r24: 1e4 x 8241 s = 2.61 yr; r23 64); r25: 5.15 yr per temperature at 10a, inside the campaign |
 | `wall_yr_serial_stated` | 130.0 | Stated-not-derived | RECORD (r24 wall-time paragraph) | '1.3e2 yr for the ~50-point scan' (r24: 130.6; r23 3.2e3); retired by r25 (e) |
 | `n_coupling` | 50 | Stated-not-derived | RECORD (r24 Eq. (Nshot), box, requirements) | 'N_coupling ~ 50'; r25 (e): 4-8 temperatures |
@@ -324,20 +387,21 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `wall_yr_condensate_scan_stated` | 0.36 | Stated-not-derived | RECORD (r24 box) | '0.36 yr for the ~50-point scan'; retired by r25 (e) |
 | `ncs_var_ratio_short` | 4 | Assumed | - | RECORD (shot audit, r25): under linear growth the 5a signal is half the 10a signal, so at the same absolute noise its relative variance is 4x. Replace ... |
 | `wall_yr_campaign_r25_stated` | (80, 133) | Stated-not-derived | RECORD (app06 before the 2026-10-05 method-test ruling) | '36-60 yr for 4-8 temperatures, 7-12x the 5-year horizon' (rate campaign; at 30%: '4.0-6.7 yr') |
+| `ladder_eps_omega_first` | 0.06 | Stated-not-derived | app06: 2033 target Target observable and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py | 'omega to 6%'. Card R4-ch09-N06 (2026-12-21): not reproduced. The computed precision at 40 shots is 1.9% to 4.1% (CH09_RECORD_CHECKS). The stated 6% i ... |
 
-## 4. How the numbers are built
+## 4. How the numbers of the retired instances are built
 
 ### 4.1 Rules both instances use
 
-- **Rotations.** Each circuit sets its own per-rotation tolerance from the number N_rot of synthesized rotations in one shot, ε_rot = sqrt(ε_syn / N_rot) with ε_syn = 10⁻² (`common.eps_rot_for`), and prices each rotation at the repeat-until-success (RUS) fit 1.15 log2(1/ε_rot) + 9.2 T (`common.t_per_rotation`). The tolerance depends on the count and the count does not depend on the tolerance, so there is no iteration (`_step_rtol_2028`, lines 1622-1633, asserts this).
-- **Toffolis** cost 7 T. **Logical error rate** ε_l = 0.1 / (T per shot).
+- **Rotations.** Each circuit sets its own per-rotation tolerance from the number N_rot of synthesized rotations in one shot, ε_rot = sqrt(ε_syn / N_rot) with ε_syn = 10⁻² (`common.eps_rot_for`), and prices each rotation at the repeat-until-success (RUS) fit 1.15 log2(1/ε_rot) + 9.2 T (`common.t_per_rotation`). The tolerance depends on the count and the count does not depend on the tolerance, so there is no iteration (`_step_rtol_2028`, lines 2171-2182, asserts this).
+- **Toffolis** cost 7 T in these records (4 T in the headline instances). **Logical error rate** ε_l = 0.1 / (T per shot).
 - **Wall time** on one machine: shots × (T per shot × 1 µs + 0.1 ms). Where a circuit cannot feed ten factories (F* = N_T / D_T < 10, with D_T the T-depth and a 10 µs reaction time per layer), each shot is charged the longer of N_T × 1 µs and D_T × 10 µs. The depth exports come from `common.depth_exports`.
 
-### 4.2 2028: Trotter step under Hamming-weight phasing (`_model_2028`, lines 1636-2080)
+### 4.2 2028: Trotter step under Hamming-weight phasing (`_model_2028`, lines 2185-2629)
 
-**Qubits** (lines 1589-1594, 1646-1667). Fermions 2 Dirac components × 3 colors × V = 8 × L5 = 4 = 192; gauge D × V × 2 = 16; ancilla 42; total 250.
+**Qubits** (`_model_2028`). Fermions 2 Dirac components × 3 colors × V = 8 × L5 = 4 = 192; gauge D × V × 2 = 16; ancilla 42; total 250.
 
-**Terms and grouping** (`_hwp_groups_2028`, lines 1530-1574). The Pauli rotations of one first-order step are grouped into sets of k equal-angle rotations. Hamming-weight phasing (`hwp_synth_rotations`, `hwp_toffolis`, `hwp_ancilla`, lines 338-355) does a group with floor(log2 k) + 1 synthesized rotations and k − w(k) adder Toffolis, where w(k) is the binary weight of k, and holds k − w(k) ancilla.
+**Terms and grouping** (`_hwp_groups_2028`, lines 2079-2123). The Pauli rotations of one first-order step are grouped into sets of k equal-angle rotations. Hamming-weight phasing (`hwp_synth_rotations`, `hwp_toffolis`, `hwp_ancilla`, lines 448-465) does a group with floor(log2 k) + 1 synthesized rotations and k − w(k) adder Toffolis, where w(k) is the binary weight of k, and holds k − w(k) ancilla.
 
 | term | rotations per step | groups | synthesized per step | Toffolis per step |
 |---|---|---|---|---|
@@ -347,17 +411,17 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | on-site m + r(1 + d) of the domain-wall kernel: 2N Z rotations per site on 32 sites | 192 | 1 × (k = 192) | 8 | 190 |
 | total | 1128 | | 290 | 991 |
 
-**Step and shot** (`_step_cost_2028`, lines 1577-1619). One shot is 21 steps (20 ramp + 1 probe), so N_rot = 290 × 21 = 6090, ε_rot = 1.2814e-3 and 20.249 T per rotation. One step is 290 × 20.249 + 991 × 7 = 12,809.3 T and the shot 268,994.9 T. The spatial hops are 75% of it (9,663.8 T per step).
+**Step and shot** (`_step_cost_2028`, lines 2126-2168). One shot is 21 steps (20 ramp + 1 probe), so N_rot = 290 × 21 = 6090, ε_rot = 1.2814e-3 and 20.249 T per rotation. One step is 290 × 20.249 + 991 × 7 = 12,809.3 T and the shot 268,994.9 T. The spatial hops are 75% of it (9,663.8 T per step).
 
 **Chunking.** The k = 192 group needs 190 adder ancilla, a register of 399 LQ. Splitting every group to k ≤ 32 (`hwp_chunk_k`; fifth-direction hops 4 × 32 + 2 × 8, on-site 6 × 32) gives 336 synthesized rotations and 985 Toffolis per step; N_rot = 7056, ε_rot = 1.1905e-3, 20.371 T per rotation, 13,739.8 T per step, **288,535.5 T per shot**. This is the circuit the 250-LQ register runs. `hard_ops` is the pair (268,994.9, 288,535.5) and `t_per_shot` is the chunked value.
 
-**Ancilla and depth** (`hwp_step_depth_2028`, lines 894-914). Groups run one slot at a time. Inside a slot every weight-bit rotation runs at once on its own repeat-until-success ancilla, and three spatial-hop groups on mutually non-adjacent links share a slot. The peak is a spatial-hop slot, 3 × (10 adder + 4 RUS) = 42 ancilla. A slot costs one rotation layer plus the adder depth, ceil(2 log2 k) for a carry-save tree (low) or k − w(k) (high). One step is 37 slots, T-depth 1059.7-1318.7; one shot 22,255-27,694; F* = 10.42-12.97.
+**Ancilla and depth** (`hwp_step_depth_2028`, lines 1275-1295). Groups run one slot at a time. Inside a slot every weight-bit rotation runs at once on its own repeat-until-success ancilla, and three spatial-hop groups on mutually non-adjacent links share a slot. The peak is a spatial-hop slot, 3 × (10 adder + 4 RUS) = 42 ancilla. A slot costs one rotation layer plus the adder depth, ceil(2 log2 k) for a carry-save tree (low) or k − w(k) (high). One step is 37 slots, T-depth 1059.7-1318.7; one shot 22,255-27,694; F* = 10.42-12.97.
 
-**Shots and wall** (lines 1741-1788). The chapter's σ² ≈ 10 is the condensate averaged over the 27 sites of the 2033 lattice. The 2028 estimator averages 3 colors × 8 sites = 24 copies, taken as independent: σ² = 10 × 27 / 24 = 11.25, so 1125 shots at 10% and 125 at 30%. If the sites of a color were fully correlated, σ² = 90 and 9000 shots. First result: 125 × (288,535.5 × 1 µs + 0.1 ms) = 36.1 s. Campaign: L5 = 2, 3, 4 at 1125 shots each, each on its own register (149, 197, 250 LQ) at its own tolerance (1.586e5, 2.391e5, 2.885e5 T). L5 = 2 has F* below 10 and is charged its depth-limited wall. Total 794.2 s. ε_l = 0.1 / T = 3.47e-7 (chunked) to 3.72e-7.
+**Shots and wall** (`_model_2028`). The chapter's σ² ≈ 10 is the condensate averaged over the 27 sites of the 2033 lattice. The 2028 estimator averages 3 colors × 8 sites = 24 copies, taken as independent: σ² = 10 × 27 / 24 = 11.25, so 1125 shots at 10% and 125 at 30%. If the sites of a color were fully correlated, σ² = 90 and 9000 shots. First result: 125 × (288,535.5 × 1 µs + 0.1 ms) = 36.1 s. Campaign: L5 = 2, 3, 4 at 1125 shots each, each on its own register (149, 197, 250 LQ) at its own tolerance (1.586e5, 2.391e5, 2.885e5 T). L5 = 2 has F* below 10 and is charged its depth-limited wall. Total 794.2 s. ε_l = 0.1 / T = 3.47e-7 (chunked) to 3.72e-7.
 
-**Why not the overlap operator in 1+1D** (lines 1692-1712). The same single-particle architecture as 2033, built for the 1+1D Z3 kernel (`single_particle_query_Z3_1p1d`, `lift_cost`): one query is 40 Toffolis and 6 rotations, 391.6 T. At κ = 30 and δ = 10⁻² (κ the condition number α/Δ of the Wilson kernel, Δ its spectral gap), one application of the overlap Hamiltonian is 140 queries plus the lift, 5.62e4 T, and a ground-state preparation of 10 applications is 5.78e5 T, 2.0 times the domain-wall shot and 5.8 times the 10⁵ budget.
+**Why not the overlap operator in 1+1D** (`_model_2028`). The same single-particle architecture as 2033, built for the 1+1D Z3 kernel (`single_particle_query_Z3_1p1d`, `lift_cost`): one query is 40 Toffolis and 6 rotations, 391.6 T. At κ = 30 and δ = 10⁻² (κ the condition number α/Δ of the Wilson kernel, Δ its spectral gap), one application of the overlap Hamiltonian is 140 queries plus the lift, 5.62e4 T, and a ground-state preparation of 10 applications is 5.78e5 T, 2.0 times the domain-wall shot and 5.8 times the 10⁵ budget.
 
-### 4.3 2033: overlap fermions by QSP, thermal state by a filter (`_model_2033`, lines 2087-3056)
+### 4.3 2033: overlap fermions by QSP, thermal state by a filter (`_model_2033`, lines 2636-3674)
 
 **Qubits** (`_model_2033`). Fermions 4 spins × (2 colors + 2 singlets) × 27 = 432 (Q = 432 single-particle modes: 216 doublet + 216 singlet); gauge 3 × 27 × 6 = 486; Higgs 27 × (4 + 6) = 270; ancilla 47. The ancilla are itemized at the peak of the schedule:
 
@@ -367,9 +431,9 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 - 17 inside the link read: 3 direction flags, 6 unary-iteration temporaries, 5 for the copied link, 3 for the species gate that lets a singlet read the identity link;
 - 5 for a CNOT fan-out of the shared control, which lets the link read feed ten factories.
 
-**Sign-function degree** (lines 2083-2095). d_sgn = ceil(κ ln(1/δ_sgn)) = ceil(30 × ln 10³) = 208, with κ = α/Δ and α = 2D + |D − m_0| = 7.5 the normalization of the H_W block encoding.
+**Sign-function degree** (lines 2696-2703). d_sgn = ceil(κ ln(1/δ_sgn)) = ceil(30 × ln 10³) = 208, with κ = α/Δ and α = 2D + |D − m_0| = 7.5 the normalization of the H_W block encoding.
 
-**One query of the single-particle Wilson kernel** (`single_particle_query_2O`, lines 523-571). An LCU of 4D + 1 = 13 unitaries (the on-site term, and a Dirac and a Wilson hop per direction and orientation) on a 5-qubit term register (PREPARE loads the term weights into that register; SELECT applies the chosen term). SELECT walks the sites by unary iteration (`Babbush_PRX_2018`), copies the addressed link, and applies the 2O color rotation to the color qubit of the index register. On a single qubit that multiplexer is 10 T and no Toffoli (`colour_multiplexer_index_2O`, lines 494-508; checked on all 48 elements in `test_2O_index_register_multiplexer_is_10_T`).
+**One query of the single-particle Wilson kernel** (`single_particle_query_2O`, lines 614-662). An LCU of 4D + 1 = 13 unitaries (the on-site term, and a Dirac and a Wilson hop per direction and orientation) on a 5-qubit term register (PREPARE loads the term weights into that register; SELECT applies the chosen term). SELECT walks the sites by unary iteration (`Babbush_PRX_2018`), copies the addressed link, and applies the 2O color rotation to the color qubit of the index register. On a single qubit that multiplexer is 10 T and no Toffoli (`colour_multiplexer_index_2O`, lines 585-599; checked on all 48 elements in `test_2O_index_register_multiplexer_is_10_T`).
 
 | item | Toffolis |
 |---|---|
@@ -386,13 +450,13 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 
 Plus 24 direct T (multiplexer and inverse 20, controlled-H in PREPARE 4) and 6 rotations (PREPARE and inverse 4, controlled QSP phase 2). The link read (read, copy, fix-up) is 561 of the 601 Toffolis and 89% of the query's T. A gate-level check of SELECT against the covariant Wilson kernel is `test_single_particle_select_reproduces_the_covariant_wilson_kernel`.
 
-**One application** of ψ†h_ov ψ / 2Q (lines 2140-2162, `_price_sp` lines 2164-2188):
+**One application** of ψ†h_ov ψ / 2Q (lines 2753-2780, `_price_sp` lines 2783-2810):
 - 417 queries: 209 for sgn(H_W) in h_ov and 208 for the projector (1 − sgn(H_W))/2 of the projected Yukawa;
 - the lift to Fock space (`lift_cost`): two selected-Majorana unitaries over 2Q = 864 strings each, 2 × 863 = 1726 Toffolis, 12 T and 6 rotations for the uniform preparation over the three coordinates mod 3;
 - the reflection of the outer QSP on the 19 block-encoding ancilla: 18 Toffolis and 1 rotation;
 - the Higgs vertex, once per application and outside the sign function: 27 group multiplications U_x at 392 T each (56 Toffolis, `GROUPS["2O"].primitives["U_mul"]`, arXiv:2312.10285) and 2160 SELECT Toffolis (80 strings per site: the eight doublet-singlet bilinears, two Pauli strings each, × the 5-term binary expansion of ρ).
 
-**Step count** (`trotter_state_dependent_steps`, lines 639-674). Second-order Trotter steps. The nested-commutator norms are replaced by their standard deviations in the thermal state (Alves, Lamm, Liu, FERMILAB-PUB-26-0397-T). These are evaluated at weak coupling on the 156 transverse oscillators of 3^3 (3 colors × 2 polarizations × 26 momenta) at T a = 0.5, giving Λ_sd = 20.25 a⁻³ and N = ceil(sqrt(Λ_sd t³ / ε)) = 450 steps for t = 10a, ε = 0.1.
+**Step count** (`trotter_state_dependent_steps`, lines 730-765). Second-order Trotter steps. The nested-commutator norms are replaced by their standard deviations in the thermal state (Alves, Lamm, Liu, FERMILAB-PUB-26-0397-T). These are evaluated at weak coupling on the 156 transverse oscillators of 3^3 (3 colors × 2 polarizations × 26 momenta) at T a = 0.5, giving Λ_sd = 20.25 a⁻³ and N = ceil(sqrt(Λ_sd t³ / ε)) = 450 steps for t = 10a, ε = 0.1.
 
 **Applications per step** (`jacobi_anger_order`, `dov_per_step`). The normalization is λ = Q(2 + yρ_max) = 1296 with Q = 432 (author estimate 2026-10-10: y = 1, ρ_max a = 1; `yukawa_coupling_y`, `higgs_rho_max_lat`, switch `count_yukawa_normalization`; band yρ_max = 0.3-2 gives λ = 994-1728, `yukawa_norm_factor_band` 1.15-2.0). The Jacobi-Anger order at x = λ dt = 1296 × 10 / 450 = 28.8 with truncation error 10⁻² / 450 per step: 43 (25 at Q = 216). Evolution: 450 × 43 = 19,350 applications. The order is the application count because the block encoding is self-inverse: one CNOT from the term-type bit onto the orientation bit before SELECT swaps each hop term with its Hermitian conjugate, so SELECT is Hermitian and the LCU unitary squares to the identity with the same block (derived 2026-10-09, `test_block_encoding_is_self_inverse_with_one_cnot`); without it the count would double.
 
@@ -402,74 +466,68 @@ Plus 24 direct T (multiplexer and inverse 20, controlled-H in PREPARE 4) and 6 r
 
 - c_sp = 601 × 7 + 24 + 6 × 27.808 = 4,397.8 T per query,
 - application = 417 × 4,397.8 + 12,260.8 (lift) + 160.8 (reflection) + 25,704 (Higgs) = 1,872,027.2 T,
-- itemized shot = 21,985 × 1,872,027.2 = 4.11565e10 T; since 2026-10-09 (batch 5 item 12, `count_gauge_steps_and_reflections`) the shot also carries the gauge terms of the 450 steps (6.970e5 T per step: the Kogut-Susskind multiplicities of arXiv:2312.10285 with the group Fourier transform of arXiv:2408.00075, at the shot's own tolerance; 3.137e8 T) and the 16 amplification reflections (2 × 1188-controlled NOTs at 2n Toffolis, arXiv:2407.17966; 2.661e5 T),
-- **shot = 4.14704e10 T**, 41.5 times the 10⁹ budget; 88% evolution, 12% thermal state (filter and reflections). Over the Yukawa-weight band the shot is 3.4e10-5.1e10 T (the box's band print). The Higgs terms of a step are not estimated.
+- itemized shot = 21,985 × 1,872,027.2 = 4.11565e10 T; since 2026-10-09 (batch 5 item 12, `count_gauge_steps_and_reflections`) the shot also carries the gauge terms of the 450 steps (5.065e5 T per step: the Kogut-Susskind multiplicities of arXiv:2312.10285 with the group Fourier transform of arXiv:2408.00075, at the shot's own tolerance; 2.279e8 T) and the 16 amplification reflections (2 × 1188-controlled NOTs at 2n Toffolis, arXiv:2407.17966; 2.661e5 T). Since 2026-11-14 it also carries the counting term of the Chern-Simons readout (4.830e6 T per step, 2.174e9 T),
+- **shot = 4.35584e10 T**, 43.6 times the 10⁹ budget; 83% evolution, 5% counting term, 11% thermal state (filter and reflections). Over the Yukawa-weight band the shot is 3.6e10-5.3e10 T. The Higgs terms of a step are not estimated.
 
-In the primitive breakdown the query Toffolis are 3.857e10 T (93%), query rotations 1.53e9, Higgs SELECT 3.32e8, the gauge terms of the steps 3.14e8, the lift 2.66e8, the Higgs U_x 2.33e8, direct T 2.2e8.
+In the primitive breakdown the query Toffolis are 3.857e10 T (89%), query rotations 1.53e9, the counting term 2.17e9, Higgs SELECT 3.32e8, the lift 2.66e8, the Higgs U_x 2.33e8, the gauge terms of the steps 2.28e8, direct T 2.2e8.
 
-**The other two shots.** At t = 5a the same estimate gives 160 steps of 55 applications plus the thermal state, 11,435 applications and 2.1503e10 T (itemized plus the gauge terms of 160 steps and the reflections). The condensate is read from the prepared state, so its shot is the 2635 filter applications alone, at its own tolerance (26.05 T per rotation), plus the reflections: 4.9214e9 T.
+**The other two shots.** At t = 5a the same estimate gives 160 steps of 55 applications plus the thermal state, 11,435 applications and 2.2245e10 T (itemized plus the gauge and counting terms of 160 steps and the reflections). The condensate is read from the prepared state, so its shot is the 2635 filter applications alone, at its own tolerance (26.05 T per rotation), plus the reflections: 4.9214e9 T.
 
-**Depth** (`sp_query_depth_2O`, `application_depth_2O`, lines 810-851). T-depth counted in 10 µs reaction layers per item of the query, with the read and fix-up walks serial. The gauge terms and reflections have no itemized depth and are taken at the itemized circuit's T per layer (the depth scales with the shot). With the fan-out the 10a shot has T-depth 3.425e9-3.454e9 and F* = 12.01-12.11; as itemized without it, F* = 5.57-6.32.
+**Depth** (`sp_query_depth_2O`, `application_depth_2O`, lines 1243-1272). T-depth counted in 10 µs reaction layers per item of the query, with the read and fix-up walks serial. The gauge terms and reflections have no itemized depth and are taken at the itemized circuit's T per layer (the depth scales with the shot). With the fan-out the 10a shot has T-depth 3.597e9-3.628e9 and F* = 12.01-12.11; as itemized without it, F* = 5.57-6.32.
 
-**Shots and wall** (lines 2529-2574). The readout variance σ²_NCS = 10² is assumed, so the 10a test takes 10² / 0.3² = 1111 shots. The 5a signal of the free lattice estimator is smaller, and at fixed absolute readout noise its relative variance is (S_10a / S_5a)² = 4.947 times larger (`ncs_lattice_background`, lines 748-818): 5497 shots. Wall per shot: 41,470.4 s (10a), 21,502.9 s (5a), 4,921.4 s (condensate). First result 1.643e8 s = 5.205 yr (3.156e7 s per year in this module). Campaign: the first result plus 10³ condensate shots at each of 4-8 temperatures, 1.840e8-2.037e8 s = 5.829-6.453 yr, 1.17-1.29 times the five-year window. ε_l = 2.41e-12 (10a), 4.65e-12 (5a), 2.03e-11 (condensate).
+**Shots and wall** (`_model_2033`). The counting-field readout has a computed variance per shot of 44.6 at 10a and 104.3 at 5a (`ncs_counting_sigma2`), so the 10a test takes 44.6 / 0.3² = 495 shots and the 5a test 1159. The variance of 10² with 1111 and 5497 shots, used before 2026-11-14, is a record (`shots_first_r26`; the 5a ratio 4.947 comes from `ncs_lattice_background`, lines 839-909). Wall per shot: 43,558 s (10a), 22,245 s (5a), 4,921 s (condensate). First result 4.737e7 s = 1.50 yr (3.156e7 s per year in this module). Campaign: the first result plus 10³ condensate shots at each of 4-8 temperatures, 6.705e7-8.674e7 s = 2.1-2.7 yr, 0.42-0.55 of the five-year window. ε_l = 2.30e-12 (10a), 4.50e-12 (5a), 2.03e-11 (condensate).
 
 ### 4.4 Sensitivities and comparisons the model also computes
 
 All are in `--intermediates` and none enters a headline.
 
-- Step-count range 107 steps (only the phase of the fastest gauge mode held to ε) to 1274 (mean kept): 3.324e10-5.592e10 T. Worst-case commutator bound (`trotter_bound_steps`, lines 455-487; Λ = 5537 a⁻³ at g² = 1): 7442 steps, 1.357e11 T. Ch. 5's fixed step: 3.577e10 T. No step count brings the evolution below 2λt = 12,960 applications, 2.426e10 T (`n_dov_floor`; `test_2033_trotter_rule_switch_and_records`).
-- Not self-inverse: 7.77e10 T (record). κ read as ‖H_W‖/Δ: d_sgn = 346, 6.82e10 T. κ = 10²: 1.35e11 T. κ = 10³-10⁴: 1.34e12-1.34e13 T.
+- Step-count range 107 steps (only the phase of the fastest gauge mode held to ε) to 1274 (mean kept): 3.374e10-6.183e10 T. Worst-case commutator bound (`trotter_bound_steps`, lines 546-578; Λ = 21,060 a⁻³ at g² = 1): 14,513 steps, 2.729e11 T. Ch. 5's fixed step: 3.670e10 T. No step count brings the evolution below 2λt = 12,960 applications, 2.426e10 T (`n_dov_floor`; `test_2033_trotter_rule_switch_and_records`).
+- Not self-inverse: 7.98e10 T (record). κ read as ‖H_W‖/Δ: d_sgn = 346, 7.03e10 T. κ = 10²: 1.37e11 T. κ = 10³-10⁴: 1.34e12-1.34e13 T.
 - Thermal route: a Gibbs sampler estimated at the same application price, 1.46e13 / 7.65e13 / 4.59e14 T (low / central / high), 1.6e4 times the filter at the center. A typical reference state succeeds with probability e^(−275.9) (about 10⁻¹²⁰) on the free fermion sector, 416 of whose 432 modes lie above 2/β, which would need 6.3e59 amplification rounds (`typical_reference_tpq`).
-- A second-quantized construction (the sign of the many-body operator ψ†H_Wψ rather than of the kernel, so not the chapter's Hamiltonian): 1.809e13 T per shot, recorded as `t_record_second_quantized`.
-- Readout: the Hadamard test of the Kubo form needs relative variance 1.06e14 at 10a on the free-field background, so 1.17e15 shots at 30%, against the assumed 10².
+- A second-quantized construction (the sign of the many-body operator ψ†H_Wψ rather than of the kernel, so not the chapter's Hamiltonian): 2.256e13 T per shot, recorded as `t_record_second_quantized`.
+- Readout: the Hadamard test of the Kubo form needs relative variance 1.06e14 at 10a on the free-field background, so 1.17e15 shots at 30%, against the 44.6 of the counting-field readout.
 
 ## 5. What the paper prints
 
-`resources.json` rows (the chapter's boxes and Table 1.1 read these):
+`resources.json` rows (the chapter's boxes and Table 1.1 read these), headline instances:
 
 | key | 2028 | 2033 |
 |---|---|---|
-| `lq` | (250, 250) | (1235, 1235) |
-| `t` | (268,994.9, 288,535.5) | (4.14704e10, 4.14704e10) |
-| `t_box` (the box as printed) | (2.7e5, 2.9e5) | (4.1e10, 4.1e10) |
-| `shots` | 1125 | 1111.1 (10a, first result) |
-| `f_star` | (10.42, 12.97) | (12.01, 12.11) |
-| `t_condensate_arm` | | 4.921e9 |
-| `t_short_time` | | 2.150e10 |
-| `t_range_step_count` | | (3.324e10, 5.592e10) |
-| `t_alternative_fixed_step` | | 3.577e10 |
-| `t_alternative_worst_case_bound` | | 1.357e11 |
-| `t_record_second_quantized` | | 1.809e13 |
-| `wall_first_result_s` | | 1.643e8 |
-| `wall_campaign_s` | | (1.840e8, 2.037e8) |
+| `lq` | (202, 202) | (833, 833) |
+| `t` | (74,472.5, 84,274.0) | (7.690e8, 7.690e8) |
+| `t_box` (the box as printed) | (7.4e4, 8.4e4) | (7.7e8, 7.7e8) |
+| `shots` | 759 | 1900 |
+| `f_star` | (10.67, 17.71) | (7.80, 10.15) |
+| `wall_first_result_s` | (3.85, 5.43) | (4.063e4, 5.892e4) |
+| `wall_campaign_s` | (58.4, 84.1) | (1.930e6, 2.799e6) |
 
-Other exports (`python -m estimates --chapter ch09`): 2028 ε_l 3.47e-7-3.72e-7, wall 36.1 s first result and 794.2 s campaign, T-depth per shot 22,255-27,694, campaign floor wall 653-771 s; 2033 ε_l 2.41e-12, T-depth per 10a shot 3.425e9-3.454e9, campaign floor wall 1.514e8-1.689e8 s, and 58.3-64.5 factories to run the campaign in one year.
+Other exports (`python -m estimates --chapter ch09`): 2028 ε_l 1.19e-6-1.34e-6, first result 49 shots, T-depth per signal shot 4,206-6,978, shot 75-111 ms; 2033 ε_l 1.30e-10, first result 40 shots, T-depth per shot 7.58e7-9.86e7. The retired instances: 2028 ε_l 3.47e-7-3.72e-7, 36.1 s first result and 794.2 s campaign, T-depth per shot 22,255-27,694, campaign floor wall 653-771 s; 2033 ε_l 2.30e-12, T-depth per 10a shot 3.597e9-3.628e9, campaign floor wall 5.51e7-7.18e7 s, and 21.2-27.5 factories to run the campaign in one year.
 
-Table 1.1 prints, for Ch. 9: 250 LQ and 2.7-2.9e5 T (2028); 1235 LQ and 4e10 T (2033). The 2028 box prints 250 = 192 + 16 + 42, 2.7-2.9e5 T, ε_l ≲ 3.5e-7, 1.3e2 and 1.1e3 shots, 36 s and 13 min. The 2033 box prints 1235 = 432 (216 doublet, 216 singlet) + 486 + 270 + 47, 4.9e9 T (condensate), ≳4.4e10 T (10a, 3.6-5.3e10 over the Yukawa-weight band) and 2.2e10 T (5a), ε_l ≲ 2.0e-11 / 2.3e-12 / 4.5e-12, 5.0e2 + 1.2e3 counting-field shots, ≳1.5 yr and ≳2.1-2.8 yr. Its rate-instance row prints 984 LQ, 1.4e10 T (20a), ε_l ≲ 7.0e-12, 2.1e3 shots and 0.57 yr. The tables above predate the counting term and the rate instance.
+Table 1.1 prints, for Ch. 9: 202 LQ and 8e4 T (2028); 833 LQ and 8e8 T, 11-16 h and 22-32 d (2033). The 2028 box prints 202 LQ, 7.4e4 T (8.4e4 for the domain-wall control), 49 and 7.6e2 shots. The 2033 box prints 833 LQ, 7.7e8 T, 40 and 1900 shots, ε_l ≲ 1.3e-10. The boxes of the retired chapter printed, for 2028, 250 = 192 + 16 + 42, 2.7-2.9e5 T, ε_l ≲ 3.5e-7, 1.3e2 and 1.1e3 shots, 36 s and 13 min, and for 2033 1235 = 432 (216 doublet, 216 singlet) + 486 + 270 + 47, 4.9e9 T (condensate), ≳4.4e10 T (10a, 3.6-5.3e10 over the Yukawa-weight band) and 2.2e10 T (5a), ε_l ≲ 2.0e-11 / 2.3e-12 / 4.5e-12, 5.0e2 + 1.2e3 counting-field shots, ≳1.5 yr and ≳2.1-2.8 yr. Its rate-instance row printed 984 LQ, 1.4e10 T (20a), ε_l ≲ 7.0e-12, 2.1e3 shots and 0.57 yr.
 
-Tests that pin them:
+Tests that pin the retired instances (`test_ch09_records.py`). The headline instances are pinned in `test_ch09_chiral_gauge.py`:
 
-- `PUBLISHED` (lines 3108-3131) is the box as printed: `test_published_is_the_box_as_printed`; the model lies within 10% of it: `test_both_boxes_reproduce`, `test_2033_hard_ops_matches_box`.
+- `PUBLISHED_RECORD` is the box as printed: `test_published_is_the_box_as_printed`; the model lies within 10% of it: `test_both_boxes_reproduce`, `test_2033_hard_ops_matches_box`.
 - 2028: `test_2028_lq_components_exact`, `test_2028_step_arithmetic_by_hand`, `test_2028_chunked_variant_by_hand`, `test_2028_hard_ops_is_the_printed_range` (268,995 and 288,535 exactly), `test_2028_ancilla_itemized`, `test_2028_shots_and_wall_time`, `test_r25_2028_schedule_tiers_and_exports` (depth, F*, 36 s, 13 min).
-- 2033: `test_2033_lq_components_exact`, `test_2033_single_particle_query_itemized`, `test_2033_one_application_components`, `test_2033_trotter_steps_state_dependent`, `test_2033_jacobi_anger_applications_per_step`, `test_2033_dov_evolution_tpq_total` (4.1470438e10; itemized 4.1156518e10), `test_2033_eps_l_at_0p1_faults_per_shot`, `test_r24_condensate_arm_is_the_preparation_alone` (4.921423e9), `test_r25_short_time_shot_at_its_own_depth`, `test_r25_exports_2033`, `test_r25_two_tiers_2033` (5.205 yr, 5.829-6.453 yr), `test_2033_trotter_rule_switch_and_records` (the 2.4e10 floor).
-- With the paper source present, `test_r25_chapter_prints_the_model` checks that the chapter's boxes and prose quote these numbers.
+- 2033: `test_2033_lq_components_exact`, `test_2033_single_particle_query_itemized`, `test_2033_one_application_components`, `test_2033_trotter_steps_state_dependent`, `test_2033_jacobi_anger_applications_per_step`, `test_2033_dov_evolution_tpq_total` (4.3558399e10; itemized 4.1156518e10), `test_2033_eps_l_at_0p1_faults_per_shot`, `test_r24_condensate_arm_is_the_preparation_alone` (4.921423e9), `test_r25_short_time_shot_at_its_own_depth`, `test_r25_exports_2033`, `test_r25_two_tiers_2033` (1.50 yr, 2.1-2.7 yr), `test_2033_trotter_rule_switch_and_records` (the 2.4e10 floor).
+- With the paper source present, the `test_text_*` tests of `test_ch09_chiral_gauge.py` check that the chapter's boxes and prose quote the headline numbers.
 
 ## 6. Circuit status
 
-From `docs/CIRCUIT_STATUS.md`: 6 COMPILED, 12 SCALING, no CONJECTURE, no UNSOURCED.
+`docs/CIRCUIT_STATUS.md` lists the headline instances: no COMPILED, 11 SCALING, 2 CONJECTURE (the six-fermion terms of the ladder), no UNSOURCED. The retired instances have 6 COMPILED and 15 SCALING:
 
 - **COMPILED.** 2028: the Hamming-weight adders of all four term groups (k − w(k) Toffolis per group, arXiv:1709.06648, 1902.10673). 2033: the 601 Toffolis and 24 direct T of the single-particle query, compiled here; the tests simulate SELECT at gate level on the 3^3 lattice and compare sampled columns with the covariant Wilson kernel.
 - **SCALING, 2028.** The synthesized rotations of the four groups (the RUS fit at the circuit's tolerance; the spatial-hop string count comes from the derived Z3 hop rule).
-- **SCALING, 2033.** The query rotations; the lift's Toffolis, direct T and rotations (counts derived here from the construction of arXiv:2607.28524); the outer QSP reflection and its rotation; the Higgs U_x (compiled in arXiv:2312.10285, but no controlled variant is compiled, so one U_x is the price of a controlled 2O action); the Higgs SELECT Toffolis; and, since 2026-10-09, the gauge terms of each Trotter step (Kogut-Susskind multiplicities with the group Fourier transform, estimated here) and the 16 amplification reflections (arXiv:2407.17966).
+- **SCALING, 2033.** The query rotations; the lift's Toffolis, direct T and rotations (counts derived here from the construction of arXiv:2607.28524); the outer QSP reflection and its rotation; the Higgs U_x (compiled in arXiv:2312.10285, but no controlled variant is compiled, so one U_x is the price of a controlled 2O action); the Higgs SELECT Toffolis; and, since 2026-10-09, the gauge terms of each Trotter step (Kogut-Susskind multiplicities with the group Fourier transform, estimated here) and the 16 amplification reflections (arXiv:2407.17966). The counting term of the Chern-Simons readout is SCALING since 2026-11-14.
 
 ## 7. Open items and limitations
 
 - **Thermal reference state.** The 17 filter calls are a placeholder. A typical reference succeeds with probability about e^(−276) (10⁻¹²⁰) at 3^3 and β = 2a, 416 of the 432 free modes lying above 2/β; an amplified random basis state is biased; a Gibbs-like product reference does better but without control. The 2033 thermal preparation is conditional.
 - **Filter normalization.** The filter is priced on the fermion block encoding only. The electric, magnetic and Higgs terms inside e^(−βH/2) raise the normalization above λ = 1296 and add their own cost; neither is counted. The weight of the projected Yukawa, yρ_max Q with y = 1 and ρ_max a = 1 (author estimate 2026-10-10, band 0.3-2), is counted in λ.
-- **Chern-Simons readout.** The assumed σ²_NCS ≈ 10² needs a readout whose noise is set by ΔN_CS itself. A Hadamard test of the Kubo form against the free-field background has relative variance 1.06e14 at 10a (`ncs_hadamard_rel_var`, with the block-encoding normalization taken at its lower bound 9.23/a). The multiplicative renormalization of the rate operator is open.
+- **Chern-Simons readout.** The variance of 44.6 per shot at 10a belongs to the counting-field readout. A Hadamard test of the Kubo form against the free-field background has relative variance 1.06e14 at 10a (`ncs_hadamard_rel_var`, with the block-encoding normalization taken at its lower bound 9.23/a). The multiplicative renormalization of the rate operator is open.
 - **Box size.** At g² = 1 and T a = 0.5 the box has L g² T = 1.5, where the classical sphaleron rate is suppressed about 730 times (431-2400 within the quoted errors) relative to large volume. No rate is claimed at 3^3; Higgs-mass matching and the location of T_c are open. The window t = 10a is marginal for the linear regime of Chern-Simons diffusion.
-- **Step count.** 450 steps is the state-dependent estimate; the worst-case bound is 7442. Keeping the common mean of the nested commutators, which only shifts a global phase, gives 1274 (`n_trotter_range`). T a = 0.5 is a choice (the chapter says T ~ T_c; `trotter_state_dependent_steps(3, 3, 10.0, 0.1, T)` gives 448-478 steps for T a = 0.15-1), g² = 1 enters only the worst-case bound, and the Higgs modes are not in the oscillator sum. The chapter estimates that they would add 15–20% and that the fermion terms change the count by about 1%; the model computes neither.
-- **Counted since 2026-10-09 (author ruling, batch 5 item 12).** The gauge terms of each Trotter step (6.97e5 T, 0.9% of a step, `gauge_step_T`) and the amplification reflections (2.66e5 T per shot, `aa_reflection_T`) are in every current 2033 shot (`count_gauge_steps_and_reflections`; the r22-r25 records keep their totals). The Higgs terms of a step are not estimated. The block encoding is made self-inverse by one CNOT (derived 2026-10-09); without it the shot would be 7.77e10 T (record).
+- **Step count.** 450 steps is the state-dependent estimate; the worst-case bound is 14,513. Keeping the common mean of the nested commutators, which only shifts a global phase, gives 1274 (`n_trotter_range`). T a = 0.5 is a choice (the chapter says T ~ T_c; `trotter_state_dependent_steps(3, 3, 10.0, 0.1, T)` gives 448-478 steps for T a = 0.15-1), g² = 1 enters only the worst-case bound, and the Higgs modes are not in the oscillator sum. The chapter estimates that they would add 15–20% and that the fermion terms change the count by about 1%; the model computes neither.
+- **Counted since 2026-10-09 (author ruling, batch 5 item 12).** The gauge terms of each Trotter step (5.06e5 T, 0.6% of a step, `gauge_step_T`) and the amplification reflections (2.66e5 T per shot, `aa_reflection_T`) are in every current 2033 shot (`count_gauge_steps_and_reflections`; the r22-r25 records keep their totals). The Higgs terms of a step are not estimated. The block encoding is made self-inverse by one CNOT (derived 2026-10-09); without it the shot would be 7.98e10 T (record).
 - **2028 ramp.** The diabatic error of the 20-step ramp is not estimated; the benchmark is meant to measure it. The step is taken first order (the chapter states no order). The quark mass m_f = 0 removes the wall-joining term; m_f ≠ 0 adds two groups of k = 24, +510 T per step (the `fifth_boundary` note), 4% of the unchunked step.
 - **2028 shots.** 1125 shots treat the 24 site-color copies as independent (they share the link); full correlation within a color gives 9000.
 - **Registers.** The 2028 register holds the chunked circuit; the unchunked one needs 399 LQ. F* ≥ 10 at 2028 needs three concurrent spatial-hop groups per slot, and at 2033 the five fan-out qubits; without them F* is 5.6-6.3 and every 2033 wall is 1.6-1.8 times longer.
@@ -478,4 +536,4 @@ From `docs/CIRCUIT_STATUS.md`: 6 COMPILED, 12 SCALING, no CONJECTURE, no UNSOURC
 
 ## 8. Conventions used
 
-R-TOL is the 1% total synthesis error per shot and the per-circuit tolerance. The other conventions are Toffoli = 7 T, the fault budget of 0.1 expected faults per shot, and the one-machine wall-time model (1 µs per T, 0.1 ms per shot, ten factories at a 10 µs reaction time, depth correction where F* < 10). All are report-wide conventions described in the top-level `README.md` and implemented in `estimates/common.py`. This module uses 3.156e7 s per year (`SEC_PER_YR`).
+R-TOL is the 1% total synthesis error per shot and the per-circuit tolerance. The other conventions are Toffoli = 7 T for the retired instances and 4 T for the headline instances, the fault budget of 0.1 expected faults per shot, and the one-machine wall-time model (1 µs per T, 0.1 ms per shot, ten factories at a 10 µs reaction time, depth correction where F* < 10). All are report-wide conventions described in the top-level `README.md` and implemented in `estimates/common.py`. This module uses 3.156e7 s per year (`SEC_PER_YR`).

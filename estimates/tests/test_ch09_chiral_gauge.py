@@ -685,8 +685,11 @@ def _box28(r28, i28):
         r"one two-component Wilson species per shot, $M=r=1$, antiperiodic ring of $16$ sites, $4$ open rows",
         r"classical holonomy on rows $0$--$1$, $\sin^2$ ramp to one flux quantum in $20$ second-order sweeps, $\Delta t=0.25$",
         rf"change of the wall-row occupation (${r(i28['dN_wall'], 2)}$ emulated)",
-        r"to $30\%$ in the first result and $10\%$ in the campaign",
-        r"charges $3$, $4$ and opposite-chirality $5$ in a common field $2\pi/5$",
+        # MD1223-90-ch09-1 (2026-12-24): First result and Campaign rows, were "to $30\%$ in the first result and $10\%$ in the
+        # campaign" in the observable row and "Shots & first result $49$, campaign ..."
+        rf"First result & the change and both controls to $30\%$: ${i28['shots_first_result']}$ shots",
+        rf"Campaign & the same to $10\%$, adding charges $3$, $4$ and opposite-chirality $5$ in a common field $2\pi/5$: "
+        rf"${sci(i28['shots_campaign'])}$ shots",
         rf"(every row ${i28['row_mean_ramp_off']:.0f}$, variance ${r(i28['row_variance'], 1)}$)",
         rf"ramp time ${i28['ramp_time_error'] * 100:.0f}\%$, Trotter ${i28['trotter_error_frac'] * 100:.0f}\%$, schedule "
         rf"spread ${i28['schedule_spread_rms'][20] * 100:.0f}\%$ rms",
@@ -696,7 +699,6 @@ def _box28(r28, i28):
         rf"${round(i28['f_star'][1])}$), ${r(i28['reaction_depth_per_shot'][0] / 1e3, 1)}$--"
         rf"${r(i28['reaction_depth_per_shot'][1] / 1e3, 0)}\times 10^{{3}}$ with measurements",
         rf"Required $\epsilon_l$ & $\lesssim {sci(r28.epsilon_l[0])}$ at the longest circuit",
-        rf"Shots & first result ${i28['shots_first_result']}$, campaign ${sci(i28['shots_campaign'])}$",
         rf"shot ${i28['shot_time_band_s'][0] * 1e3:.0f}$--${i28['shot_time_band_s'][1] * 1e3:.0f}$~ms, first result "
         rf"${r(i28['wall_first_result_s'][0], 1)}$--${r(i28['wall_first_result_s'][1], 1)}$~s, campaign "
         rf"${r(i28['wall_campaign_s'][0] / 60, 1)}$--${r(i28['wall_campaign_s'][1] / 60, 1)}$~min",
@@ -758,20 +760,22 @@ def _box33(r33, i33):
         rf"edge B at $g\approx {i33['g_target']}$",
         rf"one $\mathbb{{Z}}_{{{i33['holonomy_order']}}}$ holonomy with Coulomb term, kick of two units of $E_w$, "
         rf"${i33['evolution_periods']}$ periods at $e^2=0.0025$, $\Delta t={i33['dt']}/t_1$",   # R5-ch09-K02 (2026-12-23): the coupling of the counted instance (ladder_e2) is printed
-        rf"$\omega$ to ${i33['eps_omega_first'] * 100:.0f}\%$ and $R$ to ${i33['eps_R_first'] * 100:.0f}\%$ in the first "
-        rf"result, ${i33['R_chiral']:.0f}$ against ${i33['R_mirror']:.0f}$",
-        rf"one strong kick, $g=0$ calibration",
+        # MD1223-90-ch09-2 (2026-12-24): First result and Campaign rows, were "$\omega$ to $6\%$ and $R$ to $12\%$ in the
+        # first result, $50$ against $100$" and "Shots & first result $40$, campaign $1900$"
+        rf"Target observable & $\omega$ and $R$, ${i33['R_chiral']:.0f}$ against ${i33['R_mirror']:.0f}$",
+        rf"First result & $\omega$ to ${i33['eps_omega_first'] * 100:.0f}\%$ and $R$ to ${i33['eps_R_first'] * 100:.0f}\%$: "
+        rf"${i33['shots_first_result']}$ shots",
+        rf"one strong kick, $g=0$ calibration: ${i33['shots_campaign']}$ shots",
         rf"$g={i33['g_campaign'][0]:.0f}$ and ${i33['g_campaign'][1]:.0f}$",
         r"the continuum mass $5e/\sqrt{\pi}$~\cite{arxiv_2608_02728}",
         r"edge-A flavor numbers in the ratio $3:4:-5$",
-        rf"mirror gap above ${r(i33['mirror_gap_needed'], 2)}\,t_1$ required and not computed, Trotter "
+        rf"mirror gap above ${r(i33['mirror_gap_needed'], 2)}\,t_1$ and $\omega$ required and not computed, Trotter "   # MD1223-91-ch09 (2026-12-24): "and $\omega$" added
         rf"${i33['trotter_gap_shift_2x2'] * 100:.0f}\%$ on $2\times 2$",
         rf"Logical qubits & ${r33.lq[0]} = {i33['lq_fermion']}$ fermion $+\,{i33['lq_holonomy']}$ holonomy "
         rf"$+\,{i33['lq_arithmetic']}$ arithmetic $+\,{i33['lq_ancilla']}$ ancilla",
         rf"Per-shot T & ${sci(r33.hard_ops[0])}$ (${i33['n_ramp_sweeps']}$ ramp and ${i33['n_evol_sweeps']}$ evolution sweeps "
         rf"of ${sci(i33['t_per_sweep'], 2)}$ T)",
         rf"Required $\epsilon_l$ & $\lesssim {sci(r33.epsilon_l[0])}$",
-        rf"Shots & first result ${i33['shots_first_result']}$, campaign ${i33['shots_campaign']}$",
         # MD1223-08-N (2026-12-23): new T-depth row, and the wall row was 'first result $8.5$~h, campaign $16.9$~d'
         rf"T-depth & ${r(i33['t_depth_per_shot'][0] / 1e8, 2)}$--${r(i33['t_depth_per_shot'][1] / 1e8, 2)}\times10^{{8}}$ "
         rf"($F^*={r(i33['f_star'][0], 1)}$--${r(i33['f_star'][1], 0)}$), "   # MD1223-08-M (2026-12-24): measurement layers added

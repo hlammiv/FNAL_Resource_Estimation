@@ -31,7 +31,7 @@ The Monte Carlo chains of section 9.1 are listed in `run_average_phase.sh` (run 
 
 ## 3. Assumptions
 
-Every input of the model is a field of the `Assumptions` dataclass (lines 217-515) and carries a provenance tag:
+Every input of the model is a field of the `Assumptions` dataclass (lines 263-641) and carries a provenance tag:
 
 - **Cited**: a published source gives the value; the source column holds its bibliography key.
 - **Assumed**: a working assumption of this package or of the chapter, with its reasoning in the note.
@@ -54,9 +54,9 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | name | value | provenance | source | note |
 |---|---|---|---|---|
 | `eps_syn` | 0.01 | Assumed | TRACKED_CHANGES.md R-TOL (H. Lamm, 2026-09-29) | R-TOL: total synthesis error per shot, report-wide; each circuit sets eps_rot = sqrt(eps_syn / N_rot) from its own rotation count (replaces the Stated fixed 1e-4 of app07:96) |
-| `rot_synthesis_paper` | rus | Cited | arxiv_2405_05973,arxiv_2408_00075; apply_log/r18_core.md | E20 ruling (2026-10-01, supersedes R2's papers' convention): every gauge rotation at the full fit '1.15 log2(1/eps) + 9.2', n_rot = the paper's log coefficient / 1.15, the papers' Toffoli constants kept; eps from the R-TOL incoherent (randomized) split. groups.PrimitiveCost.t() prices in it; t_papers() is the slope-only legacy record |
+| `rot_synthesis_paper` | rus | Cited | arxiv_2405_05973,arxiv_2612_19261; apply_log/r18_core.md | E20 ruling (2026-10-01, supersedes R2's papers' convention): every gauge rotation at the full fit '1.15 log2(1/eps) + 9.2', n_rot = the paper's log coefficient / 1.15, the papers' Toffoli constants kept; eps from the R-TOL incoherent (randomized) split. groups.PrimitiveCost.t() prices in it; t_papers() is the slope-only legacy record |
 | `toffoli_convention` | and | Cited | arxiv_1709_06648; ruling H. Lamm 2026-12-20 | 4 T per AND, measured uncompute 0 T, wherever a spare qubit exists (was 'textbook', 7 T, as in the papers' tables): the Sigma(36x3) magnetic primitives (in-place Toffolis through the idle hop workspace, t_report), the hop's flags (ANDs into scratch, measured uncompute; FP's squish T taken as printed) and the Hamming-weight adders of hop and mass |
-| `hold_convention` | textbook | Cited | arxiv_2408_00075; app06 | 7 T per Toffoli kept for the Sigma(36x3) U_FFT (its 532 T is not 34 Toffolis at 7 T: 532 / 7 = 76 against the source's 34 Toffoli + 102 R_Z, so the T-count is not split) and for the QSVT reflections C^{n+1}Z (their ~1000 clean ancillas are not in the register) |
+| `hold_convention` | textbook | Cited | arxiv_2612_19261,arxiv_2611_08161; app06 | 7 T per Toffoli kept for the Sigma(36x3) U_FFT, as in Ch. 6. Since card MD1223-92 (2026-12-24) the transform is the truncation of the recursive Sigma(216x3) transform: 669 T + 48 rotations, 92 Toffolis + 25 T. The source prints T counts only and the Toffoli split is inferred from its level circuits (groups.py). Also kept for the QSVT reflections C^{n+1}Z (their ~1000 clean ancillas are not in the register) |
 | `hop_synthesis` | rus | Assumed | apply_log/r17_core.md; arxiv_2612_19261 Sec. III | every hop and mass rotation at the full fit 1.15 log2(1/eps) + 9.2 (r17 rule 7; FP prices 9.2 + 1.15 L too) |
 | `hop_undo` | True | Assumed | groups.fermion_hop_counts; E21 (1), apply_log/r19_core.md | V_C^dag on both sites after the diagonal hop (the model's addition: FP's 2 C_G counts the two forward applications) |
 | `hop_share` | field | Assumed | groups.fermion_hop_counts; arxiv_2612_19261 Sec. IX | FP's N_f copies: color squish and flags per field (ruling H. Lamm 2026-12-21 'full alignment with the citation'; supersedes E21 (1)); 'link' (squish held once per link) is the sensitivity, reported beside it |
@@ -79,15 +79,15 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `d_2028` | 2 | Stated-not-derived | app07:134,138 | 2+1D SU(3) ground state |
 | `L_2028` | 2 | Stated-not-derived | app07:139 | V=2^2 |
 | `n_stag_2028` | 1 | Stated-not-derived | app07:139 | 1 staggered field (2 degenerate light tastes) |
-| `n_anc_2028` | 100 | Stated-not-derived | app07:93,146 | ~100 ancilla as a sized budget (ruling ch10-ancilla-contents A): primitive workspace 76-131 (groups.py S36x3 + the arXiv:2612.19261 hop registers, groups.hop_workspace, and the mass; phasing groups at k - w(k) ancilla, E26) + 1 Hadamard-test qubit accounted, rest margin |
+| `n_anc_2028` | 100 | Stated-not-derived | app07:93,146 | ~100 ancilla as a sized budget (ruling ch10-ancilla-contents A): primitive workspace 76-132 (groups.py S36x3 + the arXiv:2612.19261 hop registers, groups.hop_workspace, and the mass; phasing groups at k - w(k) ancilla, E26) + 1 Hadamard-test qubit accounted, rest margin |
 | `t_cap_2028` | 100000.0 | Cited | DOE_RFI_2026 | 2028 per-shot hard-op cap; app07:134,147 |
 | `n_trotter_2028` | 1 | Stated-not-derived | app07:103,143 | one second-order Trotter step is priced; it is 4.0x the 1e5 cap (r19), so floor(cap / c_BE) = 0 and no step fits |
 | `n_trotter_2028_original` | 10 | Stated-not-derived | app07:103,148 | 'the ten-step adiabatic ramp originally scoped ... does not' fit; re-scoping the validation target is the authors' call |
 | `shots_2028` | 2000.0 | Stated-not-derived | app07:150 | ~2e3 shots, single (T,mu_B) point; no eps given |
 | `sigma2_2028` | 1.0 | Assumed | r25 task rulings; app07:145 | per-shot variance bound sigma^2 <= 1 of the normalized E_0 estimator; 2e3 shots -> 2.2% rms per sector (author approved 2026-10-02) |
 | `n_sectors_2028` | (2, 3) | Stated-not-derived | app07:141 | 'ground-state energies E_0(N_B) in 2--3 sectors' |
-| `t_depth_2028` | (54947.84446732348, 112245.79205707368) | Assumed | applications/ch10_finite_density/depth_schedule_output.json, 2028 ends.shot.schedules (depth_schedule.py, README section 9.3) | T-depth of the one-step 2028 shot, rebuilt from the step structure with one hop at a time in the ~100 ancillas (8 hop rounds at the 76-qubit hop workspace): low = the hop's rotations packed inside at the widths of the Ch. 5 schedule (schedule link_parallel_packed_hop, F* 4.44), high = each hop serial inside (link_parallel, F* 2.17). Card R4-ch10-N03-F, option (a), 2026-12-22. Assumed because the packing widths are not shown for this register. Was (26719.289742577264, 40488.90205167576) at 399956.82855117304 T, F* 9.9-15, from a schedule script and factory.json that are lost (card R4-ch10-N03, 2026-12-21). That band needs two hops at once, 152 clean qubits |
-| `t_depth_2028_ref_t` | 243917.43013178126 | Assumed | applications/ch10_finite_density/depth_schedule_output.json, 2028 ends.shot.t_per_shot | T count of the one-step 2028 shot that t_depth_2028 was built for (F* 2.17-4.44). Card R4-ch10-N03-F, 2026-12-22. Was 399956.82855117304, the r25 step behind the lost schedule |
+| `t_depth_2028` | (52642.84446369492, 109677.10500238946) | Assumed | applications/ch10_finite_density/depth_schedule_output.json, 2028 ends.shot.schedules (depth_schedule.py, README section 9.3) | T-depth of the one-step 2028 shot, rebuilt from the step structure with one hop at a time in the ~100 ancillas (8 hop rounds at the 76-qubit hop workspace): low = the hop's rotations packed inside at the widths of the Ch. 5 schedule (schedule link_parallel_packed_hop, F* 4.33), high = each hop serial inside (link_parallel, F* 2.08). Card R4-ch10-N03-F, option (a), 2026-12-22. Rerun 2026-12-24 with the Fourier transform of card MD1223-92 (was (54947.84446732348, 112245.79205707368), F* 2.17-4.44). Assumed because the packing widths are not shown for this register. Was (26719.289742577264, 40488.90205167576) at 399956.82855117304 T, F* 9.9-15, from a schedule script and factory.json that are lost (card R4-ch10-N03, 2026-12-21). That band needs two hops at once, 152 clean qubits |
+| `t_depth_2028_ref_t` | 227745.42840488852 | Assumed | applications/ch10_finite_density/depth_schedule_output.json, 2028 ends.shot.t_per_shot | T count of the one-step 2028 shot that t_depth_2028 was built for (F* 2.08-4.33). Card R4-ch10-N03-F, 2026-12-22. Rerun 2026-12-24 for card MD1223-92 (was 243917.43013178126). Was 399956.82855117304, the r25 step behind the lost schedule |
 
 #### 2033 target: 3D SU(3), V = 2^3, register and step count
 
@@ -101,8 +101,8 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `beta_h_2033` | 100.0 | Stated-not-derived | app07:87 | beta\|\|H\|\| = 1e2: an assumption carried over from the KMS Gibbs route, never derived. The coupling-independent mass term alone spans V N_c N_stag a m_q = 72 x 0.317 = 22.8/a, so beta\|\|H\|\| >= 225 at T = 100 MeV (beta = 9.87 a; hop, electric and magnetic terms add more, but g^2 is not fixed): d_beta >= 46 and the shot >= 4.3e9 T (referee ch9-ch10-01, 2026-11-09). The chapter now calls it assumed and the shot a lower bound |
 | `beta_h_rule_2033` | mass_bound | Assumed |  | RV1118-10c (H. Lamm 2026-11-18, 'use the correct bounds'): the 2033 filter degree at each grid temperature from the spectral width of the mass term, V N_c N_stag m_q / T (a cancels), rounded up since d_beta >= sqrt(beta W ln 1/delta_beta): 46, 41, 38, 35, 33 at T = 100-200 MeV. A rigorous lower bound on the width in the N_B = 0 Gauss-law sector: the two staggered-filled Fock states (even sites full and odd empty, and the reverse) with links in the trivial irrep are colour singlets with N_B = 0 and equal hop, electric and magnetic expectations, and differ in mass energy by 72 m_q. The electric and magnetic widths scale as g^2 and 1/g^2 and g^2 is not fixed; the hop has only the triangle upper bound 24 links x 6 N_stag / (2a) = 216/a, 9.5x the mass width. 'assumed' restores beta\|\|H\|\| = beta_h_2033 at every T (record) |
 | `c_mix` | 20 | Stated-not-derived | app07:105 | t_mix = c beta\|\|H\|\| with c ~ 20; 'least controlled constant in the 2033 costing'. Referee F2 (2026-10-04): read as c sweeps of the jump set (t_mix ~ c at per-jump rate 1) |
-| `t_depth_2033` | (74155817.26871, 371912865.2239841) | Assumed | applications/ch10_finite_density/depth_schedule_output.json, 2033 ends.low and ends.high schedules (depth_schedule.py, README section 9.3) | T-depth of the 2033 QSVT shot, rebuilt from the step structure with the hop's rotations packed inside at the widths of the Ch. 5 schedule (schedule link_parallel_packed_hop): low = the lower end of the shot at 750 ancillas (12 hop rounds, F* 30.7), high = the upper end at 250 ancillas (24 rounds, F* 17.4). Card R4-ch10-N03-F, option (a), 2026-12-22. Assumed because the packing widths are not shown for this register. With each hop serial inside F* is 3.3-6.5 and the shot would be depth-limited (option (b), not taken). Was (98454105.32846098, 315713175.1043646) at 5520918805.389598 T, F* 17.5-56, from a schedule script and factory.json that are lost (card R4-ch10-N03, 2026-12-21) |
-| `t_depth_2033_ref_t` | (2278261378.0825343, 6482527513.535422) | Assumed | applications/ch10_finite_density/depth_schedule_output.json, 2033 ends.low.t_per_shot and ends.high.t_per_shot | T counts of the two 2033 shots that t_depth_2033 was built for: the lower end of the shot (1,122 step equivalents, 750 ancillas, F* 30.7) and the upper end (3,128, 250 ancillas, F* 17.4). Card R4-ch10-N03-F, 2026-12-22. Was the single count 5520918805.389598 of the 2e3-step circuit behind the lost schedule |
+| `t_depth_2033` | (70804898.90622535, 362134157.4755386) | Assumed | applications/ch10_finite_density/depth_schedule_output.json, 2033 ends.low and ends.high schedules (depth_schedule.py, README section 9.3) | T-depth of the 2033 QSVT shot, rebuilt from the step structure with the hop's rotations packed inside at the widths of the Ch. 5 schedule (schedule link_parallel_packed_hop): low = the lower end of the shot at 750 ancillas (12 hop rounds, F* 31.1), high = the upper end at 250 ancillas (24 rounds, F* 17.3). Card R4-ch10-N03-F, option (a), 2026-12-22. Rerun 2026-12-24 with the Fourier transform of card MD1223-92 (was (74155817.26871, 371912865.2239841), F* 17.4-30.7). Assumed because the packing widths are not shown for this register. With each hop serial inside F* is 3.2-6.3 and the shot would be depth-limited (option (b), not taken). Was (98454105.32846098, 315713175.1043646) at 5520918805.389598 T, F* 17.5-56, from a schedule script and factory.json that are lost (card R4-ch10-N03, 2026-12-21) |
+| `t_depth_2033_ref_t` | (2202410283.515969, 6264168413.984868) | Assumed | applications/ch10_finite_density/depth_schedule_output.json, 2033 ends.low.t_per_shot and ends.high.t_per_shot | T counts of the two 2033 shots that t_depth_2033 was built for: the lower end of the shot (1,122 step equivalents, 750 ancillas, F* 31.1) and the upper end (3,128, 250 ancillas, F* 17.3). Card R4-ch10-N03-F, 2026-12-22. Rerun 2026-12-24 for card MD1223-92 (was (2278261378.0825343, 6482527513.535422)). Was the single count 5520918805.389598 of the 2e3-step circuit behind the lost schedule |
 
 #### 2033 target: QSVT/TPQ thermal state (the priced route)
 
@@ -182,7 +182,7 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 
 The chain is register, then rotation tolerance, then the cost of one Trotter step, then the cost of one shot, then shots, then wall time. Every number quoted here is a key of `model(a, era).intermediates` (shown in backticks) or a line of the primitive breakdown, and, where a test pins it, the test is named.
 
-### 4.1 Logical qubits (`_geometry`, lines 522-535)
+### 4.1 Logical qubits (`_geometry`, lines 648-661)
 
 N_q = d L^d q_G + N_stag N_c L^d + N_anc: links times qubits per link, plus one qubit per color per field per site, plus an ancilla budget.
 
@@ -192,103 +192,103 @@ N_q = d L^d q_G + N_stag N_c L^d + N_anc: links times qubits per link, plus one 
 | 2033 | 24 links x 8 = 192 | 3 x 3 x 8 = 72 | 250-750 | 514-1014 | `test_2033_register_components` |
 | stretch | 192 links x 9 = 1728 | 3 x 3 x 64 = 576 | 250-750 | 2554-3054 | `test_codesign_register` |
 
-The 2028 budget of 100 ancillas is itemized (lines 1069-1083; `ancilla_workspace`): U_FFT 8, U_Tr 7, U_inv 4, U_mul 2, the hop's Hamming-weight-phasing group HWP(6) 4, its C^7X ladder 5, the 24-qubit color-squish scratch of the hop, the mass HWP(3) 1 and the repeat-until-success synthesis ancilla 1 (itemized 2026-10-09, as in Chs. 6 and 9). With serial reuse the workspace is 29 (the squish scratch is held through the hop, so it sits beside the ladder); without reuse it is 56. With one Hadamard-test qubit the algorithmic register is 106-133 of the 176 (`algorithmic_register`; `test_2028_ancilla_budget_accounting`); the rest is margin. The 2033 band of 250-750 (block-encoding workspace and the parity ancillas of hops run in parallel) is Stated and not itemized.
+The 2028 budget of 100 ancillas is itemized (`ancilla_workspace` in `_model_2028`): U_FFT 9 (an upper bound, was 8 before card MD1223-92), U_Tr 7, U_inv 4, U_mul 2, the hop's Hamming-weight-phasing group HWP(6) 4, the hop registers of arXiv:2612.19261 (angle register 29, color-squish scratch 47, eigenclass register 5, squish scratch 23), the mass HWP(3) 1 and the repeat-until-success synthesis ancilla 1 (itemized 2026-10-09, as in Chs. 6 and 9). With serial reuse the workspace is 76; without reuse it is 132. With one Hadamard-test qubit the algorithmic register is 153-209 (`algorithmic_register`; `test_2028_ancilla_budget_accounting`), so the 176 hold it with reuse and not without. The 2033 band of 250-750 (block-encoding workspace and the parity ancillas of hops run in parallel) is Stated and not itemized.
 
-### 4.2 Rotation tolerance (`_rot_per_step`, lines 577-593; `_eps`, lines 721-723)
+### 4.2 Rotation tolerance (`_rot_per_step`, lines 740-756; `_eps`, lines 893-895)
 
 Synthesized rotations are counted from the gate tables, independent of the tolerance. Each circuit then sets its own tolerance eps_rot = sqrt(0.01 / N_rot) (`common.eps_rot_for`), so the total synthesis error per shot is 0.01, and every rotation costs 1.15 log2(1/eps_rot) + 9.2 T (`common.t_per_rotation`). No iteration is needed because N_rot does not depend on eps.
 
-Rotations per Trotter step (`n_rot_per_step`): 10,908 at 2028 (3,708 gauge + 7,192 hop + 8 mass) and 75,872 at 2033 (11,208 + 64,632 + 32). The gauge part per link is U_Tr (d-1)/2 x 7 + 2 U_FFT x 102 + U_phi x 256: 463.5 at d = 2 and 467 at d = 3.
+Rotations per Trotter step (`n_rot_per_step`): 7,100 at 2028 (2,844 gauge + 4,248 hop + 8 mass) and 46,784 at 2033 (8,616 + 38,136 + 32). The gauge part per link is U_Tr (d-1)/2 x 7 + 2 U_FFT x 48 + U_phi x 256: 355.5 at d = 2 and 359 at d = 3. Before card MD1223-92 (2026-12-24) the transform had 102 rotations and the counts were 7,964 and 49,376.
 
 | circuit | N_rot per shot | eps_rot | T per rotation | test |
 |---|---|---|---|---|
-| 2028, one step | 10,908 | 9.575e-4 | 20.733 | `test_rtol_rotation_count_and_tolerance` |
-| 2033, 2e3 plain steps (step price quoted in the chapter) | 1.517e8 | 8.118e-6 | 28.647 | same |
-| 2033 QSVT shot, low end | 77,394,463 | 1.137e-5 | 28.089 | `test_2033_hard_ops_product`, `test_2033_qsvt_matches_ch09_construction` |
-| 2033 QSVT shot, high end | 154,783,903 | 8.038e-6 | 28.663 | same |
+| 2028, one step | 7,100 | 1.187e-3 | 20.377 | `test_rtol_rotation_count_and_tolerance` |
+| 2033, 2e3 plain steps (step price quoted in the chapter) | 9.357e7 | 1.034e-5 | 28.246 | same |
+| 2033 QSVT shot, low end | 52,496,722 | 1.380e-5 | 27.767 | `test_2033_hard_ops_product`, `test_2033_qsvt_matches_ch09_construction` |
+| 2033 QSVT shot, high end | 146,345,647 | 8.266e-6 | 28.617 | same |
 
 `test_rtol_rotation_count_matches_the_breakdown` checks that no synthesized rotation is missed: the change of the T-count between two tolerances equals 1.15 N_rot log2(eps_1/eps_2) to 1e-9.
 
-### 4.3 One Trotter step: c_step = gauge + hop + mass (`_t_per_step`, lines 571-574)
+### 4.3 One Trotter step: c_step = gauge + hop + mass (`_t_per_step`, lines 734-737)
 
-**Gauge terms** (`_per_link`, lines 538-547; `groups.magnetic_per_link` and `groups.electric_per_link`, `groups.py` lines 431-452). Per link per step the Kogut-Susskind multiplicities of arXiv:2405.05973 (tab:primcost; `groups.PRIMCOST`, `groups.py` lines 132-135) are U_inv 3(d-1), U_mul 6(d-1), U_Tr (d-1)/2 for the plaquette, and two Fourier transforms (the FFT of arXiv:2408.00075) plus one diagonal phase U_phi for the electric term. Each primitive costs t_const + n_rot (1.15 log2(1/eps) + 9.2) (`groups.PrimitiveCost.t`), with the papers' Sigma(36x3) values U_inv 119 + 0, U_mul 308 + 0, U_Tr 378 + 7, U_FFT 532 + 102, U_phi 0 + 256 (Toffolis at 7 T in t_const; n_rot read as the papers' log coefficient over 1.15).
+**Gauge terms** (`_per_link`, lines 664-677; `groups.magnetic_per_link` and `groups.electric_per_link`, `groups.py` lines 466-487). Per link per step the Kogut-Susskind multiplicities of arXiv:2405.05973 (tab:primcost; `groups.PRIMCOST`, `groups.py` lines 145-148) are U_inv 3(d-1), U_mul 3(d-1), U_Tr (d-1)/2 for the plaquette, and two Fourier transforms plus one diagonal phase U_phi for the electric term. Since 2026-12-24 (card MD1223-92, option (a)) the transform is the recursive Sigma(216x3) transform truncated to Sigma(36x3) (arXiv:2612.19261 Table XIII, level costs arXiv:2611.08161 Table 9). It replaces the FFT of arXiv:2408.00075 (532 + 102), which `groups.py` keeps as `U_FFT_2408_00075` for that paper's closed form. One transform is 1,647 T at the 2028 tolerance (was 2,620) and 2,002-2,043 T inside the 2033 shot (was 3,369-3,455). Each primitive costs t_const + n_rot (1.15 log2(1/eps) + 9.2) (`groups.PrimitiveCost.t`), with the papers' Sigma(36x3) values U_inv 119 + 0, U_mul 308 + 0, U_Tr 378 + 7, U_FFT 669 + 48, U_phi 0 + 256 (Toffolis at 7 T in t_const. Since 2026-12-20 the magnetic terms count them at 4 T: U_inv 68, U_mul 176, U_Tr 216 + 7 rotations. U_FFT keeps 7 T for its 92 Toffolis, plus 25 T; n_rot read as the papers' log coefficient over 1.15).
 
 | | magnetic T/link | electric T/link | gauge T/step | test |
 |---|---|---|---|---|
-| 2028 (eps 9.575e-4) | 2,466.6 | 10,601.1 | 8 x 13,067.6 = 104,541.0 | `test_per_link_costs_are_the_papers_numbers`, `test_2028_per_step_cost_derived_from_the_papers` |
-| 2033 (eps 8.118e-6) | 4,988.5 | 14,241.6 | 24 x 19,230.2 = 461,523.9 | `test_2033_c_be_consistent_with_compiled_floor` |
+| 2028 (eps 1.187e-3) | 911.3 | 8,510.5 | 8 x 9,421.9 = 75,374.9 | `test_per_link_costs_are_the_papers_numbers`, `test_2028_per_step_cost_derived_from_the_papers` |
+| 2033 (eps 1.034e-5) | 1,877.7 | 11,280.6 | 24 x 13,158.3 = 315,799.0 | `test_2033_c_be_consistent_with_compiled_floor` |
 
-The electric term is 81% of the 2028 gauge cost (`electric_share`). Without the FFT it would be 633 (2028) to 651 (2033) times larger (`naive_over_fft`).
+The electric term is 90% of the 2028 gauge cost (`electric_share`). Without the FFT it would be 775 (2028) to 810 (2033) times larger (`naive_over_fft`).
 
 **Staggered hop** (`_hop_link`; `groups.fermion_hop_counts` and `groups.hop_link_cost`). The gate counts come from arXiv:2612.19261 (bibliography key `arxiv_2612_19261`, `groups.FERMION_PRIMITIVES["S36x3"]`; ruling 2026-12-21, "full alignment with the citation"). A hop on a link applies a color frame V on both sites, a diagonal hop, and V^dag on both sites. Per link per step, at the chapter's readings (`hop_undo` True, `hop_share` "field", `hop_phasing` "hwp"; 4 T per AND with measured uncompute):
 
 | piece | 2028 (N_stag = 1) | 2033 (N_stag = 3) | how it is counted |
 |---|---|---|---|
 | color squish and flags | 7,240 T | 21,720 T | per field: 2 x 3,124 squish T + 4 x 62 flag ANDs (V and V^dag on both sites) |
-| color rotations | 288 rotations = 5,895.9 T | 864 = 24,443.1 T | 72 per frame application x 4 applications x N_stag |
+| color rotations | 288 rotations = 5,868.4 T | 864 = 24,404.5 T | 72 per frame application x 4 applications x N_stag |
 | hop squish and flags | 828 T | 2,484 T | per field: 2 x 214 squish T + 100 flag ANDs |
-| diagonalizers | 60 x (2 T + 4 rot) = 5,033.2 T | 180 x (2 T + 4 rot) = 20,729.3 T | 2 x 10 classes x 3 colors x N_stag |
-| phasing | HWP(6): 3 rot + 4 AND = 77.4 T | HWP(18): 5 rot + 16 AND = 205.5 T | the 2 N_c N_stag equal-angle Rz as one Hamming-weight-phasing group |
-| **per link** (`hop_t_per_link`) | 352 AND + 6,796 T + 531 rot = **19,074.5** | 1,060 + 20,388 + 1,589 = **69,581.9** | |
-| per step (`hop_t_per_step`) | x 8 = 152,596.2 | x 24 = 1,669,964.9 | |
+| diagonalizers | 60 x (2 T + 4 rot) = 5,010.4 T | 180 x (2 T + 4 rot) = 20,697.1 T | 2 x 10 classes x 3 colors x N_stag |
+| phasing | HWP(6): 3 rot + 4 AND = 77.1 T | HWP(18): 5 rot + 16 AND = 205.2 T | the 2 N_c N_stag equal-angle Rz as one Hamming-weight-phasing group |
+| **per link** (`hop_t_per_link`) | 352 AND + 6,796 T + 531 rot = **19,023.9** | 1,060 + 20,388 + 1,589 = **69,510.8** | |
+| per step (`hop_t_per_step`) | x 8 = 152,191.5 | x 24 = 1,668,259.0 | |
 
-The color frame (first two rows) is 69% of the 2028 hop and 66% of the 2033 hop (`hop_colour_frame_share`). The model also carries the alternative readings: the squish shared by the fields (`hop_t_per_link_share_link`, 55,429.9 T/link at 2033; the same at 2028), dropping the frame undo (`hop_t_per_link_no_undo`, 15,630.6 at 2028), and the paper's printed N_f C^S (`hop_t_per_link_fp_printed`, 17,793.2 at 2028). These are pinned in `test_2028_per_step_cost_derived_from_the_papers`, `test_2033_c_be_consistent_with_compiled_floor` and `test_hop_reading_is_the_paper`.
+The color frame (first two rows) is 69% of the 2028 hop and 66% of the 2033 hop (`hop_colour_frame_share`). The model also carries the alternative readings: the squish shared by the fields (`hop_t_per_link_share_link`, 55,358.8 T/link at 2033; the same at 2028), dropping the frame undo (`hop_t_per_link_no_undo`, 15,593.7 at 2028), and the paper's printed N_f C^S (`hop_t_per_link_fp_printed`, 17,756.6 at 2028). The hop's gate counts did not change on 2026-12-24. Its T moved because the rotation tolerance did. These are pinned in `test_2028_per_step_cost_derived_from_the_papers`, `test_2033_c_be_consistent_with_compiled_floor` and `test_hop_reading_is_the_paper`.
 
-**Staggered mass** (`_mass_site`, lines 565-568; `groups.staggered_mass_site`, `groups.py` lines 1076-1090). One Rz per color and field on each site, the N_c N_stag equal angles grouped as one HWP group. Because N_B commutes with H, the mu_B N_B term adds the same angle to every copy on a site and folds in at no cost. HWP(3) is 2 rotations + 1 Toffoli = 48.47 T per site (x 4 sites = 193.9 T); HWP(9) is 4 rotations + 7 Toffolis = 163.6 T per site (x 8 = 1,308.7 T).
+**Staggered mass** (`_mass_site`, lines 728-731; `groups.staggered_mass_site`, `groups.py` lines 989-1003). One Rz per color and field on each site, the N_c N_stag equal angles grouped as one HWP group. Because N_B commutes with H, the mu_B N_B term adds the same angle to every copy on a site and folds in at no cost. HWP(3) is 2 rotations + 1 Toffoli = 44.75 T per site (x 4 sites = 179.0 T); HWP(9) is 4 rotations + 7 Toffolis = 141.0 T per site (x 8 = 1,127.9 T).
 
-**The step** (`c_be_t_per_step`): at 2028, 104,541.0 + 295,221.9 + 193.9 = **399,956.8 T**, 4.0 times the 1e5 cap, so no step fits (`steps_under_cap` = 0). At 2033 and the tolerance of 2e3 plain steps, 461,523.9 + 2,297,626.8 + 1,308.7 = 2,760,459.4 T, of which the hop is 83% (`hop_share_of_c_be`). Inside the QSVT shot the same step is re-priced at that circuit's tolerance: 2,718,083 T at the low end and 2,761,708 T at the high end (`qsvt_c_step`).
+**The step** (`c_be_t_per_step`): at 2028, 75,374.9 + 152,191.5 + 179.0 = **227,745.4 T**, 2.3 times the 1e5 cap, so no step fits (`steps_under_cap` = 0). At 2033 and the tolerance of 2e3 plain steps, 315,799.0 + 1,668,259.0 + 1,127.9 = 1,985,185.9 T, of which the hop is 84% (`hop_share_of_c_be`). Inside the QSVT shot the same step is re-priced at that circuit's tolerance: 1,962,760 T at the low end and 2,002,540 T at the high end (`qsvt_c_step`). Before card MD1223-92 the steps were 243,917.4 T and 2,054,032.0 T.
 
-### 4.4 2028 per-shot T and breakdown (`_model_2028`, lines 1024-1196)
+### 4.4 2028 per-shot T and breakdown (`_model_2028`, lines 1197-1386)
 
-The per-shot count is the one priced step, 399,956.8 T (`hard_ops`; `test_2028_hard_ops_band_and_breakdown`). Breakdown as printed by `--chapter ch10`:
+The per-shot count is the one priced step, 227,745.4 T (`hard_ops`; `test_2028_hard_ops_band_and_breakdown`). Breakdown as printed by `--chapter ch10`:
 
 ```
-magnetic_U_inv                  24 x      119 =       2856  COMPILED
-magnetic_U_mul                  48 x      308 =  1.478e+04  COMPILED
-magnetic_U_Tr                    4 x    523.1 =       2093  COMPILED
-electric_U_FFT                  16 x     2647 =  4.235e+04  COMPILED
-electric_U_phi                   8 x     5308 =  4.246e+04  COMPILED
-hop_colour_squish_and_parity     8 x 1.607e+04 =  1.286e+05  SCALING
-hop_colour_rotations             8 x 1.36e+04 =  1.088e+05  SCALING
-hop_squish_and_flags             8 x     2044 =  1.635e+04  COMPILED
-hop_diagonalizers                8 x     5096 =  4.077e+04  COMPILED
-hop_phasing_hwp                  8 x     90.2 =      721.6  SCALING
-mass_hwp_rotations               8 x    20.73 =      165.9  SCALING
-mass_hwp_toffolis                4 x        7 =         28  COMPILED
+magnetic_U_inv                  24 x       68 =       1632  COMPILED
+magnetic_U_mul                  24 x      176 =       4224  COMPILED
+magnetic_U_Tr                    4 x    358.6 =       1435  COMPILED
+electric_U_FFT                  16 x     1647 =  2.635e+04  COMPILED
+electric_U_phi                   8 x     5216 =  4.173e+04  COMPILED
+hop_colour_squish_and_parity     8 x     7240 =  5.792e+04  SCALING
+hop_colour_rotations             8 x     5868 =  4.695e+04  SCALING
+hop_squish_and_flags             8 x      828 =       6624  COMPILED
+hop_diagonalizers                8 x     5010 =  4.008e+04  COMPILED
+hop_phasing_hwp                  8 x    77.13 =        617  SCALING
+mass_hwp_rotations               8 x    20.38 =        163  SCALING
+mass_hwp_toffolis                4 x        4 =         16  COMPILED
 ```
 
-The executed circuit is the whole ramp plus the energy readout. A ten-step ramp priced as its own circuit (N_rot 109,080, eps_rot 3.03e-4) is 4.21e6 T (`ramp_original_t`; `test_2028_per_step_cost_derived_from_the_papers`). The ramp length, the preparation error and the grouped readout of H are not priced.
+The executed circuit is the whole ramp plus the energy readout. A ten-step ramp priced as its own circuit (N_rot 71,000, eps_rot 3.75e-4) is 2.41e6 T (`ramp_original_t`; `test_2028_per_step_cost_derived_from_the_papers`). The ramp length, the preparation error and the grouped readout of H are not priced.
 
-### 4.5 2033 per-shot T: the QSVT thermal filter (`qsvt_thermal`, lines 659-703; `qsvt_band`, lines 706-711)
+### 4.5 2033 per-shot T: the QSVT thermal filter (`qsvt_thermal`, lines 822-866; `qsvt_band`, lines 869-874)
 
-- Degree: d_beta = round(sqrt(beta||H|| ln(1/delta_beta))) = round(sqrt(100 ln 1e4)) = round(30.35) = 30 (`d_beta`). The polynomial is in e^{-beta H/2} alone: N_B commutes with H, so the e^{beta mu_B N_B/2} weight rides on the reference's sector weights and the degree does not depend on mu_B.
-- Amplification: amplitude a = sqrt(0.01) = 0.1, k = ceil(pi / (4 arcsin a)) = 8 iterations, 2k + 1 = 17 filter calls (`qsvt_filter_calls`), 17 x 30 = 510 block-encoding queries (`qsvt_queries`).
-- A query costs 2-4 Trotter steps (Stated), so a shot is 1,020-2,040 step equivalents (`qsvt_step_equivalents`).
-- N_rot = step equivalents x 75,872 + 17 x 264 (product reference, one rotation per system qubit per call) + (17 x 31 + 8) (QSVT phases and one phase per amplification iteration), which sets each end's tolerance (section 4.2).
+- Degree: beta||H|| comes from the spectral width of the mass term at each temperature (ruling 2026-11-18, `beta_h_rule_2033`), 113 at T = 200 MeV to 225 at 100 MeV. The degree sqrt(beta||H|| ln(1/delta_beta)), rounded up, is then d_beta = 33, 35, 38, 41 and 46 from 200 down to 100 MeV. The assumed beta||H|| = 100 with d_beta = 30 is a record (`qsvt_assumed_record`). The polynomial is in e^{-beta H/2} alone: N_B commutes with H, so the e^{beta mu_B N_B/2} weight rides on the reference's sector weights and the degree does not depend on mu_B.
+- Amplification: amplitude a = sqrt(0.01) = 0.1, k = ceil(pi / (4 arcsin a)) = 8 iterations, 2k + 1 = 17 filter calls (`qsvt_filter_calls`), 17 x 33 = 561 (200 MeV) to 17 x 46 = 782 (100 MeV) block-encoding queries (`qsvt_queries`).
+- A query costs 2-4 Trotter steps (Stated), so a shot is 1,122-3,128 step equivalents, the low end at 200 MeV and 2 steps per query, the high end at 100 MeV and 4 (`qsvt_step_equivalents`).
+- N_rot = step equivalents x 46,784 + 17 x 264 (product reference, one rotation per system qubit per call) + (17 x (d_beta + 1) + 8) (QSVT phases and one phase per amplification iteration), which sets each end's tolerance (section 4.2).
 - T = step equivalents x c_step(eps) + (reference + phase rotations) x T per rotation + 8 reflections x 1,014 Toffolis x 7 T. Each reflection about the start state is priced on the full high-end register of 1,014 qubits at both ends (n - 1 Toffolis per C^nZ; an upper bound at the 514-LQ end, as the chapter's 'at most 1014 Toffolis' says). N_B is read in the computational basis with no T.
 
 | end | filter | reference | phases | reflections | **T per shot** |
 |---|---|---|---|---|---|
-| low (2 steps per query) | 2,772,445,126 | 126,061 | 15,027 | 56,784 | **2,772,642,999** |
-| high (4 steps per query) | 5,633,883,942 | 128,642 | 15,335 | 56,784 | **5,634,084,702** |
+| low (2 steps per query) | 2,202,212,612 | 124,616 | 16,271 | 56,784 | **2,202,410,284** |
+| high (4 steps per query) | 6,263,960,103 | 128,433 | 23,094 | 56,784 | **6,264,168,414** |
 
-Everything besides the filter is under 1e-4 of the shot (`qsvt_overhead_share`, 7.1e-5 and 3.6e-5). The shot is 2.8-5.6 times the 1e9 reference (`reference_fraction`). Pinned by `test_2033_hard_ops_product` and `test_2033_qsvt_matches_ch09_construction`; `test_qsvt_rounds_follow_the_success_probability` checks that a smaller success probability raises the cost through k. The breakdown (low end, 15 primitives, as printed by `--chapter ch10`):
+Everything besides the filter is under 1e-4 of the shot (`qsvt_overhead_share`, 9.0e-5 and 3.3e-5). The shot is 2.2-6.3 times the 1e9 reference (`reference_fraction`). Pinned by `test_2033_hard_ops_product` and `test_2033_qsvt_matches_ch09_construction`; `test_qsvt_rounds_follow_the_success_probability` checks that a smaller success probability raises the cost through k. The breakdown (low end, 15 primitives, as printed by `--chapter ch10`):
 
 ```
-magnetic_U_inv               1.469e+05 x      119 =  1.748e+07  COMPILED
-magnetic_U_mul               2.938e+05 x      308 =  9.048e+07  COMPILED
-magnetic_U_Tr                2.448e+04 x    574.6 =  1.407e+07  COMPILED
-electric_U_FFT               4.896e+04 x     3397 =  1.663e+08  COMPILED
-electric_U_phi               2.448e+04 x     7191 =   1.76e+08  COMPILED
-hop_colour_squish_and_parity 2.448e+04 x 1.607e+04 =  3.934e+08  SCALING
-hop_colour_rotations         2.448e+04 x 5.528e+04 =  1.353e+09  SCALING
-hop_squish_and_flags         2.448e+04 x     2044 =  5.004e+07  COMPILED
-hop_diagonalizers            2.448e+04 x 2.058e+04 =  5.039e+08  COMPILED
-hop_phasing_hwp              2.448e+04 x    252.4 =   6.18e+06  SCALING
-mass_hwp_rotations           3.264e+04 x    28.09 =  9.168e+05  SCALING
-mass_hwp_toffolis            5.712e+04 x        7 =  3.998e+05  COMPILED
-qsvt_reference_rotations          4488 x    28.09 =  1.261e+05  SCALING
-qsvt_signal_rotations              535 x    28.09 =  1.503e+04  SCALING
+magnetic_U_inv               1.616e+05 x       68 =  1.099e+07  COMPILED
+magnetic_U_mul               1.616e+05 x      176 =  2.844e+07  COMPILED
+magnetic_U_Tr                2.693e+04 x    410.4 =  1.105e+07  COMPILED
+electric_U_FFT               5.386e+04 x     2002 =  1.078e+08  COMPILED
+electric_U_phi               2.693e+04 x     7108 =  1.914e+08  COMPILED
+hop_colour_squish_and_parity 2.693e+04 x 2.172e+04 =  5.849e+08  SCALING
+hop_colour_rotations         2.693e+04 x 2.399e+04 =   6.46e+08  SCALING
+hop_squish_and_flags         2.693e+04 x     2484 =  6.689e+07  COMPILED
+hop_diagonalizers            2.693e+04 x 2.035e+04 =   5.48e+08  COMPILED
+hop_phasing_hwp              2.693e+04 x    202.8 =  5.462e+06  SCALING
+mass_hwp_rotations            3.59e+04 x    27.77 =  9.969e+05  SCALING
+mass_hwp_toffolis            6.283e+04 x        4 =  2.513e+05  COMPILED
+qsvt_reference_rotations          4488 x    27.77 =  1.246e+05  SCALING
+qsvt_signal_rotations              586 x    27.77 =  1.627e+04  SCALING
 qsvt_reflection_toffolis          8112 x        7 =  5.678e+04  SCALING
 ```
 
@@ -296,7 +296,7 @@ qsvt_reflection_toffolis          8112 x        7 =  5.678e+04  SCALING
 
 **2028.** 2e3 shots per sector are Stated. With H normalized by the total norm lambda of its measured terms and a per-shot variance sigma^2 <= 1 (Assumed), that is sqrt(1/2000) = 2.24% of lambda per sector and sqrt(2) x 2.24% = 3.16% of lambda on mu_c (`eps_per_sector`, `eps_mu_c_over_lambda`; the per-sector value is pinned by `test_r25_2028_exports_and_sectors`).
 
-**2033 campaign** (`ratio_variance_per_sample`, lines 841-981; `grid_shots_direct`, lines 995-1003). The estimator of chi_4/chi_2 is the ratio of k-statistics r = k_4/k_2 of the N_B samples. Each shot is an independent preparation, so the variance is V_1/N with V_1 the delta-method (influence-function) variance per sample; shots per grid point are V_1/delta^2 at delta = 0.1 absolute. Since 2026-10-10 (author ruling, option (a)) N_B comes from the Hamiltonian strong-coupling site model (`nb_sc_logpmf`): a site holds colour-singlet clusters of 0, 3, 6 or 9 quarks (degeneracies 1, 10, 10, 1 for three staggered fields, `sc_site_degeneracy`), n_B = 0..3 on an even site and 0..-3 on an odd site relative to the staggered vacuum, at energy m_B |n_B| with m_B = 3 m_q, and the box is the convolution of its 8 sites. m_q = 313 MeV (`m_q_mev`), the constituent value, so m_B = 940 MeV (a m_q = 0.32 at a = 0.2 fm); kappa_2(mu_B = 0) runs from 6.7e-3 at T = 100 MeV to 0.64 at 200 MeV, 1.6 at (200, 600) MeV (`kappa2_mu0_by_T`, `kappa2_by_point`). The bracket that forced the change: at the a m_q = 0.1 of the phase check both the free end (1.6-2.0; on the periodic 2^3 lattice the two links joining each site pair carry equal staggered phases and the hop cancels) and the strong-coupling end (2.2-3.4) give kappa_2 ~ 2, two hundred times the Skellam toy's 0.01 (scratchpad ch10_kappa2/bracket.py). The delta method presumes non-zero N_B samples, so every point also takes at least 30 events, N >= 30 / P(N_B != 0) (`sc_min_events`; Monte Carlo reproduces the formula at 36 events and fails without events; the floor binds at (100, 0) MeV). The campaign samples two ensembles per T row, at mu_B = 25-50 and 600 MeV, and reweights them to the other points with exact positive weights (`grid_rw_pairs_sc_mev`), 61% fewer shots than sampling every point (`reweighting_saving_sc`). The Skellam toys (`nb_toy_logpmf`, kappa_2(0) = 0.01 at every T) are records.
+**2033 campaign** (`ratio_variance_per_sample`, lines 1129-1161; `grid_shots_direct`, lines 1168-1176). The estimator of chi_4/chi_2 is the ratio of k-statistics r = k_4/k_2 of the N_B samples. Each shot is an independent preparation, so the variance is V_1/N with V_1 the delta-method (influence-function) variance per sample; shots per grid point are V_1/delta^2 at delta = 0.1 absolute. Since 2026-10-10 (author ruling, option (a)) N_B comes from the Hamiltonian strong-coupling site model (`nb_sc_logpmf`): a site holds colour-singlet clusters of 0, 3, 6 or 9 quarks (degeneracies 1, 10, 10, 1 for three staggered fields, `sc_site_degeneracy`), n_B = 0..3 on an even site and 0..-3 on an odd site relative to the staggered vacuum, at energy m_B |n_B| with m_B = 3 m_q, and the box is the convolution of its 8 sites. m_q = 313 MeV (`m_q_mev`), the constituent value, so m_B = 940 MeV (a m_q = 0.32 at a = 0.2 fm); kappa_2(mu_B = 0) runs from 6.7e-3 at T = 100 MeV to 0.64 at 200 MeV, 1.6 at (200, 600) MeV (`kappa2_mu0_by_T`, `kappa2_by_point`). The bracket that forced the change: at the a m_q = 0.1 of the phase check both the free end (1.6-2.0; on the periodic 2^3 lattice the two links joining each site pair carry equal staggered phases and the hop cancels) and the strong-coupling end (2.2-3.4) give kappa_2 ~ 2, two hundred times the Skellam toy's 0.01 (scratchpad ch10_kappa2/bracket.py). The delta method presumes non-zero N_B samples, so every point also takes at least 30 events, N >= 30 / P(N_B != 0) (`sc_min_events`; Monte Carlo reproduces the formula at 36 events and fails without events; the floor binds at (100, 0) MeV). The campaign samples two ensembles per T row, at mu_B = 25-50 and 600 MeV, and reweights them to the other points with exact positive weights (`grid_rw_pairs_sc_mev`), 61% fewer shots than sampling every point (`reweighting_saving_sc`). The Skellam toys (`nb_toy_logpmf`, kappa_2(0) = 0.01 at every T) are records.
 
 | quantity | value | key | test |
 |---|---|---|---|
@@ -311,42 +311,44 @@ qsvt_reflection_toffolis          8112 x        7 =  5.678e+04  SCALING
 
 **2033 first result** (`row_samples_sc`). The T = 150 MeV row: n_B to 30% relative for mu_B >= 150 MeV and chi_4/chi_2 to +-0.3 absolute at all five mu_B (`fr_chi_target_abs`; the strong-coupling ratio crosses zero along the row, so a relative target is undefined there), with the event floor on the sampled ensembles. The model takes the smaller of direct sampling (2,526, `fr_sc_direct`) and reweighting from the best pair of ensembles on the 25-MeV grid ((50, 600) MeV, 1,006, `fr_sc_reweighted`): 1,007 samples (`fr_samples`; `test_r25_2033_first_result`). Delta p is taken from the same samples. The Skellam-toy range 2,926 - 15,861 is a record (`fr_samples_skellam_record`).
 
-### 4.7 Wall time, depth and factories (`_wall_shot_at_baseline`, lines 714-718; `common.depth_exports`)
+### 4.7 Wall time, depth and factories (`_wall_shot_at_baseline`, lines 885-890; `common.depth_exports`)
 
 One machine, serial: wall per shot = max(N_T x 1 us, D_R x 10 us) + 0.1 ms, with D_R = D_T + D_M, D_T the T-depth, D_M the layers of measured AND uncomputations (D_T x `toffoli_layer_share_2028`/`_2033`, the Toffoli layers' share of the serial step outside the held U_FFT) and 10 us the reaction time per layer. F* = N_T / D_T as before.
 
-**Since 2026-12-20 (4 T AND ruling).** Toffolis with a spare qubit cost 4 T; the Sigma(36x3) U_FFT and the QSVT reflections stay at 7 T. 2028: T 3.25e5 (3.3x the reference), F* 8.0-12.2, D_M 2389-3620, D_R 2.91e4-4.41e4, 0.441 s per shot, 14.7 min per sector, 29-44 min for 2-3 sectors, eps_l 3.1e-7. 2033: T 2.8-7.9e9, F* 15.8-50.7, 2.8-7.9e3 s per shot, first result 37-76 d, campaign 4.8-9.8 yr (0.49-1.0 yr per point), floor 0.98-6.4 yr, eps_l 1.3e-11 (3.6e-11). The section 4.7 and section 5 numbers below predate the ruling.
+**Since 2026-12-20 (4 T AND ruling).** Toffolis with a spare qubit cost 4 T; the Sigma(36x3) U_FFT and the QSVT reflections stay at 7 T. 2028: T 3.25e5 (3.3x the reference), F* 8.0-12.2, D_M 2389-3620, D_R 2.91e4-4.41e4, 0.441 s per shot, 14.7 min per sector, 29-44 min for 2-3 sectors, eps_l 3.1e-7. 2033: T 2.8-7.9e9, F* 15.8-50.7, 2.8-7.9e3 s per shot, first result 37-76 d, campaign 4.8-9.8 yr (0.49-1.0 yr per point), floor 0.98-6.4 yr, eps_l 1.3e-11 (3.6e-11).
 
 **Since 2026-12-21 (depth rescaled, ruling "accurate and consistent").** Neither factory band was re-run after the 4 T AND or the arXiv:2612.19261 hop. Each band is now scaled by T_now / T_ref at each end, T_ref the count the schedule was built for (`t_depth_2028_ref_t`, `t_depth_2033_ref_t`), which keeps the schedule's F*. 2028: T 2.44e5, D_T 1.63e4-2.47e4 (`depth_scale_2028` 0.610), F* 9.9-15, D_R 1.66e4-2.52e4, 0.252 s per shot (still depth-limited against 0.244 s serial), 8.4 min per sector, 17-25 min for 2-3 sectors. 2033: F* 17.5-56 (`f_star_matched`; was 13-42 against the live `t_hsim_lower_bound`), cross-paired export 6.1-160, walls unchanged (serial at both ends), floor 0.72-4.7 yr, inside the five-year window at both ends (was 0.97-6.3 yr).
 
-**Since 2026-12-22 (rebuilt depths, card R4-ch10-N03-F, option (a)).** The depth inputs are the rebuilt schedule of section 9.3, read from `depth_schedule_output.json`. They stay Assumed because the packing widths inside the hop are those of the Ch. 5 schedule and are not shown for this register. 2028: one hop at a time in the ~100 ancillas, D_T 5.49e4 (hop packed inside) to 1.12e5 (hop serial inside), F* 2.2-4.4 (was 9.9-15), D_R 5.61e4-1.15e5, the shot depth-limited at both ends at 0.56-1.15 s (was 0.252 s), 19-38 min per sector (was 8.4), 37-115 min for 2-3 sectors (was 17-25). `wall_per_shot_baseline_s` is now a (low, high) pair. 2033: the packed hop, D_T 7.42e7 at the lower end of the shot with 750 ancillas and 3.72e8 at the upper end with 250, F* 17.4-30.7 (`f_star_matched`, was 17.5-56), cross-paired export 6.1-87 (was 6.1-160). The shot stays T-count limited at both ends, so the per-shot, first-result and campaign wall times do not move. The depth floor of the campaign is 1.3-4.7 yr (was 0.72-4.7), so one year is no longer reachable with more factories (`fits_1yr_matched` False at both ends, 40 factories needed against F* 30.7). `t_depth_2033_ref_t` is now a pair, the T count of the shot each depth was built for, and both depth scales are 1. The bullets below predate this.
+**Since 2026-12-22 (rebuilt depths, card R4-ch10-N03-F, option (a)).** The depth inputs are the rebuilt schedule of section 9.3, read from `depth_schedule_output.json`. They stay Assumed because the packing widths inside the hop are those of the Ch. 5 schedule and are not shown for this register. 2028: one hop at a time in the ~100 ancillas, D_T 5.49e4 (hop packed inside) to 1.12e5 (hop serial inside), F* 2.2-4.4 (was 9.9-15), D_R 5.61e4-1.15e5, the shot depth-limited at both ends at 0.56-1.15 s (was 0.252 s), 19-38 min per sector (was 8.4), 37-115 min for 2-3 sectors (was 17-25). `wall_per_shot_baseline_s` is now a (low, high) pair. 2033: the packed hop, D_T 7.42e7 at the lower end of the shot with 750 ancillas and 3.72e8 at the upper end with 250, F* 17.4-30.7 (`f_star_matched`, was 17.5-56), cross-paired export 6.1-87 (was 6.1-160). The shot stays T-count limited at both ends, so the per-shot, first-result and campaign wall times do not move. The depth floor of the campaign is 1.3-4.7 yr (was 0.72-4.7), so one year is no longer reachable with more factories (`fits_1yr_matched` False at both ends, 40 factories needed against F* 30.7). `t_depth_2033_ref_t` is now a pair, the T count of the shot each depth was built for, and both depth scales are 1.
 
-- **2028.** D_T = 2.67e4 - 4.05e4 (Assumed, from a factory schedule of the step; `t_depth_2028`), F* = 9.88 - 14.97 (`f_star`). At the as-compiled end F* < 10, so the shot is depth-limited: 0.40499 s instead of 0.40006 s serial. 2e3 shots give 810.0 s = 13.5 min per sector (`wall_time_s`) and 1,620 - 2,430 s = 27 - 40 min for 2-3 sectors (`wall_campaign_s`). Tests: `test_2028_shots_wall_and_eps_l`, `test_r25_2028_exports_and_sectors`.
-- **2033.** The factory band was computed for the 2e3-step circuit; the QSVT shot repeats the same step, so each end's depth is that band scaled by its own T ratio (0.502 and 1.020, `depth_scale`), giving F* = 17.5 - 56.1 (`f_star_matched`). The shot is serial at both ends: 2,772.6 - 5,634.1 s, 46 - 94 min (`wall_per_shot_s`). The contract export `f_star` pairs the bands crosswise (8.6 - 114) and its low corner is not a real circuit; the walls use the matched ends. Tests: `test_2033_wall_time_chain`, `test_r25_2033_exports`.
+**Since 2026-12-24 (new Fourier transform, card MD1223-92, option (a)).** The Sigma(36x3) transform is the truncation of the recursive Sigma(216x3) transform, 669 T + 48 rotations (was 532 T + 102), and `depth_schedule.py` was rerun with it. 2028: T 2.28e5, D_T 5.26e4-1.10e5, F* 2.1-4.3, D_R 5.38e4-1.12e5, 0.54-1.12 s per shot, 18-37 min per sector, 36-112 min for 2-3 sectors, eps_l 4.4e-7. 2033: T 2.2-6.3e9, D_T 7.08e7 and 3.62e8, F* 17.3-31.1, cross-paired export 6.1-88, 2.2-6.3e3 s per shot, first result 30-60 d, campaign 3.8-7.8 yr, depth floor 1.3-4.6 yr, eps_l 1.6e-11 (4.5e-11). No logical-qubit count moves.
+
+- **2028.** D_T = 5.26e4 - 1.10e5 (Assumed, the rebuilt schedule of section 9.3; `t_depth_2028`), F* = 2.1 - 4.3 (`f_star`). Since F* < 10 at both ends, the shot is depth-limited: 0.538 - 1.121 s instead of 0.228 s serial. 2e3 shots give 1,076 - 2,242 s = 18 - 37 min per sector (`wall_time_s`) and 2,152 - 6,725 s = 36 - 112 min for 2-3 sectors (`wall_campaign_s`). Tests: `test_2028_shots_wall_and_eps_l`, `test_r25_2028_exports_and_sectors`.
+- **2033.** Each end's depth is the rebuilt schedule at that end's own T count (`depth_scale` 1), giving F* = 17.3 - 31.1 (`f_star_matched`). The shot is serial at both ends: 2,202 - 6,264 s, 37 - 104 min (`wall_per_shot_s`). The contract export `f_star` pairs the bands crosswise (6.1 - 88) and its low corner is not a real circuit; the walls use the matched ends. Tests: `test_2033_wall_time_chain`, `test_r25_2033_exports`.
 
 | 2033 quantity | value | key |
 |---|---|---|
-| first result (1,007 shots) | 32.3 - 65.7 d | `wall_first_result_d` |
-| campaign, 46,492 shots (two reweighted ensembles per T) | 4.08 - 8.30 yr | `wall_campaign_yr` |
-| campaign sampling every point, 118,331 shots | 10.4 - 21.1 yr | `wall_campaign_direct_yr` |
-| one directly sampled grid point | 0.42 - 0.85 yr | `wall_single_point_yr` |
-| depth floor of the campaign (unlimited factories) | 1.3 - 4.7 yr (since 2026-12-22, was 0.72 - 4.7) | `floor_wall_campaign_yr` |
-| campaign over the 5-year window | 0.82 - 1.66x (the low end fits) | `horizon_reduction_needed` |
+| first result (1,007 shots) | 29.6 - 60.1 d | `wall_first_result_d` |
+| campaign, 46,492 shots (two reweighted ensembles per T) | 3.83 - 7.77 yr | `wall_campaign_yr` |
+| campaign sampling every point, 118,331 shots | 9.7 - 19.8 yr | `wall_campaign_direct_yr` |
+| one directly sampled grid point | 0.39 - 0.79 yr | `wall_single_point_yr` |
+| depth floor of the campaign (unlimited factories) | 1.3 - 4.6 yr (since 2026-12-24, was 1.3 - 4.7; before 2026-12-22 0.72 - 4.7) | `floor_wall_campaign_yr` |
+| campaign over the 5-year window | 0.77 - 1.55x (the low end fits) | `horizon_reduction_needed` |
 | per-shot T that would fit 5 years at the same shots | 3.4e9 | `t_per_shot_to_fit_horizon` |
-| Skellam records: campaign at kappa_2(0) = 0.05 / 0.1 | 80 - 162 / 197 - 400 yr | `grid_wall_k2_mid_yr`, `grid_wall_k2_hi_yr` |
+| Skellam records: campaign at kappa_2(0) = 0.05 / 0.1 | 57 - 117 / 142 - 288 yr | `grid_wall_k2_mid_yr`, `grid_wall_k2_hi_yr` |
 
 ### 4.8 Required logical error rate
 
-eps_l = 0.1 / N_T, so that a shot accrues 0.1 expected faults. 2028: 0.1 / 399,957 = 2.50e-7, so the RFI rate of 1e-8 suffices. 2033: 1.77e-11 at the upper end of the shot and 3.61e-11 at the lower, 277 - 563 times below the RFI rate; at 1e-8 a shot would accrue 28 - 56 faults (`eps_l_required`, `rfi_over_eps_l`, `faults_at_rfi_floor`; `test_2033_logical_error_row`).
+eps_l = 0.1 / N_T, so that a shot accrues 0.1 expected faults. 2028: 0.1 / 227,745 = 4.39e-7, so the RFI rate of 1e-8 suffices. 2033: 1.60e-11 at the upper end of the shot and 4.54e-11 at the lower, 220 - 626 times below the RFI rate; at 1e-8 a shot would accrue 22 - 63 faults (`eps_l_required`, `rfi_over_eps_l`, `faults_at_rfi_floor`; `test_2033_logical_error_row`).
 
 ### 4.9 Comparison routes the model also computes
 
 These are reported in the chapter text but are not the headline.
 
-- **The same filter at V = 2^2** (beta||H|| = 100, Assumed): 4.72e8 - 9.57e8 T, 4.7e3 - 9.6e3 times the 2028 cap (`qsvt_2x2_t`). This is why the 2028 benchmark is a ground-state ramp and not a thermal state.
-- **V = 4^3 at 2033 parameters** (replaces V = 3^3, staggered ruling 2026-11-13: periodic staggered fields need an even side): beta||H|| scaled with the volume to 800, d_beta = 86, a 2.33e7-T step, 6.82e10 - 1.38e11 T per shot on 2,362 - 2,862 LQ (`v4cubed_*`; `test_2033_v4cubed_volume_row`). The old V = 3^3 row was 337.5, 56, 9.56e6, 1.82e10 - 3.70e10 T, 1,141 - 1,641 LQ.
-- **A Lindbladian Gibbs sampler** (Chen-Kastoryano-Gilyen, arXiv:2311.09207; `gibbs_sample`, lines 607-650) on the same Trotter step: 288 local jumps, 20 sweeps, 8.39e13 T per sample at the central structure and 4.42e14 with the x K segment factor of Thm. I.2 (`gibbs_t_per_shot_range`, which the chapter prints as ~8e13-4e14), 1.5e4 - 1.6e5 times the QSVT shot (`gibbs_over_qsvt`; `test_f2_sampler_step_derivation`). Over the sweep band of 10-40 the central structure spans 7.6e12 - 9.5e14 (`gibbs_t_sample_band`). The same sampler at V = 2^2 is 1.3e12 T (`gibbs_2x2_t_sample`; `test_f2_2028_gibbs_sample_priced`).
-- **2e3 plain Trotter steps** (c_mix x beta||H|| = 20 x 100) at 2.76e6 T each: 5.52e9 T (`t_hsim_lower_bound`). At the r25 counts this circuit set the reference for the 2033 depth scaling, now fixed as `t_depth_2033_ref_t`.
+- **The same filter at V = 2^2** (beta||H|| = 100, Assumed): 2.74e8 - 5.56e8 T, 2.7e3 - 5.6e3 times the 2028 cap (`qsvt_2x2_t`). This is why the 2028 benchmark is a ground-state ramp and not a thermal state.
+- **V = 4^3 at 2033 parameters** (replaces V = 3^3, staggered ruling 2026-11-13: periodic staggered fields need an even side): beta||H|| scaled with the volume to 901 - 1,803, d_beta = 92 - 129, a 1.67e7-T step, 5.21e10 - 1.49e11 T per shot on 2,362 - 2,862 LQ (`v4cubed_*`; `test_2033_v4cubed_volume_row`). The old V = 3^3 row was 337.5, 56, 9.56e6, 1.82e10 - 3.70e10 T, 1,141 - 1,641 LQ.
+- **A Lindbladian Gibbs sampler** (Chen-Kastoryano-Gilyen, arXiv:2311.09207; `gibbs_sample`, lines 770-813) on the same Trotter step: 288 local jumps, 20 sweeps, 5.48e13 T per sample at the central structure and 2.88e14 with the x K segment factor of Thm. I.2 (`gibbs_t_per_shot_range`, which the chapter gives as four to five orders of magnitude above the filter shot), 1.4e4 - 1.4e5 times the QSVT shot (`gibbs_over_qsvt`; `test_f2_sampler_step_derivation`). Over the sweep band of 10-40 the central structure spans 5.0e12 - 6.2e14 (`gibbs_t_sample_band`). The same sampler at V = 2^2 is 7.4e11 T (`gibbs_2x2_t_sample`; `test_f2_2028_gibbs_sample_priced`).
+- **2e3 plain Trotter steps** (c_mix x beta||H|| = 20 x 100) at 1.99e6 T each: 3.97e9 T (`t_hsim_lower_bound`).
 
 ## 5. What the paper prints
 
@@ -354,18 +356,18 @@ The rows below are what the chapter writes to `resources.json`, which feeds the 
 
 | era | label | `lq` | `t` | flags |
 |---|---|---|---|---|
-| 2028 | 2+1D SU(3) mu_B > 0 | [176, 176] | [399956.82855117304, 399956.82855117304] | |
-| 2033 | 3D SU(3) Sigma(36x3) 2^3, QSVT/TPQ | [514, 1014] | [2772642998.6754518, 5634084702.228161] | `conditional: true` |
+| 2028 | 2+1D SU(3) mu_B > 0 | [176, 176] | [227745.43, 227745.43] | |
+| 2033 | 3D SU(3) Sigma(36x3) 2^3, QSVT/TPQ | [514, 1014] | [2202410283.52, 6264168413.98] | `conditional: true` |
 | codesign | post-2033 Sigma(72x3) 4^3 | [2554, 3054] | [0.0, 0.0] | `lq_only: true`, `codesign: true` |
 
-The `PUBLISHED` table (lines 1548-1564) holds what the boxes print: ~180 LQ and >~4.0e5 T (2028), ~500-1000 LQ and 2.8-5.6e9 T (2033), 2554-3054 LQ (stretch). `test_common.py::test_model_reproduces_published` requires the model to land within 10% of each, and `test_published_matches_the_boxes_as_printed` pins the printed values themselves. The other rows of the boxes, and where they come from:
+The `PUBLISHED` table (lines 1846-1865) holds what the boxes print: ~180 LQ and >~2.3e5 T (2028), ~500-1000 LQ and 2.2-6.3e9 T (2033), 2554-3054 LQ (stretch). `test_common.py::test_model_reproduces_published` requires the model to land within 10% of each, and `test_published_matches_the_boxes_as_printed` pins the printed values themselves. The other rows of the boxes, and where they come from:
 
 | box row | 2028 | 2033 | tests |
 |---|---|---|---|
-| required eps_l | <~2.5e-7 | <~1.8e-11 (3.6e-11 at the lower end), 280-560x below RFI | `test_2028_shots_wall_and_eps_l`, `test_2033_logical_error_row` |
+| required eps_l | <~4.4e-7 | <~1.6e-11 (4.5e-11 at the lower end), 220-630x below RFI | `test_2028_shots_wall_and_eps_l`, `test_2033_logical_error_row` |
 | shots | ~2e3 per sector, 2.2% of lambda | first result 1.0e3 (two reweighted ensembles); campaign 4.6e4 with two reweighted ensembles per T (1.2e5 sampling every point, 2.9e3-5.7e3 per point) | `test_r25_2028_exports_and_sectors`, `test_r25_2033_first_result`, `test_2033_shots_from_eq_nshot` |
-| per-shot wall | 0.56-1.15 s (depth-limited, since 2026-12-22) | 2.8-5.6e3 s (46-94 min) | `test_2028_shots_wall_and_eps_l`, `test_2033_wall_time_chain` |
-| wall | 19-38 min per sector, 37-115 min for 2-3 sectors (since 2026-12-22) | first result 32-66 d; campaign 4.1-8.3 yr (0.42-0.85 yr per directly sampled point) | `test_r25_2028_exports_and_sectors`, `test_r25_2033_first_result`, `test_2033_wall_time_chain` |
+| per-shot wall | 0.54-1.12 s (depth-limited since 2026-12-22, value of 2026-12-24) | 2.2-6.3e3 s (37-104 min) | `test_2028_shots_wall_and_eps_l`, `test_2033_wall_time_chain` |
+| wall | 18-37 min per sector, 36-112 min for 2-3 sectors (values of 2026-12-24) | first result 30-60 d; campaign 3.8-7.8 yr (0.39-0.79 yr per directly sampled point) | `test_r25_2028_exports_and_sectors`, `test_r25_2033_first_result`, `test_2033_wall_time_chain` |
 
 The intermediate numbers the chapter prose quotes (per-link costs, hop pieces, d_beta, call counts, factory counts, the kappa_2 sensitivity) are each pinned by the test named beside them in section 4. When the paper source sits next to the package, `test_r25_tex_prints_the_new_numbers` and `test_e29_tex_wording_fixes` also check that the chapter text contains them.
 
@@ -376,7 +378,7 @@ From `docs/CIRCUIT_STATUS.md` (generated by `python -m estimates --status`). COM
 | primitive | status | why |
 |---|---|---|
 | magnetic_U_inv, magnetic_U_mul, magnetic_U_Tr | COMPILED | arXiv:2405.05973 gate tables |
-| electric_U_FFT | COMPILED | arXiv:2408.00075 |
+| electric_U_FFT | COMPILED | arXiv:2612.19261 Table XIII, arXiv:2611.08161 Table 9 (the truncated Sigma(216x3) transform) |
 | electric_U_phi | COMPILED | arXiv:2405.05973 |
 | hop_squish_and_flags, hop_diagonalizers | COMPILED | gate tables of arXiv:2612.19261 |
 | mass_hwp_toffolis | COMPILED | Hamming-weight-phasing adders, arXiv:1709.06648, arXiv:1902.10673 |
@@ -385,21 +387,21 @@ From `docs/CIRCUIT_STATUS.md` (generated by `python -m estimates --status`). COM
 | hop_phasing_hwp, mass_hwp_rotations | SCALING | grouping of equal-angle rotations into one HWP group, derived here |
 | qsvt_reference_rotations, qsvt_signal_rotations, qsvt_reflection_toffolis (2033 only) | SCALING | the QSVT wrapper, priced by counting |
 
-Across both eras the file lists 16 COMPILED and 11 SCALING rows. By T, SCALING primitives carry 59.6% of the 2028 step and 63.3% of the 2033 low-end shot, almost all of it the hop's color frame.
+Across both eras the file lists 16 COMPILED and 11 SCALING rows. By T, SCALING primitives carry 46.4% of the 2028 step and 56.2% of the 2033 low-end shot, almost all of it the hop's color frame.
 
 ## 7. Open items and limitations
 
 From `docs/OPEN_ITEMS.md` and the chapter's own gap list.
 
 - **The 2033 price is conditional on the reference state.** It assumes a reference whose filtered amplitude is about 0.1 with thermal weights correctly spread over the N_B and field-number sectors. A Haar-random reference succeeds with probability Z e^{beta E_0}/D (up to sqrt(2^264) amplification iterations); a product reference is biased, with amplitude falling exponentially in V. No candidate closes this.
-- **The QSVT degree and query cost are not derived.** d_beta is set by ||H||, not a block-encoding normalization; at the Chapter 9 value beta lambda = 864 (lambda/||H|| = 8.64) it would be round(sqrt(864 ln 1e4)) = 89 (`ch09_chiral_gauge.py`, `d_beta_stated`), and the shot about 3 times larger. The 2-4 Trotter steps per query are Stated. The 17 calls are the standard amplification count at amplitude 0.1; a fixed-point sequence would need more calls, which is not priced (`docs/OPEN_ITEMS.md`).
+- **The QSVT degree and query cost are not derived.** d_beta is set by the mass-term bound on ||H||, not a block-encoding normalization; at the Chapter 9 value beta lambda = 864 (lambda/||H|| = 8.64) it would be round(sqrt(864 ln 1e4)) = 89 (`ch09_chiral_gauge.py`, `d_beta_stated`), and the shot 1.9 to 2.7 times larger. The 2-4 Trotter steps per query are Stated. The 17 calls are the standard amplification count at amplitude 0.1; a fixed-point sequence would need more calls, which is not priced (`docs/OPEN_ITEMS.md`).
 - **N_B comes from the strong-coupling site model at m_q = 313 MeV (2026-10-10).** Its kappa_2 has the hadron-gas T dependence (6.7e-3 to 0.64 at mu_B = 0); the campaign is 4.6e4 shots with two reweighted ensembles per T. Heavier quarks starve the T = 100 MeV points of baryon events (every-point grid 2.0e5 at 400 MeV, 2.1e6 at 500 MeV); a lighter one (a m_q = 0.1) gives kappa_2 ~ 2 everywhere. The O(1/g^2) corrections to the site model and the coupling itself are not fixed.
 - **The chi_4/chi_2 target may be the wrong one.** It is an absolute 0.1 (the first result's +-0.3 absolute since 2026-10-10, because the strong-coupling ratio crosses zero along the T = 150 MeV row); at small kappa_2 the ratio is pinned near 1 by the baryon content, so the precision on the deviation from that baseline may be what matters.
-- **The 2028 count is a lower bound.** One ramp step is priced; the executed circuit is the N-step ramp plus the grouped energy readout (a ten-step ramp is 4.2e6 T). lambda, mu_c/lambda, the readout grouping, the ramp length and the term variances behind the 2e3 shots are open. The step itself is 4.0x the cap and needs a substantially cheaper color frame for the hop before it can run.
+- **The 2028 count is a lower bound.** One ramp step is priced; the executed circuit is the N-step ramp plus the grouped energy readout (a ten-step ramp is 2.4e6 T). lambda, mu_c/lambda, the readout grouping, the ramp length and the term variances behind the 2e3 shots are open. The step itself is 2.3x the cap and needs a substantially cheaper color frame for the hop before it can run.
 - **The 5% pressure target is not separately costed.** It references the classical mu_B = 0 pressure of this exact Hamiltonian; if that is not available, p needs an energy channel that is not priced.
-- **The hop frame undo is the model's addition.** arXiv:2612.19261 counts the two forward frame applications; the V^dag half and 4 T per flag AND are this package's readings. At 2028 one step is 2.4x the cap.
-- **The depths rest on packing inside the hop.** Both T-depths are the rebuilt schedule of section 9.3 (card R4-ch10-N03-F, 2026-12-22): F* 2.2-4.4 at 2028 and 17-31 at 2033, Assumed. The lower 2028 depth and both 2033 depths pack the hop's rotations at the widths of the Ch. 5 schedule, which are not shown for this register. With each hop serial inside, the 2033 F* is 3.3-6.5 and the shot would be depth-limited.
-- **Ancillas.** The 2033 band of 250-750 is Stated, not sized. The 2028 itemization does not list the synthesis ancilla as its own line, and the hop workspace (76 qubits with reuse, 131 without) comes from the registers of arXiv:2612.19261.
+- **The hop frame undo is the model's addition.** arXiv:2612.19261 counts the two forward frame applications; the V^dag half and 4 T per flag AND are this package's readings. At 2028 one step is 2.3x the cap.
+- **The depths rest on packing inside the hop.** Both T-depths are the rebuilt schedule of section 9.3 (card R4-ch10-N03-F, 2026-12-22): F* 2.1-4.3 at 2028 and 17-31 at 2033, Assumed. The lower 2028 depth and both 2033 depths pack the hop's rotations at the widths of the Ch. 5 schedule, which are not shown for this register. With each hop serial inside, the 2033 F* is 3.2-6.3 and the shot would be depth-limited.
+- **Ancillas.** The 2033 band of 250-750 is Stated, not sized. The 2028 workspace (76 qubits with reuse, 132 without) comes from the registers of arXiv:2612.19261.
 - **Average phase of the digitized path integral.** The 0.94-1 and 0.02-0.19 the chapter quotes came from a script that is lost. `average_phase.py` is a new implementation of the same path integral with its output stored here (section 9.1, card R4-ch10-N01, 2026-12-21). It gives 0.9386-1 at weak coupling for a = 0.4 fm and 0.039-0.181 at g^2 = 8-16. The lower end differs from the printed 0.02.
 - **Subgroup truncation of 5-10%.** No calculation exists for Sigma(36x3). The number is an assumption by analogy with two measured cases, recorded in the model input `sys_subgroup_truncation` and in section 9.2 (card R4-ch10-N02, 2026-12-21).
 - **Adiabatic steps 3-10 times larger.** The range the chapter gives for a measured Trotter bound is an assumption. Section 9.4 says what it corresponds to (card R4-ch10-N04, 2026-12-21).
@@ -486,22 +488,22 @@ What would close the card: a Euclidean comparison of Sigma(36x3) with SU(3) at t
 
 ### 9.3 T-depth of the Trotter step (card R4-ch10-N03)
 
-**What the paper uses.** The model inputs `t_depth_2028` and `t_depth_2033` set F* (the 17-31 factories of the chapter), the 0.56-1.15 s per shot of the 2028 benchmark and the 1.3-4.7 yr depth limit of the campaign figure. Since 2026-12-22 (card R4-ch10-N03-F, option (a)) they are the depths of the record below. Until then they came from a schedule script and its output file. Both are lost, and those bands had been scaled by T ratios after later recounts without a rerun. They gave 17-56 factories, 0.25 s per shot and a 0.72-4.7 yr depth limit, and are called archived below.
+**What the paper uses.** The model inputs `t_depth_2028` and `t_depth_2033` set F* (the 17-31 factories of the chapter), the 0.54-1.12 s per shot of the 2028 benchmark and the 1.3-4.6 yr depth limit of the campaign figure. Since 2026-12-22 (card R4-ch10-N03-F, option (a)) they are the depths of the record below. Until then they came from a schedule script and its output file. Both are lost, and those bands had been scaled by T ratios after later recounts without a rerun. They gave 17-56 factories, 0.25 s per shot and a 0.72-4.7 yr depth limit, and are called archived below.
 
-**The record.** `depth_schedule.py` builds a T-depth from the step structure the repository holds and writes `depth_schedule_output.json`. The layer rules are the ones the Ch. 5 model states: a Toffoli or an exact T gate is one layer, a synthesized rotation is t_rot layers, and the squish circuits of the hop take their measured layers (`groups.squish_layers`). The schedule runs the electric term on all links at once, the plaquettes in colour classes (2 on the 2^2 lattice and 4 on the 2^3 lattice, by exact graph colouring), the hops in rounds, and the mass term on all sites at once. The hop links form 2d matchings. A round holds as many hops of a matching as the ancilla count allows at 76 clean qubits per hop (`groups.hop_workspace`). Each primitive is serial inside.
+**The record.** `depth_schedule.py` builds a T-depth from the step structure the repository holds and writes `depth_schedule_output.json`. The layer rules are the ones the Ch. 5 model states: a Toffoli or an exact T gate is one layer, a synthesized rotation is t_rot layers, and the squish circuits of the hop take their measured layers (`groups.squish_layers`). The schedule runs the electric term on all links at once, the plaquettes in colour classes (2 on the 2^2 lattice and 4 on the 2^3 lattice, by exact graph colouring), the hops in rounds, and the mass term on all sites at once. The hop links form 2d matchings. A round holds as many hops of a matching as the ancilla count allows at 76 clean qubits per hop (`groups.hop_workspace`). Each primitive is serial inside. The script was rerun on 2026-12-24 with the Fourier transform of card MD1223-92, and the numbers below are those of the rerun. Before it the 2028 row read 2.2 and 4.4, the serial 2033 column 3.3 and 6.5, and the model inputs were 54,947.8 - 112,245.8 at 243,917.4 T and 7.4156e7 - 3.7191e8 at 2.2783e9 and 6.4825e9 T.
 
 | instance | hop rounds | F* here, hop serial inside | F* here, hop packed inside | archived F* | F* in the model since 2026-12-22 |
 |---|---|---|---|---|---|
-| 2028, ~100 ancilla | 8 | 2.2 | 4.4 | 9.9 - 15 | 2.2 - 4.4 (serial to packed) |
-| 2033, 250 ancilla | 12 (24 packed) | 3.3 | 17 | 17.5 - 56 | 17 (packed) |
-| 2033, 750 ancilla | 6 (12 packed) | 6.5 | 31 | 17.5 - 56 | 31 (packed) |
+| 2028, ~100 ancilla | 8 | 2.1 | 4.3 | 9.9 - 15 | 2.1 - 4.3 (serial to packed) |
+| 2033, 250 ancilla | 12 (24 packed) | 3.2 | 17 | 17.5 - 56 | 17 (packed) |
+| 2033, 750 ancilla | 6 (12 packed) | 6.3 | 31 | 17.5 - 56 | 31 (packed) |
 
 The packed column uses the widths the Ch. 5 model records for the low end of its own 2033 schedule (fields side by side, the frame on both sites at once, three diagonalizers at once). Nothing in the repository shows that those widths hold for this chapter's register, so the inputs taken from that column are tagged Assumed.
 
 **Comparison.** The re-derivation does not reproduce the archived bands.
 
-- 2028. No schedule here reaches F* = 9.9. The four matchings of the note behind the archived `t_depth_2028` need two hops at once, which is 152 clean qubits against the ~100 of the benchmark since the hop workspace became 76. With one hop at a time the shot is depth-limited at 0.56-1.15 s, not 0.252 s. A sector of 2e3 shots is then 19-38 min, not 8.4 min.
-- 2033. With each hop serial inside, F* is 3.3-6.5, below the 10-factory baseline. The shot would then be depth-limited at 3.6e3-2.0e4 s, not 2.3e3-6.5e3 s. With the hop packed inside, F* is 17-31, the shot stays serial and the printed wall times hold. The archived upper end of 56 factories is not reached.
+- 2028. No schedule here reaches F* = 9.9. The four matchings of the note behind the archived `t_depth_2028` need two hops at once, which is 152 clean qubits against the ~100 of the benchmark since the hop workspace became 76. With one hop at a time the shot is depth-limited at 0.54-1.12 s, not 0.252 s. A sector of 2e3 shots is then 18-37 min, not 8.4 min.
+- 2033. With each hop serial inside, F* is 3.2-6.3, below the 10-factory baseline. The shot would then be depth-limited at 3.5e3-2.0e4 s, not 2.2e3-6.3e3 s. With the hop packed inside, F* is 17-31, the shot stays serial and the printed wall times hold. The archived upper end of 56 factories is not reached.
 
 So the archived F*, the 0.25 s shot and the old depth limit rested on packing inside the hop. The lost schedule had that packing and no file records it.
 
@@ -509,12 +511,12 @@ So the archived F*, the 0.25 s shot and the old depth limit rested on packing in
 
 | input | value | from `depth_schedule_output.json` |
 |---|---|---|
-| `t_depth_2028` | 54,947.8 - 112,245.8 | `link_parallel_packed_hop` and `link_parallel` of the 2028 shot |
-| `t_depth_2028_ref_t` | 243,917.4 T | `t_per_shot` of the 2028 shot |
-| `t_depth_2033` | 7.4156e7 - 3.7191e8 | `link_parallel_packed_hop` of the low end (750 ancilla) and of the high end (250 ancilla) |
-| `t_depth_2033_ref_t` | 2.2783e9 and 6.4825e9 T | `t_per_shot` of the low and the high end |
+| `t_depth_2028` | 52,642.8 - 109,677.1 | `link_parallel_packed_hop` and `link_parallel` of the 2028 shot |
+| `t_depth_2028_ref_t` | 227,745.4 T | `t_per_shot` of the 2028 shot |
+| `t_depth_2033` | 7.0805e7 - 3.6213e8 | `link_parallel_packed_hop` of the low end (750 ancilla) and of the high end (250 ancilla) |
+| `t_depth_2033_ref_t` | 2.2024e9 and 6.2642e9 T | `t_per_shot` of the low and the high end |
 
-The model scales each depth by the T count of its shot over the reference, so F* is kept if a count changes. Both ratios are 1 today. What moves in the chapter: the 2028 shot is 0.56-1.15 s, a sector 19-38 min and 2-3 sectors 37-115 min, the 2033 shot could saturate 17-31 factories, and the depth limit of the campaign figure is 1.3-4.7 yr. No 2033 wall time, shot count or Table 1.1 entry moves, because the 2033 shot stays T-count limited. Option (b), the serial hop at both dates, was not taken. `test_n03_depth_schedule_output` checks that the model inputs equal the stored values. The script holds the archived depths as `ARCHIVED_DEPTH` and no longer reads them from the model.
+The model scales each depth by the T count of its shot over the reference, so F* is kept if a count changes. Both ratios are 1 today. What moves in the chapter: the 2028 shot is 0.54-1.12 s, a sector 18-37 min and 2-3 sectors 36-112 min, the 2033 shot could saturate 17-31 factories, and the depth limit of the campaign figure is 1.3-4.6 yr. No 2033 wall time, shot count or Table 1.1 entry moves, because the 2033 shot stays T-count limited. Option (b), the serial hop at both dates, was not taken. `test_n03_depth_schedule_output` checks that the model inputs equal the stored values. The script holds the archived depths as `ARCHIVED_DEPTH` and no longer reads them from the model.
 
 **One fact about the lost schedule.** Each archived depth equals a + b t_rot with integer a and half-integer b, at the t_rot of the circuit it was built for. The script finds one such pair for each of the four depths.
 
