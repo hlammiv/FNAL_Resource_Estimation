@@ -10,9 +10,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAR = json.load(open(os.environ.get("C12_HAMILTONIAN", os.path.join(HERE, "..", "c12_target_study", "hamiltonian.json"))))["parameters"]
 T, S2, S3, C2, C3 = (float(PAR[k]) for k in ("t", "s", "s3", "c2", "c3"))
-TAUS = tuple(round(0.025 * j, 3) for j in range(9))                    # the chapter grid is 0.05, 0.10, 0.20 MeV^-1
+TAUS = tuple(round(0.025 * j, 3) for j in range(9))                    # the chapter grid was 0.05, 0.10, 0.20 MeV^-1 (0.04 first since card R7-ch02-02)
 DTS = tuple(0.05 / k for k in (8, 10, 12, 16, 20, 25))                 # 0.00625 ... 0.002, each divides 0.05
-ALLOWANCE = 0.0073                                                     # absolute bias allowed on C with J = (1/Z) sum_p exp(iq x_p)
+ALLOWANCE = 0.0073                                                     # absolute bias allowed on C with J = (1/Z) sum_p exp(iq x_p). The allowance of this study, a stored record.
+#                                                                        The model allows a third of the tolerance, 0.02/3, since card R7-ch02-03 (2026-12-25): ../c12_momentum_study/analyze_q.py
 
 
 def sites(L):

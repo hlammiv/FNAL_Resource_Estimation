@@ -522,10 +522,25 @@ def test_c12_step_and_signal_records_are_the_study_files(a, r33):
         field = getattr(a, name)
         assert field.src.startswith(m.C12_MOMENTUM_RESULT) and 'record' in field.note.lower(), name
     assert m.C12_STEP_RESULT in a.c12_step_exact_cases.src
-    # the allowance is the triton's endpoint bias
-    assert a.c12_step_bias_allowance.lo == mom['allowance'] == stp['allowance'] == i['step_bias_allowance']
+    # R7-ch02-03 (2026-12-25): the allowance is a third of the campaign tolerance, in the model and in the momentum study. It was
+    # the triton's endpoint bias, 0.0073, which the step study keeps as its own record. Was '== mom['allowance'] ==
+    # stp['allowance'] ==' and '== mom['allowance'] == 0.0073'
+    assert a.c12_step_bias_allowance.lo == mom['allowance'] == i['step_bias_allowance'] == m.CAMPAIGN_TOLERANCE / 3
     tri = read('editorial_review/2033_model_study/triton_results.json')
-    assert round(next(r['bias'] for r in tri['rows'] if (r['dt'], r['steps']) == (.002, 100)), 4) == mom['allowance'] == 0.0073
+    assert round(next(r['bias'] for r in tri['rows'] if (r['dt'], r['steps']) == (.002, 100)), 4) == stp['allowance'] == 0.0073
+    # R7-ch02-01 (2026-12-25): the size of the correlator at the measured times, from c12_signal_study
+    sig = study('c12_signal_study/signal_result.json')['c12']
+    fw, mix = sig['G_forward_40'], sig['G_forward_0']
+    t0 = f"{m.TAUS_C12[0]:g}"
+    assert t0 == '0.04' and a.c12_signal_floor.lo == fw['band'][t0][0] == i['signal_floor_first_time'] < mix['band'][t0][0]
+    assert a.c12_signal_floor.lo >= 0.05 and fw['band_3sigma'][t0][0] >= 0.05             # the printed 'at least 0.05'
+    assert all(r['band'][t][0] < 1e-6 for r in (fw, mix) for t in ('0.1', '0.2'))          # 'do not fix it at the other two'
+    fits = [mod['C'][t] for r in (fw, mix) for mod in r['models'].values() for t in ('0.1', '0.2')]
+    assert a.c12_signal_fitted_range.value == (min(fits), max(fits)) == i['signal_fitted_range']
+    assert [f"{x:.2f}" for x in i['signal_fitted_range']] == ['0.03', '0.12']
+    assert [round(x, 2) for x in i['tolerance_over_fitted_signal']] == [0.17, 0.70]        # 'from a sixth to two thirds'
+    for name in ('c12_signal_floor', 'c12_signal_fitted_range'):
+        assert getattr(a, name).src.startswith(m.C12_SIGNAL_RESULT) and 'record' in getattr(a, name).note.lower(), name
     # the exact cases: 12 few-body cases with momentum, and the 6 dense lattices of the step study
     few = mom['few_body']
     boxes = [x for x in stp['cases'] if x['group'] == 'box']
@@ -617,6 +632,8 @@ def test_c12_shot_reproduces_the_study_table(a, counts_file):
     assert m.RODEO_SURVIVAL == sc.RODEO_S and a.c12_filter_residual.lo == sc.INFID and a.c12_rotation_t_layers.lo == cc.ROT_LAYERS
     # R6-ch02-02 (2026-12-25): was '(sc.SHOTS_FIRST, sc.SHOTS_PER_EST) == (2 * m.shots_for(.05, 2), m.shots_for(.02, 6)) == (7012, 27404)'.
     # The count script holds its own first-result shots at the campaign tolerance. scoping.py keeps the 7,012 of the older studies
+    # R7-ch02-02 (2026-12-25): the 12C target has its own time grid, 10, 25 and 50 whole steps. scoping.py keeps the older one
+    assert m.TAUS_C12 == cc.TAUS_TARGET == (0.04, 0.10, 0.20)
     assert m.TAUS_2033 == sc.TAUS and (cc.SHOTS_FIRST, sc.SHOTS_PER_EST) == (2 * m.shots_for(m.CAMPAIGN_TOLERANCE, 2), m.shots_for(.02, 6)) == (43822, 27404)
     assert sc.SHOTS_FIRST == 2 * m.shots_for(.05, 2) == 7012
     assert (sc.T_GATE_S, sc.T0_S, sc.FAULTS, cc.LAYER_S) == (a.t_gate_s.lo, a.shot_overhead_s.lo, a.fault_budget.lo, c.REACTION_TIME_S)
@@ -663,8 +680,8 @@ def test_c12_tally_table(a, r33):
     assert i['amplification_rounds'] == 84 and i['filter_cycles'] == 10 and i['filter_steps'] == 800
     assert i['filter_steps'] == math.ceil(10 * .8 * 3 / a.c12_gap_mev.lo / i['step'] - 1e-9)   # ten cycles of 0.8 x 3 / gap
     assert i['filter_steps_run'] == 800 // 2 + 10 == 410          # half the steps, and one more per cycle
-    # 0.05 MeV^-1 is 12.5 steps of 0.004: the count takes 13, as it took 17 for 16.75 steps of 0.2 / 67
-    assert i['steps'] == (13, 25, 50) and i['step'] == pytest.approx(.2 / 50) and i['step'] == a.c12_step.lo
+    # R7-ch02-02 (2026-12-25): the first time is 0.04 MeV^-1, 10 whole steps. Was 0.05, 12.5 steps counted as 13
+    assert i['steps'] == (10, 25, 50) == tuple(round(t / i['step']) for t in m.TAUS_C12) and i['step'] == pytest.approx(.2 / 50) and i['step'] == a.c12_step.lo
     assert i['potential_layers'] == 410 + 10 + 50 + 1 == 471 and i['kinetic_layers'] == 410 + 50 == 460
     parts = [i['T_preparation'], i['T_filter'], i['T_evolution_with_insertions']]
     assert sum(parts) == pytest.approx(r33.hard_ops[0], rel=1e-12)
@@ -724,14 +741,14 @@ def test_c12_accepted_shots_and_walls(a, r33):
     assert round(i['wall_per_accepted_shot_s']) == 29
     assert i['wall_first_result_s'][0] == pytest.approx(43822 * serial[1]) and round(i['wall_first_result_s'][0] / 86400, 2) == 14.57   # R6-ch02-02 (2026-12-25): was '7012 *' and '2.33'
     assert r33.wall_time_s == i['wall_campaign_s'] and r33.wall_time_s[0] == pytest.approx(2 * 27404 * sum(serial))
-    assert round(r33.wall_time_s[0] / 86400) == 55 and round(r33.wall_time_s[0] / YEAR, 4) == 0.1503
+    assert round(r33.wall_time_s[0] / 86400) == 55 and round(r33.wall_time_s[0] / YEAR, 4) == 0.1501   # R7-ch02-02 (2026-12-25): was 0.1503 (54.88 d) with the first time at 0.05, now 54.83 d
     assert round(i['wall_campaign_unfavorable_s'] / 86400) == 133 and round(i['wall_campaign_favorable_s'] / 86400) == 35
-    assert round(i['wall_campaign_unfavorable_s'] / YEAR, 4) == 0.3655
+    assert round(i['wall_campaign_unfavorable_s'] / YEAR, 4) == 0.3653   # R7-ch02-02 (2026-12-25): was 0.3655 with the first time at 0.05
     assert f"{i['T_per_shot_unfavorable']:.1e}" == '4.5e+07' and i['T_per_shot_unfavorable'] < 1e9
     # the step moves the count and the walls: the earlier central step gives the earlier 2.563e7 T and 64 d
     old = m.model(m.Assumptions(c12_step=m.Assumed(.003)), '2033')
     assert old.hard_ops[0] == pytest.approx(2.56307e7, rel=1e-5) and round(old.wall_time_s[0] / 86400) == 64
-    assert old.intermediates['filter_steps'] == 1072 and old.intermediates['steps'] == (17, 34, 67)
+    assert old.intermediates['filter_steps'] == 1072 and old.intermediates['steps'] == (14, 34, 67)   # R7-ch02-02 (2026-12-25): was 17 first, for 0.05
     # one run of the deepest circuit, without failed attempts
     assert i['wall_per_shot_s'] == pytest.approx(r33.hard_ops[0] * 1e-6 + 1e-4)
     # the inputs move the walls and leave the layer counts alone
@@ -768,9 +785,9 @@ def test_c12_depth(a, r33):
     # limited by the T-count: 21.3 s against 17.0 s for the deepest circuit (was 25.6 s against 21.0 s)
     assert i['run_T_count_s'] == pytest.approx(r33.hard_ops[0] * 1e-6) and i['run_depth_s'] == pytest.approx((d_t + d_m) * 1e-5)
     assert (round(i['run_T_count_s'], 1), round(i['run_depth_s'], 1)) == (21.3, 17.0) and i['t_count_limited']
-    # the depth bound of the campaign holds D_T + D_M and the failed attempts: 41.5 d, 0.71 yr at the measured 63 us
-    # (was 49.7 d and 0.86 yr)
-    assert i['floor_wall_s'][0] < r33.wall_time_s[0] and round(i['floor_wall_s'][0] / 86400, 1) == 41.5
+    # the depth bound of the campaign holds D_T + D_M and the failed attempts: 41.4 d, 0.71 yr at the measured 63 us
+    # (was 49.7 d and 0.86 yr at step 0.003, and 41.5 d with the first time at 0.05)
+    assert i['floor_wall_s'][0] < r33.wall_time_s[0] and round(i['floor_wall_s'][0] / 86400, 1) == 41.4
     assert round(6.3 * i['floor_wall_s'][0] / YEAR, 2) == 0.71
     assert i['factories_for_1yr'][0] == pytest.approx(10 * i['campaign_T'] * 1e-6 / YEAR) and round(i['factories_for_1yr'][0], 1) == 1.5
     # one non-Clifford gate per qubit and layer: every run is limited by its depth, and the campaign takes 0.52 yr
@@ -812,7 +829,7 @@ def test_c12_model_and_energies(a, r33):
     assert round(i['momentum_transfer_mev'] / m.C12_MOMENTUM_UNITS) == 111
     assert 2 * m.C12_MOMENTUM_UNITS < m.C12_SIDE                                       # inside the zone: four units is its edge
     assert round(2 * math.pi * m.HBARC_MEV_FM / (3 * m.A_FM)) == 295                    # the 2028 insertion
-    assert round(i['box_fm'], 1) == 11.2 and [f"{t:.2f}" for t in i['times_fm_per_c']] == ['9.87', '19.73', '39.47']
+    assert round(i['box_fm'], 1) == 11.2 and [f"{t:.2f}" for t in i['times_fm_per_c']] == ['7.89', '19.73', '39.47']   # R7-ch02-02 (2026-12-25): was '9.87' first
     assert round(m.TAUS_2033[-1] / .03, 2) == 6.67
     assert f"{i['reference_weight']:.1e}" == '8.7e-05'
     assert i['overlap2'] == (0.57, 0.35, 0.74) and i['gap_mev'] == (7.5, 4.0, 11.0) and i['step_input'] == (0.004, 0.003, 0.005)
@@ -841,7 +858,8 @@ def test_text_2033_target_box(r33, tex):
         rf"Required $\epsilon_l$ & $\lesssim{sci(r33.epsilon_l[0])}$ at the deepest circuit\\",   # MD1223-97-4 (2026-12-25): was '$\lesssim4.8\times10^{-10}$ ...; ${\lesssim}1.5\times10^{-10}$ to hold the fault bias below $\pm0.02$'
         (rf"step ${i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$ exact for $A\le4$ and on $2^3$ to $A={i['step_exact_nucleons'][1]}$, estimated for $^{{12}}$C; gap and overlap "
          rf"estimated; elastic part below {i['elastic_strength_limit']:.3f}; "),   # MD1223-98-1 (2026-12-25): was 'step $0.003\,\mathrm{MeV}^{-1}$ extrapolated from $A=3$ and 4; gap and overlap estimated; elastic part not computed'
-        r"Target observable & Re and Im $C$ at $\tau=0.05,0.10,0.20\,\mathrm{MeV}^{-1}$\\",
+        # R7-ch02-02 (2026-12-25): was '$\tau=0.05,0.10,0.20'
+        rf"Target observable & Re and Im $C$ at $\tau={','.join(f'{t:.2f}' for t in m.TAUS_C12)}\,\mathrm{{MeV}}^{{-1}}$\\",
     ):
         assert s in tex, s
     # the box has one T count and one register, and the fault-bias rate is gone
@@ -872,16 +890,23 @@ def test_text_tally_table_and_step(r33, tex):
         # The numbers are tested against the study files in test_c12_step_and_signal_records_are_the_study_files.
         # R6-ch02-05 (2026-12-25): was 'The filter prepares the eigenstate of the step, so the shift of the ground-state energy cancels.'
         # R6-ch02-04 rev 2 (2026-12-25): was 'For $^{12}$C we allow the same endpoint bias.', after the triton paragraph
-        (rf"We allow the product formula a bias of {i['step_bias_allowance']} in $C$ at the last time, about a third of the $\pm0.02$ tolerance. "
-         r"Only the insertions are controlled and the filter prepares the eigenstate of the step, "
-         r"so the ground-state phase and its shift cancel in the circuit, and the energy is not needed."),
+        # R7-ch02-03 (c) (2026-12-25): was 'a bias of 0.0073 in $C$ at the last time, about a third of the $\pm0.02$ tolerance.' The
+        # allowance holds at every time up to 0.2 (tau_max of the study) and is a third of the tolerance (tested above)
+        # R7-ch02-06 (2026-12-25): was 'Only the insertions are controlled ..., so the ground-state phase and its shift cancel in
+        # the circuit, and the energy is not needed.' The filter is centered on the energy, so the last clause was wrong
+        (r"We allow the product formula a bias of a third of the $\pm0.02$ tolerance in $C$ at every time. "
+         r"Unlike in 2028, the Hadamard qubit controls only the insertions, and the filter prepares the eigenstate of the step, "
+         r"so the phase $e^{iE_0\tau}$ of Eq.~\eqref{eq:nu_correlator} and its product-formula shift cancel in the circuit."),
         # R6-ch02-03 (2026-12-25): was '... at $\Delta\tau=0.004$ in eighteen cases with $A=3$ to 10, without growth in $A$, and a
         # fixed-node estimate for $^{12}$C gives 0.0003 (0.0013 unfavorable).' Fifteen of the cases have A <= 4 (twelve on 4^3 to
         # 8^3, 3H and 4He on 3^3, A = 4 on 2^3), three are 2^3 lattices with A = 6, 8, 10 (the model's note on c12_step_exact_cases)
-        (rf"With these couplings and $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$, the exact bias, scaled as $\Delta\tau^2$, then stays "
-         rf"within the allowance in {WORDS[i['step_exact_cases']]} cases (Fig.~\ref{{fig:nu_c12}}(c)), fifteen with $A\le4$ and three dense eight-site lattices with $A=6$ to "
+        # R7-ch02-07 (2026-12-25): was 'With these couplings ..., the exact bias, scaled as $\Delta\tau^2$, then stays within the
+        # allowance in eighteen cases' and 'below nearly every exact value.' The exact cases with one proton have S = 1, the
+        # 12C strength is 0.185, a factor 5.4 (tested below)
+        (rf"With the smeared contacts and $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$, the exact bias of {WORDS[i['step_exact_cases']]} smaller systems, "
+         rf"scaled as $\Delta\tau^2$, then stays within the allowance (Fig.~\ref{{fig:nu_c12}}(c)), fifteen with $A\le4$ and three dense eight-site lattices with $A=6$ to "
          rf"{i['step_exact_nucleons'][1]}. The estimate for $^{{12}}$C from fixed-node inputs is {i['step_bias_c12_estimate'][0]:.4f} "
-         rf"({i['step_bias_c12_estimate'][1]:.4f} unfavorable), below nearly every exact value. "
+         rf"({i['step_bias_c12_estimate'][1]:.4f} unfavorable), below nearly every exact value in part because its signal is five times smaller. "
          rf"We thus use this step (${i['step_input'][1]}$--${i['step_input'][2]}$)."),
         # MD1223-98-1 (2026-12-25): was 'For $^{12}$C the elastic form factor is not computed, so the size of the
         # inelastic signal against this tolerance is not known.'
@@ -892,15 +917,23 @@ def test_text_tally_table_and_step(r33, tex):
         # R6-ch02-02 (2026-12-25): was 'of the signal in the campaign and $27\%$ in the first result.' The first result holds the
         # campaign tolerance, so one percentage is left
         (rf"For $^{{12}}$C our fixed-node Monte Carlo gives a static strength of {i['static_strength']:.3f} (0.170--{i['inelastic_strength_range'][1]:.3f}), "
-         rf"close to the $1/6$ of uncorrelated protons, and no elastic line above {i['elastic_strength_limit']:.3f}. Thus $|C(\tau)|\le{i['inelastic_strength_range'][1]:.2f}$, "
-         rf"and the tolerance is at least ${100 * m.CAMPAIGN_TOLERANCE / i['inelastic_strength_range'][1]:.0f}\%$ of the signal. "
-         r"We have not computed $|C|$ at the three times."),
+         rf"close to the $1/6$ of uncorrelated protons, and no elastic line above {i['elastic_strength_limit']:.3f}. Thus $|C(\tau)|\lesssim{i['inelastic_strength_range'][1]:.2f}$. "
+         # R7-ch02-01 (a) (2026-12-25): was 'Thus $|C(\tau)|\le0.19$, and the tolerance is at least $11\%$ of the signal. We have
+         # not computed $|C|$ at the three times.' The floor, the fitted range and the two ratios are records of c12_signal_study,
+         # tested in test_c12_step_and_signal_records_are_the_study_files. The card printed 'from a fifth': the largest fitted
+         # value, 0.12, gives a sixth
+         r"The data of Fig.~\ref{fig:nu_c12}(a) require $|C|\ge0.05$ at the first time and do not fix it at the other two, "
+         rf"where smooth spectra fitted to them give {i['signal_fitted_range'][0]:.2f}--{i['signal_fitted_range'][1]:.2f}~\cite{{FNAL_Resource_Estimation_repo}}. "
+         r"There the tolerance is from a sixth to two thirds of the signal."),
         # MD1223-98-1 (2026-12-25): was 'All three are estimates or extrapolations, and they set the filter, which is $60\%$ of the shot.'
         rf"All three are estimates for $^{{12}}$C, and they set the filter, which is ${100 * i['share_filter']:.0f}\%$ of the shot.",
         r"\item Validation and volume. The $^{12}$C strength is a fixed-node estimate.",   # R7-ch02-10 (2026-12-25): was "No exact $^{12}$C correlator exists on $8^3$, and its strength is ...", a repeat of the baseline.   # was 'and its elastic part is not computed'
     ):
         assert s in tex, s
     assert 0.02 == m.CAMPAIGN_TOLERANCE and r"the $\pm0.02$ tolerance" in tex
+    assert round(1 / i['static_strength']) == 5 and i['signal_floor_first_time'] >= 0.05   # 'five times smaller', '$|C|\ge0.05$'
+    assert r"with 10, 25, and 50 evolution steps" in tex and i['steps'] == (10, 25, 50)   # R7-ch02-02 (2026-12-25): was '13, 25, and 50'
+    assert r"we call $C$ the \emph{charge correlator}, $C(0)$ the \emph{static strength}" in tex   # R7-ch02-01: the definition
     for gone in ("least tested", "scaled by 1.6", "extrapolated from", "This extrapolation", "is not computed", "is not known"):
         assert gone not in tex, gone
 
@@ -929,8 +962,10 @@ def test_text_model_and_comparison(a, r33, tex):
         (rf"a struck nucleon has lattice kinetic energy ${2 * k['t'] * (1 - math.cos(math.pi * q_units)):.0f}\,$MeV where the continuum has "
          rf"${i['momentum_transfer_mev'] ** 2 / (2 * 938.92):.0f}\,$MeV"),
         # R6-ch02-09 rev 2 (2026-12-25): was 'so the 2033 circuits are verified on $^3$H and $^4$He'
-        r"No exact correlator exists for $^{12}$C on $8^3$. Its classical references are the fixed-node Monte Carlo energy and static strength.",
-        r"Cross-checks & fixed-node Monte Carlo energy and static strength of $^{12}$C; the same circuits with $A\le4$ against exact results\\",
+        # R7-ch02-08 (2026-12-25): was '... energy and static strength.' and 'Cross-checks & fixed-node Monte Carlo energy and static
+        # strength of $^{12}$C; the same circuits with $A\le4$ against exact results\\'. No cross-check is in the campaign count
+        r"No exact correlator exists for $^{12}$C on $8^3$. Its classical references are the fixed-node Monte Carlo energy and static strength, and exact correlators for $A\le4$ with the same Hamiltonian.",
+        r"Cross-checks & energy and static strength of $^{12}$C against fixed-node Monte Carlo; the same circuits with $A\le4$ against exact results; none is counted\\",
         # MD1223-98-1 (2026-12-25): pinned since the chapter prints D_T and N_T / D_T. Was not pinned: the chapter printed
         # '$D_T=2.1\times10^{6}$ and $F^*=12$', which were D_T + D_M and N_T over that sum (test_c12_depth)
         # R7-ch02-10 (2026-12-25): was 'A layer schedule of the 2033 shot gives ... for the deepest circuit'. The clause on gates
@@ -957,7 +992,8 @@ def test_text_has_no_triton_target(a, tex):
         assert gone not in tex, gone
     assert r'\includegraphics[width=\textwidth]{Figures/ch02_c12_check.pdf}' in tex and r'\label{fig:nu_c12}' in tex
     allow = a.c12_step_bias_allowance.lo
-    assert allow == 0.0073 and 0.3 < allow / m.CAMPAIGN_TOLERANCE < 0.4                  # 'about a third of the tolerance'
+    # R7-ch02-03 (c) (2026-12-25): was 'allow == 0.0073 and 0.3 < allow / m.CAMPAIGN_TOLERANCE < 0.4', for 'about a third'
+    assert allow == m.CAMPAIGN_TOLERANCE / 3 and '0.0073' not in tex                     # 'a third of the $\pm0.02$ tolerance'
 
 
 @needs_tex

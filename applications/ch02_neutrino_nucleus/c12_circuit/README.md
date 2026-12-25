@@ -131,11 +131,16 @@ the table below is the rerun. The rows at step 0.001 and at the favorable ends d
 step 0.003 (`parameters.dt` in the `.json` file, from `potential.py`). Only the number of steps follows the inputs. The counts and the
 layers do not depend on the angles, and the model test builds both layers again at 0.004 to show it.
 
+Since card R7-ch02-02 (2026-12-25) the three times of the target are 0.04, 0.10 and 0.20 MeV^-1, 10, 25 and 50 whole steps of 0.004
+(`TAUS_TARGET` in `c12_circuit_counts.py`). The first was 0.05, 12.5 steps counted as 13. Only the campaign of the target file moved, by
+0.1% (central 54.88 d to 54.83 d). In the table below one entry changes at two digits, 0.29 yr to 0.28 yr. The two older `.json` files
+keep 0.05, 0.10, 0.20 and are unchanged.
+
 | case | hand count, 842 LQ | best, 600 LQ | best, one non-Clifford gate per qubit and layer | compact, 289 LQ |
 |---|---|---|---|---|
 | central (overlap 0.57, gap 7.5 MeV, step 0.004) | 1.6e8 T, 1.2 yr | 2.1e7 T, 14.6 d, 0.15 yr | 0.52 yr | 3.0e7 T, 0.30 yr |
 | unfavorable ends together (0.35, 4 MeV, 0.003) | 3.1e8 T, 2.8 yr | 4.5e7 T, 36 d, 0.37 yr | 1.5 yr | 7.0e7 T, 0.73 yr |
-| favorable ends together (0.74, 11 MeV, 0.005) | 1.2e8 T, 0.79 yr | 1.5e7 T, 9.2 d, 0.10 yr | 0.29 yr | 2.0e7 T, 0.19 yr |
+| favorable ends together (0.74, 11 MeV, 0.005) | 1.2e8 T, 0.79 yr | 1.5e7 T, 9.2 d, 0.10 yr | 0.28 yr | 2.0e7 T, 0.19 yr |
 | step 0.001 | 4.0e8 T, 2.6 yr | 6.0e7 T, 35 d, 0.37 yr | 1.7 yr | 9.5e7 T, 0.73 yr |
 | step 0.001, unfavorable overlap and gap | 7.9e8 T, 6.0 yr | 1.2e8 T, 82 d, 0.84 yr | 4.1 yr | 1.9e8 T, 1.7 yr |
 | gap 1.1 MeV | 6.0e8 T, 3.9 yr | 8.7e7 T, 53 d, 0.55 yr | 2.7 yr | 1.4e8 T, 1.1 yr |

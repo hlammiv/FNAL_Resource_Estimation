@@ -5,9 +5,10 @@
     lattice momentum. At one unit it is the elastic line, which decays slowly. At three units, the momentum of
     the 2033 target, it decays to zero: no elastic line.
 (b) The static strength at each momentum, split into its elastic and inelastic parts, against the 1/6 of
-    uncorrelated protons and the +-0.02 tolerance of the campaign.
-(c) Bias of the product formula at the step of the target for the eighteen exact cases with the 12C couplings,
-    and the estimate for 12C, against the allowance.
+    uncorrelated protons and the +-0.02 tolerance of the campaign. Where no elastic line is seen the hatched part
+    is the upper limit of the elastic strength.
+(c) Largest bias of the product formula for times up to 0.2 MeV^-1, at the step of the target, for the eighteen
+    exact cases with the 12C couplings, and the estimate for 12C, against the allowance.
 
 Every number is read from applications/ch02_neutrino_nucleus/c12_momentum_study/momentum_result.json.
 """
@@ -60,7 +61,10 @@ def strength(ax, m):
     xs = sorted(m["c12"]["momenta"], key=lambda x: x["q_MeV"])
     for k, x in enumerate(xs):
         seen = x["elastic_line_seen"]
-        inel, el = x["S_inel"], x["S"] - x["S_inel"]
+        # where a line is seen the elastic part is its fitted strength. Where none is seen the hatched part is the
+        # upper limit of the elastic strength, so the solid bar is the least inelastic strength
+        el = x["S"] - x["S_inel"] if seen else x["A_el_upper"]
+        inel = x["S"] - el
         target = x["vector"] == [TARGET_UNITS, 0, 0]
         ax.bar(k, inel, width=0.66, color=TARGET if target else EXACT, lw=0, zorder=3)
         ax.bar(k, el, bottom=inel, width=0.66, color=ff.PALEGREY if seen else "white", lw=0.5,
@@ -99,7 +103,7 @@ def step_bias(ax, m):
     ax.set_xlim(2, 13)
     ax.set_xticks([3, 4, 6, 8, 10, 12])
     ax.set_xlabel(r"nucleons $A$")
-    ax.set_ylabel(rf"step bias at $\Delta\tau={STEP}$")
+    ax.set_ylabel(rf"largest bias, $\Delta\tau={STEP}$")
 
 
 def main():

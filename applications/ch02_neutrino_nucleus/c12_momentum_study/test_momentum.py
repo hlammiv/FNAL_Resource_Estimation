@@ -154,7 +154,7 @@ def test_result_files():
         m = rows[v]; assert m["S"] < one["S"] and m["A_el"] < one["A_el"] and m["S_inel"] > 3 * one["S_inel"] and abs(m["tolerance_over_S"] - 0.02 / m["S"]) < 1e-12
     for c in r["few_body"]:
         assert c["dt2_spread"] is None or c["dt2_spread"] < 0.03, c["name"]
-        assert abs(c["A_el"] - c["check_split_A_el"]) < 1e-5 and abs(c["dt_max"] - np.sqrt(0.0073 / c["c_max"])) < 1e-12
+        assert abs(c["A_el"] - c["check_split_A_el"]) < 1e-5 and abs(c["dt_max"] - np.sqrt(0.02 / 3 / c["c_max"])) < 1e-12
     old = {c["name"]: c for c in json.load(open(os.path.join(STEP, "step_result.json")))["cases"] if c["group"] == "few-body"}
     for c in r["few_body"]:
         if c["n"] == 1:

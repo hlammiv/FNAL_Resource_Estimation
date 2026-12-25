@@ -7,7 +7,7 @@ Status: items 1 to 3 (retune, gap, overlap). Not done: step bias beyond A = 4, s
 
 Update, card MD1223-98-1 (2026-12-25). The step was computed afterwards in `../c12_step_study` and `../c12_momentum_study`, and
 `c12_target_inputs.json` now holds 0.004 MeV^-1 (0.003, 0.005). It held 0.003 (0.002, 0.005). Every exact case with A = 3 to 10 at
-111 to 443 MeV stays inside the 0.0073 allowance at 0.004, and the value for 12C is an estimate. The tables of this file,
+111 to 443 MeV stays inside the allowance at 0.004 (a third of the tolerance 0.02 since card R7-ch02-03, 2026-12-25; it was 0.0073), and the value for 12C is an estimate. The tables of this file,
 `c12_target_counts.json` and `c12_target_counts.txt` were made with the earlier step and were not rerun. The hand count at the new step
 is in `../c12_circuit/c12_circuit_counts_target.json` (`hand_table`): central 1.6e8 T per shot, 2.3e8 per accepted shot, 19 d and 1.2 yr.
 Unfavorable ends together 3.1e8, 5.4e8, 44 d and 2.8 yr.

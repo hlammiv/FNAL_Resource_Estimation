@@ -2,6 +2,7 @@
 measurement, RUS rotations at eps_syn = 1e-2 per shot, 1 us per T, 10 us per layer, one machine, serial shots.
 Usage: c12_circuit_counts.py [hamiltonian.json [inputs_folder]]
 Writes c12_circuit_counts.json, or ..._retuned.json with a file, or ..._target.json with a folder as well.
+With the folder the time grid is TAUS_TARGET (0.04, 0.10, 0.20 MeV^-1), without it the older 0.05, 0.10, 0.20.
 The file sets s, s3, c2, c3. Only the angles change. The folder (../c12_target_study) holds c12_target_inputs.json and
 reference_orbitals_A12.npy: overlap, gap, step, the weight of the reference in the symmetric sector and its orbitals.
 """
@@ -24,6 +25,8 @@ from kinetic import kinetic_layer                                      # noqa: E
 
 A, TH = 12, sc.T_HOP
 LAYER_S, SHOTS_FIRST = 10e-6, 2 * math.ceil(2 * math.log(4 / .05) / .02 ** 2)   # 43,822: first result at the campaign tolerance 0.02 (card R6-ch02-02, 2026-12-25). Was sc.SHOTS_FIRST, 7,012 at 0.05
+TAUS_TARGET = (0.04, 0.10, 0.20)                                       # time grid of the 12C target, whole steps of 0.004 (card R7-ch02-02, 2026-12-25). Was sc.TAUS
+TAUS = sc.TAUS                                                         # 0.05, 0.10, 0.20 for the two older input sets. main() sets TAUS_TARGET for the target folder
 ROT_LAYERS = 25                                                        # c_T = 24.0 to 25.0 here, rounded up
 W = 0.000195                                                           # weight of the reference in the symmetric sector, set from the inputs in main()
 
@@ -56,7 +59,7 @@ def shot(prep, step, V, estep, eV, ins, inp, halved):
     dt = 0.2 / math.ceil(0.2 / dt - 1e-9)                              # whole number of steps in the longest time, as in scoping.py
     n, tf = sc.rodeo(gap, g2); nf = math.ceil(tf / dt - 1e-9)
     filt = (math.ceil(nf / 2) + n) * step + n * V + B(rot=2 * n, dep=ROT_LAYERS * n) if halved else nf * step + V + B(rot=n + 1)
-    ev = {t: math.ceil(t / dt - 1e-9) * estep + eV + (B() if halved else B(rot=1)) for t in sc.TAUS}
+    ev = {t: math.ceil(t / dt - 1e-9) * estep + eV + (B() if halved else B(rot=1)) for t in TAUS}
     deep = prep + filt + ins + ev[0.20]; ct = sc.c_T(deep.rot)
     T = lambda b: b.rot * ct + 4 * b.tof + b.fix                                                               # noqa: E731
     wall = lambda b: max(T(b) * 1e-6, b.dep * LAYER_S)                                                         # noqa: E731
@@ -64,7 +67,7 @@ def shot(prep, step, V, estep, eV, ins, inp, halved):
 
     def total(f):
         fail = f(prep) + nab * f(filt)
-        return {t: (at - 1) * fail + f(prep) + f(filt) + f(ins) + f(ev[t]) for t in sc.TAUS}
+        return {t: (at - 1) * fail + f(prep) + f(filt) + f(ins) + f(ev[t]) for t in TAUS}
     eT, eW = total(T), {t: v + at * sc.T0_S for t, v in total(wall).items()}
     yr = 365.25 * 86400
     return dict(c_T=ct, rotations=deep.rot, ands=deep.tof, T_step=T(step), T_prep=T(prep), T_filter=T(filt), T_evolution=T(ev[0.20]),
@@ -107,8 +110,9 @@ def main():
     if len(sys.argv) > 1:
         h = json.load(open(sys.argv[1]))["parameters"]; p.update({k: float(h[k]) for k in ("s", "s3", "c2", "c3")})
         assert abs(h["t"] - TH) < 1e-9, "another hopping: set TH"
-    global W
+    global W, TAUS
     src = sys.argv[2] if len(sys.argv) > 2 else None
+    TAUS = TAUS_TARGET if src else sc.TAUS
     inp = json.load(open(os.path.join(src, "c12_target_inputs.json") if src else os.path.join(REFIT, "c12_refit_inputs.json"))); out = dict(parameters=p, inputs=inp)
     orbs = np.load(os.path.join(src or REFIT, "reference_orbitals_A12.npy")).reshape(3, -1); W = inp["w"]
     g, e, d = inp["gamma2"], inp["gap"], inp["dt"]

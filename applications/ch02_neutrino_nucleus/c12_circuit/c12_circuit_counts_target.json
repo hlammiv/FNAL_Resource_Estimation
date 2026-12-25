@@ -7,7 +7,7 @@
   "dt": 0.003
  },
  "inputs": {
-  "_note": "[central, unfavorable, favorable]. w computed (ov_ref.json), gamma2 extrapolated from computed values, gap estimated, dt from c12_step_study and c12_momentum_study: every exact case (A = 3 to 10, 111 to 443 MeV) is inside the 0.0073 allowance at 0.004, the 12C value is an estimate (card MD1223-98-1, 2026-12-25)",
+  "_note": "[central, unfavorable, favorable]. w computed (ov_ref.json), gamma2 extrapolated from computed values, gap estimated, dt from c12_step_study and c12_momentum_study: every exact case (A = 3 to 10, 111 to 443 MeV) is inside the allowance at 0.004 (a third of the tolerance 0.02, card R7-ch02-03; was 0.0073), the 12C value is an estimate (card MD1223-98-1, 2026-12-25)",
   "w": 8.68e-05,
   "gamma2": [
    0.57,
@@ -473,7 +473,7 @@
     }
    },
    "first_d": 117.17651800633116,
-   "campaign_yr": 1.2058028257105615,
+   "campaign_yr": 1.2053208317785566,
    "eps_l": 6.232574474817065e-10,
    "filter_cycles": 10,
    "filter_steps": 800,
@@ -509,7 +509,7 @@
     }
    },
    "first_d": 271.92113844408595,
-   "campaign_yr": 2.7959467924281776,
+   "campaign_yr": 2.795460381998547,
    "eps_l": 3.1787978962867323e-10,
    "filter_cycles": 12,
    "filter_steps": 2412,
@@ -545,7 +545,7 @@
     }
    },
    "first_d": 76.47541250624796,
-   "campaign_yr": 0.7872069310355954,
+   "campaign_yr": 0.7868866821171151,
    "eps_l": 8.247754250574084e-10,
    "filter_cycles": 9,
    "filter_steps": 393,
@@ -581,7 +581,7 @@
     }
    },
    "first_d": 254.41008273471422,
-   "campaign_yr": 2.621603714586887,
+   "campaign_yr": 2.6199764783401562,
    "eps_l": 2.486029500128306e-10,
    "filter_cycles": 10,
    "filter_steps": 3200,
@@ -617,7 +617,7 @@
     }
    },
    "first_d": 913.8743760466382,
-   "campaign_yr": 9.390012388641837,
+   "campaign_yr": 9.389529082948343,
    "eps_l": 5.046341092743624e-10,
    "filter_cycles": 15,
    "filter_steps": 1200,
@@ -653,7 +653,7 @@
     }
    },
    "first_d": 377.0222878081702,
-   "campaign_yr": 3.875149227157519,
+   "campaign_yr": 3.8746580211600614,
    "eps_l": 1.6567244536349482e-10,
    "filter_cycles": 10,
    "filter_steps": 5455,
@@ -689,7 +689,7 @@
     }
    },
    "first_d": 582.0599290899349,
-   "campaign_yr": 5.987522817813974,
+   "campaign_yr": 5.985878662605085,
    "eps_l": 1.272634737544819e-10,
    "filter_cycles": 12,
    "filter_steps": 7200,
@@ -728,7 +728,7 @@
      }
     },
     "first_d": 14.565919089189274,
-    "campaign_yr": 0.15025441524665387,
+    "campaign_yr": 0.15011047902362132,
     "eps_l": 4.685316299175254e-09,
     "filter_cycles": 10,
     "filter_steps": 800,
@@ -764,7 +764,7 @@
      }
     },
     "first_d": 35.50133932511036,
-    "campaign_yr": 0.36547032369291416,
+    "campaign_yr": 0.3653245912825628,
     "eps_l": 2.2401863280423955e-09,
     "filter_cycles": 12,
     "filter_steps": 2412,
@@ -800,7 +800,7 @@
      }
     },
     "first_d": 9.230202505404153,
-    "campaign_yr": 0.09529498239661023,
+    "campaign_yr": 0.09519972690966347,
     "eps_l": 6.5144589890715515e-09,
     "filter_cycles": 9,
     "filter_steps": 393,
@@ -836,7 +836,7 @@
      }
     },
     "first_d": 35.46039875013533,
-    "campaign_yr": 0.3667115011261027,
+    "campaign_yr": 0.3662237040377524,
     "eps_l": 1.681095302169962e-09,
     "filter_cycles": 10,
     "filter_steps": 3200,
@@ -872,7 +872,7 @@
      }
     },
     "first_d": 103.29556825063823,
-    "campaign_yr": 1.0617464807609902,
+    "campaign_yr": 1.061601896459264,
     "eps_l": 3.673414525610801e-09,
     "filter_cycles": 15,
     "filter_steps": 1200,
@@ -908,7 +908,7 @@
      }
     },
     "first_d": 53.15230345774208,
-    "campaign_yr": 0.5466528705844408,
+    "campaign_yr": 0.5465057586511894,
     "eps_l": 1.1445401709829732e-09,
     "filter_cycles": 10,
     "filter_steps": 5455,
@@ -944,7 +944,7 @@
      }
     },
     "first_d": 81.95497623635043,
-    "campaign_yr": 0.8443566088845498,
+    "campaign_yr": 0.8438643602073336,
     "eps_l": 8.565188237635508e-10,
     "filter_cycles": 12,
     "filter_steps": 7200,
@@ -982,7 +982,7 @@
      }
     },
     "first_d": 29.286442107261273,
-    "campaign_yr": 0.30210197188963256,
+    "campaign_yr": 0.30181295753873133,
     "eps_l": 3.2857095372441624e-09,
     "filter_cycles": 10,
     "filter_steps": 800,
@@ -1018,7 +1018,7 @@
      }
     },
     "first_d": 70.75128446838215,
-    "campaign_yr": 0.7283450919958426,
+    "campaign_yr": 0.7280560776449413,
     "eps_l": 1.4302930358636932e-09,
     "filter_cycles": 12,
     "filter_steps": 2412,
@@ -1054,7 +1054,7 @@
      }
     },
     "first_d": 18.62056049815768,
-    "campaign_yr": 0.19224601349175285,
+    "campaign_yr": 0.1920533372578187,
     "eps_l": 4.932199919594846e-09,
     "filter_cycles": 9,
     "filter_steps": 393,
@@ -1090,7 +1090,7 @@
      }
     },
     "first_d": 70.30311593578327,
-    "campaign_yr": 0.7270167063308184,
+    "campaign_yr": 0.7260533251611478,
     "eps_l": 1.0518982472559283e-09,
     "filter_cycles": 10,
     "filter_steps": 3200,
@@ -1126,7 +1126,7 @@
      }
     },
     "first_d": 207.49038763373844,
-    "campaign_yr": 2.1327299915917295,
+    "campaign_yr": 2.1324409772408286,
     "eps_l": 2.4749205005642337e-09,
     "filter_cycles": 15,
     "filter_steps": 1200,
@@ -1162,7 +1162,7 @@
      }
     },
     "first_d": 104.76524393563558,
-    "campaign_yr": 1.0774698186135108,
+    "campaign_yr": 1.0771808042626096,
     "eps_l": 7.027176294204673e-10,
     "filter_cycles": 10,
     "filter_steps": 5455,
@@ -1198,7 +1198,7 @@
      }
     },
     "first_d": 161.03760364753353,
-    "campaign_yr": 1.65910098239847,
+    "campaign_yr": 1.6581376012287994,
     "eps_l": 5.206486504367698e-10,
     "filter_cycles": 12,
     "filter_steps": 7200,
@@ -1236,7 +1236,7 @@
      }
     },
     "first_d": 150.02608565698043,
-    "campaign_yr": 1.5438943890755668,
+    "campaign_yr": 1.5432648827861153,
     "eps_l": 2.021780782142375e-09,
     "filter_cycles": 10,
     "filter_steps": 800,
@@ -1272,7 +1272,7 @@
      }
     },
     "first_d": 294.5418943870783,
-    "campaign_yr": 3.0290852386598504,
+    "campaign_yr": 3.0284557323703987,
     "eps_l": 1.1095512450023523e-09,
     "filter_cycles": 12,
     "filter_steps": 2412,
@@ -1308,7 +1308,7 @@
      }
     },
     "first_d": 106.9849805905022,
-    "campaign_yr": 1.1011183708171637,
+    "campaign_yr": 1.1006986999575292,
     "eps_l": 2.564525490224463e-09,
     "filter_cycles": 9,
     "filter_steps": 393,
@@ -1344,7 +1344,7 @@
      }
     },
     "first_d": 239.36508929790395,
-    "campaign_yr": 2.4694072467496984,
+    "campaign_yr": 2.467308892451526,
     "eps_l": 8.618761628922525e-10,
     "filter_cycles": 10,
     "filter_steps": 3200,
@@ -1380,7 +1380,7 @@
      }
     },
     "first_d": 1314.1947325739857,
-    "campaign_yr": 13.502999662579763,
+    "campaign_yr": 13.502370156290311,
     "eps_l": 1.6741283049804383e-09,
     "filter_cycles": 15,
     "filter_steps": 1200,
@@ -1416,7 +1416,7 @@
      }
     },
     "first_d": 314.4275429655109,
-    "campaign_yr": 3.2327341806958834,
+    "campaign_yr": 3.232104674406432,
     "eps_l": 6.072940184057638e-10,
     "filter_cycles": 10,
     "filter_steps": 5455,
@@ -1452,7 +1452,7 @@
      }
     },
     "first_d": 491.1958169258392,
-    "campaign_yr": 5.056377949646788,
+    "campaign_yr": 5.054279595348615,
     "eps_l": 4.6318264523221844e-10,
     "filter_cycles": 12,
     "filter_steps": 7200,
@@ -1490,7 +1490,7 @@
      }
     },
     "first_d": 13.816034439006918,
-    "campaign_yr": 0.14248582096600676,
+    "campaign_yr": 0.14235695084275155,
     "eps_l": 5.005199081440103e-09,
     "filter_cycles": 10,
     "filter_steps": 800,
@@ -1526,7 +1526,7 @@
      }
     },
     "first_d": 32.98488246981475,
-    "campaign_yr": 0.3395361671897417,
+    "campaign_yr": 0.3394060831945884,
     "eps_l": 2.454673223409626e-09,
     "filter_cycles": 12,
     "filter_steps": 2412,
@@ -1562,7 +1562,7 @@
      }
     },
     "first_d": 8.866433819514484,
-    "campaign_yr": 0.09150905568112984,
+    "campaign_yr": 0.0914236113451843,
     "eps_l": 6.8374458781077165e-09,
     "filter_cycles": 9,
     "filter_steps": 393,
@@ -1598,7 +1598,7 @@
      }
     },
     "first_d": 32.423457510371314,
-    "campaign_yr": 0.3352499951569259,
+    "campaign_yr": 0.33481500808697595,
     "eps_l": 1.8537155695113685e-09,
     "filter_cycles": 10,
     "filter_steps": 3200,
@@ -1634,7 +1634,7 @@
      }
     },
     "first_d": 100.21061165772939,
-    "campaign_yr": 1.0299895758631001,
+    "campaign_yr": 1.0298602693530867,
     "eps_l": 3.964529493377623e-09,
     "filter_cycles": 15,
     "filter_steps": 1200,
@@ -1670,7 +1670,7 @@
      }
     },
     "first_d": 48.14943278187496,
-    "campaign_yr": 0.49519037202972416,
+    "campaign_yr": 0.49505935019724445,
     "eps_l": 1.2702374088661171e-09,
     "filter_cycles": 10,
     "filter_steps": 5455,
@@ -1706,7 +1706,7 @@
      }
     },
     "first_d": 74.25618705302284,
-    "campaign_yr": 0.7649984275063937,
+    "campaign_yr": 0.7645604108883739,
     "eps_l": 9.541478574679998e-10,
     "filter_cycles": 12,
     "filter_steps": 7200,
@@ -1744,7 +1744,7 @@
      }
     },
     "first_d": 50.20084209357374,
-    "campaign_yr": 0.5192407637341917,
+    "campaign_yr": 0.5184227494365264,
     "eps_l": 4.685316299175254e-09,
     "filter_cycles": 10,
     "filter_steps": 800,
@@ -1780,7 +1780,7 @@
      }
     },
     "first_d": 147.01198736904382,
-    "campaign_yr": 1.514566473342083,
+    "campaign_yr": 1.513748459044418,
     "eps_l": 2.2401863280423955e-09,
     "filter_cycles": 12,
     "filter_steps": 2412,
@@ -1816,7 +1816,7 @@
      }
     },
     "first_d": 27.522816638099364,
-    "campaign_yr": 0.2854591710619916,
+    "campaign_yr": 0.28491382819688144,
     "eps_l": 6.5144589890715515e-09,
     "filter_cycles": 9,
     "filter_steps": 393,
@@ -1852,7 +1852,7 @@
      }
     },
     "first_d": 166.29274386169982,
-    "campaign_yr": 1.7219019014170147,
+    "campaign_yr": 1.719175187091464,
     "eps_l": 1.681095302169962e-09,
     "filter_cycles": 10,
     "filter_steps": 3200,
@@ -1888,7 +1888,7 @@
      }
     },
     "first_d": 260.348103837513,
-    "campaign_yr": 2.6780115163995286,
+    "campaign_yr": 2.6771935021018636,
     "eps_l": 3.673414525610801e-09,
     "filter_cycles": 15,
     "filter_steps": 1200,
@@ -1924,7 +1924,7 @@
      }
     },
     "first_d": 263.8329294751271,
-    "campaign_yr": 2.713809935099775,
+    "campaign_yr": 2.7129919208021094,
     "eps_l": 1.1445401709829732e-09,
     "filter_cycles": 10,
     "filter_steps": 5455,
@@ -1960,7 +1960,7 @@
      }
     },
     "first_d": 402.55466108685107,
-    "campaign_yr": 4.148939554164374,
+    "campaign_yr": 4.146212839838824,
     "eps_l": 8.565188237635508e-10,
     "filter_cycles": 12,
     "filter_steps": 7200,
@@ -1999,7 +1999,7 @@
     }
    },
    "first_d": 117.17651800633116,
-   "campaign_yr": 1.2058028257105615,
+   "campaign_yr": 1.2053208317785566,
    "eps_l": 6.232574474817065e-10,
    "filter_cycles": 10,
    "filter_steps": 800
@@ -2034,7 +2034,7 @@
     }
    },
    "first_d": 96.60747571074585,
-   "campaign_yr": 0.9935535337254192,
+   "campaign_yr": 0.9932909031082308,
    "eps_l": 8.0491528206091e-10,
    "filter_cycles": 10,
    "filter_steps": 800
@@ -2069,7 +2069,7 @@
     }
    },
    "first_d": 91.08469052586912,
-   "campaign_yr": 0.9365707661595101,
+   "campaign_yr": 0.9363656176949295,
    "eps_l": 8.725457809762814e-10,
    "filter_cycles": 10,
    "filter_steps": 800
@@ -2104,7 +2104,7 @@
     }
    },
    "first_d": 85.6801283875452,
-   "campaign_yr": 0.880808600666495,
+   "campaign_yr": 0.8806595180640551,
    "eps_l": 9.506876456460685e-10,
    "filter_cycles": 10,
    "filter_steps": 800
@@ -2139,7 +2139,7 @@
     }
    },
    "first_d": 79.18593633391716,
-   "campaign_yr": 0.8140956262339347,
+   "campaign_yr": 0.8139466282229799,
    "eps_l": 1.0622538142978666e-09,
    "filter_cycles": 10,
    "filter_steps": 800
@@ -2174,7 +2174,7 @@
     }
    },
    "first_d": 14.565919089189274,
-   "campaign_yr": 0.15025441524665387,
+   "campaign_yr": 0.15011047902362132,
    "eps_l": 4.685316299175254e-09,
    "filter_cycles": 10,
    "filter_steps": 800

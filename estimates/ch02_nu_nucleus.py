@@ -83,7 +83,10 @@ REGISTER_STUDY = {'2028': 36, 'triton': 908}   # the study files' registers, bef
 SYNTHESIS_QUBITS = 1
 
 A_FM, HBARC_MEV_FM = 1.4, 197.3269804          # lattice spacing of both instances, and hbar c
-TAUS_2033 = (0.05, 0.10, 0.20)                 # time grid of the 2033 target and of the triton check (MeV^-1)
+TAUS_2033 = (0.05, 0.10, 0.20)                 # time grid of the triton check, a stored record (MeV^-1)
+# Time grid of the 12C target (card R7-ch02-02, 2026-12-25): whole steps of 0.004 MeV^-1, 10, 25 and 50. The first
+# time was 0.05, 12.5 steps counted as 13.
+TAUS_C12 = (0.04, 0.10, 0.20)
 
 # The 12C files (cards MD1223-97, 2026-12-25). Paths are relative to the repository root.
 C12_DIR = 'applications/ch02_neutrino_nucleus/'
@@ -93,6 +96,7 @@ C12_INPUTS = C12_DIR + 'c12_target_study/c12_target_inputs.json'
 C12_HAMILTONIAN = C12_DIR + 'c12_target_study/hamiltonian.json'
 C12_STEP_RESULT = C12_DIR + 'c12_step_study/step_result.json'
 C12_MOMENTUM_RESULT = C12_DIR + 'c12_momentum_study/momentum_result.json'
+C12_SIGNAL_RESULT = C12_DIR + 'c12_signal_study/signal_result.json'
 C12_NUCLEONS, C12_SPECIES, C12_SIDE = 12, 4, 8
 # Card MD1223-98-1 (2026-12-25): the charge insertion carries three units of lattice momentum along one axis,
 # q = 3 x 2 pi / (8 a) = 3 pi / (4 a) = 332 MeV. Was one unit, 111 MeV, where the 12C signal is the elastic line.
@@ -139,7 +143,7 @@ class Assumptions(legacy.Assumptions):
         C12_INPUTS + ", gap[0]")
     c12_gap_mev_ends: Tagged = Assumed((4.0, 11.0), "(unfavorable, favorable), MeV. A state still lower is not excluded",
                                        C12_INPUTS + ", gap[1], gap[2]")
-    c12_step: Tagged = Assumed(0.004, "product-formula step, MeV^-1, for the triton's endpoint bias of 0.0073 (card "
+    c12_step: Tagged = Assumed(0.004, "product-formula step, MeV^-1, for a bias of at most a third of the tolerance (card "
         "MD1223-98-1, 2026-12-25, was 0.003). From c12_step_study and c12_momentum_study, with the frozen couplings and "
         "the filtered definition. COMPUTED: 18 exact cases, A = 3 to 10 at 111 to 443 MeV, all stay inside the allowance "
         "at this step (largest bias 0.0060). ESTIMATED: the bias of 12C at 332 MeV, from fixed-node inputs, is 0.0003 "
@@ -148,9 +152,9 @@ class Assumptions(legacy.Assumptions):
         "exact 3H is outside the allowance from 221 MeV up on 8^3 (computed, bias up to 0.0094), while exact 4He and the "
         "12C estimate stay inside. 0.003 is the earlier central value", C12_INPUTS + ", dt[1], dt[2]")
     # Records of the step and momentum studies (card MD1223-98-1). They enter the printed text only, not the count.
-    c12_step_bias_allowance: Tagged = Assumed(0.0073, "RECORD: largest absolute bias allowed for tau <= 0.2 MeV^-1, the "
-        "triton's endpoint bias 0.00731 at step 0.002 (2033_model_study/triton_results.json)",
-        C12_MOMENTUM_RESULT + ", allowance")
+    c12_step_bias_allowance: Tagged = Assumed(CAMPAIGN_TOLERANCE/3, "RECORD: largest absolute bias allowed for "
+        "tau <= 0.2 MeV^-1, a third of the campaign tolerance (card R7-ch02-03, 2026-12-25). Was 0.0073, the bias of the "
+        "triton check, which c12_step_study keeps as its own record", C12_MOMENTUM_RESULT + ", allowance")
     c12_step_exact_cases: Tagged = Assumed(18, "COMPUTED record: number of exact cases with the frozen couplings, each "
         "one nucleus, lattice and momentum: 3H and 4He on 4^3, 6^3 and 8^3 at one to four units of momentum (12) and "
         "the dense lattices 2^3 and 3^3 with A = 3 to 10 (6)",
@@ -182,6 +186,16 @@ class Assumptions(legacy.Assumptions):
     c12_inelastic_strength_ends: Tagged = Assumed((0.1456453877567081, 0.18847025847329468), "COMPUTED record: its "
         "range, from the drift of S and the elastic limit",
         C12_MOMENTUM_RESULT + ", c12.momenta[vector (3, 0, 0)].S_inel_range")
+    # Records of c12_signal_study (card R7-ch02-01, 2026-12-25): the size of the correlator at the measured times.
+    c12_signal_floor: Tagged = Assumed(0.07665973437508511, "COMPUTED record: smallest |C| at the first time, "
+        "0.04 MeV^-1, over all nonnegative spectra that reproduce the forward-walked imaginary-time correlator at "
+        "twelve points within two standard errors (0.109 with the mixed estimate). Printed as 'at least 0.05', which "
+        "also holds at 0.05 and at three standard errors. At 0.10 and 0.20 the same band reaches zero",
+        C12_SIGNAL_RESULT + ", c12.G_forward_40.band['0.04'][0]")
+    c12_signal_fitted_range: Tagged = Assumed((0.028693780467411268, 0.12011850896786569), "ESTIMATED record: smallest and "
+        "largest |C| at 0.10 and 0.20 MeV^-1 among four families of smooth spectra fitted to the same data, both "
+        "estimators (0.04 to 0.11 at 0.10, 0.03 to 0.12 at 0.20). Not a bound: the data allow zero to 0.19 there",
+        C12_SIGNAL_RESULT + ", c12.G_forward_40.models[].C and c12.G_forward_0.models[].C at '0.1' and '0.2'")
     c12_reference_weight: Tagged = Assumed(8.68e-05, "COMPUTED record: weight of the reference determinant in the sector "
         "of zero momentum and cubic-scalar symmetry (c12_target_study/ov_ref.json best_overlap.w = 8.682e-5). It sets "
         "the amplification rounds, 84", C12_INPUTS + ", w")
@@ -477,13 +491,13 @@ def c12_shot(a, case='central', layers='fan_out'):
                 (1, _bundle(a.c12_zero_reflection.value, lay['zero_reflection'])))
     rounds, reached = c12_amplification(a.c12_reference_weight.lo)
     prep = _mix((2*rounds + 1, loader), (rounds, refl), (1, (C12_GRADIENT_ROTATIONS, 0, 0, 0, 0)))
-    dt = TAUS_2033[-1]/math.ceil(TAUS_2033[-1]/step_in - 1e-9)        # a whole number of steps in the longest time
+    dt = TAUS_C12[-1]/math.ceil(TAUS_C12[-1]/step_in - 1e-9)        # a whole number of steps in the longest time
     cycles, t_filter = c12_filter(overlap2, gap, a.c12_filter_residual.lo)
     filter_steps = math.ceil(t_filter/dt - 1e-9)
     steps_run = math.ceil(filter_steps/2) + cycles
     filt = _mix((steps_run, step), (cycles, V), (1, (2*cycles, 0, 0, a.c12_rotation_t_layers.lo*cycles, 0)))
     ins = (0, 0, a.c12_insertion_t.lo, a.c12_insertion_t_layers.lo, 0)
-    ev_steps = [math.ceil(t/dt - 1e-9) for t in TAUS_2033]
+    ev_steps = [math.ceil(t/dt - 1e-9) for t in TAUS_C12]
     ev = [_mix((n, step), (1, V)) for n in ev_steps]
     complete = [_mix((1, prep), (1, filt), (1, ins), (1, e)) for e in ev]
     deep = complete[-1]
@@ -643,7 +657,10 @@ def _model_2033(a):
         elastic_strength_limit=a.c12_elastic_limit.lo,inelastic_strength=a.c12_inelastic_strength.lo,
         inelastic_strength_range=a.c12_inelastic_strength_ends.value,
         tolerance_over_inelastic_strength=CAMPAIGN_TOLERANCE/a.c12_inelastic_strength.lo,
-        box_fm=C12_SIDE*A_FM,times_fm_per_c=[t*HBARC_MEV_FM for t in TAUS_2033],
+        # records of c12_signal_study (card R7-ch02-01): the signal at the measured times
+        signal_floor_first_time=a.c12_signal_floor.lo,signal_fitted_range=a.c12_signal_fitted_range.value,
+        tolerance_over_fitted_signal=tuple(CAMPAIGN_TOLERANCE/x for x in reversed(a.c12_signal_fitted_range.value)),
+        box_fm=C12_SIDE*A_FM,times_fm_per_c=[t*HBARC_MEV_FM for t in TAUS_C12],
         c12_energy_mev=e12,c12_energy_error_mev=a.c12_energy_error.lo,c12_below_three_he4_mev=3*e4-e12,
         be8_bound_against_two_he4_mev=2*e4-e8,
         complete_shot_counted=True,compiled_as_one_circuit=False,exact_synthesis=False,

@@ -33,7 +33,8 @@ def test_headline_numbers():
     assert round(FW["band_3sigma"]["0.052"][0], 3) == 0.033                                # at three standard errors the floor is 0.03
     at = {t: [m["C"][t] for r in (FW, MIX) for m in r["models"].values()] for t in ("0.1", "0.2")}
     assert 0.04 <= min(at["0.1"]) and max(at["0.1"]) < 0.11 and 0.025 < min(at["0.2"]) and max(at["0.2"]) < 0.125
-    assert round(0.02 / max(at["0.1"]), 2) == 0.19 and round(0.02 / min(at["0.2"]), 2) == 0.70  # tolerance over signal, 0.19 to 0.70
+    assert round(0.02 / max(at["0.1"]), 2) == 0.19 and round(0.02 / min(at["0.2"]), 2) == 0.70  # tolerance over signal: 0.19 to 0.45 at 0.10,
+    assert round(0.02 / min(at["0.1"]), 2) == 0.45 and round(0.02 / max(at["0.2"]), 2) == 0.17  # 0.17 to 0.70 at 0.20
 
 
 def test_band_holds_and_changes_little_with_its_settings():

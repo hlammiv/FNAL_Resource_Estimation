@@ -21,30 +21,31 @@ two thirds of the signal. In exchange the signal is smaller: |C(tau)| is at most
 | (1,1,1) | 192 | 0.315(2) (0.312 to 0.324) | 0.249 (0.240 to 0.256) | 0.065 (0.056 to 0.084) | 0.06 | 0.31 | clean from beta = 0.2 |
 
 The step at the two momenta where the inelastic part dominates (332 and 443 MeV), with 221 MeV for comparison. c_max is the largest
-filtered bias per dt^2 for tau <= 0.2 MeV^-1, and the largest step inside the 0.0073 allowance is sqrt(0.0073/c_max).
+filtered bias per dt^2 for tau <= 0.2 MeV^-1, and the largest step inside the allowance is sqrt(allowance/c_max). The allowance is a third of the tolerance,
+0.02/3 = 0.0067, since card R7-ch02-03 (2026-12-25). It was 0.0073, and the two tables with a largest step were redone.
 
 | case | q, MeV | basis | c_max, MeV^2 | largest step | bias at 0.005 | inside at 0.004, 0.005, 0.00625 |
 |---|---|---|---|---|---|---|
-| 3H 8^3 | 221 | computed | 376 | 0.0044 | 0.0094 | yes, no, no |
-| 4He 4^3 | 221 | computed | 162 | 0.0067 | 0.0040 | yes, yes, yes |
-| 3H 6^3 | 295 | computed | 354 | 0.0045 | 0.0088 | yes, no, no |
-| 4He 6^3 | 295 | computed | 125 | 0.0076 | 0.0031 | yes, yes, yes |
-| 3H 8^3 | 332 | computed | 337 | 0.0047 | 0.0084 | yes, no, no |
-| 3H 8^3 | 443 | computed | 316 | 0.0048 | 0.0079 | yes, no, no |
-| 3H 6^3 | 443 | computed | 291 | 0.0050 | 0.0073 | yes, yes, no |
-| 4He 4^3 | 443 | computed | 134 | 0.0074 | 0.0034 | yes, yes, yes |
-| 4He 6^3 | 443 | computed | 135 | 0.0074 | 0.0034 | yes, yes, yes |
-| 12C 8^3, central | 221 | estimated | 79 | 0.0096 | 0.0020 | yes, yes, yes |
-| 12C 8^3, unfavorable | 221 | estimated | 204 | 0.0060 | 0.0051 | yes, yes, no |
-| 12C 8^3, central | 332 | estimated | 21 | 0.0187 | 0.0005 | yes, yes, yes |
-| 12C 8^3, unfavorable | 332 | estimated | 80 | 0.0095 | 0.0020 | yes, yes, yes |
-| 12C 8^3, central | 443 | estimated | 30 | 0.0157 | 0.0007 | yes, yes, yes |
-| 12C 8^3, unfavorable | 443 | estimated | 104 | 0.0084 | 0.0026 | yes, yes, yes |
+| 3H 8^3 | 221 | computed | 376 | 0.0042 | 0.0094 | yes, no, no |
+| 4He 4^3 | 221 | computed | 162 | 0.0064 | 0.0040 | yes, yes, yes |
+| 3H 6^3 | 295 | computed | 354 | 0.0043 | 0.0088 | yes, no, no |
+| 4He 6^3 | 295 | computed | 125 | 0.0073 | 0.0031 | yes, yes, yes |
+| 3H 8^3 | 332 | computed | 337 | 0.0044 | 0.0084 | yes, no, no |
+| 3H 8^3 | 443 | computed | 316 | 0.0046 | 0.0079 | yes, no, no |
+| 3H 6^3 | 443 | computed | 291 | 0.0048 | 0.0073 | yes, no, no |
+| 4He 4^3 | 443 | computed | 134 | 0.0071 | 0.0034 | yes, yes, yes |
+| 4He 6^3 | 443 | computed | 135 | 0.0070 | 0.0034 | yes, yes, yes |
+| 12C 8^3, central | 221 | estimated | 79 | 0.0092 | 0.0020 | yes, yes, yes |
+| 12C 8^3, unfavorable | 221 | estimated | 204 | 0.0057 | 0.0051 | yes, yes, no |
+| 12C 8^3, central | 332 | estimated | 21 | 0.0178 | 0.0005 | yes, yes, yes |
+| 12C 8^3, unfavorable | 332 | estimated | 80 | 0.0091 | 0.0020 | yes, yes, yes |
+| 12C 8^3, central | 443 | estimated | 30 | 0.0150 | 0.0007 | yes, yes, yes |
+| 12C 8^3, unfavorable | 443 | estimated | 104 | 0.0080 | 0.0026 | yes, yes, yes |
 
 - The 12C estimate at 332 and 443 MeV stays inside the allowance at 0.005, and also at 0.00625, at its unfavorable end. Thus
   0.005 (range 0.004 to 0.00625) still holds for 12C. This is an estimate by the construction of section 6 of the step study.
-- The computed support is weaker than at 111 MeV. Exact 3H is outside the allowance at 0.005 at every momentum from 221 MeV up on
-  8^3 and at 295 MeV on 6^3 (bias up to 0.0094 at 0.005). It is inside at 0.004. Exact 4He is inside up to 0.00625 at all momenta.
+- The computed support is weaker than at 111 MeV. Exact 3H is outside the allowance at 0.005 at every momentum on 6^3 and from
+  221 MeV up on 8^3 (bias up to 0.0094 at 0.005). It is inside at 0.004. Exact 4He is inside up to 0.00625 at all momenta.
   3H has S = 1 from a single proton and the allowance is absolute. The 12C signal is five times smaller (section 5).
 - The step is not changed, so the counts were not rerun. Nothing in the count depends on q (section 6):
   `ins = B(fix=16, dep=8)   # two controlled exp(i q x), each a controlled T, S and Z`
@@ -172,18 +173,18 @@ study (4He on 6^3 at n = 1 is taken from there).
 
 | exact case | n | q, MeV | S | A_el | omega_el, MeV | c(0) | c_max | at tau | largest step | bias at 0.005 | inside at 0.004, 0.005, 0.00625 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 3H 6^3 | 1 | 148 | 1.000 | 0.659 | 4.29 | 0 | 291 | 0.2 | 0.0050 | 0.0073 | yes, yes, no |
-| 3H 6^3 | 2 | 295 | 1.000 | 0.346 | 11.63 | 0 | 354 | 0.15 | 0.0045 | 0.0088 | yes, no, no |
-| 3H 6^3 | 3 | 443 | 1.000 | 0.288 | 16.89 | 0 | 291 | 0.125 | 0.0050 | 0.0073 | yes, yes, no |
-| 3H 8^3 | 1 | 111 | 1.000 | 0.815 | 1.84 | 0 | 190 | 0.2 | 0.0062 | 0.0048 | yes, yes, no |
-| 3H 8^3 | 2 | 221 | 1.000 | 0.544 | 6.25 | 0 | 376 | 0.175 | 0.0044 | 0.0094 | yes, no, no |
-| 3H 8^3 | 3 | 332 | 1.000 | 0.398 | 11.94 | 0 | 337 | 0.125 | 0.0047 | 0.0084 | yes, no, no |
-| 3H 8^3 | 4 | 443 | 1.000 | 0.372 | 15.15 | 0 | 316 | 0.125 | 0.0048 | 0.0079 | yes, no, no |
-| 4He 4^3 | 1 | 221 | 0.688 | 0.525 | 8.02 | 47 | 162 | 0.2 | 0.0067 | 0.0040 | yes, yes, yes |
-| 4He 4^3 | 2 | 443 | 0.598 | 0.308 | 14.53 | 47 | 134 | 0.1 | 0.0074 | 0.0034 | yes, yes, yes |
-| 4He 6^3 | 1 | 148 | 0.878 | 0.811 | 1.83 | 30 | 71 | 0.175 | 0.0102 | 0.0018 | yes, yes, yes |
-| 4He 6^3 | 2 | 295 | 0.728 | 0.549 | 5.97 | 53 | 125 | 0.1 | 0.0076 | 0.0031 | yes, yes, yes |
-| 4He 6^3 | 3 | 443 | 0.677 | 0.457 | 8.71 | 57 | 135 | 0.1 | 0.0074 | 0.0034 | yes, yes, yes |
+| 3H 6^3 | 1 | 148 | 1.000 | 0.659 | 4.29 | 0 | 291 | 0.2 | 0.0048 | 0.0073 | yes, no, no |
+| 3H 6^3 | 2 | 295 | 1.000 | 0.346 | 11.63 | 0 | 354 | 0.15 | 0.0043 | 0.0088 | yes, no, no |
+| 3H 6^3 | 3 | 443 | 1.000 | 0.288 | 16.89 | 0 | 291 | 0.125 | 0.0048 | 0.0073 | yes, no, no |
+| 3H 8^3 | 1 | 111 | 1.000 | 0.815 | 1.84 | 0 | 190 | 0.2 | 0.0059 | 0.0048 | yes, yes, no |
+| 3H 8^3 | 2 | 221 | 1.000 | 0.544 | 6.25 | 0 | 376 | 0.175 | 0.0042 | 0.0094 | yes, no, no |
+| 3H 8^3 | 3 | 332 | 1.000 | 0.398 | 11.94 | 0 | 337 | 0.125 | 0.0044 | 0.0084 | yes, no, no |
+| 3H 8^3 | 4 | 443 | 1.000 | 0.372 | 15.15 | 0 | 316 | 0.125 | 0.0046 | 0.0079 | yes, no, no |
+| 4He 4^3 | 1 | 221 | 0.688 | 0.525 | 8.02 | 47 | 162 | 0.2 | 0.0064 | 0.0040 | yes, yes, yes |
+| 4He 4^3 | 2 | 443 | 0.598 | 0.308 | 14.53 | 47 | 134 | 0.1 | 0.0071 | 0.0034 | yes, yes, yes |
+| 4He 6^3 | 1 | 148 | 0.878 | 0.811 | 1.83 | 30 | 71 | 0.175 | 0.0097 | 0.0018 | yes, yes, yes |
+| 4He 6^3 | 2 | 295 | 0.728 | 0.549 | 5.97 | 53 | 125 | 0.1 | 0.0073 | 0.0031 | yes, yes, yes |
+| 4He 6^3 | 3 | 443 | 0.677 | 0.457 | 8.71 | 57 | 135 | 0.1 | 0.0070 | 0.0034 | yes, yes, yes |
 
 The bias of 3H grows from 111 to 221 MeV and then stays. Its largest value is 0.0094 at 0.005 (3H on 8^3 at 221 MeV). 4He does not
 grow. At high momentum the largest bias sits at tau = 0.1 to 0.175, not at the end of the grid. The exact boxes of the step study are
@@ -248,7 +249,7 @@ A_el for the central value, its largest value times the limit on A_el at the unf
 | k_in | 0.60 | 0.87 | 0.44 | 0.87 | 0.17 | 0.67 | 0.03 | 0.06 |
 | inelastic growth at 0.2 | 2 | 8 | 9 | 21 | 7 | 30 | 1 | 3 |
 | c_max | 32 | 157 | 79 | 204 | 21 | 80 | 30 | 104 |
-| largest step | 0.0151 | 0.0068 | 0.0096 | 0.0060 | 0.0187 | 0.0095 | 0.0157 | 0.0084 |
+| largest step | 0.0145 | 0.0065 | 0.0092 | 0.0057 | 0.0178 | 0.0091 | 0.0150 | 0.0080 |
 | bias at 0.005 | 0.0008 | 0.0039 | 0.0020 | 0.0051 | 0.0005 | 0.0020 | 0.0007 | 0.0026 |
 | bias at 0.00625 | 0.0012 | 0.0061 | 0.0031 | 0.0080 | 0.0008 | 0.0031 | 0.0012 | 0.0041 |
 
@@ -277,7 +278,7 @@ dS/dlam = -1(9) against 2(4), a_el at fixed current 4(21) against 9(7).
 The step study combined per-run errors from short blocks. Here the blocks are longer and pooled over the runs.
 
 Steps. At 332 MeV the bias at 0.005 is 0.0005 (central) and 0.0020 (unfavorable), at 443 MeV 0.0007 and 0.0026. At 0.00625 the
-unfavorable values are 0.0031 and 0.0041. All are inside 0.0073. The central step of 0.005 and the range 0.004 to 0.00625 hold
+unfavorable values are 0.0031 and 0.0041. All are inside the allowance, 0.0067. The central step of 0.005 and the range 0.004 to 0.00625 hold
 on the 12C estimate. The statement of the step study that every exact case is inside at 0.005 does not hold at these momenta
 (section 4). At 0.004 every exact case is inside (largest bias 0.0060).
 

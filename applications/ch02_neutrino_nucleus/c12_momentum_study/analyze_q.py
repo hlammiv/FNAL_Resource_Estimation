@@ -19,9 +19,10 @@ STEP = os.path.join(HERE, "..", "c12_step_study")
 sys.path.insert(0, STEP)
 import analyze as sa                # noqa: E402
 import model as md                  # noqa: E402
-ALLOW = md.ALLOWANCE
 TAU_MAX = sa.TAU_MAX
 TOL = 0.02                                                              # campaign tolerance on C(tau)
+ALLOW = TOL / 3                                                         # bias allowed for tau <= TAU_MAX: a third of the tolerance (card R7-ch02-03, 2026-12-25). Was md.ALLOWANCE,
+sa.ALLOW = ALLOW                                                        # 0.0073, which the step study keeps as its record. Its c12_estimate is called here with the new value
 STEPS = (0.004, 0.005, 0.00625)
 NAMES = {3: "3H", 4: "4He"}
 # windows (MeV^-1) of the elastic fit used for A_el of 12C, per class vector. n = 1 keeps the rule of the step study.
@@ -196,7 +197,7 @@ def main():
                                       a_el_fixed=ci["a_el_fixed"], dS_dlam=ci["dS_dlam"], S=step["c12_inputs"]["S"], S_err=step["c12_inputs"]["S_err"], A_el=step["c12_inputs"]["A_el"], A_el_range=step["c12_inputs"]["A_el_range"], S_inel=step["c12_inputs"]["S_inel"],
                                       S_inel_range=step["c12_inputs"]["S_inel_range"], c_max_central=step["c12"]["central"]["c_max"], c_max_unfavorable=step["c12"]["unfavorable"]["c_max"]),
                              dt=dict(central=step["dt"]["central"], unfavorable=step["dt"]["unfavorable"], favorable=step["dt"]["favorable"]),
-                             boxes=[dict(name=c["name"], A=c["A"], L=c["L"], q_MeV=float(2 * np.pi / c["L"] * np.sqrt(2 * 938.92 * md.T)), S=c["S"], A_el=c["A_el"], c_max=c["c_max"], dt_max=c["dt_max"])
+                             boxes=[dict(name=c["name"], A=c["A"], L=c["L"], q_MeV=float(2 * np.pi / c["L"] * np.sqrt(2 * 938.92 * md.T)), S=c["S"], A_el=c["A_el"], c_max=c["c_max"], dt_max=float(np.sqrt(ALLOW / c["c_max"])))
                                     for c in step["cases"] if c["group"] == "box"])
     n = mc["nuclei"].get("c12ref")
     if n is not None:
