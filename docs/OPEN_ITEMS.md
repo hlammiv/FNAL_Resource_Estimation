@@ -40,11 +40,16 @@ Chapters 11 and 12 have no model in this package and are not listed.
 
 ## Ch. 2, neutrino-nucleus response (`ch02_nu_nucleus.py`)
 
-- The 2033 T-depth is a layer schedule on the register (`depth_2033`), not a compiled circuit. It assumes that the loader rotations fan out onto the idle occupation qubits. With a Gray-code chain the campaign is 391 to 562 d instead of 249 d (`2033_model_study/layer_schedule.json`).
-- The 2033 primitive counts (`counts("2033", steps)`) are constructive allowances, not a compiled full-register circuit.
-- The chapter authors' study files count the rotations coherently at the leading Ross-Selinger term (`circuit(..., convention="study")`). Coherent accumulation under the report's fit is in `coherent_T_per_shot`.
+- The 2033 target is 12C on 8^3 (cards MD1223-97, 2026-12-25). The potential, kinetic, loader and reflection layers are gate lists, tested by state vector on small cases (`c12_circuit/`). The complete 600-qubit shot is not compiled as one circuit. The two current insertions are estimated at 16 T, and the phase gradient states are counted as 48 rotations.
+- The overlap (0.57, 0.35 to 0.74), the gap (7.5 MeV, 4 to 11) and the step (0.003 MeV^-1, 0.002 to 0.005) are estimates or extrapolations of `c12_target_study/`. None is a bound. The step was extrapolated from exact A = 3 and 4 for earlier couplings and is the least tested input.
+- No exact 12C correlator exists on 8^3 and its elastic part is not computed, so the model exports no bias and no fault-bias error rate for the target.
+- The 2033 depth is a layer schedule of the gate lists (`c12_layers`, `c12_circuit/c12_layer_split_target.json`): D_T = 1.6e6, D_M = 5.0e5, F* = 16. Clifford gates, routing and fan-out take no time in it. If each qubit enters only one non-Clifford gate per layer the campaign takes 0.66 yr instead of 64 d (`wall_campaign_one_gate_per_qubit_s`).
+- The loader was tested gate by gate on 3 and 4 qubits only, and its angle rounding was not rechecked for the orbitals of the target study. The reflection was tested for each group factor, not for the product.
+- 8Be is bound by 1.65(13) MeV against two 4He in the model (`be8_bound_against_two_he4_mev`), where nature has it unbound. Spin dependence, the Coulomb force and two-body currents are omitted.
+- Triton record (`triton_check`): the T-depth is a layer schedule on the register (`depth_triton`), not a compiled circuit. It assumes that the loader rotations fan out onto the idle occupation qubits. With a Gray-code chain the campaign is 391 to 562 d instead of 249 d (`2033_model_study/layer_schedule.json`). The counts (`counts("triton", steps)`) are constructive allowances, not a compiled full-register circuit.
+- The chapter authors' study files count the rotations coherently at the leading Ross-Selinger term (`circuit(..., convention="study")`, `study_T_per_shot`). Coherent accumulation under the report's fit is in `coherent_T_per_shot` for the 2028 circuit and the triton record.
 - The physical accuracy of the finite-volume correlators and the logical-noise behavior of the circuits are not derived.
-- The 12C row is an evolution-scaling estimate on the legacy assumptions, with no step-error check.
+- The converged-basis 12C row is an evolution-scaling estimate on the legacy assumptions, with no step-error check.
 
 ## Ch. 3, Mu2e and neutrinoless double beta decay (`ch03_mu2e_0nubb.py`)
 

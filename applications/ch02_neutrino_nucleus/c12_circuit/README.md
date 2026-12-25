@@ -135,5 +135,23 @@ T is per shot, then first result where given, then the campaign. Every case of t
 the hand count misses included. The loader was tested on the older orbitals. With the new ones only its table changes, and its angle rounding was
 not rechecked.
 
+## T layers and measurement layers of the best point (2026-12-25, card MD1223-97)
+
+The layers above are the total of the schedule: an AND takes one T layer, its measured erasure takes one measurement layer, and a rotation
+takes 25 T layers. The report keeps the two apart (D_T and D_M) and prints F* = N_T / D_T. `python3 c12_layer_split.py` reruns the schedule
+of each part of the best point, checks the totals against `c12_circuit_counts_target.json` and writes `c12_layer_split_target.json`.
+
+| part, fan-out allowed | T layers | measurement layers | total |
+|---|---|---|---|
+| potential layer | 1,922 | 370 | 2,292 |
+| kinetic layer | 232 | 85 | 317 |
+| step (one potential and one kinetic layer) | 2,154 | 455 | 2,609 |
+| one species of the reference | 1,240 | 1,062 | 2,302 |
+| symmetric reflection | 579 | 477 | 1,056 |
+| zero reflection | 6 | 6 | 12 |
+
+The deepest shot of the central case has D_T = 1,600,502 and D_M = 503,035, which sum to the 2,103,537 layers of the table. Its 2.563e7 T
+give F* = 16.0. Over all layers the ratio is 12.2. The model `estimates/ch02_nu_nucleus.py` reads the split file.
+
 Files: `circ.py` (builder, classical run, schedule), `potential.py`, `hand_layer.py`, `kinetic.py`, `prep.py`, `statevector.py`,
-`c12_circuit_counts.py` with its three `.json` files, `test_c12_circuit.py`. No file outside this folder was changed.
+`c12_circuit_counts.py` with its three `.json` files, `c12_layer_split.py` with `c12_layer_split_target.json`, `test_c12_circuit.py`.

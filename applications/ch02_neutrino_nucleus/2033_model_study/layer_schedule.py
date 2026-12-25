@@ -1,7 +1,10 @@
-"""Layer schedule of the 2033 triton circuit on its 909-LQ register, re-derived from the term structure.
+"""Layer schedule of the triton circuit on its 909-LQ register, re-derived from the term structure.
+
+Record since cards MD1223-97 (2026-12-25): the 2033 target is 12C on 8^3, and the triton is the check of the method
+(triton_check in the model). The stored json is unchanged and keeps its key effect_on_2033.
 
 Card MD1223-08-N, 2026-12-23 (accepted option (a)). estimates/ch02_nu_nucleus.py holds the rotation layers of each
-circuit part as LAYERS_2033. This script rebuilds them from the six-mode Fourier block, the 22 on-site Pauli strings of
+circuit part as LAYERS_TRITON (was LAYERS_2033). This script rebuilds them from the six-mode Fourier block, the 22 on-site Pauli strings of
 triton_resources.json and the register table, compares them with the model, and records what other schedules would give.
 
     python applications/ch02_neutrino_nucleus/2033_model_study/layer_schedule.py            # print the comparison
@@ -112,7 +115,7 @@ def layers(evolution, loader, givens_in_series=False):
         per_direction += [w * blocks] * 4 if givens_in_series else [2 * w * blocks] * 2
     per_direction.append(6 * blocks)
     momentum, pot = [MODES] * 2, [4 * SITES] * sum(potential()["layers"])
-    r25, r50 = m.counts("2033", 25)[0], m.counts("2033", 50)[0]
+    r25, r50 = m.counts("triton", 25)[0], m.counts("triton", 50)[0]
     if 25 * (6 * sum(per_direction) + sum(momentum) + sum(pot)) != r50 - r25:
         raise AssertionError("the layers do not hold the model's rotations")
     return {"loader": max(loader, 7),                         # 21 centre-of-mass rotations, 3 coordinates x 7, beside it
@@ -121,17 +124,16 @@ def layers(evolution, loader, givens_in_series=False):
 
 
 def effect(table) -> dict:
-    """The 2033 numbers with the layer table replaced. The model itself is not edited."""
-    kept = m.LAYERS_2033
+    """The triton numbers with the layer table replaced. The model itself is not edited."""
+    kept = m.LAYERS_TRITON
     try:
-        m.LAYERS_2033 = table
-        r = m.model(m.Assumptions(), "2033")
+        m.LAYERS_TRITON = table
+        i = m.triton_check(m.Assumptions())
     finally:
-        m.LAYERS_2033 = kept
-    i = r.intermediates
+        m.LAYERS_TRITON = kept
     return {"layers": table, "t_depth_by_time": i["t_depth_by_time"], "f_star_by_time": i["f_star_by_time"],
             "wall_per_shot_by_time_s": i["wall_per_shot_by_time_s"],
-            "wall_first_result_d": i["wall_first_result_s"][0] / 86400, "wall_campaign_d": r.wall_time_s[0] / 86400}
+            "wall_first_result_d": i["wall_first_result_s"][0] / 86400, "wall_campaign_d": i["wall_campaign_s"][0] / 86400}
 
 
 def derive() -> dict:
@@ -139,14 +141,14 @@ def derive() -> dict:
     levels = [2 ** k for k in range(LOADER_BITS)]
     fan_out = rounds(levels, loading // 2)
     derived = layers(evolution, fan_out)
-    ands = sum(ccx // (2 * n - 3) * (n - 1) if n else ccx for _, ccx, n in m.TOFFOLI_ITEMS_2033)
+    ands = sum(ccx // (2 * n - 3) * (n - 1) if n else ccx for _, ccx, n in m.TOFFOLI_ITEMS_TRITON)
     return {"card": CARD, "date": DATE,
             "command": "python applications/ch02_neutrino_nucleus/2033_model_study/layer_schedule.py --write",
             "clean_qubits": {"loading": CLEAN_LOADING, "evolution": CLEAN_EVOLUTION},
             "rotations_in_flight": {"loading": loading // 2, "evolution": evolution},
             "givens_layer_widths": givens_network(), "potential_per_site": potential(),
-            "rotation_layers": {"model": dict(m.LAYERS_2033), "derived": derived},
-            "and_layers": {"model": m.depth_2033(m.Assumptions(), 100)["and_layers"], "derived": ands},
+            "rotation_layers": {"model": dict(m.LAYERS_TRITON), "derived": derived},
+            "and_layers": {"model": m.depth_triton(m.Assumptions(), 100)["and_layers"], "derived": ands},
             "clean_qubits_if_every_term_ran_at_once": {"loading": 2 * levels[-1], "evolution": MODES},
             "effect_on_2033": {
                 "model": effect(derived),

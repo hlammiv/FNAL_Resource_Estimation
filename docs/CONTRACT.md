@@ -142,4 +142,6 @@ authors' job and go through `NEEDS_AUTHOR.md`.
 
 ## Chapter 2 revision, 2026-10-04
 
-The accepted finite-volume benchmarks establish complete-circuit counts. The 2028 depth and factory exports are `None` with `depth_status="serial_t_count_bound"`, and its walls are serial T-count bounds. The 2033 T-depth and walls come from a layer schedule on the register (`depth_status="layer_schedule"`, card MD1223-08-N). Do not substitute legacy timing estimates. The carbon codesign comparator is evolution scaling, not a complete shot.
+The accepted finite-volume benchmarks establish complete-circuit counts. The 2028 depth and factory exports are `None` with `depth_status="serial_t_count_bound"`, and its walls are serial T-count bounds. The 2033 T-depth and walls come from a layer schedule (`depth_status="layer_schedule"`). Do not substitute legacy timing estimates. The carbon codesign comparator is evolution scaling, not a complete shot.
+
+Since cards MD1223-97 (2026-12-25) the 2033 target is 12C on a periodic 8^3 lattice in first quantization. Its layers are gate lists (`applications/ch02_neutrino_nucleus/c12_circuit`), the shot totals are counted from them, and the complete shot is not compiled as one circuit. The preparation is heralded, so `shots` are accepted shots and the T totals and walls hold the failed attempts. `t_depth_per_shot` is D_T without the measurement layers, which are in `meas_layers_per_shot`. The triton on 6^3, the target until then, stays as a record under the `triton_check_` keys (`triton_check(a)`, layer schedule of card MD1223-08-N).

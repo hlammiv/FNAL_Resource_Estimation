@@ -333,7 +333,8 @@ def test_r9_depth_exports_arithmetic():
 
 
 def test_r9_depth_exports_ranges_and_pairing():
-    # Ch. 2 2033: T 6.7e8-9.6e8, D_T 4.7e7-1.31e8 -> F* cross-paired 5.1-20.4; shots paired lo with lo.
+    # An arithmetic example with the numbers of a superseded Ch. 2 2033 instance: T 6.7e8-9.6e8, D_T 4.7e7-1.31e8 -> F*
+    # cross-paired 5.1-20.4; shots paired lo with lo. (The 2033 target is 12C on 8^3 since MD1223-97, 2026-12-25.)
     x = c.depth_exports((6.7e8, 9.6e8), (4.7e7, 1.31e8), (5.7e4, 3.1e5), 1e-6, 1e-4)
     assert x["f_star"] == pytest.approx((6.7e8 / 1.31e8, 9.6e8 / 4.7e7))
     assert x["floor_wall_s"] == pytest.approx((5.7e4 * 4.7e7 * 1e-5, 3.1e5 * 1.31e8 * 1e-5))
@@ -391,6 +392,7 @@ def test_model_exports_depth(ch):
         if i.get("depth_status") == "serial_t_count_bound":
             # Ch. 2 2028 (ruling 2026-10-12): the exports are the serial T-count walls on one machine.
             # MD1223-08-N (2026-12-23): was 'ch == 2 or (ch, era) == (9, "2033")'. Both 2033 targets have a layer schedule.
+            # MD1223-97 (2026-12-25): Ch. 2's 2033 target is 12C, with a layer schedule of its gate lists.
             assert (ch, era) == (2, "2028")
             assert i["t_per_shot"][0] > 0 and c._band(i["wall_campaign_s"])[0] > 0
             assert m.model(a, era).wall_time_s == i["wall_campaign_s"]

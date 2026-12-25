@@ -20,34 +20,34 @@
   {
    "ch": 2,
    "era": "2033",
-   "label": "Mobile triton charge response, 6^3, complete",
+   "label": "12C charge correlator, 8^3, first quantization",
    "lq": [
-    909,
-    909
+    600,
+    600
    ],
    "t": [
-    206664036.44923684,
-    206664036.44923684
+    25630732.602003053,
+    25630732.602003053
    ],
    "codesign": false,
-   "src": "app01:2033 complete mobile-triton correlator box (report synthesis convention, ruling 2026-10-12; 4 T per AND, 2026-12-20)",
-   "nucleus": "3H",
-   "t_note": "Randomized BRS synthesis at eps_syn 1e-2 (report convention); complete circuit; walls from a layer schedule on the register, limited by the T-count",
+   "src": "app01:2033 target box, 12C charge correlator on 8^3, first quantization (cards MD1223-97, 2026-12-25, report synthesis convention, 4 T per AND)",
+   "nucleus": "12C",
+   "t_note": "Randomized BRS synthesis at eps_syn 1e-2 (report convention). Layers are gate lists, the shot totals are counted from them, and the complete shot is not compiled as one circuit. Heralded preparation with estimated overlap and gap. Walls from a layer schedule, limited by the T-count",
    "t_depth_per_shot": [
-    4370773.150705935,
-    4370773.150705935
+    1600502.0,
+    1600502.0
    ],
    "f_star": [
-    47.2831760705444,
-    47.2831760705444
+    16.01418342620194,
+    16.01418342620194
    ],
    "wall_first_result_s": [
-    807546.2542281954,
-    807546.2542281954
+    233944.54609470276,
+    233944.54609470276
    ],
    "wall_campaign_s": [
-    21484741.32460603,
-    21484741.32460603
+    5510061.414884124,
+    5510061.414884124
    ]
   },
   {

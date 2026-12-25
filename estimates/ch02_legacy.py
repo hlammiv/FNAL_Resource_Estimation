@@ -3,8 +3,9 @@
 applications/app01_neutrino_nucleus.tex.
 
 STATUS (card R4-ch02-N06, 2026-12-21)
-  The chapter's 2028 benchmark and 2033 target are computed in ch02_nu_nucleus.py (37 and 909 LQ, 2.77e4 and
-  2.07e8 T). The 2028 and 2033 sections of this file describe the superseded instances (170 and 141 LQ) and are
+  The chapter's 2028 benchmark and 2033 target are computed in ch02_nu_nucleus.py (37 and 600 LQ, 2.77e4 and
+  2.6e7 T. Since cards MD1223-97, 2026-12-25, the 2033 target is 12C on 8^3 in first quantization. It was the
+  triton, 909 LQ and 2.07e8 T). The 2028 and 2033 sections of this file describe the superseded instances (170 and 141 LQ) and are
   history. Only the codesign era is read by the report: ch02_nu_nucleus.model(a, 'codesign') calls
   _model_codesign here. It exports 800-1000 LQ and 9.53e12-2.83e13 T per shot for converged-basis 12C, with the
   two-body Pauli strings counted as Ch. 3 counts them (converged_strings, card RV1118-2b, 2026-11-18). The earlier
@@ -471,11 +472,17 @@ class Assumptions:
                                              "x eps^-2 = 400 at eps = 5%, Eq. Nshot); the 2033 primary reads energy "
                                              "bins and needs fewer (next row)' (R11b, was '~1e3')")
 
+    # Fields of a subclass that hold named records (counts by name, couplings, energies) and not a positive number
+    # or an ascending pair. ch02_nu_nucleus.Assumptions lists its 12C records here (MD1223-97, 2026-12-25).
+    _RECORD_FIELDS = frozenset()
+
     def __post_init__(self):
         for f in fields(self):
             v = getattr(self, f.name)
             if not isinstance(v, Tagged):
                 raise TypeError(f"{f.name} must be Tagged")
+            if f.name in self._RECORD_FIELDS:
+                continue
             if v.is_range and v.lo > v.hi:
                 raise ValueError(f"{f.name}: lo > hi")
             if v.lo <= 0:

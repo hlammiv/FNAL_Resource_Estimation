@@ -204,7 +204,8 @@ def test_registers_bullet():
     large = [lq(ch, "2033") for ch in (6, 7, 8, 10)]   # staggered ruling 2026-11-13: Ch. 5 dropped to 2^3 (436-536 LQ); was (5, 6, 7, 9)
     # NUM1117-1 2026-11-17: the bullet named Chs. 6-10 (upper ends 964, 1050, 1000, 1235, 1014); was 'reach ... LQ in Chs.' 6, 7, 9
     # CH91121 2026-11-21: Ch. 9's ladder is 833 LQ, below 1000, so the bullet names Chs. 6-8 and 10 (964-1050)
-    assert [ch for ch in DIGITAL if lq(ch, "2033") > 900] == [2, 6, 7, 8, 10] and lq(9, "2033") < 900
+    # MD1223-97 (2026-12-25): Ch. 2's 12C target holds 600 LQ, so it left the list (was [2, 6, 7, 8, 10] with the 909-LQ triton)
+    assert [ch for ch in DIGITAL if lq(ch, "2033") > 900] == [6, 7, 8, 10] and lq(9, "2033") < 900 and lq(2, "2033") == 600
     assert (f"The 2033 registers of Chs.~\\ref{{ch:collider}}--\\ref{{ch:baryogenesis}} and~\\ref{{ch:finite_density}} reach "
             f"${min(large):.0f}$--${max(large):.0f}$ LQ, from ${100 * (1 - min(large) / 1000):.0f}\\%$ below to "
             f"${100 * (max(large) / 1000 - 1):.0f}\\%$ above 1000 LQ") in top_line()
@@ -319,6 +320,8 @@ def test_measured_reaction_time_sentence():
     has_depth = [ch for ch in DIGITAL if result(ch, "2033").intermediates.get("floor_wall_s") is not None]
     # MD1223-08-N (2026-12-23): every 2033 target has a T-depth (was: all but [2, 9]). Chs. 2 and 9 stay inside the
     # window at 63 us, at 0.86 yr and 0.56 yr
+    # MD1223-97 (2026-12-25): Ch. 2 is 12C. Its depth bound holds D_T + D_M and the failed attempts, 49.7 d, and
+    # 6.3 times that is 0.86 yr again (the triton's bound was 49.6 d)
     assert has_depth == DIGITAL
     assert "have no T-depth and thus no correction" not in top_line()
     over = {ch: campaign_at_measured_reaction(ch) / WINDOW_S for ch in has_depth}

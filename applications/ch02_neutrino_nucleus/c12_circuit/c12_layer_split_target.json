@@ -1,0 +1,99 @@
+{
+ "card": "MD1223-97",
+ "date": "2026-12-25",
+ "rotation_t_layers": 25,
+ "rotations_in_flight": 12,
+ "insertion_t_layers": 8,
+ "layers": {
+  "sharing": {
+   "point": "best",
+   "V": {
+    "total": 2292,
+    "t_layers": 1922,
+    "meas_layers": 370
+   },
+   "K": {
+    "total": 317,
+    "t_layers": 232,
+    "meas_layers": 85
+   },
+   "orbital_step": {
+    "total": 2302,
+    "t_layers": 1240,
+    "meas_layers": 1062
+   },
+   "symmetric_reflection": {
+    "total": 1056,
+    "t_layers": 579,
+    "meas_layers": 477
+   },
+   "zero_reflection": {
+    "total": 12,
+    "t_layers": 6,
+    "meas_layers": 6
+   },
+   "step": {
+    "total": 2609,
+    "t_layers": 2154,
+    "meas_layers": 455
+   }
+  },
+  "exclusive": {
+   "point": "best, one gate per qubit and layer",
+   "V": {
+    "total": 14832,
+    "t_layers": 12307,
+    "meas_layers": 2525
+   },
+   "K": {
+    "total": 870,
+    "t_layers": 748,
+    "meas_layers": 122
+   },
+   "orbital_step": {
+    "total": 5881,
+    "t_layers": 3028,
+    "meas_layers": 2853
+   },
+   "symmetric_reflection": {
+    "total": 1056,
+    "t_layers": 579,
+    "meas_layers": 477
+   },
+   "zero_reflection": {
+    "total": 12,
+    "t_layers": 6,
+    "meas_layers": 6
+   },
+   "step": {
+    "total": 15700,
+    "t_layers": 13053,
+    "meas_layers": 2647
+   }
+  }
+ },
+ "central_shot": {
+  "T": 25630732.602003053,
+  "D_T": 1600502,
+  "D_M": 503035,
+  "layers": 2103537.0,
+  "F_star": 16.01418342620194,
+  "T_per_layer_of_either_kind": 12.18458843462371,
+  "parts": {
+   "t_layers": {
+    "preparation": 258700,
+    "filter": 1195554,
+    "insertions": 8,
+    "evolution": 146240,
+    "total": 1600502
+   },
+   "meas_layers": {
+    "preparation": 220050,
+    "filter": 252130,
+    "insertions": 0,
+    "evolution": 30855,
+    "total": 503035
+   }
+  }
+ }
+}
