@@ -73,26 +73,26 @@
   }
  },
  "central_shot": {
-  "T": 25630732.602003053,
-  "D_T": 1600502,
-  "D_M": 503035,
-  "layers": 2103537.0,
-  "F_star": 16.01418342620194,
-  "T_per_layer_of_either_kind": 12.18458843462371,
+  "T": 21343276.230380174,
+  "D_T": 1270940,
+  "D_M": 433420,
+  "layers": 1704360.0,
+  "F_star": 16.79329962892046,
+  "T_per_layer_of_either_kind": 12.522751197153285,
   "parts": {
    "t_layers": {
     "preparation": 258700,
-    "filter": 1195554,
+    "filter": 902610,
     "insertions": 8,
-    "evolution": 146240,
-    "total": 1600502
+    "evolution": 109622,
+    "total": 1270940
    },
    "meas_layers": {
     "preparation": 220050,
-    "filter": 252130,
+    "filter": 190250,
     "insertions": 0,
-    "evolution": 30855,
-    "total": 503035
+    "evolution": 23120,
+    "total": 433420
    }
   }
  }

@@ -1,5 +1,7 @@
 # 12C on 8^3: the step of the product formula with the frozen Hamiltonian
 
+Note of 2026-12-25, after this study: the model adopted the step 0.004 (0.003 to 0.005) at three units of lattice momentum (332 MeV), following `../c12_momentum_study`. There exact 3H is outside the allowance at 0.005, and every exact case is inside at 0.004. The numbers below are this study's own, at one unit of momentum. `rerun_counts.py check` now reproduces the count of the adopted step, not the 2.56e7 T, 2.71 d and 0.175 yr quoted in section 7. The Monte Carlo errors quoted here are low by a factor of 1.2 to 1.6 (see section 2 of the README of `../c12_momentum_study`).
+
 ## Answer
 
 The step can be 0.005 MeV^-1 in place of 0.003. Every exact case computed here with the frozen couplings (A = 3 to 10) stays inside

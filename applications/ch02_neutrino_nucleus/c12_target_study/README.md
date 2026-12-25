@@ -5,6 +5,13 @@
 With these inputs the campaign fits five years, at the unfavorable ends too. The step is still extrapolated.
 Status: items 1 to 3 (retune, gap, overlap). Not done: step bias beyond A = 4, spin dependence, Coulomb, 16O.
 
+Update, card MD1223-98-1 (2026-12-25). The step was computed afterwards in `../c12_step_study` and `../c12_momentum_study`, and
+`c12_target_inputs.json` now holds 0.004 MeV^-1 (0.003, 0.005). It held 0.003 (0.002, 0.005). Every exact case with A = 3 to 10 at
+111 to 443 MeV stays inside the 0.0073 allowance at 0.004, and the value for 12C is an estimate. The tables of this file,
+`c12_target_counts.json` and `c12_target_counts.txt` were made with the earlier step and were not rerun. The hand count at the new step
+is in `../c12_circuit/c12_circuit_counts_target.json` (`hand_table`): central 1.6e8 T per shot, 2.3e8 per accepted shot, 19 d and 1.2 yr.
+Unfavorable ends together 3.1e8, 5.4e8, 44 d and 2.8 yr.
+
 The model has the form of `../c12_refit_study`. Only the parameters changed (`hamiltonian.json`):
 s = 0.3, s3 = 0.44 (was 0.40), c2 = -35.56 MeV, c3 = 19.35 MeV, t = 10.5794 MeV, a = 1.4 fm.
 
@@ -18,15 +25,18 @@ s = 0.3, s3 = 0.44 (was 0.40), c2 = -35.56 MeV, c3 = 19.35 MeV, t = 10.5794 MeV,
 | 12C - (8Be + 4He) | -5.7(5) | both fixed node, not a bound | -7.37 |
 
 s3 was chosen to put 12C at its physical energy, so its binding is an input and not a prediction. 8Be is still bound by about
-1.7 MeV against two 4He on this volume, where nature has it unbound by 0.09.
+1.6 MeV against two 4He on this volume, where nature has it unbound by 0.09. The stored energies -58.29(13) and twice -28.320 give
+1.65(13). The rounded -58.3 and -28.32 of the table gave the 1.7 printed here before.
 
 | input | central (unfavorable, favorable) | status |
 |---|---|---|
 | overlap squared | 0.57 (0.35, 0.74) | extrapolated from computed values |
 | gap | 7.5 MeV (4, 11) | estimate, not a bound |
-| step | 0.003 (0.002, 0.005) MeV^-1 | extrapolated in the earlier study, not recomputed |
+| step | 0.004 (0.003, 0.005) MeV^-1 | computed for exact cases with A = 3 to 10, estimated for 12C (`../c12_step_study`, `../c12_momentum_study`). Until 2026-12-25: 0.003 (0.002, 0.005), extrapolated in the earlier study |
 | symmetric weight of the reference | 8.68e-5, 84 rounds | computed |
 | potential layer | 10,176 ANDs, 1,488 rotations | construction-level count, not compiled |
+
+The next table is the hand count at the earlier step, 0.003 (0.002, 0.005).
 
 | case | LQ | T per shot | expected T per accepted shot | first result | campaign |
 |---|---|---|---|---|---|
@@ -106,7 +116,8 @@ The new reference is one determinant of three orbitals per species, optimized fo
 
 - `mix.py` reproduces the projected energy of one determinant from the earlier independent code (-79.4412 against -79.44, old couplings), and
   its gradient agrees with finite differences to 5e-6 relative. These two checks were run by hand and have no output file here.
-- The step was extrapolated for the previous couplings from exact A = 3 and 4. Its A scaling is the least tested input left.
+- The step was extrapolated for the previous couplings from exact A = 3 and 4, and its A scaling was the least tested input left.
+  `../c12_step_study` and `../c12_momentum_study` have since computed it with the frozen couplings for A = 3 to 10 and found no growth with A.
 - The unfavorable ends are judgments from the evidence above and not confidence limits.
 - Run order: fit, `basis.py`, `cluster.py`, `merge.py`, `overlap.py`, `overlap_ref.py`, `fnrun.py`, `traces.py`, `c12_target_counts.py`. `fnrun.py` and
   `explore.sh` need the compiled `fn.cpp` and `ed4t.cpp` of the earlier study. `B12.npz` and `B8.npz` hold the bases of 31 and 22 determinants.

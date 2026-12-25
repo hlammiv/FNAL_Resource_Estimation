@@ -121,17 +121,22 @@ The reaction layers inside a rotation synthesis are not added, as in the existin
 gap, step, the weight of the new reference (8.68e-5, thus 84 rounds, not 56) and its orbitals from `../c12_target_study`. The circuits are
 the same. The two older `.json` files are reproduced unchanged.
 
+Since card MD1223-98-1 (2026-12-25) the step of the target inputs is 0.004 MeV^-1 (0.003 to 0.005). It was 0.003 (0.002 to 0.005), and
+the table below is the rerun. The rows at step 0.001 and at the favorable ends did not move. The gate lists keep the rotation angles of
+step 0.003 (`parameters.dt` in the `.json` file, from `potential.py`). Only the number of steps follows the inputs. The counts and the
+layers do not depend on the angles, and the model test builds both layers again at 0.004 to show it.
+
 | case | hand count, 842 LQ | best, 600 LQ | best, one non-Clifford gate per qubit and layer | compact, 289 LQ |
 |---|---|---|---|---|
-| central (overlap 0.57, gap 7.5 MeV, step 0.003) | 1.9e8 T, 1.4 yr | 2.6e7 T, 2.7 d, 0.18 yr | 0.66 yr | 3.8e7 T, 0.35 yr |
-| unfavorable ends together | 4.3e8 T, 3.6 yr | 6.2e7 T, 7.5 d, 0.48 yr | 2.2 yr | 1.0e8 T, 0.96 yr |
-| favorable ends together | 1.2e8 T, 0.79 yr | 1.5e7 T, 1.5 d, 0.10 yr | 0.29 yr | 2.0e7 T, 0.19 yr |
+| central (overlap 0.57, gap 7.5 MeV, step 0.004) | 1.6e8 T, 1.2 yr | 2.1e7 T, 2.3 d, 0.15 yr | 0.52 yr | 3.0e7 T, 0.30 yr |
+| unfavorable ends together (0.35, 4 MeV, 0.003) | 3.1e8 T, 2.8 yr | 4.5e7 T, 5.7 d, 0.37 yr | 1.5 yr | 7.0e7 T, 0.73 yr |
+| favorable ends together (0.74, 11 MeV, 0.005) | 1.2e8 T, 0.79 yr | 1.5e7 T, 1.5 d, 0.10 yr | 0.29 yr | 2.0e7 T, 0.19 yr |
 | step 0.001 | 4.0e8 T, 2.6 yr | 6.0e7 T, 5.7 d, 0.37 yr | 1.7 yr | 9.5e7 T, 0.73 yr |
 | step 0.001, unfavorable overlap and gap | 7.9e8 T, 6.0 yr | 1.2e8 T, 13 d, 0.84 yr | 4.1 yr | 1.9e8 T, 1.7 yr |
-| gap 1.1 MeV | 7.8e8 T, 5.0 yr | 1.1e8 T, 11 d, 0.71 yr | 3.6 yr | 1.9e8 T, 1.4 yr |
-| overlap ten times smaller | 2.4e8 T, 10 yr | 3.3e7 T, 18 d, 1.2 yr | 3.2 yr | 5.1e7 T, 2.3 yr |
+| gap 1.1 MeV | 6.0e8 T, 3.9 yr | 8.7e7 T, 8.5 d, 0.55 yr | 2.7 yr | 1.4e8 T, 1.1 yr |
+| overlap ten times smaller | 2.0e8 T, 9.4 yr | 2.7e7 T, 17 d, 1.1 yr | 2.7 yr | 4.0e7 T, 2.1 yr |
 
-T is per shot, then first result where given, then the campaign. Every case of the best and compact points fits five years, the one that
+T is per shot, then first result where given, then the campaign. Every case of the best and compact points fits five years, the two that
 the hand count misses included. The loader was tested on the older orbitals. With the new ones only its table changes, and its angle rounding was
 not rechecked.
 
@@ -150,8 +155,13 @@ of each part of the best point, checks the totals against `c12_circuit_counts_ta
 | symmetric reflection | 579 | 477 | 1,056 |
 | zero reflection | 6 | 6 | 12 |
 
-The deepest shot of the central case has D_T = 1,600,502 and D_M = 503,035, which sum to the 2,103,537 layers of the table. Its 2.563e7 T
-give F* = 16.0. Over all layers the ratio is 12.2. The model `estimates/ch02_nu_nucleus.py` reads the split file.
+The deepest shot of the central case has D_T = 1,270,940 and D_M = 433,420, which sum to the 1,704,360 layers of the count file. Its
+2.134e7 T give F* = 16.8. Over all layers the ratio is 12.5. At step 0.003 these were 1,600,502, 503,035, 2.563e7 T, 16.0 and 12.2. The
+layers of the parts in the table do not depend on the step. The model `estimates/ch02_nu_nucleus.py` reads the split file.
+
+The two insertions are the constant `ins = B(fix=16, dep=8)` of `c12_circuit_counts.py`. It holds at three units of lattice momentum
+(332 MeV, card MD1223-98-1): the phases on the three bits of the coordinate are a controlled T cubed, S cubed and Z, which cost the same
+8 T as the controlled T, S and Z of one unit. The constant is an estimate and the insertions are not part of the built gate lists.
 
 Files: `circ.py` (builder, classical run, schedule), `potential.py`, `hand_layer.py`, `kinetic.py`, `prep.py`, `statevector.py`,
 `c12_circuit_counts.py` with its three `.json` files, `c12_layer_split.py` with `c12_layer_split_target.json`, `test_c12_circuit.py`.

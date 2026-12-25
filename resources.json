@@ -26,28 +26,28 @@
     600
    ],
    "t": [
-    25630732.602003053,
-    25630732.602003053
+    21343276.230380174,
+    21343276.230380174
    ],
    "codesign": false,
-   "src": "app01:2033 target box, 12C charge correlator on 8^3, first quantization (cards MD1223-97, 2026-12-25, report synthesis convention, 4 T per AND)",
+   "src": "app01:2033 target box, 12C charge correlator on 8^3, first quantization (cards MD1223-97 and MD1223-98-1, 2026-12-25, report synthesis convention, 4 T per AND)",
    "nucleus": "12C",
    "t_note": "Randomized BRS synthesis at eps_syn 1e-2 (report convention). Layers are gate lists, the shot totals are counted from them, and the complete shot is not compiled as one circuit. Heralded preparation with estimated overlap and gap. Walls from a layer schedule, limited by the T-count",
    "t_depth_per_shot": [
-    1600502.0,
-    1600502.0
+    1270940.0,
+    1270940.0
    ],
    "f_star": [
-    16.01418342620194,
-    16.01418342620194
+    16.79329962892046,
+    16.79329962892046
    ],
    "wall_first_result_s": [
-    233944.54609470276,
-    233944.54609470276
+    201372.60152758996,
+    201372.60152758996
    ],
    "wall_campaign_s": [
-    5510061.414884124,
-    5510061.414884124
+    4741658.211451803,
+    4741658.211451803
    ]
   },
   {

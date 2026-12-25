@@ -4,8 +4,13 @@ The superseded model/tests are preserved in editorial_review/ch02_integration_20
 Cards MD1223-97-1 to -6 (2026-12-25): the 2033 target is 12C on a periodic 8^3 lattice. The triton on 6^3 stays as
 the exact check of the method. Its tests are kept as record tests and read m.triton_check(a), which holds what the
 model exported for '2033' until then.
+
+Card MD1223-98-1 (2026-12-25): the charge insertion carries three units of lattice momentum (332 MeV, was 111) and
+the step is 0.004 MeV^-1 (0.003 to 0.005), was 0.003 (0.002 to 0.005). Every pin of the 12C shot moved with the step.
+The old values are in the comments. Card MD1223-97-7: 8Be is bound by 1.6 MeV in the text (was 1.7).
 """
 import importlib.util
+from fractions import Fraction
 import json
 import math
 import sys
@@ -33,9 +38,15 @@ def study(rel):
     return json.loads((MIRROR/rel).read_text())
 
 def sci(x,digits=1):
-    """2.563e7 -> '2.6\\times10^{7}', the chapter's spelling."""
+    """2.134e7 -> '2.1\\times10^{7}', the chapter's spelling."""
     mant,e=f'{x:.{digits}e}'.split('e')
     return rf'{mant}\times10^{{{int(e)}}}'
+
+def thousands(n):
+    """1072 -> '1{,}072' and 800 -> '800', the chapter's spelling of a count in math mode."""
+    return f'{n:,}'.replace(',','{,}')
+
+WORDS={18:'eighteen'}
 
 @pytest.fixture(scope='module')
 def a():
@@ -88,7 +99,9 @@ def test_fermionic_reference_and_observable_checks():
 
 def test_triton_check_numbers_the_chapter_prints(tri):
     """MD1223-97-3 (2026-12-25): the triton paragraph of the chapter. 909 LQ and 2.07e8 T are the record's count, the
-    biases, the form factor and the two energies are the stored exact run (triton_results.json)."""
+    biases, the form factor and the two energies are the stored exact run (triton_results.json).
+    MD1223-98-1 (2026-12-25): the chapter no longer prints the 1.13% of the correlator magnitude. It stays here as a
+    record of the stored run."""
     d=read('editorial_review/2033_model_study/triton_results.json')
     bias={(r['dt'],r['steps']):r['bias'] for r in d['rows']}
     assert [f"{bias[.002,n]:.5f}" for n in (25,50,100)]==['0.00205','0.00395','0.00731']
@@ -339,7 +352,7 @@ def test_c12_inputs_are_the_target_study_files(a):
     assert a.c12_reference_weight.lo == inp['w']
     assert (a.c12_overlap2.lo,) + a.c12_overlap2_ends.value == tuple(inp['gamma2'])      # central, unfavorable, favorable
     assert (a.c12_gap_mev.lo,) + a.c12_gap_mev_ends.value == tuple(inp['gap'])
-    assert (a.c12_step.lo,) + a.c12_step_ends.value == tuple(inp['dt'])
+    assert (a.c12_step.lo,) + a.c12_step_ends.value == tuple(inp['dt']) == (0.004, 0.003, 0.005)   # MD1223-98-1: was (0.003, 0.002, 0.005)
     for f in ('c12_reference_weight', 'c12_overlap2', 'c12_overlap2_ends', 'c12_gap_mev', 'c12_gap_mev_ends', 'c12_step',
               'c12_step_ends'):
         assert getattr(a, f).src.startswith(m.C12_INPUTS) and getattr(a, f).prov.value == 'assumed'
@@ -364,7 +377,11 @@ def test_c12_inputs_are_the_target_study_files(a):
 @needs_study
 def test_c12_layer_counts_are_the_gate_list_file(a, counts_file):
     """The counts, the register and the amplification rounds are design point 'best' of c12_circuit_counts_target.json."""
-    assert counts_file['parameters'] == {**{k: v for k, v in _pairs(a.c12_couplings).items() if k != 't'}, 'dt': a.c12_step.lo}
+    # MD1223-98-1 (2026-12-25): was 'dt': a.c12_step.lo, which held while both were 0.003. The key is the step of the
+    # rotation angles in the gate lists (potential.py PARAMS). The step of the shot is the key inputs.dt. The counts do
+    # not depend on the angles: test_c12_gate_lists_do_not_depend_on_the_step builds the layers at the step of the shot.
+    assert counts_file['parameters'] == {**{k: v for k, v in _pairs(a.c12_couplings).items() if k != 't'}, 'dt': m.C12_GATE_LIST_STEP}
+    assert counts_file['inputs']['dt'] == [a.c12_step.lo, *a.c12_step_ends.value]
     assert counts_file['inputs']['w'] == a.c12_reference_weight.lo
     pt = counts_file['points']['best']
     assert pt['name'] == 'one nucleon at a time' and pt['rotations_in_flight'] == 12
@@ -414,6 +431,153 @@ def test_c12_layer_split_file(a, counts_file):
     pytest.importorskip('numpy')
     now = json.loads(json.dumps(_study_script('c12_circuit/c12_layer_split.py', 'ch02_c12_layer_split').derive()))
     assert now == split
+
+
+@needs_study
+def test_c12_gate_lists_do_not_depend_on_the_step(a, counts_file):
+    """MD1223-98-1 (2026-12-25): the count file holds gate lists whose rotation angles are those of step 0.003
+    (parameters.dt), and the shot runs at 0.004. The potential and kinetic layers built at the step of the shot have
+    other angles and the same ANDs, rotations, exact T, held ancillas and layers of both kinds."""
+    pytest.importorskip('numpy')
+    ls = _study_script('c12_circuit/c12_layer_split.py', 'ch02_c12_layer_split_step')
+    cc, pot = ls.cc, ls.pot
+    assert pot.PARAMS['dt'] == m.C12_GATE_LIST_STEP == counts_file['parameters']['dt'] != a.c12_step.lo
+    h = study('c12_target_study/hamiltonian.json')['parameters']
+
+    def build(dt):
+        p = dict(pot.PARAMS); p.update({k: float(h[k]) for k in ('s', 's3', 'c2', 'c3')}); p['dt'] = dt
+        V = pot.stored_layer(cc.A, p, [[i] for i in range(cc.A)], control=True)
+        K = ls.Circ(V.inputs); ls.kinetic_layer(K, [[3 * i + k for k in range(3)] for i in range(3 * cc.A)], cc.TH * dt, ls.lf(9 * cc.A), None)
+        out = {name: dict(counts=cc.counts(x.ops), held=x.peak - x.inputs,
+                          layers={e: ls.depth(x.ops, cc.ROT_LAYERS, ls.IN_FLIGHT, exclusive=e) for e in (False, True)})
+               for name, x in (('V', V), ('K', K))}
+        out['VKV'] = ls.depth(V.ops + K.ops + V.ops, cc.ROT_LAYERS, ls.IN_FLIGHT)
+        return out, sorted(op[2] for x in (V, K) for op in x.ops if op[0] == 'P')
+
+    stored, angles_stored = build(m.C12_GATE_LIST_STEP)
+    shot, angles_shot = build(a.c12_step.lo)
+    assert shot == stored
+    assert len(angles_shot) == len(angles_stored) == 397 + 22 and angles_shot != angles_stored
+    ratio = a.c12_step.lo / m.C12_GATE_LIST_STEP                       # every angle is linear in the step
+    assert sorted(x * ratio for x in angles_stored) == pytest.approx(angles_shot, rel=1e-12)
+    # and they are the counts and layers the model holds
+    for field, key in ((a.c12_potential_layer, 'V'), (a.c12_kinetic_layer, 'K')):
+        got, k = _pairs(field), shot[key]['counts']
+        assert (got['ands'], got['rotations'], got['fixed_T']) == (k['ands'], k['rot'], k['t'])
+    lay = {p: (t, n) for p, t, n in a.c12_layers.value}
+    v, vkv = shot['V']['layers'][False], shot['VKV']
+    assert lay['potential'] == (v['t_layers'], v['meas_layers'])
+    assert lay['step'] == (vkv['t_layers'] - v['t_layers'], vkv['meas_layers'] - v['meas_layers'])
+    excl = {p: (t, n) for p, t, n in a.c12_layers_one_gate_per_qubit.value}
+    assert excl['potential'] == (shot['V']['layers'][True]['t_layers'], shot['V']['layers'][True]['meas_layers'])
+    assert shot['V']['held'] == counts_file['points']['best']['V']['held'] == 458
+
+
+@needs_study
+def test_c12_insertion_at_three_units_of_momentum(a):
+    """MD1223-98-1 (2026-12-25), the hand check of the constant ins = B(fix=16, dep=8) of c12_circuit_counts.py.
+    exp(i q x) with q = 2 pi n / 8 per site and x = b0 + 2 b1 + 4 b2 is one phase per bit: exp(i pi n / 4) on b0,
+    exp(i pi n / 2) on b1 and exp(i pi n) on b2. For n = 3 these are T cubed, S cubed and Z. Controlled on the Hadamard
+    ancilla, T cubed is one AND and one T gate (5 T), S cubed is three T gates and Z is a Clifford gate: 8 T, as for
+    n = 1. Built here with the controlled phases of the kinetic layer and run on all 16 basis states."""
+    np = pytest.importorskip('numpy')
+    cc = _study_script('c12_circuit/c12_circuit_counts.py', 'ch02_c12_circuit_counts_insertion')
+    controlled_phase, run_classical = cc.kinetic_layer.__globals__['controlled_phase'], cc.Circ.__init__.__globals__['run_classical']
+    assert m.C12_MOMENTUM_UNITS == 3 and m.C12_SIDE == 8
+    per_insertion = {}
+    for n in (1, 2, 3, 4):
+        q = cc.Circ(4)                                                   # qubits 0, 1, 2: the coordinate. Qubit 3: the control
+        for bit in range(3):
+            controlled_phase(q, 3, bit, (n << bit) % 8)                  # exp(i pi k / 4) on control AND bit, k = n 2^bit mod 8
+        k = cc.counts(q.ops)
+        basis = np.array([[(x >> b) & 1 for x in range(16)] for b in range(4)], bool)
+        final, phase = run_classical(q.ops, q.n, basis)
+        x, on = np.arange(16) % 8, np.arange(16) // 8
+        want = np.exp(2j * np.pi * n * x / 8) ** on                      # exp(i q x) with the control set, one without
+        assert np.allclose(np.exp(-1j * phase), want) and (final[:4] == basis).all() and not final[4:].any(), n
+        layers = tuple(cc.depth(q.ops, cc.ROT_LAYERS, exclusive=e)['total'] for e in (False, True))
+        per_insertion[n] = (k['t'] + 4 * k['ands'], k['rot'], layers)
+    assert per_insertion[3] == per_insertion[1]                          # T cubed, S cubed, Z against T, S, Z
+    assert per_insertion[3][:2] == (8, 0)
+    assert per_insertion[2][:2] == (3, 0) and per_insertion[4][:2] == (0, 0)   # fewer at two and four units
+    assert a.c12_insertion_t.lo == 2 * per_insertion[m.C12_MOMENTUM_UNITS][0] == 16
+    # The layers are the same at one and at three units. The constant holds 8 layers for the two insertions and is an
+    # estimate, as before this card: the gates built here take 6 layers with fan-out (4 T layers and 2 measured
+    # erasures) and 10 with one non-Clifford gate per qubit and layer. The difference is 2 layers in 1.7e6.
+    assert [2 * x for x in per_insertion[m.C12_MOMENTUM_UNITS][2]] == [6, 10] and a.c12_insertion_t_layers.lo == 8
+
+
+@needs_study
+def test_c12_step_and_signal_records_are_the_study_files(a, r33):
+    """MD1223-98-1 (2026-12-25): the numbers the chapter prints for the step and for the size of the 12C signal are
+    records of c12_momentum_study/momentum_result.json and c12_step_study/step_result.json. Each field is the number
+    of the file and key its source names."""
+    i = r33.intermediates
+    mom, stp = study('c12_momentum_study/momentum_result.json'), study('c12_step_study/step_result.json')
+    step = i['step']
+    assert step == a.c12_step.lo == 0.004                               # 50 whole steps in 0.20 MeV^-1
+    for name in ('c12_step_bias_allowance', 'c12_step_exact_cases', 'c12_step_exact_nucleons', 'c12_step_exact_coefficient',
+                 'c12_step_coefficient', 'c12_step_coefficient_unfavorable', 'c12_static_strength', 'c12_static_strength_error',
+                 'c12_elastic_limit', 'c12_inelastic_strength', 'c12_inelastic_strength_ends'):
+        field = getattr(a, name)
+        assert field.src.startswith(m.C12_MOMENTUM_RESULT) and 'record' in field.note.lower(), name
+    assert m.C12_STEP_RESULT in a.c12_step_exact_cases.src
+    # the allowance is the triton's endpoint bias
+    assert a.c12_step_bias_allowance.lo == mom['allowance'] == stp['allowance'] == i['step_bias_allowance']
+    tri = read('editorial_review/2033_model_study/triton_results.json')
+    assert round(next(r['bias'] for r in tri['rows'] if (r['dt'], r['steps']) == (.002, 100)), 4) == mom['allowance'] == 0.0073
+    # the exact cases: 12 few-body cases with momentum, and the 6 dense lattices of the step study
+    few = mom['few_body']
+    boxes = [x for x in stp['cases'] if x['group'] == 'box']
+    assert [(x['name'], x['c_max']) for x in boxes] == [(x['name'], x['c_max']) for x in mom['step_study']['boxes']]
+    assert len({(x['name'], x['n']) for x in few}) == len(few) == 12 and len(boxes) == 6
+    first = {x['name']: x['c_max'] for x in few if x['n'] == 1}         # one unit of momentum: the four cases of the step study, not counted twice
+    assert first == pytest.approx({x['name']: x['c_max'] for x in stp['cases'] if x['group'] == 'few-body'}, rel=1e-9) and len(first) == 4
+    assert a.c12_step_exact_cases.lo == len(few) + len(boxes) == i['step_exact_cases'] == 18
+    cases = [(x['A'], x['q_MeV'], x['c_max']) for x in few] + [(x['A'], x['q_MeV'], x['c_max']) for x in mom['step_study']['boxes']]
+    assert a.c12_step_exact_nucleons.value == (min(c[0] for c in cases), max(c[0] for c in cases)) == i['step_exact_nucleons'] == (3, 10)
+    assert (round(min(c[1] for c in cases)), round(max(c[1] for c in cases))) == (111, 443)
+    assert all(x['inside'][str(step)] for x in few)                    # the study's own verdict at 0.004
+    assert all(c[2] * step ** 2 <= mom['allowance'] for c in cases)    # every exact case is inside the allowance
+    worst = max(few, key=lambda x: x['c_max'])
+    assert (worst['name'], worst['n'], round(worst['q_MeV'])) == ('3H 8^3', 2, 221) and worst['c_max'] == max(c[2] for c in cases)
+    assert a.c12_step_exact_coefficient.lo == worst['c_max']
+    assert i['step_bias_largest_exact'] == pytest.approx(worst['c_max'] * step ** 2) and f"{i['step_bias_largest_exact']:.4f}" == '0.0060'
+    # at the favorable end exact 3H is outside, which is why 0.005 is not the central value
+    assert not all(x['inside'][str(a.c12_step_ends.value[1])] for x in few)
+    assert max(c[2] for c in cases) * a.c12_step_ends.value[1] ** 2 == pytest.approx(0.0094, abs=5e-5)
+    # 'without growth in A': no case with A above 3 has a coefficient above the largest of the triton
+    assert max(c[2] for c in cases if c[0] > 3) < max(c[2] for c in cases if c[0] == 3)
+    assert max(c[2] for c in cases if c[0] >= 6) < min(x['c_max'] for x in few if x['A'] == 3 and x['n'] > 1)
+    # the 12C estimate at three units of momentum
+    est = mom['c12_step'][f'{m.C12_MOMENTUM_UNITS}00']
+    assert est['inputs']['vector'] == [m.C12_MOMENTUM_UNITS, 0, 0] and est['inputs']['A'] == 12
+    assert round(est['inputs']['q_MeV']) == round(i['momentum_transfer_mev']) == 332
+    assert a.c12_step_coefficient.lo == est['central']['c_max'] and a.c12_step_coefficient_unfavorable.lo == est['unfavorable']['c_max']
+    stored = (est['central']['bias'][str(step)]['0.2'], est['unfavorable']['bias'][str(step)]['0.2'])
+    assert i['step_bias_c12_estimate'] == pytest.approx(stored, rel=1e-12)
+    assert [f"{b:.4f}" for b in i['step_bias_c12_estimate']] == ['0.0003', '0.0013']
+    assert est['central']['inside'][str(step)] and est['unfavorable']['inside'][str(step)]
+    assert a.c12_step_coefficient.prov.value == 'assumed' and 'ESTIMATED' in a.c12_step_coefficient.note and 'Not a bound' in a.c12_step_coefficient.note
+    assert 'Not a bound' in i['step_status']
+    # the size of the signal at three units of momentum
+    x = next(v for v in mom['c12']['momenta'] if v['vector'] == [m.C12_MOMENTUM_UNITS, 0, 0])
+    assert round(x['q_MeV']) == 332 and not x['elastic_line_seen']
+    assert (a.c12_static_strength.lo, a.c12_static_strength_error.lo) == (x['S'], x['S_err']) == (i['static_strength'], i['static_strength_error'])
+    assert a.c12_elastic_limit.lo == x['A_el_upper'] == x['A_el_range'][1] == i['elastic_strength_limit']
+    assert a.c12_inelastic_strength.lo == x['S_inel'] == i['inelastic_strength']
+    assert a.c12_inelastic_strength_ends.value == tuple(x['S_inel_range']) == i['inelastic_strength_range']
+    assert x['S_inel'] == pytest.approx(x['S'] - x['A_el_upper'] / 2, rel=1e-12)
+    assert f"{x['S']:.3f}({1000 * x['S_err']:.0f})" == '0.185(3)' and f"{x['A_el_upper']:.3f}" == '0.024'
+    assert mom['tolerance'] == m.CAMPAIGN_TOLERANCE == 0.02
+    assert i['tolerance_over_inelastic_strength'] == pytest.approx(x['tolerance_over_S_inel'], rel=1e-12)
+    assert round(100 * i['tolerance_over_inelastic_strength']) == 12
+    assert [round(100 * t) for t in x['tolerance_over_S_inel_range']] == [11, 14]
+    # at one unit, the momentum until this card, the signal was the elastic line
+    one = mom['c12']['momenta'][0]
+    assert one['vector'] == [1, 0, 0] and one['elastic_line_seen'] and one['tolerance_over_S_inel'] > 1
+    # the study's own remark that the count does not depend on the momentum
+    assert mom['count']['depends_on_q'] is False
 
 
 @needs_study
@@ -473,31 +637,37 @@ def test_c12_headline_and_register(a, r33):
     assert r33.lq == (600, 600) and i['position_qubits'] == 108 == 9 * 12 and i['workspace_qubits'] == 492
     assert i['register_by_part'] == {'potential': 579, 'kinetic': 185, 'preparation': 600, 'reflection': 290}
     assert i['occupation_encoding_qubits'] == 4 * 8 ** 3 == 2048
-    assert r33.hard_ops[0] == r33.hard_ops[1] == pytest.approx(2.56307e7, rel=1e-5) and f"{r33.hard_ops[0]:.1e}" == '2.6e+07'
-    assert r33.epsilon_l[0] == pytest.approx(a.fault_budget.lo / r33.hard_ops[0]) and f"{r33.epsilon_l[0]:.1e}" == '3.9e-09'
-    assert m.PUBLISHED['2033'].lq == (600, 600) and m.PUBLISHED['2033'].hard_ops == (2.6e7, 2.6e7)
+    # MD1223-98-1 (2026-12-25): was 2.56307e7, '2.6e+07', '3.9e-09' and (2.6e7, 2.6e7) at step 0.003
+    assert r33.hard_ops[0] == r33.hard_ops[1] == pytest.approx(2.13433e7, rel=1e-5) and f"{r33.hard_ops[0]:.1e}" == '2.1e+07'
+    assert r33.epsilon_l[0] == pytest.approx(a.fault_budget.lo / r33.hard_ops[0]) and f"{r33.epsilon_l[0]:.1e}" == '4.7e-09'
+    assert m.PUBLISHED['2033'].lq == (600, 600) and m.PUBLISHED['2033'].hard_ops == (2.1e7, 2.1e7)
     assert c.close(r33.hard_ops, m.PUBLISHED['2033'].hard_ops, m.PUBLISHED['2033'].rel_tol)
     assert m.INSTANCE_ROWS(a, '2033', r33)[0][0] == '12C charge correlator, 8^3, first quantization'
     assert m.INSTANCE_ROWS(a, '2033', r33)[0][3]['nucleus'] == '12C'
-    # the count: one rate per shot from its 268,378 rotations
-    assert (i['rotations'], i['ands'], i['fixed_T']) == (268378, 4760614, 310992)
-    assert i['eps_rotation'] == pytest.approx(math.sqrt(1e-2 / 268378)) and i['t_per_rotation'] == pytest.approx(c.t_per_rotation(i['eps_rotation'], 'rus'))
-    assert r33.hard_ops[0] == pytest.approx(268378 * i['t_per_rotation'] + 4 * 4760614 + 310992, rel=1e-12)
-    assert round(i['t_per_rotation'], 2) == 23.39
+    # the count: one rate per shot from its 204,271 rotations (MD1223-98-1: was 268,378 rotations, 4,760,614 ANDs,
+    # 310,992 T and 23.39 T per rotation)
+    assert (i['rotations'], i['ands'], i['fixed_T']) == (204271, 4094452, 233880)
+    assert i['eps_rotation'] == pytest.approx(math.sqrt(1e-2 / 204271)) and i['t_per_rotation'] == pytest.approx(c.t_per_rotation(i['eps_rotation'], 'rus'))
+    assert r33.hard_ops[0] == pytest.approx(204271 * i['t_per_rotation'] + 4 * 4094452 + 233880, rel=1e-12)
+    assert round(i['t_per_rotation'], 2) == 23.16
 
 
 def test_c12_tally_table(a, r33):
-    """MD1223-97-3 (2026-12-25): Table tab:ch02_tally. Was the triton table of T per time, 7.02e7, 1.15e8, 2.07e8."""
+    """MD1223-97-3 (2026-12-25): Table tab:ch02_tally. Was the triton table of T per time, 7.02e7, 1.15e8, 2.07e8.
+    MD1223-98-1 (2026-12-25), step 0.004: was 1,072 filter steps (546 run), evolution steps (17, 34, 67) of 0.2 / 67,
+    624 potential and 613 kinetic layers, parts 8.4e6, 1.5e7 and 1.9e6 T, shares 33%, 60% and 7%."""
     i = r33.intermediates
-    assert i['amplification_rounds'] == 84 and i['filter_cycles'] == 10 and i['filter_steps'] == 1072
-    assert i['filter_steps_run'] == 1072 // 2 + 10 == 546          # half the steps, and one more per cycle
-    assert i['steps'] == (17, 34, 67) and i['step'] == pytest.approx(.2 / 67)
-    assert i['potential_layers'] == 546 + 10 + 67 + 1 == 624 and i['kinetic_layers'] == 546 + 67 == 613
+    assert i['amplification_rounds'] == 84 and i['filter_cycles'] == 10 and i['filter_steps'] == 800
+    assert i['filter_steps'] == math.ceil(10 * .8 * 3 / a.c12_gap_mev.lo / i['step'] - 1e-9)   # ten cycles of 0.8 x 3 / gap
+    assert i['filter_steps_run'] == 800 // 2 + 10 == 410          # half the steps, and one more per cycle
+    # 0.05 MeV^-1 is 12.5 steps of 0.004: the count takes 13, as it took 17 for 16.75 steps of 0.2 / 67
+    assert i['steps'] == (13, 25, 50) and i['step'] == pytest.approx(.2 / 50) and i['step'] == a.c12_step.lo
+    assert i['potential_layers'] == 410 + 10 + 50 + 1 == 471 and i['kinetic_layers'] == 410 + 50 == 460
     parts = [i['T_preparation'], i['T_filter'], i['T_evolution_with_insertions']]
     assert sum(parts) == pytest.approx(r33.hard_ops[0], rel=1e-12)
-    assert [f"{x:.1e}" for x in parts] == ['8.4e+06', '1.5e+07', '1.9e+06']
+    assert [f"{x:.1e}" for x in parts] == ['8.4e+06', '1.2e+07', '1.4e+06']
     shares = [i['share_preparation'], i['share_filter'], i['share_evolution_with_insertions']]
-    assert [round(100 * s) for s in shares] == [33, 60, 7] and sum(shares) == pytest.approx(1)
+    assert [round(100 * s) for s in shares] == [39, 54, 7] and sum(shares) == pytest.approx(1)
     assert i['T_insertions'] == 16 and a.c12_insertion_t.prov.value == 'assumed'
     # one step: 4,160 ANDs and 397 rotations, 194 ANDs, 22 rotations and 504 T
     v, k = dict(a.c12_potential_layer.value), dict(a.c12_kinetic_layer.value)
@@ -507,23 +677,29 @@ def test_c12_tally_table(a, r33):
     # the breakdown is the same sum by primitive, and names what is a gate list and what is counted or estimated
     by = {p.name: p for p in r33.breakdown}
     assert r33.breakdown_total() == pytest.approx(r33.hard_ops[0], rel=1e-12)
-    assert (by['potential layer'].count, by['kinetic layer'].count) == (624, 613)
+    assert (by['potential layer'].count, by['kinetic layer'].count) == (471, 460)
     assert by['reference loader, four species'].count == 2 * 84 + 1 and by['reflections of one amplification round'].count == 84
     assert by['phase gradient states'].count == 48 and by['filter phase rotations'].count == 20 and by['current insertions'].t_total == 16
     built = ('potential layer', 'kinetic layer', 'reference loader, four species', 'reflections of one amplification round')
     assert {p.name for p in r33.breakdown if p.status is c.CircuitStatus.COMPILED} == set(built)
     assert {p.status for p in r33.breakdown if p.name not in built} == {c.CircuitStatus.SCALING}
     assert 'estimated' in by['current insertions'].note and 'Not built' in by['current insertions'].note
+    assert 'three units of momentum' in by['current insertions'].note
     assert sum(by[n].t_total for n in built) / r33.hard_ops[0] > 0.9999
     notes = ' '.join(r33.notes)
+    # MD1223-98-1 (2026-12-25): was 'estimates or extrapolations', when the step was extrapolated from A = 3 and 4
     for phrase in ('gate lists tested by state vector on small cases', 'shot totals are counted', 'insertions are estimated',
-                   'estimates or extrapolations', 'not compiled as one circuit', 'routing and fan-out are not counted'):
+                   'Overlap and gap are estimates', 'computed for exact cases with A = 3 to 10 and estimated for 12C',
+                   'None is a bound for 12C', 'not compiled as one circuit', 'routing and fan-out are not counted',
+                   'its strength is a fixed-node estimate'):
         assert phrase in notes, phrase
 
 
 def test_c12_accepted_shots_and_walls(a, r33):
     """MD1223-97-4 (2026-12-25): the 2033 target rows. Was 7,012 shots and 8.08e11 T, 164,424 shots and 2.15e13 T,
-    3.4 min per shot, 9.3 d and 250 d."""
+    3.4 min per shot, 9.3 d and 250 d.
+    MD1223-98-1 (2026-12-25), step 0.004: was 3.4e7 T and 34 s per accepted shot, 2.3e11 T and 2.7 d, 5.5e12 T and
+    64 d (0.17 yr), 177 d and 6.2e7 T at the unfavorable ends. The favorable ends keep step 0.005 and 35 d."""
     i = r33.intermediates
     assert r33.shots == (164424, 164424) and i['first_result_shots'] == 7012 and i['campaign_shots'] == 6 * 27404
     attempts = 1 / a.c12_overlap2.lo
@@ -532,19 +708,24 @@ def test_c12_accepted_shots_and_walls(a, r33):
     failed = i['T_preparation'] + m.c12_cycles_before_abort(10) / 10 * i['T_filter']
     assert i['T_failed_attempt'] == pytest.approx(failed)
     assert i['T_expected_by_time'] == pytest.approx([(attempts - 1) * failed + t for t in i['costs_by_time']])
-    assert i['T_per_accepted_shot'] == i['T_expected_by_time'][-1] and f"{i['T_per_accepted_shot']:.1e}" == '3.4e+07'
-    assert i['first_result_T'] == pytest.approx(7012 * i['T_expected_by_time'][1]) and f"{i['first_result_T']:.1e}" == '2.3e+11'
-    assert i['campaign_T'] == pytest.approx(2 * 27404 * sum(i['T_expected_by_time'])) and f"{i['campaign_T']:.1e}" == '5.5e+12'
+    assert i['T_per_accepted_shot'] == i['T_expected_by_time'][-1] and f"{i['T_per_accepted_shot']:.1e}" == '2.9e+07'
+    assert i['first_result_T'] == pytest.approx(7012 * i['T_expected_by_time'][1]) and f"{i['first_result_T']:.1e}" == '2.0e+11'
+    assert i['campaign_T'] == pytest.approx(2 * 27404 * sum(i['T_expected_by_time'])) and f"{i['campaign_T']:.1e}" == '4.7e+12'
     # every run is limited by its T-count, so the walls are the expected T at 1 us plus 0.1 ms per attempt
     assert i['t_count_limited'] and i['t_count_limited_unfavorable']
     serial = [t * 1e-6 + attempts * 1e-4 for t in i['T_expected_by_time']]
     assert i['wall_accepted_by_time_s'] == pytest.approx(serial, rel=1e-12)
-    assert round(i['wall_per_accepted_shot_s']) == 34
-    assert i['wall_first_result_s'][0] == pytest.approx(7012 * serial[1]) and round(i['wall_first_result_s'][0] / 86400, 1) == 2.7
+    assert round(i['wall_per_accepted_shot_s']) == 29
+    assert i['wall_first_result_s'][0] == pytest.approx(7012 * serial[1]) and round(i['wall_first_result_s'][0] / 86400, 2) == 2.33
     assert r33.wall_time_s == i['wall_campaign_s'] and r33.wall_time_s[0] == pytest.approx(2 * 27404 * sum(serial))
-    assert round(r33.wall_time_s[0] / 86400) == 64 and round(r33.wall_time_s[0] / YEAR, 2) == 0.17
-    assert round(i['wall_campaign_unfavorable_s'] / 86400) == 177 and round(i['wall_campaign_favorable_s'] / 86400) == 35
-    assert f"{i['T_per_shot_unfavorable']:.1e}" == '6.2e+07' and i['T_per_shot_unfavorable'] < 1e9
+    assert round(r33.wall_time_s[0] / 86400) == 55 and round(r33.wall_time_s[0] / YEAR, 4) == 0.1503
+    assert round(i['wall_campaign_unfavorable_s'] / 86400) == 133 and round(i['wall_campaign_favorable_s'] / 86400) == 35
+    assert round(i['wall_campaign_unfavorable_s'] / YEAR, 4) == 0.3655
+    assert f"{i['T_per_shot_unfavorable']:.1e}" == '4.5e+07' and i['T_per_shot_unfavorable'] < 1e9
+    # the step moves the count and the walls: the earlier central step gives the earlier 2.563e7 T and 64 d
+    old = m.model(m.Assumptions(c12_step=m.Assumed(.003)), '2033')
+    assert old.hard_ops[0] == pytest.approx(2.56307e7, rel=1e-5) and round(old.wall_time_s[0] / 86400) == 64
+    assert old.intermediates['filter_steps'] == 1072 and old.intermediates['steps'] == (17, 34, 67)
     # one run of the deepest circuit, without failed attempts
     assert i['wall_per_shot_s'] == pytest.approx(r33.hard_ops[0] * 1e-6 + 1e-4)
     # the inputs move the walls and leave the layer counts alone
@@ -556,47 +737,52 @@ def test_c12_accepted_shots_and_walls(a, r33):
 
 def test_c12_depth(a, r33):
     """Cards MD1223-97 (2026-12-25), the depth of the 12C shot in the report's convention (common.py: F* = N_T / D_T,
-    the wall rule uses D_T + D_M). D_T = 1.6e6, D_M = 5.0e5 and F* = 16.
+    the wall rule uses D_T + D_M). MD1223-98-1 (2026-12-25), step 0.004: D_T = 1.3e6, D_M = 4.3e5 and F* = 17. Was
+    D_T = 1,600,502, D_M = 503,035 and F* = 16.0 at step 0.003.
 
-    NOT PINNED: the accepted sentence 'A layer schedule of the 2033 shot gives $D_T=2.1\\times10^{6}$ and $F^*=12$ for
-    the deepest circuit'. Its 2.1e6 is the study's number of layers, which holds the measured AND erasures as well:
-    D_T + D_M. Its 12 is N_T over that sum. This test shows both readings. The conclusion of the sentence holds."""
+    The sentence 'A layer schedule of the 2033 shot gives $D_T=1.3\\times10^{6}$ and $F^*=17$ for the deepest circuit'
+    is pinned in test_text_model_and_comparison. Until MD1223-98-1 the chapter printed 2.1e6 and 12, which were
+    D_T + D_M and N_T over that sum, and the sentence was left without a pin. The sum and its ratio stay here."""
     i = r33.intermediates
     d_t, d_m = i['t_depth_per_shot'][0], i['meas_layers_per_shot']
-    assert (d_t, d_m) == (1600502, 503035) and i['reaction_layers_per_shot'] == d_t + d_m == 2103537
+    assert (d_t, d_m) == (1270940, 433420) and i['reaction_layers_per_shot'] == d_t + d_m == 1704360
     assert i['f_star'] == (pytest.approx(r33.hard_ops[0] / d_t),) * 2
-    assert f"{d_t:.1e}" == '1.6e+06' and f"{d_m:.1e}" == '5.0e+05' and round(i['f_star'][0]) == 16
-    assert round(i['f_star'][0], 1) == 16.0
-    # what the accepted sentence prints: the sum of both kinds of layer, and N_T over it
-    assert f"{d_t + d_m:.1e}" == '2.1e+06' and round(i['t_per_reaction_layer']) == 12
+    assert f"{d_t:.1e}" == '1.3e+06' and f"{d_m:.1e}" == '4.3e+05' and round(i['f_star'][0]) == 17
+    assert round(i['f_star'][0], 1) == 16.8
+    # the sum of both kinds of layer, which the study calls layers, and N_T over it
+    assert f"{d_t + d_m:.1e}" == '1.7e+06' and round(i['t_per_reaction_layer'], 1) == 12.5
     assert i['t_per_reaction_layer'] == pytest.approx(r33.hard_ops[0] / (d_t + d_m))
-    # by part: T layers and measurement layers
-    assert i['t_layers_by_part'] == {'preparation': 258700, 'filter': 1195554, 'insertions': 8, 'evolution': 146240}
-    assert i['meas_layers_by_part'] == {'preparation': 220050, 'filter': 252130, 'insertions': 0, 'evolution': 30855}
+    # by part: T layers and measurement layers (the preparation does not depend on the step)
+    assert i['t_layers_by_part'] == {'preparation': 258700, 'filter': 902610, 'insertions': 8, 'evolution': 109622}
+    assert i['meas_layers_by_part'] == {'preparation': 220050, 'filter': 190250, 'insertions': 0, 'evolution': 23120}
     lay = {p: (t, n) for p, t, n in a.c12_layers.value}
-    assert i['t_layers_by_part']['filter'] == 546 * lay['step'][0] + 10 * lay['potential'][0] + 25 * 10
+    assert i['t_layers_by_part']['filter'] == 410 * lay['step'][0] + 10 * lay['potential'][0] + 25 * 10
+    assert i['t_layers_by_part']['evolution'] == 50 * lay['step'][0] + lay['potential'][0]
     assert i['meas_layers_by_part']['preparation'] == 169 * lay['orbital_step'][1] + 84 * (lay['symmetric_reflection'][1] + lay['zero_reflection'][1])
-    # limited by the T-count: 25.6 s against 21.0 s for the deepest circuit
+    # limited by the T-count: 21.3 s against 17.0 s for the deepest circuit (was 25.6 s against 21.0 s)
     assert i['run_T_count_s'] == pytest.approx(r33.hard_ops[0] * 1e-6) and i['run_depth_s'] == pytest.approx((d_t + d_m) * 1e-5)
-    assert (round(i['run_T_count_s'], 1), round(i['run_depth_s'], 1)) == (25.6, 21.0) and i['t_count_limited']
-    # the depth bound of the campaign holds D_T + D_M and the failed attempts: 49.7 d, 0.86 yr at the measured 63 us
-    assert i['floor_wall_s'][0] < r33.wall_time_s[0] and round(i['floor_wall_s'][0] / 86400, 1) == 49.7
-    assert round(6.3 * i['floor_wall_s'][0] / YEAR, 2) == 0.86
-    assert i['factories_for_1yr'][0] == pytest.approx(10 * i['campaign_T'] * 1e-6 / YEAR) and round(i['factories_for_1yr'][0], 1) == 1.7
-    # one non-Clifford gate per qubit and layer: every run is limited by its depth, and the campaign takes 0.66 yr
+    assert (round(i['run_T_count_s'], 1), round(i['run_depth_s'], 1)) == (21.3, 17.0) and i['t_count_limited']
+    # the depth bound of the campaign holds D_T + D_M and the failed attempts: 41.5 d, 0.71 yr at the measured 63 us
+    # (was 49.7 d and 0.86 yr)
+    assert i['floor_wall_s'][0] < r33.wall_time_s[0] and round(i['floor_wall_s'][0] / 86400, 1) == 41.5
+    assert round(6.3 * i['floor_wall_s'][0] / YEAR, 2) == 0.71
+    assert i['factories_for_1yr'][0] == pytest.approx(10 * i['campaign_T'] * 1e-6 / YEAR) and round(i['factories_for_1yr'][0], 1) == 1.5
+    # one non-Clifford gate per qubit and layer: every run is limited by its depth, and the campaign takes 0.52 yr
+    # (was 0.66 yr, 10,871,111 layers and 10.1 d)
     x = m.c12_shot(a, layers='one_gate_per_qubit')
     assert not x['t_count_limited'] and x['T_shot'] == r33.hard_ops[0]
-    assert i['wall_campaign_one_gate_per_qubit_s'] == x['wall_campaign_s'] and round(x['wall_campaign_s'] / YEAR, 2) == 0.66
-    assert i['reaction_layers_one_gate_per_qubit'] == 10871111 and round(x['wall_first_result_s'] / 86400, 1) == 10.1
+    assert i['wall_campaign_one_gate_per_qubit_s'] == x['wall_campaign_s'] and round(x['wall_campaign_s'] / YEAR, 2) == 0.52
+    assert i['reaction_layers_one_gate_per_qubit'] == 8469011 and round(x['wall_first_result_s'] / 86400, 1) == 8.0
 
 
 def test_c12_ross_selinger_comparison(a, r33):
     """MD1223-97-2 (2026-12-25): '6.91e4 and 4.0e7 T. These are 2.5 and 1.6 times the counts below'. Was 7.23e8 and 3.5
-    for the triton. 3 N_rot log2(N_rot / 0.005) for the rotations, the same ANDs at 4 T and the same exact T."""
+    for the triton. 3 N_rot log2(N_rot / 0.005) for the rotations, the same ANDs at 4 T and the same exact T.
+    MD1223-98-1 (2026-12-25), step 0.004: '3.2e7' and '1.5 times'."""
     i = r33.intermediates; i28 = m.model(a, '2028').intermediates
-    assert i['study_T_per_rotation'] == pytest.approx(3 * math.log2(268378 / .005))
-    assert i['study_T_per_shot'] == pytest.approx(268378 * i['study_T_per_rotation'] + 4 * 4760614 + 310992)
-    assert f"{i['study_T_per_shot']:.1e}" == '4.0e+07' and round(i['study_over_report'], 1) == 1.6
+    assert i['study_T_per_rotation'] == pytest.approx(3 * math.log2(204271 / .005))
+    assert i['study_T_per_shot'] == pytest.approx(204271 * i['study_T_per_rotation'] + 4 * 4094452 + 233880)
+    assert f"{i['study_T_per_shot']:.1e}" == '3.2e+07' and round(i['study_over_report'], 1) == 1.5
     assert f"{i28['study_T_per_shot']:.2e}" == '6.91e+04' and round(i28['study_over_report'], 1) == 2.5
 
 
@@ -607,20 +793,26 @@ def test_c12_model_and_energies(a, r33):
     assert round(i['c12_energy_mev'], 1) == -92.4 and round(i['c12_energy_error_mev'], 1) == 0.5
     assert i['c12_below_three_he4_mev'] == pytest.approx(3 * a.he4_energy_exact.lo - a.c12_energy_fixed_node.lo)
     assert round(i['c12_below_three_he4_mev'], 1) == 7.4
-    # NOT PINNED in the text: the chapter prints '$^8$Be is bound by $1.7\,$MeV'. The stored energies give 1.65(13),
-    # which rounds to 1.6. The study README gets 1.7 from its rounded -58.3 and -28.32.
+    # MD1223-97-7 (2026-12-25): the chapter prints '$^8$Be is bound by $1.6\,$MeV' (was 1.7, from the rounded -58.3 and
+    # -28.32 of the study README). The stored energies -58.29 and twice -28.320 give 1.65(13), printed 1.6. The pin is
+    # in test_text_model_and_comparison.
     assert i['be8_bound_against_two_he4_mev'] == pytest.approx(2 * a.he4_energy_exact.lo - a.be8_energy_fixed_node.lo)
-    assert round(i['be8_bound_against_two_he4_mev'], 2) == 1.65
-    assert round(2 * -28.32 - -58.3, 1) == 1.7
-    assert round(i['momentum_transfer_mev']) == 111 and i['momentum_transfer_mev'] == pytest.approx(2 * math.pi * 197.3269804 / (8 * 1.4))
+    assert (f"{a.be8_energy_fixed_node.lo:.2f}", f"{a.he4_energy_exact.lo:.3f}") == ('-58.29', '-28.320')
+    assert round(i['be8_bound_against_two_he4_mev'], 2) == 1.65 and f"{i['be8_bound_against_two_he4_mev']:.1f}" == '1.6'
+    # MD1223-98-1 (2026-12-25): three units of lattice momentum, q = 3 pi / (4 a) = 332 MeV. Was one unit, 111 MeV
+    assert i['momentum_units'] == m.C12_MOMENTUM_UNITS == 3
+    assert round(i['momentum_transfer_mev']) == 332 and i['momentum_transfer_mev'] == pytest.approx(3 * math.pi * 197.3269804 / (4 * 1.4))
+    assert round(i['momentum_transfer_mev'] / m.C12_MOMENTUM_UNITS) == 111
+    assert 2 * m.C12_MOMENTUM_UNITS < m.C12_SIDE                                       # inside the zone: four units is its edge
     assert round(2 * math.pi * m.HBARC_MEV_FM / (3 * m.A_FM)) == 295                    # the 2028 insertion
     assert round(i['box_fm'], 1) == 11.2 and [f"{t:.2f}" for t in i['times_fm_per_c']] == ['9.87', '19.73', '39.47']
     assert round(m.TAUS_2033[-1] / .03, 2) == 6.67
     assert f"{i['reference_weight']:.1e}" == '8.7e-05'
-    assert i['overlap2'] == (0.57, 0.35, 0.74) and i['gap_mev'] == (7.5, 4.0, 11.0) and i['step_input'] == (0.003, 0.002, 0.005)
+    assert i['overlap2'] == (0.57, 0.35, 0.74) and i['gap_mev'] == (7.5, 4.0, 11.0) and i['step_input'] == (0.004, 0.003, 0.005)
+    assert 'step computed for exact cases with A = 3 to 10 and estimated for 12C' in i['input_status']
 
 
-# ---- text pins on the accepted chapter text (cards MD1223-97-1 to -6, 2026-12-25) --------------------------------
+# ---- text pins on the accepted chapter text (cards MD1223-97-1 to -7 and MD1223-98-1, 2026-12-25) ----------------
 
 @needs_tex
 def test_text_2033_target_box(r33, tex):
@@ -636,7 +828,8 @@ def test_text_2033_target_box(r33, tex):
          rf"$\approx {i['wall_first_result_s'][0] / 86400:.1f}$ d, campaign $\approx {r33.wall_time_s[0] / 86400:.0f}$ d; "
          rf"${i['wall_campaign_unfavorable_s'] / 86400:.0f}$ d with gap, overlap, and step at their unfavorable ends\\"),   # MD1223-97-4 (2026-12-25): was '$\approx 3.4$ min per shot; first result $\approx 9.3$ d, campaign $\approx 250$ d'
         rf"Required $\epsilon_l$ & $\lesssim{sci(r33.epsilon_l[0])}$ at the deepest circuit\\",   # MD1223-97-4 (2026-12-25): was '$\lesssim4.8\times10^{-10}$ ...; ${\lesssim}1.5\times10^{-10}$ to hold the fault bias below $\pm0.02$'
-        rf"step ${i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$ extrapolated from $A=3$ and 4; gap and overlap estimated; elastic part not computed",
+        (rf"step ${i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$ exact to $A={i['step_exact_nucleons'][1]}$, estimated for $^{{12}}$C; gap and overlap "
+         rf"estimated; elastic part below {i['elastic_strength_limit']:.3f}; "),   # MD1223-98-1 (2026-12-25): was 'step $0.003\,\mathrm{MeV}^{-1}$ extrapolated from $A=3$ and 4; gap and overlap estimated; elastic part not computed'
         r"Target observable & Re and Im $C$ at $\tau=0.05,0.10,0.20\,\mathrm{MeV}^{-1}$\\",
     ):
         assert s in tex, s
@@ -652,9 +845,9 @@ def test_text_tally_table_and_step(r33, tex):
     v, k = (dict(f.value) for f in (m.Assumptions().c12_potential_layer, m.Assumptions().c12_kinetic_layer))
     for s in (   # MD1223-97-3 (2026-12-25): was the triton table 'tau, evolution steps, T, absolute complex bias'
         rf"Reference determinant and {i['amplification_rounds']} amplification rounds & ${sci(i['T_preparation'])}$ & ${100 * i['share_preparation']:.0f}\%$ \\",
-        rf"Filter, ${i['filter_steps'] // 1000}{{,}}{i['filter_steps'] % 1000:03d}$ steps & ${sci(i['T_filter'])}$ & ${100 * i['share_filter']:.0f}\%$ \\",
+        rf"Filter, ${thousands(i['filter_steps'])}$ steps & ${sci(i['T_filter'])}$ & ${100 * i['share_filter']:.0f}\%$ \\",   # MD1223-98-1 (2026-12-25): was 'Filter, $1{,}072$ steps & $1.5\times10^{7}$ & $60\%$'
         rf"Evolution to $\tau=0.20$, {i['steps'][-1]} steps, with the insertions & ${sci(i['T_evolution_with_insertions'])}$ & ${100 * i['share_evolution_with_insertions']:.0f}\%$ \\ \hline",
-        (rf"One step: potential layer ${v['ands'] // 1000}{{,}}{v['ands'] % 1000:03d}$ ANDs and {v['rotations']} rotations, kinetic layer "
+        (rf"One step: potential layer ${thousands(v['ands'])}$ ANDs and {v['rotations']} rotations, kinetic layer "
          rf"{k['ands']} ANDs, {k['rotations']} rotations, and {k['fixed_T']} T: ${sci(i['T_step'])}$ T}}"),
         rf"Register: {i['position_qubits']} position, {i['workspace_qubits']} workspace, synthesis, and Hadamard: \textbf{{{r33.lq[0]} LQ}}}}",
         r"The layers are counted from gate lists. The insertions are estimated, and the complete shot is not compiled as one circuit.",
@@ -662,36 +855,59 @@ def test_text_tally_table_and_step(r33, tex):
         rf"has weight ${sci(i['reference_weight'])}$, which {i['amplification_rounds']} rounds of amplitude amplification raise to one",
         rf"which we estimate at ${i['overlap2'][0]}$ (${i['overlap2'][1]}$--${i['overlap2'][2]}$)",
         rf"which we estimate at ${i['gap_mev'][0]}\,$MeV (${i['gap_mev'][1]:.0f}$--${i['gap_mev'][2]:.0f}$)",
-        rf"give $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$ (${i['step_input'][1]}$--${i['step_input'][2]}$)",
-        rf"the filter, which is ${100 * i['share_filter']:.0f}\%$ of the shot",
+        # MD1223-98-1 (2026-12-25): was 'Exact $^3$H and $^4$He biases, scaled by 1.6 for the growth with $A$, give
+        # $\Delta\tau=0.003\,\mathrm{MeV}^{-1}$ ($0.002$--$0.005$). This extrapolation is the least tested input.'
+        # The numbers are tested against the study files in test_c12_step_and_signal_records_are_the_study_files.
+        r"For $^{12}$C we allow the same endpoint bias. The filter prepares the eigenstate of the step, so the shift of the ground-state energy cancels.",
+        (rf"With the $^{{12}}$C couplings the exact bias then stays within the allowance at $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$ "
+         rf"in {WORDS[i['step_exact_cases']]} cases with $A={i['step_exact_nucleons'][0]}$ to {i['step_exact_nucleons'][1]}, without growth in $A$, "
+         rf"and a fixed-node estimate for $^{{12}}$C gives {i['step_bias_c12_estimate'][0]:.4f} ({i['step_bias_c12_estimate'][1]:.4f} unfavorable). "
+         rf"We thus use this step (${i['step_input'][1]}$--${i['step_input'][2]}$)."),
+        # MD1223-98-1 (2026-12-25): was 'For $^{12}$C the elastic form factor is not computed, so the size of the
+        # inelastic signal against this tolerance is not known.'
+        (rf"For $^{{12}}$C our fixed-node Monte Carlo gives static strength {i['static_strength']:.3f}({1000 * i['static_strength_error']:.0f}) "
+         rf"and no elastic line, with a limit of {i['elastic_strength_limit']:.3f}, so the tolerance is about "
+         rf"${100 * i['tolerance_over_inelastic_strength']:.0f}\%$ of the inelastic strength."),
+        # MD1223-98-1 (2026-12-25): was 'All three are estimates or extrapolations, and they set the filter, which is $60\%$ of the shot.'
+        rf"All three are estimates for $^{{12}}$C, and they set the filter, which is ${100 * i['share_filter']:.0f}\%$ of the shot.",
+        r"No exact $^{12}$C correlator exists on $8^3$, and its strength is a fixed-node estimate.",   # was 'and its elastic part is not computed'
     ):
         assert s in tex, s
+    assert 0.02 == m.CAMPAIGN_TOLERANCE and r"the $\pm0.02$ tolerance" in tex
+    for gone in ("least tested", "scaled by 1.6", "extrapolated from", "This extrapolation", "is not computed", "is not known"):
+        assert gone not in tex, gone
 
 
 @needs_tex
 def test_text_model_and_comparison(a, r33, tex):
     i = r33.intermediates; i28 = m.model(a, '2028').intermediates; k = i['couplings']
+    q_units = Fraction(2 * i['momentum_units'], m.C12_SIDE)              # q = (2 pi / 8a) x 3 = 3 pi / (4a)
+    assert (q_units.numerator, q_units.denominator) == (3, 4)
     for s in (
         r"\item Measure the same components for a $^{12}$C charge correlator on an $8^3$ lattice, with a first result at $\tau=0.10\,\mathrm{MeV}^{-1}$ to $\pm0.05$ and a three-time campaign at $\pm0.02$ (2033 target).",   # MD1223-97-1 (2026-12-25): was the fully mobile triton on $6^3$
         (rf"the two longest circuits need ${sci(i28['study_T_per_shot'], 2).replace('{4}', '4')}$ and ${sci(i['study_T_per_shot'])}$ T. These are "
-         rf"{i28['study_over_report']:.1f} and {i['study_over_report']:.1f} times the counts below."),   # MD1223-97-2 (2026-12-25): was '$6.91\times10^4$ and $7.23\times10^{8}$ T. These are 2.5 and 3.5 times'
+         rf"{i28['study_over_report']:.1f} and {i['study_over_report']:.1f} times the counts below."),   # MD1223-97-2 (2026-12-25): was '$6.91\times10^4$ and $7.23\times10^{8}$ T. These are 2.5 and 3.5 times'. MD1223-98-1: was '$4.0\times10^{7}$' and '1.6 times'
         rf"nine position qubits per nucleon, {i['position_qubits']} in all, where the occupation encoding would need {i['occupation_encoding_qubits']:,}",
         rf"$a={m.A_FM}\,$fm and $t={k['t']}\,$MeV",
         rf"with density $\rho$, $c_2={k['c2']}\,$MeV, $c_3={k['c3']}\,$MeV, $s={k['s']}$, and $s_3={k['s3']}$",
         (rf"The fixed-node energy is ${i['c12_energy_mev']:.1f}({10 * i['c12_energy_error_mev']:.0f})\,$MeV, "
          rf"${i['c12_below_three_he4_mev']:.1f}({10 * i['c12_energy_error_mev']:.0f})\,$MeV below three $^4$He"),
-        # not pinned: '$^8$Be is bound by $1.7\,$MeV against two $^4$He' (test_c12_model_and_energies)
-        rf"with $q=2\pi/(8a)\simeq{i['momentum_transfer_mev']:.0f}\,$MeV",
+        # MD1223-97-7 (2026-12-25): pinned since the chapter prints 1.6. Was not pinned, the chapter printed 1.7
+        rf"Alas, $^8$Be is bound by ${i['be8_bound_against_two_he4_mev']:.1f}\,$MeV against two $^4$He, while nature has it unbound.",
+        # MD1223-98-1 (2026-12-25): was 'with $q=2\pi/(8a)\simeq111\,$MeV'
+        rf"with $q={q_units.numerator}\pi/({q_units.denominator}a)\simeq{i['momentum_transfer_mev']:.0f}\,$MeV",
         "or $" + "$, $".join(f"{t:.2f}" for t in i['times_fm_per_c'][:2]) + rf"$, and ${i['times_fm_per_c'][2]:.2f}\,$fm/$c$. It extends to {m.TAUS_2033[-1] / .03:.2f} times the 2028 endpoint.",
         r"so the 2033 circuits are verified on $^3$H and $^4$He",
-        # not pinned: 'A layer schedule of the 2033 shot gives $D_T=2.1\times10^{6}$ and $F^*=12$ for the deepest circuit'
-        # (test_c12_depth: D_T = 1.6e6, F* = 16, and 2.1e6 is D_T + D_M)
-        r"so its shots are limited by the T-count.",
-        rf"If each qubit enters only one non-Clifford gate per layer, the campaign takes ${i['wall_campaign_one_gate_per_qubit_s'] / YEAR:.2f}\,$yr.",   # MD1223-97-5 (2026-12-25): new sentence
+        # MD1223-98-1 (2026-12-25): pinned since the chapter prints D_T and N_T / D_T. Was not pinned: the chapter printed
+        # '$D_T=2.1\times10^{6}$ and $F^*=12$', which were D_T + D_M and N_T over that sum (test_c12_depth)
+        (rf"A layer schedule of the 2033 shot gives $D_T={sci(i['t_depth_per_shot'][0])}$ and $F^*={i['f_star'][0]:.0f}$ for the deepest circuit, "
+         r"so its shots are limited by the T-count."),
+        rf"If each qubit enters only one non-Clifford gate per layer, the campaign takes ${i['wall_campaign_one_gate_per_qubit_s'] / YEAR:.2f}\,$yr.",   # MD1223-97-5 (2026-12-25): new sentence. MD1223-98-1: was '$0.66\,$yr'
         r"The potential and kinetic layers are built as gate lists, but the 600-qubit shot is not compiled as one circuit, and neither Clifford routing nor a factory schedule is counted.",
     ):
         assert s in tex, s
     assert "fault bias" not in tex                       # MD1223-97-4 (2026-12-25): the triton target's second error rate left the chapter
+    assert i['t_count_limited'] and "2\\pi/(8a)" not in tex and r"\simeq111\,$MeV" not in tex
 
 
 @needs_tex
@@ -702,9 +918,10 @@ def test_text_triton_check(tri, tex):
     end = next(r for r in d['rows'] if (r['dt'], r['steps']) == (.002, 100))
     for s in (
         rf"In the occupation encoding its shot takes {tri['lq']} LQ and ${sci(tri['T_per_shot'], 2)}$ T",
-        (rf"the absolute complex bias is {bias[.002, 25]:.5f}, {bias[.002, 50]:.5f}, and {bias[.002, 100]:.5f} at the three times, or "
-         rf"${100 * bias[.002, 100] / math.hypot(*end['exact']):.2f}\%$ of the full correlator magnitude at the endpoint. We find that "
-         rf"halving the step reduces it to {bias[.001, 200]:.5f}"),
+        # MD1223-98-1 (2026-12-25): was '... at the three times, or $1.13\%$ of the full correlator magnitude at the
+        # endpoint. We find that halving the step reduces it to 0.00183, consistent with second-order convergence.'
+        (rf"With $\Delta\tau=0.002\,\mathrm{{MeV}}^{{-1}}$ the absolute complex bias is {bias[.002, 25]:.5f}, {bias[.002, 50]:.5f}, and "
+         rf"{bias[.002, 100]:.5f} at the three times, and half the step gives {bias[.001, 200]:.5f}."),
         (rf"$|F(q)|^2={d['elastic_weight']:.6f}$ leaves normalized inelastic strength {d['inelastic_strength']:.6f}, and the $\pm0.02$ "
          rf"tolerance is ${100 * .02 / math.hypot(*end['inelastic_exact']):.0f}\%$ of the elastic-subtracted magnitude"),
         rf"drifts from ${d['ground_energy']:.5f}$ to ${d['L8_energy_same_couplings']:.5f}\,$MeV between the $6^3$ and $8^3$ lattices",
@@ -720,7 +937,8 @@ def test_text_overview(r33):
     i = r33.intermediates
     cell = (rf"\fitsyes\ {r33.lq[0]} LQ, {c.tex_hard_ops(r33.hard_ops[0], digits=0)} T & ${i['wall_first_result_s'][0] / 86400:.1f}$ d & "
             rf"\fitsyes\ ${r33.wall_time_s[0] / 86400:.0f}$ d \\")
-    assert cell == r"\fitsyes\ 600 LQ, $3{\times}10^{7}$ T & $2.7$ d & \fitsyes\ $64$ d \\"
+    # MD1223-98-1 (2026-12-25): was '600 LQ, $3{\times}10^{7}$ T & $2.7$ d & \fitsyes\ $64$ d'
+    assert cell == r"\fitsyes\ 600 LQ, $2{\times}10^{7}$ T & $2.3$ d & \fitsyes\ $55$ d \\"
     for name in ('main-overview.tex', 'table_standalone.tex'):
         row = [line for line in (ROOT / name).read_text().splitlines() if 'Decoding DUNE' in line]
         assert len(row) == 1 and row[0].endswith(cell), (name, row)
@@ -730,3 +948,14 @@ def test_text_overview(r33):
     assert "triton" not in overview
     # the item's range '$2\\%$ to nearly all of a shot' holds Ch. 2: reference and filter are 93% of the 12C shot
     assert round(100 * (i['share_preparation'] + i['share_filter'])) == 93
+    # MD1223-98-1 (2026-12-25): the step of 12C is computed for exact cases and estimated for 12C itself. Was
+    # 'set the Trotter step by exact numerics and Ch.~\ref{ch:collider} by the free-field error'
+    assert 'estimated for 12C' in i['step_status']
+    assert (r"Chs.~\ref{ch:nu_nucleus}, \ref{ch:curved_space} and~\ref{ch:chiral} set the Trotter step by exact numerics, with "
+            r"$^{12}$C estimated, and Ch.~\ref{ch:collider} by the free-field error") in overview
+    # MD1223-97-7 (2026-12-25): the model exports no fault-bias rate for 12C, and the Overview no longer lists Ch. 2
+    # among the chapters that estimate the logical-noise bias. Was 'Chs.~\ref{ch:nu_nucleus}, \ref{ch:curved_space}
+    # and~\ref{ch:baryogenesis} estimate it for the correlator, shell occupations and the reflection asymmetry.'
+    assert i['fault_bias_error_rate'] is None
+    assert (r"Chs.~\ref{ch:curved_space} and~\ref{ch:baryogenesis} estimate it for the shell occupations and the reflection "
+            r"asymmetry.") in overview

@@ -322,11 +322,13 @@ def test_measured_reaction_time_sentence():
     # window at 63 us, at 0.86 yr and 0.56 yr
     # MD1223-97 (2026-12-25): Ch. 2 is 12C. Its depth bound holds D_T + D_M and the failed attempts, 49.7 d, and
     # 6.3 times that is 0.86 yr again (the triton's bound was 49.6 d)
+    # MD1223-98-1 (2026-12-25): the 12C step is 0.004 MeV^-1 (was 0.003). The depth bound is 41.5 d and 6.3 times
+    # that is 0.71 yr (was 0.86 yr)
     assert has_depth == DIGITAL
     assert "have no T-depth and thus no correction" not in top_line()
     over = {ch: campaign_at_measured_reaction(ch) / WINDOW_S for ch in has_depth}
     exceed = [ch for ch in has_depth if over[ch] > 1]
-    assert (round(5 * over[2], 2), round(5 * over[9], 2)) == (0.86, 0.56)
+    assert (round(5 * over[2], 2), round(5 * over[9], 2)) == (0.71, 0.56)
     assert exceed == [4, 5, 6, 7, 8, 10]   # card R4-ch07-S07 (2026-12-22): Ch. 7 with one phasing group runs at its depth bound, 1.8x the window at 63 us
     named = [ch for ch in exceed if campaign_status(ch) != r"\fitsno"]
     assert named == [4, 7, 8, 10]

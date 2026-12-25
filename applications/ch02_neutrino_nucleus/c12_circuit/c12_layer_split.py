@@ -26,6 +26,7 @@ COUNTS = os.path.join(HERE, "c12_circuit_counts_target.json")
 POINTS = {"sharing": "best", "exclusive": "best, one gate per qubit and layer"}      # convention of circ.depth -> point of the counts file
 IN_FLIGHT = 12                                                         # rotations at once at the best point
 INSERTION_T_LAYERS = 8                                                 # two controlled exp(i q x), each a controlled T, S and Z, as in the counts
+#                                                                        (T cubed, S cubed and Z at three units of momentum: the same gates and layers)
 
 
 def gate_lists():

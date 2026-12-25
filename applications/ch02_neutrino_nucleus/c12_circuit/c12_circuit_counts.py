@@ -143,6 +143,10 @@ def main():
     pts["fewest T"] = layout(forms[5][0], forms[5][1], 12, None, 10 ** 9, 4, orbs, p)
     pts["best, one gate per qubit and layer"] = layout("one nucleon at a time", forms[3][1], 12, None, 10 ** 9, 4, orbs, p, sharing=False)
     ins = B(fix=16, dep=8)                                              # two controlled exp(i q x), each a controlled T, S and Z
+    # The constant stands at three units of momentum, the insertion since card MD1223-98-1 (2026-12-25). With q = 2 pi n / 8 per site and
+    # x = b0 + 2 b1 + 4 b2 the phase is exp(i pi n / 4) on b0, exp(i pi n / 2) on b1 and exp(i pi n) on b2. n = 1: T, S and Z. n = 3: T cubed,
+    # S cubed and Z. Controlled, T or T cubed is one AND and one T gate (5 T), S or S cubed is three T gates and Z is a Clifford gate:
+    # 8 T per insertion at n = 1 and at n = 3. Checked gate by gate in estimates/tests/test_ch02_nu_nucleus.py.
     out["points"] = {n: i for n, (b, i) in pts.items()}
     for n, i in out["points"].items():
         print(n, json.dumps(i, default=float))

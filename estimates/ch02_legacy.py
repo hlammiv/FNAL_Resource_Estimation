@@ -4,7 +4,7 @@ applications/app01_neutrino_nucleus.tex.
 
 STATUS (card R4-ch02-N06, 2026-12-21)
   The chapter's 2028 benchmark and 2033 target are computed in ch02_nu_nucleus.py (37 and 600 LQ, 2.77e4 and
-  2.6e7 T. Since cards MD1223-97, 2026-12-25, the 2033 target is 12C on 8^3 in first quantization. It was the
+  2.1e7 T. Since cards MD1223-97 and MD1223-98-1, 2026-12-25, the 2033 target is 12C on 8^3 in first quantization. It was the
   triton, 909 LQ and 2.07e8 T). The 2028 and 2033 sections of this file describe the superseded instances (170 and 141 LQ) and are
   history. Only the codesign era is read by the report: ch02_nu_nucleus.model(a, 'codesign') calls
   _model_codesign here. It exports 800-1000 LQ and 9.53e12-2.83e13 T per shot for converged-basis 12C, with the

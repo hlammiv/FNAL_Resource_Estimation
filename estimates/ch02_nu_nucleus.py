@@ -1,8 +1,9 @@
 """Ch. 2 — Neutrino–nucleus response benchmarks.
-Reproduces applications/app01_neutrino_nucleus.tex after cards MD1223-97-1 to -6 (2026-12-25): the 2033 target is
-12C on a periodic 8^3 lattice in first quantization. Until then it was the fully mobile triton on 6^3 (909 LQ,
-2.07e8 T), which stays here as a record (triton_check) because the chapter still prints it as the exact check of
-the product formula.
+Reproduces applications/app01_neutrino_nucleus.tex after cards MD1223-97-1 to -7 and MD1223-98-1 (2026-12-25): the
+2033 target is 12C on a periodic 8^3 lattice in first quantization. Until then it was the fully mobile triton on 6^3
+(909 LQ, 2.07e8 T), which stays here as a record (triton_check) because the chapter still prints it as the exact
+check of the product formula. Card MD1223-98-1 moved the charge insertion from one unit of lattice momentum to three
+(332 MeV) and the step from 0.003 to 0.004 MeV^-1.
 
 INPUTS AND SOURCES
 2028: explicit 36-qubit circuits in applications/ch02_neutrino_nucleus/neutrino_feasibility. The exported register is
@@ -10,10 +11,11 @@ INPUTS AND SOURCES
 2033: the gate lists of applications/ch02_neutrino_nucleus/c12_circuit, design point "best" of
 c12_circuit_counts_target.json (the layers, the register, 600 LQ) and c12_layer_split_target.json (T layers and
 measurement layers of each part). Overlap, gap, step and the weight of the reference are those of
-applications/ch02_neutrino_nucleus/c12_target_study (c12_target_inputs.json). Every such number is a Tagged field of
-Assumptions whose source names the file and key, and the tests compare each with its file. c12_shot composes the
-shot from the layers: reference determinant with amplitude amplification, rodeo filter, two current insertions,
-evolution.
+applications/ch02_neutrino_nucleus/c12_target_study (c12_target_inputs.json). The step is the result of
+applications/ch02_neutrino_nucleus/c12_step_study and c12_momentum_study (card MD1223-98-1). Every such number is a
+Tagged field of Assumptions whose source names the file and key, and the tests compare each with its file. c12_shot
+composes the shot from the layers: reference determinant with amplitude amplification, rodeo filter, two current
+insertions at three units of lattice momentum, evolution.
 Triton record: 908-qubit construction in applications/ch02_neutrino_nucleus/2033_model_study/TRITON.md, 909 LQ with
 the synthesis ancilla.
 All counts include the preparation. Since the ruling of 2026-12-20 (R1) every Toffoli is a temporary AND at 4 T with
@@ -26,10 +28,12 @@ Historical assumptions are retained only for the codesign scaling comparator.
 
 WHAT IS NOT DERIVED HERE
 Physical accuracy, exact synthesis and logical-noise behavior. For 12C: the layers are gate lists, tested by state
-vector on small cases. The shot totals are counted from them. The two current insertions are estimated. The overlap,
-the gap and the step are estimates or extrapolations of the target study, and none is a bound. The complete shot is
-not compiled as one circuit, and Clifford gates, routing and fan-out are not counted. No exact 12C correlator exists
-on 8^3, so the model exports no bias and no fault-bias error rate for the target. The triton counts are constructive
+vector on small cases. The shot totals are counted from them. The two current insertions are estimated. The overlap
+and the gap are estimates of the target study. The step is computed for exact cases with A = 3 to 10 and estimated
+for 12C (fixed-node inputs). None of the three is a bound for 12C. The complete shot is not compiled as one circuit,
+and Clifford gates, routing and fan-out are not counted. No exact 12C correlator exists on 8^3, so the model exports
+no fault-bias error rate for the target. Its step bias, static strength and elastic limit are records of the two
+study folders (the c12_step_, c12_static_, c12_elastic_ and c12_inelastic_ fields), not results of this model. The triton counts are constructive
 allowances, not a compiled full-register circuit. The codesign row remains an evolution scaling estimate, not a
 complete response shot.
 
@@ -42,13 +46,13 @@ measured AND erasures on the longest path (ruling 2026-12-20, common.MEAS_LAYER_
 circ.depth of the study gives the longest path of each part, where an AND, a T gate and a measured erasure take one
 layer each and a rotation 25. Operations that only read a qubit may share a layer, and at most 12 rotations run at
 once. The study stores the sum of both kinds of layer. c12_layer_split.py separates them, and the model exports
-D_T = 1.6e6, D_M = 5.0e5 and F* = N_T / D_T = 16 for the deepest circuit. The sum D_T + D_M = 2.1e6 is what the
-study calls layers (N_T over that sum is 12). Every run is limited by its T-count: 25.6 s against 21.0 s.
+D_T = 1.3e6, D_M = 4.3e5 and F* = N_T / D_T = 17 for the deepest circuit. The sum D_T + D_M = 1.7e6 is what the
+study calls layers (N_T over that sum is 13). Every run is limited by its T-count: 21.3 s against 17.0 s.
 The 2033 preparation is heralded. An attempt fails with probability 1 - overlap squared and stops at the first
 rejecting filter cycle, so an accepted shot costs 1 / overlap squared attempts on average. Shots are accepted shots,
 and the T totals and walls include the failed attempts.
 If each qubit enters only one non-Clifford gate per layer (wall_campaign_one_gate_per_qubit_s) every run is limited
-by its depth and the campaign takes 0.66 yr.
+by its depth and the campaign takes 0.52 yr.
 Triton record (card MD1223-08-N, 2026-12-23): a layer schedule on the clean qubits of the 909-LQ register
 (depth_triton). D_T = 4.4e6 and F* = 47 at 100 steps, so every shot is limited by its T-count. No circuit is
 compiled. The schedule assumes:
@@ -85,7 +89,17 @@ C12_COUNTS = C12_DIR + 'c12_circuit/c12_circuit_counts_target.json'
 C12_SPLIT = C12_DIR + 'c12_circuit/c12_layer_split_target.json'
 C12_INPUTS = C12_DIR + 'c12_target_study/c12_target_inputs.json'
 C12_HAMILTONIAN = C12_DIR + 'c12_target_study/hamiltonian.json'
+C12_STEP_RESULT = C12_DIR + 'c12_step_study/step_result.json'
+C12_MOMENTUM_RESULT = C12_DIR + 'c12_momentum_study/momentum_result.json'
 C12_NUCLEONS, C12_SPECIES, C12_SIDE = 12, 4, 8
+# Card MD1223-98-1 (2026-12-25): the charge insertion carries three units of lattice momentum along one axis,
+# q = 3 x 2 pi / (8 a) = 3 pi / (4 a) = 332 MeV. Was one unit, 111 MeV, where the 12C signal is the elastic line.
+C12_MOMENTUM_UNITS = 3
+# The gate lists of the count file were built with the rotation angles of this step (its key parameters.dt, from
+# c12_circuit/potential.py PARAMS). The angles do not enter the counts or the layers, which the tests show by building
+# the potential and kinetic layers again at the step of the shot. The shot is composed at c12_step.
+C12_GATE_LIST_STEP = 0.003
+CAMPAIGN_TOLERANCE = 0.02                      # statistical tolerance of one campaign estimate, both instances
 C12_POSITION_QUBITS = 9 * C12_NUCLEONS         # three bits per coordinate: 108
 C12_GRADIENT_ROTATIONS = 4 * 12                # the 12-bit phase gradient states, counted as 12 rotations each
                                                # (c12_circuit_counts.py layout: B(rot=4 * 12))
@@ -110,7 +124,7 @@ class Assumptions(legacy.Assumptions):
         "ancilla, so a faulty shot reads +1 or -1 with mean zero. No fault-propagation or noise simulation backs this. "
         "Card R4-ch02-N02, 2026-12-21", "app01 before 2026-12-25: 2033 target, 'to hold the fault bias below +-0.02'")
     # ---- 12C on 8^3, the 2033 target (cards MD1223-97-1 to -6, 2026-12-25) ----------------------------------------
-    # Estimates and extrapolations of the target study. The ends are (unfavorable, favorable).
+    # Estimates of the target study, and the step of the step and momentum studies. The ends are (unfavorable, favorable).
     c12_overlap2: Tagged = Assumed(0.57, "overlap squared of the reference determinant with the ground state, after "
         "projection on zero momentum and cubic-scalar symmetry. Extrapolated: the linear trend of computed overlaps "
         "with the variational energy, read at -92 MeV. Not a bound", C12_INPUTS + ", gamma2[0]")
@@ -123,10 +137,49 @@ class Assumptions(legacy.Assumptions):
         C12_INPUTS + ", gap[0]")
     c12_gap_mev_ends: Tagged = Assumed((4.0, 11.0), "(unfavorable, favorable), MeV. A state still lower is not excluded",
                                        C12_INPUTS + ", gap[1], gap[2]")
-    c12_step: Tagged = Assumed(0.003, "product-formula step, MeV^-1, for the triton's endpoint bias. Extrapolated in "
-        "c12_refit_study from exact A = 3 and 4 biases for the earlier couplings, and not recomputed for the frozen "
-        "ones. The least tested input", C12_INPUTS + ", dt[0]")
-    c12_step_ends: Tagged = Assumed((0.002, 0.005), "(unfavorable, favorable), MeV^-1", C12_INPUTS + ", dt[1], dt[2]")
+    c12_step: Tagged = Assumed(0.004, "product-formula step, MeV^-1, for the triton's endpoint bias of 0.0073 (card "
+        "MD1223-98-1, 2026-12-25, was 0.003). From c12_step_study and c12_momentum_study, with the frozen couplings and "
+        "the filtered definition. COMPUTED: 18 exact cases, A = 3 to 10 at 111 to 443 MeV, all stay inside the allowance "
+        "at this step (largest bias 0.0060). ESTIMATED: the bias of 12C at 332 MeV, from fixed-node inputs, is 0.0003 "
+        "(0.0013 unfavorable). The 12C value is not a bound", C12_INPUTS + ", dt[0]")
+    c12_step_ends: Tagged = Assumed((0.003, 0.005), "(unfavorable, favorable), MeV^-1 (was 0.002, 0.005). At 0.005 "
+        "exact 3H is outside the allowance from 221 MeV up on 8^3 (computed, bias up to 0.0094), while exact 4He and the "
+        "12C estimate stay inside. 0.003 is the earlier central value", C12_INPUTS + ", dt[1], dt[2]")
+    # Records of the step and momentum studies (card MD1223-98-1). They enter the printed text only, not the count.
+    c12_step_bias_allowance: Tagged = Assumed(0.0073, "RECORD: largest absolute bias allowed for tau <= 0.2 MeV^-1, the "
+        "triton's endpoint bias 0.00731 at step 0.002 (2033_model_study/triton_results.json)",
+        C12_MOMENTUM_RESULT + ", allowance")
+    c12_step_exact_cases: Tagged = Assumed(18, "COMPUTED record: number of exact cases with the frozen couplings, each "
+        "one nucleus, lattice and momentum: 3H and 4He on 4^3, 6^3 and 8^3 at one to four units of momentum (12) and "
+        "the dense lattices 2^3 and 3^3 with A = 3 to 10 (6)",
+        C12_MOMENTUM_RESULT + ", few_body (12 entries), and " + C12_STEP_RESULT + ", cases with group box (6 entries)")
+    c12_step_exact_nucleons: Tagged = Assumed((3, 10), "COMPUTED record: smallest and largest number of nucleons among "
+        "the exact cases. No case above A = 3 has a larger bias than the triton", C12_MOMENTUM_RESULT + ", few_body[].A "
+        "and step_study.boxes[].A")
+    c12_step_exact_coefficient: Tagged = Assumed(375.83429646455113, "COMPUTED record: largest bias per step squared "
+        "among the exact cases for tau <= 0.2 MeV^-1, MeV^2: 3H on 8^3 at two units of momentum (221 MeV)",
+        C12_MOMENTUM_RESULT + ", few_body[name 3H 8^3, n 2].c_max")
+    c12_step_coefficient: Tagged = Assumed(20.942190685649734, "ESTIMATED record: bias per step squared of 12C at three "
+        "units of momentum, MeV^2. Built from fixed-node Monte Carlo inputs and three ratios of the exact 3H and 4He "
+        "cases. Not a bound: on 4He the same estimate is 0.9 to 1.8 times the exact value",
+        C12_MOMENTUM_RESULT + ", c12_step.300.central.c_max")
+    c12_step_coefficient_unfavorable: Tagged = Assumed(80.31744014866712, "ESTIMATED record: the same with the Monte "
+        "Carlo responses moved by two standard errors and the least favorable few-body ratios, MeV^2",
+        C12_MOMENTUM_RESULT + ", c12_step.300.unfavorable.c_max")
+    c12_static_strength: Tagged = Assumed(0.1847837143283888, "COMPUTED record: static strength S = C(0) of the 12C "
+        "charge insertion at three units of momentum, fixed node, forward walking. The correlator is at most S in size. "
+        "The forward-walked value drifts with the projection time, range 0.170 to 0.188",
+        C12_MOMENTUM_RESULT + ", c12.momenta[vector (3, 0, 0)].S")
+    c12_static_strength_error: Tagged = Assumed(0.0026634603224375444, "COMPUTED record: its statistical error, pooled "
+        "blocks of at least 0.3 MeV^-1", C12_MOMENTUM_RESULT + ", c12.momenta[vector (3, 0, 0)].S_err")
+    c12_elastic_limit: Tagged = Assumed(0.02406042289050473, "COMPUTED record: upper limit of the elastic strength at "
+        "three units of momentum, two standard errors. No elastic line is seen in the Euclidean correlator",
+        C12_MOMENTUM_RESULT + ", c12.momenta[vector (3, 0, 0)].A_el_upper")
+    c12_inelastic_strength: Tagged = Assumed(0.17275350288313643, "COMPUTED record: S minus half the elastic limit, the "
+        "study's value for the inelastic strength", C12_MOMENTUM_RESULT + ", c12.momenta[vector (3, 0, 0)].S_inel")
+    c12_inelastic_strength_ends: Tagged = Assumed((0.1456453877567081, 0.18847025847329468), "COMPUTED record: its "
+        "range, from the drift of S and the elastic limit",
+        C12_MOMENTUM_RESULT + ", c12.momenta[vector (3, 0, 0)].S_inel_range")
     c12_reference_weight: Tagged = Assumed(8.68e-05, "COMPUTED record: weight of the reference determinant in the sector "
         "of zero momentum and cubic-scalar symmetry (c12_target_study/ov_ref.json best_overlap.w = 8.682e-5). It sets "
         "the amplification rounds, 84", C12_INPUTS + ", w")
@@ -149,7 +202,8 @@ class Assumptions(legacy.Assumptions):
     c12_zero_reflection: Tagged = Stated((('ands', 114), ('rotations', 0), ('fixed_T', 0)),
         C12_COUNTS + ", points.best.zero_reflection", "reflection about zero on 116 qubits")
     c12_insertion_t: Tagged = Assumed(16, "ESTIMATED, not built: the two controlled current insertions exp(i q x), each a "
-        "controlled T, S and Z, 16 T in 8 layers", "applications/ch02_neutrino_nucleus/c12_circuit/c12_circuit_counts.py, "
+        "controlled phase on the three bits of one coordinate. One unit of momentum: T, S and Z. Three units: T cubed, "
+        "S cubed and Z, the same count. 16 T in 8 layers", "applications/ch02_neutrino_nucleus/c12_circuit/c12_circuit_counts.py, "
         "main: ins = B(fix=16, dep=8)")
     c12_insertion_t_layers: Tagged = Assumed(8, "T layers of the two insertions, estimated with them",
                                              C12_SPLIT + ", insertion_t_layers")
@@ -178,7 +232,8 @@ class Assumptions(legacy.Assumptions):
     c12_energy_error: Tagged = Assumed(0.51, "COMPUTED record: block error of that energy, MeV",
                                        C12_DIR + "c12_target_study/traces.json, c12_t44_K12, E['0.3'][1]")
     be8_energy_fixed_node: Tagged = Assumed(-58.28776, "COMPUTED record: fixed-node energy of 8Be on 8^3 with 4 "
-        "determinants, MeV. Block error 0.13 (traces.json, be8_t44_K4). The study README rounds it to -58.3(1)",
+        "determinants, MeV. Block error 0.13 (traces.json, be8_t44_K4). With twice the exact 4He energy, 8Be is bound "
+        "by 1.65(13), printed 1.6 (card MD1223-97-7)",
         C12_DIR + "c12_target_study/fn_target.jsonl, tag be8_t44_K4, E_FN")
     he4_energy_exact: Tagged = Assumed(-28.32019081, "COMPUTED record: exact 4He energy on 8^3 with the frozen couplings, "
                                        "MeV", C12_DIR + "c12_target_study/he4_L8.json, E0")
@@ -448,7 +503,7 @@ def c12_shot(a, case='central', layers='fan_out'):
     expected_T = [(attempts - 1)*T(failed) + T(c) for c in complete]
     wall_accepted = [(attempts - 1)*run_s(failed) + run_s(c) + attempts*t0 for c in complete]
     depth_accepted = [(attempts - 1)*depth_s(failed) + depth_s(c) for c in complete]
-    per_estimate = shots_for(.02, 6); first = 2*shots_for(.05, 2)
+    per_estimate = shots_for(CAMPAIGN_TOLERANCE, 6); first = 2*shots_for(.05, 2)
     study_rate = 3*math.log2(deep[0]/a.coherent_synthesis_allowance.lo)
     return dict(
         case=case, layers=layers, overlap2=overlap2, gap_mev=gap, step_input=step_in, step=dt,
@@ -509,7 +564,7 @@ def _model_2028(a):
 
 
 def _model_2033(a):
-    """12C on 8^3 (cards MD1223-97-1 to -6, 2026-12-25). Was the triton, now triton_check."""
+    """12C on 8^3 (cards MD1223-97-1 to -7 and MD1223-98-1, 2026-12-25). Was the triton, now triton_check."""
     c=c12_shot(a);unfav=c12_shot(a,'unfavorable');fav=c12_shot(a,'favorable')
     serial=c12_shot(a,layers='one_gate_per_qubit')
     register=dict(a.c12_register.value)
@@ -568,9 +623,22 @@ def _model_2033(a):
         # inputs and their status
         overlap2=(a.c12_overlap2.lo,)+a.c12_overlap2_ends.value,gap_mev=(a.c12_gap_mev.lo,)+a.c12_gap_mev_ends.value,
         step_input=(a.c12_step.lo,)+a.c12_step_ends.value,reference_weight=a.c12_reference_weight.lo,
-        input_status='overlap extrapolated from computed values, gap estimated, step extrapolated from A = 3 and 4, '
-                     'weight computed. None is a bound',
-        couplings=couplings,momentum_transfer_mev=2*math.pi*HBARC_MEV_FM/(C12_SIDE*A_FM),
+        input_status='overlap extrapolated from computed values, gap estimated, step computed for exact cases with '
+                     'A = 3 to 10 and estimated for 12C, weight computed. None is a bound for 12C',
+        couplings=couplings,momentum_units=C12_MOMENTUM_UNITS,
+        momentum_transfer_mev=C12_MOMENTUM_UNITS*2*math.pi*HBARC_MEV_FM/(C12_SIDE*A_FM),
+        # records of c12_step_study and c12_momentum_study (card MD1223-98-1): the bias of the product formula at the
+        # step of the shot, and the size of the signal at the momentum of the insertion
+        step_bias_allowance=a.c12_step_bias_allowance.lo,step_exact_cases=a.c12_step_exact_cases.lo,
+        step_exact_nucleons=a.c12_step_exact_nucleons.value,
+        step_bias_largest_exact=a.c12_step_exact_coefficient.lo*c['step']**2,
+        step_bias_c12_estimate=(a.c12_step_coefficient.lo*c['step']**2,
+                                a.c12_step_coefficient_unfavorable.lo*c['step']**2),
+        step_status='computed for exact cases with A = 3 to 10, estimated for 12C from fixed-node inputs. Not a bound',
+        static_strength=a.c12_static_strength.lo,static_strength_error=a.c12_static_strength_error.lo,
+        elastic_strength_limit=a.c12_elastic_limit.lo,inelastic_strength=a.c12_inelastic_strength.lo,
+        inelastic_strength_range=a.c12_inelastic_strength_ends.value,
+        tolerance_over_inelastic_strength=CAMPAIGN_TOLERANCE/a.c12_inelastic_strength.lo,
         box_fm=C12_SIDE*A_FM,times_fm_per_c=[t*HBARC_MEV_FM for t in TAUS_2033],
         c12_energy_mev=e12,c12_energy_error_mev=a.c12_energy_error.lo,c12_below_three_he4_mev=3*e4-e12,
         be8_bound_against_two_he4_mev=2*e4-e8,
@@ -579,7 +647,7 @@ def _model_2033(a):
     inter.update({'triton_check_'+k:v for k,v in triton_check(a).items()})
     n_rounds=c['amplification_rounds'];n_cyc=c['filter_cycles']
     done=CircuitStatus.COMPILED;est=CircuitStatus.SCALING
-    layers_of='The number of layers follows from the estimated gap, overlap and step'
+    layers_of='The number of layers follows from the estimated gap and overlap and from the step'
     breakdown=(
         Primitive('potential layer',c['potential_layers'],c['T_potential_layer'],done,C12_COUNTS,
                   'gate list of one layer, 4,160 ANDs and 397 rotations. Phase checked against the site sum on 4,000 '
@@ -595,18 +663,20 @@ def _model_2033(a):
                   'counted as 48 rotations, not built'),
         Primitive('filter phase rotations',2*n_cyc,c['t_per_rotation'],est,C12_COUNTS,'counted, two per filter cycle'),
         Primitive('current insertions',1,c['T_insertions'],est,C12_COUNTS,
-                  'estimated: two controlled exp(i q x), each a controlled T, S and Z. Not built'))
+                  'estimated: two controlled exp(i q x) at three units of momentum, each a controlled T cubed, S cubed '
+                  'and Z. Not built'))
     return Result(era='2033',lq=(lq,lq),hard_ops=(cost,cost),breakdown=breakdown,
                   intermediates=inter,shots=(campaign,campaign),wall_time_s=inter['wall_campaign_s'],
                   epsilon_l=(a.fault_budget.lo/cost,)*2,
                   notes=('12C charge correlator on 8^3 in first quantization. Shots are accepted shots of a heralded '
                          'preparation, and the T totals and walls include the failed attempts. '+WALL_NOTE['2033'],
                          'The layers are gate lists tested by state vector on small cases, and the shot totals are '
-                         'counted from them. The insertions are estimated. Overlap, gap and step are estimates or '
-                         'extrapolations, not bounds. The complete shot is not compiled as one circuit, and Clifford '
-                         'gates, routing and fan-out are not counted.',
-                         'No exact 12C correlator exists on 8^3. The method is checked on the triton on 6^3 '
-                         '(triton_check_ keys) and the circuits on 3H and 4He.'))
+                         'counted from them. The insertions are estimated. Overlap and gap are estimates. The step is '
+                         'computed for exact cases with A = 3 to 10 and estimated for 12C. None is a bound for 12C. '
+                         'The complete shot is not compiled as one circuit, and Clifford gates, routing and fan-out '
+                         'are not counted.',
+                         'No exact 12C correlator exists on 8^3, and its strength is a fixed-node estimate. The method '
+                         'is checked on the triton on 6^3 (triton_check_ keys) and the circuits on 3H and 4He.'))
 
 
 def model(a,era):
@@ -625,10 +695,11 @@ WALL_NOTE={'2028':'Walls are serial T-count bounds; no depth schedule.',
            '2033':'Walls follow a layer schedule of the gate lists of the layers. Every run is limited by its T-count.'}
 
 # MD1223-97-4 (2026-12-25): 2033 was Published((909,909),(2.07e8,2.07e8),'app01:2033 complete mobile-triton correlator
-# box ...',rel_tol=.005). The box prints two digits, 2.6e7, for the model's 2.563e7.
+# box ...',rel_tol=.005). The box prints two digits, 2.1e7, for the model's 2.134e7. MD1223-98-1 (2026-12-25): was
+# 2.6e7 for 2.563e7 at step 0.003.
 PUBLISHED={
     '2028':Published((37,37),(2.77e4,2.77e4),'app01:2028 complete four-nucleon correlator box (report synthesis convention, ruling 2026-10-12; 4 T per AND, 2026-12-20)',rel_tol=.005),
-    '2033':Published((600,600),(2.6e7,2.6e7),'app01:2033 target box, 12C charge correlator on 8^3, first quantization (cards MD1223-97, 2026-12-25, report synthesis convention, 4 T per AND)',rel_tol=.02),
+    '2033':Published((600,600),(2.1e7,2.1e7),'app01:2033 target box, 12C charge correlator on 8^3, first quantization (cards MD1223-97 and MD1223-98-1, 2026-12-25, report synthesis convention, 4 T per AND)',rel_tol=.02),
     'codesign':Published((800,1000),(9.5e12,2.8e13),'app01:longer-term carbon EVOLUTION scaling comparison (Ch. 3 string count, RV1118-2b)',rel_tol=.1),
 }
 
