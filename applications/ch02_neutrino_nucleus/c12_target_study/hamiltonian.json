@@ -1,0 +1,6 @@
+{"form": "H = K + sum_n [ (c2/2) :rt(n)^2: + (c3/6) :rt3(n)^3: ], rt(n) = rho(n) + s sum_nn rho(n'), rt3(n) = rho(n) + s3 sum_nn rho(n'); K = t sum (6 - hopping) per nucleon; SU(4) symmetric, diagonal in position. Same form as ../c12_refit_study, only the parameters changed.",
+ "units": "MeV, lattice spacing 1.4 fm, periodic 8^3",
+ "parameters": {"t": 10.5794, "s": 0.3, "s3": 0.44, "c2": -35.56, "c3": 19.35},
+ "previous_candidate": {"t": 10.5794, "s": 0.3, "s3": 0.40, "c2": -35.52, "c3": 21.59},
+ "status": "frozen 2026-12-24 15:35 for the 12C target study",
+ "fit": "3H = -8.48 MeV on 8^3 and 4He = -28.96 on 6^3 (which gives -28.32 on 8^3) at fixed s = 0.3 and s3 = 0.44, then rounded to two decimals"}

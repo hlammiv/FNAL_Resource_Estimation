@@ -223,3 +223,15 @@ def test_a_broken_circuit_fails(configs):
     r, bits = configs; c = pot.stored_layer(A, P, [[i] for i in range(A)]); i = next(i for i, o in enumerate(c.ops) if o[0] == 'P')
     c.ops[i] = ('P', c.ops[i][1] ^ 1, c.ops[i][2]); v = np.array([pot.site_sum(x, P) for x in r[:200]])
     assert abs(run_classical(c.ops, c.n, bits[:, :200])[1] - P['dt'] * v).max() > 1e-6
+
+
+def test_rounds_follow_the_reference_weight():
+    """The amplification rounds come from the weight in the inputs: 56 for the refit study, 84 for the target study."""
+    import c12_circuit_counts as cc
+    refit = json.load(open(os.path.join(HERE, "..", "c12_refit_study", "c12_refit_inputs.json")))["w"]
+    target = json.load(open(os.path.join(HERE, "..", "c12_target_study", "c12_target_inputs.json")))["w"]
+    assert cc.W == refit and pr.rounds(refit)[0] == 56 and pr.rounds(target)[0] == 84
+    d = json.load(open(os.path.join(HERE, "c12_circuit_counts_target.json")))
+    assert all(i["amplification"]["rounds"] == 84 for i in d["points"].values())
+    worst = d["table"]["best"]["step 0.001, unfavorable overlap and gap"]
+    assert worst["LQ"] == 600 and worst["campaign_yr"] < 5 < d["hand_table"]["step 0.001, unfavorable overlap and gap"]["campaign_yr"]

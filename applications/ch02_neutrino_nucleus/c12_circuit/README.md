@@ -116,5 +116,24 @@ The reaction layers inside a rotation synthesis are not added, as in the existin
 - Overlap, gap, step and weight are not improved. They now dominate the uncertainty.
 - A Hamiltonian of another form (spin dependence, Coulomb, longer range) needs new flags and a new count.
 
+## 8. With the inputs of the target study (added 2026-12-24)
+`python3 c12_circuit_counts.py ../c12_target_study/hamiltonian.json ../c12_target_study` writes `c12_circuit_counts_target.json`. It takes the overlap,
+gap, step, the weight of the new reference (8.68e-5, thus 84 rounds, not 56) and its orbitals from `../c12_target_study`. The circuits are
+the same. The two older `.json` files are reproduced unchanged.
+
+| case | hand count, 842 LQ | best, 600 LQ | best, one non-Clifford gate per qubit and layer | compact, 289 LQ |
+|---|---|---|---|---|
+| central (overlap 0.57, gap 7.5 MeV, step 0.003) | 1.9e8 T, 1.4 yr | 2.6e7 T, 2.7 d, 0.18 yr | 0.66 yr | 3.8e7 T, 0.35 yr |
+| unfavorable ends together | 4.3e8 T, 3.6 yr | 6.2e7 T, 7.5 d, 0.48 yr | 2.2 yr | 1.0e8 T, 0.96 yr |
+| favorable ends together | 1.2e8 T, 0.79 yr | 1.5e7 T, 1.5 d, 0.10 yr | 0.29 yr | 2.0e7 T, 0.19 yr |
+| step 0.001 | 4.0e8 T, 2.6 yr | 6.0e7 T, 5.7 d, 0.37 yr | 1.7 yr | 9.5e7 T, 0.73 yr |
+| step 0.001, unfavorable overlap and gap | 7.9e8 T, 6.0 yr | 1.2e8 T, 13 d, 0.84 yr | 4.1 yr | 1.9e8 T, 1.7 yr |
+| gap 1.1 MeV | 7.8e8 T, 5.0 yr | 1.1e8 T, 11 d, 0.71 yr | 3.6 yr | 1.9e8 T, 1.4 yr |
+| overlap ten times smaller | 2.4e8 T, 10 yr | 3.3e7 T, 18 d, 1.2 yr | 3.2 yr | 5.1e7 T, 2.3 yr |
+
+T is per shot, then first result where given, then the campaign. Every case of the best and compact points fits five years, the one that
+the hand count misses included. The loader was tested on the older orbitals. With the new ones only its table changes, and its angle rounding was
+not rechecked.
+
 Files: `circ.py` (builder, classical run, schedule), `potential.py`, `hand_layer.py`, `kinetic.py`, `prep.py`, `statevector.py`,
-`c12_circuit_counts.py` with its two `.json` files, `test_c12_circuit.py`. No file outside this folder was changed.
+`c12_circuit_counts.py` with its three `.json` files, `test_c12_circuit.py`. No file outside this folder was changed.

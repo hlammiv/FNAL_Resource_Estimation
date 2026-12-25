@@ -1,7 +1,9 @@
 """Counts of the built circuits and the table of c12_refit_study/c12_refit_counts.py with them. Same inputs, 4 T per AND, erasure by
 measurement, RUS rotations at eps_syn = 1e-2 per shot, 1 us per T, 10 us per layer, one machine, serial shots.
-Usage: c12_circuit_counts.py [hamiltonian.json]     writes c12_circuit_counts.json, or ..._retuned.json with a file
-The file sets s, s3, c2, c3. Only the angles change.
+Usage: c12_circuit_counts.py [hamiltonian.json [inputs_folder]]
+Writes c12_circuit_counts.json, or ..._retuned.json with a file, or ..._target.json with a folder as well.
+The file sets s, s3, c2, c3. Only the angles change. The folder (../c12_target_study) holds c12_target_inputs.json and
+reference_orbitals_A12.npy: overlap, gap, step, the weight of the reference in the symmetric sector and its orbitals.
 """
 import json
 import math
@@ -23,6 +25,7 @@ from kinetic import kinetic_layer                                      # noqa: E
 A, TH = 12, sc.T_HOP
 LAYER_S = 10e-6
 ROT_LAYERS = 25                                                        # c_T = 24.0 to 25.0 here, rounded up
+W = 0.000195                                                           # weight of the reference in the symmetric sector, set from the inputs in main()
 
 
 class B:
@@ -82,7 +85,7 @@ def layout(name, build, R, kin_group, cap, parallel, orbs, p, zero_group=None, s
     step, v = bundle(V.ops + K.ops, dstep), bundle(V.ops, one)
     s, P, anc, G = pr.species(orbs, cap=cap, ngrad=ngrad); ds = d(s.ops)
     U = bundle(s.ops, ds * 4 / parallel, 4)
-    refl, zero = pr.symmetric_reflection(A), pr.zero_reflection(group=zero_group); m, ok = pr.rounds(0.000195)
+    refl, zero = pr.symmetric_reflection(A), pr.zero_reflection(group=zero_group); m, ok = pr.rounds(W)
     rr = bundle(refl.ops, d(refl.ops)) + bundle(zero.ops, d(zero.ops))
     prep = (2 * m + 1) * U + m * rr + B(rot=4 * 12)                     # and the phase gradient states
     look = s.n - 27 - 2 - ngrad * 12
@@ -104,11 +107,15 @@ def main():
     if len(sys.argv) > 1:
         h = json.load(open(sys.argv[1]))["parameters"]; p.update({k: float(h[k]) for k in ("s", "s3", "c2", "c3")})
         assert abs(h["t"] - TH) < 1e-9, "another hopping: set TH"
-    inp = json.load(open(os.path.join(REFIT, "c12_refit_inputs.json"))); out = dict(parameters=p, inputs=inp)
-    orbs = np.load(os.path.join(REFIT, "reference_orbitals_A12.npy")).reshape(3, -1)
+    global W
+    src = sys.argv[2] if len(sys.argv) > 2 else None
+    inp = json.load(open(os.path.join(src, "c12_target_inputs.json") if src else os.path.join(REFIT, "c12_refit_inputs.json"))); out = dict(parameters=p, inputs=inp)
+    orbs = np.load(os.path.join(src or REFIT, "reference_orbitals_A12.npy")).reshape(3, -1); W = inp["w"]
     g, e, d = inp["gamma2"], inp["gap"], inp["dt"]
     cases = {"central": (g[0], e[0], d[0]), "unfavorable ends": (g[1], e[1], d[1]), "favorable ends": (g[2], e[2], d[2]),
              "step 0.001": (g[0], e[0], 0.001), "overlap ten times smaller": (g[0] / 10, e[0], d[0]), "gap 1.1 MeV": (g[0], 1.1, d[0])}
+    if src:
+        cases["step 0.001, unfavorable overlap and gap"] = (g[1], e[1], 0.001)
 
     # 1. the hand count, as counted and as built
     hc, items = hand_layer(A, p); k = counts(hc.ops); lay, held = hand.smeared_layer()
@@ -164,7 +171,7 @@ def main():
                   f"T/layer {r['T_per_layer'] or 0:.1f} first {r['first_d']:.2f} d campaign {r['campaign_yr']:.3f} yr eps_l {r['eps_l']:.1e} c_T {r['c_T']:.1f}")
             if q != "hand" and n == "central":
                 print("      ", {k: {a: round(x, 2) for a, x in v.items()} for k, v in r['segments'].items()})
-    json.dump(out, open(os.path.join(HERE, "c12_circuit_counts_retuned.json" if len(sys.argv) > 1 else "c12_circuit_counts.json"), "w"), indent=1, default=float)
+    json.dump(out, open(os.path.join(HERE, "c12_circuit_counts_target.json" if src else "c12_circuit_counts_retuned.json" if len(sys.argv) > 1 else "c12_circuit_counts.json"), "w"), indent=1, default=float)
 
 
 if __name__ == "__main__":
