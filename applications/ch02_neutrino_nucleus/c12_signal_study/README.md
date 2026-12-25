@@ -16,7 +16,8 @@ imaginary-time data fix the size of the signal only at early times:
 | 0.20 | 0 to 0.19 | 0.03 to 0.12 |
 
 - At the first time the signal is at least 0.05, more than twice the tolerance, whatever the spectrum. This holds for the forward-walked and
-  for the mixed estimate, at two standard errors. At three standard errors the floor at 0.052 is 0.03.
+  for the mixed estimate, at two standard errors, for a first time of 0.04, 0.05 or 0.052. At the first time of the target, 0.04, the floor is
+  0.077. At three standard errors it is 0.055 at 0.04 and 0.03 at 0.052.
 - At 0.10 and 0.20 the data allow any value between zero and 0.19. Smooth spectra give 0.04 to 0.11 and 0.03 to 0.12, so the tolerance is
   between 0.17 and 0.70 of the signal there (0.19 to 0.45 at 0.10, 0.17 to 0.70 at 0.20). The static bound alone (0.02/0.19, about 0.1) is the best case and not an estimate.
 - This is the chapter's own argument for a real-time measurement: the imaginary-time data do not fix the real-time correlator past
@@ -58,7 +59,7 @@ tau = 0.10), campaign 54.8 d against 54.9 d.
 
 Since card R7-ch02-01 (2026-12-25) the model holds two records of this study, `c12_signal_floor` (0.077 at tau = 0.04, forward walking, two
 standard errors) and `c12_signal_fitted_range` (0.029 to 0.120, all fits at 0.10 and 0.20, both estimators). The chapter prints "at least
-0.05" at the first time, 0.03 to 0.12 at the other two, and a tolerance of a sixth to two thirds of the signal there (0.02/0.120 = 0.17,
+0.07" at the first time (0.05 until the first time moved to 0.04), 0.03 to 0.12 at the other two, and a tolerance of a sixth to two thirds of the signal there (0.02/0.120 = 0.17,
 0.02/0.029 = 0.70). `test_c12_step_and_signal_records_are_the_study_files` of the model tests compares them with `signal_result.json`.
 
 ## Files

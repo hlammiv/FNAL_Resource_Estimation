@@ -189,8 +189,8 @@ class Assumptions(legacy.Assumptions):
     # Records of c12_signal_study (card R7-ch02-01, 2026-12-25): the size of the correlator at the measured times.
     c12_signal_floor: Tagged = Assumed(0.07665973437508511, "COMPUTED record: smallest |C| at the first time, "
         "0.04 MeV^-1, over all nonnegative spectra that reproduce the forward-walked imaginary-time correlator at "
-        "twelve points within two standard errors (0.109 with the mixed estimate). Printed as 'at least 0.05', which "
-        "also holds at 0.05 and at three standard errors. At 0.10 and 0.20 the same band reaches zero",
+        "twelve points within two standard errors (0.109 with the mixed estimate). Printed as 'at least 0.07' since "
+        "2026-12-25 (was 0.05). At three standard errors the floor is 0.055. At 0.10 and 0.20 the same band reaches zero",
         C12_SIGNAL_RESULT + ", c12.G_forward_40.band['0.04'][0]")
     c12_signal_fitted_range: Tagged = Assumed((0.028693780467411268, 0.12011850896786569), "ESTIMATED record: smallest and "
         "largest |C| at 0.10 and 0.20 MeV^-1 among four families of smooth spectra fitted to the same data, both "

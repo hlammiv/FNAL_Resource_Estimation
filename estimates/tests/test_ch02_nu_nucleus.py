@@ -533,7 +533,8 @@ def test_c12_step_and_signal_records_are_the_study_files(a, r33):
     fw, mix = sig['G_forward_40'], sig['G_forward_0']
     t0 = f"{m.TAUS_C12[0]:g}"
     assert t0 == '0.04' and a.c12_signal_floor.lo == fw['band'][t0][0] == i['signal_floor_first_time'] < mix['band'][t0][0]
-    assert a.c12_signal_floor.lo >= 0.05 and fw['band_3sigma'][t0][0] >= 0.05             # the printed 'at least 0.05'
+    # the printed 'at least 0.07' (Henry, 2026-12-25: was 0.05, which the floor at 0.05 MeV^-1 needed). Two standard errors. At three it is 0.055
+    assert f"{a.c12_signal_floor.lo:.3f}" == '0.077' and a.c12_signal_floor.lo >= 0.07 > fw['band_3sigma'][t0][0] >= 0.05
     assert all(r['band'][t][0] < 1e-6 for r in (fw, mix) for t in ('0.1', '0.2'))          # 'do not fix it at the other two'
     fits = [mod['C'][t] for r in (fw, mix) for mod in r['models'].values() for t in ('0.1', '0.2')]
     assert a.c12_signal_fitted_range.value == (min(fits), max(fits)) == i['signal_fitted_range']
@@ -922,7 +923,7 @@ def test_text_tally_table_and_step(r33, tex):
          # not computed $|C|$ at the three times.' The floor, the fitted range and the two ratios are records of c12_signal_study,
          # tested in test_c12_step_and_signal_records_are_the_study_files. The card printed 'from a fifth': the largest fitted
          # value, 0.12, gives a sixth
-         r"The data of Fig.~\ref{fig:nu_c12}(a) require $|C|\ge0.05$ at the first time and do not fix it at the other two, "
+         r"The data of Fig.~\ref{fig:nu_c12}(a) require $|C|\ge0.07$ at the first time and do not fix it at the other two, "
          rf"where smooth spectra fitted to them give {i['signal_fitted_range'][0]:.2f}--{i['signal_fitted_range'][1]:.2f}~\cite{{FNAL_Resource_Estimation_repo}}. "
          r"There the tolerance is from a sixth to two thirds of the signal."),
         # MD1223-98-1 (2026-12-25): was 'All three are estimates or extrapolations, and they set the filter, which is $60\%$ of the shot.'
@@ -931,7 +932,7 @@ def test_text_tally_table_and_step(r33, tex):
     ):
         assert s in tex, s
     assert 0.02 == m.CAMPAIGN_TOLERANCE and r"the $\pm0.02$ tolerance" in tex
-    assert round(1 / i['static_strength']) == 5 and i['signal_floor_first_time'] >= 0.05   # 'five times smaller', '$|C|\ge0.05$'
+    assert round(1 / i['static_strength']) == 5 and i['signal_floor_first_time'] >= 0.07   # 'five times smaller', '$|C|\ge0.07$'
     assert r"with 10, 25, and 50 evolution steps" in tex and i['steps'] == (10, 25, 50)   # R7-ch02-02 (2026-12-25): was '13, 25, and 50'
     assert r"we call $C$ the \emph{charge correlator}, $C(0)$ the \emph{static strength}" in tex   # R7-ch02-01: the definition
     for gone in ("least tested", "scaled by 1.6", "extrapolated from", "This extrapolation", "is not computed", "is not known"):
