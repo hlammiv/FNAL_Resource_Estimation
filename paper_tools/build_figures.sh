@@ -12,6 +12,7 @@ FIGS=(
   fig_qubit_budget
   fig_ch02_nu_nucleus
   fig_ch02_workflow_lattice
+  fig_ch02_c12_check
   fig_ch03_circuit_valence
   fig_ch04_hybrid_lqcd
   fig_ch05_qgp_transport

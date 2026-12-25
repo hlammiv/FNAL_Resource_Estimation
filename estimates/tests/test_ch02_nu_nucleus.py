@@ -871,13 +871,15 @@ def test_text_tally_table_and_step(r33, tex):
         # $\Delta\tau=0.003\,\mathrm{MeV}^{-1}$ ($0.002$--$0.005$). This extrapolation is the least tested input.'
         # The numbers are tested against the study files in test_c12_step_and_signal_records_are_the_study_files.
         # R6-ch02-05 (2026-12-25): was 'The filter prepares the eigenstate of the step, so the shift of the ground-state energy cancels.'
-        (r"For $^{12}$C we allow the same endpoint bias. Only the insertions are controlled and the filter prepares the eigenstate of the step, "
+        # R6-ch02-04 rev 2 (2026-12-25): was 'For $^{12}$C we allow the same endpoint bias.', after the triton paragraph
+        (rf"We allow the product formula a bias of {i['step_bias_allowance']} in $C$ at the last time, about a third of the $\pm0.02$ tolerance. "
+         r"Only the insertions are controlled and the filter prepares the eigenstate of the step, "
          r"so the ground-state phase and its shift cancel in the circuit, and the energy is not needed."),
         # R6-ch02-03 (2026-12-25): was '... at $\Delta\tau=0.004$ in eighteen cases with $A=3$ to 10, without growth in $A$, and a
         # fixed-node estimate for $^{12}$C gives 0.0003 (0.0013 unfavorable).' Fifteen of the cases have A <= 4 (twelve on 4^3 to
         # 8^3, 3H and 4He on 3^3, A = 4 on 2^3), three are 2^3 lattices with A = 6, 8, 10 (the model's note on c12_step_exact_cases)
         (rf"With these couplings and $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$, the exact bias, scaled as $\Delta\tau^2$, then stays "
-         rf"within the allowance in {WORDS[i['step_exact_cases']]} cases, fifteen with $A\le4$ and three dense eight-site lattices with $A=6$ to "
+         rf"within the allowance in {WORDS[i['step_exact_cases']]} cases (Fig.~\ref{{fig:nu_c12}}(c)), fifteen with $A\le4$ and three dense eight-site lattices with $A=6$ to "
          rf"{i['step_exact_nucleons'][1]}. The estimate for $^{{12}}$C from fixed-node inputs is {i['step_bias_c12_estimate'][0]:.4f} "
          rf"({i['step_bias_c12_estimate'][1]:.4f} unfavorable), below nearly every exact value. "
          rf"We thus use this step (${i['step_input'][1]}$--${i['step_input'][2]}$)."),
@@ -921,11 +923,13 @@ def test_text_model_and_comparison(a, r33, tex):
         rf"Alas, $^8$Be is bound by ${i['be8_bound_against_two_he4_mev']:.1f}\,$MeV against two $^4$He, while nature has it unbound.",
         # MD1223-98-1 (2026-12-25): was 'with $q=2\pi/(8a)\simeq111\,$MeV'
         rf"with $q={q_units.numerator}\pi/({q_units.denominator}a)\simeq{i['momentum_transfer_mev']:.0f}\,$MeV",
-        "or $" + "$, $".join(f"{t:.2f}" for t in i['times_fm_per_c'][:2]) + rf"$, and ${i['times_fm_per_c'][2]:.2f}\,$fm/$c$. We take three units of lattice momentum because at one unit the signal is the elastic line.",
+        "or $" + "$, $".join(f"{t:.2f}" for t in i['times_fm_per_c'][:2]) + rf"$, and ${i['times_fm_per_c'][2]:.2f}\,$fm/$c$. We take three units of lattice momentum because at one unit the signal is the elastic line (Fig.~\ref{{fig:nu_c12}}(a,b)).",
         # R6-ch02-08 (2026-12-25): was 'It extends to 6.67 times the 2028 endpoint.' Lattice 2 t (1 - cos q a) against q^2 / 2 m
         (rf"a struck nucleon has lattice kinetic energy ${2 * k['t'] * (1 - math.cos(math.pi * q_units)):.0f}\,$MeV where the continuum has "
          rf"${i['momentum_transfer_mev'] ** 2 / (2 * 938.92):.0f}\,$MeV"),
-        r"so the 2033 circuits are verified on $^3$H and $^4$He",
+        # R6-ch02-09 rev 2 (2026-12-25): was 'so the 2033 circuits are verified on $^3$H and $^4$He'
+        r"No exact correlator exists for $^{12}$C on $8^3$. Its classical references are the fixed-node Monte Carlo energy and static strength.",
+        r"Cross-checks & fixed-node Monte Carlo energy and static strength of $^{12}$C; the same circuits with $A\le4$ against exact results\\",
         # MD1223-98-1 (2026-12-25): pinned since the chapter prints D_T and N_T / D_T. Was not pinned: the chapter printed
         # '$D_T=2.1\times10^{6}$ and $F^*=12$', which were D_T + D_M and N_T over that sum (test_c12_depth)
         (rf"A layer schedule of the 2033 shot gives $D_T={sci(i['t_depth_per_shot'][0])}$ and $F^*={i['f_star'][0]:.0f}$ for the deepest circuit, "
@@ -939,24 +943,18 @@ def test_text_model_and_comparison(a, r33, tex):
 
 
 @needs_tex
-def test_text_triton_check(tri, tex):
-    """MD1223-97-3 (2026-12-25): the triton paragraph. The numbers are tested in test_triton_check_numbers_the_chapter_prints."""
-    d = read('editorial_review/2033_model_study/triton_results.json')
-    bias = {(r['dt'], r['steps']): r['bias'] for r in d['rows']}
-    end = next(r for r in d['rows'] if (r['dt'], r['steps']) == (.002, 100))
-    for s in (
-        rf"In the occupation encoding its shot takes {tri['lq']} LQ and ${sci(tri['T_per_shot'], 2)}$ T",
-        # MD1223-98-1 (2026-12-25): was '... at the three times, or $1.13\%$ of the full correlator magnitude at the
-        # endpoint. We find that halving the step reduces it to 0.00183, consistent with second-order convergence.'
-        (rf"With $\Delta\tau=0.002\,\mathrm{{MeV}}^{{-1}}$ the absolute complex bias is {bias[.002, 25]:.5f}, {bias[.002, 50]:.5f}, and "
-         rf"{bias[.002, 100]:.5f} at the three times, and half the step gives {bias[.001, 200]:.5f}."),
-        # R6-ch02-01 (2026-12-25): was '$|F(q)|^2=0.706545$ leaves normalized inelastic strength 0.293455, and the $\pm0.02$
-        # tolerance is $9\%$ of the elastic-subtracted magnitude'
-        (rf"For the triton the elastic line holds {d['elastic_weight']:.2f} of the strength, and the $\pm0.02$ "
-         rf"tolerance is ${100 * .02 / math.hypot(*end['inelastic_exact']):.0f}\%$ of the rest at the last time."),
-        rf"drifts from ${d['ground_energy']:.5f}$ to ${d['L8_energy_same_couplings']:.5f}\,$MeV between the $6^3$ and $8^3$ lattices",
-    ):
-        assert s in tex, s
+def test_text_has_no_triton_target(a, tex):
+    """R6-ch02-04 rev 2 (2026-12-25): the triton check left the chapter, and Fig. 2.3 is the 12C figure of
+    paper_tools/fig_ch02_c12_check.py. Was test_text_triton_check, which pinned the triton paragraph (909 LQ, the
+    biases 0.00205, 0.00395, 0.00731 and 0.00183, the elastic weight, the energies on 6^3 and 8^3). The triton
+    numbers stay tested against their study file in test_triton_check_numbers_the_chapter_prints."""
+    lines = [n for n, line in enumerate(tex.splitlines(), 1) if 'triton' in line.lower()]
+    assert len(lines) == 1 and 'arxiv_2111_02982' in tex.splitlines()[lines[0] - 1]      # the hardware demonstration, in the literature paragraph
+    for gone in ('909 LQ', 'occupation encoding its shot', 'ch02_triton_check', 'fig:nu_triton', '0.00731', '8.48180'):
+        assert gone not in tex, gone
+    assert r'\includegraphics[width=\textwidth]{Figures/ch02_c12_check.pdf}' in tex and r'\label{fig:nu_c12}' in tex
+    allow = a.c12_step_bias_allowance.lo
+    assert allow == 0.0073 and 0.3 < allow / m.CAMPAIGN_TOLERANCE < 0.4                  # 'about a third of the tolerance'
 
 
 @needs_tex
