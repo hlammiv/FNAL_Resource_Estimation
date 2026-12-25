@@ -1,0 +1,328 @@
+{
+ "inputs": {
+  "_note": "[central, unfavorable, favorable]. w computed (ov_ref.json), gamma2 extrapolated from computed values, gap estimated, dt extrapolated in c12_refit_study and not recomputed here. dt replaced by step_result.json of c12_step_study, everything else as in ../c12_target_study/c12_target_inputs.json",
+  "w": 8.68e-05,
+  "gamma2": [
+   0.57,
+   0.35,
+   0.74
+  ],
+  "gap": [
+   7.5,
+   4.0,
+   11.0
+  ],
+  "dt": [
+   0.005,
+   0.004,
+   0.00625
+  ]
+ },
+ "previous_dt": [
+  0.003,
+  0.002,
+  0.005
+ ],
+ "rows": {
+  "best | central": {
+   "LQ": 600,
+   "T_step": 27554.481683167993,
+   "T_shot": 18828789.917971704,
+   "T_expected": 26552852.102770343,
+   "first_d": 2.110255062231676,
+   "campaign_yr": 0.13595632183667794,
+   "filter_steps": 640,
+   "eps_l": 5.3110157602083604e-09
+  },
+  "best | unfavorable ends": {
+   "LQ": 600,
+   "T_step": 27872.135246456284,
+   "T_shot": 35507601.90530947,
+   "T_expected": 59076390.89288172,
+   "first_d": 4.737964349869842,
+   "campaign_yr": 0.30480523887432687,
+   "filter_steps": 1800,
+   "eps_l": 2.8162983314580577e-09
+  },
+  "best | favorable ends": {
+   "LQ": 600,
+   "T_step": 27357.533699487867,
+   "T_shot": 14046733.781717654,
+   "T_expected": 17357348.94811716,
+   "first_d": 1.3731693372563907,
+   "campaign_yr": 0.08853718336504089,
+   "filter_steps": 315,
+   "eps_l": 7.119092705391321e-09
+  },
+  "best | step 0.001": {
+   "LQ": 600,
+   "T_step": 28086.60304211301,
+   "T_shot": 59485027.33361979,
+   "T_expected": 72722583.88902071,
+   "first_d": 5.6740522120384504,
+   "campaign_yr": 0.3667115011261027,
+   "filter_steps": 3200,
+   "eps_l": 1.681095302169962e-09
+  },
+  "best | overlap ten times smaller": {
+   "LQ": 600,
+   "T_step": 27678.08503620429,
+   "T_shot": 23574470.31584829,
+   "T_expected": 193173224.14981228,
+   "first_d": 15.632659995548524,
+   "campaign_yr": 1.0040929655509108,
+   "filter_steps": 960,
+   "eps_l": 4.241876854928677e-09
+  },
+  "best | gap 1.1 MeV": {
+   "LQ": 600,
+   "T_step": 28158.4604489791,
+   "T_shot": 71499937.08593324,
+   "T_expected": 87253813.0683669,
+   "first_d": 7.035607334322481,
+   "campaign_yr": 0.452173006958405,
+   "filter_steps": 4364,
+   "eps_l": 1.398602629255653e-09
+  },
+  "best | step 0.001, unfavorable overlap and gap": {
+   "LQ": 600,
+   "T_step": 28342.91865443351,
+   "T_shot": 116751666.42642969,
+   "T_expected": 164417392.1721671,
+   "first_d": 13.113693883649518,
+   "campaign_yr": 0.8443566088845498,
+   "filter_steps": 7200,
+   "eps_l": 8.565188237635508e-10
+  },
+  "compact | central": {
+   "LQ": 289,
+   "T_step": 46732.23214426868,
+   "T_shot": 26172552.610575028,
+   "T_expected": 34919150.044248246,
+   "first_d": 4.2486103843672804,
+   "campaign_yr": 0.27372294259783775,
+   "filter_steps": 640,
+   "eps_l": 3.820796598937582e-09
+  },
+  "compact | unfavorable ends": {
+   "LQ": 289,
+   "T_step": 47254.86064551826,
+   "T_shot": 54442547.322682515,
+   "T_expected": 83686457.15819056,
+   "first_d": 9.471858412365565,
+   "campaign_yr": 0.6093429740242248,
+   "filter_steps": 1800,
+   "eps_l": 1.836798697300058e-09
+  },
+  "compact | favorable ends": {
+   "LQ": 289,
+   "T_step": 46404.45994355103,
+   "T_shot": 18064660.769450724,
+   "T_expected": 21652764.815729667,
+   "first_d": 2.772083900494136,
+   "campaign_yr": 0.17873769191175373,
+   "filter_steps": 315,
+   "eps_l": 5.535669962267474e-09
+  },
+  "compact | step 0.001": {
+   "LQ": 289,
+   "T_step": 47605.64357117267,
+   "T_shot": 95066229.32481211,
+   "T_expected": 113151812.68517886,
+   "first_d": 11.249268608044185,
+   "campaign_yr": 0.7270167063308184,
+   "filter_steps": 3200,
+   "eps_l": 1.0518982472559283e-09
+  },
+  "compact | overlap ten times smaller": {
+   "LQ": 289,
+   "T_step": 46936.26108958822,
+   "T_shot": 34222144.206534036,
+   "T_expected": 226360258.15646777,
+   "first_d": 31.433031672943585,
+   "campaign_yr": 2.0189549496638004,
+   "filter_steps": 960,
+   "eps_l": 2.9220845834933686e-09
+  },
+  "compact | gap 1.1 MeV": {
+   "LQ": 289,
+   "T_step": 47722.977883400614,
+   "T_shot": 115420171.3108966,
+   "T_expected": 137768678.74932954,
+   "first_d": 13.90848325749033,
+   "campaign_yr": 0.8938839952610085,
+   "filter_steps": 4364,
+   "eps_l": 8.663996844246513e-10
+  },
+  "compact | step 0.001, unfavorable overlap and gap": {
+   "LQ": 289,
+   "T_step": 48023.88894589942,
+   "T_shot": 192068105.65265167,
+   "T_expected": 262123013.5035182,
+   "first_d": 25.76778049327975,
+   "campaign_yr": 1.65910098239847,
+   "filter_steps": 7200,
+   "eps_l": 5.206486504367698e-10
+  },
+  "best, one gate per qubit and layer | central": {
+   "LQ": 600,
+   "T_step": 27554.481683167993,
+   "T_shot": 18828789.917971704,
+   "T_expected": 26552852.102770343,
+   "first_d": 6.794286212715057,
+   "campaign_yr": 0.4389179297913076,
+   "filter_steps": 640,
+   "eps_l": 5.3110157602083604e-09
+  },
+  "best, one gate per qubit and layer | unfavorable ends": {
+   "LQ": 600,
+   "T_step": 27872.135246456284,
+   "T_shot": 35507601.90530947,
+   "T_expected": 59076390.89288172,
+   "first_d": 18.289849425659025,
+   "campaign_yr": 1.1777477871775979,
+   "filter_steps": 1800,
+   "eps_l": 2.8162983314580577e-09
+  },
+  "best, one gate per qubit and layer | favorable ends": {
+   "LQ": 600,
+   "T_step": 27357.533699487867,
+   "T_shot": 14046733.781717654,
+   "T_expected": 17357348.94811716,
+   "first_d": 3.8169081641242757,
+   "campaign_yr": 0.24722577484674266,
+   "filter_steps": 315,
+   "eps_l": 7.119092705391321e-09
+  },
+  "best, one gate per qubit and layer | step 0.001": {
+   "LQ": 600,
+   "T_step": 28086.60304211301,
+   "T_shot": 59485027.33361979,
+   "T_expected": 72722583.88902071,
+   "first_d": 26.60866048921179,
+   "campaign_yr": 1.7219019014170147,
+   "filter_steps": 3200,
+   "eps_l": 1.681095302169962e-09
+  },
+  "best, one gate per qubit and layer | overlap ten times smaller": {
+   "LQ": 600,
+   "T_step": 27678.08503620429,
+   "T_shot": 23574470.31584829,
+   "T_expected": 193173224.14981228,
+   "first_d": 36.65531444380224,
+   "campaign_yr": 2.3559873306651697,
+   "filter_steps": 960,
+   "eps_l": 4.241876854928677e-09
+  },
+  "best, one gate per qubit and layer | gap 1.1 MeV": {
+   "LQ": 600,
+   "T_step": 28158.4604489791,
+   "T_shot": 71499937.08593324,
+   "T_expected": 87253813.0683669,
+   "first_d": 34.135191946991576,
+   "campaign_yr": 2.1941961931429894,
+   "filter_steps": 4364,
+   "eps_l": 1.398602629255653e-09
+  },
+  "best, one gate per qubit and layer | step 0.001, unfavorable overlap and gap": {
+   "LQ": 600,
+   "T_step": 28342.91865443351,
+   "T_shot": 116751666.42642969,
+   "T_expected": 164417392.1721671,
+   "first_d": 64.4131551170873,
+   "campaign_yr": 4.148939554164374,
+   "filter_steps": 7200,
+   "eps_l": 8.565188237635508e-10
+  },
+  "hand count | central": {
+   "LQ": 842,
+   "T_step": 92388.3995695284,
+   "T_shot": 144450086.16366267,
+   "T_expected": 214931720.36987785,
+   "first_d": 17.293355373303143,
+   "campaign_yr": 1.1118329932007585,
+   "filter_steps": 640,
+   "eps_l": 6.922806531710857e-10
+  },
+  "hand count | unfavorable ends": {
+   "LQ": 842,
+   "T_step": 93077.67349293249,
+   "T_shot": 254909125.1948389,
+   "T_expected": 460677849.34749156,
+   "first_d": 37.19859452418832,
+   "campaign_yr": 2.390240538235228,
+   "filter_steps": 1800,
+   "eps_l": 3.9229666620826284e-10
+  },
+  "hand count | favorable ends": {
+   "LQ": 842,
+   "T_step": 92125.05996486777,
+   "T_shot": 113177134.43912975,
+   "T_expected": 143947308.08468363,
+   "first_d": 11.562775198261466,
+   "campaign_yr": 0.7436068266443994,
+   "filter_steps": 315,
+   "eps_l": 8.835707008802487e-10
+  },
+  "hand count | step 0.001": {
+   "LQ": 842,
+   "T_step": 93693.75014562575,
+   "T_shot": 402247841.3664799,
+   "T_expected": 510967281.55030113,
+   "first_d": 40.70839989356524,
+   "campaign_yr": 2.621603714586887,
+   "filter_steps": 3200,
+   "eps_l": 2.486029500128306e-10
+  },
+  "hand count | overlap ten times smaller": {
+   "LQ": 842,
+   "T_step": 92607.18187408402,
+   "T_shot": 174579072.6050083,
+   "T_expected": 1726562575.8509579,
+   "first_d": 139.9731695883713,
+   "campaign_yr": 8.987845486148125,
+   "filter_steps": 960,
+   "eps_l": 5.728063421797053e-10
+  },
+  "hand count | gap 1.1 MeV": {
+   "LQ": 842,
+   "T_step": 93997.2121540276,
+   "T_shot": 498132437.18707454,
+   "T_expected": 624036517.1451445,
+   "first_d": 50.49262869635083,
+   "campaign_yr": 3.2432447074936666,
+   "filter_steps": 4364,
+   "eps_l": 2.007498258188009e-10
+  },
+  "hand count | step 0.001, unfavorable overlap and gap": {
+   "LQ": 842,
+   "T_step": 94667.91785879918,
+   "T_shot": 785771416.1796426,
+   "T_expected": 1157063098.4993787,
+   "first_d": 93.13596419101418,
+   "campaign_yr": 5.987522817813974,
+   "filter_steps": 7200,
+   "eps_l": 1.272634737544819e-10
+  },
+  "best | central, unfavorable step only": {
+   "LQ": 600,
+   "T_step": 27625.418138303005,
+   "T_shot": 21343276.230380174,
+   "T_expected": 29408743.17624014,
+   "first_d": 2.3307066006434027,
+   "campaign_yr": 0.15025441524665387,
+   "filter_steps": 800,
+   "eps_l": 4.685316299175254e-09
+  },
+  "best | central, favorable step only": {
+   "LQ": 600,
+   "T_step": 27485.027575635228,
+   "T_shot": 16822258.51580815,
+   "T_expected": 24273745.42102443,
+   "first_d": 1.93432386136454,
+   "campaign_yr": 0.12456491339340425,
+   "filter_steps": 512,
+   "eps_l": 5.944505008410635e-09
+  }
+ }
+}
