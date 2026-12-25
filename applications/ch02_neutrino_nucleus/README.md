@@ -39,6 +39,7 @@ Study folders of the 2033 target, each with its own README:
 | `c12_target_study/` | the frozen Hamiltonian (`hamiltonian.json`), fixed-node energies, the gap, the overlap and the weight of the reference (`c12_target_inputs.json`) |
 | `c12_circuit/` | the layers built as gate lists and tested, the shot counted from them (`c12_circuit_counts_target.json`), and the split of its layers into T layers and measurement layers (`c12_layer_split_target.json`) |
 | `c12_step_study/` | the product-formula step with the frozen Hamiltonian: exact biases for A = 3 to 10, fixed-node inputs and the estimate for 12C, the static and elastic strength of 12C, and the count rerun at the proposed step (`step_result.json`, `counts_step.json`). Not yet adopted by the model |
+| `c12_momentum_study/` | the 12C charge signal against the lattice momentum (static, elastic and inelastic strength at 111 to 443 MeV), and the step at the higher momenta (`momentum_result.json`). Not yet adopted by the model |
 | `c12_refit_study/`, `c12_2033_study/`, `first_quantized_scoping/` | the earlier steps: refit of the couplings, step extrapolation from A = 3 and 4, and the first-quantized scoping with the rodeo filter |
 | `2033_model_study/` | the triton record: construction, exact correlators, layer schedule |
 
