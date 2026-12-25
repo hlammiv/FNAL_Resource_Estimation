@@ -902,7 +902,7 @@ def test_text_model_and_comparison(a, r33, tex):
         # '$D_T=2.1\times10^{6}$ and $F^*=12$', which were D_T + D_M and N_T over that sum (test_c12_depth)
         (rf"A layer schedule of the 2033 shot gives $D_T={sci(i['t_depth_per_shot'][0])}$ and $F^*={i['f_star'][0]:.0f}$ for the deepest circuit, "
          r"so its shots are limited by the T-count."),
-        rf"If each qubit enters only one non-Clifford gate per layer, the campaign takes ${i['wall_campaign_one_gate_per_qubit_s'] / YEAR:.2f}\,$yr.",   # MD1223-97-5 (2026-12-25): new sentence. MD1223-98-1: was '$0.66\,$yr'
+        rf"With only one non-Clifford gate per qubit per layer, the campaign instead takes ${i['wall_campaign_one_gate_per_qubit_s'] / YEAR:.2f}\,$yr.",   # MD1223-97-5 (2026-12-25): new sentence. MD1223-98-1: was '$0.66\,$yr'
         r"The potential and kinetic layers are built as gate lists, but the 600-qubit shot is not compiled as one circuit, and neither Clifford routing nor a factory schedule is counted.",
     ):
         assert s in tex, s
