@@ -746,8 +746,8 @@ def test_c12_depth(a, r33):
     the wall rule uses D_T + D_M). MD1223-98-1 (2026-12-25), step 0.004: D_T = 1.3e6, D_M = 4.3e5 and F* = 17. Was
     D_T = 1,600,502, D_M = 503,035 and F* = 16.0 at step 0.003.
 
-    The sentence 'A layer schedule of the 2033 shot gives $D_T=1.3\\times10^{6}$ and $F^*=17$ for the deepest circuit'
-    is pinned in test_text_model_and_comparison. Until MD1223-98-1 the chapter printed 2.1e6 and 12, which were
+    The sentence 'A layer schedule in which gates that only read a qubit share a layer gives $D_T=1.3\\times10^{6}$ and
+    $F^*=17$' is pinned in test_text_model_and_comparison. Until MD1223-98-1 the chapter printed 2.1e6 and 12, which were
     D_T + D_M and N_T over that sum, and the sentence was left without a pin. The sum and its ratio stay here."""
     i = r33.intermediates
     d_t, d_m = i['t_depth_per_shot'][0], i['meas_layers_per_shot']
@@ -863,7 +863,7 @@ def test_text_tally_table_and_step(r33, tex):
          rf"{k['ands']} ANDs, {k['rotations']} rotations, and {k['fixed_T']} T: ${sci(i['T_step'])}$ T}}"),
         rf"Register: {i['position_qubits']} position, {i['workspace_qubits']} workspace, synthesis, and Hadamard: \textbf{{{r33.lq[0]} LQ}}}}",
         r"The layers are counted from gate lists. The insertions are estimated, and the complete shot is not compiled as one circuit.",
-        r"which is exact with 11 T",
+        r"and each three-bit Fourier transform is exact with 11 T",   # R7-ch02-10 (2026-12-25): was 'which is exact with 11 T'
         rf"has weight ${sci(i['reference_weight'])}$, which {i['amplification_rounds']} rounds of amplitude amplification~\cite{{arxiv_quant-ph_0005055}} raise to one",   # R6-ch02-14: cite added
         rf"The filter succeeds with probability ${i['overlap2'][0]}$ (${i['overlap2'][1]}$--${i['overlap2'][2]}$)",   # R6-ch02-05: was 'which we estimate at'
         rf"which we estimate at ${i['gap_mev'][0]}\,$MeV (${i['gap_mev'][1]:.0f}$--${i['gap_mev'][2]:.0f}$)",
@@ -897,7 +897,7 @@ def test_text_tally_table_and_step(r33, tex):
          r"We have not computed $|C|$ at the three times."),
         # MD1223-98-1 (2026-12-25): was 'All three are estimates or extrapolations, and they set the filter, which is $60\%$ of the shot.'
         rf"All three are estimates for $^{{12}}$C, and they set the filter, which is ${100 * i['share_filter']:.0f}\%$ of the shot.",
-        r"No exact $^{12}$C correlator exists on $8^3$, and its strength is a fixed-node estimate.",   # was 'and its elastic part is not computed'
+        r"\item Validation and volume. The $^{12}$C strength is a fixed-node estimate.",   # R7-ch02-10 (2026-12-25): was "No exact $^{12}$C correlator exists on $8^3$, and its strength is ...", a repeat of the baseline.   # was 'and its elastic part is not computed'
     ):
         assert s in tex, s
     assert 0.02 == m.CAMPAIGN_TOLERANCE and r"the $\pm0.02$ tolerance" in tex
@@ -914,7 +914,8 @@ def test_text_model_and_comparison(a, r33, tex):
         r"\item Measure the same components for a $^{12}$C charge correlator on an $8^3$ lattice, with a first result at $\tau=0.10\,\mathrm{MeV}^{-1}$ and a three-time campaign, both to $\pm0.02$ (2033 target).",   # MD1223-97-1 (2026-12-25): was the fully mobile triton on $6^3$. R6-ch02-02 (2026-12-25): was 'to $\pm0.05$ and a three-time campaign at $\pm0.02$ (2033 target).'
         (rf"the two longest circuits need ${sci(i28['study_T_per_shot'], 2).replace('{4}', '4')}$ and ${sci(i['study_T_per_shot'])}$ T. These are "
          rf"{i28['study_over_report']:.1f} and {i['study_over_report']:.1f} times the counts below."),   # MD1223-97-2 (2026-12-25): was '$6.91\times10^4$ and $7.23\times10^{8}$ T. These are 2.5 and 3.5 times'. MD1223-98-1: was '$4.0\times10^{7}$' and '1.6 times'
-        rf"nine position qubits per nucleon, {i['position_qubits']} in all, where the occupation encoding would need {i['occupation_encoding_qubits']:,}",
+        # R7-ch02-10 (2026-12-25): was 'nine position qubits per nucleon, 108 in all, where ...'
+        rf"Each nucleon has nine position qubits, {i['position_qubits']} in all, where the occupation encoding would need {i['occupation_encoding_qubits']:,}.",
         rf"$a={m.A_FM}\,$fm and $t={k['t']}\,$MeV",
         rf"with density $\rho$, $c_2={k['c2']}\,$MeV, $c_3={k['c3']}\,$MeV, $s={k['s']}$, and $s_3={k['s3']}$",
         (rf"The fixed-node~\cite{{arxiv_cond-mat_9412037}} energy is ${i['c12_energy_mev']:.1f}({10 * i['c12_energy_error_mev']:.0f})\,$MeV, "
@@ -932,8 +933,10 @@ def test_text_model_and_comparison(a, r33, tex):
         r"Cross-checks & fixed-node Monte Carlo energy and static strength of $^{12}$C; the same circuits with $A\le4$ against exact results\\",
         # MD1223-98-1 (2026-12-25): pinned since the chapter prints D_T and N_T / D_T. Was not pinned: the chapter printed
         # '$D_T=2.1\times10^{6}$ and $F^*=12$', which were D_T + D_M and N_T over that sum (test_c12_depth)
-        (rf"A layer schedule of the 2033 shot gives $D_T={sci(i['t_depth_per_shot'][0])}$ and $F^*={i['f_star'][0]:.0f}$ for the deepest circuit, "
-         r"so its shots are limited by the T-count."),
+        # R7-ch02-10 (2026-12-25): was 'A layer schedule of the 2033 shot gives ... for the deepest circuit'. The clause on gates
+        # that only read a qubit is the fan-out convention of c12_circuit/README.md
+        (rf"A layer schedule in which gates that only read a qubit share a layer gives $D_T={sci(i['t_depth_per_shot'][0])}$ and "
+         rf"$F^*={i['f_star'][0]:.0f}$ (Ch.~\ref{{ch:overview}}) for the deepest 2033 circuit, so its shots are limited by the T-count."),
         rf"With only one non-Clifford gate per qubit per layer, the campaign instead takes ${i['wall_campaign_one_gate_per_qubit_s'] / YEAR:.2f}\,$yr.",   # MD1223-97-5 (2026-12-25): new sentence. MD1223-98-1: was '$0.66\,$yr'
         r"The potential and kinetic layers are built as gate lists, but the 600-qubit shot is not compiled as one circuit, and neither Clifford routing nor a factory schedule is counted.",
     ):
