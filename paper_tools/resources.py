@@ -58,6 +58,10 @@ def _load():
     for r in rows:
         d = dict(_DEFAULTS)
         d.update(r)
+        # A row the chapter does not print (reconciled false in the dataset) is a model record and is not
+        # drawn. The raw row is tested, since _DEFAULTS sets the field as well (card R8-ch01-01).
+        if r.get("reconciled") is False:
+            continue
         d["lq"] = tuple(d["lq"])
         d["t"] = tuple(d["t"])
         # The figure draws `codesign` rows in the beyond-RFI band (>= 1e12 T).
