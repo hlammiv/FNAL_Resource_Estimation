@@ -871,7 +871,7 @@ def test_text_2033_target_box(r33, tex):
 
 
 @needs_tex
-def test_text_tally_table_and_step(r33, tex):
+def test_text_tally_table_and_step(a, r33, tex):
     i = r33.intermediates
     v, k = (dict(f.value) for f in (m.Assumptions().c12_potential_layer, m.Assumptions().c12_kinetic_layer))
     for s in (   # MD1223-97-3 (2026-12-25): was the triton table 'tau, evolution steps, T, absolute complex bias'
@@ -919,7 +919,9 @@ def test_text_tally_table_and_step(r33, tex):
         # R6-ch02-02 (2026-12-25): was 'of the signal in the campaign and $27\%$ in the first result.' The first result holds the
         # campaign tolerance, so one percentage is left
         (rf"For $^{{12}}$C our fixed-node Monte Carlo gives a static strength of {i['static_strength']:.3f} (0.170--{i['inelastic_strength_range'][1]:.3f}), "
-         rf"close to the $1/6$ of uncorrelated protons, and no elastic line above {i['elastic_strength_limit']:.3f}. Thus $|C(\tau)|\lesssim{i['inelastic_strength_range'][1]:.2f}$. "
+         rf"close to the $1/6$ of uncorrelated protons, and no elastic line above {i['elastic_strength_limit']:.3f}. Thus $|C(\tau)|\lesssim{i['inelastic_strength_range'][1]:.2f}$, "
+         # R9-ch02-03 (a) (2026-12-28): the fault shrink against the tolerance, was 'Thus $|C(\tau)|\lesssim0.19$.'
+         rf"and at {a.fault_budget.lo:g} expected faults the shrink of $C$ is at most {i['fault_shrink_at_budget']:.3f}, within the tolerance. "
          # R7-ch02-01 (a) (2026-12-25): was 'Thus $|C(\tau)|\le0.19$, and the tolerance is at least $11\%$ of the signal. We have
          # not computed $|C|$ at the three times.' The floor, the fitted range and the two ratios are records of c12_signal_study,
          # tested in test_c12_step_and_signal_records_are_the_study_files. The card printed 'from a fifth': the largest fitted
@@ -933,6 +935,9 @@ def test_text_tally_table_and_step(r33, tex):
     ):
         assert s in tex, s
     assert 0.02 == m.CAMPAIGN_TOLERANCE and r"the $\pm0.02$ tolerance" in tex
+    # R9-ch02-03: 'at most 0.019, within the tolerance'
+    assert i['fault_shrink_at_budget'] == a.fault_budget.lo * i['inelastic_strength_range'][1] < m.CAMPAIGN_TOLERANCE
+    assert f"{i['fault_shrink_at_budget']:.3f}" == '0.019'
     assert round(1 / i['static_strength']) == 5 and i['signal_floor_first_time'] >= 0.07   # 'five times smaller', '$|C|\ge0.07$'
     assert r"with 10, 25, and 50 evolution steps" in tex and i['steps'] == (10, 25, 50)   # R7-ch02-02 (2026-12-25): was '13, 25, and 50'
     assert r"we call $C$ the \emph{charge correlator}, $C(0)$ the \emph{static strength}" in tex   # R7-ch02-01: the definition

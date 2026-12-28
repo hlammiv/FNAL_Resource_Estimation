@@ -657,6 +657,9 @@ def _model_2033(a):
         elastic_strength_limit=a.c12_elastic_limit.lo,inelastic_strength=a.c12_inelastic_strength.lo,
         inelastic_strength_range=a.c12_inelastic_strength_ends.value,
         tolerance_over_inelastic_strength=CAMPAIGN_TOLERANCE/a.c12_inelastic_strength.lo,
+        # card R9-ch02-03 (2026-12-28): a fault that randomizes the Hadamard qubit shrinks C by the expected faults
+        # per shot, fault_budget = 0.1. With |C| at most the upper end of the strength this is the printed 0.019
+        fault_shrink_at_budget=a.fault_budget.lo*a.c12_inelastic_strength_ends.value[1],
         # records of c12_signal_study (card R7-ch02-01): the signal at the measured times
         signal_floor_first_time=a.c12_signal_floor.lo,signal_fitted_range=a.c12_signal_fitted_range.value,
         tolerance_over_fitted_signal=tuple(CAMPAIGN_TOLERANCE/x for x in reversed(a.c12_signal_fitted_range.value)),
