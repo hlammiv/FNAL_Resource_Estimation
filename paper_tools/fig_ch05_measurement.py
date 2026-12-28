@@ -3,8 +3,8 @@
 
 Normalized C_{k_min}(t) for the planning decay band tau = 1/k (fast end, T = 300 MeV) to 1/(2 pi T) (slow end,
 T = 225 MeV), the two fit points at Gamma t = 0.5 and 1.8 on each edge (rounded up onto the Delta t = 0.01 fm/c grid,
-with the first result's relative errors), the dropped early transient Gamma t < 0.5, the hydrodynamic decay time the
-chapter says has no basis at this k, and the free-streaming correlator 3 (sin kt - kt cos kt) / (kt)^3, which reaches
+with the first result's relative errors), the dropped early transient Gamma t < 0.5, the hydrodynamic decay time, which
+has no basis at this k (the chapter said so until 2026-12-23), and the free-streaming correlator 3 (sin kt - kt cos kt) / (kt)^3, which reaches
 1/e only at kt = 2.9. Every number is read from the model; the asserts pin the values the chapter prints.
 """
 import numpy as np

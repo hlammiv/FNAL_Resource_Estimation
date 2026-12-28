@@ -1,5 +1,7 @@
 # 12C on 8^3: the charge signal against the lattice momentum
 
+Note of 2026-12-28, after this study: on 2026-12-25 (card MD1223-98-1) the model adopted the insertion at three units of lattice momentum (332 MeV) and the step 0.004 MeV^-1 (0.003 to 0.005) from this study, because exact 3H is outside the allowance at 0.005 and every exact case is inside at 0.004. The count at that step is 2.13e7 T per shot (`../c12_circuit/c12_circuit_counts_target.json`, `table.best.central.T_shot`). The statements below that 0.005 (0.004 to 0.00625) holds and that the step is not changed refer to the 12C estimate alone, and the 1.9e7 T per shot of section 6 is the count at 0.005.
+
 ## Answer
 
 At q = 2 pi/(8a) = 111 MeV the 12C charge signal is the elastic line. The inelastic part is 0.017 (0.006 to 0.036), the size of the campaign

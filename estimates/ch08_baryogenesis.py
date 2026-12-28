@@ -5,7 +5,10 @@ The chapter's cost model is Eqs. (Nq_baryo)-(Nshot_baryo), app05:81-83:
 
     N_q      = V [ log2 N_phi + 2 N_f ] + N_anc
     N_gate   = N_Trot * V * c_T(N_phi, N_f)          per shot
-    N_shot   = max( N_rare, C_est eps_C^-2 m_max^-1 N_bin )   (depth-capped MLAE; Heisenberg floor eps_C^-1 N_bin)
+    N_nucl   ~ (1.8-6)e4 shots per time;  N_A ~ eps_C^-2 p0^-2 m_max^-1 N_bin ~ 5.4e4 queries   (depth-capped MLAE;
+               the two counts add in machine time; Heisenberg floor eps_C^-1 N_bin)
+On 2026-10-06 the third line read N_shot = max( N_rare, C_est eps_C^-2 m_max^-1 N_bin ) with N_rare ~ 1e3-1e4. The
+chapter has printed N_nucl since 2026-11-05 at the latest. n_rare_range keeps the old range as a record.
 
 ESTIMATOR CONSTANT (R16 author ruling; R15 derivation kept). C_est = 1, every circuit at m_max = 33. The authors
 adopt |A_R| < sin(pi/66) = 0.048 as the branch prior for the Delta n arm (R16, 'that value sounds fine'); the
@@ -28,6 +31,10 @@ at equal variance the query count is C_LIS/(eps_C^2 m_max), C_LIS = m_max sum m 
 = 1.45714 (EIS 1, 3, 5, 9, 17, 33: 1.5020). Circuits rise 2.83x (r14 quotes circuit ratios for Ch. 3).
 
 c_T IS DERIVED HERE (R12, item 14; app05:85). It was a stated undecomposed total (5e2 / 1e3 / +5e2).
+Every T count in this block (the QFT, the totals per site-step, the R13 iteration and the instance table) is at 7 T
+per Toffoli, the convention until 2026-12-20. At 4 T per AND a controlled-T is 5 T, a 4-qubit QFT is 23 T + 1
+rotation, the scalar is 55 rotations + 46 T per site-step at N_phi = 16 (28 + 22 at N_phi = 8) and the 2033
+site-step is 87 rotations + 62 T (RULING 2026-12-20, 4-T AND, below).
 Per site per Trotter step, n_q = log2 N_phi qubits on the centered field-amplitude grid, phi linear in Z
 (arxiv_2210_07985 Eq. phiqub, main.tex:341-346; arxiv_2108_10793 half-integer sampling, bosons.tex:2318):
 
@@ -73,7 +80,8 @@ Per site per Trotter step, n_q = log2 N_phi qubits on the centered field-amplitu
 
   pricing (report rules): T per rotation = 1.15 log2(1/eps_rot) + 9.2 (common.t_per_rotation "rus"), with
   eps_rot = sqrt(1e-2 / N_rot) and N_rot the synthesized rotations in ONE circuit of that instance
-  (common.eps_rot_for, R-TOL); Toffoli = 7 T (R5); c_T = n_rot t_rot + n_T. So c_T differs between
+  (common.eps_rot_for, R-TOL); a Toffoli is a 4-T AND since the ruling of 2026-12-20 (was 7 T, R5; the 2033 S_0
+  reflection stays at 7 T); c_T = n_rot t_rot + n_T. So c_T differs between
   instances of the same Hamiltonian through t_rot.
 
   2033 deepest-circuit budget (R13 author ruling): the depth-capped MLAE schedule runs circuits of up to
@@ -83,7 +91,8 @@ Per site per Trotter step, n_q = log2 N_phi qubits on the centered field-amplitu
   circuit's own budget): m = 1 -> T 2.6555e7 -> m 37 -> T 2.9683e7 -> m 33 -> T 2.9583e7 -> m 33 (fixed).
   Every start m in [28, 39] maps to 33 and every m <= 27 maps to 34, which maps to 33: the fixed point is unique.
 
-  Instances (site-steps, N_rot, eps_rot, t_rot, c_T, raw T):
+  Instances at 7 T per Toffoli, the values until 2026-12-20 (site-steps, N_rot, eps_rot, t_rot, c_T, raw T). The
+  values at 4 T per AND are in applications/ch08_baryogenesis/README.md, section 4.3:
     2028 6^2 N_phi=16 scalar      720,   39600, 5.03e-4, 21.802, 1263.1, 9.095e5 (20 steps; at 12 steps 432, 23760, 5.356e5)
     8^2 N_phi=8 family            768,   21504, 6.82e-4, 21.296,  624.3, 4.794e5; /3.3 = 1.453e5 (ruling 2026-12-19)
     8^2 N_phi=4 family            768,    9216, 1.04e-3, 20.593,  253.1, 1.944e5; /3.3 = 5.89e4 (superseded 2026-12-19)
@@ -96,8 +105,8 @@ Per site per Trotter step, n_q = log2 N_phi qubits on the centered field-amplitu
 INPUTS AND SOURCES
   V_2028 = 36 (6^2), N_phi = 16 -> 4 qubits/site, N_f = 0, N_anc = 30      app05:122-127
   N_Trot(2028) = 20 steps of dt = 0.1/m_phi to t = 2/m_phi (ruling 2026-10-11, was 12 to 1.2/m_phi)  app05:59, 97
-  c_T reduction 3.3x: since RV1118-8d (H. Lamm 2026-11-18) NOT applied to the 2028 headline (9.1e5, unreduced); the
-    reduced 2.8e5 is quoted only in the Algorithm development list. Origin (traced 2026-11-18): set 2026-08-07, when the
+  c_T reduction 3.3x: since RV1118-8d (H. Lamm 2026-11-18) NOT applied to the 2028 headline (9.0e5, unreduced; 9.1e5
+    at 7 T until 2026-12-20); the reduced 2.7e5 (2.8e5 at 7 T) is quoted only in the Algorithm development list. Origin (traced 2026-11-18): set 2026-08-07, when the
     benchmark moved to 6^2, N_phi = 16, as '4.3e5 raw, landing at 1.3e5 with the 3-4x kappa reduction the
     algorithm-development section already promises' (that section then gave only routes and a factor ~2 for the
     fermion variant); 3.3 = 4.3e5/1.3e5 was fixed as the exact factor 2026-09-29/30 (R4). No paper or calculation supplies it.
@@ -105,12 +114,15 @@ INPUTS AND SOURCES
     (R11); applies to every sector (R11 ch08-2e5-with-fermions A); not banked in 2033 (R11 A)
   V_2033 = 120 (15x8), N_f = 2, 2-component spinor, N_anc = 40 (30 bath + 10 workspace)  app05:156-164, 95
   N_Trot(2033) = t_max/dt = (10/m_phi)/(0.1/m_phi) = 100                     app05:82
-  eps_C = 1e-3, N_bin = 100, m_max = floor(1e9/T_base) = 33 (fixed point), C_est/(eps_C^2 m_max) = 3.0e4/bin, C_est = 1 (R16)  app05:83, 88-89, 166-168
+  eps_C = 3e-3 (since 2026-10-12, was 1e-3), N_bin = 7 (since 2026-11-09, was 100, then 8), m_max = 33, the deepest
+    circuit that fits 1e9 T, C_est/(p0^2 eps_C^2 m_max) = 7.8e3 queries per bin and 5.4e4 over the 7 bins, C_est = 1
+    (R16). Was 3.0e4 per bin at eps_C = 1e-3 and unit flag contrast  app05:83, 88-89, 166-168
   2033 hard-op envelope 1e9, 2028 cap 1e5 (DOE RFI)
   t_gate_s = 1 us per T; shot_overhead_s = 0.1 ms (register init, final readout, decode; R17 g_rate)  app05:130, 151
     E27 (r23): one machine everywhere; no machine count is formed. R25 tiers and walls: see the wall-time section below.
   fault budget 0.1 expected faults per shot (R3)                             app05:131, 167
-  interim variant: 4^2, N_phi=4, N_f=2 -> 96 system + 17 workspace = 113, printed ~115  app05:176-177
+  interim variant (a record: the chapter dropped it on 2026-10-08): 4^2, N_phi=4, N_f=2 -> 96 system + 17 workspace
+    = 113, then printed ~115  app05:176-177
   The 2028 run drops the fermion arm for resolution (N_phi=4 cannot resolve the biased well; the fermion
   arm enters at N_phi=16, 288 system qubits at 6^2, and waits for 2033); the T numbers are facts, not
   the reason (R11b gap-logic; R12 light touch, app05:91, 181).
@@ -125,7 +137,8 @@ R17 (e) CHECK: the Fermion_Primitives (FP, arxiv_2612_19261) hop prices gauge-co
   16 T because at r = 1 the hop is rank one with the same vector at both ends, so one pi/4 Givens per site per
   direction (in and out) serves every link of that direction. At FP's count c_T(2033) would rise by 16 T
   (0.6%). Nothing moves.
-  Gibbs-state prep (2033), adiabatic ramp (2028), the Lindblad dissipator and the basin projector: carried
+  Gibbs-state prep (2033), the diabatic ramp along the metastable branch (2028; the chapter said 'adiabatic ramp'
+  until 2026-11-09), the Lindblad dissipator and the basin projector: carried
   at 0 T, UNSOURCED. Boundary conditions: c_T counts d = 2 links per site (periodic); open boundaries
   remove at most 1/L of the links (e.g. 8 of 240 on the 15x8 cylinder), not taken.
   MLAE queries/bin and m_max cited to arxiv_1904_10246, arxiv_2012_03348; C_est = 1 rests on the author-adopted
@@ -200,24 +213,26 @@ OPEN ITEMS B2 / B5 / G4 (2026-10-05; responses/ch08.md 'Open items'; scratch scr
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial (E27).
   Rulings R1/R2 (H. Lamm 2026-10-02) and the shot audit: Gamma/V is the slope of ln P_FV, so every nucleation
-  point measures P_FV at two times, t/3 and t, with 3x the printed single-time count at each (2028: 1.5e4 at 4 and
-  12 steps; 2033: 3e4 at 33 and 100 steps). Each circuit is priced at its own depth.
+  point measures P_FV at two times. 2033: t/3 and t, 33 and 100 steps, 3e4 shots at each, 3x the single-time count.
+  2028 since the ruling of 2026-10-11: t/2 and t, 10 and 20 steps, 1.8e4 shots at each, 6x the single-time count
+  (was 1.5e4 at 4 and 12 steps). Each circuit is priced at its own depth.
   T-depth per shot. 2028: 28,779-30,929 for the 20-step shot, the re-derived range with 30 and 29 rotations in
   flight (ruling 2026-12-22 below. Was factory.json ch08, banked 5.4e3-7.0e3 at 12 steps, 29,700-38,500 at 20
   steps unreduced, F* 23-30). 2033 per base circuit, from factory.json:
   7.2e5 (A = 40, the 30 bath ancillas borrowed during the closed scattering segments) to 2.87e6 (A = 10 workspace).
   F* = N_T / D_T: 2028 29-31, 2033 10.3-41. Both >= 10, so the 10-factory baseline wall stands.
   First-result Delta-n circuits carry the ~7-qubit packet label, which leaves A = 3 workspace qubits:
-  t_depth_2033_first 8.7e5 (A = 33, bath borrowed; F* 34, as the chapter states) to 9.6e6 (A = 3; F* 3.1, the
-  first result depth-bound at ~1.7 yr instead of ~0.58 yr).
+  t_depth_2033_first 8.7e5 (A = 33, bath borrowed; F* 34) to 9.6e6 (A = 3; F* 3.1, the
+  first result depth-bound at 0.115 yr instead of 0.103 yr; ~1.7 yr instead of ~0.58 yr at the earlier S_int = 1e-3).
   Mixed-depth runs enter depth_exports as full-circuit equivalents, shots x T_i / T_headline (depth scales with
   T under the ancilla-bound schedule); the walls themselves are summed circuit by circuit.
-  2028 (one tier): one parameter point, slope to 20% -> wall_campaign_s ~54 min; wall_first_result_s = None.
+  2028 (one tier): one parameter point, slope to 20% -> wall_campaign_s 2.40e4 s = 6.7 h (was ~54 min with 1.5e4
+  shots at 4 and 12 steps and the assumed 3.3x reduction); wall_first_result_s = None.
   2033 first result: 3-sigma detection of Delta n at T_c and 0.9 T_c (9/(p0^2 S_int^2 m_top) = 2.6e3 queries per
   point at S_int = 1.6e-2; 1.5e3 at the 800-site 2.1e-2, 2.73e5 at the earlier 1e-3) plus the slope at both temperatures
   -> wall_first_result_s ~38 d (records: ~37 d at 2.1e-2, ~0.58 yr at 1e-3).
   2033 campaign: 10 Delta-n points at +-3e-3 per bin over 7 bins (5.4e4 queries each) plus the slope at the
-  same 10 temperatures at one Delta theta_C (ruling 2026-11-12, card RF3-ch8-M3) -> wall_campaign_s 0.85 yr (records: 3.8 yr
+  same 10 temperatures at one Delta theta_C (ruling 2026-11-12, card RF3-ch8-M3) -> wall_campaign_s 0.84 yr (records: 0.85 yr at 7 T per Toffoli, 3.8 yr
   with the 100-point (T, Delta theta_C) scan, 2026-11-09, 7 bins; 3.9 yr at 8 bins since eps_c = 3e-3 on 2026-10-12, 32 yr at
   100 bins, 8.6 yr at 8 bins and eps_c = 1e-3); the scan plus the first result 0.33 yr (was 3.3).
 RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (H. Lamm. Circuit: circuits/ch08_scalar_bubble, its README sections 7 and 10)
@@ -487,11 +502,20 @@ class Assumptions:
                                 "ln P_FV decrement there, delta = 1/(N eps^2) = 5e-3, from which the slope shots follow")
     decrement_ref_time_2028: Tagged = Assumed(1.2, "time (1/m_phi) at which shots_2028 set the decrement; in the exponential "
                                               "regime the decrement grows linearly with t", "derived here 2026-10-11")
-    n_rare_range: Tagged = Stated((1e3, 1e4), f"{TEX}:83", "N_rare ~ 1e3-1e4 in Eq. Nshot_baryo")
+    n_rare_range: Tagged = Stated((1e3, 1e4), f"{TEX}:83 on 2026-10-06 (record; no longer printed)",
+                                  "RECORD: 'N_rare ~ 1e3-1e4', the rare-event term of Eq. Nshot_baryo on 2026-10-06. The "
+                                  "single-time count shots_2028 lies in it (shots_within_n_rare_range). The equation now "
+                                  "prints 'N_nucl ~ (1.8-6)e4 shots per time', the two-time slope counts: 1.8e4 in 2028 "
+                                  "(slope_shots_per_time), 3.0e4 and 5.9e4 in 2033 (nucleation_shots_per_time, "
+                                  "nucleation_shots_per_time_0p9tc)")
     shots_nucleation_2033: Tagged = Stated(1e4, f"{TEX}:169", "nucleation arm '1e4 shots' per grid point")
-    eps_c: Tagged = Stated(3e-3, f"{TEX}:63,115", "target precision on the per-bin asymmetry: a tenth of the comparator's "
-                                                   "typical bin (|A_R| 0.03-0.05; author decision 2026-10-12, option 2; was "
-                                                   "1e-3, the size the asymmetry itself was then estimated at)")
+    eps_c: Tagged = Stated(3e-3, f"{TEX}:63,115", "target precision on the per-bin asymmetry: 'a ninth of the largest "
+                                                   "15-site bin', the largest per-bin |A_R| on the 15-site axis at t_max, 0.027 "
+                                                   "(sint/sint15_results.json, max_abs_A of the reference run; 0.027/0.003 = "
+                                                   "8.9). Until 2026-12-21 the chapter called it a tenth of the comparator's "
+                                                   "typical bin (|A_R| 0.03-0.05 on the 800-site chain; author decision "
+                                                   "2026-10-12, option 2; was 1e-3, the size the asymmetry itself was then "
+                                                   "estimated at)")
     n_bin: Tagged = Stated(7, f"{TEX}:63,115", "'the 7 bins the 15-site axis resolves': floor(15/2) incident |k_z| > 0, "
                            "k_z = 2 pi n/15, n = 1..7, the bins sint/scatter.py samples (referee SR-ch8-1, 2026-11-09; was 8 = "
                            "floor(15/2) + 1, which counted k_z = 0, a mode with v_g = 0 that is not an incident packet; ruling "
@@ -749,7 +773,7 @@ class Assumptions:
                                                         "derived from the slab saddle at 0.9 T_c (0.499)",
                                                         "assumed 2026-11-20")
 
-    # ---- interim variant (printed echoes) ------------------------------------------
+    # ---- interim variant (records: printed until 2026-10-08) -----------------------
     t_interim_quoted: Tagged = Stated(1.4e5, f"{TEX}:178,181", "'~1.4e5 T raw (c_T ~ 7.5e2: 2.5e2 + 5.0e2, x 16 x 12)'")
     gap_interim_quoted: Tagged = Stated(1.4, f"{TEX}:178,181", "'~1.4x above the 2028 hard-op cap'")
     t_interim_banked_quoted: Tagged = Stated(4.4e4, f"{TEX}:181", "'brings it to ~4.4e4 if applied to every sector'")
@@ -1209,11 +1233,15 @@ def _model_2028(a: Assumptions) -> Result:
 
     breakdown = p["primitives"] + (
         Primitive("adiabatic_state_prep", 1, 0.0, CircuitStatus.UNSOURCED, f"{TEX}:65,107,123",
-                  "adiabatic ramp to the false vacuum; not priced in the chapter"),
+                  "diabatic ramp along the metastable branch to the false vacuum (arxiv_2505_09607); not counted in "
+                  "the chapter. The key keeps the name from before 2026-11-09, when the chapter said adiabatic ramp"),
         Primitive("basin_projector_and_readout", 1, 0.0, CircuitStatus.UNSOURCED, f"{TEX}:127",
                   "metastable-basin projector; direct-sampling readout; not priced"),
     )
     eps_l = eps_l_required(t_point, float(a.fault_budget_per_shot.lo))   # 1.1e-7 (3.6e-7 at the reduced count)
+    # record 2026-12-28: the 2028 benchmark prints 'faults outnumber decays twelvefold'. The expected faults per shot
+    # over the ln P_FV decrement at the late time, the decay probability of one shot: 0.1 / 8.33e-3 = 12.0
+    faults_over_decays = float(a.fault_budget_per_shot.lo) / delta_late
     inter = {
         "qubits_per_site": qps, "system_qubits": system, "n_anc": int(a.n_anc_2028.lo), "lq": lq,
         "rot_per_site_step": p["n_rot_site_step"],            # 55
@@ -1231,6 +1259,7 @@ def _model_2028(a: Assumptions) -> Result:
         "t_over_cap_range": (banked[0] / cap, banked[1] / cap),
         "rotation_share_of_c_t": p["rot_scalar"] * p["t_rot"] / c_t,
         "epsilon_l_required": eps_l, "epsilon_l_quoted": float(a.eps_l_2028_quoted.lo),
+        "faults_over_decays": faults_over_decays,             # 12.0, 'faults outnumber decays twelvefold'
         "n_trot": n_trot, "t_window_over_mphi": t_window,
         "t_window_within_prose": _within(t_window, a.t_window_2028),
         "n_trot_from_prose_window": steps_from_window,
@@ -1337,15 +1366,21 @@ def _model_2028(a: Assumptions) -> Result:
         "wall_campaign_s": slope_wall_react_s,              # = slope_wall_s: F* > 10 with the measurement layers
     }
     notes = (
-        f"c_T derived here: 55 R_Z + 64 T per site-step for the N_phi=16 scalar; N_rot = 55 x 432 = "
+        f"c_T derived here: {p['n_rot_site_step']} R_Z + {p['t_exact_scalar']:g} T per site-step for the N_phi=16 scalar "
+        f"(64 T at 7 T per Toffoli, before 2026-12-20); N_rot = {p['n_rot_site_step']} x {site_steps} = "
         f"{p['n_rot_shot']}; eps_rot = sqrt(1e-2/N_rot) = {p['eps_rot']:.3e}; {p['t_rot']:.3f} T/rotation; "
         f"c_T = {c_t:.1f}; headline = raw {raw:.4g}, printed '9.0e5' (RV1118-8d, 2026-11-18; was / 3.3 = {t_reduced:.4g}, '2.7e5').",
         "The 3.3x is an assumed target, not derived or cited (set 2026-08-07 as 4.3e5/1.3e5, the ratio that put the then "
         "c_T ~ 1e3 estimate at 1.3x the cap); it is quoted only in the Algorithm development list as 2.7e5.",
-        f"0.1 expected faults per shot gives epsilon_l = {eps_l:.2e}; the box prints '<~4e-7'.",
-        "State prep (adiabatic ramp) and the basin projector are not priced; carried at 0 T UNSOURCED.",
+        f"0.1 expected faults per shot gives epsilon_l = {eps_l:.2e}; the box prints '<~1e-7' (was '<~4e-7' at the "
+        f"reduced count, until 2026-11-18). The expected faults are {faults_over_decays:.3g} times the late-time "
+        f"decrement {delta_late:.3g}: 'faults outnumber decays twelvefold' (faults_over_decays).",
+        "State prep (diabatic ramp along the metastable branch) and the basin projector are not priced; carried at "
+        "0 T UNSOURCED.",
         "The 2028 run drops the fermion arm for resolution: N_phi=4 cannot resolve the biased well and the fermion "
-        "arm enters at N_phi=16 (288 system qubits, c_T 1973, 8.5e5 raw, 2.6e5 with 3.3x), which waits for 2033.",
+        f"arm enters at N_phi=16 ({with_f_system} system qubits, c_T {wf['c_t']:.0f}, {with_f_raw:.3g} raw, "
+        f"{with_f_banked_all_point:.3g} with 3.3x, at 12 steps; c_T 1973, 8.5e5 and 2.6e5 at 7 T per Toffoli), which "
+        "waits for 2033.",
     )
     notes = notes + (
         f"Ruling 2026-12-19, after the explicit circuit: the 2028 circuits are the second-order field-basis product "
@@ -2106,7 +2141,8 @@ def _model_2033(a: Assumptions) -> Result:
         "epsilon_l_quoted_deepest_mlae_circuit": float(a.eps_l_2033_deepest_quoted.lo),
     }
     notes = (
-        f"c_T derived here: 87 R_Z + 80 T per site-step; N_rot(base) = 87 x 12000 = {p['n_rot_shot']}; "
+        f"c_T derived here: {p['n_rot_site_step']} R_Z + {p['t_exact_scalar'] + p['t_exact_fermion']:g} T per site-step "
+        f"(80 T at 7 T per Toffoli, before 2026-12-20); N_rot(base) = {p['n_rot_site_step']} x {p['site_steps']} = {p['n_rot_shot']}; "
         f"synthesized to the deepest MLAE circuit's budget, N_rot = {m_max} x ({p['n_rot_shot']} + {prep['rot_scalar']} + {prep['rot_slater']} + {prep['rot_packet']}) = {p['n_rot_budget']}; "
         f"eps_rot = {p['eps_rot']:.3e}; {p['t_rot']:.3f} T/rotation; c_T = {c_t:.1f} "
         f"(scalar {p['c_t_scalar']:.1f}, fermion {p['c_t_fermion']:.1f}); raw, no reduction banked.",
@@ -2182,11 +2218,12 @@ PUBLISHED = {
                           "2026-11-18; was 2.8e5 = 9.095e5 / 3.3, the assumed reduction now quoted only in the Algorithm development list)",
                       rel_tol=0.05),
     "2033": Published(lq=(1000, 1000), hard_ops=(9.9e8, 1.3e10),   # 9.855e8 at 4 T per AND (S_0 at 7 T)
-                      src=f"{TEX}:2033 box ('1000', 'Deepest circuit >~9.9e8 T at depth 33 (MLAE), dressing ramp unpriced'). "
-                          "Exact 33 x 3.0056e7 + 16 x 7.42e4 = 9.930e8 (G2 2026-10-04; B2 free preparation and reflections "
-                          "priced 2026-10-05, was 9.763e8); base circuit 3.0e7. Upper end: the note under the 2033 target, "
-                          "'a nucleation circuit would reach >~1.3e10 T' with a dissipative step per Trotter step "
-                          "(RV1118-8b; 2.66e7 + 100 x 1.33e8 = 1.33e10; RV1118-8b-mark)",
+                      src=f"{TEX}:2033 box ('1000', '>~9.9e8 T at depth 33 (longest MLAE circuit, m = m_max); one "
+                          "application of A 3.0e7 T'). Exact 33 x 2.9840e7 + 16 x 4.5386e4 = 9.855e8 at 4 T per AND, S_0 "
+                          "at 7 T (was 33 x 3.0056e7 + 16 x 7.42e4 = 9.930e8 at 7 T, until 2026-12-20; G2 2026-10-04; B2 "
+                          "free preparation and reflections priced 2026-10-05, was 9.763e8). Upper end: the same box, "
+                          "'nucleation circuit with a dissipative step per Trotter step: >~1.3e10 T' "
+                          "(RV1118-8b; 2.63e7 + 100 x 1.32e8 = 1.32e10; RV1118-8b-mark)",
                       rel_tol=0.05),
 }
 
@@ -2203,20 +2240,21 @@ def INSTANCE_ROWS(a, era, r):
                        "slope times 10 and 20 steps, ruling 2026-10-11). Second-order field-basis product with the "
                        "same counts, readout in the field basis (ruling 2026-12-19, after the explicit circuit)")),
             (r"family $8^2$, $N_\phi{=}8$", (i["family_8x8_nphi8_lq"],) * 2,
-             (i["family_8x8_nphi8_t_raw"],) * 2, dict(base, note="Family row at N_phi = 8 (ruling 2026-12-19, H. Lamm, not printed "
-                                                      "in the chapter): 222 LQ, 4.7e5 T at 12 steps, unreduced. The eight field "
+             (i["family_8x8_nphi8_t_raw"],) * 2, dict(base, note="Family row at N_phi = 8 (ruling 2026-12-19, H. Lamm; the chapter "
+                                                      "prints the 222 LQ, not the T count): 222 LQ, 4.7e5 T at 12 steps, unreduced. The eight field "
                                                       "values are 0.96 apart against a site width of 0.53 and the first oscillator "
                                                       "gap is 8.6% low. Replaces the N_phi = 4 row (158 LQ, 1.9e5 T), a gate "
                                                       "count only with a 61% first-gap error, kept as superseded_family_8x8_nphi4_*")),
             (r"family $8^2$, $N_\phi{=}16$", (i["family_8x8_nphi16_lq"],) * 2,
-             (i["family_8x8_nphi16_t_raw"],) * 2, dict(base, note="r16 record (not printed in the chapter): 286 LQ, 9.7e5 T at 12 steps, unreduced (AUD1121-3; was 2.9e5)")),
+             (i["family_8x8_nphi16_t_raw"],) * 2, dict(base, note="r16 record (the chapter prints the 286 LQ, not the T count): 286 LQ, 9.6e5 T at 12 steps at 4 T per AND (9.7e5 at 7 T, until 2026-12-20), unreduced (AUD1121-3; was 2.9e5)")),
             # the interim 4^2 scalar+Wilson variant was removed from the chapter text (2026-10-08);
             # its intermediates are kept below as a record and are no longer published
         ]
     if era == "2033":
         return [(r"wall scattering $15{\times}8$", r.lq, r.hard_ops,
                  dict(base, reconciled=True, conditional=True,
-                      note=f"{TEX}:2033 box: deepest MLAE circuit 33 x 3.0056e7 + 16 x 7.42e4 = 9.93e8 T (G2; B2 free "
+                      note=f"{TEX}:2033 box: deepest MLAE circuit 33 x 2.9840e7 + 16 x 4.5386e4 = 9.855e8 T at 4 T per AND, "
+                           "S_0 at 7 T (9.930e8 at 7 T, until 2026-12-20; G2; B2 free "
                            "preparation and reflections priced), a lower bound: dressing ramp unpriced (B2/B3)"))]
     return []
 

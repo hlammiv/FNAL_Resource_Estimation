@@ -121,8 +121,9 @@ def circuit_status_md(chapters: list[int]) -> str:
     lines.append("## Gauge-group link widths")
     lines.append("")
     for k, chw, cw in conflicts():
-        lines.append(f"- **{k}**: chapter uses {chw} qubits/link, compiled circuits use {cw} "
-                     f"({GROUPS[k].link_qubits_compiled.src}) — unreconciled")
+        lines.append(f"- **{k}**: the models use {chw} qubits/link, the compiled circuits use {cw} "
+                     f"({GROUPS[k].link_qubits_compiled.src}); the chapters printed a different width "
+                     f"(`groups.link_qubits_chapter`) before ruling R1 (2026-09-28) and print the compiled one since")
     lines.append("")
     lines.append("## Totals")
     lines.append("")

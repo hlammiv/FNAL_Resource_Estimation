@@ -642,8 +642,9 @@ def test_2033_momentum_and_decay_times(r33):
 
 def test_temperature_is_1p5_tc_lat(a):
     """Author ruling 2026-10-05: the 2033 target is T = 1.5 T_c^lat (the 2028 convention), T_c^lat the crossover of the
-    simulated lattice theory, unknown, bracketed 150-200 MeV from the HotQCD chiral-limit and physical crossovers and
-    measured in situ; no T_2033_MeV input remains."""
+    simulated lattice theory, unknown, bracketed 150-200 MeV from the HotQCD chiral-limit and physical crossovers; no
+    T_2033_MeV input remains. The ruling measured T_c^lat in situ. Since 2026-11-12 (card RF3-ch5-M2) the chapter takes
+    it from Euclidean simulation and the in-situ scan (tc_diag_*) is a record."""
     assert a.eta_s_assumed.prov is c.Provenance.STATED and a.eta_s_assumed.lo == 0.15
     assert not hasattr(a, "T_2033_MeV") and not hasattr(a, "tau_decay_fm")
     assert a.Tc_lat_2033_MeV.prov is c.Provenance.ASSUMED and (a.Tc_lat_2033_MeV.lo, a.Tc_lat_2033_MeV.hi) == (150, 200)
@@ -780,10 +781,10 @@ def test_2033_own_depth_per_shot_and_eps_l(r33):
     near(i["eps_l_deepest"][0], 5.8819e-11, 0.002)                 # "3.9e-11 at the fast corner" (was 1.1037e-11)   # CIRC1118-1: was 3.9259e-11   # 2026-12-20 (4 T/AND): was 4.4123e-11   # 2026-12-21 (arXiv:2612.19261): was 5.9921e-11
     near(i["shot_time_deepest_s"][0] / 3600, 0.47226, 0.001)   # 2026-12-20 (4 T/AND): was 0.6296         # box "shot 0.7-2.6 h" (2^3; was 2.517, "2.5-9.0 h")   # CIRC1118-1: was 0.7076   # 2026-12-21 (arXiv:2612.19261): was 0.46357
     near(i["shot_time_deepest_s"][1], 6284.9, 0.001)   # 2026-12-20 (4 T/AND): was 8381.3                # 9.4e3 s = 2.6 h at a_s = 0.2 fm (was 32346)   # CIRC1118-1: was 9407.1   # 2026-12-21 (arXiv:2612.19261): was 6198.9
-    # T3: the second spacing's late shot (own step, dt = 0.0075 fm/c): 755 quench steps + 48 fit steps
+    # T3: the second spacing's late shot (own step, dt = 0.0075 fm/c): 755 quench steps + 40 fit steps (48 on 3^3)
     assert i["second_spacing_quench_prep_steps"] == (196, 755)
     assert i["quench_prep_steps_deepest_campaign"] == (196, 755)
-    near(i["t_deepest_campaign"][1], 8.3633e+9, 1e-3)              # "1.3e10 on the second spacing's late shot" (2^3; was 4.3106e10)   # CIRC1118-1: was 1.2515e10   # 2026-12-20 (4 T/AND): was 1.1154e10   # 2026-12-21 (arXiv:2612.19261): was 8.2572e+09
+    near(i["t_deepest_campaign"][1], 8.3633e+9, 1e-3)              # box "second spacing 8.4e9" ("1.3e10 on the second spacing's late shot" on 2^3 until CIRC1118-1; was 4.3106e10)   # CIRC1118-1: was 1.2515e10   # 2026-12-20 (4 T/AND): was 1.1154e10   # 2026-12-21 (arXiv:2612.19261): was 8.2572e+09
     near(i["eps_l_deepest_campaign"][1], 1.1957e-11, 0.002)        # "8.0e-12 on the second spacing" (2^3; was 2.3198e-12)   # CIRC1118-1: was 7.990e-12   # 2026-12-20 (4 T/AND): was 8.966e-12   # 2026-12-21 (arXiv:2612.19261): was 1.2111e-11
     assert i["deepest_shot_spacing_fm"] == (0.15, 0.15)
     near(i["second_spacing_own_step_t_deepest"][1], i["t_deepest_campaign"][1], 1e-12)
@@ -792,7 +793,8 @@ def test_2033_own_depth_per_shot_and_eps_l(r33):
     assert len(tc) == 8 and min(tc.values()) == i["t_deepest"][0] and max(tc.values()) == i["t_deepest"][1]
     near(tc[(300.0, "2piT", round(2 * math.pi, 4))], 4.7408e+9, 0.002)   # 2026-12-20 (4 T/AND): was 6.322e9   # 2^3; was 2.4255e10   # CIRC1118-1: was 7.097e9   # 2026-12-21 (arXiv:2612.19261): was 4.6711e9
       # the ruling's "~17x" is this corner (T hi only)
-    # in-situ T_c^lat diagnostic: 10 energies x 100 prep-only shots, ~6% of the first result's wall
+    # in-situ T_c^lat diagnostic (a record since 2026-11-12, in no wall time): 10 energies x 100 prep-only shots,
+    # 5-6% of the first result's wall
     assert i["tc_diag_shots"] == 1000
     near(i["tc_diag_t_per_shot"][0], 1.5746e+9, 0.002)                  # prep-only circuit at its own eps   # 2^3 (staggered ruling 2026-11-13): was 8.0458e9   # CIRC1118-1: was 2.3593e9   # 2026-12-20 (4 T/AND): was 2.0990e9   # 2026-12-21 (arXiv:2612.19261): was 1.5452e+09
     near(i["tc_diag_t_per_shot"][1], 5.9991e+9, 0.002)   # 2^3 (staggered ruling 2026-11-13): was 3.0619e10   # CIRC1118-1: was 8.9794e9   # 2026-12-20 (4 T/AND): was 8.0000e9   # 2026-12-21 (arXiv:2612.19261): was 5.9159e+09
@@ -903,7 +905,8 @@ def test_2033_depth_schedule_reproduces_factory_json(a):
 
 
 def test_2033_campaign_split_is_stated(a):
-    """ch05-mub-split (R11, option A): mu_B in {0,200,400,600} MeV, 1 of 4 at zero, Stated at app03:150. Since the
+    """ch05-mub-split (R11, option A): 1 of 4 grid values at zero baryon number, Stated. The grid was mu_B in
+    {0,200,400,600} MeV until card SR-ch5-1 (2026-11-10) and is the canonical sectors N_B = 0-3 since. Since the
     quench ruling (2026-10-05) one thermal route serves every point, so the split moves no cost."""
     assert a.mu_b_zero_fraction.prov is c.Provenance.STATED
     assert r"$4$ points at $N_B=0$ and $12$ at $N_B=1$--$3$" in TEX.read_text()   # SR-ch5-1 (2026-11-10): canonical N_B sectors
@@ -997,6 +1000,11 @@ def test_instance_rows(a, r28, r33, rcd):
     assert len(rows33) == 1 and rows33[0][2] == r33.intermediates["t_deepest"] == r33.hard_ops
     assert not rows33[0][3].get("conditional") and "ETH" in rows33[0][3]["condition"]
     assert rows33[0][3]["route"].startswith("quench")
+    # 2026-12-28: the band reads the second spacing's late shot from the model (the literal said 1.3e10), and the
+    # condition follows the chapter's Euclidean T_c^lat (it said 'measured in situ')
+    assert "late shot is 8.4e9 (t_deepest_campaign)" in rows33[0][3]["band"]
+    assert m._sci(r33.intermediates["t_deepest_campaign"][1], 2) == "8.4e9"
+    assert "Euclidean" in rows33[0][3]["condition"] and "in situ" not in rows33[0][3]["condition"]
     assert m.INSTANCE_ROWS(a, "codesign", rcd) == []
 
 
@@ -1703,3 +1711,60 @@ def test_ideal_gas_mu_b_of_one_baryon(a, r33):
         assert math.isclose((2 * mu_q * T ** 2 + 2 * mu_q ** 3 / math.pi ** 2) / a.hbarc.lo ** 3, 1 / 0.4 ** 3, rel_tol=1e-9)
     assert r"has ideal-gas $\mu_B\gtrsim 1.5$ GeV, over twice the BES maximum" in TEX.read_text()
     assert "15.6 fm^-3 on the 0.4 fm box" in a.mu_b_zero_fraction.note
+
+
+def test_gauge_step_hi_over_ks_and_ks_campaign_circuit(a, r33):
+    """Records added 2026-12-28 for the gap bullet 'An H_I step with fewer gates', which prints three numbers that
+    had no key: the H_I gauge step over the H_KS one at the reference shot's tolerance, the share of the group
+    multiplications in the H_I gauge step, and the campaign's longest circuit with the H_KS multiplicities."""
+    i = r33.intermediates
+    ks = dataclasses.replace(a, hamiltonian_2033=c.Stated("KS", "test"))
+    rks = m.model(ks, "2033")
+    # the H_KS gauge step at the H_I reference shot's tolerance (the record), and through the whole model with only
+    # the Hamiltonian switched, where the H_KS reference shot has fewer rotations and so its own tolerance: 0.2% apart,
+    # the same printed ratio
+    near(i["gauge_t_per_link_step_2033_ks"], 7.7167e4, 1e-3)
+    near(rks.intermediates["gauge_t_per_link_step_2033"], 7.7020e4, 1e-3)
+    assert f"{i['gauge_t_per_link_step_2033'] / rks.intermediates['gauge_t_per_link_step_2033']:.1f}" == "2.7"
+    near(i["gauge_hi_over_ks_2033"], i["gauge_t_per_link_step_2033"] / i["gauge_t_per_link_step_2033_ks"], 1e-12)
+    assert f"{i['gauge_hi_over_ks_2033']:.1f}" == "2.7"                                         # "$2.7\times$"
+    # 2 + 13(d-1) = 28 U_mul per link-step at H_I, 364 Toffoli each at 4 T per AND
+    assert PRIMCOST["I"]["U_mul"](3) == 28
+    near(i["mul_share_of_gauge_step_2033"], 28 * 364 * 4 / i["gauge_t_per_link_step_2033"], 1e-9)
+    assert f"{100 * i['mul_share_of_gauge_step_2033']:.0f}" == "19"                             # "$19\%$"
+    # the campaign's longest circuit with H_KS: the second spacing's late shot, as t_deepest_campaign
+    assert i["t_deepest_campaign_ks"] == rks.intermediates["t_deepest_campaign"]
+    assert f"{i['t_deepest_campaign_ks'][1]:.1e}" == "5.8e+09"                                  # "$5.8\times 10^{9}$"
+    assert i["t_deepest_campaign_ks"][1] < i["t_deepest_campaign"][1]
+    # the record keeps the improved dispersion in the step rule; with the H_KS dispersion too the figure still
+    # rounds to the printed one
+    ksd = dataclasses.replace(ks, trotter_dispersion_2033=c.Assumed("KS", "test"))
+    assert f"{m.model(ksd, '2033').intermediates['t_deepest_campaign'][1]:.1e}" == "5.8e+09"
+    # the notes read the same keys
+    assert any("2.72x less" in n and "U_mul is 19% of the H_I gauge step" in n for n in r33.notes)
+    tex = TEX.read_text()
+    assert r"Its gauge step is $2.7\times$ the $H_{\rm KS}$ one ($19\%$ group multiplications)." in tex
+    assert (r"With $H_{\rm KS}$ the campaign's longest circuit (the second spacing's late circuit) is "
+            r"$5.8\times 10^{9}$ T.") in tex
+
+
+def test_2033_notes_follow_the_model(a, r33, rcd):
+    """2026-12-28: the notes printed under the 2033 and codesign exports are built from the intermediates. Until then
+    they were literals of the 3^3 lattice (1234-1334 LQ, 2.135e10, F* = 31.8-32.1) printed under 2^3 exports."""
+    i = r33.intermediates
+    text = " ".join(r33.notes)
+    for frag in ("24 links x 11 qubits = 264 gauge + 72 fermion + 283 ancilla",
+                 f"= ({m._sci(r33.hard_ops[0])}, {m._sci(r33.hard_ops[1])})",
+                 f"is {m._sci(i['t_deepest_campaign'][1])} (t_deepest_campaign)",
+                 f"x 400 = {m._sci(i['t_per_shot_2033_mu0_evolution'])}",
+                 "Deepest fit shots (12, 27) steps on the (12, 26)-step a_t/10 grid",
+                 "LT = 0.46-0.61", "k_min = 10.3-13.8 T", "tau = 1/k = 0.0637 fm/c",
+                 "F* = N_T / D_T is 3.2 for the least-fed shot",
+                 "first result 4.2-12.3 yr, campaign 348-1077 yr"):
+        assert frag in text, frag
+    assert i["fit_steps"] == ((4, 12), (7, 27)) and i["fit_steps_grid"] == ((4, 12), (7, 26))
+    assert f"{m._sci(rcd.hard_ops[0])} T" in rcd.notes[0] and m._sci(rcd.hard_ops[0]) == "4.092e8"
+    # a changed input changes the notes: at H_KS the register note stays and the shot totals move
+    ks = m.model(dataclasses.replace(a, hamiltonian_2033=c.Stated("KS", "test")), "2033")
+    assert f"= ({m._sci(ks.hard_ops[0])}, {m._sci(ks.hard_ops[1])})" in " ".join(ks.notes)
+    assert ks.hard_ops != r33.hard_ops

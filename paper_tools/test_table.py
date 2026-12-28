@@ -4,8 +4,8 @@ count, with the box's own significant figures, in both copies of the table (ruli
 H. Lamm, 2026-09-29). Since 2026-11-05 (H. Lamm) a cell rounds its hard-operation count to one
 significant digit; the register stays as the box prints it.
 
-The two copies are doc/main-overview.tex and doc/table_standalone.tex; rows are found by
-the chapter label phrases in scripts/verify_table.py ROW_KEY, and the cells are the third
+The two copies are the paper's main-overview.tex and table_standalone.tex; rows are found by
+the chapter label phrases in verify_table.py ROW_KEY, and the cells are the third
 (first generation, "2028") and fourth (next generation, "2033") `&`-separated fields.
 
 What is compared. A cell reads "<instance>; <register> LQ, <count> T ...". The test takes
@@ -20,7 +20,8 @@ the FIRST "... LQ" token and the FIRST "$...$ T" token of the cell and requires
       HEADLINE.t) formatted at the box's precision must give the same spelling, and the box
       register must lie inside the model's register band within PUBLISHED.rel_tol.
 Strict xfails (XFAIL) are the filed disagreements between a box headline and its model;
-each names its NEEDS_AUTHOR.md item, and a fix flips it to XPASS and fails the run.
+each names its item of NEEDS_AUTHOR.md (an internal file, not in this repository), and a fix
+flips it to XPASS and fails the run.
 Every other "$...$ T" token in a cell is
 checked for the one spelling by a parse-and-reformat round trip.
 """

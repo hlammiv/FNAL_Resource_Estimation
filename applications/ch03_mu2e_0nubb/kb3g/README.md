@@ -16,15 +16,24 @@ radial form on harmonic-oscillator orbitals (b from hw = 41 A^-1/3), so lambda i
 | full pf | 12022, 634744 | 1403.9 | 1650.1 | 600-720 | 0.9022 | - |
 
 The KB3G ground states sit closer to closed f7/2 and share less of O|48Ca> with the 48Ti ground state (ground-state
-share of ||O|48Ca>||^2: 1.3% / 1.5% / 0.4% against the toy's ~10%).
+share of ||O|48Ca>||^2: 1.3% / 1.5% / 0.4% against the toy's ~10%). The f7/2 p3/2 share (`gs_share` of
+`lam_kb3g_f7p3.json`) sets the leakage the chapter prints, 8e-3 (model intermediate `f7p3_leakage_for_bias`, added
+2026-12-28).
+
+Noted 2026-12-28: the model record `p_ref_f7p3p1_record` holds 0.97093 and `lam_kb3g_f7p3p1.json` holds 0.97087. The
+file is the record. The literal is kept so that no exported value moves, and only the middle bar of the chapter's
+survey figure, panel (b), uses it (5.7e5 shots at either value).
 
 Rabi-readout check (`rabi_kb3g.py`, the toy's protocol: evolve the reference under H_p - dE + detuning, H_n and
 theta (O + O^dag) for a quarter period, scan the detuning, fit P_daughter = A sin^2(W t)): with KB3G in f7/2 p3/2 the
 fit recovers |M| to 1 / 4 / 7 / 15 % at theta|M| = 0.1 / 0.2 / 0.3 / 0.5 MeV, the resonance shifted by 0.10 / 0.40 /
 0.75 / 2.25 MeV. The toy's "6% at <= 0.5 MeV" had |M| 2.9 times larger, so the same theta|M| was a 2.9 times weaker
-drive. In f7/2 p3/2 p1/2 (the printed row's space) the same check gives 4% and 10% at 0.3 and 0.5 MeV (resonance
+drive. In f7/2 p3/2 p1/2 (the space of the row the chapter printed until 2026-11-06) the same check gives 4% and 10%
+at 0.3 and 0.5 MeV (resonance
 shifted by 0.60 and 2.00 MeV; `rabi_kb3g_f7p3p1.log`, 2.7 h of which 2.6 h built the sparse Hamiltonian column by
-column). The chapter keeps the 0.3-0.5 MeV band and prints both.
+column). The chapter kept the 0.3-0.5 MeV band until 2026-11-06, when it cut the resonant-drive stage (card C3-6).
+The band and both biases stay in the model as records (`rabi_drive_mev`, `rabi_bias_kb3g_f7p3`,
+`rabi_bias_kb3g_f7p3p1`).
 
 ## Files
 

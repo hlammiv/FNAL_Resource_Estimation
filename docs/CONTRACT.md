@@ -3,8 +3,14 @@
 Every `chNN_<name>.py` must satisfy `tests/test_common.py::test_model_contract`. Read
 `common.py` and `groups.py` first; do not redefine anything they provide.
 
-This repository's `estimates/` is the source of truth; the paper's `scripts/estimates/` is a copy.
-`sync_paper.sh` pushes it there (rsync, keeping the paper-only files) and runs the paper's suite.
+This repository's `estimates/` is the only copy of the models. The paper repository holds text,
+figures and the bibliography, and no code. `sync_paper.sh <paper-checkout>` assembles a temporary
+tree: the paper's sources are copied in, `paper_tools/` becomes its `scripts/`, `estimates/` and
+`resources.json` go under `scripts/`, the two table tests go into `scripts/estimates/tests/`, and
+this file, `CIRCUIT_STATUS.md` and `PAPER_COSTS.md` sit beside the package. It runs the test suite
+and `verify_table.py` there and changes neither repository. Until 2026-11-05 the paper kept a copy
+under its own `scripts/estimates/`. A path under `scripts/` in a comment or a source now means the
+temporary tree.
 
 ## Shape
 
@@ -83,18 +89,22 @@ def INSTANCE_ROWS(a, era, r):
    If the chapter uses "~30 T", set `t_per_rot = Cited(30, ...)` and record in the note
    that the fit gives 24.5 at 1e-4. Never hard-code a second synthesis formula.
 
-5. **Toffoli→T names its convention** (`toffoli_t(n, "textbook"|"jones")`). Ch. 9 uses
-   `"jones"` (4 T) via arXiv:1709.06648; most others `"textbook"` (7 T). If the chapter
+5. **Toffoli→T names its convention** (`toffoli_t(n, "and"|"textbook"|"jones")`). The report
+   convention since the ruling of 2026-12-20 is `"and"`: a temporary AND at 4 T into a fresh
+   ancilla, uncomputed by measurement at 0 T (arXiv:1709.06648), wherever the chapter has the
+   spare qubit. `"textbook"` (7 T) stays where there is no spare qubit or no Toffoli split, and
+   the chapter names those exceptions. `"jones"` (4 T) is kept for the records. If the chapter
    doesn't say, that is a `Stated` input and a note.
 
 6. **Gauge-group widths and primitive costs come from `groups.py`.** Use
-   `GROUPS[k].link_qubits` (the chapter's value) so the recorded conflict surfaces; do not
-   type 7 or 8 inline.
+   `GROUPS[k].link_qubits` (the active width: the compiled register, ruling R1 of 2026-09-28);
+   do not type a width inline.
 
 7. **`PUBLISHED` is the box as printed.** You may not change it to make a test pass. If
    the model cannot reproduce it, the model returns what the physics gives, the test
    fails, and you write the discrepancy into `NEEDS_AUTHOR.md` under the chapter heading
-   with both numbers and the reason.
+   with both numbers and the reason. `NEEDS_AUTHOR.md` is an internal file that is not in this
+   repository; what is still open is listed in `docs/OPEN_ITEMS.md`.
 
 8. **`rel_tol`** defaults to 0.10; tighten it when the chapter quotes an exact product,
    loosen (up to 0.5) only for order-of-magnitude rows, and say why in `Published.src`.
@@ -117,7 +127,7 @@ def INSTANCE_ROWS(a, era, r):
     | `t_per_shot` | T (hard ops) per shot, (lo, hi) |
     | `t_depth_per_shot` | T-depth per shot from factory.json, (lo, hi) |
     | `f_star` | t_per_shot / t_depth_per_shot, the factory count above which factories idle |
-    | `floor_wall_s` | shots x t_depth x 10 us (`REACTION_TIME_S`): shortest possible run |
+    | `floor_wall_s` | shots x depth x 10 us (`REACTION_TIME_S`): shortest possible run. Since the ruling of 2026-12-20 the bound on a shot is (D_T + D_M) x 10 us, where D_M counts the layers of mid-circuit measurement with feed-forward (`MEAS_LAYER_TIME_S`). `t_depth_per_shot` and `f_star` stay on D_T, and the chapters record D_M and the sum under their own keys (`meas_layers_*`, `reaction_depth_*`) |
     | `factories_for_1yr` | 10 (`FACTORY_BASELINE`) x serial years at t_gate_s per T |
     | `wall_first_result_s` | single-machine wall of the minimal first result (ruling R1); `None` only for a 2028 benchmark with one tier |
     | `wall_campaign_s` | single-machine wall of the full campaign at the chapter's physics target |
@@ -138,7 +148,7 @@ def INSTANCE_ROWS(a, era, r):
 The model regenerates the chapter's box numbers *from the chapter's own stated inputs*.
 It does not improve the physics. Where the chapter's inputs are wrong, or its arithmetic
 does not close, the model exposes that — it does not paper over it. Improvements are the
-authors' job and go through `NEEDS_AUTHOR.md`.
+authors' job and go through `NEEDS_AUTHOR.md` (rule 7).
 
 ## Chapter 2 revision, 2026-10-04
 

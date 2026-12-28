@@ -6,10 +6,12 @@ Every row is read from estimates.ch09_chiral_gauge.Assumptions(): field name, va
 source and note. Nothing is typed here. Notes are quoted verbatim, whitespace collapsed and cut at
 NOTE_CHARS characters; the full text is in the code.
 
-Rows are grouped by instance and, inside each, by role:
+Rows are grouped by instance and, inside each, by role. The fields of the two headline instances
+(instance_*, inflow_*, ladder_* and the three conventions only they read) have their own groups and
+are all inputs. The other 2028 and 2033 groups are the retired instances, kept as records (2026-12-28).
   inputs              fields the code does not mark as a printed figure or a comparison record
-  printed figures     fields named *_stated: numbers the chapter prints, which the tests compare with
-                      the model's own value
+  printed figures     fields named *_stated: numbers the chapter printed for the retired instances until
+                      the CH91121 redraft (2026-11-21), which the tests compare with the model's own value
   comparison records  fields whose source or note the code marks RECORD or RETIRED: inputs of the
                       alternative constructions and sensitivities the model also evaluates
 """
@@ -31,6 +33,20 @@ FIRST_2028, FIRST_2033 = "gauge_group_2028", "gauge_group_2033"
 # Fields in the 2033 block that both eras read (the condensate variance, the target precision, the
 # first-result precision); fields with '2028' or '2033' in the name belong to that instance wherever they sit.
 BOTH_ERAS = {"sigma2_condensate", "eps_obs", "eps_first"}
+# The headline instances since the CH91121 redraft (2026-11-21): the slab anomaly-inflow benchmark reads
+# instance_2028 and inflow_*, the gauged ladder reads instance_2033 and ladder_*, and only these two read
+# the fields of HEADLINE_SHARED.
+HEADLINE_SHARED = {"phasing_chunk", "headline_toffoli_convention", "meas_layer_s"}
+
+
+def _headline(name: str) -> str | None:
+    if name == "instance_2028" or name.startswith("inflow_"):
+        return "2028 headline"
+    if name == "instance_2033" or name.startswith("ladder_"):
+        return "2033 headline"
+    if name in HEADLINE_SHARED:
+        return "headline shared"
+    return None
 
 
 def _cell(s: str) -> str:
@@ -78,6 +94,9 @@ def rows():
             block = "2033"
         v = getattr(a, f.name)
         inst = block
+        if _headline(f.name):
+            out.append((_headline(f.name), "inputs", f.name, v))
+            continue
         if "2028" in f.name:
             inst = "2028"
         elif "2033" in f.name:
@@ -94,9 +113,13 @@ def main() -> None:
     for _, _, _, v in rs:
         counts[PROV[v.prov.value]] = counts.get(PROV[v.prov.value], 0) + 1
     print(f"{len(rs)} fields: " + ", ".join(f"{k} {n}" for k, n in counts.items()) + ".")
-    titles = {"shared": "Shared by both instances", "2028": "2028 benchmark (1+1D Z3 domain wall)",
-              "2033": "2033 target (3D 2O overlap + Higgs)"}
-    for inst in ("shared", "2028", "2033"):
+    titles = {"shared": "Shared by both instances",
+              "headline shared": "Shared by the 2028 benchmark and the 2033 target only",
+              "2028 headline": "2028 benchmark (4 x 16 Wilson slab, anomaly inflow)",
+              "2033 headline": "2033 target (gauged 3-4-5-0 ladder at 48 x 4)",
+              "2028": "2028 record (1+1D Z3 domain wall)",
+              "2033": "2033 record (3D 2O overlap + Higgs)"}
+    for inst in ("shared", "headline shared", "2028 headline", "2033 headline", "2028", "2033"):
         for role in ("inputs", "printed figures", "comparison records"):
             sel = [(n, v) for i, r, n, v in rs if i == inst and r == role]
             if not sel:

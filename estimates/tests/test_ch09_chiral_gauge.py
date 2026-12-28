@@ -375,6 +375,7 @@ def test_2033_shots_and_walls(r33, i33):
     assert (i33["eps_omega_first"], i33["eps_R_first"]) == (0.06, 0.12)
     assert i33["eps_R_first"] == pytest.approx(2 * i33["eps_omega_first"])   # R ~ omega^2 (CH9R-5)
     assert i33["eps_R_from_omega"] == pytest.approx(0.12)   # R ~ omega^2; the printed 11% is the study's
+    assert "R to 12%" in m.Assumptions().ladder_shots_first.note   # 2026-12-28: the note quotes the chapter, not the study
     assert i33["g_target"] == 5.5 and i33["g_campaign"] == (4.0, 7.0) and i33["kick_units"] == 2
     assert i33["evolution_periods"] == 1.5
 
@@ -510,6 +511,8 @@ def test_alternatives(i33):
     cs = out("alternatives_edge250/count_strip.out")
     assert "TOTAL T per shot 9.825e+04 = 0.98 x target 1e+05;  logical qubits 234" in cs
     assert "TOTAL T per shot 1.715e+05 = 1.71 x target 1e+05;  logical qubits 234" in cs
+    # 2026-12-28: the source of the T range is the file read above (was a path under SUMMARY.md, which is a file)
+    assert (ROOT / m.CH09_ALTERNATIVES["slab_4x8_dyn_t"].src).is_file()
     lo, hi = alt["lq_3p1d_slab"]
     assert (r(lo / 1e4, 1), r(hi / 1e4, 1)) == ("1.4", "3.2") and round(math.log10(lo)) == 4
     assert tuple(r(x / 1e5, 1) for x in alt["lq_3p1d_mirror"]) == ("1.3", "2.2")

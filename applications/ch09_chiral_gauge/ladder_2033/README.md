@@ -1,7 +1,9 @@
 # Ch. 9, 2033 target: the gauged 3-4-5-0 ladder
 
 Scripts and outputs behind the 2033 target (target2033, 2026-11-21), copied unchanged except for the repository path
-in `count2033.py`. `SUMMARY.md` is the study's summary as written. `ed_out/` holds the exact-diagonalization runs
+in `count2033.py`. `SUMMARY.md` is the study's summary as written, at 7 T per Toffoli and serial T-count walls
+(9.3e8 T, eps_l 1.1e-10, 10.3 h, 20.4 d, R to 11%). As of 2026-12-28 the model and the chapter give 7.7e8 T per shot,
+1.10e5 T per sweep, eps_l 1.3e-10, 11-16 h, 22-32 d and R to 12%. `ed_out/` holds the exact-diagonalization runs
 of the 4 x 2 ladder with six-fermion terms (3.5e7 states), made on a 32-core host; `ed_table.py` reads them.
 
 | file | what it computes |

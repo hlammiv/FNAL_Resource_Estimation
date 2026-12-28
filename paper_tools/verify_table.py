@@ -12,7 +12,8 @@ This script re-checks the agreement:
      cells, program) for every chapter, Chs. 2-10, and
   2. each cell of both columns prints its chapter box's headline register and
      per-shot hard-operation count at the box's significant figures, and the box
-     count is the chapter model's at that precision (estimates/tests/test_table.py,
+     count is the chapter model's at that precision (estimates/tests/test_table.py in the
+     tree sync_paper.sh assembles, paper_tools/test_table.py in the repository,
      which formats with common.tex_hard_ops / lq_text and compares the cell's
      leading "... LQ" and "... T" tokens for equality; 2026-10-01).
 
@@ -112,7 +113,7 @@ def main():
     # 2. the cells must match the chapter MODELS (estimates/tests/test_table.py):
     #    each model's LQ and T, both eras, formatted the way the table writes them
     #    and compared with the cell in both copies. Strict xfails there are the filed
-    #    disagreements (NEEDS_AUTHOR.md); an unexpected pass or a new failure
+    #    disagreements (NEEDS_AUTHOR.md, an internal file); an unexpected pass or a new failure
     #    fails this gate.
     import subprocess
     r = subprocess.run([sys.executable, "-m", "pytest", str(TABLE_TEST), "-q", "-p", "no:cacheprovider"],

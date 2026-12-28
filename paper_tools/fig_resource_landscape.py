@@ -26,7 +26,7 @@ COLOR = {"intensity": ff.BLUE, "energy": ff.ORANGE, "cosmic": ff.GREEN}
 # Main panel spans the real portfolio; the narrow right panel carries the
 # co-design horizon at 1e12-1e15 without letting it compress everything else.
 XMAIN = (3e3, 1e12)   # from 3e3 so the Ch. 3 2028 insertion (5.4e3, R13) and the inset's left edge (4e3) are on the axes; to 1e12 (E19) so every
-                      # row priced below 1e12 is on the axes (E28: Ch. 9's 2033 target is 8.2e9, in this panel; 2.0e11 at E26; it was 1.8e13 at r21 E25, in the right-hand panel)
+                      # row priced below 1e12 is on the axes (Ch. 9's 2033 target is the gauged ladder since CH91121, 7.7e8 on 2026-12-28, in this panel; the retired target was 8.2e9 at E28, 2.0e11 at E26 and 1.8e13 at r21 E25, in the right-hand panel)
 XCODE = (8e11, 1e16)   # left pad so a rung near 1e12 is not clipped at the break (the Ch. 4 rung was 1.03e12 at R11; 2.6e11 after R3, now in the main panel). A main-panel range that runs past
                        # 1e12 continues into this panel (none does after E25 or E26; Ch. 9 2033 was 1.6e10-1.3e12 at r20); the 8e11-1e12 overlap only repeats such a capsule's end
 YLIM = (13, 3400)      # floor below the smallest register, 19 LQ (Ch. 4 2028, ruling R7; 18 before CIRC1118-3)
@@ -56,7 +56,7 @@ LABEL_SLOTS = {
 LABEL_PREFER = {("10", "2028"): NE, ("8,9", "2028"): RIGHT, ("6", "2028"): ABOVE,
                 ("7", "2028"): LEFT, ("9", "2028"): LEFT, ("5", "2028"): BELOW}
 # Marks that keep their own label even when another sits within merge_pts. CH91121 (2026-11-21): Ch. 9's 2028 slab
-# (202 LQ, 9.4e4-1.08e5 T) sits on the 1e5 line just below Ch. 7's capsule (222-242 LQ, 9.9e4 T); a shared "7,9"
+# (202 LQ, 7.4e4-8.4e4 T on 2026-12-28; 9.4e4-1.08e5 at the redraft) sits near the 1e5 line just below Ch. 7's capsule (222-242 LQ, 9.9e4 T); a shared "7,9"
 # would not say which mark is which.
 NO_MERGE = {(9, "2028"), (5, "2028")}
 # The canvas is the printed size (full text width), so these sizes print as set.
@@ -92,7 +92,7 @@ def mark_geometry(inst):
     g = draw_geometry(inst)
     mid_t, mid_q = np.sqrt(lo_t * hi_t), np.sqrt(lo_q * hi_q)
     if inst.get("t_representative") and lo_t <= inst["t_representative"] <= hi_t:
-        # a chapter that prints a central value inside its band (Ch. 9 2033 at r20, center 5.7e11 of 1.6e10-1.3e12; a single value since E25, 2.0e11 at E26, 8.2e9 since E28)
+        # a chapter that prints a central value inside its band (Ch. 9 2033 at r20, center 5.7e11 of 1.6e10-1.3e12; a single value since E25, 2.0e11 at E26, 8.2e9 at E28, 7.7e8 on 2026-12-28)
         # is marked there, not at the band's geometric middle
         mid_t = float(inst["t_representative"])
     if g == "bound":
@@ -443,11 +443,12 @@ def main():
                                     edgecolor=ff.DARKGREY, ls="--", lw=0.9,
                                     clip_on=False, zorder=6))
 
-    # The 2028 rung is a genuine pile-up: twelve instances (Chs. 2-3, 5-10)
-    # between 113 and 286 LQ at 5.4e3-4.4e5 T. Zoom it rather than let the labels collide.
+    # The 2028 rung is a genuine pile-up: ten rows (Chs. 3, 5-10) between 91 and 286 LQ
+    # at 6.9e3-9.6e5 T on 2026-12-28. Zoom it rather than let the labels collide.
     # Sits fully above the 2028 envelope's 250-LQ edge (y ~ 0.53 in axes
     # fraction) so the inset frame never touches the box it magnifies.
-    # Width 0.31 keeps the frame left of Ch. 8's 2033 point (3.0e7 T, 1000 LQ).
+    # Width 0.31 keeps the frame left of Ch. 8's 2033 mark (1000 LQ, 9.9e8-1.3e10 T on 2026-12-28;
+    # this comment was written for a point at 3.0e7 T).
     # Bottom 0.605 lifts the inset's x tick labels clear of the main panel's
     # 250-LQ envelope edge, and it sits just above the zoomed window's top
     # (300 LQ, axes fraction 0.56), so the inset hides none of the marks it

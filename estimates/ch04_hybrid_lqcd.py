@@ -83,8 +83,9 @@ WHAT IS NOT DERIVED HERE
   The interacting condensate c = 0.098 is computed on quenched links, not on the N_f = 2+1 ensemble the row names
     (card R4-ch04-N10-F2, 2026-12-22. It was 0.08). The Banks-Casher P (Sigma^(1/3) = 270 MeV, 4 tastes,
     uncertain by ~2x in a 1.2 fm box) is not derived. They set the shot bands.
-  The 2033 and 1e4-LQ T-depths: structural inferences in factory.json from a unit-prefactor SCALING count,
-    carried as the ratio F* = 1-4 (D_T = N_T / F*).
+  The 2033 and 1e4-LQ T-depths: the count of the link load (link_load/unary_iteration_depth.json; factory.json until
+    2026-12-21) carried to a unit-prefactor SCALING count as the ratio F* = N_T / D_T: 4 at 2033 (1-4 until
+    2026-11-19), 1-4 at the 1e4-LQ rung.
   The 2028 reaction depth (T-depth plus one layer per measured AND erasure, ruling 2026-12-20): the walk of the
     explicit circuit (circuits/ch04_logdet_staggered/counts.json, 'commuting' ordering), carried Assumed.
 WALL TIME AND FACTORIES
@@ -92,8 +93,9 @@ WALL TIME AND FACTORIES
   common.depth_exports: one T per 10 us per factory, one 10 us reaction per T-depth layer; the report's 1 us per T
   is the 10-factory baseline. Corrected shot time = max(N_T t_gate_s, D_T x 10 us) + t0 (R10: F* < 10 everywhere).
   2028 (one tier, factory.json 'scheduled'): D_T = d (2 t_rot) + d (3 + 2 t_rot) = 7.37e3 at both ends (the O_A and
-    phase rotations are one sequential chain; O_c runs underneath). F* = 2.6-4.8 < 10: 74 ms per shot, 6.5 h
-    (was 19-36 ms, 1.7-3.1 h). wall_first_result_s = None; wall_campaign_s = 6.5 h.
+    phase rotations are one sequential chain; O_c runs underneath). F* = 1.5-2.2 < 10: 75-81 ms per shot on the
+    reaction depth, 6.5-7.1 h (until 2026-12-20: F* = 2.6-4.8, 74 ms, 6.5 h). wall_first_result_s = None;
+    wall_campaign_s = 6.5-7.1 h.
   2033 (factory.json '1000-LQ' runs, ratio carried to D V log2 V): D_T = N_T/4 (unary-iteration link load) to N_T
     (multiplexed rotation on the flag), F* = 1-4 (RV1118-4d, 2026-11-19: only the unary-iteration load, F* = 4, is counted). Corrected shot 533 s (serial baseline 213 s).
     First result: 1 configuration, 30% on P -> 1.13e4-4.04e4 shots -> wall_first_result_s 70-249 d.
@@ -213,6 +215,10 @@ APPLIED 2026-12-21 (referee round, cards R4-ch04-N01 to N10. Records only. No ex
   N10-F2 (accepted 2026-12-22, option b): condensate_interacting_2033 takes the quenched 0.09786. P = 2.7-9.8e-4,
     the Hadamard-test ratio 260-910x, first result 1.1-4.0e4 shots and 70-249 d, campaign 0.77-2.7e5 shots and
     1.3-4.6 yr. Per-shot T, the required error rate, the 533 s shot and the Banks-Casher row do not move.
+APPLIED 2026-12-28 (repository check. Records and text only. No exported number moves.)
+  The two fault numbers of the 2033 target have keys: faults_over_true_successes = p_f / P = 102-364 ('more than
+    10^2 times as frequent as true successes') and eps_l_required_if_faults_count = 0.2 x P / N_T at the smallest
+    P = 2.6e-13 (printed 'else 3e-13', derivation of the referee round of 2026-12-21).
 """
 
 from __future__ import annotations
@@ -543,8 +549,8 @@ class Assumptions:
     bc_n_cfg: Tagged = Stated(5, "app12 2033 target, Banks-Casher row", "5 configurations; gauge variance of nu ~ nu per config")
     eps_l_2033: Tagged = Stated(1e-10, "app12:154", "eps_l ~ 1e-10")
     t_cap_2033: Tagged = Cited(RFI_T_2033, RFI_SRC, "app12:156: ~1e9 hard-op envelope")
-    V_16x4: Tagged = Stated(65536, "app12:22", "'88 LQ at V=16^4'")
-    V_128x4: Tagged = Stated(2 ** 28, "app12:22", "'100 LQ at V=128^4'")
+    V_16x4: Tagged = Stated(65536, "app12:22", "'87 LQ at V=16^4'")
+    V_128x4: Tagged = Stated(2 ** 28, "app12:22", "'99 LQ at V=128^4'")
     # --- 1e4-LQ (codesign) rung ------------------------------------------
     p_f: Tagged = Stated(0.1, "app12:180", "<=0.1 expected fault per shot (app12:94: p_f/eps_l); "
                                              "report-wide convention by ruling R3 (2026-09-28)")
@@ -1128,7 +1134,8 @@ def _model_2028(a: Assumptions) -> Result:
     notes = (
         f"R7: priced as the FREE-FERMION block encoding of {PAPER} Sec. II.2 at V = {L}^{D}. The paper gives the "
         "circuit structure (Figs. 1-3, Table I: O(D log D log V)) and no T-counts; every T figure is derived here.",
-        f"LQ: {site} site + {col} column + {flag} flag + {sig} signal + {work} workspace + {had} Hadamard = {lq}; "
+        f"LQ: {site} site + {col} column + {flag} flag + {sig} signal + {work} workspace + {had} Hadamard + "
+        f"{RUS_QUBITS} RUS = {lq}; "
         f"QME route {lq_qme} (copy of the site register, {n_qpe} QPE, {sign} sign qubit, no Hadamard ancilla).",
         f"T: {d} queries x ({oc_tof[0]}-{oc_tof[1]} Toffolis + {oa_rot[0]}-{oa_rot[1]} rotations) + {n_phase} phases x "
         f"({p_tof} Toffolis + {p_rot} rotations) = {t_shot[0]:.4g}-{t_shot[1]:.4g}. The breakdown is the literal end.",
@@ -1170,7 +1177,8 @@ def _model_2033(a: Assumptions) -> Result:
     """1000-LQ rung after rulings R1, R3, R7, R10 (H. Lamm, 2026-10-02): Tr M^-1 on 8^3x16 at kappa ~ 1e2, the
     block encoding of M at D V log2 V per query, read out as the block-encoding success probability
     P = f^2 am (1/V_F) Re Tr M^-1. Two tiers: one configuration at 30% (first result), three at 20% (campaign).
-    Walls are depth-bound (F* = 1-4 < 10). The Banks-Casher mode number is the demonstration row (R7)."""
+    Walls are depth-bound (F* = 4 < 10 since RV1118-4d, 2026-11-19. It was 1-4). The Banks-Casher mode number is the
+    demonstration row (R7)."""
     D, V, Nc, Nf = int(a.D.lo), int(a.V_2033.lo), int(a.Nc_2033.lo), int(a.Nf_2033.lo)
     base, pref = a.log_base.lo, a.scaling_prefactor.lo
     n_qpe, n_anc = int(a.n_qpe_2033.lo), int(a.n_anc_2033.lo)
@@ -1218,6 +1226,13 @@ def _model_2033(a: Assumptions) -> Result:
     shots_had_first = (1.0 / (r1 * r1 * mu_had[1] ** 2), 1.0 / (r1 * r1 * mu_had[0] ** 2))   # 30% by Hadamard test
     p_over_had = (shots_had_first[0] / shots_cfg_first[0], shots_had_first[1] / shots_cfg_first[1])
     old_eps_over_mu = (a.eps_2033.lo / mu_had[1], a.eps_2033.lo / mu_had[0])   # (5.1, 18): the retired plan
+    # Records of the two printed fault numbers (repository check 2026-12-28. Derivation: referee round, 2026-12-21).
+    # Shots with a fault are p_f / P times as frequent as true successes: (102, 364), the 'more than 10^2' of app12.
+    # If such a shot counts as a success, shots with a fault must be rarer than the campaign tolerance times the
+    # true successes, N_T eps_l <= r2 P at the smallest P: eps_l = 0.2 x 2.749e-4 / 2.13e8 = 2.58e-13, the
+    # 'else 3e-13' of the Required eps_l row. No count reads either.
+    faults_over_true = (a.p_f.lo / P[1], a.p_f.lo / P[0])
+    eps_l_req_faults_count = r2 * P[0] / t_shot
 
     # --- T-depth and factories (R9, R10. F* from link_load/unary_iteration_depth.json, carried to the M count) --
     par = a.parallelism_2033
@@ -1322,6 +1337,8 @@ def _model_2033(a: Assumptions) -> Result:
         "shots_first": shots_first, "shots_campaign": shots_camp,
         "shots_hadamard_first": shots_had_first, "p_readout_gain": p_over_had,
         "retired_eps_over_mu": old_eps_over_mu,
+        "faults_over_true_successes": faults_over_true,                               # (102, 364)
+        "eps_l_required_if_faults_count": eps_l_req_faults_count,                     # 2.58e-13, printed 3e-13
         "t_total_first": tuple(n * t_shot for n in shots_first),
         "t_total_campaign": tuple(n * t_shot for n in shots_camp),
         # T-depth, factories and walls (R9, R10)
@@ -1390,7 +1407,7 @@ def _model_2033(a: Assumptions) -> Result:
     }
     notes = (
         f"R3: block-encodes M (2D+1 = 9 entries, {col_M}-qubit column index): {site} site + {col_M} column + {col} "
-        f"color + {n_qpe} QPE + {n_anc} anc = {lq} (was {lq_W_column} with the M^dag M index).",
+        f"color + {n_qpe} QPE + {n_anc} anc + {RUS_QUBITS} RUS = {lq} (was {lq_W_column} with the M^dag M index).",
         f"T: d_inv = {d_inv:g} x D V log2 V = {units:.4g} -> {t_shot:.4g} (was {t_shot_W:.4g} at D^2 V log2 V).",
         f"Readout (R3): P = f^2 am c = {P[0]:.3g}-{P[1]:.3g} at f = {f:g}, am = {am:g}, c = {c_free:.4f} (free) to "
         f"{c_int:.3g}. The Hadamard test would need {shots_had_first[0]:.3g}-{shots_had_first[1]:.3g} shots for 30%; "
@@ -1403,6 +1420,9 @@ def _model_2033(a: Assumptions) -> Result:
         f"{dx2['wall_serial_s'][0] / yr:.2f}-{dx2['wall_serial_s'][1] / yr:.2f} yr.",
         f"Banks-Casher (R7): {bc_t[0]:.3g}-{bc_t[1]:.3g} T, {bc_shots[0]:.3g}-{bc_shots[1]:.3g} shots, "
         f"{bc_wall[0] / 86400:.0f} d - {bc_wall[1] / yr:.2f} yr.",
+        f"Faults: at {a.p_f.lo:g} expected faults per shot, shots with a fault are {faults_over_true[0]:.0f}-"
+        f"{faults_over_true[1]:.0f}x as frequent as true successes. If they count as successes the required rate is "
+        f"{r2:g} x P / N_T at the smallest P = {eps_l_req_faults_count:.2e}, in place of {eps_l_req:.2e}.",
     )
     return Result(era="2033", lq=(lq, lq), hard_ops=(t_shot, t_shot), breakdown=breakdown,
                   intermediates=inter, shots=shots_camp, wall_time_s=wall_camp,
@@ -1411,7 +1431,7 @@ def _model_2033(a: Assumptions) -> Result:
 
 def _model_codesign(a: Assumptions) -> Result:
     """The 1e4-LQ rung, post-2033 (ruling R7). Tr M^-1 at 24^3x48, kappa ~ 1e3, block-encoding M at D V log2 V
-    (R3): ~2.6e11 T on a 90-LQ register before the per-shot reduction."""
+    (R3): ~2.6e11 T on a 91-LQ register (90 before CIRC1118-3) before the per-shot reduction."""
     D, Nc = int(a.D.lo), int(a.Nc_2033.lo)
     base, pref = a.log_base.lo, a.scaling_prefactor.lo
     n_qpe, n_anc = int(a.n_qpe_codesign.lo), int(a.n_anc_codesign.lo)
@@ -1579,7 +1599,8 @@ def _model_codesign(a: Assumptions) -> Result:
     }
     notes = (
         f"R3 + R7: post-2033 rung, block-encodes M: {site_qubits(V)} site + {column_qubits_M(D)} column + "
-        f"{color_qubits(Nc)} color + {n_qpe} QPE + {n_anc} anc = {lq} LQ (was 92); 48^3x96 gives {lq_prod}.",
+        f"{color_qubits(Nc)} color + {n_qpe} QPE + {n_anc} anc + {RUS_QUBITS} RUS = {lq} LQ (was 92); 48^3x96 gives "
+        f"{lq_prod}.",
         f"{t_shot:.4g} T (was {t_shot_W:.4g}) is {t_shot / budget:.2f}x the 1e11 budget at eps_l = 1e-12; the "
         f"{red:g}x reduction leaves {t_shot_reduced:.4g}. LCU alone (3-10x) closes it; even-odd alone (2x) does not.",
         f"48^3x96: {t_shot_prod:.3g} T needs ~{t_shot_prod / budget:.0f}x, beyond the {levers[1]:g}x of the levers.",
@@ -1610,24 +1631,29 @@ def model(a: Assumptions, era: str) -> Result:
 
 PUBLISHED = {
     "2028": Published(lq=(19, 19), hard_ops=(1.1e4, 1.7e4),
-                      src="app12:2028 box: 'Per-shot T 1.1--1.7e4' since ruling R1 2026-12-20 (4 T per AND, "
-                          "measured uncompute; was 1.9--3.5e4 at 7 T per Toffoli). Before: app12:2028 box lines 119-122: 'Logical qubits 18: 8 site + 4 column index + 1 "
+                      src="app12:2028 box: 'Logical qubits 19' (18 before card CIRC1118-3, 2026-11-18); "
+                          "'Per-shot T 1.1--1.7e4' since ruling R1 2026-12-20 (4 T per AND, "
+                          "measured uncompute; was 1.9--3.5e4 at 7 T per Toffoli). Model 1.115e4-1.653e4: 1.4%, 2.8%. "
+                          "Before: app12:2028 box lines 119-122: 'Logical qubits 18: 8 site + 4 column index + 1 "
                           "block-encoding flag + 1 QET signal + 3 multi-control workspace + 1 Hadamard-test "
                           "ancilla' (QME upgrade path 34); 'Per-shot 1.9--3.5e4 T-gates, derived here' (ruling "
                           "SYN-BUDGET 2026-09-29, eps_syn = 0.1 x 1.784e-3, eps_rot = sqrt(eps_syn/N_rot); was "
                           "1.8--3.4e4 under R-TOL at eps_syn = 1e-2, Clifford+T-exact R_y(theta_0 = 0) "
                           "not synthesized; 2.0--4.1e4 at the fixed 1e-4 under 'SHIFT + 1%', d = 84; 2.7--5.4e4 "
-                          "at d = 112 under R7; '~30 LQ, ~3e4 T' at V=2^4 before it). Model 1.898e4-3.544e4: 0.1%, 1.3%",
+                          "at d = 112 under R7; '~30 LQ, ~3e4 T' at V=2^4 before it). The model was then at "
+                          "1.898e4-3.544e4: 0.1%, 1.3%",
                       rel_tol=0.03),
     "2033": Published(lq=(84, 84), hard_ops=(2.1e8, 2.1e8),
-                      src="app12 1000-LQ box: 'Logical qubits 83 (13 site + 4 column index + 4 color + 12 QPE + 50 "
-                          "ancilla)'; 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has "
+                      src="app12 1000-LQ box: 'Logical qubits 84' (13 site + 4 column index + 4 color + 12 QPE + 50 "
+                          "ancilla + 1 repeat-until-success ancilla; 83 before card CIRC1118-3, 2026-11-18); "
+                          "'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has "
                           "9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
                       rel_tol=0.02),
     "codesign": Published(lq=(91, 91), hard_ops=(2.6e11, 2.6e11),
-                          src="app12 1e4-LQ paragraph: 'V ~ 24^3x48 ... d_inv ~= 5e3 costs 2.6e11 T by Eq. Ngate_hybrid "
-                              "on a 90-LQ algorithmic register (20 site + 4 column index + 4 color + 12 QPE + ~50 "
-                              "ancilla)' (R3 reprice at D V log2 V, 2026-10-02; was 92 LQ, ~1e12 T). Model 2.567e11: 1.3%",
+                          src="app12 1e4-LQ paragraph: 'The 24^3x48 instance at kappa ~ 1e3 costs 2.6e11 T on a "
+                              "91-LQ register' (20 site + 4 column index + 4 color + 12 QPE + 50 ancilla + 1 "
+                              "repeat-until-success ancilla; 90 before card CIRC1118-3, 2026-11-18. R3 reprice at "
+                              "D V log2 V, 2026-10-02; was 92 LQ, ~1e12 T). Model 2.567e11: 1.3%",
                           rel_tol=0.02),
 }
 

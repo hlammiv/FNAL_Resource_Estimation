@@ -613,8 +613,14 @@ def test_2028_shots_and_wall_time(r28, tex):
         assert ("$2.0\\times 10^{4}$ Hadamard-test shots, or ${\\ge}1.6\\times 10^{2}$ MLAE circuits at "
                 "$D=10^{2}$ ($m_{\\max}=11$, $8.3\\times 10^{4}$ T each)") in tex      # 4-T AND and cap: was 4.0e2, 7, 8.6e4
         assert "not estimated here" not in tex and "$4.6\\times 10^{4}$" not in tex
+        # pinned 2026-12-28: the Required eps_l row of the 2028 benchmark (in the chapter since 2026-12-23)
+        assert ("Required $\\epsilon_l$ & $\\lesssim 1.9\\times 10^{-6}$ at $D=600$; the RFI $10^{-8}$ "
+                "reference suffices \\\\") in tex
     _is(i["fq_light_nucleus_over_cap"], 100)              # "a factor ~1e2 over the 1e5 cap"
-    _rng(r28.epsilon_l, (0.1 / r28.hard_ops[1], 0.1 / r28.hard_ops[0]), 1e-12)  # the 2028 box prints no row
+    # the 2028 benchmark prints the D = 600 end, '<~ 1.9e-6' (it printed no eps_l row before 2026-12-23)
+    _rng(r28.epsilon_l, (0.1 / r28.hard_ops[1], 0.1 / r28.hard_ops[0]), 1e-12)
+    assert f"{r28.epsilon_l[0]:.1e}" == "1.9e-06" and i["d_priced"] == 600
+    assert any("Required epsilon_l <~ 1.9e-6 at D = 600" in n for n in r28.notes)
 
 # ------------------------------------------------- R14 item 1a: the dipole factor
 
@@ -824,7 +830,7 @@ def test_mlae_circuits_and_wall(a, r28):
     assert round(old["mlae_branch_margin_rad"][0], 3) == 0.035           # "0.035 rad from its edge"
     # Suzuki LIS k = 0..K would need 2.5x more circuits at m = 11 (a sensitivity. 2.3x at m = 7, 2.1x at m = 5)
     assert round(i["mlae_lis_constant"][0], 1) == 2.5
-    # eps_l at the deepest circuit (the 2028 box prints no eps_l row)
+    # eps_l at the deepest MLAE circuit (not printed. The 2028 benchmark prints the Hadamard-test value at D = 600)
     assert all(0.99e-6 < e < 1.25e-6 for e in i["mlae_epsilon_l_deepest"])
 
 
@@ -1114,8 +1120,23 @@ def test_2033_shots_as_printed(a, r33, tex):
     _rng(i["shots_first_result"], i["sd_shots_per_hamiltonian"], 1e-12)
     _rng(i["shots_campaign"], (2 * i["sd_shots_per_hamiltonian"][0], 3 * i["sd_shots_per_hamiltonian"][1]), 1e-12)
     assert tuple(ch3.round_sig(x) for x in i["shots_campaign"]) == (9.8e3, 1.5e4)
+    # record added 2026-12-28: a Hadamard test at the bare lambda' needs (lambda'/<O_SD>)^2 eps^-2 / p shots, the
+    # direct readout var / (eps <O_SD>)^2 / p. The ratio lambda'^2 / var is 25.2, and the 2-3 Hamiltonian campaign
+    # at that count takes 1.5-4.6 times the five-year window (7.5-23 years)
+    for e in (0, 1):
+        _is(i["sd_hadamard_over_direct_shots"][e], i["sd_hadamard_factor"][e] / 0.05 ** 2 / i["sd_shots_per_hamiltonian_p1"][e])
+        _is(i["sd_hadamard_over_direct_shots"][e], d["lam_lcu"] ** 2 / a.direct_readout_variance.value)
+        _is(i["sd_hadamard_shots_per_hamiltonian"][e], i["sd_hadamard_over_direct_shots"][e] * i["sd_shots_per_hamiltonian"][e])
+        _is(i["wall_campaign_sd_hadamard_s"][e], i["sd_hadamard_over_direct_shots"][e] * i["wall_campaign_s"][e])
+        _is(i["campaign_sd_hadamard_fraction_of_horizon"][e], i["wall_campaign_sd_hadamard_s"][e] / (5 * ch3.YEAR_S))
+    assert tuple(round(x, 1) for x in i["sd_hadamard_over_direct_shots"]) == (25.2, 25.2)
+    assert tuple(ch3.round_sig(x) for x in i["sd_hadamard_shots_per_hamiltonian"]) == (1.2e5, 1.2e5)
+    assert tuple(round(x, 1) for x in i["campaign_sd_hadamard_fraction_of_horizon"]) == (1.5, 4.6)
+    assert all(f > 1 for f in i["campaign_sd_hadamard_fraction_of_horizon"])          # past the window at both ends
     if tex is None:
         pytest.skip("chapter .tex not on disk")
+    # pinned 2026-12-28 with the record above
+    assert "A Hadamard test on them at the bare $\\lambda$ needs about $25$ times the shots, past the five-year window." in tex
     # style pass 2026-10-08: box rows hold quantity and value only (rule 10); numbers unchanged
     # re-pinned 2026-12-23 (markup cards): the Shots row is folded into the First result and Campaign rows;
     # was '$4.9\times 10^{3}$ per $\hat H_k$; $9.8\times 10^{3}$--$1.5\times 10^{4}$ over all $\hat H_k$'
@@ -1222,8 +1243,26 @@ def test_simplified_0nubb_rows(a, r33, tex):
     assert round(apf["shots_lower_bound"][0]) == 5474656 and apf["shots_lower_bound"][0] == apf["shots_lower_bound"][1]   # KB3G lambda/|M| 1404 (was 1.0-1.44e6 at 600-720)
     assert (round(apf["wall_s"][0] / yr, -2), round(apf["wall_s"][1] / yr, -2)) == (1100, 2300)        # re-pinned 2026-11-13; were 128, 260
     assert all(g < e for g, e in zip(bp["projection_gaps"], (6.100132, 3.684720)))   # p1/2 lowers both gaps
+    # record added 2026-12-28, the leakage of the f7/2 p3/2 stage: the daughter ground state holds the share
+    # s = 1.3% of ||O|0+_i>||^2 (kb3g/lam_kb3g_f7p3.json, gs_share), the bias on the success probability is
+    # l (1 - s) / s, and 30% on |M| is 60% on the probability, so l = 0.6 s / (1 - s) = 8.1e-3, log(1/l) = 4.8
+    # and the stage is 3.4-7.0 times the 2033 target with that factor
+    i33 = r33.intermediates
+    s_gs = i33["f7p3_gs_share"]
+    assert s_gs == ch3.GS_SHARE_F7P3_KB3G == _stored(APP3 / "kb3g" / "lam_kb3g_f7p3.json")["gs_share"]
+    assert round(100 * s_gs, 1) == 1.3
+    _is(i33["f7p3_leakage_for_bias"], 2 * a.eps_simplified.value * s_gs / (1 - s_gs))
+    assert f"{i33['f7p3_leakage_for_bias']:.0e}" == "8e-03" and round(i33["f7p3_leakage_for_bias"], 4) == 0.0081
+    _is(i33["f7p3_log_inverse_leakage"], math.log(1 / i33["f7p3_leakage_for_bias"]))
+    assert round(i33["f7p3_log_inverse_leakage"]) == 5 and round(i33["f7p3_log_inverse_leakage"], 1) == 4.8
+    _rng(i33["f7p3_multiple_with_filter_factor"], tuple(m * i33["f7p3_log_inverse_leakage"] for m in b["multiple"]), 1e-12)
+    assert tuple(round(x, 1) for x in i33["f7p3_multiple_with_filter_factor"]) == (3.4, 7.0)
     if tex is None:
         pytest.skip("chapter .tex not on disk")
+    # pinned 2026-12-28 with the record above
+    assert ("Exact diagonalization puts $1.3\\%$ of $\\|\\hat{\\mathcal{O}}|0^+_i\\rangle\\|^2$ in the daughter ground "
+            "state, so a leakage $\\ell\\approx8\\times10^{-3}$ keeps this bias within the $30\\%$ target. The factor "
+            "$\\log(1/\\ell)\\approx5$ of (b) leaves this stage several times above the 2033 target.") in tex
     # style pass 2026-10-08: the truncated-space gaps and the generic-band comparison are cut (rule 2); box rows
     # follow the vocabulary of rule 12 (readout -> estimate, resonant drive -> resonant transition); numbers unchanged
     for frag in ("are $5.17$ and $4.26$ MeV, against the measured $4.28$ and $3.00$ MeV~\\cite{ENSDF}",
@@ -2353,6 +2392,24 @@ def test_r4_n05_gxpf1a_against_kb3g_in_full_pf(a):
     assert d["printed"]["per_shot_percent_more"] == 2 and d["printed"]["projection_shots_times"] == 1.4
     assert "gxpf1a_vs_kb3g_pf.py" in (APP3 / "gaps" / "reproduce.sh").read_text()
     assert "run_gaps.py gxpf1a pf 48Ti 0 0 3" in (APP3 / "gaps" / "reproduce.sh").read_text()
+
+
+def test_kb3g_ladder_records_against_their_files(a):
+    """Added 2026-12-28: the six lambda/|M| and p_ref literals of the ladder against kb3g/lam_kb3g_*.json."""
+    f = {sp: _stored(APP3 / "kb3g" / f"lam_kb3g_{sp}.json") for sp in ("f7p3", "f7p3p1", "pf")}
+    _is(a.lam_over_m_f7p3.value, abs(f["f7p3"]["lam_over_M"]), 1e-6)
+    _is(a.lam_over_m_f7p3p1.value, abs(f["f7p3p1"]["lam_over_M"]), 1e-6)
+    _is(a.lam_over_m_pf.value, abs(f["pf"]["lam_over_M"]), 1e-6)
+    _is(a.p_ref_f7p3.value, f["f7p3"]["p_ref"], 1e-5)
+    _is(a.p_ref_pf_record.value, f["pf"]["p_ref"], 5e-5)          # the literal 0.90220 is the file's 0.9022 to four figures
+    # the f7/2 p3/2 p1/2 overlap: the file holds 0.97087 and the literal 0.97093. The file is the record. The literal
+    # is 6e-5 above it and is left so that no exported value moves. Only the middle bar of the survey figure,
+    # panel (b), uses it (5.7e5 shots at either value)
+    assert round(f["f7p3p1"]["p_ref"], 5) == 0.97087 and a.p_ref_f7p3p1_record.value == 0.97093
+    _is(a.p_ref_f7p3p1_record.value, f["f7p3p1"]["p_ref"], 1e-4)
+    bar = [(a.lam_over_m_f7p3p1.value / 0.6) ** 2 / p for p in (a.p_ref_f7p3p1_record.value, f["f7p3p1"]["p_ref"])]
+    assert all(ch3.round_sig(x) == 5.7e5 for x in bar)
+    assert "0.97087" in a.p_ref_f7p3p1_record.note and a.p_ref_f7p3p1_record.src == "kb3g/lam_kb3g_f7p3p1.json"
 
 
 def test_r4_n07_concurrency_is_rederived_from_a_built_schedule(a, r33):

@@ -165,6 +165,8 @@ def eps_per_rotation(eps_total: float, n_rot: float, errors: str = "incoherent")
 # synthesis error per shot is eps_syn = 1e-2, report-wide, and each circuit sets its own per-rotation
 # tolerance from its size. Replaces every fixed per-rotation tolerance (1e-4, 1e-3, and the tolerances
 # behind "~30 T" and c_T = 27). Each chapter keeps its own synthesis formula; only eps changes.
+# TRACKED_CHANGES.md, named here and in the source string below, is the internal log of rulings. It is not in
+# this repository (README.md, section Provenance).
 EPS_SYN = 1e-2
 EPS_SYN_SRC = "TRACKED_CHANGES.md R-TOL (H. Lamm, 2026-09-29)"
 

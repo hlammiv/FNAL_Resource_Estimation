@@ -1,11 +1,11 @@
 """Ch. 2 — Neutrino–nucleus response benchmarks.
 Reproduces applications/app01_neutrino_nucleus.tex after cards MD1223-97-1 to -7 and MD1223-98-1 (2026-12-25): the
 2033 target is 12C on a periodic 8^3 lattice in first quantization. Until then it was the fully mobile triton on 6^3
-(909 LQ, 2.07e8 T), which stays here as a record (triton_check) because the chapter still prints it as the exact
-check of the product formula. Card MD1223-98-1 moved the charge insertion from one unit of lattice momentum to three
-(332 MeV) and the step from 0.003 to 0.004 MeV^-1. Card R6-ch02-02 (2026-12-25) set the first result of the 12C target
-to the campaign tolerance 0.02: Re and Im at tau = 0.10 MeV^-1 with 95% simultaneous coverage over those two
-estimates, 43,822 accepted shots. It was 0.05 with 7,012 shots. The triton record keeps 0.05.
+(909 LQ, 2.07e8 T), which stays here as a record (triton_check). The chapter printed it as the exact check of the
+product formula until card R6-ch02-04 (2026-12-25). Card MD1223-98-1 moved the charge insertion from one unit of
+lattice momentum to three (332 MeV) and the step from 0.003 to 0.004 MeV^-1. Card R6-ch02-02 (2026-12-25) set the
+first result of the 12C target to the campaign tolerance 0.02: Re and Im at tau = 0.10 MeV^-1 with 95% simultaneous
+coverage over those two estimates, 43,822 accepted shots. It was 0.05 with 7,012 shots. The triton record keeps 0.05.
 
 INPUTS AND SOURCES
 2028: explicit 36-qubit circuits in applications/ch02_neutrino_nucleus/neutrino_feasibility. The exported register is
@@ -383,10 +383,10 @@ def _circuit_record(a, era, steps):
 
 def triton_check(a):
     """RECORD (MD1223-97, 2026-12-25): the fully mobile triton on 6^3 in the occupation encoding, the 2033 target
-    until that date. The chapter prints its register and count (909 LQ, 2.07e8 T) and its exact biases as the check
-    of the product formula. The numbers are those the model exported for '2033' before: counts, the layer schedule
-    of card MD1223-08-N, the serial walls and the fault-bias error rate of card R4-ch02-N02. Returns a dict, which
-    model(a, '2033') carries with every key prefixed by triton_check_."""
+    until that date. The chapter printed its register and count (909 LQ, 2.07e8 T) and its exact biases as the check
+    of the product formula until card R6-ch02-04 (2026-12-25). The numbers are those the model exported for '2033'
+    before: counts, the layer schedule of card MD1223-08-N, the serial walls and the fault-bias error rate of card
+    R4-ch02-N02. Returns a dict, which model(a, '2033') carries with every key prefixed by triton_check_."""
     steps=(25,50,100)
     out=_circuit_record(a,'triton',steps)
     costs=out['costs_by_time'];cost=costs[-1]
@@ -696,8 +696,9 @@ def _model_2033(a):
                          'computed for exact cases with A = 3 to 10 and estimated for 12C. None is a bound for 12C. '
                          'The complete shot is not compiled as one circuit, and Clifford gates, routing and fan-out '
                          'are not counted.',
-                         'No exact 12C correlator exists on 8^3, and its strength is a fixed-node estimate. The method '
-                         'is checked on the triton on 6^3 (triton_check_ keys) and the circuits on 3H and 4He.'))
+                         'No exact 12C correlator exists on 8^3, and its strength is a fixed-node estimate. The step '
+                         'is checked on exact cases with A = 3 to 10 and the circuits on 3H and 4He. The triton on '
+                         '6^3 is kept as a record (triton_check_ keys).'))
 
 
 def model(a,era):

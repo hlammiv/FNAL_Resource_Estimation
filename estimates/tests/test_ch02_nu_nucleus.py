@@ -2,8 +2,8 @@
 The superseded model/tests are preserved in editorial_review/ch02_integration_20261004/before.
 
 Cards MD1223-97-1 to -6 (2026-12-25): the 2033 target is 12C on a periodic 8^3 lattice. The triton on 6^3 stays as
-the exact check of the method. Its tests are kept as record tests and read m.triton_check(a), which holds what the
-model exported for '2033' until then.
+a record. Its tests are kept as record tests and read m.triton_check(a), which holds what the model exported for
+'2033' until then. The chapter printed the triton as the exact check of the method until card R6-ch02-04 (2026-12-25).
 
 Card MD1223-98-1 (2026-12-25): the charge insertion carries three units of lattice momentum (332 MeV, was 111) and
 the step is 0.004 MeV^-1 (0.003 to 0.005), was 0.003 (0.002 to 0.005). Every pin of the 12C shot moved with the step.
@@ -97,9 +97,10 @@ def test_fermionic_reference_and_observable_checks():
     assert 3.9<e[.002]/e[.001]<4.1
     assert d['L8_energy_same_couplings']-d['ground_energy']>2 # do not erase the volume limitation
 
-def test_triton_check_numbers_the_chapter_prints(tri):
-    """MD1223-97-3 (2026-12-25): the triton paragraph of the chapter. 909 LQ and 2.07e8 T are the record's count, the
-    biases, the form factor and the two energies are the stored exact run (triton_results.json).
+def test_triton_check_numbers_are_the_study_record(tri):
+    """MD1223-97-3 (2026-12-25): the triton paragraph that the chapter printed until card R6-ch02-04 rev 2
+    (2026-12-25). Was test_triton_check_numbers_the_chapter_prints until 2026-12-28. 909 LQ and 2.07e8 T are the
+    record's count, the biases, the form factor and the two energies are the stored exact run (triton_results.json).
     MD1223-98-1 (2026-12-25): the chapter no longer prints the 1.13% of the correlator magnitude. It stays here as a
     record of the stored run."""
     d=read('editorial_review/2033_model_study/triton_results.json')
@@ -986,7 +987,7 @@ def test_text_has_no_triton_target(a, tex):
     """R6-ch02-04 rev 2 (2026-12-25): the triton check left the chapter, and Fig. 2.3 is the 12C figure of
     paper_tools/fig_ch02_c12_check.py. Was test_text_triton_check, which pinned the triton paragraph (909 LQ, the
     biases 0.00205, 0.00395, 0.00731 and 0.00183, the elastic weight, the energies on 6^3 and 8^3). The triton
-    numbers stay tested against their study file in test_triton_check_numbers_the_chapter_prints."""
+    numbers stay tested against their study file in test_triton_check_numbers_are_the_study_record."""
     lines = [n for n, line in enumerate(tex.splitlines(), 1) if 'triton' in line.lower()]
     assert len(lines) == 1 and 'arxiv_2111_02982' in tex.splitlines()[lines[0] - 1]      # the hardware demonstration, in the literature paragraph
     for gone in ('909 LQ', 'occupation encoding its shot', 'ch02_triton_check', 'fig:nu_triton', '0.00731', '8.48180'):

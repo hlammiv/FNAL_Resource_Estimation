@@ -605,8 +605,22 @@ def test_2033_per_shot_t():
     assert I33["fits_budget"] and R33.hard_ops[0] <= A.t_cap_2033.lo
     assert near(R33.epsilon_l[0], 0.1 / R33.hard_ops[0], 1e-12)           # 4.695e-10, printed '<~ 4.7e-10'
     assert near(R33.epsilon_l[0], 4.7e-10, 0.002)
+    # Repository check 2026-12-28: the second rate of the row, 'else 3e-13', had a text pin and no computed record.
+    # If a shot with a fault counts as a success, such shots must be rarer than the campaign tolerance (20%) times
+    # the true successes: N_T eps_l <= 0.2 P at the smallest P, so eps_l = 0.2 x 2.749e-4 / 2.13e8 = 2.58e-13
+    # (derivation of the referee round of 2026-12-21). It is below the 1e-12 of the post-2033 stage.
+    e_f = I33["eps_l_required_if_faults_count"]
+    assert near(e_f, 0.2 * I33["P_success"][0] / R33.hard_ops[0], 1e-12) and near(e_f, 2.58e-13, 2e-3)
+    assert float(f"{e_f:.0e}") == 3e-13                                    # printed 'else 3e-13'
+    assert e_f < A.eps_l_codesign.lo == 1e-12                              # 'beyond the post-2033 stage'
+    # 0.1 expected faults per shot against P: shots with a fault are 102-364 times as frequent as true successes
+    g_f = I33["faults_over_true_successes"]
+    assert near(g_f[0], 0.1 / I33["P_success"][1], 1e-12) and near(g_f[1], 0.1 / I33["P_success"][0], 1e-12)
+    assert round(g_f[0]) == 102 and round(g_f[1]) == 364 and min(g_f) > 1e2   # 'more than 10^2 times'
     # style pass 2026-10-08: box row is now the number only; '(derived here)' anchor retired
     assert "$\\lesssim 4.7\\times 10^{-10}$ ($3.7\\times 10^{-10}$ for the Banks--Casher demonstration) if shots with a fault do not count as successes, else $3\\times 10^{-13}$ \\\\" in TEX   # re-pinned 2026-12-24 (markup card): was 'if faulty shots fail'   # re-pinned 2026-12-23 (markup card): was 'the Banks--Casher row'   # MD1117-9 2026-11-17: was '...row; 0.1 expected faults per shot)'
+    assert ("At $0.1$ expected faults per shot such shots are more than $10^2$ times as frequent as true successes."
+            in TEX and "Otherwise it is beyond the post-2033 stage." in TEX)   # pinned 2026-12-28 (repository check)
     # E29 verifier: the box eps_l covers the Banks-Casher row at d = 640 (INSTANCE_ROWS value)
     assert round(0.1 / I33["bc_t_per_shot"][1], 11) == 3.7e-10
     assert "On a coarser $a\\approx 0.15\\,$fm ensemble of the same $8^3{\\times}16$ size, the continuum" in TEX and "A five-configuration mean to $30\\%$ takes" in TEX   # MD1223-90-ch04-2 (2026-12-24): the demonstration left the result rows for the prose   # R5-ch04-K01 (2026-12-23): was "five configurations at"   # MD1117-13 2026-11-17: was 'at $a\\!\\approx\\!0.15\\,$fm, five ...'

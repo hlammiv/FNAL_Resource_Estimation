@@ -35,7 +35,7 @@ TITLES = (
     ("two-tier schedule", "Two-tier schedule (first result and campaign) and T-depth"),
     ("state preparation", "State preparation, flag contrast, bath and fault model"),
     ("finite-volume saddle", "Finite-volume saddle behind the nucleation decrement"),
-    ("interim variant", "Interim scalar+Wilson variant (printed values)"),
+    ("interim variant", "Interim scalar+Wilson variant (records, printed until 2026-10-08)"),
     ("utility box", "Utility box"),
 )
 SECTION = re.compile(r"^\s*# -{3,}\s*(.*?)\s*-{3,}\s*$")

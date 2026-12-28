@@ -139,7 +139,7 @@
     41230673593.29906
    ],
    "codesign": true,
-   "src": "app11:2033 box lines 214-215 and summary line 239 ('~700-1100 LQ', '8.5e13-3.3e15 hard ops (co-design)'; R-TOL 2026-09-29, was 6e13-2.3e15 at c_T = 27); model 660-1144 LQ, 8.53e13-3.33e15; 2026-11-13 string-count step 2.3e14-7.5e15",
+   "src": "app11 co-design paragraph ('approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
    "fits": false,
    "multiple": [
     9.918537537561988,
@@ -164,7 +164,7 @@
     171683680162.68457
    ],
    "codesign": true,
-   "src": "app11:2033 box lines 214-215 and summary line 239 ('~700-1100 LQ', '8.5e13-3.3e15 hard ops (co-design)'; R-TOL 2026-09-29, was 6e13-2.3e15 at c_T = 27); model 660-1144 LQ, 8.53e13-3.33e15; 2026-11-13 string-count step 2.3e14-7.5e15",
+   "src": "app11 co-design paragraph ('approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
    "fits": false,
    "multiple": [
     41.35965656262431,
@@ -189,7 +189,7 @@
     89790070127.25948
    ],
    "codesign": true,
-   "src": "app11:2033 box lines 214-215 and summary line 239 ('~700-1100 LQ', '8.5e13-3.3e15 hard ops (co-design)'; R-TOL 2026-09-29, was 6e13-2.3e15 at c_T = 27); model 660-1144 LQ, 8.53e13-3.33e15; 2026-11-13 string-count step 2.3e14-7.5e15",
+   "src": "app11 co-design paragraph ('approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
    "fits": false,
    "multiple": [
     21.61722381028277,
@@ -214,7 +214,7 @@
     7512906845819328.0
    ],
    "codesign": true,
-   "src": "app11:2033 box lines 214-215 and summary line 239 ('~700-1100 LQ', '8.5e13-3.3e15 hard ops (co-design)'; R-TOL 2026-09-29, was 6e13-2.3e15 at c_T = 27); model 660-1144 LQ, 8.53e13-3.33e15; 2026-11-13 string-count step 2.3e14-7.5e15",
+   "src": "app11 co-design paragraph ('approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
    "fits": false,
    "multiple": [
     228686.07882666992,
@@ -235,7 +235,7 @@
     16526.38070936049
    ],
    "codesign": false,
-   "src": "app12:2028 box: 'Per-shot T 1.1--1.7e4' since ruling R1 2026-12-20 (4 T per AND, measured uncompute; was 1.9--3.5e4 at 7 T per Toffoli). Before: app12:2028 box lines 119-122: 'Logical qubits 18: 8 site + 4 column index + 1 block-encoding flag + 1 QET signal + 3 multi-control workspace + 1 Hadamard-test ancilla' (QME upgrade path 34); 'Per-shot 1.9--3.5e4 T-gates, derived here' (ruling SYN-BUDGET 2026-09-29, eps_syn = 0.1 x 1.784e-3, eps_rot = sqrt(eps_syn/N_rot); was 1.8--3.4e4 under R-TOL at eps_syn = 1e-2, Clifford+T-exact R_y(theta_0 = 0) not synthesized; 2.0--4.1e4 at the fixed 1e-4 under 'SHIFT + 1%', d = 84; 2.7--5.4e4 at d = 112 under R7; '~30 LQ, ~3e4 T' at V=2^4 before it). Model 1.898e4-3.544e4: 0.1%, 1.3%",
+   "src": "app12:2028 box: 'Logical qubits 19' (18 before card CIRC1118-3, 2026-11-18); 'Per-shot T 1.1--1.7e4' since ruling R1 2026-12-20 (4 T per AND, measured uncompute; was 1.9--3.5e4 at 7 T per Toffoli). Model 1.115e4-1.653e4: 1.4%, 2.8%. Before: app12:2028 box lines 119-122: 'Logical qubits 18: 8 site + 4 column index + 1 block-encoding flag + 1 QET signal + 3 multi-control workspace + 1 Hadamard-test ancilla' (QME upgrade path 34); 'Per-shot 1.9--3.5e4 T-gates, derived here' (ruling SYN-BUDGET 2026-09-29, eps_syn = 0.1 x 1.784e-3, eps_rot = sqrt(eps_syn/N_rot); was 1.8--3.4e4 under R-TOL at eps_syn = 1e-2, Clifford+T-exact R_y(theta_0 = 0) not synthesized; 2.0--4.1e4 at the fixed 1e-4 under 'SHIFT + 1%', d = 84; 2.7--5.4e4 at d = 112 under R7; '~30 LQ, ~3e4 T' at V=2^4 before it). The model was then at 1.898e4-3.544e4: 0.1%, 1.3%",
    "volume": "4^4",
    "observable": "Tr log W",
    "eps_l": 6.050931644298883e-06,
@@ -256,7 +256,7 @@
     212992000.0
    ],
    "codesign": false,
-   "src": "app12 1000-LQ box: 'Logical qubits 83 (13 site + 4 column index + 4 color + 12 QPE + 50 ancilla)'; 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has 9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
+   "src": "app12 1000-LQ box: 'Logical qubits 84' (13 site + 4 column index + 4 color + 12 QPE + 50 ancilla + 1 repeat-until-success ancilla; 83 before card CIRC1118-3, 2026-11-18); 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has 9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
    "volume": "8^3x16",
    "observable": "Tr M^-1",
    "eps_l": 4.695012019230769e-10,
@@ -283,7 +283,7 @@
     272629760.0
    ],
    "codesign": false,
-   "src": "app12 1000-LQ box: 'Logical qubits 83 (13 site + 4 column index + 4 color + 12 QPE + 50 ancilla)'; 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has 9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
+   "src": "app12 1000-LQ box: 'Logical qubits 84' (13 site + 4 column index + 4 color + 12 QPE + 50 ancilla + 1 repeat-until-success ancilla; 83 before card CIRC1118-3, 2026-11-18); 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has 9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
    "volume": "8^3x16",
    "observable": "nu(Lambda)/V_F",
    "eps_l": 3.6679781400240385e-10,
@@ -305,7 +305,7 @@
     256659922982.282
    ],
    "codesign": true,
-   "src": "app12 1e4-LQ paragraph: 'V ~ 24^3x48 ... d_inv ~= 5e3 costs 2.6e11 T by Eq. Ngate_hybrid on a 90-LQ algorithmic register (20 site + 4 column index + 4 color + 12 QPE + ~50 ancilla)' (R3 reprice at D V log2 V, 2026-10-02; was 92 LQ, ~1e12 T). Model 2.567e11: 1.3%",
+   "src": "app12 1e4-LQ paragraph: 'The 24^3x48 instance at kappa ~ 1e3 costs 2.6e11 T on a 91-LQ register' (20 site + 4 column index + 4 color + 12 QPE + 50 ancilla + 1 repeat-until-success ancilla; 90 before card CIRC1118-3, 2026-11-18. R3 reprice at D V log2 V, 2026-10-02; was 92 LQ, ~1e12 T). Model 2.567e11: 1.3%",
    "volume": "24^3x48",
    "observable": "disconnected HVP",
    "eps_l": 1e-12
@@ -323,7 +323,7 @@
     20293.55659290464
    ],
    "codesign": false,
-   "src": "app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result 2.0e4 (one step); full benchmark 9.0e4 (six steps)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T per AND (ruling 2026-12-20) with the second-order step (card R4-ch05-N06, 2026-12-21). Exact 2.029e4 / 9.047e4; tol 0.05 covers the rounding and 185-186. Until the chapter is regenerated it prints the first-order 1.3e4 / 8.3e4.",
+   "src": "app03:2028 benchmark: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result: 2.0e4 (one 0.045 fm/c step, two magnetic layers); full benchmark: 9.0e4 (6 steps of a_t/4, seven magnetic layers)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T per AND (ruling 2026-12-20) with the second-order step (card R4-ch05-N06, 2026-12-21). Exact 2.029e4 / 9.047e4; tol 0.05 covers the rounding and 185-186. Until card R4-ch05-N06 the chapter printed the first-order 1.3e4 / 8.3e4.",
    "group": "2T",
    "lattice": "4^2",
    "shots": 2000.0,
@@ -342,7 +342,7 @@
     90469.32468369987
    ],
    "codesign": false,
-   "src": "app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result 2.0e4 (one step); full benchmark 9.0e4 (six steps)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T per AND (ruling 2026-12-20) with the second-order step (card R4-ch05-N06, 2026-12-21). Exact 2.029e4 / 9.047e4; tol 0.05 covers the rounding and 185-186. Until the chapter is regenerated it prints the first-order 1.3e4 / 8.3e4.",
+   "src": "app03:2028 benchmark: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas (card CIRC1118-3); per-shot T 'first result: 2.0e4 (one 0.045 fm/c step, two magnetic layers); full benchmark: 9.0e4 (6 steps of a_t/4, seven magnetic layers)', each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T per AND (ruling 2026-12-20) with the second-order step (card R4-ch05-N06, 2026-12-21). Exact 2.029e4 / 9.047e4; tol 0.05 covers the rounding and 185-186. Until card R4-ch05-N06 the chapter printed the first-order 1.3e4 / 8.3e4.",
    "group": "2T",
    "lattice": "4^2",
    "shots": 7000.0,
@@ -361,14 +361,14 @@
     6284925264.5291815
    ],
    "codesign": false,
-   "src": "app03:2033 box (staggered ruling 2026-11-13: periodic staggered fields need an even side, 4^3 is 2788-2888 LQ, so the box drops to 2^3: '~490 (436-536)', '2.5e9-9.4e9', exact (2.547e9, 9.407e9); the 3^3 box below was (1234, 1334), (9.1e9, 3.2e10). temperature ruling 2026-10-05: T = 1.5 T_c^lat = 225-300 MeV; quench thermal route 2026-10-05; s648: Sigma(216x3), 11 qubits/link, H_I, a_s = 0.2 fm; T1/T3 2026-10-05; step rule 2026-10-04; r25 2026-10-02): '~1280 (1234-1334)'; per-shot T, deepest shot at a_s = 0.2 fm: '9.1e9-3.2e10' (8.1e9-3.1e10 quench + 1.0e9-1.7e9 fit evolution), one circuit per shot, corners (300 MeV, tau = 1/k, c = 2) and (225 MeV, 1/(2 pi T), c = 2 pi). hard_ops = (9.061e9, 3.235e10); hop from the draft's Sigma(216x3) row (card RF3-ch5-s216, 2026-11-12; was (6.667e9, 2.379e10), '6.7e9-2.4e10', with the Sigma(72x3) placeholder). Was (1.051e10, 3.142e10) at T = 160 MeV. tol 0.05: two figures.",
+   "src": "app03:2033 target: '619, within the 2033 target' = 264 gauge + 72 fermion + 283 hop workspace on 2^3 (staggered ruling 2026-11-13: periodic staggered fields need an even side); per-shot T '1.7e9-6.3e9, mostly the quench; second spacing 8.4e9', the deepest shot at a_s = 0.2 fm, one circuit per shot, corners (300 MeV, tau = 1/k, c = 2) and (225 MeV, 1/(2 pi T), c = 2 pi). Exact (1.700e9, 6.285e9), and 8.363e9 at the second spacing (t_deepest_campaign). Sigma(216x3), 11 qubits/link, H_I, a_s = 0.2 fm, T = 1.5 T_c^lat = 225-300 MeV (rulings 2026-10-05), quench thermal route, hop of arXiv:2612.19261 (2026-12-21). tol 0.05: two figures. Until 2026-12-21 the pinned values were (436, 536) and (1.7e9, 6.2e9); on 3^3, until 2026-11-13, (1234, 1334) and (9.1e9, 3.2e10).",
    "group": "S216x3",
    "hamiltonian": "I",
    "lattice": "2^3",
    "route": "quench (ETH)",
    "electric": "Sigma(216x3) FFT (arxiv_2611_08161)",
-   "band": "corners (T = 300 MeV, tau = 1/k, c = 2) to (T = 225 MeV, tau = 1/(2 pi T), c = 2 pi) at a_s = 0.2 fm, T = 1.5 T_c^lat with T_c^lat = 150-200 MeV assumed; the second spacing (0.15 fm, own step) late shot is 1.3e10 (t_deepest_campaign; 4.3e10 on the retired 3^3)",
-   "condition": "ETH with dynamical fermions at the chapter's couplings on 2^3 and the relaxation of the momentum density within t_th assumed; T_c^lat measured in situ; shots at the thermal variance; non-freezing H_I trajectory assumed",
+   "band": "corners (T = 300 MeV, tau = 1/k, c = 2) to (T = 225 MeV, tau = 1/(2 pi T), c = 2 pi) at a_s = 0.2 fm, T = 1.5 T_c^lat with T_c^lat = 150-200 MeV assumed; the second spacing (0.15 fm, own step) late shot is 8.4e9 (t_deepest_campaign)",
+   "condition": "ETH with dynamical fermions at the chapter's couplings on 2^3 and the relaxation of the momentum density within t_th assumed; T_c^lat and the energy-to-temperature map taken from Euclidean simulation of the same action (not counted); shots at the thermal variance; non-freezing H_I trajectory assumed",
    "exports_note": "R9 exports (t_per_shot, t_depth_per_shot, f_star, floor_wall_s, factories_for_1yr) are the campaign at the (300 MeV, tau = 1/k = 0.0637 fm/c, c = 2) corner only, over both spacings, not a band (floor is the high/low depth schedule); wall_first_result_s and wall_campaign_s are bands"
   },
   {
@@ -522,7 +522,7 @@
     98702.71316711669
    ],
    "codesign": false,
-   "src": "app04:2028 box ('222--242', '9.5e4 T-gates', wall '43 s'; was the rounded '220--240' until 2026-11-09, referee SR-ch7-4); requirements summary. Smaller ruling (b) (2026-10-05), option (c): one macro-step at K = 8 (6.475e4 T) + 3e4 prep = 9.475e4 (was four steps at K = 4, 9.437e4, 160-180 LQ).",
+   "src": "app04:2028 box ('222--242', per-shot T '9.9e4', wall '44 s'; LQ was the rounded '220--240' until 2026-11-09, referee SR-ch7-4). Smaller ruling (b) (2026-10-05), option (c): one macro-step at K = 8 (6.87e4 T with the first frame shear, CIRC1118-6, 2026-11-18) + 3e4 prep = 9.87e4. Until CIRC1118-6 the box printed '9.5e4 T-gates' and '43 s' (6.475e4 + 3e4 = 9.475e4). Earlier: four steps at K = 4, 9.437e4, 160-180 LQ.",
    "shots": 450,
    "wall_time_s": 44.461220925202504,
    "t_evolution": 68702.71316711669,
@@ -596,7 +596,7 @@
    "t_bound": null,
    "conditional": false,
    "reconciled": false,
-   "note": "Family row at N_phi = 8 (ruling 2026-12-19, H. Lamm, not printed in the chapter): 222 LQ, 4.7e5 T at 12 steps, unreduced. The eight field values are 0.96 apart against a site width of 0.53 and the first oscillator gap is 8.6% low. Replaces the N_phi = 4 row (158 LQ, 1.9e5 T), a gate count only with a 61% first-gap error, kept as superseded_family_8x8_nphi4_*"
+   "note": "Family row at N_phi = 8 (ruling 2026-12-19, H. Lamm; the chapter prints the 222 LQ, not the T count): 222 LQ, 4.7e5 T at 12 steps, unreduced. The eight field values are 0.96 apart against a site width of 0.53 and the first oscillator gap is 8.6% low. Replaces the N_phi = 4 row (158 LQ, 1.9e5 T), a gate count only with a 61% first-gap error, kept as superseded_family_8x8_nphi4_*"
   },
   {
    "ch": 8,
@@ -615,7 +615,7 @@
    "t_bound": null,
    "conditional": false,
    "reconciled": false,
-   "note": "r16 record (not printed in the chapter): 286 LQ, 9.7e5 T at 12 steps, unreduced (AUD1121-3; was 2.9e5)"
+   "note": "r16 record (the chapter prints the 286 LQ, not the T count): 286 LQ, 9.6e5 T at 12 steps at 4 T per AND (9.7e5 at 7 T, until 2026-12-20), unreduced (AUD1121-3; was 2.9e5)"
   },
   {
    "ch": 8,
@@ -630,11 +630,11 @@
     13195998892.419205
    ],
    "codesign": false,
-   "src": "app05:2033 box ('1000', 'Deepest circuit >~9.9e8 T at depth 33 (MLAE), dressing ramp unpriced'). Exact 33 x 3.0056e7 + 16 x 7.42e4 = 9.930e8 (G2 2026-10-04; B2 free preparation and reflections priced 2026-10-05, was 9.763e8); base circuit 3.0e7. Upper end: the note under the 2033 target, 'a nucleation circuit would reach >~1.3e10 T' with a dissipative step per Trotter step (RV1118-8b; 2.66e7 + 100 x 1.33e8 = 1.33e10; RV1118-8b-mark)",
+   "src": "app05:2033 box ('1000', '>~9.9e8 T at depth 33 (longest MLAE circuit, m = m_max); one application of A 3.0e7 T'). Exact 33 x 2.9840e7 + 16 x 4.5386e4 = 9.855e8 at 4 T per AND, S_0 at 7 T (was 33 x 3.0056e7 + 16 x 7.42e4 = 9.930e8 at 7 T, until 2026-12-20; G2 2026-10-04; B2 free preparation and reflections priced 2026-10-05, was 9.763e8). Upper end: the same box, 'nucleation circuit with a dissipative step per Trotter step: >~1.3e10 T' (RV1118-8b; 2.63e7 + 100 x 1.32e8 = 1.32e10; RV1118-8b-mark)",
    "t_bound": null,
    "conditional": true,
    "reconciled": true,
-   "note": "app05:2033 box: deepest MLAE circuit 33 x 3.0056e7 + 16 x 7.42e4 = 9.93e8 T (G2; B2 free preparation and reflections priced), a lower bound: dressing ramp unpriced (B2/B3)"
+   "note": "app05:2033 box: deepest MLAE circuit 33 x 2.9840e7 + 16 x 4.5386e4 = 9.855e8 T at 4 T per AND, S_0 at 7 T (9.930e8 at 7 T, until 2026-12-20; G2; B2 free preparation and reflections priced), a lower bound: dressing ramp unpriced (B2/B3)"
   },
   {
    "ch": 9,
@@ -763,7 +763,7 @@
     227745.42840488852
    ],
    "codesign": false,
-   "src": "app07:2028 box ('~180' rounds 176; 'Per-shot T >~4.0e5': one Trotter step, a lower bound, 4.0x the cap; gauge 1.0e5 (E20 full fit) + hops 3.0e5 (share='link' + undo, E21) + mass 1.9e2 = 399,957 at the R-TOL eps_rot 9.6e-4, r19); rel_tol 0.10",
+   "src": "app07:2028 box ('~180' rounds 176; 'Per-shot T >~2.3e5 (one Trotter step; 2.3x the 1e5 target)', a lower bound; gauge 7.5e4 (full fit) + hops 1.5e5 (share='field' + undo) + mass 1.8e2 = 227,745 at the R-TOL eps_rot 1.19e-3, card MD1223-92, 2026-12-24); rel_tol 0.10",
    "note": "one Trotter step (lower bound on the executed ramp), 2.3x the cap; gauge terms compiled (full fit), hops from the arXiv:2612.19261 counts (squish per field) and an estimated frame undo"
   },
   {
@@ -779,9 +779,9 @@
     6264168413.984868
    ],
    "codesign": false,
-   "src": "app07:2033 box ('~500-1000' rounds 514-1014; '3.0e9-8.6e9' since RV1118-10c (2026-11-18, on the CIRC1118-1 recost): the degree per grid T from the mass-term bound, 33 (200 MeV, 2 c_step) to 46 (100 MeV, 4 c_step); was '2.7e9-5.5e9' at the assumed beta||H|| = 1e2: the QSVT/TPQ thermal state, author ruling 2026-10-05, Ch. 9's construction: 17 filter calls of degree 30, 2-4 c_step per query, 2.7726e9-5.6340e9; conditional on the reference state; was '8.4e13-4.4e14', the priced Chen-Kastoryano-Gilyen sampler, open item 1(a) 2026-10-04; before F2 '>~5.5e9'); rel_tol 0.10",
+   "src": "app07:2033 box ('~500-1000' rounds 514-1014; 'Per-shot T >~2.2-6.3e9 (17 filter applications of degree 33-46, 2-4 Trotter steps per query)': the QSVT/TPQ thermal state, author ruling 2026-10-05, Ch. 9's construction, with the degree per grid T from the mass-term bound (RV1118-10c, 2026-11-18), 33 (200 MeV, 2 c_step) to 46 (100 MeV, 4 c_step), 2.2024e9-6.2642e9 since card MD1223-92 (2026-12-24); conditional on the reference state); rel_tol 0.10",
    "conditional": true,
-   "note": "QSVT/TPQ thermal state (author ruling 2026-10-05): 17 filter calls of degree 33-46 (mass-term bound over T = 100-200 MeV, RV1118-10c), 2-4 Trotter steps per query; conditional on a reference state of filtered amplitude ~0.1 (referee C1). The Gibbs sampler (8.4e13-4.4e14) is a record, not plotted"
+   "note": "QSVT/TPQ thermal state (author ruling 2026-10-05): 17 filter calls of degree 33-46 (mass-term bound over T = 100-200 MeV, RV1118-10c), 2-4 Trotter steps per query; conditional on a reference state of filtered amplitude ~0.1 (referee C1). The Gibbs sampler (5.5e13-2.9e14) is a record, not plotted"
   },
   {
    "ch": 10,

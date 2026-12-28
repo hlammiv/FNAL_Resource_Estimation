@@ -79,7 +79,7 @@ COMPILED: 2  SCALING: 4  CONJECTURE: 0  UNSOURCED: 0
 | 2033 | hop_hop_diagonalizers_S216x3 | 1.44e+04 | 4.52e+04 | 6.49e+08 | **COMPILED** | arxiv_2612_19261 (arXiv:2612.19261 (Hidalgo, Murairi, Lamm, Gustafson); counts as constants in groups.FERMION_PRIMITIVES) Eq. 49, Tab. 12 | from the counts of arxiv_2612_19261, per link-step: 0 AND + 792 T + 1584 rotations at 28.01 T (full fit, eps=1.195e-05); 396 = 132 per spinor register (Tab. 12) x 3; each 2 T + 4 rotations (C_VH = 38.8 + 4.6 L) |
 | 2033 | hop_hop_phasing_hwp_S216x3 | 1.44e+04 | 204 | 2.93e+06 | **SCALING** | FP Fig. 10; arxiv_1709_06648,arxiv_1902_10673 | from the counts of arxiv_2612_19261, per link-step: 16 AND + 0 T + 5 rotations at 28.01 T (full fit, eps=1.195e-05); Rz(-th), Rz(th) per pair: 18 equal-angle rotations as one HWP group (derived here; FP does not count U_P) |
 | 2033 | mass_hwp_S216x3 | 4.79e+03 | 140 | 6.71e+05 | **SCALING** | arxiv_2612_19261 Eq. 51; HWP arxiv_1709_06648,arxiv_1902_10673 | staggered mass, one HWP(9) group per site-step: 4 rotations + 7 Toffoli (option M-B; mu_B N_B folded into the same angle) |
-| codesign | be_walk_S216x3 | 9.6e+03 | 4.26e+04 | 4.09e+08 | **CONJECTURE** | low2019hamiltonian,arxiv_2204_03381 | 'qubitized BE trims 10x' (app03 budget split); the Sigma(216x3) BE is not yet synthesized (app03:85,91), so this is the Trotter per-link-step cost (gauge + FP hop + mass) divided by 10, priced at the BE circuit's own R-TOL tolerance (N_rot / 10 rotations, eps_rot 2.53e-5) |
+| codesign | be_walk_S216x3 | 9.6e+03 | 4.26e+04 | 4.09e+08 | **CONJECTURE** | low2019hamiltonian,arxiv_2204_03381 | 'qubitized BE trims 10x' (app03 budget split); the Sigma(216x3) BE is not yet synthesized (app03:85,91), so this is the Trotter per-link-step cost (gauge + FP hop + mass) divided by 10, priced at the BE circuit's own R-TOL tolerance (N_rot / 10 rotations, eps_rot 4.624e-5) |
 
 COMPILED: 12  SCALING: 4  CONJECTURE: 1  UNSOURCED: 0
 
@@ -208,7 +208,7 @@ COMPILED: 18  SCALING: 2  CONJECTURE: 0  UNSOURCED: 0
 | 2028 | scalar_kinetic_pi2_zz | 4.32e+03 | 21.8 | 9.42e+04 | **COMPILED** | arxiv_2210_07985 Eqs. fftqft, trpi2 (:350-356, :397-407) | 6 R_Z/site/step at eps_rot=0.000503 (21.802 T each) |
 | 2028 | scalar_qft_controlled_phase | 1.44e+03 | 21.8 | 3.14e+04 | **COMPILED** | derived here (R12 item 14) | 2 R_Z/site/step at eps_rot=0.000503 (21.802 T each) |
 | 2028 | scalar_qft_exact | 720 | 46 | 3.31e+04 | **COMPILED** | derived here (R12 item 14) | 46 exact T/site/step (Toffoli = 4 T) |
-| 2028 | adiabatic_state_prep | 1 | 0 | 0 | **UNSOURCED** | app05:65,107,123 | adiabatic ramp to the false vacuum; not priced in the chapter |
+| 2028 | adiabatic_state_prep | 1 | 0 | 0 | **UNSOURCED** | app05:65,107,123 | diabatic ramp along the metastable branch to the false vacuum (arxiv_2505_09607); not counted in the chapter. The key keeps the name from before 2026-11-09, when the chapter said adiabatic ramp |
 | 2028 | basin_projector_and_readout | 1 | 0 | 0 | **UNSOURCED** | app05:127 | metastable-basin projector; direct-sampling readout; not priced |
 | 2033 | scalar_onsite_polynomial | 5.94e+06 | 27.4 | 1.63e+08 | **COMPILED** | arxiv_2407_13819 Eq. rzTrotter (:1756-1762); arxiv_2210_07985 Eqs. trdispl-trphi4 (:374-435) | 15 R_Z/site/step at eps_rot=1.69e-05 (27.430 T each), synthesized to the 33-application circuit's budget; x 33 applications of A (deepest MLAE circuit, G2) |
 | 2033 | scalar_gradient_links | 1.27e+07 | 27.4 | 3.48e+08 | **COMPILED** | arxiv_2407_13819 Eq. rzTrotter (:1756-1762); arxiv_2210_07985 Eqs. trdispl-trphi4 (:374-435) | 32 R_Z/site/step at eps_rot=1.69e-05 (27.430 T each), synthesized to the 33-application circuit's budget; x 33 applications of A (deepest MLAE circuit, G2) |
@@ -287,8 +287,8 @@ COMPILED: 16  SCALING: 11  CONJECTURE: 0  UNSOURCED: 0
 
 ## Gauge-group link widths
 
-- **S36x3**: chapter uses 8 qubits/link, compiled circuits use 8 (arxiv_2405_05973) — unreconciled
-- **S72x3**: chapter uses 9 qubits/link, compiled circuits use 9 (arxiv_2511_17437) — unreconciled
+- **S36x3**: the models use 8 qubits/link, the compiled circuits use 8 (arxiv_2405_05973); the chapters printed a different width (`groups.link_qubits_chapter`) before ruling R1 (2026-09-28) and print the compiled one since
+- **S72x3**: the models use 9 qubits/link, the compiled circuits use 9 (arxiv_2511_17437); the chapters printed a different width (`groups.link_qubits_chapter`) before ruling R1 (2026-09-28) and print the compiled one since
 
 ## Totals
 

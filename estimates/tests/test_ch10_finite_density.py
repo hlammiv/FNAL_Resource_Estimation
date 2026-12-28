@@ -201,7 +201,7 @@ def test_link_width_is_the_compiled_value(r28, r33, rcd):
 
 def test_group_arithmetic_quoted_in_prose(r33):
     assert math.ceil(math.log2(216)) == 8                  # dense minimum; compiled is 9
-    assert r33.intermediates["sigma360_link_qubits_min"] == 11  # "at least ceil(log2 1080) = 11", app07:127
+    assert r33.intermediates["sigma360_link_qubits_min"] == 11  # dense minimum ceil(log2 1080), a record: the chapter prints the compiled "$12$ qubits/link", held by the Ch. 5 model (sigma360_qubits_compiled, test_ch05_qgp_transport.py)
     assert _close(r33.intermediates["compression_36_vs_72"], 1.125, rel=1e-9)  # app07:115 "~1.13"
     assert _close(r33.intermediates["compression_36_vs_72"], 1.13, rel=0.01)
 
@@ -423,7 +423,7 @@ def test_2033_register_components(r33):
     assert i["gauge_lq"] == 192        # "192 gauge"
     assert i["fermion_lq"] == 72       # "72 fermion"
     assert i["ancilla_lq"] == (250, 750)
-    assert i["lq_system"] == 264       # sqrt(2^264) in the QSVT paragraph
+    assert i["lq_system"] == 264       # "the $264\ln 2$ of the register" (sqrt(2^264) in the QSVT paragraph until 2026-11-12)
     assert i["lq_total"] == (514, 1014)  # "= 514--1014"
     assert r33.lq == (514, 1014)
     assert c.close(r33.lq, (500, 1000), 0.05)   # "~500-1000"
@@ -626,8 +626,8 @@ def test_r23_no_machine_count(r33):
 
 
 def test_2033_accuracy_targets_are_carried(r33):
-    # app07:167 "10% on chi4/chi2 (sets the shots); 5% on p is not separately costed"
-    # (ruling ch10-pressure-5pct a): only the chi4 estimator at eps=0.1 is costed
+    # until 2026-11-09 the chapter printed "10% on chi4/chi2 (sets the shots); 5% on p is not separately costed"
+    # (ruling ch10-pressure-5pct a): only the chi4 estimator at eps=0.1 is costed; the 0.05 is a record
     i = r33.intermediates
     assert i["target_accuracy_pressure"] == 0.05
     assert i["target_accuracy_chi4_over_chi2"] == 0.10
@@ -660,8 +660,25 @@ def test_2033_qsvt_matches_ch09_construction(a, r33):
         assert q["n_rot"] == q["step_equivalents"] * 46784 + 17 * 264 + (17 * (q["d_beta"] + 1) + 8)   # MD1223-92 (2026-12-24): 46,784 per step (was 49,376; 2026-12-21: was 75,872)
         assert q["eps_rot"] == c.eps_rot_for(q["n_rot"])
         assert _close(q["t_shot"], q["t_filter"] + q["t_reference"] + q["t_signal"] + q["t_reflections"], rel=1e-12)
-    assert i["R_unstructured_log2"] == 132                              # "up to sqrt(2^264) rounds"
+    assert i["R_unstructured_log2"] == 132                              # record: "up to sqrt(2^264)" until 2026-11-12; now sqrt(D), test_gauss_sector_dimension_bound
     assert i["d_naive_linear"] == 1e2
+
+
+def test_gauss_sector_dimension_bound(r33):
+    """2026-12-28: the printed "$D<2^{234}$ the sector dimension". 24 links of 108 elements and 72 fermion modes give
+    log2 of the link and fermion space, 234.1, and the Gauss-law sector D is a subspace of it."""
+    i = r33.intermediates
+    assert (i["n_links"], GROUPS["S36x3"].order, i["fermion_lq"]) == (24, 108, 72)
+    assert _close(i["gauss_sector_log2_dim_bound"], 24 * math.log2(108) + 72, rel=1e-12)
+    assert math.floor(i["gauss_sector_log2_dim_bound"]) == 234         # "$D<2^{234}$"
+    assert i["gauss_sector_log2_dim_bound"] < i["lq_system"] == 264    # "the $264\ln 2$ of the register"
+
+
+def test_gauss_sector_dimension_bound_tex():
+    tex = (Path(m.__file__).resolve().parents[2] / "applications" / "app07_finite_density.tex").read_text()
+    for s in (r"$D<2^{234}$ the sector dimension", r"far below the $264\ln 2$ of the register",
+              r"so amplification needs up to $\sqrt{D}$ iterations"):
+        assert s in tex, s
 
 
 def test_qsvt_rounds_follow_the_success_probability():
@@ -954,8 +971,8 @@ def _json(name):
 
 
 def test_n01_average_phase_exact_limits():
-    """Card R4-ch10-N01: the weak-coupling range the chapter prints (0.94-1) and the exact numbers of the
-    2026-10-04 method note, recomputed by average_phase.py."""
+    """Card R4-ch10-N01: the weak-coupling range the chapter printed until 2026-12-23 (0.94-1) and the exact numbers
+    of the 2026-10-04 method note, recomputed by average_phase.py."""
     pytest.importorskip("numpy")
     d = _json("average_phase_exact.json")
     assert d["card"] == "R4-ch10-N01"
@@ -963,7 +980,7 @@ def test_n01_average_phase_exact_limits():
     assert st["passed"] and st["relative_difference"] < 1e-9
     wc = d["weak_coupling"]
     assert wc["am0.1_a0.4fm"]["commuting_sets"] == 211896
-    assert _close(wc["am0.1_a0.4fm"]["min"], 0.9386, abs_=1e-4)      # the note's 0.938, the chapter's 0.94
+    assert _close(wc["am0.1_a0.4fm"]["min"], 0.9386, abs_=1e-4)      # the note's 0.938, the chapter's 0.94 (printed until 2026-12-23)
     assert wc["am0.1_a0.4fm"]["T_mev"][-1] == 200 and _close(wc["am0.1_a0.4fm"]["phase"][-1][-1], 0.9386, abs_=1e-4)
     assert wc["am0.1_a0.2fm"]["min"] > 0.9998 and wc["am0.317_a0.2fm"]["min"] > 0.9998   # at the chapter's a = 0.2 fm
     assert max(v["max"] for v in wc.values()) <= 1.0 + 1e-12
@@ -1006,10 +1023,10 @@ def test_n01_average_phase_updates_match_the_path_weight():
 
 
 def test_n01_average_phase_monte_carlo_output():
-    """Card R4-ch10-N01: the stored Monte Carlo rows at g^2 = 8 and 16, 1/(aT) = 4.933, against the printed
-    0.02-0.19, and the sampler check against the exact hop-free value."""
+    """Card R4-ch10-N01: the stored Monte Carlo rows at g^2 = 8 and 16, 1/(aT) = 4.933, against the 0.02-0.19
+    the chapter printed until 2026-12-22, and the sampler check against the exact hop-free value."""
     d = _json("average_phase_mc.json")
-    assert d["card"] == "R4-ch10-N01" and d["printed"]["g2_8_16"] == [0.02, 0.19]
+    assert d["card"] == "R4-ch10-N01" and d["printed"]["g2_8_16"] == [0.02, 0.19]   # the stored key: the chapter text of 2026-12-21 (0.04-0.18 from 2026-12-22, no number since 2026-12-23)
     rows = {(r["hop"], r["g2"], r["mu_q_over_T"]): r for r in d["rows"]}
     for g2 in (8.0, 16.0):
         for mu in (0.0, 1.0, 2.0):

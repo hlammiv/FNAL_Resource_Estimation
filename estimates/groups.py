@@ -12,9 +12,11 @@ level is the Sigma(72x3) one, card MD1223-55); arxiv_2612_19261 (the fermion hop
 replaced the authors' unpublished draft; its Table XIII prints the Sigma(72x3) transform and phase gate).
 
 What the papers give, and what they do not:
-- Register per link: 2T 5, 2O 6, Sigma(36x3) 8, Sigma(72x3) 9. The chapters'
-  7 and 8 for the Sigma groups are ceil(log2|G|), an encoding no paper builds a
-  circuit on. `link_qubits_chapter` records what the chapter prints;
+- Register per link: 2T 5, 2O 6, Sigma(36x3) 8, Sigma(72x3) 9. The 7 and 8 that
+  the chapters printed for the Sigma groups before ruling R1 are ceil(log2|G|),
+  an encoding no paper builds a circuit on. `link_qubits_chapter` records what
+  the chapters printed before R1 (they print the compiled 8 and 9 since, and
+  ceil(log2|G|) only as a column of the Ch. 11 group table);
   `link_qubits_compiled` what the circuits use; `link_qubits` is the ACTIVE
   value the models read: the compiled register (ruling R1, 2026-09-28).
 - Primitive T-costs as "a + b log2(1/eps)" (Table tab:tgatecost of each paper),
@@ -155,7 +157,7 @@ ELECTRIC = ("U_F",)                      # plus U_phi where the paper lists it s
 class Group:
     name: str
     order: int
-    link_qubits_chapter: Tagged             # what the chapter prints
+    link_qubits_chapter: Tagged             # what the chapters printed before ruling R1 (2026-09-28); they print the compiled register since
     link_qubits_compiled: Tagged | None     # the register every circuit in the paper is built on
     plaquette_t: Tagged | None              # the chapter's working "per plaquette" figure (not in any paper)
     primitives: Mapping[str, PrimitiveCost] = field(default_factory=dict)
@@ -314,7 +316,7 @@ GROUPS: dict[str, Group] = {
 
     "S36x3": Group(
         "Σ(36×3)", 108,
-        link_qubits_chapter=Stated(7, "app07:87", "= ceil(log2 108); no paper builds circuits on this"),
+        link_qubits_chapter=Stated(7, "app07:87", "= ceil(log2 108), printed before ruling R1 (2026-09-28); the chapter prints the compiled 8 since; no paper builds circuits on this"),
         link_qubits_compiled=Cited(8, "arxiv_2405_05973", "'an eight-qubit encoding' (abstract :128); '8 qubits ... or 3 qutrits and 2 qubits' (:186-188)"),
         plaquette_t=Stated((1e3, 1e4), "app07:96", "chapters' working figure; paper magnetic per link at H_KS: 2.4e3 (d=2), 4.9e3 (d=3) at eps=1e-4"),
         primitives={
@@ -348,12 +350,12 @@ GROUPS: dict[str, Group] = {
         benchmark={"I": 7.0e12, "KS": 3.5e12, "I_fft": 1.2e10},
         dominant="U_F, 'over 99% ... regardless of Hamiltonian' (:682); 51% with the FFT of arxiv_2408_00075",
         used_by=("Ch10 2028", "Ch10 2033"),
-        note="LINK-WIDTH: chapter 7 (ceil log2), compiled 8. Toffoli 7 T; C^nNOT = 2ceil(log2 n)-1; R_Z 1.15 log2 average; fiducial eps 1e-8 (:664).",
+        note="LINK-WIDTH: chapter 7 (ceil log2) before ruling R1, compiled 8, which the chapter prints since. Toffoli 7 T; C^nNOT = 2ceil(log2 n)-1; R_Z 1.15 log2 average; fiducial eps 1e-8 (:664).",
     ),
 
     "S72x3": Group(
         "Σ(72×3)", 216,
-        link_qubits_chapter=Stated(8, "app03:68 / app10:78", "= ceil(log2 216); no paper builds circuits on this"),
+        link_qubits_chapter=Stated(8, "app03:68 / app10:78", "= ceil(log2 216), printed before ruling R1 (2026-09-28); the chapters print the compiled 9 since; no paper builds circuits on this"),
         link_qubits_compiled=Cited(9, "arxiv_2511_17437", "'a register consisting of 9 qubits' (:150); '3 qutrits and 3 qubits' hybrid (:300-306)"),
         plaquette_t=Stated(5e3, "app03:78 / app10", "chapters' working figure; paper magnetic per link at H_KS, d=3, eps=1e-4 is 1.9e4 -- the 5e3 coincides with Sigma(36x3)'s"),
         primitives={
@@ -387,7 +389,7 @@ GROUPS: dict[str, Group] = {
         benchmark={"I": 7.1e12, "KS": 3.5e12},
         dominant="U_F, 'over 99%' (:965); '700 times more expensive than Sigma(36x3) with the fast Fourier transform'",
         used_by=("Ch6 2033",),
-        note="LINK-WIDTH: chapter 8 (ceil log2), compiled 9. Toffoli 7 T; C^nNOT = 4(n-1) clean; R_Z 1.15 log average; eps 1e-10 in Fig., eps_T 1e-8 benchmark.",
+        note="LINK-WIDTH: chapter 8 (ceil log2) before ruling R1, compiled 9, which the chapters print since. Toffoli 7 T; C^nNOT = 4(n-1) clean; R_Z 1.15 log average; eps 1e-10 in Fig., eps_T 1e-8 benchmark.",
     ),
 
     # Sigma(216x3) (order 648; the qutrit Clifford group). Author ruling (H. Lamm, 2026-10-05): Ch. 5 2033 moves to
@@ -1010,6 +1012,7 @@ def wilson_mass_rotations(n_c: int, n_f: int, d: int) -> int:
 
 
 def conflicts() -> list[tuple[str, int, int]]:
-    """(group, chapter_width, compiled_width) for every link-width disagreement."""
+    """(group, active_width, compiled_width) for every group whose pre-R1 chapter width (`link_qubits_chapter`)
+    differs from the compiled one. The active width is the compiled one since ruling R1, so the two numbers agree."""
     return [(k, g.link_qubits, int(g.link_qubits_compiled.lo))
             for k, g in GROUPS.items() if g.link_width_conflict]

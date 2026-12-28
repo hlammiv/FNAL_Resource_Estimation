@@ -13,7 +13,7 @@ Each era's headline numbers are printed in a summary box in the chapter ("the bo
 | era | instance | lattice and fields | state preparation | target |
 |---|---|---|---|---|
 | 2028 benchmark | free scalar in de Sitter | $4^3$ (64 sites), $K=8$ (3 qubits/site), no fermion, no $\phi^4$ | Gaussian-network Bunch-Davies vacuum | one midpoint Trotter step, IR-shell two-point functions to ~5%, checked against the same one-step map |
-| 2033 target | $\phi^4$ scalar + one Wilson fermion, low-occupation preheating | $5^3$ (125 sites), $K=16$ (4 qubits/site) + 4 fermion qubits/site | adiabatic switch-on of the couplings over $5/H_{\rm inf}$, then a condensate boost $e^{i\bar\pi\sum_x\phi_x}$ | fermion $\langle n_k\rangle$ at 30% (first result, one $a(t)$ profile) and 10% per shell (campaign, 10-20 profiles) |
+| 2033 target | $\phi^4$ scalar + one Wilson fermion, low-occupation preheating | $5^3$ (125 sites), $K=16$ (4 qubits/site) + 4 fermion qubits/site | adiabatic switch-on of the couplings over $5/H_{\rm inf}$, then a condensate boost $e^{i\bar\pi\sum_x\phi_x}$ | most occupied scalar shell at 30% (first result, one $a(t)$ profile); fermion $\langle n_k\rangle$ at 10% per shell (campaign, 10-20 profiles) |
 
 The 2033 run evolves for $T_{\rm phys} = 10/H_{\rm inf}$ at $\Delta t = 5\times10^{-4}/H_{\rm inf}$, i.e. $m_\phi \Delta t = 0.05$ with $m_\phi \sim 10^2 H_{\rm inf}$, under a prescribed matter-like background $a(t) = (1 + 1.5 H t)^{2/3}$.
 
@@ -113,7 +113,7 @@ Not every field enters the T count. The cost inputs are the lattice and field co
 | `omega_max_Hinf_2033` | 100.0 | Stated-not-derived | app04:73 | omega_max ~ 1e2 H_inf (m_phi ~ 1e2 H_inf) |
 | `commutator_lever` | 1 | Stated-not-derived | app04 | no commutator lever: the step is set by the U2 accuracy criterion |
 | `stability_omega_dt` | 2 | Stated-not-derived | app04:81 | Stormer-Verlet map on the quadratic part is stable only for omega dt < 2 |
-| `hard_op_ceiling_2033` | 1000000000.0 | Cited | DOE RFI 2026 | 2033 reference budget; the U2 shot is 14.9x it |
+| `hard_op_ceiling_2033` | 1000000000.0 | Cited | DOE RFI 2026 | 2033 reference budget; the 2033 shot is 4.7x it with phasing groups (14.9x with plain synthesis) |
 | `ramp_window_Hinf_2033` | 5 | Stated-not-derived | app04:81 | adiabatic switch-on window 5/H_inf (author ruling R17 (d), 2026-10-01; was 10/m_phi) |
 | `dt_ramp_Hinf_2033` | 0.01 | Stated-not-derived | app04 (U2) | ramp at Delta t = 0.01/H_inf (m_phi dt = 1; phibar = 0 in the ramp, so omega dt <~ 1.4 < 2); a sudden switch to the evolution step leaves 5e-3 to 3e-2 quanta per mode |
 | `dt_sweep_steps_2033` | 50 | Stated-not-derived | app04 (U2 verifier) | linear Delta t sweep 0.01 -> 5e-4 /H_inf over 50 extra steps at the end of the ramp: leaves < 2e-5 quanta per mode (switch_occupation); priced in the shot since 2026-10-09 |
@@ -211,15 +211,15 @@ All synthesized rotations in one shot share one tolerance under the report-wide 
 
 ### 2028 benchmark (`_model_2028`, lines 629-767)
 
-1. One macro-step (`n_steps_2028` = 1). The loop at lines 643-649 counts how many steps fit under the $10^5$ cap together with the preparation: one fits (94,753 T); two would be 147,456 T (`shot_t_at_n_steps`).
-2. $N_{\rm rot} = 1920 + 2\cdot192 + 2\cdot384 + 128 = 3200$ (`n_rot_per_shot`), so $\epsilon_{\rm rot} = 1.77\times10^{-3}$ at 19.72 T per rotation (`eps_rot`, `t_per_rotation`).
-3. Evolution: $3200 \times 19.72 + 512 \times 3$ (controlled-S) $+ 128$ (centering T) $= 64{,}753$ T (`t_evolution`).
+1. One macro-step (`n_steps_2028` = 1). The loop at lines 643-649 counts how many steps fit under the $10^5$ cap together with the preparation: one fits (98,703 T); two would be 151,495 T (`shot_t_at_n_steps`).
+2. $N_{\rm rot} = 1920 + 2\cdot192 + 2\cdot384 + 128 + 192 = 3392$ (`n_rot_per_shot`), so $\epsilon_{\rm rot} = 1.72\times10^{-3}$ at 19.76 T per rotation (`eps_rot`, `t_per_rotation`). The last 192 are the frame shear into the first step (`frame_shear_rotations`), counted since card CIRC1118-6 (2026-11-18).
+3. Evolution: $3392 \times 19.76 + 512 \times 3$ (controlled-S) $+ 128$ (centering T) $= 68{,}703$ T (`t_evolution`).
 4. Preparation: 30,000 T for the Gaussian-network vacuum (`t_prep_2028`, Stated). This is the chapter's ~150 T per system qubit scaled to 192 qubits (`t_prep_per_system_qubit` = 156.25).
-5. Per shot: 94,753 T (`t_per_shot`), 0.948 of the cap (`ratio_to_cap`).
+5. Per shot: 98,703 T (`t_per_shot`), 0.987 of the cap (`ratio_to_cap`).
 6. Shots: 3 readout settings (field, conjugate and sheared field basis), which give the full $(\phi_k,\pi_k)$ covariance. 5% on the lowest shell needs $1/0.05^2 = 400$ samples, and that shell holds 3 complex modes, so at least 134 shots per setting (`shots_min_per_setting`). The model takes 150, giving 450 shots (`shots`). The settings reuse the last $\pi^2$ half-step and add no T (`readout_extra_t` = 0).
-7. Wall time on one machine: $450 \times (94{,}753 \times 1\,\mu{\rm s} + 0.1\,{\rm ms}) = 42.68$ s (`wall_time_s`).
-8. Error rate: at the RFI $\epsilon_l = 10^{-8}$ a shot carries $9.5\times10^{-4}$ expected faults (`expected_faults_at_rfi`). The box therefore quotes the RFI figure, and `epsilon_l` is exported as None.
-9. Depth: T-depth 346-1308 (`t_depth_2028`, from the factory scheduler), giving $F^* = N_T/D_T = 72$-$274$ (`f_star`). That is at least the 10 factories behind the 1 µs/T convention, so no depth correction applies.
+7. Wall time on one machine: $450 \times (98{,}703 \times 1\,\mu{\rm s} + 0.1\,{\rm ms}) = 44.46$ s (`wall_time_s`).
+8. Error rate: at the RFI $\epsilon_l = 10^{-8}$ a shot carries $9.9\times10^{-4}$ expected faults (`expected_faults_at_rfi`). The box therefore quotes the RFI figure, and `epsilon_l` is exported as None.
+9. Depth: T-depth 1364-2253 (`t_depth_2028`, the greedy schedule of the explicit circuit in `circuits/ch07_scalar_ds_step` at 50 and 30 rotations in flight, card CIRC1118-6), giving $F^* = N_T/D_T = 44$-$72$ (`f_star`). That is at least the 10 factories behind the 1 µs/T convention, so no depth correction applies.
 
 ### 2033 target (`_model_2033`)
 
@@ -236,7 +236,7 @@ Since card R4-ch07-S05 (accepted 2026-12-21) the 2033 rotations run in Hamming-w
 9. Depth: one group is in flight at a time (`hwp_groups_in_flight_2033` = 1). A group is its adder tree (9 AND layers at $k = 32$, `hwp_adder_layers`), its six synthesized rotations side by side (28.27 T layers) and the measured uncompute of the tree. A step is $840 \times 28.27 + 6810 + 18 = 30{,}579$ T layers and 6810 measurement layers. The shot has $D_T = 6.29\times10^8$ (`t_depth_per_shot`), $D_M = 1.40\times10^8$ (`meas_layers_per_shot`) and $F^* = N_T/D_T = 7.4$ (`f_star`), below the 10 factories behind 1 µs per T.
 10. Wall time on one machine, serial: because $F^* < 10$ the shot is set by the reaction depth, $\max(N_T \cdot 1\,\mu{\rm s},\ (D_T + D_M)\cdot 10\,\mu{\rm s}) + 0.1$ ms $= 7686$ s, 2.13 h (`t_shot_s`). At the ten-factory rate it would be 4680 s (`t_shot_t_limited_s`). Each shot is paired with a preparation-only reference run of 187 s. The first result takes 64.5-128.9 days (`wall_first_result_d`) and the campaign 0.374-1.497 yr (`wall_campaign_yr`), inside the five-year window. Two groups in flight (62 carry qubits, 1092-1112 LQ) give $F^* = 14.9$ and a shot of 4680 s (`test_2033_two_groups_in_flight`).
 11. Error rate: 0.1 expected faults per shot in the T gates gives $\epsilon_l = 0.1/N_T = 2.14\times10^{-11}$ (`eps_l`), to print as $\lesssim 2\times10^{-11}$. At the RFI $10^{-8}$ a shot would carry 46.8 expected faults (`expected_faults_at_rfi`).
-12. Bias from unflagged faults: a late fault on a fermion qubit adds at most 0.119 quanta per mode in the worst shell (`fermion_fault_shift`). The resulting bias is 11% at $n_k = 0.1$, 2.3% at 0.5 and 1.1% at 1 (`fault_bias_fermion`). One shot also holds $8.31\times10^{11}$ idle qubit-cycles, 178 times $N_T$ (`idle_qubit_cycles`).
+12. Bias from unflagged faults: a late fault on a fermion qubit adds at most 0.119 quanta per mode in the worst shell (`fermion_fault_shift`). The resulting bias is 11% at $n_k = 0.1$, 2.3% at 0.5 and 1.1% at 1 (`fault_bias_fermion`). One shot also holds $8.31\times10^{11}$ idle qubit-cycles, 178 times $N_T$ (`idle_qubit_cycles`). The fault budget of 0.1 spread over them is $1.2\times10^{-13}$ per location (`eps_per_location_with_idle`).
 
 ### What fixes the step and the grid (lines 1063-1625)
 
@@ -268,7 +268,7 @@ Other 2033 exports, with their tests: $\epsilon_l = 2.14\times10^{-11}$ and abou
 
 ## 6. Circuit status
 
-From `docs/CIRCUIT_STATUS.md` (Ch. 7 section): 14 COMPILED, 1 SCALING, 0 CONJECTURE, 0 UNSOURCED.
+From `docs/CIRCUIT_STATUS.md` (Ch. 7 section): 18 COMPILED, 2 SCALING, 0 CONJECTURE, 0 UNSOURCED.
 
 | primitive | 2028 | 2033 | status | source of the circuit |
 |---|---|---|---|---|
@@ -277,12 +277,16 @@ From `docs/CIRCUIT_STATUS.md` (Ch. 7 section): 14 COMPILED, 1 SCALING, 0 CONJECT
 | `qft_small_controlled_phase_rotations` | 768 | $8.49\times10^6$ | COMPILED | QFT of arXiv:2210.07985 Eq. fftqft; T pricing derived here |
 | `qft_controlled_s` | 512 x 3 T | $1.54\times10^7$ x 3 T | COMPILED | same |
 | `qft_centering_layers`, `qft_centering_rotations` | 128 T, 128 rot | 250 T, 92 rot | COMPILED | arXiv:2210.07985 App. (centered DFT) |
+| `frame_shear_rotations` | 192 | | COMPILED | derived here (`circuits/ch07_scalar_ds_step`, card CIRC1118-6) |
 | `wilson_hop_pauli_strings` | | $4.92\times10^7$ | COMPILED | derived here (Dirac-rep $\gamma^0(1-\gamma_i)$, JW) |
 | `condensate_boost_rotations` | | 92 | COMPILED | derived here |
 | `hamming_weight_adder_ands` | | $4.69\times10^8$ x 4 T | COMPILED | Hamming-weight phasing of equal-angle rotations, grouping derived here (card R4-ch07-S05, 2026-12-21) |
+| `dt_sweep_steps` | | 50 x $2.274\times10^5$ T | COMPILED | derived here (50 steps at the evolution-step T) |
+| `conjugate_basis_qft_readout` | | 1 x $1.36\times10^4$ T | COMPILED | QFT of arXiv:2210.07985 Eq. fftqft |
 | `gaussian_network_prep` | 1 x 30,000 T | | SCALING | chapter statement (~150 T per system qubit), no circuit |
+| `fermion_out_basis_givens_bound` | | $2.50\times10^5$ x 28.27 T | SCALING | derived here, an upper bound of $N(N-1)/2$ Givens rotations on 500 modes, no circuit |
 
-The 2033 column counts synthesized rotations after grouping. COMPILED here means an explicit term-by-term gate sequence exists. SCALING means the cost is a stated scaling with no circuit behind it. For the scalar terms it comes from the cited paper, which counts CNOTs only, so every T figure is this package's pricing. The Wilson hop, Wilson mass, Yukawa and boost strings are written out by this model and have no published circuit. The only non-compiled cost is the 2028 vacuum preparation, 31.7% of the 2028 shot.
+The 2033 column counts synthesized rotations after grouping. COMPILED here means an explicit term-by-term gate sequence exists. SCALING means the cost is a stated scaling with no circuit behind it. For the scalar terms it comes from the cited paper, which counts CNOTs only, so every T figure is this package's pricing. The Wilson hop, Wilson mass, Yukawa and boost strings are written out by this model and have no published circuit. The non-compiled costs are the 2028 vacuum preparation, 30.4% of the 2028 shot, and the 2033 fermion out-basis bound, 0.15% of the 2033 shot.
 
 ## 7. Open items and limitations
 
@@ -349,4 +353,4 @@ Each folder has a README with the commands. The 2033 values that moved under car
 | idle qubit-cycles per shot | $1.56\times10^{12}$ (105 per T) | $8.3\times10^{11}$ (178 per T) |
 | de Sitter variant, 20 steps | $1.19\times10^7$ T | $4.1\times10^6$ T |
 
-The 2028 benchmark is unchanged (222-242 LQ, 98,703 T, 44 s). The 2028 walk-through in Section 4 was written before the frame-shear rotations and the circuit T-depth entered the model, so its 94,753 T and T-depth 346-1308 are superseded by 98,703 T and 1364-2253.
+The 2028 benchmark is unchanged by these cards (222-242 LQ, 98,703 T, 44 s). Its last change was card CIRC1118-6 (2026-11-18), which added the frame-shear rotations and the circuit T-depth to the model. Until then it was 94,753 T and 43 s with T-depth 346-1308.

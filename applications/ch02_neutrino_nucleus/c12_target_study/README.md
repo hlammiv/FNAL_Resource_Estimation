@@ -9,8 +9,11 @@ Update, card MD1223-98-1 (2026-12-25). The step was computed afterwards in `../c
 `c12_target_inputs.json` now holds 0.004 MeV^-1 (0.003, 0.005). It held 0.003 (0.002, 0.005). Every exact case with A = 3 to 10 at
 111 to 443 MeV stays inside the allowance at 0.004 (a third of the tolerance 0.02 since card R7-ch02-03, 2026-12-25; it was 0.0073), and the value for 12C is an estimate. The tables of this file,
 `c12_target_counts.json` and `c12_target_counts.txt` were made with the earlier step and were not rerun. The hand count at the new step
-is in `../c12_circuit/c12_circuit_counts_target.json` (`hand_table`): central 1.6e8 T per shot, 2.3e8 per accepted shot, 19 d and 1.2 yr.
-Unfavorable ends together 3.1e8, 5.4e8, 44 d and 2.8 yr.
+is in `../c12_circuit/c12_circuit_counts_target.json` (`hand_table`): central 1.6e8 T per shot, 2.3e8 per accepted shot, 117 d and 1.2 yr.
+Unfavorable ends together 3.1e8, 5.4e8, 272 d and 2.8 yr. The first results were 19 d and 44 d until card R6-ch02-02 (2026-12-25), which
+set the first result to the tolerance 0.02 (43,822 accepted shots) and reran that file. Note of 2026-12-28: the paper's count is the built
+circuit of `../c12_circuit` (600 LQ, potential layer 4,160 ANDs and 397 rotations, 2.1e7 T per shot). The 842-LQ hand count of this file is
+the earlier record.
 
 The model has the form of `../c12_refit_study`. Only the parameters changed (`hamiltonian.json`):
 s = 0.3, s3 = 0.44 (was 0.40), c2 = -35.56 MeV, c3 = 19.35 MeV, t = 10.5794 MeV, a = 1.4 fm.

@@ -148,6 +148,11 @@ HISTORY
   ds2028_grid_check). K 4 -> 8, steps 4 -> 1, prep 2e4 -> 3e4 (Stated 2e4 scaled by the system qubits, 192/128):
   LQ 158-178 -> 222-242 (box 160-180 -> 220-240), T 94,366 -> 94,753 (9.4e4 -> 9.5e4), every shell <= 0.15% at
   m ~ 1-1.5 H_inf. Shots (450) unchanged; wall 42.51 -> 42.68 s (43 s). RETIRED_2028_K4 keeps the old values.
+  2026-11-18 (card CIRC1118-6, circuits/ch07_scalar_ds_step): the 2028 shot counts the frame shear into the first
+  step, 192 rotations (variant in_shear_only of the explicit circuit). N_rot 3200 -> 3392, step 64,753 -> 68,703 T,
+  shot 94,753 -> 98,703 T (9.5e4 -> 9.9e4, 0.95 -> 0.99 of the cap), wall 42.68 -> 44.46 s (43 s -> 44 s). T-depth
+  346-1308 (factory.json, K = 4) -> 1364-2253 from the circuit's schedule at 50 and 30 rotations in flight, F*
+  72-274 -> 44-72. LQ and shots unchanged.
   2026-12-21 (referee round, cards R4-ch07-*). S05, model change: Hamming-weight phasing adopted at 2033 in groups
   of 32, one group in flight. LQ 1030-1050 -> 1061-1081. T per step 7.246e5 -> 2.274e5, shot 1.490e10 -> 4.680e9
   (14.9x -> 4.7x the 1e9 reference), eps_l 6.7e-12 -> 2.1e-11. T-depth 1.6-5.6e7 (factory.json) -> 6.3e8 (derived),
@@ -343,7 +348,7 @@ class Assumptions:
         1, "app04", "no commutator lever: the step is set by the U2 accuracy criterion")
     stability_omega_dt: Tagged = Stated(
         2, "app04:81", "Stormer-Verlet map on the quadratic part is stable only for omega dt < 2")
-    hard_op_ceiling_2033: Tagged = Cited(RFI_T_2033, "DOE RFI 2026", "2033 reference budget; the U2 shot is 14.9x it")
+    hard_op_ceiling_2033: Tagged = Cited(RFI_T_2033, "DOE RFI 2026", "2033 reference budget; the 2033 shot is 4.7x it with phasing groups (14.9x with plain synthesis)")
     ramp_window_Hinf_2033: Tagged = Stated(
         5, "app04:81", "adiabatic switch-on window 5/H_inf (author ruling R17 (d), 2026-10-01; was 10/m_phi)")
     dt_ramp_Hinf_2033: Tagged = Stated(0.01, "app04 (U2)", "ramp at Delta t = 0.01/H_inf (m_phi dt = 1; phibar = 0 in the ramp, so omega dt <~ 1.4 < 2); "
@@ -982,13 +987,13 @@ def _model_2028(a: Assumptions, reg: dict, gt: float) -> Result:
         f"T/step derived here (app04:84): B/2 D B/2 on 4^3, n_q = {s['n_q']}: D = {s['diag_block']}, B = {s['pi2_block']}, "
         f"QFT pair {s['qft_pair_rot']} rotations; {n_steps:g} step(s): N_rot = {sc['n_rot']:.0f} "
         f"at eps {sc['eps_rot']:.2e} ({sc['t_per_rot']:.2f} T), + {sc['t_exact']['qft_cs']:.0f} T controlled-S "
-        f"+ {sc['t_exact']['centering']:.0f} T centering = {t_evol:.0f} T ('6.5e4').",
+        f"+ {sc['t_exact']['centering']:.0f} T centering = {t_evol:.0f} T ('6.9e4').",
         f"T/shot: {t_evol:.0f} + {t_prep:.0f} prep (Stated, scaled) = {t_total:.0f}, {t_total / cap:.2f} of the cap (app04:77).",
         f"Macro-steps that fit with prep: {n_fit} ({shot_at[n_fit]:.0f} T); {n_fit + 1} would be "
         f"{shot_at[n_fit + 1]:.0f} (app04:77,89).",
         f"Readout (R6): {n_set} computational-basis settings x {a.shots_per_setting_2028.lo:g} shots "
         f"(>= 400/3 = {shots_min_per_setting}); no extra T (the settings reuse the last pi^2 half-step).",
-        f"Wall, one machine, serial: {shots:g} x ({t_total:.0f} x 1 us + 0.1 ms) = {wall_s:.2f} s ('43 s').",
+        f"Wall, one machine, serial: {shots:g} x ({t_total:.0f} x 1 us + 0.1 ms) = {wall_s:.2f} s ('44 s').",
         f"T-depth {dx['t_depth_per_shot'][0]:.0f}-{dx['t_depth_per_shot'][1]:.0f}, F* = "
         f"{dx['f_star'][0]:.0f}-{dx['f_star'][1]:.0f} (>= 10).",
         f"O(10)-step envelope (app04:90): <= {t_step_envelope:.0f} T/step, a {t_step / t_step_envelope:.2f}x cut; "
@@ -1120,6 +1125,8 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
     # G4: excluded fault locations. Idle logical qubit-cycles in one shot, at the 10 us cycle
     idle_qubit_cycles = reg["lq"][1] * t_shot_s / a.idle_cycle_s.lo   # 1.6e12
     idle_over_t = idle_qubit_cycles / t_total               # ~105
+    # the fault budget spread over the idle qubit-cycles of one shot: "<~ 1.2e-13 per location" (added 2026-12-28)
+    eps_per_location_with_idle = budget / idle_qubit_cycles
     # G4: observable-level bias from unflagged one-site faults (estimate). A fault confined to one site register
     # leaves at most E_max - E_0 quanta there; spread over V modes it adds <= that / V to each n_k, i.e. a relative
     # shift <= 2 (E_max - E_0) / V of the vacuum seed (1/2) that resonance amplifies. Faulted fraction 1 - e^{-0.1}.
@@ -1336,6 +1343,7 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
         "expected_faults_at_rfi": faults_at_rfi,                    # ~149 (U4: no split-circuit route)
         "idle_qubit_cycles": idle_qubit_cycles,                     # 1.6e12
         "idle_qubit_cycles_over_t": idle_over_t,                    # ~105
+        "eps_per_location_with_idle": eps_per_location_with_idle,   # 1.2e-13 = 0.1 / 8.3e11
         "fault_bias_dn_per_fault": dn_per_fault,                    # 0.155 (scalar, late)
         "fault_bias_dn_fermion": dn_ferm,                           # 0.12 (fermion JW string, late)
         "fault_bias_fermion": bias_ferm,                            # {0.1: 0.113, 0.5: 0.023, 1: 0.011}
@@ -1382,7 +1390,8 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
         f"reference run {100 * t_vacuum_reference / t_total:.1f}% per shot, in the wall times (2026-10-09).",
         f"eps_l: 0.1 / {t_total:.4g} = {eps_l_for_budget:.3g}, printed '<~{a.eps_l_2033.lo:g}' ({faults_at_printed:.3f} faults). "
         f"{faults_at_rfi:.0f} expected faults per shot at the RFI 1e-8. No split-circuit route (U4).",
-        f"G4: idle qubit-cycles {idle_qubit_cycles:.3g} = {idle_over_t:.0f}x N_T; late-fault bias <= "
+        f"G4: idle qubit-cycles {idle_qubit_cycles:.3g} = {idle_over_t:.0f}x N_T, so {budget:g} faults over them is "
+        f"{eps_per_location_with_idle:.2g} per location; late-fault bias <= "
         f"{100 * f_faulted:.1f}% x {dn_ferm:.2f} / n_k on a fermion shell ({100 * bias_ferm[0.5]:.1f}% at n = 0.5).",
         f"Fermion shots: binomial, m' = {m_f:g}; the priced shots reach target for n_k >= {n_ferm_min:.3f}; scalar "
         f"shells (n <= {ns:g}) read to {scalar_eps_at_priced[1]:.2f}-{scalar_eps_at_priced[0]:.2f}.",
@@ -1967,10 +1976,11 @@ def twopi_lo(lam: float, g: float, rec=(1000.0,), L: int = 3, b: float = 3.46, P
 
 PUBLISHED = {
     "2028": Published(lq=(222, 242), hard_ops=(9.9e4, 9.9e4),   # CIRC1118-6: first frame shear counted (was 9.5e4)
-                      src="app04:2028 box ('222--242', '9.5e4 T-gates', wall '43 s'; was the rounded '220--240' until "
-                          "2026-11-09, referee SR-ch7-4); requirements "
-                          "summary. Smaller ruling (b) (2026-10-05), option (c): one macro-step at K = 8 "
-                          "(6.475e4 T) + 3e4 prep = 9.475e4 (was four steps at K = 4, 9.437e4, 160-180 LQ).",
+                      src="app04:2028 box ('222--242', per-shot T '9.9e4', wall '44 s'; LQ was the rounded '220--240' "
+                          "until 2026-11-09, referee SR-ch7-4). Smaller ruling (b) (2026-10-05), option (c): one "
+                          "macro-step at K = 8 (6.87e4 T with the first frame shear, CIRC1118-6, 2026-11-18) + 3e4 prep "
+                          "= 9.87e4. Until CIRC1118-6 the box printed '9.5e4 T-gates' and '43 s' (6.475e4 + 3e4 = "
+                          "9.475e4). Earlier: four steps at K = 4, 9.437e4, 160-180 LQ.",
                       rel_tol=0.10),
     "2033": Published(lq=(1061, 1081), hard_ops=(4.7e9, 4.7e9),
                       src="app04:2033 box ('1061--1081', '4.7e9 T gates') since cards R4-ch07-S05, S06 and S07 (phasing "

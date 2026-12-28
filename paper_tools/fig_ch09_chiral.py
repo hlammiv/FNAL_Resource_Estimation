@@ -13,8 +13,9 @@
     QSP does that with a polynomial whose degree grows with the condition
     number set by the spectral gap.
 
-In the 100-1000 LQ regime the register binds first, which is why the chapter
-takes the overlap route.
+Both instances of the chapter use the domain-wall geometry with a 2+1D bulk.
+The overlap is kept as the fermion kernel for 3+1D. Until the CH91121 redraft
+(2026-11-21) the chapter took the overlap route.
 """
 
 import numpy as np

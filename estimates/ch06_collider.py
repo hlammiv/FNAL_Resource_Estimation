@@ -181,7 +181,7 @@ Ruling R-TOL (H. Lamm, 2026-09-29, TRACKED_CHANGES.md 'RULINGS, R-TOL and oversh
 HOP SINCE r17: groups.hop_link_cost. For Sigma(72x3) the per-link counts come from arXiv:2612.19261 (Hidalgo,
   Murairi, Lamm, Gustafson; aligned 2026-12-21, ruling H. Lamm "full alignment with the citation"): color frame V_C
   on both sites, eigen-class squish, controlled diagonalizers, squish and flags per field (the paper's N_f copies),
-  1,060 AND + 36,666 T + 1,589 rotations per link for the 3 fields, with the frame undo (the model's addition) and
+  1,060 AND + 36,648 T + 1,589 rotations per link for the 3 fields, with the frame undo (the model's addition) and
   one HWP phasing group estimated (status SCALING). For Z3 (no FP
   entry, diagonal link) the R-HOP structure below at the full fit: 56 Toffoli + 32 rotations per link.
   R-HOP is kept as the record (hop_link_rhop).
@@ -224,7 +224,9 @@ and per Trotter step
 INPUTS AND SOURCES
   q_G(Z3) = 2                      GROUPS["Z3"].link_qubits; register of arxiv_2408_00075 = ceil(log2 3) of arxiv_2108_13305
   q_G(Sigma(72x3)) = 9             GROUPS["S72x3"].link_qubits (compiled register, arxiv_2511_17437); app10:69,90,140
-  convention                       7 T per Toffoli, 1.15 log2(1/eps) + 9.2 T per rotation (gauge tables E20, hop and
+  convention                       4 T per Toffoli or AND where a spare-qubit construction is counted, 7 T where none
+                                   is (toffoli_convention, hold_convention; ruling of 2026-12-20, 7 T everywhere
+                                   before), 1.15 log2(1/eps) + 9.2 T per rotation (gauge tables E20, hop and
                                    mass r17; slope-only before),
                                    eps from R-TOL per circuit (app10:88; was 1e-3 in round E, 1e-4 before); H_KS
   Z3 primitives                    groups.py: D_N primitives of arxiv_2108_13305 with the Z2 dropped, circuits of
@@ -235,11 +237,14 @@ INPUTS AND SOURCES
   hopping and mass                 groups.hop_link_cost, groups.staggered_mass_site (r17), app10:88,95;
                                    arxiv_2612_19261 for Sigma(72x3)
   2028 lattice                     D=2, L=4 (V=16, 32 links), N_c=3, N_stag=3, N_anc=22 (2 hop links x (7 HWP + 4 RUS); R10)
-  2028 steps                       1 ramp + 2 evolution (round-D ruling 1; r18 ruling: 1.32x accepted), app10:88,124
+  2028 steps                       1 ramp + 2 evolution (round-D ruling 1; 1.04x the 1e5 reference since 2026-12-20,
+                                   1.32x when the r18 ruling accepted the overshoot), app10:88,124
   2028 shots                       1e3, ~10%/channel at n_s ~ 0.1 (app10:128; R11 item 3 (a))
   2033 lattice                     D=2, 4x16 uncut, cut to 4x8 (V=32): register and T both priced there (R11 (A));
-                                   L_par=10 (V=40) a sensitivity parenthetical; N_anc=100   app10:95,139,141
-  2033 steps                       300-500 evolution (t = 30-50 a; R4) + ramp 1e2-1e3 steps 'at the same cost'   app10:90,141,143
+                                   L_par=10 (V=40) a sensitivity parenthetical; N_anc=115, the hop workspace
+                                   (100 until 2026-12-21)   app10:95,139,141
+  2033 steps                       300-500 evolution (t = 30-50 a; R4) + two ramps of 1e2-1e3 steps each (preparation
+                                   and its reverse, J1), each step at the per-step count   app10:90,141,143
   3+1D extension                   L_s=4 (V=64, n_link=3, 192 links); 1e3 steps; no ramp  app10:90
   sampling shots                   n_s ~ 0.1 (Assumed); 30% first result; 5.9% per point for the 3-sigma change between
                                    the two pair energies (t2e)  app10:94,152
@@ -249,29 +254,34 @@ INPUTS AND SOURCES
   Ch. 9 counting rules             estimates.ch09_chiral_gauge: the HWP helpers of R-HOP, and the ch9_rules_*
                                    record (Ch. 9's PRE-R-HOP 2-string, 30-T accounting on this lattice, the basis
                                    of the retired 5e3). Since R-HOP Ch. 9 prices its spatial Z3 hop by the same
-                                   rule as this chapter (groups.rhop_link, 8 strings, 15.28 T per hop rotation);
-                                   ch9_current_rule_hop_per_link_k9 checks it gives this chapter's hop at Ch. 9's
-                                   eps = 1e-4 (881 T; Ch. 6 2028 under R-TOL: 733 T)
+                                   rule as this chapter (groups.rhop_link, 8 strings, 24.48 T per hop rotation at
+                                   the full fit); ch9_current_rule_hop_per_link_k9 checks it gives this chapter's
+                                   hop at Ch. 9's eps = 1e-4 (1007 T; Ch. 6 2028 at its own eps: 859 T)
 WHAT IS NOT DERIVED HERE, OR RESTS ON A COMPARISON
   The Sigma(72x3) hop: arXiv:2612.19261's gate tables, with the frame undo and HWP phasing estimated (groups.py).
-    Recorded variants per link at the 2033 low-end eps (central 8.57e4, share='field' + undo): share='link' (squish
-    held once per link, the E21 reading) 6.07e4, no undo 7.20e4.
+    Recorded variants per link at the 2033 low-end eps (central 8.54e4, share='field' + undo): share='link' (squish
+    held once per link, the E21 reading) 6.04e4, no undo 7.18e4 (hop_variant_t_per_link_2033).
   The Z3 Re/Im split of the dressed hop into two commuting blocks is a Trotter split (as Kan-Nam's U(1) split).
   n_s ~ 0.1, A ~ 0.05-0.2: the chapter's declared working assumptions.
-  ~100 linear-response ancilla, 10x qubitized trim, the 1e3 per-step target of the algorithm gap: Stated.
+  The 1e3 per-step target of the algorithm gap: Stated. The 10x qubitized trim: Assumed (card R4-ch06-N10). The
+    ~100 linear-response ancilla were Stated until 2026-12-21. The chapter now states N_anc = 115 from the hop workspace.
   RETIRED in round D: the working figures 5e3 (2028 hopping), 3.4e5 (2033 hopping and current insertion) and
     2.04e6 (3+1D); kept as Uncited retired_* inputs only to reproduce the legacy_* record.
   The dipole rows' physics inputs: q-hat, kappa/T^3 and the rate relation 2|Im V| = kappa r^2 are Cited, P_d is
-    Assumed (2026-12-21, cards R4-ch06-N07 and N11). The estimator-variance factor 40 and the E-rho-OQ prep are
-    Ch. 5's (Stated there).
+    Assumed (2026-12-21, cards R4-ch06-N07 and N11). The estimator-variance factor 40 and the E-rho-OQ prep of Ch. 5
+    left this chapter with q1 (2026-10-05). The counts are binomial, thermal_variance_factor = (1, 1).
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial (report convention).
-  T-depth per shot from factory.json (Ch. 6 runs, 2026-10-02): 2028 by the HWP/RUS layer count with
-  workspace_links_2028 = 2 hop links at once (22 ancilla): F* = 11.0-12.4 (the 8-ancilla register gave 1.65).
-  2033 (P) schedule, the priced register, hop links one at a time: per-step depth 1,907 + 205 a (low) to
-  3,792 + 613 a (high) per link, a = T per rotation; F* = 7.0-18.5 per circuit, so the walls are
-  shots x (max(N_T t_gate, D_T t_r) + t0) with t_r = 10 us (up to 1.43x the serial wall).
-  The value to trust is f_star_per_circuit_2033 (7.0-18.5). The 2033 'f_star' export (1.8-71, baseline_ok
+  T-depth per shot (first from factory.json, Ch. 6 runs, 2026-10-02): 2028 by the HWP/RUS layer count with
+  workspace_links_2028 = 2 hop links at once (22 ancilla): F* = 8.6-9.7 (the 8-ancilla register gives 1.30,
+  f_star_r22). At 7 T per Toffoli these were 11.0-12.4 and 1.65.
+  2033, the priced register, hop links one at a time: the hop layers per link are derived from the
+  arxiv_2612_19261 counts (hop_layers_2033, since 2026-12-21). The draft schedule 1,907 + 205 a (low) to
+  3,792 + 613 a (high) per link, a = T per rotation, is a record (depth_link_const_2033, depth_link_rot_2033).
+  F* = 2.7-7.2 per circuit, so the walls are shots x (max(N_T t_gate, D_R t_r) + t0) with t_r = 10 us and
+  D_R = D_T + D_M, the T-depth plus the layers of measured uncomputations (up to 4.42x the T-count time,
+  depth_penalty_2033). With the draft schedule and 7 T per Toffoli these were F* = 7.0-18.5 and up to 1.43x the serial wall.
+  The value to trust is f_star_per_circuit_2033 (2.7-7.2). The 2033 'f_star' export (0.53-37, baseline_ok
   (False, True)) is common.depth_exports' cross-pairing of the two ramp ends, i.e. of two different circuits; it is
   kept for the CONTRACT test and is printed nowhere.
   First result: one sampling configuration at 30% -> wall_first_result_s (dipole rows recorded beside it).
@@ -398,7 +408,8 @@ class Assumptions:
                                                                "(ruling R11 item 3 (a): print the accuracy the shots buy; "
                                                                "was 20--30%). Kept as a degenerate range for the guard")
     shots_2028: Tagged = Stated(1e3, f"{TEX}:128", "'Shots ~10^3 (binomial counts at n_s ~ 0.1, ~10%/channel)'")
-    t_step_gap_target: Tagged = Stated(1e3, f"{TEX}:94", "'pushing the per-step T-count below ~10^3 (a 50x cut at 2028)'")
+    t_step_gap_target: Tagged = Stated(1e3, f"{TEX}:94", "'a step with 35x fewer T gates, below ~10^3 T in 2028' "
+                                                         "(gap_cut_factor_2028; the chapter earlier printed 'a 50x cut at 2028')")
 
     # ---- 2033 target (plug-in app10:90; box app10:138-165) --------------------
     group_2033: Tagged = Stated("S72x3", f"{TEX}:90,142", "'Sigma(72x3)' for SU(3)")
@@ -407,9 +418,16 @@ class Assumptions:
     L_par_uncut: Tagged = Stated(16, f"{TEX}:90", "'on 4x16 (V=64)'")
     L_par_cut: Tagged = Stated((8, 10), f"{TEX}:95", "sensitivity range: '(1180 LQ and 3.5--6.4e9 T at L_par=10)'. Since "
                                                      "ruling R11 option (A) the box quotes only the priced volume")
-    L_par_priced: Tagged = Stated(8, f"{TEX}:95,139,141", "'cutting L_par to 8 (V=32) gives the box's 964 LQ'; box '4x8 (cut "
-                                                          "from 4x16)', '964 (V=32, the volume the T-count prices)'")
-    n_anc_2033: Tagged = Stated(100, f"{TEX}:86,90", "'N_anc is ~100 with the linear-response register'; '+100' in the plug-in")
+    L_par_priced: Tagged = Stated(8, f"{TEX}:95,139,141", "the row 'L_par = 8, 0.8 fm, 979 LQ, ... estimated here' of the "
+                                                          "chapter's register table; box Setup '4x8', 'Logical qubits 979'. "
+                                                          "The register was 964 LQ until 2026-12-21, and an earlier text "
+                                                          "printed 'cutting L_par to 8 (V=32) gives the box's 964 LQ' and a "
+                                                          "box row '964 (V=32, the volume the T-count prices)'")
+    n_anc_2033: Tagged = Stated(100, f"{TEX}:86,90", "SUPERSEDED RECORD (2026-12-21: the chapter now prints 'The hopping term's "
+                                                     "workspace sets N_anc=115, which also holds the linear-response "
+                                                     "register', lq_anc_2033; this field is only the floor that n_anc_2033() "
+                                                     "takes under the hop workspace and the quotes below are gone). "
+                                                     "'N_anc is ~100 with the linear-response register'; '+100' in the plug-in")
     n_trot_2033: Tagged = Stated(1e3, f"{TEX}:90,143,145", "'Across N_Trot ~ 10^3 steps --- the full window for a ~2-GeV parton'")
     n_trot_eq: Tagged = Stated((1e2, 1e3), f"{TEX}:72", "eq:Ngate_collider 'N_Trot ~ t_had/Delta t ~ 10^2--10^3'")
     ramp_steps_2033: Tagged = Assumed((1e2, 1e3), "Assumed range (card R4-ch06-N01, 2026-12-21, was Stated). The chapter "
@@ -432,7 +450,10 @@ class Assumptions:
                                                         "'t_had ~ 100 a ~ 10 fm/c'; box 't = 100 a'. With n_trot_2033 this FIXES "
                                                         "the step, Delta t = t_had / N_Trot; the chapter prints no Delta t")
     a_fm: Tagged = Stated(0.1, f"{TEX}:74,142", "'at a ~ 0.1 fm'")
-    source_momentum_GeV: Tagged = Stated(2.0, f"{TEX}:90,143", "'a ~2-GeV parton'; box 'p ~ 2 GeV'")
+    source_momentum_GeV: Tagged = Stated(2.0, f"{TEX}:90,143", "SUPERSEDED RECORD (the chapter no longer prints a nominal "
+                                                               "momentum: its box gives 'quark energies 1.40, 1.97 GeV', "
+                                                               "trend_pair_energies_GeV, and the quotes below are gone). "
+                                                               "'a ~2-GeV parton'; box 'p ~ 2 GeV'")
     qubitized_trim: Tagged = Assumed(10, "Assumed factor (card R4-ch06-N10, 2026-12-21, was Stated). The chapter says a "
                                          "qubitized block encoding of H_KS 'might give an assumed ~10x, since no "
                                          "Sigma(72x3) BE has been computed'. The factor was kept from the chapter as it stood "
@@ -454,7 +475,9 @@ class Assumptions:
 
     # ---- 3+1D extension (app10:90) -------------------------------------------
     L_s_3d: Tagged = Stated(4, f"{TEX}:90", "'A 3+1D extension at L_s = 4 (V=64, n_link=3)'")
-    n_trot_3d: Tagged = Stated(1e3, f"{TEX}:90", "'9.2e9 T over 10^3 steps with no ramp priced'")
+    n_trot_3d: Tagged = Stated(1e3, f"{TEX}:90", "'24x its T target over 10^3 steps without the adiabatic ramps' "
+                                                 "(t_3d_over_cap; the chapter earlier printed '9.2e9 T over 10^3 steps "
+                                                 "with no ramp priced')")
     ch10_stretch_lq_printed: Tagged = Cited((2600, 3100), "app07:197", "Ch. 10's post-2033 stretch on the same lattice: "
                                                                       "'~2600--3100 LQ (1728 gauge at 9 qubits/link + 576 fermion + "
                                                                       "the 250--750 BE/bath ancilla of the 2033 route)'. Ch. 10 "
@@ -469,7 +492,10 @@ class Assumptions:
                                "shots)' (ch6_rewrite/CHANGE_MAP.md, in the project archive). It is a planning value. No calculation or measurement of species multiplicities "
                                "on the 2+1D Sigma(72x3) 4x8 lattice is on record", src=f"{TEX}:80")
     delta_rel_2033: Tagged = Stated((0.05, 0.10), f"{TEX}:43-45,80,148", "'a 5--10% determination'")
-    shots_samp_printed: Tagged = Stated((1e3, 4e3), f"{TEX}:80,149", "'N ~ 10^3--4x10^3 direct samples'; box 'shots 10^3--4x10^3' "
+    shots_samp_printed: Tagged = Stated((1e3, 4e3), f"{TEX}:80,149", "SUPERSEDED RECORD (the chapter no longer prints this range: "
+                                                                    "its box gives 'First result ~240 shots' and a campaign of "
+                                                                    "'1.8--1.9e4 shots', and the quotes below are gone). "
+                                                                    "'N ~ 10^3--4x10^3 direct samples'; box 'shots 10^3--4x10^3' "
                                                                     "(R4; the pre-ruling text printed 10^3--10^4)")
 
     # ---- shots: Hadamard test (eq:Nshot_collider) -----------------------------
@@ -491,7 +517,9 @@ class Assumptions:
                                                                       "(R4; the pre-ruling text printed ~10^5--10^6)")
 
     # ---- campaign (requirements table, app10:171-179) -------------------------
-    n_spacings: Tagged = Stated(2, f"{TEX}:172", "'2 lattice spacings'")
+    n_spacings: Tagged = Stated(2, f"{TEX}:172", "SUPERSEDED RECORD (the requirements table is gone from the chapter, which "
+                                                 "now counts one spacing and names a second as a gap; bookkeeping only). "
+                                                 "'2 lattice spacings'")
     n_source_momenta: Tagged = Stated(2, f"{TEX}:160", "t2e ruling 2026-11-13: '2 sampling configurations (2 pair energies, "
                                                          "one spacing)'. The box momenta pa = pi/4, pi/2 (1.40, 1.97 GeV); pa = "
                                                          "3pi/4 repeats 1.40 GeV (staggered doubler), so the r25-r27 '3 source "
@@ -598,7 +626,8 @@ class Assumptions:
     dipole_a_fm: Tagged = Stated(0.2, f"{TEX}:97", "r = a = 0.2 fm, Ch. 5's 2033 spacing; aT ~ 0.45")
     dipole_dt_fm: Tagged = Stated(0.01, f"{TEX}:97", "the 0.01 fm/c grid (Ch. 5's a_t/10); since the step rule "
                                                       "(2026-10-04) each dipole shot runs max(t / 0.01 fm/c, N_sd) "
-                                                      "steps: 72 / 203 (static), 64 / 181 (light-like), dipole_rule_steps")
+                                                      "steps: 85 / 240 (static; 72 / 203 before the s648 ruling of "
+                                                      "2026-10-05), 64 / 181 (light-like), dipole_steps_rule")
     dipole_times_fm: Tagged = Stated((0.5, 1.0), f"{TEX}:97", "the two times / path lengths of the log slope")
     dipole_n_anc: Tagged = Assumed(100, "Allowance, not a count (card R4-ch06-N08, 2026-12-21, was Stated). It is the "
                                         "species row's ancilla number before 2026-12-21, carried to the dipole rows. The "
@@ -675,6 +704,11 @@ class Assumptions:
     lund_kappa_GeV_fm: Tagged = Cited(1.0, "arxiv_2203_11601", "physics/hadronization.tex:21 'kappa ~ 1 GeV/fm'; :31 'the "
                                       "string reaches its maximal extension at t = sqrt(s)/2kappa' (yo-yo of a q-qbar "
                                       "pair). A 3+1D value; the 2+1D model's tension in physical units is set by step 1")
+    string_breaking_distance_fm: Tagged = Cited(1.2, "arxiv_hep-lat_0505012", "'Breaking needs 1.2 fm in 3+1D with two "
+                                                "flavors' (the chapter's paragraph on the DOE string-breaking target; "
+                                                "Bali et al., Phys. Rev. D 71, 114513). Recorded 2026-12-28 at the value "
+                                                "the chapter prints. The cited paper was not re-read for this record. "
+                                                "Read only by string_breaking_axis_fm, and no count depends on it")
     ff_z_range: Tagged = Stated((0.1, 0.9), f"{TEX}:47", "'over z in [0.1, 0.9]'; the N_z bins split it evenly")
     n_dipole_T: Tagged = Stated(3, f"{TEX}:159", "three temperatures for the scan (the requirements row)")
 
@@ -693,9 +727,10 @@ class Assumptions:
                                             "worst-case bound is quoted once. The 2033 window evolves the ramp-prepared "
                                             "vacuum, an eigenstate of H, whose connected error does not accumulate (it is "
                                             "the bounded vacuum piece the exact free-field check gives, 0.04), so the rule "
-                                            "is applied to the injected excitation: its dispersion phase. The 4.65 GeV "
-                                            "point at 50 a takes 575 steps (0.132 -> 0.0997); the other points keep "
-                                            "Delta t = 0.1 a. The thermal dipole rows take the literal estimate (as Ch. 5), "
+                                            "is applied to the injected excitation: its dispersion phase. Both trend "
+                                            "points keep Delta t = 0.1 a, 500 steps at 50 a (phase 0.059 at pa = pi/2, "
+                                            "step_rule_top_mode). Until the two-energy ruling of 2026-11-13 a 4.65 GeV "
+                                            "point ran 575 steps there (0.132 -> 0.0997). The thermal dipole rows take the literal estimate (as Ch. 5), "
                                             "which in a mixed state is an upper estimate of the part that grows with t: "
                                             "each shot max(t / 0.01 fm/c, N_sd) steps. 'grid' restores the chosen steps")
 
@@ -864,9 +899,10 @@ def n_plaquettes(V: int, D: int) -> int:
 
 
 def n_anc_2033(a: Assumptions) -> int:
-    """The 2033 ancillas: the Stated ~100 (app10:86,90), or one Sigma(72x3) hop link's workspace where that is
-    larger (2026-12-21: 29 angle bits held beside the color squish's 86 scratch, arxiv_2612_19261 Tab. 5;
-    groups.hop_workspace). The hop links run one at a time and reuse it."""
+    """The 2033 ancillas: the ~100 the chapter stated until 2026-12-21 (the superseded floor, field n_anc_2033), or
+    one Sigma(72x3) hop link's workspace where that is larger (2026-12-21: 29 angle bits held beside the color
+    squish's 86 scratch, arxiv_2612_19261 Tab. 5; groups.hop_workspace). The workspace is larger, so this returns
+    115, the N_anc the chapter states. The hop links run one at a time and reuse it."""
     return max(int(a.n_anc_2033.value), hop_workspace(a.group_2033.value)["peak"])
 
 
@@ -1776,9 +1812,9 @@ def trotter_check_2033(a: Assumptions) -> dict:
         for t, (_, n, _) in zip(a.dipole_times_fm.value, dr[k]["rows"]))
     top = rule_steps_top_mode(a)
     out["trotter_rule"] = a.trotter_rule.value
-    out["trotter_top_mode_steps_50a"] = top["n"]                          # 575
-    out["trotter_top_mode_phase_50a"] = top["phase"]                      # 0.0997 (0.132 at 500 steps)
-    out["trotter_top_mode_dt_over_a"] = top["t_over_a"] / top["n"]        # 0.0870
+    out["trotter_top_mode_steps_50a"] = top["n"]                          # 500 (575 at the 4.65 GeV point, until t2e 2026-11-13)
+    out["trotter_top_mode_phase_50a"] = top["phase"]                      # 0.059 (4.65 GeV: 0.0997, 0.132 at 500 steps)
+    out["trotter_top_mode_dt_over_a"] = top["t_over_a"] / top["n"]        # 0.1 (4.65 GeV: 0.0870)
     out["trotter_free_err_top_50a"] = ch5.free_gauge_trotter_error(dims, nadj, top["t_over_a"] / top["n"], top["n"], temp)
     return out
 
@@ -1863,6 +1899,10 @@ def _model_2033(a: Assumptions) -> Result:
     t_source_wavepacket = int(a.L_par_priced.value) * insertion_t(a, gk)  # 8 x 1.817e4 = 1.45e5
     a_fm_ = float(a.a_fm)
     recollision_fm = int(a.L_par_priced.value) * a_fm_ / 2                # 0.4 fm/c: back-to-back pair meets again
+    # record (2026-12-28) of the chapter's string-breaking paragraph, which counts no instance: two static sources on
+    # the periodic axis are at most half of it apart, and breaking at r_c needs an axis of 2 r_c
+    src_sep_max_fm = int(a.L_par_priced.value) * a_fm_ / 2                # 0.4 fm: 'sources at most 0.4 fm apart'
+    breaking_axis_fm = 2 * float(a.string_breaking_distance_fm)           # 2.4 fm: 'or L_par >~ 2.4 fm'
     inv_lam_hi = float(a.hbarc_GeV_fm) / float(a.lambda_qcd_GeV.lo)       # 0.99 fm/c
     L_par_sep = math.ceil(2 * inv_lam_hi / a_fm_ - 1e-9)                  # 20 sites: separation 2 c t through 1/Lambda
     lq_sep = register(q_g, L_perp * L_par_sep, D, n_c, n_stag, n_anc)[3]  # 2260
@@ -1989,6 +2029,9 @@ def _model_2033(a: Assumptions) -> Result:
     # t2e: the trend points' box momenta and free staggered pair energies E = sin(pa) / a
     pa_trend = tuple(2 * math.pi * k / int(a.L_par_priced.value) for k in range(1, n_mom + 1))   # (pi/4, pi/2)
     e_trend = tuple(math.sin(x) * float(a.hbarc_GeV_fm) / float(a.a_fm) for x in pa_trend)        # (1.395, 1.973) GeV
+    # record (2026-12-28): the quark velocities dE/dp = cos(pa) at the two points, 'velocities 0.71 and 0'. Rounded at
+    # 1e-12 so that cos(pi/2) is 0 and not 6e-17
+    v_trend = tuple(round(math.cos(x), 12) for x in pa_trend)                                     # (0.707, 0.0)
     # record: the alternative reading, 25% scaled by ln E from the nominal 1.55-4.65 GeV span to 1.40-1.97 GeV
     trend_log = float(a.trend_size) * math.log(e_trend[-1] / e_trend[0]) / math.log(3.0)          # 0.079
     delta_log = trend_log / (float(a.trend_sigma) * math.sqrt(2))                                   # 0.019
@@ -2288,6 +2331,8 @@ def _model_2033(a: Assumptions) -> Result:
         "t_source_wavepacket_2033": t_source_wavepacket,                  # 1.45e5 T per insertion (J2 v2)
         "t_source_wavepacket_share_of_step": t_source_wavepacket / t_step,   # 0.015 -> '< 2% of a step'
         "recollision_time_fm": recollision_fm,                            # 0.4 fm/c on the 0.8 fm axis
+        "static_source_max_separation_fm": src_sep_max_fm,                # 0.4 fm, half the 0.8 fm periodic axis
+        "string_breaking_axis_fm": breaking_axis_fm,                      # 2.4 fm = 2 x 1.2 fm (arxiv_hep-lat_0505012)
         "L_par_for_separation": L_par_sep,                                # 20 sites (2 fm)
         "lq_separation_volume": lq_sep,                                   # 2260
         # r27 (2026-10-05)
@@ -2373,6 +2418,7 @@ def _model_2033(a: Assumptions) -> Result:
         "trend_delta_per_point": delta_tr,                                # 0.0589
         "trend_pa": pa_trend,                                             # (pi/4, pi/2) (t2e)
         "trend_pair_energies_GeV": e_trend,                               # (1.395, 1.973) (t2e)
+        "trend_pair_velocities": v_trend,                                 # (0.707, 0): cos(pa), the pi/2 pair at rest
         "trend_log_scaled_record": {"trend": trend_log, "delta_per_point": delta_log,   # record, not applied (t2e)
                                     "shots_per_configuration": shots_pt_log, "shots_trend": shots_trend_log,
                                     "wall_trend_yr": (wall_trend_log[0] / yr, wall_trend_log[1] / yr)},
@@ -2441,7 +2487,7 @@ def _model_2033(a: Assumptions) -> Result:
         "wall_campaign_s": wall_camp,
         # clocks (not resource numbers)
         "z_sample_ratio_fcc_over_lep": float(a.n_z_fcc) / float(a.n_z_lep),                  # 3.5e5
-        "sqrt_z_sample_ratio": math.sqrt(float(a.n_z_fcc) / float(a.n_z_lep)),               # 594; the chapter cites ~300
+        "sqrt_z_sample_ratio": math.sqrt(float(a.n_z_fcc) / float(a.n_z_lep)),               # 594, printed 'about 600x' (the chapter cited ~300 until referee item ch5-ch6-05)
     }
     notes = (
         "Step rule (2026-10-04, confirmed by the author 2026-12-21, G7, NEEDS_AUTHOR closed): the state-dependent estimate at eps = 0.1 "
@@ -2538,7 +2584,7 @@ def _model_3d_stretch(a: Assumptions) -> Result:
     n_links = V * D                                                       # 192
     n_plaq = n_plaquettes(V, D)                                           # 192 = 3V
     n_c, n_stag, n_anc = int(a.n_c.value), int(a.n_stag.value), n_anc_2033(a)
-    gauge, fermion, anc, lq = register(q_g, V, D, n_c, n_stag, n_anc)     # 1728, 576, 100, 2404
+    gauge, fermion, anc, lq = register(q_g, V, D, n_c, n_stag, n_anc)     # 1728, 576, 115, 2419 (100, 2404 until 2026-12-21)
     lq_legacy = register(int(g.link_qubits_chapter.lo), V, D, n_c, n_stag, n_anc)[3]   # 2212
 
     n_evo = float(a.n_trot_3d)
@@ -2582,8 +2628,8 @@ def _model_3d_stretch(a: Assumptions) -> Result:
     inter = {
         "stage": STAGE,
         "V_3d": V, "n_links_3d": n_links, "n_plaq_3d": n_plaq,            # 64, 192, 192
-        "lq_gauge_3d": gauge, "lq_fermion_3d": fermion, "lq_anc_3d": anc, # 1728, 576, 100
-        "lq_3d": lq,                                                      # 2404 -> '~2400'
+        "lq_gauge_3d": gauge, "lq_fermion_3d": fermion, "lq_anc_3d": anc, # 1728, 576, 115 (100 until 2026-12-21)
+        "lq_3d": lq,                                                      # 2419 -> '2.4x the 2033 register target' (2404 until 2026-12-21)
         "lq_3d_over_marker": lq / float(a.rfi_lq_2033),                   # 2.4
         "legacy_lq_3d": lq_legacy,                                        # 2212, the pre-ruling print at q_G = 8
         "ch10_lq_same_lattice_printed": a.ch10_stretch_lq_printed.value,   # (2600, 3100) (app07:197)
@@ -2630,15 +2676,17 @@ def _model_3d_stretch(a: Assumptions) -> Result:
                                                    / float(a.seconds_per_year),   # 1.25
     }
     notes = (
-        f"NOT A BOX. app10:90: '1728+576+100 ~ 2400 LQ' (exact {lq}); {n_links} links x ({gs['per_link']:.4g} gauge + "
+        f"NOT A BOX. {gauge} + {fermion} + {anc} = {lq} LQ, which app10 prints as '2.4x the 2033 register target' "
+        f"(the ancilla were 100 and the register 2404 LQ until 2026-12-21, and an earlier text printed "
+        f"'1728+576+100 ~ 2400 LQ'); {n_links} links x ({gs['per_link']:.4g} gauge + "
         f"{hl['t']:.4g} hop) + {V} sites x {ms['t']:.4g} mass = {t_step:.4g} T/step; {t_total:.4g} T over {n_evo:.0f} "
         f"steps. {lq / float(a.rfi_lq_2033):.1f}x the register marker, {t_total / cap:.1f}x the depth limit.",
-        "No ramp is priced for the extension in the chapter ('with no ramp priced'); none is added here.",
+        "No ramp is counted for the extension in the chapter ('without the adiabatic ramps'); none is added here.",
         f"Synthesis (R-TOL, randomized): {n_rot_shot:.4g} rotations per shot, eps_rot = {eps:.4g}, "
         f"{gs['t_per_rotation']:.3f} T per gauge rotation, {gs['t_per_rotation_fermion']:.3f} per hop/mass rotation. At round E's fixed 1e-3: {t_total_round_e:.4g} T.",
-        "Cross-reference to Ch. 10 (app10:95, 'with the 1728+576 gauge and fermion register of Ch. 10's stretch'): app07:197 prints "
+        "Cross-reference to Ch. 10 (app10, 'has the gauge and fermion register of the post-2033 instance of Ch. 10'): app07:197 prints "
         "~2600-3100 LQ for Sigma(72x3) on 4^3 with 3 staggered fields (1728 gauge at 9 qubits/link + 576 fermion + "
-        "250-750 BE/bath ancilla = 2554-3054). Same gauge and fermion registers (2304); the ancilla differ (100 here). "
+        f"250-750 BE/bath ancilla = 2554-3054). Same gauge and fermion registers (2304); the ancilla differ ({anc} here). "
         "Ch. 10 prints NO T-count for that lattice, so the chapter claims a match for the gauge and fermion register only.",
         "Filed under era 'codesign' because common.ERAS has no stretch era; the chapter reserves it for the heavy-ion / q-hat extension.",
     )

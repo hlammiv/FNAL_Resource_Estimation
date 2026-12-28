@@ -29,7 +29,7 @@ INPUTS AND SOURCES
 WHAT IS NOT DERIVED HERE
   2028: the 5% quantization caveat and the ramp-time x level-spacing 1.95 (INFLOW_STATED,
   verifyS/SUMMARY.md and v10.out). 2033: the mirror gap (not computed by anyone; the target is conditional on it), the ramp
-  length, the shot counts 40 and 1900 and the 6% / 11% precisions (target2033/SUMMARY.md), the exact 4 x 2
+  length, the shot counts 40 and 1900 and the 6% / 12% precisions (R at 11% in target2033/SUMMARY.md), the exact 4 x 2
   diagonalization with six-fermion terms (3.5e7 states, constants from ed_table.py), the quantum-holonomy 4 x 2
   run (624 s, constants from emu_free.out). Nothing at 2033 is compiled. The alternatives of the Algorithm choice
   section and the 3+1D registers are other studies' counts (CH09_ALTERNATIVES).
@@ -1966,7 +1966,7 @@ class Assumptions:
                                                    "hops (55-65 d campaign)",
                                              src="applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json")
     ladder_shots_first: Tagged = Stated(40, f"{TEX}: 2033 target Shots and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py, shots_omega.out",
-                                        "'first result 40': omega to 6%, R to 11%. Card R4-ch09-N06 (2026-12-21): no "
+                                        "'first result 40': omega to 6%, R to 12%. Card R4-ch09-N06 (2026-12-21): no "
                                         "derivation of the 40 is on record. A fit of omega to 40 sampled shots of E_w with "
                                         "the zero-point spread of the holonomy (sigma_E 0.91 at 48 x 4, R = 50) gives omega "
                                         "to 4.1% with amplitude, phase and offset free and 1.9% with omega alone, so 40 "
@@ -4185,7 +4185,7 @@ CH09_ALTERNATIVES = {
                          "(2026-12-21): that range is 58-88 (N = 4) or 18-27 (N = 8) sweeps of the recount at 7 T, and "
                          "the number of sweeps of the survey's ramp is not on record"),
     "slab_4x8_dyn_lq": Stated(234, EDGE_SRC, "item 2: 4 x 8 slab, L3 L4 R5, one dynamical Z_32 holonomy"),
-    "slab_4x8_dyn_t": Stated((9.825e4, 1.715e5), f"{EDGE_SRC}/count_strip.out",
+    "slab_4x8_dyn_t": Stated((9.825e4, 1.715e5), f"{EDGE_DIR}/count_strip.out",
                              "item 2: 8 to 16 sweeps, rerun at 4 T per AND (ruling 2026-12-20); the survey's SUMMARY.md "
                              "printed 1.1e5-2.0e5 at 7 T"),
     "lq_3p1d_slab": Stated((12544 + 1182, 27648 + 3897),

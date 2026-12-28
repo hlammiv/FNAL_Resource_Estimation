@@ -9,8 +9,8 @@ The chapter targets the Kogut-Susskind Hamiltonian of lattice QCD with staggered
 The model prices three instances, one `resources.json` row each.
 
 - **2028 benchmark.** 2+1D SU(3), V = 2^2, one staggered field (two degenerate light tastes). The validation observable is the ground-state energy E_0(N_B) in two or three baryon-number sectors at T -> 0, and from it the onset chemical potential mu_c = E_0(N_B+1) - E_0(N_B). The state is prepared by an adiabatic ramp; every Trotter term conserves N_B, so the ramp stays in its sector. The model prices one second-order Trotter step, which is a lower bound on the executed ramp.
-- **2033 target.** 3D SU(3), V = 2^3, three staggered fields (N_f = 4+2 tastes, since a Hamiltonian has no fourth root). The thermal state proportional to exp(-(H - mu_B N_B)/T) is prepared by a QSVT imaginary-time filter applied to a reference state and boosted by amplitude amplification, the same construction as the thermal route of Chapter 9 (`ch09_chiral_gauge.py`). Each shot reads N_B; its moments give n_B, chi_2, chi_3, chi_4. Two tiers are costed: a first result (one temperature row, 30% on n_B and chi_4/chi_2) and the campaign (the full grid at an absolute 0.1 on chi_4/chi_2).
-- **Post-2033 stretch (co-design row).** Sigma(72x3) (9 qubits per link) on V = 4^3 with three staggered fields. Only the register is computed; no T-count is given because no Sigma(72x3) Fourier transform circuit exists yet.
+- **2033 target.** 3D SU(3), V = 2^3, three staggered fields (N_f = 4+2 tastes, since a Hamiltonian has no fourth root). The thermal state proportional to exp(-(H - mu_B N_B)/T) is prepared by a QSVT imaginary-time filter applied to a reference state and boosted by amplitude amplification, the same construction as the thermal route of Chapter 9 (`ch09_chiral_gauge.py`). Each shot reads N_B; its moments give n_B, chi_2, chi_3, chi_4. Two tiers are costed: a first result (one temperature row, 30% on n_B and +-0.3 absolute on chi_4/chi_2) and the campaign (the full grid at an absolute 0.1 on chi_4/chi_2).
+- **Post-2033 stretch (co-design row).** Sigma(72x3) (9 qubits per link) on V = 4^3 with three staggered fields. Only the register is computed; no gate count is made for this row (a Sigma(72x3) fast Fourier transform exists, section 7).
 
 ## 2. How to run
 
@@ -81,7 +81,7 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `n_stag_2028` | 1 | Stated-not-derived | app07:139 | 1 staggered field (2 degenerate light tastes) |
 | `n_anc_2028` | 100 | Stated-not-derived | app07:93,146 | ~100 ancilla as a sized budget (ruling ch10-ancilla-contents A): primitive workspace 76-132 (groups.py S36x3 + the arXiv:2612.19261 hop registers, groups.hop_workspace, and the mass; phasing groups at k - w(k) ancilla, E26) + 1 Hadamard-test qubit accounted, rest margin |
 | `t_cap_2028` | 100000.0 | Cited | DOE_RFI_2026 | 2028 per-shot hard-op cap; app07:134,147 |
-| `n_trotter_2028` | 1 | Stated-not-derived | app07:103,143 | one second-order Trotter step is priced; it is 4.0x the 1e5 cap (r19), so floor(cap / c_BE) = 0 and no step fits |
+| `n_trotter_2028` | 1 | Stated-not-derived | app07:103,143 | one second-order Trotter step is priced; it is 2.3x the 1e5 cap (card MD1223-92, 2026-12-24; was 4.0x at r19), so floor(cap / c_BE) = 0 and no step fits |
 | `n_trotter_2028_original` | 10 | Stated-not-derived | app07:103,148 | 'the ten-step adiabatic ramp originally scoped ... does not' fit; re-scoping the validation target is the authors' call |
 | `shots_2028` | 2000.0 | Stated-not-derived | app07:150 | ~2e3 shots, single (T,mu_B) point; no eps given |
 | `sigma2_2028` | 1.0 | Assumed | r25 task rulings; app07:145 | per-shot variance bound sigma^2 <= 1 of the normalized E_0 estimator; 2e3 shots -> 2.2% rms per sector (author approved 2026-10-02) |
@@ -141,7 +141,7 @@ The table below is the output of `dump_assumptions.py`, which reads the live dat
 | `fr_rw_pairs` | (('baryon', 0.01, (125, 600)), ('baryon', 0.05, (175, 600)), ('baryon', 0.1, (175, 600)), ('quark', 0.05, (200, 600))) | Assumed | referee F1 | best two-ensemble pair (mu_B in MeV) for the T = 150 MeV first-result row, found on a 25-MeV grid (scratchpad referee/run2.py); each toy takes min(direct, reweighted) |
 | `grid_rw_pairs_k2lo` | ((100, (150, 600)), (125, (125, 600)), (150, (125, 600)), (175, (125, 600)), (200, (150, 600))) | Assumed | referee F1; scratchpad referee/run2.py | best two-ensemble pair per T for the grid at kappa_2(0) = 0.01 (record) |
 | `grid_rw_pairs_k2mid` | ((100, (200, 600)), (125, (175, 600)), (150, (175, 600)), (175, (175, 600)), (200, (175, 600))) | Assumed | referee F1; scratchpad referee/run2.py | best two-ensemble pair per T for the grid at kappa_2(0) = 0.05 (record) |
-| `campaign_horizon_yr` | 5 | Stated-not-derived | app07:201 | 'Campaign horizon 5 years'; the 5x5 grid is 45.1 yr serial, so 5 years hold 2.86e4 shots and the full grid needs a 9.0x algorithmic cost reduction |
+| `campaign_horizon_yr` | 5 | Stated-not-derived | app07:201 | the five-year window: 'Five years hold the first result and the low end of the >~3.8-7.8 yr campaign', 0.77-1.6x the window (2026-12-24). Record of 2026-10-04 (Skellam toy): 'Campaign horizon 5 years', 45.1 yr serial, 2.86e4 shots in 5 years, a 9.0x algorithmic cost reduction |
 
 #### 2033 target: systematics recorded outside the cost model
 
@@ -360,7 +360,7 @@ The rows below are what the chapter writes to `resources.json`, which feeds the 
 | 2033 | 3D SU(3) Sigma(36x3) 2^3, QSVT/TPQ | [514, 1014] | [2202410283.52, 6264168413.98] | `conditional: true` |
 | codesign | post-2033 Sigma(72x3) 4^3 | [2554, 3054] | [0.0, 0.0] | `lq_only: true`, `codesign: true` |
 
-The `PUBLISHED` table (lines 1846-1865) holds what the boxes print: ~180 LQ and >~2.3e5 T (2028), ~500-1000 LQ and 2.2-6.3e9 T (2033), 2554-3054 LQ (stretch). `test_common.py::test_model_reproduces_published` requires the model to land within 10% of each, and `test_published_matches_the_boxes_as_printed` pins the printed values themselves. The other rows of the boxes, and where they come from:
+The `PUBLISHED` table (lines 1850-1870) holds what the boxes print: ~180 LQ and >~2.3e5 T (2028), ~500-1000 LQ and 2.2-6.3e9 T (2033), 2554-3054 LQ (stretch). `test_common.py::test_model_reproduces_published` requires the model to land within 10% of each, and `test_published_matches_the_boxes_as_printed` pins the printed values themselves. The other rows of the boxes, and where they come from:
 
 | box row | 2028 | 2033 | tests |
 |---|---|---|---|
@@ -393,19 +393,19 @@ Across both eras the file lists 16 COMPILED and 11 SCALING rows. By T, SCALING p
 
 From `docs/OPEN_ITEMS.md` and the chapter's own gap list.
 
-- **The 2033 price is conditional on the reference state.** It assumes a reference whose filtered amplitude is about 0.1 with thermal weights correctly spread over the N_B and field-number sectors. A Haar-random reference succeeds with probability Z e^{beta E_0}/D (up to sqrt(2^264) amplification iterations); a product reference is biased, with amplitude falling exponentially in V. No candidate closes this.
+- **The 2033 price is conditional on the reference state.** It assumes a reference whose filtered amplitude is about 0.1 with thermal weights correctly spread over the N_B and field-number sectors. A Haar-random reference succeeds with probability Z e^{beta E_0}/D (up to sqrt(D) amplification iterations, with D < 2^234 the dimension of the Gauss-law sector, `gauss_sector_log2_dim_bound`); a product reference is biased, with amplitude falling exponentially in V. No candidate closes this.
 - **The QSVT degree and query cost are not derived.** d_beta is set by the mass-term bound on ||H||, not a block-encoding normalization; at the Chapter 9 value beta lambda = 864 (lambda/||H|| = 8.64) it would be round(sqrt(864 ln 1e4)) = 89 (`ch09_chiral_gauge.py`, `d_beta_stated`), and the shot 1.9 to 2.7 times larger. The 2-4 Trotter steps per query are Stated. The 17 calls are the standard amplification count at amplitude 0.1; a fixed-point sequence would need more calls, which is not priced (`docs/OPEN_ITEMS.md`).
 - **N_B comes from the strong-coupling site model at m_q = 313 MeV (2026-10-10).** Its kappa_2 has the hadron-gas T dependence (6.7e-3 to 0.64 at mu_B = 0); the campaign is 4.6e4 shots with two reweighted ensembles per T. Heavier quarks starve the T = 100 MeV points of baryon events (every-point grid 2.0e5 at 400 MeV, 2.1e6 at 500 MeV); a lighter one (a m_q = 0.1) gives kappa_2 ~ 2 everywhere. The O(1/g^2) corrections to the site model and the coupling itself are not fixed.
 - **The chi_4/chi_2 target may be the wrong one.** It is an absolute 0.1 (the first result's +-0.3 absolute since 2026-10-10, because the strong-coupling ratio crosses zero along the T = 150 MeV row); at small kappa_2 the ratio is pinned near 1 by the baryon content, so the precision on the deviation from that baseline may be what matters.
 - **The 2028 count is a lower bound.** One ramp step is priced; the executed circuit is the N-step ramp plus the grouped energy readout (a ten-step ramp is 2.4e6 T). lambda, mu_c/lambda, the readout grouping, the ramp length and the term variances behind the 2e3 shots are open. The step itself is 2.3x the cap and needs a substantially cheaper color frame for the hop before it can run.
-- **The 5% pressure target is not separately costed.** It references the classical mu_B = 0 pressure of this exact Hamiltonian; if that is not available, p needs an energy channel that is not priced.
+- **The precision of Delta p is not estimated.** Until 2026-11-09 the chapter printed a 5% pressure target, which was never separately costed (`eps_pressure_target` is a record). Delta p references the classical mu_B = 0 pressure of this exact Hamiltonian; if that is not available, p needs an energy channel that is not priced.
 - **The hop frame undo is the model's addition.** arXiv:2612.19261 counts the two forward frame applications; the V^dag half and 4 T per flag AND are this package's readings. At 2028 one step is 2.3x the cap.
 - **The depths rest on packing inside the hop.** Both T-depths are the rebuilt schedule of section 9.3 (card R4-ch10-N03-F, 2026-12-22): F* 2.1-4.3 at 2028 and 17-31 at 2033, Assumed. The lower 2028 depth and both 2033 depths pack the hop's rotations at the widths of the Ch. 5 schedule, which are not shown for this register. With each hop serial inside, the 2033 F* is 3.2-6.3 and the shot would be depth-limited.
 - **Ancillas.** The 2033 band of 250-750 is Stated, not sized. The 2028 workspace (76 qubits with reuse, 132 without) comes from the registers of arXiv:2612.19261.
-- **Average phase of the digitized path integral.** The 0.94-1 and 0.02-0.19 the chapter quotes came from a script that is lost. `average_phase.py` is a new implementation of the same path integral with its output stored here (section 9.1, card R4-ch10-N01, 2026-12-21). It gives 0.9386-1 at weak coupling for a = 0.4 fm and 0.039-0.181 at g^2 = 8-16. The lower end differs from the printed 0.02.
+- **Average phase of the digitized path integral.** The 0.94-1 and 0.02-0.19 the chapter quoted until 2026-12-22 came from a script that is lost. `average_phase.py` is a new implementation of the same path integral with its output stored here (section 9.1, card R4-ch10-N01, 2026-12-21). It gives 0.9386-1 at weak coupling for a = 0.4 fm and 0.039-0.181 at g^2 = 8-16. The lower end differs from the 0.02 printed then. The chapter printed the recomputed 0.04-0.18 from 2026-12-22 and prints no average-phase number since 2026-12-23.
 - **Subgroup truncation of 5-10%.** No calculation exists for Sigma(36x3). The number is an assumption by analogy with two measured cases, recorded in the model input `sys_subgroup_truncation` and in section 9.2 (card R4-ch10-N02, 2026-12-21).
 - **Adiabatic steps 3-10 times larger.** The range the chapter gives for a measured Trotter bound is an assumption. Section 9.4 says what it corresponds to (card R4-ch10-N04, 2026-12-21).
-- **Physics systematics outside the cost model.** Sigma(36x3) truncation (5-10%, a conjecture), O(a^2) discretization at one spacing (~20-30%), uncontrolled finite volume (m_pi L <~ 1), and the 4+2 taste content, which shifts the universality class and the critical point. The digitized Sigma(36x3) path integral has its own sign problem at mu_B = 0, so the classical-comparator verdict is not established.
+- **Physics systematics outside the cost model.** Sigma(36x3) truncation (5-10%, a conjecture), discretization, finite volume and taste effects of order one at one 0.4 fm staggered cell (until 2026-11-12 the chapter gave ~20-30% for the discretization and m_pi L <~ 1), and the 4+2 taste content, which shifts the universality class and the critical point. The digitized Sigma(36x3) path integral has its own sign problem at mu_B = 0, so the classical-comparator verdict is not established.
 - **Fault budget.** 0.1 expected faults per shot counts T gates only; Clifford, idle, measurement and injection faults are excluded.
 - **Stretch.** The Sigma(72x3) instance has a register count only. A Sigma(72x3) fast Fourier transform exists (4846 T + 62 rotations, arXiv:2612.19261 Table XIII), but no gate count is made for this row.
 
@@ -419,7 +419,7 @@ Four cards of the referee round asked for a record in this folder. Each subsecti
 
 ### 9.1 Average phase of the path integral (card R4-ch10-N01)
 
-**What the chapter prints.** An average phase of 0.94-1 on the grid at weak coupling and 0.02-0.19 at g^2 = 8-16 and 1/(aT) of about 5, on V = 2^3 with three staggered fields, and a phase that is as small at mu_B = 0.
+**What the chapter printed on 2026-12-21.** An average phase of 0.94-1 on the grid at weak coupling and 0.02-0.19 at g^2 = 8-16 and 1/(aT) of about 5, on V = 2^3 with three staggered fields, and a phase that is as small at mu_B = 0. On 2026-12-22 the second range became the recomputed 0.04-0.18. Since 2026-12-23 the chapter prints no average-phase number. It says that the classical sign problem "may be mild, but we could not settle this" and that the path integral has its own sign problem at mu_B = 0. "Printed" below means the text of 2026-12-21.
 
 **What survives of the original.** The scripts of 2026-10-04 and their output are lost. A method note of that date survives in the author's review notes (item "Referee G6 (ii)"). It records the following. The path integral reproduces Tr[P e^{-beta(H - mu N)}] of the Trotterized model exactly, in temporal gauge, with the exact heat kernel of the Sigma(36x3) Laplacian on the nearest-class Cayley graph scaled to C_F = 4/3, the magnetic term (2/g^2) sum (3 - Re tr U_p), the Kogut-Susskind hop, and Gauss's law as a sum over Polyakov loops. The weight is prod K x e^{-dt H_B} x det(1 + D(g) B_{N-1}...B_0)^3. The parameters are V = 2^3, three fields, a m = 0.1, 1/(aT) = 2.47-9.87 (a = 0.2-0.4 fm on the T grid) and mu_q/T = mu_B/(3T). The results are 0.938-1 at g^2 -> 0 (minimum at a = 0.4 fm, T = 200 MeV, mu_B = 600 MeV), and by Monte Carlo at 1/(aT) = 4.93 (dt = 0.15-0.31, 4000 sweeps): 0.065 (g^2 = 8) and 0.077 (16) at mu = 0, 0.017-0.033 (6-8), 0.077 (12) and 0.102 (16) at mu_q/T = 1, 0.068 (8) and 0.194 (16) at mu_q/T = 2. The note also gives exact hop-free values at infinite coupling: 0.597 at a m = 0, 0.604 at a m = 0.1 and mu_B = 0, 0.725 at 1/(aT) = 4.93 and mu_q/T = 1, 0.637 at 1/(aT) = 2.47 and mu_q/T = 1.
 
@@ -431,6 +431,8 @@ Four cards of the referee round asked for a record in this folder. Each subsecti
 | `average_phase_exact.json` | output of `python applications/ch10_finite_density/average_phase.py exact` |
 | `run_average_phase.sh` | the chain list of the Monte Carlo |
 | `average_phase_mc.json` | output of the chains, combined by `average_phase.py collect` |
+
+Note of 2026-12-28: the `printed` block of both JSON files, and `weak_coupling_printed` and `printed_range` in their `comparison` blocks, hold the 0.94-1 and 0.02-0.19 of the chapter text of 2026-12-21. The files are not regenerated.
 
 **Checks.**
 
@@ -462,14 +464,14 @@ The printed 0.94-1 is the a = 0.4 fm row. At the chapter's own spacing of 0.2 fm
 | 16 | 1 | 4 | 0.096 | 0.005 | 0.007 | 0.102 |
 | 16 | 2 | 4 | 0.181 | 0.005 | 0.006 | 0.194 |
 
-**Comparison with the chapter.** The recomputed range at g^2 = 8-16 is 0.039-0.181 with errors up to 0.007. The chapter prints 0.02-0.19.
+**Comparison with the chapter text of 2026-12-21.** The recomputed range at g^2 = 8-16 is 0.039-0.181 with errors up to 0.007. The chapter printed 0.02-0.19.
 
 - Upper end. The recomputed 0.181 +- 0.006 is 1.5 standard errors below the printed 0.19 and 2 below the note's 0.194.
 - Lower end. No point at g^2 = 8 or 16 is below 0.039 +- 0.006. The printed 0.02 is 3 standard errors below that. The note quotes its lowest value, 0.017, for g^2 = 6-8. At g^2 = 6 the two hot starts give 0.048 and 0.051 and the cold start gives -0.002 +- 0.008. The starts disagree, so 2500 sweeps have not converged at this coupling and the point is 0.03 +- 0.02. The Polyakov-loop acceptance there is 5%. This point is compatible with the note and does not confirm it.
 - mu = 0. The note's 0.065 at g^2 = 8 is 3 standard errors above the recomputed 0.048. The chapter's statement that the phase is as small at mu_B = 0 holds: 0.048 and 0.070 at mu = 0 against 0.039-0.181 at mu_q/T = 1 and 2.
 - Ordered side. At g^2 = 2 a cold start stays at phase 1.000 with a link acceptance of 0.03%. The local update does not move there, so this number says nothing about the phase at weak coupling. The exact sum above covers that limit.
 
-The recomputed values differ from the printed range in the second digit at the lower end. The model holds none of these numbers and the paper is unchanged. The note's chains used dt = 0.15-0.31 and 4000 sweeps, and its errors are not on record, so the difference may be statistical. A run of about 20,000 sweeps per chain at g^2 = 6 and 8 would decide the lower end. One such chain takes about one hour on one core:
+The recomputed values differ from the printed range in the second digit at the lower end. The model holds none of these numbers. The paper was unchanged on 2026-12-21 and changed on the two later dates given at the top of this subsection. The note's chains used dt = 0.15-0.31 and 4000 sweeps, and its errors are not on record, so the difference may be statistical. A run of about 20,000 sweeps per chain at g^2 = 6 and 8 would decide the lower end. One such chain takes about one hour on one core:
 
     python applications/ch10_finite_density/average_phase.py mc --g2 6 --mu 1 --seed 1 --sweeps 20000 --therm 2000 --out applications/ch10_finite_density/mc_runs/long_g6_mu1_s1_hot.json
 

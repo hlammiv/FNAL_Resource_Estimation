@@ -51,7 +51,8 @@ GROUPS = [
         "al27_charge_radius_fm", "z_al27", "mass_number_al27", "z_core_al27", "trotter_concurrency",
         "sd_spin_expectation", "sd_element_expectation", "direct_readout_variance", "projection_success",
         "first_result_scans", "eps_first_generic", "gap_al27_usdb_mev", "gap_al27_usdb_same_j_mev"]),
-    ("2033 0nubb validation stage: 48Ca/48Ti truncation ladder and resonant-drive readout", [
+    ("2033 0nubb validation stage: 48Ca/48Ti truncation ladder and resonant-drive readout (the readout is a model "
+     "record, not printed since 2026-11-06)", [
         "gap_0plus_f7p3_ca48_mev", "gap_0plus_f7p3_ti48_mev", "gap_0plus_f7p3p1_ca48_mev",
         "gap_0plus_f7p3p1_ti48_mev", "gap_0plus_pf_ca48_mev", "gap_0plus_pf_ti48_mev",
         "gap_0plus_ensdf_ca48_mev", "gap_0plus_ensdf_ti48_mev", "gap_0plus_ensdf_mo100_mev",
@@ -101,12 +102,9 @@ NOTE_OVERRIDES = {
     "n_anc_2028": "COMPUTED: workspace of the Hadamard-test shot as built, above the 40 system qubits, at D = 100 "
                   "and D = 600. The count by rule equals the built circuit register by register. With the system "
                   "qubits it is circuit_logical_qubits, 91-106 (an allowance of 80-130 until 2026-12-22)",
-    "sd_spin_expectation": "<S_p>(27Al) in sd, an estimate pending a shell-model value",
-    "direct_readout_variance": "per-shot variance of the direct (basis-rotated Z) readout of the SD one-body "
-                               "operator, ~1 (estimate); worst case x8.3 (Popoviciu bound)",
-    "projection_success": "heralded ground-state projection success p for deformed 27Al (estimate; computable "
-                          "exactly in sd); sensitivity band 0.1-0.9",
-    "projection_success_band": "sensitivity band on p",
+    # 2026-12-28: the overrides of sd_spin_expectation, direct_readout_variance and projection_success are gone. They
+    # called the three readout inputs estimates. The inputs are computed in USDB since 2026-10-09 and the model
+    # notes say so, thus the table takes the model notes.
     "first_result_scans": "the first result uses one Hamiltonian (one basis-cutoff scan)",
     "eps_first_generic": "report-wide first-result statistical error, quoted for comparison only",
     "eps_simplified": "30% statistical error on |M| for the 0nubb first light",
@@ -117,11 +115,10 @@ NOTE_OVERRIDES = {
     "lam_over_m_f7p3p1": "lambda/|M| in f7/2 p3/2 p1/2, KB3G (GXPF1A 355.3; toy 164); enters the qDRIFT count",
     "lam_over_m_pf": "lambda/|M| in full pf, KB3G (lambda 208.36, |M| 0.148; GXPF1A 1650; the toy gave 600-720 from an extrapolated |M|)",
     "p_ref_f7p3": "closed-f7/2 reference overlap |<ref|48Ca gs>|^2 in f7/2 p3/2, KB3G (GXPF1A 0.983; the toy gave 0.93)",
-    "rabi_drive_mev": "theta|M|, the Rabi frequency of the resonant drive; across the 0.3-0.5 MeV band the KB3G fit bias is 7-15% (rabi_bias_kb3g_f7p3)",
+    "rabi_drive_mev": "theta|M|, the Rabi frequency of the resonant drive; across the 0.3-0.5 MeV band the KB3G fit bias is 7-15% (rabi_bias_kb3g_f7p3). A model record: the chapter printed the resonant-drive stage until 2026-11-06",
     "rabi_shots": "Rabi-readout shots including a 5-10-detuning resonance scan; 250 give ~5% on |M| at "
-                  "t_pi/2 (schematic interaction)",
-    "utility_fraction": "'about 60% of the $315.7M Mu2e total project cost ... The fraction is not derived.' "
-                        "The dollar value is linear in it",
+                  "t_pi/2 (schematic interaction). A model record: the chapter printed the resonant-drive stage "
+                  "until 2026-11-06",
 }
 
 # Parentheticals that carry only decision labels, dates or the previous value of a field.

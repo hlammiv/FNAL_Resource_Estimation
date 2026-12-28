@@ -1,5 +1,8 @@
 # Ch. 9 rate instance: classical real-time SU(2) Chern-Simons diffusion (2026-11-14)
 
+Record: the 4^3 SU(2) rate instance left the chapter with the CH91121 redraft (2026-11-21). The model keeps it as a
+record under `instance_2033 = "su2_higgs"`.
+
 Classical-statistical inputs for the 2033 rate instance in `estimates/ch09_chiral_gauge.py` (`sph_rate_point`,
 `SPH3D_CLASSICAL`): pure SU(2), Kogut-Susskind Hamiltonian, canonical ensemble at beta_L = 4/(g^2 a T).
 

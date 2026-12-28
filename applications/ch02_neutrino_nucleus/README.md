@@ -25,8 +25,9 @@ onto the ground state. Its shots are thus accepted shots, and the T totals and w
 The converged-basis 12C row is an evolution-only scaling comparison, not a complete response shot.
 
 The 2033 target is 12C since cards MD1223-97-1 to -6 (2026-12-25). Until then it was the triton on 6^3. The triton
-stays in the model as a record, `triton_check(a)`, because the chapter still prints its count and its exact biases as
-the check of the product formula. `model(a, '2033')` carries it under keys that start with `triton_check_`.
+stays in the model as a record, `triton_check(a)`. The chapter printed its count and its exact biases as the check of
+the product formula until card R6-ch02-04 (2026-12-25). `model(a, '2033')` carries it under keys that start with
+`triton_check_`.
 
 Card MD1223-98-1 (2026-12-25) changed two inputs of the 12C target. The charge insertion moved from one unit of lattice
 momentum (111 MeV) to three (332 MeV), where the signal is inelastic. The step moved from 0.003 MeV^-1 (0.002 to 0.005)
@@ -38,7 +39,8 @@ Card R6-ch02-02 (2026-12-25) set the first result of the 12C target to the campa
 It was 7,012 shots at 0.05, 2.0137e+11 T and 2.33 d. The campaign and the 2028 benchmark did not change, and the triton
 record keeps its first result at 0.05.
 
-The register descriptions are from the chapter text. The model carries the totals: 37 (the study register 36,
+The register descriptions are from the chapter text, the triton row from the text before cards MD1223-97
+(2026-12-25). The model carries the totals: 37 (the study register 36,
 `REGISTER_STUDY`, plus one synthesis ancilla), 600 for 12C (`c12_register`, the largest of the four parts of the shot),
 909 for the triton record, and 4 N_orb + 200 for converged-basis 12C.
 
@@ -65,7 +67,7 @@ pytest estimates/tests/test_ch02_nu_nucleus.py -q
 python applications/ch02_neutrino_nucleus/dump_assumptions.py   # the tables in section 3
 ```
 
-`--chapter ch02` prints three blocks. ASSUMPTIONS lists all 178 fields of `Assumptions` with value, provenance tag and
+`--chapter ch02` prints three blocks. ASSUMPTIONS lists all 180 fields of `Assumptions` with value, provenance tag and
 source. INSTANCES prints the three rows this chapter writes to `resources.json`. EXPORTS prints, per era, the model's
 register and per-shot T against the value printed in the chapter's benchmark box and its tolerance (`[ok]` when they
 agree). It then prints the shot count, ε_l (the per-operation hard-fault rate, section 4), the wall time and the depth/factory keys (`-` for 2028, see section 4), and the primitive breakdown whose sum is the
@@ -79,10 +81,11 @@ here: the study data they compare against (`neutrino_feasibility/`, `2033_model_
 
 ## 3. Assumptions
 
-`Assumptions` in `ch02_nu_nucleus.py` adds 37 fields to the 141 it inherits from `ch02_legacy.Assumptions`:
+`Assumptions` in `ch02_nu_nucleus.py` adds 39 fields to the 141 it inherits from `ch02_legacy.Assumptions`:
 `coherent_synthesis_allowance` (Ross-Selinger comparison only), `fault_bias_tolerance` (card R4-ch02-N02, 2026-12-21,
-read by the triton record only), the 24 inputs of the 12C target (cards MD1223-97, 2026-12-25) and 11 records of the
-step and momentum studies (card MD1223-98-1, 2026-12-25). The table below is
+read by the triton record only), the 24 inputs of the 12C target (cards MD1223-97, 2026-12-25), 11 records of the
+step and momentum studies (card MD1223-98-1, 2026-12-25) and 2 records of the signal study (card R7-ch02-01,
+2026-12-25). The table below is
 the output of `dump_assumptions.py`, pasted
 unedited. It groups the fields by which code path reads them, measured by running `model(a, era)` for each era on an object
 that records attribute reads. Values are the Python value of each field; source strings are the code's own, verbatim; the
@@ -124,7 +127,7 @@ Things to know before reading it:
 | name | value | provenance | source | note |
 |---|---|---|---|---|
 | `eps_syn` | `0.01` | Assumed | TRACKED_CHANGES.md R-TOL (H. Lamm, 2026-09-29) | ruling R-TOL: total synthesis error per shot 1e-2, report-wide; eps_rot = sqrt(eps_syn/N_rot) per circuit (randomized synthesis) |
-| `t_gate_s` | `1e-06` | Assumed | app01:2028,2033 boxes | 1 us per T-gate (hard operation), the report-wide wall-time convention of ruling R8 (H. Lamm, 2026-09-29; convention in Ch. 1); was 10e-6. R9 (2026-10-02) renamed it from logical_cycle_s. app01 2028 box campaign '~1.8 h'; 2033 box '~3.4 min per shot' |
+| `t_gate_s` | `1e-06` | Assumed | app01:2028,2033 boxes | 1 us per T-gate (hard operation), the report-wide wall-time convention of ruling R8 (H. Lamm, 2026-09-29; convention in Ch. 1); was 10e-6. R9 (2026-10-02) renamed it from logical_cycle_s. app01 2028 benchmark '~1.3 h at the T-count rate'; 2033 target '~29 s per accepted shot' |
 | `shot_overhead_s` | `0.0001` | Assumed | E27; ch08_baryogenesis.py | per-shot overhead t0 ~ 0.1 ms (register initialization, final readout, decode), the report rule stated in Ch. 1; as Ch. 8 shot_overhead_s. 0.1% of the 2028 shot, < 2e-7 of a 2033 shot: no printed number moves (E27) |
 | `fault_budget` | `0.1` | Stated-not-derived | app01:100,137 | 'expected number of logical faults per circuit to <~ 0.1'; '<= 0.1-expected-fault budget per shot' |
 | `coherent_synthesis_allowance` | `0.005` | Assumed | app01:eq:nu_synthesis (pre-2026-10-12) | The chapter authors' study convention (sensitivity only since the 2026-10-12 ruling): coherent leading Ross-Selinger synthesis, delta_syn = 0.005 shared among N_R rotations; reproduces the study files' T_RS_leading_estimate / leading_T |
@@ -146,8 +149,8 @@ Things to know before reading it:
 | `c12_elastic_limit` | `0.02406042289050473` | Assumed | applications/ch02_neutrino_nucleus/c12_momentum_study/momentum_result.json, c12.momenta[vector (3, 0, 0)].A_el_upper | COMPUTED record: upper limit of the elastic strength at three units of momentum, two standard errors. No elastic line is seen in the Euclidean correlator |
 | `c12_inelastic_strength` | `0.17275350288313643` | Assumed | applications/ch02_neutrino_nucleus/c12_momentum_study/momentum_result.json, c12.momenta[vector (3, 0, 0)].S_inel | COMPUTED record: S minus half the elastic limit, the study's value for the inelastic strength |
 | `c12_inelastic_strength_ends` | `(0.1456453877567081, 0.18847025847329468)` | Assumed | applications/ch02_neutrino_nucleus/c12_momentum_study/momentum_result.json, c12.momenta[vector (3, 0, 0)].S_inel_range | COMPUTED record: its range, from the drift of S and the elastic limit |
-| `c12_signal_floor` | `0.07665973437508511` | Assumed | applications/ch02_neutrino_nucleus/c12_signal_study/signal_result.json, c12.G_forward_40.band['0.04'][0] | COMPUTED record: smallest |C| at the first time, 0.04 MeV^-1, over all nonnegative spectra that reproduce the forward-walked imaginary-time correlator at twelve points within two standard errors (0.109 with the mixed estimate). Printed as 'at least 0.07' since 2026-12-25 (was 0.05). At three standard errors the floor is 0.055. At 0.10 and 0.20 the same band reaches zero |
-| `c12_signal_fitted_range` | `(0.028693780467411268, 0.12011850896786569)` | Assumed | applications/ch02_neutrino_nucleus/c12_signal_study/signal_result.json, c12.G_forward_40.models[].C and c12.G_forward_0.models[].C at '0.1' and '0.2' | ESTIMATED record: smallest and largest |C| at 0.10 and 0.20 MeV^-1 among four families of smooth spectra fitted to the same data, both estimators (0.04 to 0.11 at 0.10, 0.03 to 0.12 at 0.20). Not a bound: the data allow zero to 0.19 there |
+| `c12_signal_floor` | `0.07665973437508511` | Assumed | applications/ch02_neutrino_nucleus/c12_signal_study/signal_result.json, c12.G_forward_40.band['0.04'][0] | COMPUTED record: smallest \|C\| at the first time, 0.04 MeV^-1, over all nonnegative spectra that reproduce the forward-walked imaginary-time correlator at twelve points within two standard errors (0.109 with the mixed estimate). Printed as 'at least 0.07' since 2026-12-25 (was 0.05). At three standard errors the floor is 0.055. At 0.10 and 0.20 the same band reaches zero |
+| `c12_signal_fitted_range` | `(0.028693780467411268, 0.12011850896786569)` | Assumed | applications/ch02_neutrino_nucleus/c12_signal_study/signal_result.json, c12.G_forward_40.models[].C and c12.G_forward_0.models[].C at '0.1' and '0.2' | ESTIMATED record: smallest and largest \|C\| at 0.10 and 0.20 MeV^-1 among four families of smooth spectra fitted to the same data, both estimators (0.04 to 0.11 at 0.10, 0.03 to 0.12 at 0.20). Not a bound: the data allow zero to 0.19 there |
 | `c12_reference_weight` | `8.68e-05` | Assumed | applications/ch02_neutrino_nucleus/c12_target_study/c12_target_inputs.json, w | COMPUTED record: weight of the reference determinant in the sector of zero momentum and cubic-scalar symmetry (c12_target_study/ov_ref.json best_overlap.w = 8.682e-5). It sets the amplification rounds, 84 |
 | `c12_filter_residual` | `0.001` | Assumed | applications/ch02_neutrino_nucleus/first_quantized_scoping/scoping.py INFID | residual excited-state weight after the filter. It sets the number of filter cycles |
 | `c12_potential_layer` | `(('ands', 4160), ('rotations', 397), ('fixed_T', 0))` | Stated-not-derived | applications/ch02_neutrino_nucleus/c12_circuit/c12_circuit_counts_target.json, points.best.V | one controlled potential layer: compares the positions of all pairs, counts the neighbors of each nucleon, applies the phases from the counters. 458 ancillas held |
@@ -395,7 +398,7 @@ ANDs, rotations, exact T, held ancillas and layers.
 | part | T | share |
 |---|---|---|
 | reference determinant and 84 amplification rounds | 8.3509e+06 | 39.1% |
-| filter, 800 steps | 1.1585e+07 | 54.3% |
+| filter, 410 steps run (window of 800) | 1.1585e+07 | 54.3% |
 | evolution to τ = 0.20 in 50 steps, with the insertions | 1.4071e+06 | 6.6% |
 | shot (`hard_ops`) | 2.1343e+07 | |
 
@@ -512,7 +515,8 @@ spare scratch qubit) at 4 T with measured erasure, and the label erase, sort and
 | 25, 50, 100 | 25.32, 25.72, 26.19 | 7.0170e+07; 1.1517e+08; 2.0666e+08 |
 
 The rotations are 99.8% of the T count. Of the 7,884,133 rotations, 6,835,104 (87%) are in the evolution term
-58,752n + 9,504(n+1) and 1,048,596 (13%) in the loader. The chapter prints 909 LQ and 2.07e8 T for this shot.
+58,752n + 9,504(n+1) and 1,048,596 (13%) in the loader. The chapter printed 909 LQ and 2.07e8 T for this shot until
+card R6-ch02-04 (2026-12-25).
 
 The study's own convention (`convention='study'`, coherent leading Ross-Selinger term at δ = 0.005, Toffolis rescaled to
 4 T per AND) gives 2.4105e+08, 3.9903e+08 and 7.2283e+08 T, 3.50 times the record's count. The study files record the same
@@ -562,6 +566,14 @@ depth bound alone (`floor_wall_s`) is 49.6 d.
 `layer_schedule.json`. The schedule assumes the fan-out of the loader parities onto the idle occupation qubits, idle label
 and scratch qubits as synthesis ancillas, and Clifford gates and routing at no time. The loader layout decides the result.
 As a Gray-code chain it would give a first result of 16 to 24 d and a campaign of 391 to 562 d.
+
+Record of the triton check that the chapter printed until card R6-ch02-04 (2026-12-25): 909 LQ, 2.07e8 T; biases
+0.00205, 0.00395, 0.00731, 0.00183; 0.706545, 0.293455, 9%; -8.48180, -6.44750 MeV (the 1.13% of the correlator
+magnitude left the text with card MD1223-98-1 and stays in the test as a record). The values are `triton_check_lq`,
+`triton_check_T_per_shot` and `2033_model_study/triton_results.json`, pinned by
+`test_triton_check_numbers_are_the_study_record` and `test_triton_record_matches_construction_and_loader_checks`.
+The three-body coupling is fitted to the 6^3 ground energy, and the same couplings give -15.12, -8.48 and -6.45 MeV
+on 4^3, 6^3 and 8^3, so the record is not volume converged.
 
 ### Converged-basis 12C scaling row (codesign): `ch02_legacy._model_codesign`
 
@@ -626,7 +638,7 @@ How each printed number is backed:
 | 2033: first result 43,822 accepted shots, 1.3e12 T, ≈ 14.6 d | `first_result_shots`, `first_result_T` 1.2585e+12, `wall_first_result_s` 1.2585e+06 s | same test |
 | 2033: campaign 164,424 accepted shots, 4.7e12 T, ≈ 55 d; 133 d at the unfavorable ends | `Result.shots`, `campaign_T` 4.7371e+12, `wall_campaign_s` 4.7371e+06 s, `wall_campaign_unfavorable_s` 1.1529e+07 s | same test |
 | 2033: ε_l ≲ 4.7e-9 at the deepest circuit | `epsilon_l` 4.6853e-09 | `test_c12_headline_and_register` |
-| 2033 tally table: 8.4e6 (39%), 1.2e7 (54%), 1.4e6 (7%); 84 rounds, 800 filter steps, 50 steps; one step 2.8e4 T | `T_preparation`, `T_filter`, `T_evolution_with_insertions`, the three `share_` keys, `amplification_rounds`, `filter_steps`, `steps`, `T_step` | `test_c12_tally_table`; `test_c12_shot_reproduces_the_study_table` (every part against `c12_circuit_counts_target.json`) |
+| 2033 tally table: 8.4e6 (39%), 1.2e7 (54%), 1.4e6 (7%); 84 rounds, 410 filter steps run forward and backward (800, the filter window, until card R6-ch02-07, 2026-12-25), 50 steps; one step 2.8e4 T | `T_preparation`, `T_filter`, `T_evolution_with_insertions`, the three `share_` keys, `amplification_rounds`, `filter_steps_run`, `steps`, `T_step` | `test_c12_tally_table`; `test_c12_shot_reproduces_the_study_table` (every part against `c12_circuit_counts_target.json`) |
 | 2033: the campaign takes 0.52 yr if each qubit enters only one non-Clifford gate per layer | `wall_campaign_one_gate_per_qubit_s` 1.6360e+07 s | `test_c12_depth` |
 | 2033: D_T = 1.3e6 and F* = 17 | `t_depth_per_shot` 1.2709e+06, `meas_layers_per_shot` 4.3342e+05, `f_star` 16.8 | `test_c12_depth`, `test_c12_layer_split_file`, and the text pin in `test_text_model_and_comparison`. Until card MD1223-98-1 the text printed 2.1e6 and 12, which were D_T + D_M and N_T over that sum, and had no pin |
 | 3.2e7 T with the coherent Ross-Selinger term, 1.5 times the count | `study_T_per_shot` 3.2106e+07, `study_over_report` 1.50 | `test_c12_ross_selinger_comparison` |
@@ -634,7 +646,6 @@ How each printed number is backed:
 | 12C model: 8Be bound by 1.6 MeV | `be8_bound_against_two_he4_mev` 1.647 | `test_c12_model_and_energies` (1.65 from the stored energies -58.29 and twice -28.320) and the text pin in `test_text_model_and_comparison`. The text printed 1.7 until card MD1223-97-7 |
 | 12C step: a third of the tolerance allowed (card R7-ch02-03), inside the allowance at 0.004 in eighteen exact cases with A = 3 to 10, and a fixed-node estimate of 0.0003 (0.0013 unfavorable) | `step_exact_cases` 18, `step_exact_nucleons` (3, 10), `step_bias_largest_exact` 0.0060, `step_bias_c12_estimate` (3.35e-4, 1.29e-3) | `test_c12_step_and_signal_records_are_the_study_files` against `momentum_result.json` and `step_result.json`; text pin in `test_text_tally_table_and_step` |
 | 12C signal: static strength 0.185 (0.170 to 0.188), no elastic line above 0.024, correlator at most about 0.19, at least 0.07 at the first time, 0.03 to 0.12 at the other two from fitted spectra, tolerance a sixth to two thirds of it there (card R7-ch02-01) | `static_strength` 0.1848, `static_strength_error` 0.0027, `elastic_strength_limit` 0.0241, `signal_floor_first_time` 0.077, `signal_fitted_range` (0.029, 0.120), `tolerance_over_fitted_signal` (0.17, 0.70) | same two tests, against `momentum_result.json` and `signal_result.json` |
-| triton check: 909 LQ, 2.07e8 T; biases 0.00205, 0.00395, 0.00731, 0.00183; 0.706545, 0.293455, 9%; -8.48180, -6.44750 MeV (the 1.13% of the correlator magnitude left the text with card MD1223-98-1 and stays in the test as a record) | `triton_check_lq`, `triton_check_T_per_shot`; `2033_model_study/triton_results.json` | `test_triton_check_numbers_the_chapter_prints`, `test_triton_record_matches_construction_and_loader_checks` |
 | Table 1.1: 600 LQ, 2e7 T, 14.6 d, 55 d | `lq`, `hard_ops`, `wall_first_result_s`, `wall_campaign_s` | `test_text_overview`, `test_table.py`, `test_results_table.py` in the report tree |
 | converged-basis 12C: 800-1000 LQ; 9.5e12-2.8e13 T | `lq` (800, 1000); `hard_ops` (9.5320e12, 2.8298e13) | `test_model_reproduces_published[2]` against `PUBLISHED['codesign']` at rel_tol 0.1; the second-instance check in `test_table.py` |
 
@@ -734,15 +745,13 @@ From the chapter text (physics limits of the benchmarks as defined):
   nature has it unbound. Spin dependence, the Coulomb force and two-body currents are omitted. At 332 MeV the lattice
   kinetic energy of a struck nucleon is 36 MeV against 59 MeV in the continuum, so the quasi-elastic region of the
   lattice lies below the physical one (`c12_momentum_study/README.md`, section 1).
-- Triton check: the three-body coupling is fitted to the 6^3 ground energy, and the same couplings give -15.12, -8.48 and -6.45 MeV
-  on 4^3, 6^3 and 8^3, so the check is not volume converged.
 - Neither benchmark establishes quantum advantage, a physical cross section, or a reduction of DUNE's systematic error.
 
 Code-level points a reader should know:
 
 - The adjustable inputs of the 2028 benchmark are `eps_syn`, `fault_budget`, `t_gate_s`, `shot_overhead_s` and
   `coherent_synthesis_allowance` (Ross-Selinger comparison only). Its step counts and gate counts are literals in
-  `counts`. The 12C target adds its 35 fields: `Assumptions(c12_overlap2=Assumed(0.35))` reruns the shot with another
+  `counts`. The 12C target adds its 37 fields: `Assumptions(c12_overlap2=Assumed(0.35))` reruns the shot with another
   overlap, and likewise for the gap, the step, the weight and the layer counts. `fault_bias_tolerance` moves the triton
   record only. The shot tolerances are literals in `shots_for` calls.
 - `Assumptions` carries 104 fields (group C) that no exported number reads, with source line numbers that refer to a

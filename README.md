@@ -22,7 +22,7 @@ Every model input is a `Tagged` value (`estimates/common.py`) with one of these 
 - **Assumed**: a working assumption the chapter declares, with a note on why.
 - **Stated** (printed as `stated-not-derived`): a value the chapter uses without deriving it, recorded with the chapter line where it appears.
 
-A fourth tag, **Uncited**, exists for a value with no source at all. Separately, each primitive in a T-count carries a circuit status (compiled, scaling argument, conjecture, unsourced), and `docs/CIRCUIT_STATUS.md` is generated from those statuses. `python -m estimates --inputs` prints every input with its tag and source. Sources that name `factory.json` (the T-depth audit and its `factories/*_depth_v2.py` scripts) or `shot_audit.json` refer to internal audit files that are not in this repository; the T-depths and shot designs taken from them are tagged inputs and are not rerun here.
+A fourth tag, **Uncited**, exists for a value with no source at all. Separately, each primitive in a T-count carries a circuit status (compiled, scaling argument, conjecture, unsourced), and `docs/CIRCUIT_STATUS.md` is generated from those statuses. `python -m estimates --inputs` prints every input with its tag and source. Sources that name `factory.json` (the T-depth audit and its `factories/*_depth_v2.py` scripts) or `shot_audit.json` refer to internal audit files that are not in this repository; the T-depths and shot designs taken from them are tagged inputs and are not rerun here. Sources and comments that name `TRACKED_CHANGES.md`, `NEEDS_AUTHOR.md` or an `apply_log/*.md` note (the log of rulings, the list of filed disagreements and the notes of the revision rounds) likewise refer to internal files that are not in this repository; what is still open is in `docs/OPEN_ITEMS.md`.
 
 ## Layout
 
@@ -104,7 +104,7 @@ It writes into the paper checkout only with `--write-figures` (its `Figures/`) o
 | 6 | [QCD for colliders](applications/ch06_collider/README.md) | Real-time hadronization of a quark-antiquark pair, hadron-species ratios, fragmentation, and dipole survival in a medium |
 | 7 | [Quantum fields in curved spacetime](applications/ch07_curved_space/README.md) | Particle production during reheating on an expanding FLRW lattice |
 | 8 | [Baryogenesis](applications/ch08_baryogenesis/README.md) | False-vacuum decay rate and C-violating fermion reflection off a bubble wall |
-| 9 | [Chiral lattice fermions](applications/ch09_chiral_gauge/README.md) | Domain-wall and overlap fermions coupled to gauge fields for real-time chiral gauge dynamics |
+| 9 | [Chiral lattice fermions](applications/ch09_chiral_gauge/README.md) | Anomaly inflow on a Wilson domain-wall slab in a classical U(1) field, and a gauged 3-4-5-0 ladder with a dynamical U(1) holonomy |
 | 10 | [QCD at finite baryon density](applications/ch10_finite_density/README.md) | The equation of state and baryon-number susceptibilities at nonzero chemical potential |
 
 Chapter 11 (qudit platforms) has no resource model; its photon-loss versus Gauss's-law calculation is `paper_tools/ch11_loss_gauss.py`, which reproduces the numbers of the chapter's first section. Chapter 12 (dark-matter sensing) is a parametric model stated in the paper and is not part of this repository.

@@ -584,6 +584,12 @@ def test_fault_budget_observable_bias(a, r33):
     # card R4-ch07-S05: 1081 qubits x 7.69e3 s per shot (was 1050 x 1.49e4 s: 1.6e12, 1e2 times N_T)
     assert 8.2e11 <= i["idle_qubit_cycles"] < 8.4e11             # "8.3e11 idle qubit-cycles"
     assert 175 <= i["idle_qubit_cycles_over_t"] < 180            # 178 per T gate
+    # 2026-12-28: the fault budget over the idle qubit-cycles, 0.1 / 8.31e11 = 1.20e-13
+    _is(i["eps_per_location_with_idle"], i["fault_budget_per_shot"] / i["idle_qubit_cycles"])
+    assert 1.15e-13 <= i["eps_per_location_with_idle"] < 1.25e-13   # "<~ 1.2e-13 per location"
+    if TEX.exists():
+        assert (r"Counting one shot's $8.3\times 10^{11}$ idle qubit-cycles, the requirement is "
+                r"$\lesssim 1.2\times 10^{-13}$ per location") in TEX.read_text()
     assert 0.15 <= i["fault_bias_dn_per_fault"] < 0.16           # "at most 0.16 per mode" (scalar)
     _is(i["fault_bias_dn_fermion"], a.fermion_fault_dn_max.lo)   # "0.12 per mode in the worst shell"
     b = i["fault_bias_fermion"]

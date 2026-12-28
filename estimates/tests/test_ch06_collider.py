@@ -1290,7 +1290,9 @@ def test_systematics_are_planning_values_not_combined(a, r33):
 def test_clock_numbers(r33):
     i = r33.intermediates
     near(i["z_sample_ratio_fcc_over_lep"], 3.5e5, 0.01)     # 6e12 / 1.7e7
-    near(i["sqrt_z_sample_ratio"], 594, 0.001)              # the chapter cites '~300' (arxiv_2407_09593)
+    near(i["sqrt_z_sample_ratio"], 594, 0.001)              # printed 'about 600x' (the chapter cited '~300', arxiv_2407_09593, until referee item ch5-ch6-05)
+    if TEX.exists():
+        assert r"Statistical uncertainties could then be about $600\times$ smaller than at LEP" in TEX.read_text()   # pinned 2026-12-28
 
 
 def test_draft_printed_hop_is_recorded(r33, r3d):
@@ -2062,6 +2064,29 @@ def test_r27_j2_box_term_and_check(r33):
     assert 0.24 < i["box_check_over_campaign"][0] < 0.26 and 0.24 < i["box_check_over_campaign"][1] < 0.26   # t2e (was 0.16-0.17)
     near(i["wall_trend_2033_yr"][1], 33.9040, 1e-4)   # 2026-12-21 (magnetic D_M from the Ch. 5 circuit walk): was 17.092;                       # the trend alone (t2e; was 22.13)   # 4 T/AND (2026-12-20): was 14.60   # 2026-12-21 (arXiv:2612.19261): was 17.075   # 2026-12-21 (measured squish): was 27.315   # 2026-12-21 (340-T Sigma(72x3) hop squish): was 34.749   # R4-ch06-N03-F (2026-12-22, 6 U_mul per plaquette in the depth): was 34.206 at 1e-3   # MD1223-55 (2026-12-23): was 34.1732
     near(i["wall_campaign_2033_yr"][1], i["wall_trend_2033_yr"][1] + i["wall_box_check_one_mode_yr"][1], 1e-9)   # the campaign includes the check
+
+
+def test_trend_velocities_and_string_breaking_records(a, r33):
+    """Records added 2026-12-28 (repository check): two printed statements had no computed record. The quark
+    velocities at the two trend points are dE/dp = cos(pa) for E = sin(pa) / a, 0.71 and 0. The string-breaking
+    paragraph counts no instance: two static sources on the periodic 0.8 fm axis are at most half of it apart,
+    0.4 fm, and breaking at the cited 1.2 fm needs an axis of 2.4 fm."""
+    i = r33.intermediates
+    v = i["trend_pair_velocities"]
+    assert list(v) == [round(math.cos(x), 12) for x in i["trend_pa"]]
+    near(v[0], math.sqrt(0.5), 1e-9)
+    assert round(v[0], 2) == 0.71 and v[1] == 0                             # 'velocities $0.71$ and $0$'
+    t = a.string_breaking_distance_fm
+    assert t.value == 1.2 and t.prov is c.Provenance.CITED and t.src == "arxiv_hep-lat_0505012"
+    assert i["static_source_max_separation_fm"] == 0.4 == a.L_par_priced.value * a.a_fm.value / 2   # 'at most $0.4$ fm apart'
+    near(i["string_breaking_axis_fm"], 2.4, 1e-12)                          # '$L_\parallel\gtrsim 2.4$ fm' = 2 x 1.2 fm
+    assert i["string_breaking_axis_fm"] > a.L_par_priced.value * a.a_fm.value   # against the 0.8 fm axis: no instance
+    if TEX.exists():
+        tex = TEX.read_text()
+        for frag in (r"give only two quark energies, $1.40$ and $1.97$ GeV, with velocities $0.71$ and $0$.",
+                     r"We count no instance, because the $4\times 8$ box holds sources at most $0.4$ fm apart.",
+                     r"Breaking needs $1.2$ fm in 3+1D with two flavors~\cite{arxiv_hep-lat_0505012}, or $L_\parallel\gtrsim 2.4$ fm."):
+            assert frag in tex, frag
 
 
 def test_r27_j3_nh_insertion_sum_rule(r33):

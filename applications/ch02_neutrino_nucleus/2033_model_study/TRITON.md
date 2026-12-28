@@ -1,6 +1,6 @@
 # Fully mobile triton response: proposed 2033 benchmark
 
-Prepared 4 October 2026 following the user's instruction to investigate triton. **Adopted as the 2033 instance on 2026-10-12. The T counts below use the study's coherent synthesis convention; the report headline is 2.07e8 T under the report convention (see ../README.md).**
+Prepared 4 October 2026 following the user's instruction to investigate triton. **Adopted as the 2033 instance on 2026-10-12 and superseded on 2026-12-25 (cards MD1223-97): the 2033 target is 12C on 8^3 (600 LQ, 2.1e7 T), and this triton is kept as a record (`triton_check` in the model). The T counts below use the study's coherent synthesis convention; the report headline was 2.07e8 T on 909 LQ under the report convention (see ../README.md).**
 
 ## Result for discussion
 

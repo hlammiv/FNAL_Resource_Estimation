@@ -22,8 +22,12 @@ from matplotlib.colors import LinearSegmentedColormap
 import estimates
 import fnalfig as ff
 
-DATA = REPO / "applications/ch08_baryogenesis/sint/sint_results.json"
-DATA15 = REPO / "applications/ch08_baryogenesis/sint/sint15_results.json"
+# The study files sit beside paper_tools/ in the repository and beside the scripts in the tree of sync_paper.sh.
+SINT = next((r / "applications/ch08_baryogenesis/sint" for r in (REPO, HERE)
+             if (r / "applications/ch08_baryogenesis/sint/sint_results.json").is_file()),
+            REPO / "applications/ch08_baryogenesis/sint")
+DATA = SINT / "sint_results.json"
+DATA15 = SINT / "sint15_results.json"
 
 
 def s_int(rows, aT):

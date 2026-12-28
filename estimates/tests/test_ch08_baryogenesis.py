@@ -1541,3 +1541,54 @@ def test_card_n06_bath_ancillas_are_assumed(a, r33):
     assert a.n_anc_2033.prov is Provenance.STATED
     by_tag = __import__("collections").Counter(getattr(a, f).prov for f in a.__dataclass_fields__)
     assert (by_tag[Provenance.CITED], by_tag[Provenance.ASSUMED], by_tag[Provenance.STATED]) == (9, 48, 62)
+
+
+# --- repository check of 2026-12-28 ----------------------------------------------------------------------------------
+# No exported value moved. One intermediate was added (faults_over_decays, 2028), and three printed numbers and one
+# printed wording got a pin: 'faults outnumber decays twelvefold', 'N_nucl ~ (1.8-6)e4 shots per time', 'a ninth of
+# the largest 15-site bin' and the 2028 'diabatic ramp along the metastable branch'.
+
+def test_repo_check_2026_12_28_printed_numbers_have_a_record(a, r28, r33):
+    """The numbers are checked first. The sentences of the chapter are checked last and only that part ends in a skip
+    when the chapter .tex is absent."""
+    i, j = r28.intermediates, r33.intermediates
+    # 'twelvefold': 0.1 expected faults per shot over the ln P_FV decrement at the late time, 8.33e-3
+    _close(i["faults_over_decays"], float(a.fault_budget_per_shot.lo) / i["slope_decrement_late"], 1e-12)
+    _close(i["faults_over_decays"], 12.0, 1e-12)
+    assert any("faults outnumber decays twelvefold" in n and "'<~1e-7'" in n for n in r28.notes)
+    # 'N_nucl ~ (1.8-6)e4 shots per time': the two-time slope counts of the 2028 point and the two 2033 points
+    n_nucl = (i["slope_shots_per_time"], j["nucleation_shots_per_time"], j["nucleation_shots_per_time_0p9tc"])
+    assert list(n_nucl) == sorted(n_nucl)
+    assert sci(n_nucl[0]) == ("1.8", 4) and sci(n_nucl[1], 0) == ("3", 4) and sci(n_nucl[2], 0) == ("6", 4)
+    # n_rare_range is the record of the earlier equation, and the single-time count still lies in it
+    assert a.n_rare_range.value == (1e3, 1e4) and a.n_rare_range.note.startswith("RECORD")
+    assert "N_nucl ~ (1.8-6)e4 shots per time" in a.n_rare_range.note and i["shots_within_n_rare_range"]
+    # 'a ninth of the largest 15-site bin': eps_c against the largest per-bin |A_R| of the 15-site reference run at t_max
+    ref = _stored("sint/sint15_results.json")[0]
+    assert (ref["n_sites"], ref["wall"], ref["dtheta"], ref["width"], ref["sigma"]) == (15, 0.5, 0.1, 2.0, 1.5)
+    assert round(ref["max_abs_A"], 3) == 0.027
+    assert round(ref["max_abs_A"] / float(a.eps_c.lo), 1) == 8.9 and round(ref["max_abs_A"] / float(a.eps_c.lo)) == 9
+    assert "a ninth of the largest 15-site bin" in a.eps_c.note and "sint/sint15_results.json" in a.eps_c.note
+    # the 2028 preparation is a diabatic ramp along the metastable branch, carried at 0 T
+    prep = {p.name: p for p in r28.breakdown}["adiabatic_state_prep"]
+    assert prep.t_each == 0 and prep.status is CircuitStatus.UNSOURCED
+    assert prep.note.startswith("diabatic ramp along the metastable branch")
+    assert any("diabatic ramp along the metastable branch" in n for n in r28.notes)
+    # the 2033 strings that go to resources.json carry the arithmetic of the stored value
+    row33 = m.INSTANCE_ROWS(a, "2033", r33)[0]
+    _close(row33[2][0], 33 * 2.9840e7 + 16 * 4.5386e4, 1e-4)
+    assert "33 x 2.9840e7 + 16 x 4.5386e4 = 9.855e8" in row33[3]["note"]
+    assert "33 x 2.9840e7 + 16 x 4.5386e4 = 9.855e8" in m.PUBLISHED["2033"].src
+    fam16 = {r[0]: r for r in m.INSTANCE_ROWS(a, "2028", r28)}[r"family $8^2$, $N_\phi{=}16$"]
+    assert sci(fam16[2][0]) == ("9.6", 5) and "286 LQ, 9.6e5 T" in fam16[3]["note"]
+    if not TEX.exists():
+        pytest.skip("chapter .tex not on disk")
+    tex = TEX.read_text()
+    box28 = tex.split("2028 benchmark: pure-scalar")[1].split("end{benchmarkbox}")[0]
+    assert r"$\lesssim 1\times 10^{-7}$ (faults outnumber decays twelvefold) \\" in box28
+    assert r"assumed $\delta_2=8\times 10^{-3}$" in box28
+    assert r"N_{\rm nucl} \;&\sim\; (1.8\text{--}6)\times 10^{4}\text{ shots per time}" in tex and r"N_{\rm rare}" not in tex
+    assert r"This gives each bin to $\pm 3\times 10^{-3}$, a ninth of the largest 15-site bin." in tex
+    assert "tenth of the comparator" not in tex
+    assert "The false vacuum comes from a diabatic ramp along the metastable branch" in tex
+    assert "an adiabatic ramp" not in tex and "adiabatic preparation" not in tex

@@ -39,10 +39,10 @@ CHAPTER_SHORT = {
 }
 
 
-# Instances are GENERATED. Run `python3 -m estimates --resources` (from doc/scripts)
-# to regenerate resources.json from the chapter models in estimates/; this module
+# Instances are GENERATED. Run `python3 -m estimates --resources` (from the repository
+# root) to regenerate resources.json from the chapter models in estimates/; this module
 # only loads it. The hand-transcribed list this replaced (26 rows, 2026-08-06 ..
-# 2026-09-28) is preserved in backups/ and in git history.
+# 2026-09-28) is not in this repository.
 _DEFAULTS = dict(t_bound=None, conditional=False, codesign=False, reconciled=False, src="")
 
 
@@ -86,7 +86,9 @@ ENVELOPES = {
 # ---------------------------------------------------------------------------
 # Resolved 2026-08-06: Table 1.1 was edited to match the chapter boxes in all
 # three cases, so figure and table now agree. Kept as a record of what moved
-# and why; verify_table.py re-checks the agreement on demand.
+# and why; verify_table.py re-checks the agreement on demand. "Now" in these
+# entries means 2026-08-06. The cells have moved since, and the present ones
+# are in resources.json and the paper's table.
 RECONCILED = {
     4: ("Table said '1k LQ' for the 2033 cell, which is the machine era, not "
         "the algorithmic register the caption declares. Table now reads "
@@ -99,7 +101,7 @@ RECONCILED = {
         "2e7 T -- two decades inside. Table now states both explicitly."),
     9: ("Table said SU(3) overlap on 4^3, 700 LQ, 1e9-1e10 T; chapter (then) said 3D "
         "SU(2)/2O overlap on 3^3, 1000 LQ, 2e8 T. Table now matches. "
-        "(Current: 1010 LQ, 8.2e9 T on the sphaleron arm, r24 E28: kappa 30, evolution to t = 2 fm = 10a, 450 steps; condensate arm 2.2e8 T. 1010 LQ, 2.0e11 T at r22 E26: single-particle overlap kernel lifted to Fock space, Trotter steps from the state-dependent estimate; 1005 LQ, 1.8e13 T at r21 E25 with the steps from the commutator bound; 1015 LQ, 5.7e11 central at r20 E23; 1082 LQ at r19; ~1.5e10 T after rulings R5/VERTEX of 2026-09-28; ~8e9 after R-032.)"),
+        "(Since CH91121, 2026-11-21, the target is the gauged 3-4-5-0 ladder, 833 LQ and 7.7e8 T on 2026-12-28. Earlier states of the retired SU(2) target: 1010 LQ, 8.2e9 T on the sphaleron arm at r24 E28: kappa 30, evolution to t = 2 fm = 10a, 450 steps; condensate arm 2.2e8 T. 1010 LQ, 2.0e11 T at r22 E26: single-particle overlap kernel lifted to Fock space, Trotter steps from the state-dependent estimate; 1005 LQ, 1.8e13 T at r21 E25 with the steps from the commutator bound; 1015 LQ, 5.7e11 central at r20 E23; 1082 LQ at r19; ~1.5e10 T after rulings R5/VERTEX of 2026-09-28; ~8e9 after R-032.)"),
 }
 
 

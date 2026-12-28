@@ -1,11 +1,19 @@
 #!/usr/bin/env bash
-# Regenerate every figure in doc/Figures/ from source.
+# Regenerate the paper's figures from source into Figures/ beside this directory,
+# or into $FNALFIG_DIR if it is set: the directory fnalfig.save writes to. The
+# scripts import estimates and read resources.json from beside themselves, so this
+# runs in the scripts/ directory of a tree laid out as sync_paper.sh lays it out.
 #
 # The Ch. 12 sensing figures (co-located.png, embedded.png) are deliberately
 # NOT built here: they predate this pipeline, have no source, and are left
-# untouched by request.
+# untouched by request. fig_ch09_t_per_shot.py is a record of the retired Ch. 9
+# target, not a figure of the paper, and is not built here either.
 set -euo pipefail
 cd "$(dirname "$0")"
+
+# The directory fnalfig.save writes to (fnalfig.FIGDIR).
+FIGDIR="${FNALFIG_DIR:-$(dirname "$(pwd -P)")/Figures}"
+mkdir -p "$FIGDIR"
 
 FIGS=(
   fig_resource_landscape
@@ -31,8 +39,23 @@ FIGS=(
   fig_cover_wilson_hall
 )
 
+# These take the output path without its suffix as their one argument and write
+# <path>.pdf and a <path>.png preview. fig_ch07_step_error also keeps its sweep in
+# <path>.json and reruns it (a few minutes, eight processes) when that file is absent.
+FIGS_PATH=(
+  fig_ch03_survey
+  fig_ch04_load_options
+  fig_ch06_walltimes
+  fig_ch07_step_error
+  fig_ch08_times
+)
+
 for f in "${FIGS[@]}"; do
   python3 "$f.py"
+done
+
+for f in "${FIGS_PATH[@]}"; do
+  python3 "$f.py" "$FIGDIR/${f#fig_}"
 done
 
 echo
@@ -42,3 +65,8 @@ python3 resources.py
 echo
 echo "--- Table 1.1 consistency ---"
 python3 verify_table.py
+
+# fig_ch08_asymmetry takes the output directory. It finds its study files under
+# applications/ beside this directory's parent (the repository) or beside the scripts
+# (the tree of sync_paper.sh).
+python3 fig_ch08_asymmetry.py "$FIGDIR"

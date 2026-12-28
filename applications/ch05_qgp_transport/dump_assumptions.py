@@ -49,42 +49,49 @@ GROUPS = (
 ERA_ROOTS = (("2028", "_model_2028"), ("2033", "_model_2033"), ("codesign", "_model_codesign"))
 
 
-# Notes replaced whole. Three of them, and the be_trim edit below, correct code notes that lag the
-# model: the late-shot step counts are the model's fit_steps_grid -> fit_steps with
-# trotter_sd_err_deepest_grid -> trotter_sd_err_deepest; the second spacing is priced at its own step
-# (second_spacing_own_step); F* at two workspace qubits is f_star_2028_at_2_workspace; and the 2033
-# group is Sigma(216x3).
+# Notes replaced whole: the code's notes carry decision labels and edit history, and these give the
+# same content without them. Checked against the model's output on 2026-12-28: the late-shot step
+# counts are fit_steps_grid -> fit_steps with trotter_sd_err_deepest_grid -> trotter_sd_err_deepest;
+# the second spacing runs at its own step (second_spacing_own_step); F* per step and at two workspace
+# qubits are f_star_2028_per_step and f_star_2028_at_2_workspace; the campaign grid is (T, N_B).
 NOTE_OVERRIDES = {
     "trotter_rule_2033": "each fit shot runs max(t / (a_t/10), N_sd) steps, N_sd = ceil(sqrt(Lambda_sd t^3 / eps)), "
                          "the fewest steps at which the state-dependent second-order estimate (connected variance, "
-                         "Ch. 9) meets eps = 0.1. Only the late shots bind: 18 -> 19 and 26 -> 32 steps (estimate "
-                         "0.149 -> 0.098 on the slow-end shot). The estimate is an upper estimate of the part that "
-                         "grows with t. 'grid' restores the a_t/10 step everywhere",
+                         "Ch. 9) meets eps = 0.1. Only the slow-end late shot binds: 26 -> 27 steps (estimate "
+                         "0.104 -> 0.096; fit_steps_grid, fit_steps). The estimate is an upper estimate of the part "
+                         "that grows with t. 'grid' restores the a_t/10 step everywhere",
     "second_spacing_a_s_fm": "an example finer spacing for the campaign's second spacing ('e.g. a_s = 0.15 fm') on the "
-                             "same 3^3 lattice, priced at its own step (second_spacing_own_step); the choice is open",
+                             "same 2^3 lattice, run at its own step (second_spacing_own_step); the choice is open",
     "workspace_2028": "primitive workspace on top of the 160 link qubits and 1-2 Hadamard-test ancillas, so 8 U_FFT "
-                      "(2 ancillas each) run at once and F* >= 10 (f_star_2028_per_step); with only the 2 qubits any "
-                      "primitive needs, F* = 1.66 (f_star_2028_at_2_workspace)",
-    "hamiltonian_2033": "the 2033 box is priced at the improved Hamiltonian H_I (tab:primcost H_I row: 4 U_F, 2 U_Ph, "
-                        "3(d-1)/2 U_Tr, 2 + 11(d-1) U_inv, 4 + 26(d-1) U_mul per link-step; arxiv_2611_08161 Table 13). "
+                      "(2 ancillas each) run at once and about ten factories stay busy: F* per step is 9.61-50.24 "
+                      "(f_star_2028_per_step); with only the 2 qubits any primitive needs, F* = 1.42 "
+                      "(f_star_2028_at_2_workspace)",
+    "hamiltonian_2033": "the 2033 target is counted at the improved Hamiltonian H_I (tab:primcost H_I row: 4 U_F, "
+                        "2 U_Ph, 3(d-1)/2 U_Tr, 2 + 11(d-1) U_inv, 2 + 13(d-1) U_mul per link-step, groups.PRIMCOST; "
+                        "arxiv_2611_08161 Table 13 prints 4 + 26(d-1) U_mul, and the model counts half of it). "
                         "'KS' restores the H_KS multiplicities for Sigma(216x3) (sensitivity)",
     "eps_syn": "total synthesis error per shot, report-wide; each circuit sets its own per-rotation tolerance "
                "eps_rot = sqrt(eps_syn / N_rot) (common.eps_rot_for, randomized synthesis), N_rot = synthesized "
                "rotations in one shot of that circuit. The papers' own fiducial is eps_T = 1e-8 total with a linear "
-               "split (PAPER_COSTS.md sec. 3-4); app03:78 prices that as a sensitivity",
+               "split (PAPER_COSTS.md sec. 3-4); the *_at_papers_fiducial_eps intermediates count that as a "
+               "sensitivity, which the chapter no longer prints",
     "synthesis_convention": "the papers' tables with every rotation at the full fit 1.15 log2(1/eps) + 9.2 "
-                            "(n_rot = log coefficient / 1.15), 7 T/Toffoli. The papers' slope-only price is kept "
-                            "as the *_papers record",
+                            "(n_rot = log coefficient / 1.15), 7 T/Toffoli (4 T per AND where toffoli_convention "
+                            "applies). The papers' slope-only price is kept as the *_papers record",
     "dt_over_at_2028": "the state-dependent second-order estimate (trotter_check_2028) at eps = 0.1 sets the step; "
                        "six steps of a_t/4 reach t_max = 0.15 fm/c at 0.083. Same T per shot: the gate count of a "
                        "step does not depend on Delta t",
     "t_gate_s": "1 us per T gate, i.e. ~10 factories at the 10 us logical cycle",
     "shot_overhead_s": "per-shot overhead ~0.1 ms (register init, final readout, decode), report rule, as Ch. 8 "
-                       "shot_overhead_s. Every wall time is serial on one machine: shots x (T x 1 us + t0)",
-    "per_step_cut_levers": "the named per-step levers give 3-10x; the 2028 full benchmark needs >= 5.9x, so only "
-                           "the upper part of the range closes it",
+                       "shot_overhead_s. Every wall time is serial on one machine: each shot max(T x 1 us, "
+                       "D_R x 10 us) + t0",
+    "per_step_cut_levers": "RECORD: per-step cuts of 3-10x, a range the chapter no longer prints. The 2028 full "
+                           "benchmark is counted from the explicit circuit at 0.90 of 1e5 T "
+                           "(per_step_cut_needed_2028) and needs no cut; the tables count needs 5.3x "
+                           "(tables_per_step_cut_needed_2028)",
     "first_result_steps_2028": "the 2028 first result is the fall-off from t = 0 to one step (two timeslices), each "
-                               "shot evolved to its own time; one step at its own eps is 9.47e4 T, inside 1e5",
+                               "shot evolved to its own time; one step at its own eps is 2.029e4 T in the circuit "
+                               "count, inside 1e5 (1.010e5 in the tables count)",
     "first_result_falloff_2028": "NOT A BOX NUMBER. Relative fall-off delta of the normalized correlator between "
                                  "t = 0 and one step (0.045 fm/c; for an even correlator delta ~ t^2, so 0.1 at a_t "
                                  "would be ~0.02 here), used only to price the first result at 30% in the prose: "
@@ -92,20 +99,22 @@ NOTE_OVERRIDES = {
     "group_2033": "Sigma(216x3) subset SU(3), |G| = 648, 11 qubits/link in the published qubit encoding "
                   "(arxiv_2611_08161, Table 11)",
     "T_over_Tc_2033": "T = 1.5 T_c^lat, the same convention as the 2028 benchmark",
-    "ceiling_2033_t": "'the RFI's ~1e9-hard-op 2033 envelope' (app03:149), the 2033 hard-operation ceiling",
+    "ceiling_2033_t": "the RFI's ~1e9 hard operations at 2033, the chapter's reference count",
     "shots_per_gridpt": "RECORD: 10^3/grid-pt (eps^-2 = 25 x ~40) of the 4 fm/c reference campaign; the priced "
                         "shots come from fisher_shots",
     "grid_k": "RECORD: x 3 k of the 4 fm/c reference campaign; the priced campaign uses campaign_k",
     "grid_t": "RECORD: x 2 t-windows of the reference campaign; the priced campaign uses the two fit points of fit_x",
-    "mu_b_zero_fraction": "mu_B in {0,200,400,600} MeV: 1 of 4 at mu_B=0; the campaign is '4 points at mu_B=0 and "
-                          "12 at mu_B>0'. With the quench preparation every point costs the same per shot (one "
-                          "thermal route)",
+    "mu_b_zero_fraction": "4 canonical N_B sectors, N_B = 0-3, 1 of 4 at N_B = 0; the campaign is '4 points at "
+                          "N_B=0 and 12 at N_B=1--3'. N_B = 1 is already 15.6 fm^-3 on the 0.4 fm box, an ideal-gas "
+                          "mu_B of 1.5-1.9 GeV (mu_B_ideal_gas_one_baryon_2033_MeV), so the grid is not labelled by "
+                          "mu_B. With the quench preparation every point costs the same per shot (one thermal "
+                          "route)",
     "cbar": "normalized correlator Cbar ~ 0.16 of the +/-1 Hadamard-test estimator (variance factor ~40 = "
             "1/Cbar^2); not derived",
     "target_first": "the first result, Gamma(k_min) at T = 1.5 T_c^lat, mu_B = 0, to 30% statistical",
     "tau_fast_1k": "fast end of the decay band = factor x 1/k_min, the collisionless (free-streaming) dephasing "
-                   "time of the transverse momentum density at k_min ~ 7-9 T (0.0955 fm/c on 3^3 at a_s = 0.2 fm). "
-                   "The hydrodynamic T/((eta/s) k^2) = 0.049 fm/c, which the chapter says has no basis at this k, "
+                   "time of the transverse momentum density at k_min ~ 10-14 T (0.0637 fm/c on 2^3 at a_s = 0.2 "
+                   "fm). The hydrodynamic T/((eta/s) k^2) = 0.031-0.041 fm/c, which has no basis at this k, "
                    "is kept for comparison (tau_decay_at_eta_s_assumed_fm)",
     "second_spacing_own_step": "the campaign's second spacing is priced at its own step under the step rule (a_t "
                                "scaled with a_s at fixed anisotropy, so Delta t ||H|| is held). Pricing it at the "
@@ -115,7 +124,6 @@ NOTE_OVERRIDES = {
 
 # Exact substring edits on the remaining notes: (old, new). Each old string must be present.
 NOTE_EDITS = {
-    "be_trim": [("Sigma(72x3) BE not yet synthesized", "Sigma(216x3) BE is not yet synthesized")],
     "shots_per_timeslice": [(" (NEEDS_AUTHOR)", "")],
     "hop_group_2033": [("; ruling 2026-12-21, 'full alignment with the citation'", ""),
                        (" From card RF3-ch5-s216 (2026-11-12) to 2026-12-20 the authors' earlier draft's Sigma(216x3) "

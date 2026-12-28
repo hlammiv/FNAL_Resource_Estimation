@@ -375,8 +375,11 @@ class Assumptions:
                                          "Only 48Ca (4.284 MeV) has a 0+ gap this large. No derivation on record "
                                          "for 4 MeV in jj55, card R4-ch03-N02, 2026-12-21",
                                     APP_GAPS_ENSDF)
-    gap_small_mev: Tagged = Stated(0.5, f"{TEX}:156", "'at a Delta = 0.5 MeV small-gap end, the regime "
-                                                       "Mo's shape-coexistence physics argues for' (R11 ruling "
+    gap_small_mev: Tagged = Stated(0.5, f"{TEX}:156", "small-gap case for 100Mo/100Ru, a record. The draft "
+                                                       "sentence 'at a Delta = 0.5 MeV small-gap end, the regime "
+                                                       "Mo's shape-coexistence physics argues for' left the chapter "
+                                                       "before 2026-11-05. The chapter now prints the pair at its "
+                                                       "measured 0+ gaps, 0.70 and 1.13 MeV (R11 ruling "
                                                        "moru-small-gap (A), 2026-09-30)")
     # Card R4-ch03-N01 (2026-12-21): the step is a choice. Its product-formula error is checked on the 27Al sd
     # Hamiltonian by applications/ch03_mu2e_0nubb/trotter/trotter_error.py (stored run, 353 s on 10 cores).
@@ -391,25 +394,33 @@ class Assumptions:
                                       "R4-ch03-N01, 2026-12-21",
                                  "applications/ch03_mu2e_0nubb/trotter/trotter_error_sd.json")
     n_trotter_quoted: Tagged = Stated((3.1e3, 1.3e4), f"{TEX}:88",
-                                      "'N_Trotter = 1000pi-4000pi ~ 3.1e3-1.3e4' as printed; every product "
-                                      "below carries the exact 1000pi-4000pi (ruling R4)")
+                                      "record: 'N_Trotter = 1000pi-4000pi ~ 3.1e3-1.3e4', a draft sentence that "
+                                      "left the chapter before 2026-11-05; every product below carries the exact "
+                                      "1000pi-4000pi (ruling R4)")
     c_proj: Tagged = Assumed((PI, 2 * PI), "'c_proj in [pi, 2pi] ... Heisenberg-limited phase "
                                            "estimation (pi) and the standard projection prescription (2pi)'",
                              f"{TEX}:87")
     ch2_response_horizon_gev_inv: Tagged = Stated(100.0, f"{TEX}:87",
-                                                  "implied by 'i.e. 5-10x the response horizon of Ch. 2'")
+                                                  "record: implied by 'i.e. 5-10x the response horizon of Ch. 2', "
+                                                  "a draft sentence that left the chapter before 2026-11-05")
     # R-TOL (2026-09-29): no fixed c_T. Each circuit's c_T is the RUS fit at eps_rot_for(N_rot).
-    eps_synth_total: Tagged = Stated(EPS_SYN, f"{TEX}:90", "'a total synthesis error of 1e-2 per shot' "
+    eps_synth_total: Tagged = Stated(EPS_SYN, f"{TEX}:90", "total synthesis error of 1e-2 per shot, the synthesis "
+                                                           "convention of Ch. 1 that the chapter points to. Its own "
+                                                           "sentence 'a total synthesis error of 1e-2 per shot' left "
+                                                           "the chapter before 2026-11-05 "
                                                            "(R-TOL, report-wide; " + EPS_SYN_SRC + ")")
 
     # ---- registers, eq:Nq11 ------------------------------------------------
-    qubits_per_orb: Tagged = Stated(4, f"{TEX}:79", "'2 . 4 N_orb + N_anc (JW second quantization)'")
-    n_orb_he4: Tagged = Stated(10, f"{TEX}:122", "'N_orb ~ 10 active space of Ch. 2'")
-    n_orb_sd: Tagged = Stated(6, f"{TEX}:90", "'27Al has N_reg=1, N_orb=6'; 24 system qubits")
-    n_orb_pf: Tagged = Stated(10, f"{TEX}:131", "'~80 for the 48Ca/48Ti pair (pf shell)' = 2.4.10")
-    n_orb_jj44: Tagged = Stated(11, f"{TEX}:156", "'jj44 x jj55 = 11 + 16 = 27 orbitals'")
-    n_orb_jj55: Tagged = Stated(16, f"{TEX}:156", "'jj44 x jj55 = 11 + 16 = 27 orbitals'")
-    emax_first: Tagged = Stated((3, 4), f"{TEX}:152", "'The first enlargement, e_max=3' ... 'At e_max=4'")
+    # 2026-12-28: the notes of the Stated fields quote the chapter as it prints now. Where the quoted sentence left
+    # the chapter the note says so. 'Before 2026-11-05' means the sentence is in no commit of the paper repository.
+    qubits_per_orb: Tagged = Stated(4, f"{TEX}:79", "'4 N_orb + N_anc (JW second quantization, one register)', "
+                                                    "'4 N_orb spin-isospin modes'")
+    n_orb_he4: Tagged = Stated(10, f"{TEX}:122", "'in an N_orb ~ 10 oscillator space'")
+    n_orb_sd: Tagged = Stated(6, f"{TEX}:90", "sd shell, 6 spatial orbitals, printed as 'sd space (24 modes)'")
+    n_orb_pf: Tagged = Stated(10, f"{TEX}:131", "pf shell, 10 spatial orbitals, printed as 40 modes in the survey table")
+    n_orb_jj44: Tagged = Stated(11, f"{TEX}:156", "jj44, 11 spatial orbitals, printed as 44 modes in the survey table")
+    n_orb_jj55: Tagged = Stated(16, f"{TEX}:156", "jj55, 16 spatial orbitals, printed as 64 modes in the survey table")
+    emax_first: Tagged = Stated((3, 4), f"{TEX}:152", "'The first enlargement, e_max=3' ... 'at e_max=4'")
     # Card R4-ch03-N04 (2026-12-21): sources of the converged-basis cutoffs, read in the arXiv text.
     emax_converged_al: Tagged = Assumed((8, 10), "upper end 10 from the in-medium similarity renormalization "
                                                  "group calculation of mu-e conversion in 27Al: a basis of 15 "
@@ -427,7 +438,10 @@ class Assumptions:
                                       "The second paper is not in the report bibliography yet. Card "
                                       "R4-ch03-N04, 2026-12-21. Printed at app11:154")
     mass_number_ge: Tagged = Cited(76, "LEGEND1000", "A = 76 for the first-quantized line of eq:Nq11 (app11:80)")
-    ho_orbitals_quoted: Tagged = Stated((165, 286), f"{TEX}:135", "'carries 165 (286) spatial orbitals'")
+    ho_orbitals_quoted: Tagged = Stated((165, 286), f"{TEX}:135", "record: 'carries 165 (286) spatial orbitals', a "
+                                                                  "draft sentence that left the chapter before "
+                                                                  "2026-11-05. The chapter prints the register, "
+                                                                  "'approx 700-1100 system qubits'")
     # Card R4-ch03-N08-F, option (b), 2026-12-22: both ancilla inputs are the counted workspace of
     # applications/ch03_mu2e_0nubb/workspace/workspace_count.json (record of card R4-ch03-N08, 2026-12-21). They were
     # allowances with no count behind them, Stated((50, 150)) 'The ancilla budget N_anc ~ 50-150' and
@@ -460,18 +474,23 @@ class Assumptions:
     # output register). Was Stated(2) '+ 2 QROM work at the load stage'.
     qrom_and_deficit: Tagged = Cited(1, "Babbush_PRX_2018", "'only log L ancillae' (main_draft.tex:636) for "
                                                             "controlled unary iteration; uncontrolled: log L - 1")
-    test_qubits: Tagged = Stated(1, f"{TEX}:127", "'+ 1 test qubit at the insertion stage'")
+    test_qubits: Tagged = Stated(1, f"{TEX}:127", "the test qubit of the Hadamard test. The draft sentence '+ 1 test "
+                                                  "qubit at the insertion stage' left the chapter before 2026-11-05. "
+                                                  "The chapter prints the register as built, 91-106 LQ")
 
     # ---- precision and shots, eq:Nshot11 ----------------------------------
-    eps_2028: Tagged = Stated((0.1, 0.3), f"{TEX}:122", "'With eps ~ 0.1-0.3 on a single matrix element'")
-    eps_mu2e: Tagged = Stated(0.05, f"{TEX}:92", "'~10% on CR means eps ~ 0.05 on the matrix element'")
-    eps_0nubb: Tagged = Stated(0.1, f"{TEX}:92", "'Beating the current factor-2-3 spread needs eps ~ 0.1'")
+    eps_2028: Tagged = Stated((0.1, 0.3), f"{TEX}:122", "'at eps ~ 0.1-0.3' (2028 benchmark, Target observable)")
+    eps_mu2e: Tagged = Stated(0.05, f"{TEX}:92", "'a ~10% target on CR means eps ~ 0.05'")
+    eps_0nubb: Tagged = Stated(0.1, f"{TEX}:92", "'Beating the 0nubb spread needs eps ~ 0.1'")
     n_op_mu2e: Tagged = Stated(6, "app11:8", "six nuclear responses (Haxton et al., arXiv:2208.07945: one charge, two spin, three velocity-dependent; card RF3-ch3-M1, 2026-11-12)")
-    n_op_0nubb: Tagged = Stated(5, f"{TEX}:233", "'5 0nubb operators'")
-    n_pairs_cross_check: Tagged = Stated(3, f"{TEX}:233", "'x 3 pairs'")
-    n_basis_scans: Tagged = Stated((2, 3), f"{TEX}:233", "'x 2-3 basis-cutoff scans'")
-    n_survey_elements: Tagged = Stated(20, f"{TEX}:225", "'~20 operator-isotope elements of the 2033 "
-                                                          "survey'; 6 + 5x3 = 21")
+    n_op_0nubb: Tagged = Stated(5, f"{TEX}:233", "record: '5 0nubb operators' in the Campaign row of the 2033 box, "
+                                                 "printed until 2026-11-09")
+    n_pairs_cross_check: Tagged = Stated(3, f"{TEX}:233", "record: 'x 3 pairs' in the same row, printed until "
+                                                          "2026-11-09. Objective 2 of the chapter names the three pairs")
+    n_basis_scans: Tagged = Stated((2, 3), f"{TEX}:233", "'the 2-3 VS-IMSRG Hamiltonians of the basis-cutoff scan'")
+    n_survey_elements: Tagged = Stated(20, f"{TEX}:225", "record: '~20 operator-isotope elements of the 2033 "
+                                                          "survey', a draft sentence that left the chapter before "
+                                                          "2026-11-05; 6 + 5x3 = 21")
     # R9 (H. Lamm, 2026-10-02): unified name t_gate_s (was logical_cycle_s). 1 us per T-gate, the report-wide
     # wall-time convention of ruling R8 (2026-09-29); was Stated 10e-6 'at the 10 us logical cycle of Ch. 2'.
     t_gate_s: Tagged = Assumed(1e-6, "1 us per T-gate (hard operation), the report-wide wall-time convention "
@@ -487,13 +506,18 @@ class Assumptions:
                                       "Google_QEC_below_threshold")
     # r23 (author ruling 2026-10-02): one quantum machine everywhere. A campaign is its shots run one after
     # another on that machine and is compared with the 5-year campaign horizon of the requirements table.
-    campaign_horizon_yr: Tagged = Stated(5, f"{TEX}:233", "'Campaign horizon & 5 years' (requirements table); "
-                                                          "the 2033 wall is printed as a share of it, app11:149")
-    fault_budget: Tagged = Stated(0.1, f"{TEX}:93", "'the quoted eps_l is 0.1/N_gate^shot: ... 0.1 faults "
-                                                    "are expected per shot' (ruling R3, report-wide)")
+    campaign_horizon_yr: Tagged = Stated(5, f"{TEX}:233", "the five-year window. The chapter prints the 2033 campaign "
+                                                          "as a share of it, 'at most 18% of the five-year window on "
+                                                          "one machine'. The requirements-table row 'Campaign horizon "
+                                                          "& 5 years' left the chapter before 2026-11-05")
+    fault_budget: Tagged = Stated(0.1, f"{TEX}:93", "0.1 faults per shot, eps_l = 0.1/N, the report-wide rule "
+                                                    "(ruling R3). The chapter's own sentence 'the quoted eps_l is "
+                                                    "0.1/N_gate^shot: ... 0.1 faults are expected per shot' left it "
+                                                    "before 2026-11-05")
 
     # ---- 2028 insertion-only benchmark (app11:122-127) ---------------------
-    t_be_topdown: Tagged = Stated((1e3, 1e4), f"{TEX}:122", "'T_shot^2028 ~ T_BE ~ 1e3-1e4' (R13; was "
+    t_be_topdown: Tagged = Stated((1e3, 1e4), f"{TEX}:122", "record: 'T_shot^2028 ~ T_BE ~ 1e3-1e4', a draft sentence "
+                                                            "that left the chapter before 2026-11-05 (R13; was "
                                                             "'T_BE . ceil(log2 1/eps) ~ (1e3-1e4).(2-4)')")
     # R13 ('one phase' ruling): the Hadamard test on the controlled BE U_O returns
     # Re<0,Psi|U_O|0,Psi> = <Psi|O|Psi>/lambda, the degree-1 polynomial: one query, no QSP phases
@@ -501,9 +525,13 @@ class Assumptions:
     be_queries_2028: Tagged = Assumed(1, "derived here (R13): Hadamard test on one controlled BE query gives "
                                          "<Psi_0|O|Psi_0>/lambda exactly; O Hermitian, so no real-part step",
                                       f"{TEX}:122,124")
-    gamma_trunc: Tagged = Stated(128, f"{TEX}:124", "'a Gamma <= 128-term insertion'")
-    gamma_256: Tagged = Stated(256, f"{TEX}:124", "'0.11x at Gamma = 256' (R13; 0.23-0.47x in R12)")
-    gamma_512: Tagged = Stated(512, f"{TEX}:124", "'0.23x at Gamma = 512' (R13; 0.47-0.96x in R12)")
+    gamma_trunc: Tagged = Stated(128, f"{TEX}:124", "record: the insertion bound Gamma <= 128, printed until 2026-12-19 "
+                                                    "('insertion LCU Gamma <~ 128'). The chapter now prints the "
+                                                    "dipole's Gamma = 24 and at most 52 strings for the other five")
+    gamma_256: Tagged = Stated(256, f"{TEX}:124", "record: '0.11x at Gamma = 256', a draft sentence that left the "
+                                                  "chapter before 2026-11-05 (R13; 0.23-0.47x in R12)")
+    gamma_512: Tagged = Stated(512, f"{TEX}:124", "record: '0.23x at Gamma = 512', a draft sentence that left the "
+                                                  "chapter before 2026-11-05 (R13; 0.47-0.96x in R12)")
     # R12: the full one-body Gamma is derived in _model_2028 from the 40 JW modes: real 2 C(40,2) + 40 = 1600
     # Pauli strings, complex 4 C(40,2) + 40 = 3160 (was Stated (2000, 3200), no count behind the low end).
     # ---- the Gamma-term insertion, counted gate by gate (R12 item 13; derived here, app11:124) ----
@@ -522,7 +550,11 @@ class Assumptions:
     qrom_t_per_amplitude: Tagged = Cited(T_PER_TOFFOLI["and"], "Babbush_PRX_2018",
                                          "'D-1 Toffolis per QROM pass' at the source's own 4 T per AND, restored "
                                          "by the ruling of 2026-12-20 (R11b ruling qrom-4T-vs-R5 (ii) priced 7)")
-    d_amplitudes: Tagged = Stated(600, f"{TEX}:126", "'the total stays under the cap for D <~ 600' (R15: the "
+    d_amplitudes: Tagged = Stated(600, f"{TEX}:126", "upper end of the counted D band, 'D = 1e2-600 classical "
+                                                     "amplitudes'. The shot 'fits to D = 1075'. The box row 'state "
+                                                     "preparation D <~ 600 configurations' left the chapter on "
+                                                     "2026-12-23, and the draft sentence 'the total stays under the "
+                                                     "cap for D <~ 600' before 2026-11-05 (R15: the "
                                                      "complete load, fits to D = 603 (first crossing 604); R11b-R14 2e3 "
                                                      "lookup-only)")
     # d_break is no longer an input: the crossing D is derived in era_2028 (R11b ruling 1; was Stated(1e4))
@@ -620,7 +652,8 @@ class Assumptions:
     # ---- 2033 operator insertion: derived since R15 (ruling 4), gamma_0nubb / gamma_mu2e_two_body and
     # insertion_in_circuit. The pre-R15 Stated 5.4-5.6e7 (jj44, symmetry-restricted) and 4.4-4.6e8 (dense),
     # origin unknown, are kept as INSERTION_JJ44_PRE_R15 for the record.
-    prep_lever: Tagged = Stated(10, f"{TEX}:163", "'improves on the tau_gs ~ 1/Delta projection cost by a factor of ten'")
+    prep_lever: Tagged = Stated(10, f"{TEX}:163", "'A tenfold larger effective gap ... would bring the 27Al band to "
+                                                  "0.09-0.18 times the 2033 target' (algorithm-development list)")
 
     # ---- external comparison points (cited, not derived) -------------------
     fq_light_nucleus_t: Tagged = Cited(1e7, "arxiv_2507_22814", "'sits at the ~1e7-T scale' (app11:160)")
@@ -729,18 +762,32 @@ class Assumptions:
     lam_over_m_pf: Tagged = Assumed(1403.879, "COMPUTED: lambda/|M| in full pf, KB3G (lambda 208.355, M 0.14841, "
                                               "48Ti M-dim 634744; GXPF1A 1650.14, M 0.12627); was the toy's 600-720 "
                                               "(lambda 208.4 over an extrapolated |M| 0.29-0.35)", "kb3g/lam_kb3g_pf.json")
+    # 2026-12-28: the source file holds p_ref = 0.9708667906905597 (0.97087). The literal 0.97093 differs from it by
+    # 6e-5. Literal and file entered the repository in the same commit (2026-10-12), and the file, written by
+    # kb3g/kb3g_lam.py, is the record. The literal is left as it is so that no exported value moves.
     p_ref_f7p3p1_record: Tagged = Assumed(0.97093, "COMPUTED record: closed-f7/2 overlap in f7/2 p3/2 p1/2, KB3G "
-                                                   "(GXPF1A 0.9773; toy 0.90); not used (Rabi readout)",
+                                                   "(GXPF1A 0.9773; toy 0.90). No model number uses it. It sets the "
+                                                   "middle bar of the survey figure, panel (b) "
+                                                   "(paper_tools/fig_ch03_survey.py). The source file holds 0.97087, "
+                                                   "6e-5 below this literal, and the file is the record",
                                           "kb3g/lam_kb3g_f7p3p1.json")
     p_ref_pf_record: Tagged = Assumed(0.90220, "COMPUTED record: closed-f7/2 overlap in full pf, KB3G (GXPF1A 0.9474); not used",
                                       "kb3g/lam_kb3g_pf.json")
+    # 2026-12-28: the study outputs these three records came from (simplobs, adv/j0_big.out) are not in this
+    # repository. kb3g/toyop.py is the toy as reconstructed, and kb3g/README.md states what it reproduces.
     lam_over_m_toy_f7p3_record: Tagged = Assumed(69.1, "record: the schematic toy's lambda/|M| in f7/2 p3/2 (p_ref "
-                                                      "0.93), printed until 2026-10-12", "simplobs adv/j0_big.out")
+                                                      "0.93), printed until 2026-10-12",
+                                                 "kb3g/toyop.py run(['f7', 'p3']) reproduces it; the original output "
+                                                 "(simplobs adv/j0_big.out) is not in this repository")
     lam_over_m_toy_f7p3p1_record: Tagged = Assumed(164.0, "record: the toy's lambda/|M| in f7/2 p3/2 p1/2 (p_ref "
-                                                          "0.90), printed until 2026-10-12", "simplobs adv/j0_big.out")
+                                                          "0.90), printed until 2026-10-12",
+                                                   "simplobs adv/j0_big.out, a study output that is not in this "
+                                                   "repository; the toy is kb3g/toyop.py")
     lam_over_m_toy_pf_record: Tagged = Assumed((600.0, 720.0), "record: the toy's lambda/|M| in full pf (lambda 208.4 "
                                                                "over an extrapolated |M| 0.29-0.35), printed until "
-                                                               "2026-10-12", "simplobs")
+                                                               "2026-10-12",
+                                               "simplobs, a study record that is not in this repository; the toy is "
+                                               "kb3g/toyop.py")
     # Rabi-readout check rerun with KB3G in f7/2 p3/2 (kb3g/rabi_kb3g.py): the fit recovers |M| to 1 / 4 / 7 / 15 %
     # at theta|M| = 0.1 / 0.2 / 0.3 / 0.5 MeV (resonance shifted by 0.10 / 0.40 / 0.75 / 2.25 MeV). The toy's 6 % at
     # <= 0.5 MeV had |M| 2.9x larger, so the same theta|M| was a 2.9x weaker drive and an ~8x smaller Stark shift.
@@ -748,17 +795,23 @@ class Assumptions:
                                                           "band theta|M| = 0.3-0.5 MeV, KB3G in f7/2 p3/2 (0.009 at "
                                                           "0.1 MeV, 0.036 at 0.2 MeV); the toy gave <= 0.06",
                                           "kb3g/rabi_kb3g_f7p3.log")
+    # 2026-12-28: the chapter cut the resonant-drive (Rabi) stage on 2026-11-06 (card C3-6). The Rabi fields and
+    # the rows f7p3p1_rabi and pf_rabi of simplified_0nubb are model records. app11:163 names the cut text.
     rabi_bias_kb3g_f7p3p1: Tagged = Assumed((0.039, 0.099), "COMPUTED record: the same check in f7/2 p3/2 p1/2 (the "
-                                                            "printed row's space): 1 - |M|_fit/|M| at theta|M| = 0.3 "
+                                                            "space of the row the chapter printed until 2026-11-06): "
+                                                            "1 - |M|_fit/|M| at theta|M| = 0.3 "
                                                             "and 0.5 MeV; resonance shifted by 0.60 and 2.00 MeV",
                                             "kb3g/rabi_kb3g_f7p3p1.log")
     rabi_drive_mev: Tagged = Assumed((0.3, 0.5), "theta|M|, the Rabi frequency of the resonant drive; band kept "
                                                  "by the 2026-10-12 ruling; with KB3G the fit bias is 7-15% across "
-                                                 "it (rabi_bias_kb3g_f7p3), below the tier's 30% target", f"{TEX}:163")
+                                                 "it (rabi_bias_kb3g_f7p3), below the tier's 30% target. A model "
+                                                 "record: the chapter printed the resonant-drive stage until "
+                                                 "2026-11-06", f"{TEX}:163")
     qdrift_eps: Tagged = Assumed(0.1, "qDRIFT error on the drive term; N_q = 2 (lambda/M)^2 (pi/2)^2 / eps_q",
                                  "Campbell_qDRIFT_2019")
     rabi_shots: Tagged = Assumed((250, 1000), "Rabi-readout shots incl. a 5-10-detuning resonance scan; 250 "
-                                              "give ~5% on |M| at t_pi/2 (toy)", f"{TEX}:163")
+                                              "give ~5% on |M| at t_pi/2 (toy). A model record: the chapter printed "
+                                              "the resonant-drive stage until 2026-11-06", f"{TEX}:163")
     # ---- ruling 2026-12-19 (R5), after the explicit circuit of the 2028 shot (circuits/ch03_he4_dipole_hadamard) ----
     # The model's compiled T-depth takes each (2L-1)-controlled erasure flip as an AND tree of depth
     # ceil(log2(2L-1)). That tree is an input of the model. It is not built. The explicit circuit erases with the
@@ -2056,9 +2109,18 @@ def _rabi_cost(a: Assumptions, space: str, lam_over_m) -> dict:
     return {k: (ends[0][k], ends[1][k]) for k in ("steps", "n_qdrift", "n_trotter_rot", "c_T", "t", "t_depth")}
 
 
+# Share of ||O|48Ca>||^2 that the 48Ti ground state holds, KB3G in f7/2 p3/2 by exact diagonalization: key
+# gs_share of applications/ch03_mu2e_0nubb/kb3g/lam_kb3g_f7p3.json (the chapter prints it as 1.3%). It is not an
+# Assumptions field. It enters only the leakage record of _model_2033 (f7p3_leakage_for_bias), no T count, shot
+# count or wall time. A test compares it with the file.
+GS_SHARE_F7P3_KB3G = 0.013361856815695494
+
+
 def simplified_0nubb(a: Assumptions) -> dict:
     """R7 rows (simplobs.json Ch. 3): 48Ca -> 48Ti first light in f7/2 p3/2 (projection readout at the 0+
-    gaps, 30% on |M|), then f7/2 p3/2 p1/2 and full pf with the Rabi readout. Every wall is serial on one
+    gaps, 30% on |M|), then f7/2 p3/2 p1/2 and full pf with the Rabi readout. The two Rabi rows are model
+    records: the chapter cut the resonant-drive stage on 2026-11-06 (card C3-6) and prints only the f7/2 p3/2
+    projection row and the full-pf projection. Every wall is serial on one
     machine at t_gate_s per T + shot_overhead_s per shot, depth-corrected (wall_one_machine): the Trotter part
     runs trotter_concurrency rotations in flight, the qDRIFT samples one at a time. Registers: 4 N_orb modes + N_anc."""
     env = a.rfi_t_2033.value
@@ -2090,17 +2152,17 @@ def simplified_0nubb(a: Assumptions) -> dict:
     rows["f7p3p1_rabi"] = dict(modes=28, lq=(28 + a.n_anc.lo, 28 + a.n_anc.hi), t=bp["t"], steps=bp["steps"],
                                n_qdrift=bp["n_qdrift"], multiple=_div(bp["t"], env), shots=sh,
                                eps_l=eps_l(a, bp["t"]), t_depth=bp["t_depth"], f_star_per_end=(bp["t"][0] / bp["t_depth"][0], bp["t"][1] / bp["t_depth"][1]),
-                               wall_s=wall_one_machine(a, sh, bp["t"], bp["t_depth"]),                  # 2.0-11 d
+                               wall_s=wall_one_machine(a, sh, bp["t"], bp["t_depth"]),                  # 16-86 d
                                wall_t_supply_s=(sh[0] * (bp["t"][0] * tg + t0), sh[1] * (bp["t"][1] * tg + t0)),
                                projection_t=bp_proj["t"], projection_gaps=gaps_f7p3p1)
-    # H: full pf with the Rabi readout: a near miss in T, weeks in wall
+    # H: full pf with the Rabi readout: 18-29 times the 2033 target in T, 121-593 d in wall
     h = _rabi_cost(a, "pf", _band(a.lam_over_m_pf))
     rows["pf_rabi"] = dict(modes=40, lq=(40 + a.n_anc.lo, 40 + a.n_anc.hi), t=h["t"], steps=h["steps"],
                            n_qdrift=h["n_qdrift"], multiple=_div(h["t"], env), shots=sh,
                            eps_l=eps_l(a, h["t"]), t_depth=h["t_depth"], f_star_per_end=(h["t"][0] / h["t_depth"][0], h["t"][1] / h["t_depth"][1]),
-                           wall_s=wall_one_machine(a, sh, h["t"], h["t_depth"]),                           # 19-110 d
+                           wall_s=wall_one_machine(a, sh, h["t"], h["t_depth"]),                           # 121-593 d
                            wall_t_supply_s=(sh[0] * (h["t"][0] * tg + t0), sh[1] * (h["t"][1] * tg + t0)))
-    # A (reference): full pf, projection readout at the 0+ gaps: T near the envelope, shots out of reach
+    # A (reference): full pf, projection readout at the 0+ gaps: 6.5-13 times the 2033 target in T, shots out of reach
     a_pf = _pair_prep_two_gaps(a, gaps_pf, "pf")
     a_pf_ensdf = _pair_prep_two_gaps(a, gaps_ensdf, "pf")    # record: priced until M3
     lm = _band(a.lam_over_m_pf)
@@ -2969,7 +3031,9 @@ def _notes_2028(a, lo, hi, d_break, d_break_be, d_break_tof, hard_be, hard_tof, 
         "values at the Gamma <= 128 bound and the source's load bound: hard_ops_no_angles, lookup_r14, "
         "qsp_reading_*, gamma_*_fraction.",
         "State prep algorithm oracle-loaded (app11:122): the load is counted, the preparation is not.",
-        "epsilon_l is 0.1/N (app11:93, R3); the 2028 box prints no eps_l row.",
+        f"epsilon_l is 0.1/N (R3); the 2028 benchmark prints the row 'Required epsilon_l <~ "
+        f"{a.fault_budget.value / hi['t'] * 1e6:.1f}e-6 at D = {d1}; the RFI 1e-8 reference suffices' (the row is in "
+        "the chapter since 2026-12-23. Before that the 2028 box had no eps_l row).",
         f"Insertion-stage register 40 + {lo['k']} address + {lo['k']} unary-iteration AND workspace + 1 test = "
         f"{peak_ins}. The explicit circuit allocates 91 qubits at D = 1e2 and 106 at D = 600, the peak since the "
         "ruling of 2026-12-20 (circuit_logical_qubits). The layout it replaces, load stage 40 + 47 = 87 and the "
@@ -3031,22 +3095,24 @@ def _model_2033(a: Assumptions) -> Result:
     shots_box = _mul(shots_per_op, a.n_survey_elements.value)                                 # 2e3-8e3 (pre-R11)
     # r17: + the per-shot overhead (1 ms on a 105-440 s shot, invisible here)
     t_shot_s = tuple(x * a.t_gate_s.value + a.shot_overhead_s.value for x in total)
-    wall = (shots[0] * t_shot_s[0], shots[1] * t_shot_s[1])                                   # 8.5 d-1.8 mo
+    wall = (shots[0] * t_shot_s[0], shots[1] * t_shot_s[1])                                   # 77-237 d (pre-r25 record)
     # r23: the wall is serial on ONE machine (shots x per-shot time; no machine count anywhere in this model).
-    # Against the 5-year campaign horizon it is 0.47-2.9%, so the campaign fits with no reduction needed.
+    # Against the 5-year campaign horizon this pre-r25 record is 4.2-13% (0.47-2.9% before the string-count
+    # Trotter step of 2026-11-13). The campaign share the chapter prints is camp_frac_horizon below.
     horizon_s = a.campaign_horizon_yr.value * YEAR_S                                          # 1.578e8 s
-    wall_frac_horizon = (wall[0] / horizon_s, wall[1] / horizon_s)                            # 0.0047-0.029
-    wall_one_scan = (shots_one_to_three[0] * t_shot_s[0], shots_one_to_three[1] * t_shot_s[1])  # 4.3 d (R15)
-    wall_bare = (shots_mu2e_bare * t_shot_s[0], shots_mu2e_bare * a.n_basis_scans.hi * t_shot_s[1])   # 3.0 d-5.7 wk
+    wall_frac_horizon = (wall[0] / horizon_s, wall[1] / horizon_s)                            # 0.042-0.13
+    wall_one_scan = (shots_one_to_three[0] * t_shot_s[0], shots_one_to_three[1] * t_shot_s[1])  # 39-237 d (R15)
+    wall_bare = (shots_mu2e_bare * t_shot_s[0], shots_mu2e_bare * a.n_basis_scans.hi * t_shot_s[1])   # 27-163 d
     wall_scans = (shots_scans[0] * t_shot_s[0], shots_scans[1] * t_shot_s[1])
     wall_box = (shots_box[0] * t_shot_s[0], shots_box[1] * t_shot_s[1])
     # ---- r25 (rulings R1, R9, R10 and the Ch. 3 rulings of 2026-10-02; shot audit Ch. 3) ----------------
     # Readout. The bare one-body spin-independent (SI) elements are pinned classically to +/-0.6% in any state
     # (al27_dipole_sd any-state band 2.79-2.83), so they validate rather than measure. The spin-dependent (SD)
-    # element <O_SD> = 2 <S_p> o_0d = 0.33-0.38 carries the shots. A Hadamard test would need (lambda'/<O_SD>)^2
-    # = 79-101 x eps^-2; a direct readout after one single-particle basis rotation needs var / (eps <O_SD>)^2,
-    # divided by the heralded projection success p. Per Hamiltonian at eps = 0.05, p = 0.5: 5.5e3-7.1e3 shots.
-    # 2026-10-09 (batch 1 item 8): <O_SD>, Var and p computed in USDB (see the fields); o_sd kept as a (lo, hi) pair
+    # element <O_SD> = 0.367 carries the shots. A Hadamard test would need (lambda'/<O_SD>)^2
+    # = 84 x eps^-2; a direct readout after one single-particle basis rotation needs var / (eps <O_SD>)^2,
+    # divided by the heralded projection success p. Per Hamiltonian at eps = 0.05, p = 0.274: 4.9e3 shots.
+    # 2026-10-09 (batch 1 item 8): <O_SD>, Var and p computed in USDB (see the fields); o_sd kept as a (lo, hi) pair.
+    # Until then they were estimates: <O_SD> = 2 <S_p> o_0d = 0.33-0.38, a factor 79-101, p = 0.5, 5.5e3-7.1e3 shots.
     o_sd = (a.sd_element_expectation.value, a.sd_element_expectation.value)                             # 0.367
     sd_spin_check = 2 * a.sd_spin_expectation.value * al_dip["o_0d"]                                    # 0.365 (record)
     sd_hadamard_factor = ((al_dip["lam_lcu"] / o_sd[0]) ** 2, (al_dip["lam_lcu"] / o_sd[1]) ** 2)        # 84
@@ -3062,27 +3128,44 @@ def _model_2033(a: Assumptions) -> Result:
     d33 = tuple(depth_2033(a, c_, g_, conc) for c_, g_ in zip(cnt, gms))                              # G = 12
     d33_g1 = tuple(depth_2033(a, c_, g_, 1) for c_, g_ in zip(cnt, gms))                              # = N_T
     d33_g10 = tuple(depth_2033(a, c_, g_, 10) for c_, g_ in zip(cnt, gms))
-    f_star_end = (total[0] / d33[0], total[1] / d33[1])                                               # 11.6-11.8
+    f_star_end = (total[0] / d33[0], total[1] / d33[1])                                               # 12.0 at both ends
     # tier 1, first result (R1): one Hamiltonian, SD at 5% (the category-disambiguation requirement), SI checked
     # classically. Tier 2, campaign: the 2-3 basis-cutoff scans (Hamiltonians), same readout.
     n1 = a.first_result_scans.value
-    shots_first = (n1 * sd_shots[0], n1 * sd_shots[1])                                               # 5.5e3-7.1e3
-    shots_camp = (a.n_basis_scans.lo * sd_shots[0], a.n_basis_scans.hi * sd_shots[1])               # 1.1e4-2.1e4
-    wall_first = wall_one_machine(a, shots_first, total, d33)                                         # 6.8-36 d
-    wall_camp = wall_one_machine(a, shots_camp, total, d33)                                           # 13.5-109 d
+    shots_first = (n1 * sd_shots[0], n1 * sd_shots[1])                                               # 4.9e3
+    shots_camp = (a.n_basis_scans.lo * sd_shots[0], a.n_basis_scans.hi * sd_shots[1])               # 9.8e3-1.5e4
+    wall_first = wall_one_machine(a, shots_first, total, d33)                                         # 54-111 d
+    wall_camp = wall_one_machine(a, shots_camp, total, d33)                                           # 108-332 d
     ex = depth_exports(total, d33, shots_camp, a.t_gate_s, a.shot_overhead_s)
     ex_first = depth_exports(total, d33, shots_first, a.t_gate_s, a.shot_overhead_s)
     floor_g1 = tuple(n * d_ * REACTION_TIME_S for n, d_ in zip(shots_camp, d33_g1))                    # gate by gate
     camp_frac_horizon = (wall_camp[0] / (a.campaign_horizon_yr.value * YEAR_S),
                          wall_camp[1] / (a.campaign_horizon_yr.value * YEAR_S))
     # R1's generic 30% on the SD element (the p sensitivity band was retired when p was computed, 2026-10-09)
-    shots_first_30 = tuple(var / (a.eps_first_generic.value * o) ** 2 / p_succ for o in o_sd)          # 154-198
-    wall_first_30 = wall_one_machine(a, shots_first_30, total, d33)                                    # 4.5-24 h
+    shots_first_30 = tuple(var / (a.eps_first_generic.value * o) ** 2 / p_succ for o in o_sd)          # 136
+    wall_first_30 = wall_one_machine(a, shots_first_30, total, d33)                                    # 36-74 h
+    # Record added 2026-12-28 for the chapter's sentence 'A Hadamard test on them at the bare lambda needs about
+    # 25 times the shots, past the five-year window'. The Hadamard-test count (lambda'/<O_SD>)^2 eps^-2 / p over
+    # the direct-readout count var / (eps <O_SD>)^2 / p is lambda'^2 / var. The window claim is the campaign's.
+    sd_hadamard_over_direct = tuple(h / a.eps_mu2e.value ** 2 / n_ for h, n_ in zip(sd_hadamard_factor, sd_shots_p1))  # 25.2
+    sd_hadamard_shots = tuple(h / a.eps_mu2e.value ** 2 / p_succ for h in sd_hadamard_factor)          # 1.23e5
+    wall_camp_hadamard = wall_one_machine(a, (a.n_basis_scans.lo * sd_hadamard_shots[0],
+                                              a.n_basis_scans.hi * sd_hadamard_shots[1]), total, d33)   # 7.5-23 yr
+    camp_hadamard_frac_horizon = (wall_camp_hadamard[0] / (a.campaign_horizon_yr.value * YEAR_S),
+                                  wall_camp_hadamard[1] / (a.campaign_horizon_yr.value * YEAR_S))       # 1.5-4.6
     # R7: the simplified 0nubb rows (first light 48Ca in f7/2 p3/2, then f7/2 p3/2 p1/2 by Rabi; full pf Rabi)
     simp = simplified_0nubb(a)
     # card R4-ch03-N08-F: the counted workspace of the six counted rows. Its band is the input n_anc.
     counted_keys = ("al_sd", "pf", "jj44", "mo_ru", "jj55")
     simp_f7p3 = simp["f7p3_projection"]
+    # Record added 2026-12-28 for the chapter's leakage sentence in the f7/2 p3/2 stage. The daughter ground state
+    # holds the share s of ||O|0+_i>||^2 (GS_SHARE_F7P3_KB3G). Excited daughter states that pass the filter at
+    # leakage l add l (1 - s) to the success probability s. A relative error eps on |M| is 2 eps on that
+    # probability, so the bias stays within the target eps at l = 2 eps s / (1 - s). The uncounted filter factor
+    # is log(1/l), and the stage's multiple of the 2033 target with it is the last line.
+    f7p3_leakage = 2 * a.eps_simplified.value * GS_SHARE_F7P3_KB3G / (1 - GS_SHARE_F7P3_KB3G)          # 8.1e-3
+    f7p3_log_inv_leakage = math.log(1 / f7p3_leakage)                                                  # 4.8
+    f7p3_multiple_filter = _mul(simp_f7p3["multiple"], f7p3_log_inv_leakage)                           # 3.4-7.0
     workspace = {k: s[k]["register_count"]["workspace"] for k in counted_keys}
     workspace["f7p3"] = simp_f7p3["register_count"]["workspace"]
     # pairs with the derived (selection-rule) insertion added, the sd headline's own convention
@@ -3199,6 +3282,13 @@ def _model_2033(a: Assumptions) -> Result:
         depth_exports_campaign=ex, depth_exports_first_result=ex_first,
         campaign_fraction_of_horizon=camp_frac_horizon, sd_element_from_spin_check=sd_spin_check,
         shots_first_result_at_30pct=shots_first_30, wall_first_result_at_30pct_s=wall_first_30,
+        # 2026-12-28: the Hadamard-test alternative of the SD readout ('about 25 times the shots, past the
+        # five-year window') and the leakage of the f7/2 p3/2 stage ('l approx 8e-3', 'log(1/l) approx 5')
+        sd_hadamard_over_direct_shots=sd_hadamard_over_direct, sd_hadamard_shots_per_hamiltonian=sd_hadamard_shots,
+        wall_campaign_sd_hadamard_s=wall_camp_hadamard,
+        campaign_sd_hadamard_fraction_of_horizon=camp_hadamard_frac_horizon,
+        f7p3_gs_share=GS_SHARE_F7P3_KB3G, f7p3_leakage_for_bias=f7p3_leakage,
+        f7p3_log_inverse_leakage=f7p3_log_inv_leakage, f7p3_multiple_with_filter_factor=f7p3_multiple_filter,
         simplified_0nubb=simp,
         # referee M3 (2026-10-05): 27Al state prep at the USDB gap; since RV1118-3d (2026-11-18) this IS prep_al_sd,
         # and the generic 1-2 MeV band is the record (al27_prep_t_generic_band; per shot with the insertion it was 1.12e9-4.66e9)
@@ -3220,11 +3310,16 @@ def _model_2033(a: Assumptions) -> Result:
                "symmetry-restricted insertion).",
                "The 2033 target prints the counted register 63-77 LQ: 24 system + 39-53 counted workspace (card "
                "R4-ch03-N08-F, 2026-12-22). It was 74-174, 24 system + an allowance of 50-150 (r17, was '<= 250').",
-               "r25: shots = the SD element by direct readout at eps 0.05 over p = 0.5, 5.5e3-7.1e3 per "
-               "Hamiltonian; Result.shots and wall_time_s are the campaign (2-3 scans, 1.1e4-2.1e4 shots, "
-               "13.5 d-3.6 mo, at most 6.0% of the 5-year horizon), serial on one machine at G = 12 (F* 11.8). "
-               "First result (one Hamiltonian): 6.8-36 d. Pre-r25 (6 x 400 x 1.45 per scan, 8.5 d-1.8 mo) is "
-               "kept as wall_time_s_pre_r25. The 0nubb elements run on their own circuits."),
+               f"r25: shots = the SD element by direct readout at eps {a.eps_mu2e.value:g} over p = {p_succ:.3f}, "
+               f"{sd_shots[0]:.0f} per Hamiltonian; Result.shots and wall_time_s are the campaign (2-3 scans, "
+               f"{shots_camp[0]:.0f}-{shots_camp[1]:.0f} shots, {wall_camp[0] / 86400:.0f}-{wall_camp[1] / 86400:.0f} d, "
+               f"at most {100 * camp_frac_horizon[1]:.0f}% of the 5-year horizon), serial on one machine at "
+               f"G = {conc} (F* {f_star_end[0]:.1f} at the low end, {f_star_end[1]:.1f} at the high end). First "
+               f"result (one Hamiltonian): {wall_first[0] / 86400:.0f}-{wall_first[1] / 86400:.0f} d. Pre-r25 "
+               f"(6 x 400 x 1.45 per scan, {wall[0] / 86400:.0f}-{wall[1] / 86400:.0f} d) is kept as "
+               "wall_time_s_pre_r25. Until the USDB readout inputs of 2026-10-09 and the string-count Trotter step "
+               "of 2026-11-13 this note read p = 0.5, 5.5e3-7.1e3 shots per Hamiltonian, a campaign of 13.5 d-3.6 mo "
+               "and a first result of 6.8-36 d. The 0nubb elements run on their own circuits."),
     )
 
 
@@ -3261,7 +3356,7 @@ def _model_codesign(a: Assumptions) -> Result:
             system_qubits=lq, lq_with_ancilla=lq_anc,
             fits_1000_lq=hi["qubits"] <= cap_lq,                      # False: 1144 > 1000
             fits_1000_lq_emax8=lo["qubits"] <= cap_lq,                # True: 660
-            fits_1000_lq_emax8_with_ancilla=lq_anc[0] <= cap_lq,      # True: 710
+            fits_1000_lq_emax8_with_ancilla=lq_anc[0] <= cap_lq,      # True: 698 (710 at the allowance 50-150)
             fits_1000_lq_emax10=hi["qubits"] <= cap_lq,               # False
             t_flagship=t, multiple_flagship=_div(t, env),
             n_rot_flagship=(lo["n_rot"][0], hi["n_rot"][1]),
@@ -3282,10 +3377,13 @@ def _model_codesign(a: Assumptions) -> Result:
         ),
         epsilon_l=eps_l(a, t),
         notes=("Flagship converged-basis 27Al, e_max=8-10, single register; LQ is system qubits only "
-               "('~700-1100 system qubits in a single register', app11:135).",
-               "R-TOL (2026-09-29): each end is its own circuit. Low end e_max=8, N_rot = 2.33e12, "
-               "eps_rot = 6.55e-8, 36.64 T/rot -> 8.53e13; high end e_max=10, N_rot = 8.41e13, "
-               "eps_rot = 1.09e-8, 39.62 T/rot -> 3.33e15 (was 6.29e13-2.27e15 at c_T = 27).",
+               "('approx 700-1100 system qubits', app11 co-design paragraph).",
+               f"R-TOL (2026-09-29): each end is its own circuit. Low end e_max={e_lo}, N_rot = {lo['n_rot'][0]:.2e}, "
+               f"eps_rot = {lo['eps_rot'][0]:.2e}, {lo['c_T'][0]:.2f} T/rot -> {t[0]:.2e}; high end e_max={e_hi}, "
+               f"N_rot = {hi['n_rot'][1]:.2e}, eps_rot = {hi['eps_rot'][1]:.2e}, {hi['c_T'][1]:.2f} T/rot -> "
+               f"{t[1]:.2e}. Before the string-count Trotter step of 2026-11-13 the ends were N_rot = 2.33e12, "
+               "eps_rot = 6.55e-8, 36.64 T/rot -> 8.53e13 and N_rot = 8.41e13, eps_rot = 1.09e-8, 39.62 T/rot -> "
+               "3.33e15 (6.29e13-2.27e15 at c_T = 27 before R-TOL).",
                "app11:152 (R11 (A)): the register sits at the 1000-LQ envelope, inside at e_max=8 (660, 698 "
                "with ancilla) and 14% over at e_max=10 (1144 system, 1204 with ancilla) before ancilla. The "
                "ancilla here is the band of the counted valence-space rows, 38-60. The ladder has no count of its "
@@ -3326,13 +3424,16 @@ PUBLISHED = {
                           "'<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query "
                           "insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count "
                           "Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8). RV1118-3d (2026-11-18): 27Al at the USDB gap "
-                          "2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9)",
+                          "2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9). "
+                          "Since 2026-12-21 the model gives 9.554e8-1.952e9, the same print",
                       rel_tol=0.10),
     "codesign": Published(lq=(700, 1100), hard_ops=(2.3e14, 7.5e15),
-                          src="app11:2033 box lines 214-215 and summary line 239 ('~700-1100 LQ', "
-                              "'8.5e13-3.3e15 hard ops (co-design)'; R-TOL 2026-09-29, was 6e13-2.3e15 "
-                              "at c_T = 27); model 660-1144 LQ, 8.53e13-3.33e15; 2026-11-13 string-count step "
-                              "2.3e14-7.5e15",
+                          src="app11 co-design paragraph ('approx 700-1100 system qubits and at least "
+                              "2.3e14-7.5e15 T with two-body strings only'), the count since the string-count "
+                              "Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 "
+                              "box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and "
+                              "'8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; "
+                              "6e13-2.3e15 at c_T = 27 before that)",
                           rel_tol=0.10),
 }
 

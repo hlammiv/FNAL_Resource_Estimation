@@ -17,6 +17,8 @@ def data():
     rows = [("$^{27}$Al", 24, i["prep_al_sd"]), ("$^{48}$Ca/Ti", 40, i["prep_pf"]), ("$^{76}$Ge/Se", 44, i["prep_jj44"]),
             ("$^{100}$Mo/Ru", 54, i["prep_mo_ru"]), ("$jj55$ pairs", 64, i["prep_jj55"])]
     # shots = (lambda/|M| / (2 x 0.3))^2 / p_ref, the model's projection count; full pf is its lower bound at p_ref = 1
+    # The middle bar takes the model record p_ref_f7p3p1_record, 0.97093. Its source file
+    # applications/ch03_mu2e_0nubb/kb3g/lam_kb3g_f7p3p1.json holds 0.97087. The bar is 5.7e5 shots at either value.
     v = lambda t: t.lo
     mid = (v(a.lam_over_m_f7p3p1) / 0.6) ** 2 / v(a.p_ref_f7p3p1_record)
     return rows, i["simplified_0nubb"], mid

@@ -11,7 +11,8 @@ the per-link-step cost being the sum of the cited papers' magnetic and electric
 terms at H_KS from the papers' tables (ruling R2, 2026-09-28; PAPER_COSTS.md), priced since E20 (r18, 2026-10-01)
 at 7 T per Toffoli and the full fit 1.15 log2(1/eps) + 9.2 per rotation (n_rot = the paper's log coefficient / 1.15;
 numbers below are at E20, r18 Ch. 5 apply), eps set per circuit
-by ruling R-TOL (eps_rot = sqrt(1e-2 / N_rot), common.eps_rot_for; 2028 7.628e-4, 2033 reference shot 7.99e-6).
+by ruling R-TOL (eps_rot = sqrt(1e-2 / N_rot), common.eps_rot_for; 2028 circuit 1.952e-3 (tables count 7.59e-4),
+2033 reference shot 1.462e-5).
 The 2033 fermion hop and mass are counted from the gate tables of arXiv:2612.19261 (aligned 2026-12-21) at
 the full fit 1.15 log2(1/eps) + 9.2, at the same circuit eps: squish and flags per field (FP's N_f copies,
 share="field"), the frame undo kept as the model's addition (undo=True); share="link" (E21 (1)) is a sensitivity.
@@ -36,35 +37,41 @@ Ruling H. Lamm 2026-12-20 (R1, R4): 4 T per AND with measured uncompute wherever
 (toffoli_convention "and"): the 2028 circuit, the 2033 FP hop, mass and HWP and the Sigma(216x3) table primitives
 (t_report). Held at 7 T: the Sigma(216x3) U_FFT, whose Toffoli split is derived here (fft_hold_convention). 2033 per
 shot 1.669e9-6.199e9 (was 2.266e9-8.381e9). Every 2033 shot pays max(N_T t_gate, D_R t_r) with D_R = D_T + D_M:
-F* = N_T / D_T = 6.7. D_M (step_meas_layers_2033) was one measurement layer per AND layer of the schedule, an upper
+F* = N_T / D_T = 6.7 at the ruling. D_M (step_meas_layers_2033) was one measurement layer per AND layer of the schedule, an upper
 bound (first result 2.2-6.4 yr, campaign 181-558 yr; 1.5-4.4 and 125-388 before the ruling). Since 2026-12-21 the
 plaquette chain counts only the erasures that the 2028 circuit's walk leaves on its longest path (0.68 of them one
 gate at a time, 0.85 of its packed layers; erasure_on_path_*_2028) and the U_phi flags one layer per measured
 uncompute, while the hop keeps one per Toffoli: D_M per step 6.14e4-5.70e5 (was 6.41e4-6.76e5), first result
 2.1-6.1 yr, campaign 172-531 yr. The depth floor (floor_wall_s) is shots x D_R x t_r, as in Ch. 10. The 2033 target keeps the tables, since the circuit's
-irrep-sorting transform is exact only for the Kogut-Susskind electric term. The 2028 numbers quoted below this
-paragraph are the tables count's.
+irrep-sorting transform is exact only for the Kogut-Susskind electric term.
+
+Current values (2026-12-28), with the hop of arXiv:2612.19261 (2026-12-21) and the 24 hop rounds of the high schedule
+(card R4-ch05-N01-F, 2026-12-22): 2033 per shot 1.700e9-6.285e9, 8.363e9 at the second spacing; F* = 3.2 on the high
+schedule; D_M per step 8.61e4-9.64e5; first result 4.2-12.3 yr; campaign 348-1077 yr. The numbers in the paragraph
+above are the history up to 2026-12-21. Below, 2028 numbers labelled "tables" are the tables count's records.
 
 INPUTS AND SOURCES
   L_2028=4, dim=2, a_t=0.1 fm/c, a_s=0.2 fm            app03:111 (box)
   Tc = 1.12 sqrt(sigma), sqrt(sigma)=440 MeV, T=1.5Tc     app03:112; arxiv_0803_2128
   2T: |G|=24, 5 qubits/link                              GROUPS["2T"].link_qubits (arxiv_2208_12309)
   2T magnetic term per link-step (H_KS, d=2)             groups.magnetic_per_link: 3 U_mul + 3 U_inv + U_Tr/2
-                                                          = 1.124e3 T at eps=7.63e-4 (arxiv_2208_12309 tab:tgatecost)
-  2T electric term per link-step                         2 x U_FFT (arxiv_2408_00075, Murairi et al.) = 1.969e3 T
+                                                          = 662.2 T at eps=7.59e-4 (arxiv_2208_12309 tab:tgatecost;
+                                                          tables record; 1.124e3 at eps=7.63e-4 here until 2026-12-28)
+  2T electric term per link-step                         2 x U_FFT (arxiv_2408_00075, Murairi et al.) = 1.970e3 T
+                                                          (tables record; the circuit count is 222.2 + 212.0 = 434.2)
   6 second-order Trotter steps at dt = a_t                app03:74,122
   1-2 Hadamard ancilla + 16 workspace (R10, r25)          app03 2028 box; factory.json Ch. 5
   shots: 1e3/timeslice x 7 timeslices t = 0..6 a_t        app03 2028 box (r25: each slice at its own depth, R4;
                                                           first result t = 0 and one step, R1)
   t_gate_s = 1 us per T = 10 us logical cycle / 10 factories   app03:78
   per-shot overhead ~0.1 ms (init, readout, decode)      report rule (Ch. 1, R9); 0.2 s of the 2028 first
-                                                          result's 94.9 s, 115 s of the 2033 campaign at tau = 1/k
+                                                          result's 29.7 s, 142 s of the 2033 campaign at tau = 1/k
   L_2033=2 (was 3), a_s=0.2 fm, a_t=0.1 fm/c             app03:135; staggered ruling 2026-11-13 (even side)
-  Sigma(72x3): |G|=216, 9 qubits/link                    GROUPS["S72x3"].link_qubits (arxiv_2511_17437 :150)
-  Sigma(72x3) magnetic term per link-step (H_KS, d=3)    groups.magnetic_per_link: 6 U_mul + 6 U_inv + U_Tr
-                                                          = 1.888e4 T at eps=8.68e-6 (arxiv_2511_17437 tab:tgatecost)
-  Sigma(72x3) electric term per link-step                2 x U_FFT (4846 T + 62 rot) + U_phi (512 rot), arxiv_2612_19261 Table XIII
-                                                          + U_phi (256 rot) = 3.39e4 T at the full fit; no FFT exists, a floor
+  Sigma(216x3): |G|=648, 11 qubits/link                  GROUPS["S216x3"].link_qubits (arxiv_2611_08161 Table 11)
+  Sigma(216x3) gauge step per link-step (H_I, d=3)       multiplication / inversion / trace 1.231e5 T + 4 U_FFT + 2 U_Ph
+                                                          8.669e4 T = 2.098e5 T at eps=1.46e-5 (arxiv_2611_08161 Table 13
+                                                          with 2 + 13(d-1) U_mul, card CIRC1118-1). Until s648
+                                                          (2026-10-05) these lines gave Sigma(72x3) at H_KS, 9 qubits/link
   N_stag=3, N_c=3                                        app03:72,138
   staggered hop per link-step (arXiv:2612.19261)        groups.hop_link_cost("S216x3", 3): 3,232 AND + 126,972 T + 3,101
                                                           rotations at the full fit = 2.257e5 T at eps=1.46e-5 (Cited
@@ -73,7 +80,8 @@ INPUTS AND SOURCES
   staggered mass per site-step (r17, option M-B)          groups.staggered_mass_site(3, 3): one HWP(9) = 4 rot + 7 Toffoli
   dt = a_t/10 = 0.01 fm/c; t_max = 4 fm/c is the reference shot (per-step prices); each priced shot runs only to
                                                           its own fit time (r25, R4)
-  100-200 ancilla                                        app03:144
+  N_anc = 283, the workspace of one hop                  app03:77 (hop_workspace_lq_2033). The chapter printed a 100-200
+                                                          allowance (anc_2033) until 2026-12-21
   THERMAL STATE BY QUENCH (author ruling 2026-10-05, replaces E-rho-OQ at mu_B = 0 and the KMS Gibbs sampler at
     mu_B > 0): electric vacuum (or a Fock state in the target N_B sector), energy tuned by a coupling ramp of one
     a_s (quench_ramp_a_s, priced as ceil(a_s / dt) steps of the same Trotter circuit, a floor), then evolved for
@@ -81,30 +89,37 @@ INPUTS AND SOURCES
     grid step, then the fit evolution. One circuit per shot (prep + fit) at its own R-TOL eps. ETH / typicality:
     arxiv_cond-mat_9403051, arxiv_0708_1324, arxiv_1509_06411, arxiv_0902_0927, arxiv_2303_14264, arxiv_2308_16202.
     2033 (temperature ruling 2026-10-05, T = 1.5 T_c^lat = 225-300 MeV): 1/T = 0.658-0.877 fm/c = 65.8-87.7 steps;
-    ramp 20 + thermalization 132 (c = 2, 300 MeV) to 552 (c = 2 pi, 225 MeV) = 152-572 prep steps (5.56e9-2.12e10 T);
+    ramp 20 + thermalization 132 (c = 2, 300 MeV) to 552 (c = 2 pi, 225 MeV) = 152-572 prep steps (1.6e9-6.0e9 T,
+    quench_prep_t; 5.56e9-2.12e10 on 3^3 until 2026-11-13);
     [at the retired 160 MeV: 123.3 steps, 267-795 prep steps, 9.80e9-2.95e10 T];
     2028: 1/T = 0.2669 fm/c, ramp 8 + 22-68 = 30-76 prep steps (quench_*_2028 records; the 2028 box stays non-thermal).
     Same circuit at mu_B = 0 and mu_B > 0 (the Fock-state sector fixes N_B), so one thermal route, no shot penalty.
-  BE trims 10x                                           app03 route (a), budget split (Stated; BE not synthesized)
+  BE trims 10x                                           app03 method (a) (Stated; the Sigma(216x3) BE is not synthesized)
   r25 shots: Fisher, two fit points at Gamma t = 0.5, 1.8 (shot audit design B), Cbar = 0.16 (Stated), 30% (first
-    result, R1) / 20% (campaign) on Gamma(k_min); campaign 4 x 4 (T, mu_B) x k_min x 2 spacings; decay band
-    tau = 1/k_min = 0.0955 fm/c (T1, 2026-10-05; was the hydrodynamic 0.049) to 1/(2 pi T) = 0.140 fm/c at 225 MeV
+    result, R1) / 20% (campaign) on Gamma(k_min); campaign 4 x 4 (T, N_B) x k_min x 2 spacings (N_B = 0-3; a mu_B
+    grid until 2026-11-10); decay band tau = 1/k_min = 0.0637 fm/c on 2^3 (0.0955 on 3^3; T1, 2026-10-05; was the
+    hydrodynamic 0.049) to 1/(2 pi T) = 0.140 fm/c at 225 MeV
   r23 reference shots: 1e3/grid-pt x (4x4 (T,mu_B) x 3 k x 2 t), records only   app03 r23 box
   2 lattice spacings in the 5-yr campaign                app03:197
-  ONE machine, serial (E27, H. Lamm 2026-10-02)          every wall time = shots x (T x 1 us + 0.1 ms) on a single
-                                                          machine; no machine count anywhere. Over-horizon campaigns
+  ONE machine, serial (E27, H. Lamm 2026-10-02)          every wall time = the sum over shots of max(T x 1 us,
+                                                          D_R x 10 us) + 0.1 ms on a single machine (D_R since the
+                                                          ruling of 2026-12-20); no machine count anywhere. Over-horizon campaigns
                                                           state the algorithmic reduction needed (serial yr / 5)
                                                           and what fits in 5 yr (apply_log/r23_ch05.md)
   0.1 expected faults per shot -> eps_l = 0.1/N          TRACKED_CHANGES.md ruling R3 (2026-09-28); app03:149
   RFI 2033 ceiling ~1e9 hard ops, eps_l 1e-8             DOE_RFI_2026; app03:149
   T = 1.5 T_c^lat, T_c^lat = 150-200 MeV ASSUMED        app03:42,135 (author ruling 2026-10-05: the simulated theory
-    (Tc_lat_2033_MeV, T_over_Tc_2033) -> T = 225-300 MeV   has its own crossover, measured in situ; T = 160 MeV was
+    (Tc_lat_2033_MeV, T_over_Tc_2033) -> T = 225-300 MeV   has its own crossover, taken from Euclidean simulation since
+                                                          2026-11-12 (card RF3-ch5-M2; an input not counted; measured
+                                                          in situ in the ruling); T = 160 MeV was
                                                           physical QCD. Bracket: HotQCD T_c^0 = 132 MeV arxiv_1903_04801,
                                                           physical 156.5 MeV arxiv_1812_08235; heavier pions raise it,
-                                                          extra tastes lower it). LT = 0.68-0.91 (< 1: a small hot box),
-                                                          k_min = 6.9-9.2 T. The cheap corner of every band sits at T hi.
-  T_c^lat diagnostic (tc_diag_*)                         10 ramp energies x 100 prep-only shots (condensate read out in
-                                                          the computational basis), 0.18-0.67 yr, ~6% of the first result
+                                                          extra tastes lower it). LT = 0.46-0.61 (< 1: a small hot box),
+                                                          k_min = 10.3-13.8 T (0.68-0.91 and 6.9-9.2 T on 3^3). The
+                                                          cheap corner of every band sits at T hi.
+  T_c^lat diagnostic (tc_diag_*)                         a record since 2026-11-12, not in any wall time: 10 ramp energies
+                                                          x 100 prep-only shots (condensate read out in the computational
+                                                          basis), 0.20-0.77 yr, 5-6% of the first result
   m_pi = 300-400 MeV, m_pi L >= 4 target, 12^3 extension app03:51,77
   Sigma(360x3): 12 qubits/link, 11 dense                   the published 8-qubit Sigma(36x3) register (arxiv_2405_05973)
                                                           plus a 4-qubit label for the 10 cosets, derived in
@@ -113,26 +128,28 @@ INPUTS AND SOURCES
 WHAT IS NOT DERIVED HERE
   Synthesis tolerance per rotation: ruling R-TOL (H. Lamm 2026-09-29), total synthesis error 1e-2 per
     shot, each circuit's eps_rot = sqrt(1e-2 / N_rot) with N_rot its own synthesized-rotation count
-    (rotations_per_link_step x links x steps; 2028 17,184 -> 7.628e-4, 21.11 T at the full fit; 2033 evolution
-    1.5658e8 -> 7.99e-6, 28.7 T; conjectured BE N_rot/10 -> 2.746e-5, the N/10
-    reading flagged for the author). Replaces the fixed 1e-4 (T4, INDEX R2, E3).
-    The papers' own fiducial is eps_T = 1e-8 total, linearly split; over this circuit's 1.326e8 rotations that is
-    eps = 7.54e-17 per rotation, at which the Sigma(72x3) per-link-step is 3.36e5 (magnetic 1.92e4, electric floor 8.26e4,
-    FP hop + mass 2.34e5; E21 sharing) and the mu_B=0 shot 1.09e10 (r18 verifier; earlier rounds priced eps = 1e-8 per
-    rotation; at share='draft' 4.10e5 and 1.33e10)
-    (app03:78 states this; intermediates *_at_papers_fiducial_eps).
+    (rotations_per_link_step x links x steps; 2028 circuit 2,624 -> 1.952e-3, 19.55 T at the full fit (tables count
+    17,360 -> 7.59e-4, 21.12 T); 2033 reference shot 4.676e7 -> 1.462e-5, 27.67 T; conjectured BE N_rot/10 ->
+    4.624e-5, the N/10 reading flagged for the author). Replaces the fixed 1e-4 (T4, INDEX R2, E3).
+    The papers' own fiducial is eps_T = 1e-8 total, linearly split; over the reference shot's 4.676e7 rotations that is
+    eps = 2.14e-16 per rotation, at which the Sigma(216x3) per-link-step is 7.288e5 (magnetic 2.164e5, electric
+    1.583e5, hop 3.542e5) and the reference shot 6.996e9 (intermediates *_at_papers_fiducial_eps; the chapter no
+    longer prints this sensitivity). With Sigma(72x3) on 3^3 this paragraph gave 3.36e5 and 1.09e10 (r18 verifier).
   The Sigma(216x3) electric term is the paper's COMPILED group FFT (arxiv_2611_08161 Tables 9 and 11; an upper
-    bound as the paper states it), 8.858e4 T per link-step at the 2033 eps; electric_dense == electric, so the
-    *_dense intermediates equal the headline. The Sigma(72x3) LOWER BOUND (CONJECTURE) is retired from Ch. 5.
-  Trotter step counts: 6 at 2028 (the full benchmark), so its deepest shot lands 5.9x over the 1e5-T envelope and the
-    box says so (app03 2028 box; gap bullet). Ruling (b) 2026-10-01: the benchmark needs a >=5.9x cut and the named
-    levers give 3-10x, so only the upper part of that range closes it. Since r25 the one-step first result fits.
-    At 2033 each shot runs only to its own fit time (3-52 steps; the slow-end late shot takes 52 rather than its 36
-    grid steps under the step rule, 2026-10-04); the 400-step 4 fm/c shot is a reference for per-step prices only.
+    bound as the paper states it), 8.669e4 T per link-step at the 2033 eps (this line gave 8.858e4 until
+    2026-12-28). The *_dense intermediates sit 0.2% above it (8.689e4; 4.183e9 against 4.181e9 per
+    reference shot). The Sigma(72x3) LOWER BOUND (CONJECTURE) is retired from Ch. 5.
+  Trotter step counts: 6 at 2028 (the full benchmark). In the circuit count its deepest shot is 0.90x the 1e5-T
+    reference count and the chapter prints no cut. In the tables record it is 5.3x (tables_per_step_cut_needed_2028).
+    At ruling (b), 2026-10-01, it was 5.9x, the chapter said so, and it named per-step cuts of 3-10x
+    (per_step_cut_levers, a record now). Since r25 the one-step first result fits.
+    At 2033 each shot runs only to its own fit time (4-27 steps, up to 40 at the second spacing; the slow-end late
+    shot takes 27 rather than its 26 grid steps under the step rule, 2026-10-04; 3-52 steps on 3^3 at 160 MeV); the
+    400-step 4 fm/c shot is a reference for per-step prices only.
   Step rule (2026-10-04, confirmed by the author 2026-12-21, G7 item): the state-dependent second-order estimate at eps = 0.1
     sets the step (trotter_check, trotter_check_2028); 2028 runs six steps of a_t/4 to 0.15 fm/c and a one-step first
     result of 0.045 fm/c, at the same T as before.
-  Quench thermalization time c / T with c in [2, 2 pi] (quench_c, Assumed): ETH at the chapter's couplings on 3^3,
+  Quench thermalization time c / T with c in [2, 2 pi] (quench_c, Assumed): ETH at the chapter's couplings on 2^3,
     the relaxation of the momentum density within t_th and the thermal variance of the prepared state are ASSUMED;
     checked only by exact evolution on toys (Z2 up to 5x3, 2T up to 2x2, Z2 + staggered fermion N = 16; internal
     study in applications/ch05_qgp_transport/eth_quench). The ramp length (one a_s) is a floor. The preparation runs at the grid step, not the state-dependent
@@ -140,15 +157,19 @@ WHAT IS NOT DERIVED HERE
     (quench_step_coarser, card R4-ch05-N04, 2026-12-21: the stored Trotterized toy quench shifts the mean energy by
     0.5% at 2x and 2.9% at 5x the matched grid step and heats at 20x). The E-rho-OQ penalties (G8, computed 2026-10-05) and the 1e9 Gibbs prep are
     retired from the model with the methods (author ruling 2026-10-05; the computed values stay in NEEDS_AUTHOR).
-  10x BE trim: Stated; the Sigma(72x3) block encoding does not exist yet.
-  mu_B grid {0,200,400,600} MeV: Stated (ch05-mub-split, ruled option A); 1 of 4 values at mu_B=0 (4 and 12 points
-    per spacing, k_min only); since the quench ruling every point costs the same per shot.
+  10x BE trim: Stated; the Sigma(216x3) block encoding does not exist yet.
+  (T, N_B) grid with the canonical sectors N_B = 0-3 (card SR-ch5-1, 2026-11-10; before that a mu_B grid
+    {0,200,400,600} MeV, Stated, ch05-mub-split, ruled option A, which the field names grid_muB and
+    mu_b_zero_fraction keep): 1 of 4 values at N_B = 0 (4 and 12 points per spacing, k_min only); since the quench
+    ruling every point costs the same per shot.
   2028 shots (1e3 per timeslice): no target precision is set (NEEDS_AUTHOR). The prose prices the first result at
-    R1's 30% with an assumed relative fall-off delta = 0.1 (first_result_falloff_2028): 8.46e4 shots, 1.1 h.
+    R1's 30% with an assumed relative fall-off delta = 0.1 (first_result_falloff_2028): 8.46e4 shots, 0.35 h
+    (wall_first_result_2028_at_30pct_h; 1.1 h here until 2026-12-28).
   r23 record (retired from the text): 1e3 shots per grid point glossed as eps^-2 = 25 x ~40 (ch05-shots-eps2);
     N_grid = 96 = 4x4x3x2 with 24 of 96 points on the E-rho-OQ rail; these survive only as *_r23 / record keys.
-  eta/s = 0.15: Stated (ch05-eta-s-tau); the hydrodynamic tau = T/((eta/s) k^2) = 0.069-0.092 fm/c at 225-300 MeV is a
-    record (the chapter says it has no basis at this k).
+  eta/s = 0.15: Stated (ch05-eta-s-tau); the hydrodynamic tau = T/((eta/s) k^2) = 0.031-0.041 fm/c at 225-300 MeV is a
+    record (tau_decay_at_eta_s_assumed_fm; 0.069-0.092 on 3^3; the chapter said until 2026-12-23 that it has no basis
+    at this k).
   The 2033 staggered hop (app03:85 'Trotter evolution of the electric, magnetic, and fermion-hopping
     terms') is counted from arXiv:2612.19261 (Hidalgo, Murairi, Lamm, Gustafson), its Sigma(216x3) row (Tabs. 5,
     9-12), through groups.hop_link_cost("S216x3", n_stag=3, share="field", undo=True, phasing="hwp"). Ruling
@@ -165,32 +186,45 @@ WHAT IS NOT DERIVED HERE
     color-squish scratch, 283 qubits. It exceeds the Stated 100-200 allowance, so the ancilla is max(N_anc, 283)
     and the LQ is 619 (was 436-536).
   The staggered mass (r17, option M-B): one R_Z per color-flavor copy per site (FP Eq. 51), the
-    9 copies on a site as one HWP(9) group, 4 rotations + 7 Toffoli = 163 T per site-step, 4.4e3 T per step
-    (0.02% of the step). mu_B N_B commutes with H and folds into the same angle at no cost.
+    9 copies on a site as one HWP(9) group, 4 rotations + 7 Toffoli = 138.7 T per site-step, 1109 T per step
+    (0.011% of the step; 163, 4.4e3 and 0.02% on 3^3 at 7 T per Toffoli). mu_B N_B commutes with H and folds into
+    the same angle at no cost.
   The 2033 breakdown is ONE shot at a_s = 0.2 fm at the deepest fit point of the slow end (tau = 1/(2 pi T), c =
-    2 pi): quench prep (795 steps) + fit evolution (52 steps) of the same primitives; the second spacing's late shot
-    (1054 + 80 steps) is an intermediate (t_deepest_campaign).
+    2 pi): quench prep (572 steps) + fit evolution (27 steps) of the same primitives; the second spacing's late shot
+    (755 + 40 steps, 8.363e9) is an intermediate (t_deepest_campaign). At 160 MeV on 3^3 these were 795 + 52 and
+    1054 + 80 steps.
   Which early transient the fit excludes (design A / B / C, a 7x spread in shots) and Cbar are NOT derived: design B
     and Cbar = 0.16 are carried (NEEDS_AUTHOR). The 2028 shot count (1e3 per timeslice) has no stated precision.
-  The decay time at k_min ~ 7-9 T: the hydrodynamic 0.049 fm/c has no basis there; the band runs from the collisionless
+  The decay time at k_min ~ 10-14 T (7-9 T on 3^3): the hydrodynamic time (0.031-0.041 fm/c; 0.049 at the ruling)
+    has no basis there; the band runs from the collisionless
     dephasing time 1/k (T1, 2026-10-05) to 1/(2 pi T). The second spacing is priced at its own step (T3, 2026-10-05).
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial. Each shot is charged
-    max(N_T t_gate_s, D_T x 10 us) + 0.1 ms at the HIGH depth schedule, so a shot with F* < 10 pays its depth.
-  T-depth per shot from factory.json (Ch. 5 runs; schedules re-evaluated here at each shot's own t_rot by
-    step_depth_2028 / step_depth_2033, which reproduce factory.json's 628 / 3882 (2028, 64 workspace) and 4.68e4 /
-    6.05e5 (2033) per step), low/high; the quench prep is the same circuit, so its depth scales with its steps.
-    F* = N_T / D_T: 2028 10.7-57 with 16 workspace qubits (R10; ~1.7 without); 2033 ~32 (high, every shot, quench included).
-  2028. First result: t = 0 and one step, 2e3 shots, 94.9 s -> wall_first_result_s. Full benchmark: 7 timeslices,
-    7e3 shots, 2059 s (34.3 min) -> wall_campaign_s. Exports are the full benchmark, shot-averaged.
-  2033 (s648 Sigma(216x3), H_I, a_s = 0.2 fm; quench prep 2026-10-05). Two corners: (tau = 1/k, c = 2) and
+    max(N_T t_gate_s, D_R x 10 us) + 0.1 ms at the HIGH depth schedule, so a shot with F* < 10 pays its depth.
+    D_R = D_T + D_M, the T-depth plus the measurement layers (ruling 2026-12-20; D_T alone before).
+  T-depth per shot from the schedules of factory.json (Ch. 5 runs; an internal file, not in this repository),
+    re-evaluated here at each shot's own t_rot by step_depth_2028 / step_depth_2033, low/high; the quench prep is
+    the same circuit, so its depth scales with its steps.
+    F* = N_T / D_T: 2028 7.3 on the high schedule for the shot average (f_star), 9.61-50.24 per step with 16
+    workspace qubits (f_star_2028_per_step, R10; 1.42 with 2); 2033 3.2 on the high schedule (f_star_min_shot_hi,
+    every shot, quench included).
+  2028. First result: t = 0 and one step, 2e3 shots, 29.7 s -> wall_first_result_s. Full benchmark: 7 timeslices,
+    7e3 shots, 482.1 s (8.0 min) -> wall_campaign_s. Exports are the full benchmark, shot-averaged. The tables
+    records are 101.2 s and 1910 s (tables_wall_first_result_2028_s, tables_wall_time_2028_s).
+  2033 (s648 Sigma(216x3), H_I, a_s = 0.2 fm, 2^3; quench prep 2026-10-05). Two corners: (tau = 1/k, c = 2) and
     (tau = 1/(2 pi T), c = 2 pi), at T = 300 and 225 MeV (temperature ruling 2026-10-05). First result: Gamma(k_min),
-    T = 1.5 T_c^lat, mu_B = 0, 30%: 1.60e4-1.53e4 shots, 4.5-15.6 yr -> wall_first_result_s (the other six corners
-    5.0-16.0 yr, first_result_corners). Campaign: 20%, 16 points x 2 spacings (0.2 and 0.15 fm, each at its own
-    step), 1.15e6-1.14e6 shots -> wall_campaign_s, 368-1358 yr, 74-272x the five-year window, a co-design gap; 5 yr do not
-    cover one 20% grid point (10-35 yr). [271-999 yr, 54-200x, with the Sigma(72x3) placeholder hop, before 2026-11-12.] Exports: the campaign at the (300 MeV, 1/k, c = 2) corner over both
-    spacings, shot-averaged. (At the retired 160 MeV: first result 5.3-15.3 yr, campaign 435-1325 yr; before the
-    quench: deepest 6.8e8-3.0e9 with 1e8 Gibbs prep on the mu_B > 0 rail, first result 107-283 d, campaign 23.9-75.7 yr.)
+    T = 1.5 T_c^lat, mu_B = 0, 30%: 1.97e4-1.53e4 shots, 4.2-12.3 yr -> wall_first_result_s (3.95-15.53 yr over
+    all eight corners, first_result_corners). Campaign: 20%, 16 points x 2 spacings (0.2 and 0.15 fm, each at its own
+    step), 1.42e6-1.14e6 shots -> wall_campaign_s, 348-1077 yr, 70-215x the five-year window, a co-design gap; 5 yr
+    do not cover one 20% grid point (9.6-27.8 yr, grid_point_yr_own). Exports: the campaign at the (300 MeV, 1/k,
+    c = 2) corner over both spacings, shot-averaged.
+  History. Until 2026-12-28 this block gave the 3^3 lattice's numbers as current: per-step depths 628 / 3882 (2028,
+    64 workspace) and 4.68e4 / 6.05e5 (2033), F* 10.7-57 (2028; ~1.7 without workspace) and ~32 (2033), 2028 walls
+    94.9 s and 2059 s (tables count), 2033 first result 1.60e4-1.53e4 shots and 4.5-15.6 yr (5.0-16.0 over the other
+    corners), campaign 1.15e6-1.14e6 shots, 368-1358 yr, 74-272x, grid point 10-35 yr. Earlier still: campaign
+    271-999 yr (54-200x) with the Sigma(72x3) placeholder hop before 2026-11-12; at 160 MeV first result 5.3-15.3 yr,
+    campaign 435-1325 yr; before the quench, deepest 6.8e8-3.0e9 with 1e8 Gibbs prep on the mu_B > 0 rail, first
+    result 107-283 d, campaign 23.9-75.7 yr.
 """
 from __future__ import annotations
 
@@ -215,6 +249,9 @@ ETH_KEYS = ("arxiv_cond-mat_9403051,arxiv_0708_1324,arxiv_1509_06411,arxiv_0902_
 TEX = "app03"
 HBARC_MEV_FM = 197.327          # PDG; used for k = 2 pi / L and tau conversions
 SECONDS_PER_YEAR = _SECONDS_PER_YEAR   # common.SECONDS_PER_YEAR (was 3.156e7 here until 2026-10-09)
+# TRACKED_CHANGES.md, NEEDS_AUTHOR.md and the apply_log/*.md notes named in this file's source strings, comments and
+# docstring are internal logs of rulings and revision rounds. They are not in this repository (README.md, section
+# Provenance), and neither are factory.json and shot_audit.json. estimates/apply_log/ holds only two Ch. 4 scripts.
 R3 = "TRACKED_CHANGES.md 'RULINGS, NEEDS_AUTHOR round A' R3 (2026-09-28)"
 R25 = "apply_log/r25_ch05.md: author rulings R1-R10 (H. Lamm 2026-10-02)"
 
@@ -267,17 +304,20 @@ class Assumptions:
     hamiltonian_2033: Tagged = Stated("I", f"{TEX}:eq:Hks; arxiv_2203_02823",
                                       "s648 author ruling (H. Lamm 2026-10-05): the 2033 box is priced at the improved "
                                       "Hamiltonian H_I (tab:primcost H_I row: 4 U_F, 2 U_Ph, 3(d-1)/2 U_Tr, 2 + 11(d-1) "
-                                      "U_inv, 4 + 26(d-1) U_mul per link-step; arxiv_2611_08161 Table 13). Was H_KS with "
+                                      "U_inv, 2 + 13(d-1) U_mul per link-step, groups.PRIMCOST; arxiv_2611_08161 Table 13 "
+                                      "prints 4 + 26(d-1) U_mul, halved by card CIRC1118-1, 2026-11-18). Was H_KS with "
                                       "Sigma(72x3). 'KS' restores the H_KS multiplicities for the new group (sensitivity)")
     eps_syn: Tagged = Cited(EPS_SYN, EPS_SYN_SRC,
                             "ruling R-TOL: total synthesis error per shot, report-wide; each circuit sets its own "
                             "per-rotation tolerance eps_rot = sqrt(eps_syn / N_rot) (common.eps_rot_for, randomized "
                             "synthesis), N_rot = synthesized rotations in one shot of that circuit. Replaces the fixed "
                             "1e-4 per rotation (R-TOL). The papers' own fiducial is eps_T = 1e-8 total with a linear split "
-                            "(PAPER_COSTS.md sec. 3-4); app03:78 prices that as a sensitivity")
+                            "(PAPER_COSTS.md sec. 3-4); the *_at_papers_fiducial_eps intermediates count that as a "
+                            "sensitivity, which the chapter no longer prints")
     papers_fiducial_eps_T: Tagged = Cited(1e-8, "arxiv_2511_17437,arxiv_2405_05973,arxiv_2208_12309",
                                           "papers' benchmark: eps_T = 1e-8 total synthesis error, split linearly over all "
-                                          "rotations (PAPER_COSTS.md sec. 4); used only to price the sensitivity at app03:78")
+                                          "rotations (PAPER_COSTS.md sec. 4); used only for the *_at_papers_fiducial_eps "
+                                          "sensitivity, which the chapter no longer prints")
     synthesis_convention: Tagged = Cited(
         "rus", "arxiv_2208_12309,arxiv_2511_17437,arxiv_2408_00075; apply_log/r18_core.md",
         "E20 ruling (2026-10-01, supersedes R2's papers' convention): the papers' tables with every rotation at the "
@@ -288,7 +328,7 @@ class Assumptions:
                                        "explicit circuit (in-place Toffolis into the 16 electric workspace qubits, idle "
                                        "during the magnetic layer; the U_F and U_phase flags uncomputed by measurement); "
                                        "2033 the FP hop, mass and HWP and the Sigma(216x3) table primitives (spares inside "
-                                       "N_anc 100-200). Held at 7 T: the Sigma(216x3) U_FFT (fft_hold_convention)")
+                                       "N_anc). Held at 7 T: the Sigma(216x3) U_FFT (fft_hold_convention)")
     fft_hold_convention: Tagged = Cited("textbook", "arxiv_2611_08161; groups.py Sigma(216x3) U_FFT note",
                                         "the Sigma(216x3) U_FFT stays at 7 T per Toffoli: its 9678 T split as "
                                         "7 x 1382 + 4 is derived here, not stated by the source")
@@ -360,10 +400,12 @@ class Assumptions:
                                                  "closed): each fit shot runs max(t / (a_t/10), N_sd) steps, N_sd = ceil("
                                                  "sqrt(Lambda_sd t^3 / eps)) the fewest steps at which the state-dependent "
                                                  "second-order estimate (connected variance, Ch. 9) meets eps = 0.1. Only the "
-                                                 "slow-end late shot binds: 36 -> 44 steps (0.147 -> 0.099). In a mixed state the "
-                                                 "estimate is an upper estimate of the part that grows with t; at T a_s = 0.16 "
-                                                 "it is almost all zero-point (0.03 of 32.8 grows), so 44 is conservative "
-                                                 "(free field alone: 36). 'grid' restores "
+                                                 "slow-end late shot binds: 26 -> 27 steps (0.104 -> 0.096; fit_steps_grid, "
+                                                 "fit_steps). In a mixed state the "
+                                                 "estimate is an upper estimate of the part that grows with t; at T a_s = "
+                                                 "0.23-0.30 it is almost all zero-point (under 0.01 of 32.0 grows), so 27 is "
+                                                 "conservative (free field alone: 26). On 3^3 at 160 MeV, until 2026-10-05, it "
+                                                 "was 36 -> 44 steps. 'grid' restores "
                                                  "the a_t/10 step everywhere (record)")
     anc_2028: Tagged = Stated((1, 2), f"{TEX}:120", "+ 1--2 Hadamard ancilla")
     shots_per_timeslice: Tagged = Stated(1e3, f"{TEX}:121", "10^3/timeslice; the target precision on the early fall-off is "
@@ -372,12 +414,17 @@ class Assumptions:
                                                        "factories at the 10 us logical cycle; R9 unified name (was gate_time_us)")
     shot_overhead_s: Tagged = Assumed(1e-4, "per-shot overhead ~0.1 ms (register init, final readout, decode), report "
                                             "rule; as Ch. 8 shot_overhead_s. E27: every wall time is serial on ONE "
-                                            "machine, shots x (T x 1 us + t0); R9 unified name",
+                                            "machine, each shot max(T x 1 us, D_R x 10 us) + t0 (shots x (T x 1 us + "
+                                            "t0) until 2026-12-20); R9 unified name",
                                       "main-overview.tex 'A reference machine'; ch08_baryogenesis.py")
     rfi_2028_t: Tagged = Cited(RFI_T_2028, RFI_SRC, "first-generation ~1e5 T/Toffoli hard ops (app03:74,78,123)")
     per_step_cut_levers: Tagged = Stated((3, 10), f"{TEX}:78,123,180",
-                                         "the named per-step levers give 3-10x (ruling (b) 2026-10-01: the 2028 box needs "
-                                         ">=5.9x at E20, so only the upper part of the range closes it)")
+                                         "RECORD: the named per-step levers were stated to give 3-10x (ruling (b) 2026-10-01: "
+                                         "the tables count needed >=5.9x at E20, so only the upper part of the range closed "
+                                         "it; it needs 5.3x now, tables_per_step_cut_needed_2028). Since card CIRC1118-2 "
+                                         "(2026-11-18) the box is the explicit circuit's count, 0.90 of 1e5 T since card "
+                                         "R4-ch05-N06 (per_step_cut_needed_2028), so the full benchmark needs no cut and "
+                                         "the chapter no longer prints the range")
 
     counting_2028: Tagged = Stated("circuit", "card CIRC1118-2 (rev 2, 2026-11-18)",
                                    "the 2028 benchmark is counted from the explicit link-step circuit "
@@ -387,7 +434,8 @@ class Assumptions:
     # ---- 2028 tiers and workspace (r25: R1, R4, R10) ----------------------------
     first_result_steps_2028: Tagged = Assumed(1, "R1/R4: the 2028 first result is the fall-off from t = 0 to one step "
                                                  "(two timeslices), each shot evolved to its own time; one step at its own "
-                                                 "R-TOL eps is 9.47e4 T, inside 1e5 (shot audit Ch. 5)", R25)
+                                                 "R-TOL eps is 2.029e4 T in the circuit count, inside 1e5 (shot audit Ch. 5: "
+                                                 "9.47e4 in the tables count of 2026-10-02, 1.010e5 in the tables record now)", R25)
     first_result_falloff_2028: Tagged = Assumed(0.1, "NOT A BOX NUMBER. Relative fall-off delta of the normalized "
                                                     "correlator between t = 0 and one step (0.045 fm/c since the step rule; for an even "
                                                     "correlator delta ~ t^2, so 0.1 at a_t would be ~0.02 here), used only to price the "
@@ -395,14 +443,17 @@ class Assumptions:
                                                     "N = 2 (1 - c0^2) / (c0^2 r^2 delta^2), c0 = cbar. delta is open "
                                                     "(NEEDS_AUTHOR, 2028 shot count)", "shot_audit.json Ch. 5")
     workspace_2028: Tagged = Assumed(16, "R10: primitive workspace on top of the 160 link + 1-2 Hadamard qubits, so 8 U_FFT "
-                                         "(2 ancilla each) run at once and F* >= 10 (10.7-10.9 at the high schedule). "
+                                         "(2 ancilla each) run at once and about ten factories stay busy: F* per step is "
+                                         "9.61-50.24 in the tables schedule (f_star_2028_per_step; 10.7-10.9 at the high "
+                                         "schedule until card CIRC1118-1, 2026-11-18) and 1.42 with only the 2 qubits any "
+                                         "primitive needs (f_star_2028_at_2_workspace). "
                                          "factory.json Ch. 5 2028 row: +2 workspace gives F* = 1.5, +64 gives 25.5",
                                      f"{R25}; factory.json")
 
     # ---- 2033 box (app03:131-171) --------------------------------------------
     L_2033: Tagged = Stated(2, f"{TEX}:135", "Volume: V = 2^3. Staggered ruling (H. Lamm, 2026-11-13): periodic "
                                              "staggered fields need an even side; 4^3 does not fit the 2033 register "
-                                             "(2788-2888 LQ), so the target drops to 2^3. Was 3^3 (81 links, 1234-1334 LQ)")
+                                             "(2971 LQ, lq_4cubed_lo), so the target drops to 2^3. Was 3^3 (81 links, 1234-1334 LQ)")
     dim_2033: Tagged = Stated(3, f"{TEX}:135", "3+1D")
     group_2033: Tagged = Stated("S216x3", f"{TEX}:137", "s648 ruling (2026-10-05): Sigma(216x3) subset SU(3), |G| = 648, "
                                                          "11 qubits/link in the published qubit encoding (arxiv_2611_08161, "
@@ -442,12 +493,17 @@ class Assumptions:
     mass_rule: Tagged = Stated("HWP-site", f"{FP_KEY} Eq. 51; apply_log/r17_core.md rule 12",
                                "staggered mass: the N_c N_stag equal-angle R_Z per site as one HWP group (option M-B); "
                                "mu_B N_B folds into the same angle")
-    anc_2033: Tagged = Stated((100, 200), f"{TEX}:144", "+ 100--200 ancilla")
+    anc_2033: Tagged = Stated((100, 200), f"{TEX} until 2026-12-21; {TEX}:77 prints N_anc = 283 since",
+                              "+ 100--200 ancilla, the allowance the chapter printed until 2026-12-21. The chapter now "
+                              "prints N_anc = 283, the workspace of one hop (hop_workspace_lq_2033), and lq_range takes "
+                              "the larger of the two")
     t_max_2033_fm: Tagged = Stated(4.0, f"{TEX}:53,141,147", "t_max = 4 fm/c")
     # ---- 2033 temperature (author ruling 2026-10-05, Ch. 5 2033 temperature) ------------------------------------
     # T = 160 MeV was borrowed from physical QCD. The simulated theory (Sigma(216x3)/H_I, 3 unrooted staggered fields =
-    # 4+2 tastes, m_pi = 300-400 MeV, L = 0.6 fm) has its own crossover T_c^lat, unknown, to be measured in situ
-    # (chiral condensate / susceptibility from prep-only diagnostic shots, tc_diag_*). The 2033 target is T = 1.5 T_c^lat,
+    # 4+2 tastes, m_pi = 300-400 MeV, L = 0.4 fm; 0.6 fm until 2026-11-13) has its own crossover T_c^lat, unknown. Since
+    # 2026-11-12 (card RF3-ch5-M2) the chapter takes it and the energy-to-temperature map from Euclidean simulation of
+    # the same action, an input not counted; the in-situ scan of the ruling (chiral condensate / susceptibility from
+    # prep-only diagnostic shots, tc_diag_*) is a record. The 2033 target is T = 1.5 T_c^lat,
     # the 2028 convention; for pricing T_c^lat = 150-200 MeV, i.e. T = 225-300 MeV, carried as a band through every
     # T-dependent number (1/T steps, t_th, tau = 1/(2 pi T), fit steps, eps, walls, k_min / T, LT).
     Tc_lat_2033_MeV: Tagged = Assumed((150.0, 200.0),
@@ -455,8 +511,10 @@ class Assumptions:
                                       "QCD crossover: HotQCD chiral-limit T_c^0 = 132(+3)(-6) MeV (arxiv_1903_04801, Ding "
                                       "et al. PRL 123, 062002) and physical-mass 156.5(1.5) MeV (arxiv_1812_08235, HotQCD "
                                       "PLB 795, 15); T_c rises roughly linearly with m_pi, so the heavier pions (300-400 "
-                                      "MeV) push it up, while the extra light tastes (4+2) pull it down. Measured in situ "
-                                      "(tc_diag_*) before the campaign", "arxiv_1903_04801,arxiv_1812_08235")
+                                      "MeV) push it up, while the extra light tastes (4+2) pull it down. The chapter takes "
+                                      "it, with the energy-to-temperature map, from Euclidean simulation of the same action "
+                                      "at mu_B = 0 (arXiv:2107.01166), an input not counted; the in-situ scan (tc_diag_*) "
+                                      "is kept for comparison", "arxiv_1903_04801,arxiv_1812_08235")
     T_over_Tc_2033: Tagged = Stated(1.5, f"{TEX}:42,135", "T = 1.5 T_c^lat, the same convention as the 2028 benchmark "
                                                          "(author ruling 2026-10-05; was T = 160 MeV, physical QCD)")
     tc_diag_points: Tagged = Assumed(10, "record only since 2026-11-12 (card RF3-ch5-M2): the chapter takes T_c^lat and e(T) from "
@@ -464,11 +522,11 @@ class Assumptions:
                                          "in-situ T_c^lat diagnostic: ramp energies scanned to locate the crossover "
                                          "(the staggered condensate drop / susceptibility peak); each point is the quench "
                                          "preparation alone, read out in the computational basis (the mass term is diagonal)")
-    tc_diag_shots_per_point: Tagged = Assumed(100, "shots per diagnostic energy: one shot reads all 243 fermion modes, so "
+    tc_diag_shots_per_point: Tagged = Assumed(100, "shots per diagnostic energy: one shot reads all 72 fermion modes (243 on 3^3), so "
                                                    "~1e2 shots fix the site-averaged condensate to a few percent and its "
                                                    "variance (the susceptibility) to ~20%; an order of magnitude, not derived")
     eta_s_assumed: Tagged = Stated(0.15, f"{TEX}:79", "eta/s ~ 0.15 in the hydrodynamic tau = T/((eta/s) k^2), a record "
-                                                     "(the chapter says it has no basis at this k)")
+                                                     "(the chapter said until 2026-12-23 that it has no basis at this k)")
     eta_s_hydro_range: Tagged = Cited((0.08, 0.2), "JETSCAPE_Bayesian_2020",
                                       "app03:7: Bayesian fits pin eta/s in 0.08--0.2")
     # ---- thermal state by quench (author ruling 2026-10-05; route (c)) --------------------------------------
@@ -478,7 +536,7 @@ class Assumptions:
                                "Trotterized Hamiltonian until its correlators match the microcanonical ensemble (ETH, "
                                "dynamical typicality; canonical up to O(1/V)). c = 2: the exact toys (Z2 up to 5x3, 2T "
                                "up to 2x2, Z2 + staggered fermion N = 16) relax within 0.6-2.5 / T; c = 2 pi: the "
-                               "3+1D SU(2) small-lattice study of Hayata-Hidaka. ETH at the chapter's couplings on 3^3, "
+                               "3+1D SU(2) small-lattice study of Hayata-Hidaka. ETH at the chapter's couplings on 2^3, "
                                "and the relaxation of the momentum density (a conserved density, which needs the "
                                "average over random initial states) within t_th, are ASSUMED. Counted at the a_t/10 "
                                "grid step (energy conservation, not a faithful unitary). A coarser prep step is not "
@@ -500,28 +558,32 @@ class Assumptions:
                                            "FLOOR (a single magnetic layer is the alternative). On 2T 2x2 a ramp of a "
                                            "single a_s lowers T_eff by 17%; 0.80 to 0.30 takes 16 a_s (eth_quench/g2t_ramp.py, "
                                            "g2t_ramp2.py, logs/log_ramp22*.txt)", "applications/ch05_qgp_transport/eth_quench")
-    be_trim: Tagged = Stated(10, f"{TEX}:91,147", "qubitized BE trims 10x; Sigma(72x3) BE not yet synthesized")
-    ceiling_2033_t: Tagged = Cited(RFI_T_2033, RFI_SRC, "'the RFI's ~1e9-hard-op 2033 envelope' (app03 budget split (classical-sample rail),149); R3: the ceiling")
+    be_trim: Tagged = Stated(10, f"{TEX}:91,147", "qubitized BE trims 10x; Sigma(216x3) BE is not yet synthesized")
+    ceiling_2033_t: Tagged = Cited(RFI_T_2033, RFI_SRC, "the RFI's ~1e9 hard operations at 2033, the chapter's reference count (a phrase the chapter printed in "
+                                   "earlier versions: 'the RFI's ~1e9-hard-op 2033 envelope'); R3: the ceiling")
     rfi_eps_l: Tagged = Cited(RFI_EPS_L, RFI_SRC, "the RFI's logical error rate; eps_l is printed as a requirement instead")
     faults_per_shot: Tagged = Cited(0.1, R3, "0.1 expected faults per shot, report-wide: eps_l = 0.1/N (app03:149)")
     shots_per_gridpt: Tagged = Stated(1e3, "app03 r23 box (retired r25)",
                                       "RECORD: the r23 10^3/grid-pt (eps^-2 = 25 x ~40) of the 4 fm/c reference campaign; "
                                       "r25 shots come from fisher_shots")
-    grid_T: Tagged = Stated(4, f"{TEX}:44,144", "4 x 4 in (T, mu_B)")
-    grid_muB: Tagged = Stated(4, f"{TEX}:44,144", "4 x 4 in (T, mu_B)")
+    grid_T: Tagged = Stated(4, f"{TEX}:44,144", "4 x 4 in (T, N_B)")
+    grid_muB: Tagged = Stated(4, f"{TEX}:44,144", "4 x 4 in (T, N_B): the canonical sectors N_B = 0-3 (a mu_B grid until "
+                                                  "2026-11-10, which the field name keeps)")
     grid_k: Tagged = Stated(3, "app03 r23 box (retired r25)", "RECORD: x 3 k of the 4 fm/c reference campaign; r25: campaign_k")
     grid_t: Tagged = Stated(2, "app03 r23 box (retired r25)", "RECORD: x 2 t-windows; r25: the two fit points of fit_x")
     n_grid_prose: Tagged = Stated(96, "app03 r23 box (retired r25)", "RECORD: N_grid = 96 of the reference campaign")
     mu_b_zero_fraction: Tagged = Stated(0.25, f"{TEX}:78,144",
                                         "4 canonical N_B sectors, 1 of 4 at N_B = 0 (N_B = 1 is already 15.6 fm^-3 on the 0.4 fm box of 2^3 sites, "
                                         "an ideal-gas mu_B of 1.5-1.9 GeV for the six tastes, export mu_B_ideal_gas_one_baryon_2033_MeV, "
-                                        "so no mu_B in (0, 600) MeV maps to a single Fock sector; referee ch5-ch6-03); r25 campaign '4 points at "
-                                        "mu_B=0 and 12 at mu_B>0' (ch05-mub-split option A). Since the quench ruling "
+                                        "so no mu_B in (0, 600) MeV maps to a single Fock sector; referee ch5-ch6-03); the campaign is '4 points at "
+                                        "N_B=0 and 12 at N_B=1--3' (until card SR-ch5-1, 2026-11-10, the grid was mu_B in {0,200,400,600} MeV and "
+                                        "the chapter printed '4 points at mu_B=0 and 12 at mu_B>0', ch05-mub-split option A). Since the quench ruling "
                                         "(2026-10-05) every point costs the same per shot (one thermal route)")
     n_spacings: Tagged = Stated(2, f"{TEX}:78,187", "x 2 lattice spacings")
     second_spacing_a_s_fm: Tagged = Assumed(0.15, "referee T3 (verifier 2026-10-04): an example finer spacing for the "
-                                                  "campaign's second spacing ('e.g. a_s = 0.15 fm'); the box prices that "
-                                                  "spacing at the first spacing's per-shot cost (same 3^3 lattice, same "
+                                                  "campaign's second spacing ('e.g. a_s = 0.15 fm') on the same 2^3 lattice, "
+                                                  "priced at its own step since T3 (2026-10-05, second_spacing_own_step). "
+                                                  "Until then the box priced it at the first spacing's per-shot cost (same "
                                                   "Delta t = 0.01 fm/c). NEEDS_AUTHOR: choose it.")
     # ---- referee G7 (2026-10-04): Trotter error at the chosen Delta t = a_t/10 (trotter_check) ----
     trotter_eps: Tagged = Assumed(0.1, "G7: target Trotter error of a shot, ||(U - e^{i theta} S^N) rho^{1/2}||_2 in the "
@@ -553,7 +615,7 @@ class Assumptions:
     campaign_horizon_yr: Tagged = Stated(5, f"{TEX}:196", "Campaign horizon 5 years")
     # ---- systematics: literature-scaled model differences (author decision 2026-10-12, option 1) --------------------
     # The box prints three systematic differences, scaled from Euclidean lattice results to the chapter's a_s T =
-    # 0.23-0.30 and LT = 0.68-0.91, as model differences, not error bars. Sources are the chapter's citations; the
+    # 0.23-0.30 and LT = 0.46-0.61 (0.68-0.91 on 3^3 until 2026-11-13), as model differences, not error bars. Sources are the chapter's citations; the
     # literature pass is recorded in NEEDS_AUTHOR.md (Ch. 5, systematics rows). None is an a^2 or 1/L extrapolation.
     sys_discretization_0p2fm: Tagged = Assumed((0.50, 1.00), "discretization difference on the correlator at a_s = 0.2 fm "
                                                "for H_I with one-link staggered quarks: (pi a_s T)^2 = 0.5-0.9; the "
@@ -570,14 +632,16 @@ class Assumptions:
     sys_discretization_improved_0p2fm: Tagged = Assumed((0.30, 0.60), "record: the 0.2 fm difference if the taste sector "
                                                         "were improved (fat links); 0.15 fm would be 20-40%",
                                                         "arxiv_1802_07718,arxiv_hep-lat_0105012")
-    sys_finite_volume_floor: Tagged = Assumed(0.50, "finite volume at LT = 0.68-0.91 is order one and not quantified; "
+    sys_finite_volume_floor: Tagged = Assumed(0.50, "finite volume at LT = 0.46-0.61 (LT_2033) is order one and not quantified; "
                                                     "0.5 is the floor if a number is forced. Euclidean thermal "
                                                     "observables converge only for LT >~ 3-4 (arxiv_hep-lat_9602007, "
                                                     "arxiv_1007_2580, arxiv_2401_01169); 5-10% shifts at LT = 2-3 "
                                                     "(arxiv_hep-lat_0701020, arxiv_0704_1801, arxiv_1802_07718, "
                                                     "arxiv_1012_4963); T_c moved > 12% at LT = 1.5-1.7 "
-                                                    "(arxiv_2401_01169); the e^{-mL} expansion (arxiv_0905_1663, "
-                                                    "arxiv_hep-lat_0503014) has mL = 1-2.6 here",
+                                                    "(arxiv_2401_01169); for the e^{-mL} expansion (arxiv_0905_1663, "
+                                                    "arxiv_hep-lat_0503014) the chapter prints mL ~ 1.2-1.7 on L = 0.4 fm, a "
+                                                    "number with no computed key here (this note gave 1-2.6 at L = 0.6 fm "
+                                                    "until 2026-12-28)",
                                               "arxiv_2401_01169,arxiv_1802_07718,arxiv_0905_1663")
     sys_subgroup: Tagged = Assumed((0.05, 0.10), "CONTEXT ONLY, not printed: the chapter lists the subgroup (digitization) "
                                                  "dependence of Gamma(k_min) as not quantified (no thermal-correlator study, "
@@ -596,23 +660,23 @@ class Assumptions:
                                              "(the old variance factor ~40 = 1/Cbar^2); not derived (NEEDS_AUTHOR)")
     fit_x: Tagged = Assumed((0.5, 1.8), "fit points at Gamma t = 0.5 and 1.8 (shot audit design B): the fit excludes "
                                         "the early transient Gamma t < 0.5, since the symmetrized C(t) is even in t; the "
-                                        "points are both rounded UP onto the Delta t grid (Gamma t = 0.52, 1.88 at tau = 1/k = 0.0955; 0.50, 1.86 at 1/(2 pi T) = 0.140, 225 MeV). "
+                                        "points are both rounded UP onto the Delta t grid (fit_x_realized: Gamma t = 0.63, 1.88 at tau = 1/k = 0.0637; 0.50, 1.86 at 1/(2 pi T) = 0.140, 225 MeV). "
                                         "Designs A (from t = 0, 0.37x the shots) and C (Gamma t >= 1, 2.7x) are the "
                                         "sensitivities (NEEDS_AUTHOR: which transient the fit excludes)", "shot_audit.json Ch. 5")
     fit_frac_early: Tagged = Assumed(0.2, "share of the shots at the early fit point (design B)", "shot_audit.json Ch. 5")
     target_first: Tagged = Assumed(0.3, "R1: the first result, Gamma(k_min) at T = 1.5 T_c^lat, mu_B = 0, to 30% statistical", R25)
     target_campaign: Tagged = Stated(0.2, f"{TEX}:43", "the campaign: Gamma(k_min) to 20% statistical at every grid point")
     campaign_k: Tagged = Assumed(1, "R4 / shot audit: the campaign prices k_min only; a k -> 0 extrapolation has no "
-                                    "meaning at L = 0.6 fm (k_min ~ 7-9 T, app03:74)", "shot_audit.json Ch. 5")
+                                    "meaning at L = 0.4 fm (k_min ~ 10-14 T, k_min_over_T_2033)", "shot_audit.json Ch. 5")
     tau_slow_2piT: Tagged = Assumed(1.0, "slow end of the decay band, tau = factor / (2 pi T) = 0.140 fm/c at 225 MeV "
-                                         "(0.196 at the retired 160 MeV): at k ~ 7-9 T the hydrodynamic tau has no basis (app03:79), and "
+                                         "(0.196 at the retired 160 MeV): at k ~ 10-14 T the hydrodynamic tau has no basis, and "
                                          "1/(2 pi T) is the thermal decay scale of non-hydrodynamic modes (shot audit's 0.2)",
                                     "shot_audit.json Ch. 5")
     tau_fast_1k: Tagged = Assumed(1.0, "T1 (referee; 2026-10-05): fast end of the decay band = factor x 1/k_min, the "
                                        "collisionless (free-streaming) dephasing time of the transverse momentum density "
-                                       "at k_min ~ 7-9 T (0.0955 fm/c on 3^3 at a_s = 0.2 fm). Replaces the hydrodynamic "
-                                       "T/((eta/s) k^2) = 0.049 fm/c, which the chapter says has no basis at this k; that "
-                                       "value stays a record (tau_decay_at_eta_s_assumed_fm)", "app03:79")
+                                       "at k_min ~ 10-14 T (0.0637 fm/c on 2^3 at a_s = 0.2 fm; 0.0955 on 3^3 until "
+                                       "2026-11-13). Replaces the hydrodynamic T/((eta/s) k^2) = 0.031-0.041 fm/c, which has "
+                                       "no basis at this k; that value stays a record (tau_decay_at_eta_s_assumed_fm)", "app03:79")
     second_spacing_own_step: Tagged = Assumed(True, "T3 (2026-10-05): the campaign's second spacing is priced at its own "
                                                     "step under the step rule (a_t scaled with a_s at fixed anisotropy, so "
                                                     "Delta t ||H|| is held), not at the first spacing's per-shot cost, which "
@@ -622,7 +686,7 @@ class Assumptions:
     m_pi_L_target: Tagged = Stated(4, f"{TEX}:77", "requires m_pi L >~ 4")
     L_ext: Tagged = Stated(12, f"{TEX}:77", "~12^3 lattice at a_s = 0.2 fm")
     L_ext_small: Tagged = Stated(4, f"{TEX}:79", "the 4^3-volume extension")
-    L_ext_fm: Tagged = Stated(2.3, f"{TEX}:77", "L >~ 2.3 fm; k_min ~ 3.4 T is quoted at this L")
+    L_ext_fm: Tagged = Stated(2.3, f"{TEX}:77", "L >~ 2.3 fm; k_min is 1.8-2.4 T at this L (k_min_over_T_at_L_ext_fm)")
     sigma360_order: Tagged = Stated(1080, f"{TEX}:87", "Sigma(360x3): ceil(log2 1080) = 11 qubits/link dense")
     sigma360_qubits_compiled: Tagged = Assumed(
         12, "Card R4-ch05-N03 (2026-12-21). Derived count, not a printed one. Sigma(360x3) has 1080 elements and "
@@ -1229,7 +1293,7 @@ def tiers_2028(a: Assumptions, counting: str | None = None) -> dict:
 
 
 def second_spacing_assumptions(a: Assumptions) -> Assumptions:
-    """T3: the campaign's second spacing on the same 3^3 lattice at its own step (a_t scaled with a_s at fixed
+    """T3: the campaign's second spacing on the same lattice (2^3; 3^3 until 2026-11-13) at its own step (a_t scaled with a_s at fixed
     anisotropy, so the a_t/10 fit grid and Delta t ||H|| are held)."""
     from dataclasses import replace as _replace
     a2 = a.second_spacing_a_s_fm.lo
@@ -1251,13 +1315,15 @@ def own_depth_2033(a: Assumptions, _nested: bool = False) -> dict:
     transient (fit_x, fit_frac_early), each shot ONE circuit = quench preparation (ramp + c / T at the a_t/10 grid
     step) + fit evolution to its own fit time (step rule), at its own R-TOL tolerance. Two corners of the band:
     (tau = 1/k, c = quench_c.lo) and (tau = 1/(2 pi T), c = quench_c.hi); the two mixed corners are records.
-    First result: one point (T = 1.5 T_c^lat, mu_B = 0) at target_first. Campaign: grid_T x grid_muB points at k_min,
+    First result: one point (T = 1.5 T_c^lat, mu_B = 0) at target_first. Campaign: grid_T x grid_muB points (the
+    (T, N_B) grid; grid_muB counts the N_B sectors) at k_min,
     target_campaign, n_spacings; every point costs the same (the Fock-state sector fixes N_B, no sampler) and is priced at
     T = 1.5 T_c^lat: the four grid temperatures are not fixed (referee ch5-ch6-02; see the README's Temperature item).
     Temperature (author ruling 2026-10-05): T = 1.5 T_c^lat with T_c^lat = 150-200 MeV is a third band coordinate.
     The cheap corner is (T hi = 300 MeV, tau = 1/k, c = 2), the expensive one (T lo = 225 MeV, tau = 1/(2 pi T), c =
-    2 pi); the other six corners are records. The in-situ T_c^lat diagnostic (tc_diag_*) is priced per corner as
-    prep-only shots (ramp + t_th, no fit evolution) read out in the computational basis.
+    2 pi); the other six corners are records. The in-situ T_c^lat diagnostic (tc_diag_*) is counted per corner as
+    prep-only shots (ramp + t_th, no fit evolution) read out in the computational basis. It is a record and enters
+    no wall time: since 2026-11-12 (card RF3-ch5-M2) the chapter takes T_c^lat from Euclidean simulation.
     Walls: one machine, 1 us per T and 0.1 ms per shot, each shot max(N_T t_gate, D_R t_r) with D_R = D_T + D_M (contract rule 12; ruling 2026-12-20)."""
     tg, t0, tr = a.t_gate_s.lo, a.shot_overhead_s.lo, REACTION_TIME_S
     hb = a.hbarc.lo
@@ -1639,6 +1705,13 @@ def _common_2033(a: Assumptions) -> dict:
     t_evol_share_link = links * (pc["gauge_per_link"] + hop_share_link + mass_per_link) * steps
     hop_no_undo = hop_link(a, gk, eps, undo=False)["t"]
     rhop_old = rhop_link_legacy(a, gk, eps)["t"]
+    # records for the gap bullet 'An H_I step with fewer gates' (added 2026-12-28): the gauge step of the same group
+    # with the H_KS multiplicities at the same tolerance, and U_mul's part of the gauge step
+    from dataclasses import replace as _replace
+    a_ks = _replace(a, hamiltonian_2033=Stated("KS", "record: the H_KS multiplicities for the 2033 group"))
+    gauge_ks = link_step_primitives(a_ks, gk, d, links, steps, eps)[1]["per_link"]
+    mul = next(p for p in evol_prims if p.name == f"U_mul_{gk}")
+    mul_per_link = mul.t_total / (links * steps)
     # the conjectured qubitized BE (app03 route (a) / budget split) is a different circuit: 10x fewer operations, read here as
     # 10x fewer rotations (N_rot / be_trim; flagged for the author), so its own R-TOL tolerance is looser
     n_rot_be = n_rot / a.be_trim.lo
@@ -1699,6 +1772,7 @@ def _common_2033(a: Assumptions) -> dict:
                 mag_fid=mag_fid, elec_fid=elec_fid, hop_fid=hop_fid, t_evol_fid=t_evol_fid, hl=hl, ms=ms,
                 sites=sites, hop_share_link=hop_share_link,
                 t_evol_share_link=t_evol_share_link, hop_no_undo=hop_no_undo, rhop_old=rhop_old,
+                gauge_ks=gauge_ks, mul_per_link=mul_per_link,
                 n_calls=n_calls, gate_s=gate_s, lq_12=lq_12, lq_4=lq_4, m_pi_mid=m_pi_mid, L_mpiL4=L_mpiL4,
                 kmin_at_L_ext_fm=kmin_at_L_ext_fm, kmin_at_12cubed=kmin_at_12cubed,
                 L_kmin_eq_T=L_kmin_eq_T, q360=q360, q360_dense=q360_dense)
@@ -1739,7 +1813,11 @@ def _intermediates_2033(a: Assumptions, c: dict) -> dict:
         "electric_dense_over_magnetic_2033": pc["electric_dense_per_link"] / pc["magnetic_per_link"],   # 490 -> "~490x"
         "electric_over_magnetic_2033": pc["electric_per_link"] / pc["magnetic_per_link"],   # 1.80
         "fft_compiled_2033": pc["fft_compiled"],                         # True: Sigma(216x3)
-        "gauge_t_per_link_step_2033": pc["gauge_per_link"],              # 5.281e4 (magnetic + electric floor)
+        "gauge_t_per_link_step_2033": pc["gauge_per_link"],              # 2.098e5 (magnetic + electric)
+        # gap bullet "Its gauge step is 2.7x the H_KS one (19% group multiplications)" (records added 2026-12-28)
+        "gauge_t_per_link_step_2033_ks": c["gauge_ks"],                  # 7.717e4: the H_KS multiplicities, same group and eps
+        "gauge_hi_over_ks_2033": pc["gauge_per_link"] / c["gauge_ks"],   # 2.72 -> "2.7x"
+        "mul_share_of_gauge_step_2033": c["mul_per_link"] / pc["gauge_per_link"],   # 0.194 -> "19%": U_mul in the H_I gauge step
         "hop_t_per_link_step_2033": pc["hop_per_link"],                  # 2.257e5 (arXiv:2612.19261 Sigma(216x3) counts, squish per field, full fit)
         "hop_toffoli_per_link_step_2033": c["hl"]["toffoli"],            # 3,232 AND (flags; the squish is T)
         "hop_t_direct_per_link_step_2033": c["hl"]["t_direct"],          # 126,972
@@ -1831,69 +1909,127 @@ def _intermediates_2033(a: Assumptions, c: dict) -> dict:
     }
 
 
-_NOTES_2033 = (
+def _sci(x: float, sig: int = 4) -> str:
+    """A number as the notes write it, 4.181e9 or 1.462e-5: `sig` figures, no '+' and no padded exponent."""
+    mant, ex = f"{x:.{sig - 1}e}".split("e")
+    return f"{mant}e{int(ex)}"
+
+
+def _span(lo: float, hi: float, fmt: str = "g") -> str:
+    """'619' for a single value, '436-536' for a range."""
+    return f"{lo:{fmt}}" if lo == hi else f"{lo:{fmt}}-{hi:{fmt}}"
+
+
+def _notes_2033(i: dict) -> tuple[str, ...]:
+    """The four notes the 2033 and codesign eras share. Until 2026-12-28 these were literals, and they still gave the
+    3^3 lattice at 7 T per Toffoli. Every number a ruling can move is now read from `i`, the intermediates of
+    _intermediates_2033, so the notes follow the model."""
+    reg = i["gauge_qubits_2033"] + i["fermion_qubits_2033"]
+    return (
     "s648 (author ruling, H. Lamm 2026-10-05): Sigma(216x3) (|G| = 648) with the improved Hamiltonian H_I at a_s = 0.2 "
-    "fm, counted from the published paper (arxiv_2611_08161 Table 11, groups.py 'S216x3', qubit encoding). Register: "
-    "81 links x 11 qubits = 891 gauge + 243 fermion + 100-200 ancilla = 1234-1334; box '~1280 (1234-1334)', 1.23-1.33x "
-    "the 1000-LQ reference (under 1.5x: optimization caveat). Was 9 qubits/link, 1072-1172, with Sigma(72x3).",
-    "Per-link-step gauge cost at H_I (Table 13 H_I row; U_Ph twice) at the reference shot's R-TOL eps = 6.790e-6 "
-    "(2.169e8 rotations per 400-step shot, 6695.33 per link-step = 1769 gauge + 4925 hop + 4/3 mass; 28.94 T per "
-    "rotation): multiplication / inversion / trace 2.859e5 + 4 U_FFT + 2 U_Ph 8.909e4 = 3.750e5, '3.7e5' (= Table 14's "
-    "closed form, groups.c_t_full). The paper builds every level of its U_FFT and states the total as an upper bound; "
-    "no dense / fast split remains (electric_dense == electric). H_KS for the same group would be 1.186e5 (3.2x less).",
+    "fm, counted from the published paper (arxiv_2611_08161 Table 11, groups.py 'S216x3', qubit encoding). Register "
+    "on 2^3 (staggered ruling 2026-11-13): "
+    f"{i['n_links_2033']} links x {i['qubits_per_link_2033']} qubits = {i['gauge_qubits_2033']} gauge + "
+    f"{i['fermion_qubits_2033']} fermion + {_span(i['lq_2033_lo'] - reg, i['lq_2033_hi'] - reg)} ancilla (the larger "
+    f"of the 100-200 allowance and the hop workspace, {i['hop_workspace_lq_2033']}) = "
+    f"{_span(i['lq_2033_lo'], i['lq_2033_hi'])}, {_span(i['lq_2033_lo'] / 1000, i['lq_2033_hi'] / 1000, '.2f')}x "
+    "the 1000-LQ reference. Until 2026-11-13 the lattice was 3^3 (81 links, 1234-1334 LQ).",
+    "Per-link-step gauge cost at H_I (Table 13 H_I row with 2 + 13(d-1) U_mul, card CIRC1118-1; U_Ph twice) at the "
+    f"reference shot's R-TOL eps = {_sci(i['eps_rot_2033'])} ({_sci(i['n_rot_per_shot_2033'])} rotations per "
+    f"{i['trotter_steps_2033']:g}-step shot, {i['n_rot_per_link_step_2033']:.2f} per link-step, "
+    f"{i['hop_n_rot_per_link_step_2033']:g} of them in the hop; {i['t_per_rotation_full_fit']:.2f} T per rotation), at "
+    "4 T per AND with the U_FFT held at 7 T (ruling 2026-12-20): multiplication / inversion / trace "
+    f"{_sci(i['magnetic_t_per_link_step_2033'])} + 4 U_FFT + 2 U_Ph {_sci(i['electric_t_per_link_step_2033_lower_bound'])} "
+    f"= {_sci(i['gauge_t_per_link_step_2033'])}. The paper builds every level of its U_FFT and states the total as an "
+    "upper bound; no dense / fast split remains. H_KS for the same group would be "
+    f"{_sci(i['gauge_t_per_link_step_2033_ks'])} ({i['gauge_hi_over_ks_2033']:.2f}x less), and U_mul is "
+    f"{100 * i['mul_share_of_gauge_step_2033']:.0f}% of the H_I gauge step. The chapter printed 3.2x and 38% until card "
+    "CIRC1118-1 (2026-11-18) and 2.9x and 24% until the ruling of 2026-12-20.",
     "Staggered hop (ruling 2026-12-21): the Sigma(216x3) row of arXiv:2612.19261 (hop_group_2033, "
     "groups.FERMION_PRIMITIVES['S216x3'], Tabs. 5, 9-12): 3,232 AND + 126,972 T + 3,101 rotations = 2.2571e5 T per "
     "link-step (undo 2.603e4); share='link' 1.398e5. Mass one HWP(9) per site. Hop 52% of the step. The hop's peak "
     "workspace is 283 qubits (32-bit angle register + 251-qubit color-squish scratch), above the 100-200 allowance, "
     "so the ancilla is 283 and the LQ 619. Until 2026-12-20 the unpublished draft's row, 2.186e5 T.",
-    "Reference shot (mu_B=0, 400 steps of 0.01 fm/c, every shot to 4 fm/c; records) = 81 x 6.589e5 x 400 = 2.135e10, "
-    "'2.1e10'; the step rule would need 1914 steps. BE (N_rot / 10 at its own eps) 2.093e9, '2.1e9'.",
-    "Trotter step rule at H_I (trotter_dispersion_2033 = 'I'): Lambda_sd = 45.79 a_s^-3 on the tree-level improved "
-    "dispersion (32.76 at H_KS, 1.40x; T a_s = 0.23-0.30 moves it by < 1e-2). Deepest fit shots (19, 32) steps on the "
-    "(18, 26)-step a_t/10 grid, estimate (0.092, 0.098), free field (0.015, 0.019); worst case at g^2 = 1 with the H_I "
-    "norms (e x 4/3, plaquette part of b x 23/12) 64-68. Second spacing (0.15 fm) late slow shot 48 steps (80 at the "
-    "retired 160 MeV).",
+    f"Reference shot (mu_B=0, {i['trotter_steps_2033']:g} steps of {i['dt_2033_fm']:g} fm/c, every shot to 4 fm/c; "
+    f"records) = {i['n_links_2033']} x {_sci(i['t_per_link_step_2033'])} x {i['trotter_steps_2033']:g} = "
+    f"{_sci(i['t_per_shot_2033_mu0_evolution'])}. BE (N_rot / 10 at its own eps, {_sci(i['eps_rot_be'])}) "
+    f"{_sci(i['t_per_shot_2033_be'])}. On 3^3, until 2026-11-13, these were 2.135e10 and 2.093e9.",
+    )
+
+
+def _notes_2033_own(i: dict) -> tuple[str, ...]:
+    """The notes of the 2033 era alone (step rule, freezing, quench, temperature, own-depth shots and walls), from the
+    full 2033 intermediates `i`. Literals until 2026-12-28, like _notes_2033."""
+    lam, lam_ks = i["trotter_sd_lambda"], i["trotter_sd_lambda_ks"]
+    grid, steps = i["fit_steps_grid"], i["fit_steps"]
+    late2 = i["second_spacing_own_step_fit_steps"][1][-1]        # the second spacing's late slow shot
+    T_cheap, T_exp = i["T_corners_MeV"]
+    tau = i["tau_band_fm"]
+    return (
+    f"Trotter step rule at H_I (trotter_dispersion_2033 = 'I'): Lambda_sd = {lam[0]:.2f} a_s^-3 on the tree-level "
+    f"improved dispersion ({lam_ks[0]:.2f} at H_KS, {lam[0] / lam_ks[0]:.2f}x; T a_s = "
+    f"{min(i['T_a_s_2033']):.2f}-{max(i['T_a_s_2033']):.2f} moves it by < 1e-2). Deepest fit shots "
+    f"{i['trotter_steps_deepest']} steps on the {(grid[0][-1], grid[1][-1])}-step a_t/10 grid, estimate "
+    f"({i['trotter_sd_err_deepest'][0]:.3f}, {i['trotter_sd_err_deepest'][1]:.3f}), free field "
+    f"({i['trotter_free_err_deepest'][0]:.3f}, {i['trotter_free_err_deepest'][1]:.3f}); worst case at g^2 = 1 with the "
+    "H_I norms (e x 4/3, plaquette part of b x 23/12) "
+    f"{i['trotter_worst_err_deepest'][0]:.0f}-{i['trotter_worst_err_deepest'][1]:.0f}. Second spacing "
+    f"({i['second_spacing_a_s_fm']:g} fm) late slow shot {late2} steps. Under the rule the 4 fm/c reference shot would "
+    f"need {i['trotter_sd_steps_ref'][0]} steps. On 3^3, until 2026-11-13: Lambda_sd 45.79, shots of (19, 32) steps, "
+    "1914 steps for the reference shot.",
     "Freezing (ruling (2), literature): Wilson 3+1D beta_f = 3.18(3) (Sigma(72x3)) and 3.80(5) (Sigma(216x3)), g^2_f = "
     "1.89, 1.58; non-freezing H_I trajectory at 0.15-0.2 fm ASSUMED by analogy with S(1080) (arxiv_1906_11213; there a "
     "different modification, one extra single-plaquette term, not O(a^2) improvement). The clause 'the Hamiltonian "
     "(anisotropic) limit moves freezing to stronger coupling' is an in-house statement, uncited (ruling 2026-10-05).",
     "THERMAL STATE BY QUENCH (author ruling 2026-10-05; replaces E-rho-OQ at mu_B = 0 and the KMS Gibbs sampler at "
     "mu_B > 0, both retired from the model): electric vacuum with the filled staggered Dirac sea, or an N_B-sector Fock "
-    "state, ramp of one a_s (20 steps, a floor) + t_th = c / T at the a_t/10 grid step, c = 2 (132 steps at 300 MeV) to "
-    "2 pi (552 steps at 225 MeV), then the fit evolution, one circuit at its own R-TOL eps. ETH with dynamical fermions "
-    "at these couplings on 3^3 and the relaxation of the momentum density within t_th are ASSUMED (checked by exact "
+    f"state, ramp of one a_s ({i['quench_ramp_steps']} steps, a floor) + t_th = c / T at the a_t/10 grid step, c = 2 "
+    f"({i['quench_th_steps'][0]} steps at {T_cheap:g} MeV) to 2 pi ({i['quench_th_steps'][1]} steps at {T_exp:g} MeV), "
+    "then the fit evolution, one circuit at its own R-TOL eps. ETH with dynamical fermions "
+    "at these couplings on 2^3 and the relaxation of the momentum density within t_th are ASSUMED (checked by exact "
     "evolution on Z2 up to 5x3, 2T up to 2x2, Z2 + fermion N = 16 only). No shot penalty, no new primitives, one "
     "thermal route for every grid point.",
     "TEMPERATURE (author ruling 2026-10-05): T = 1.5 T_c^lat, T_c^lat the crossover of the simulated theory (unknown; "
     "150-200 MeV ASSUMED, bracketed by HotQCD's chiral-limit 132 MeV and physical 156.5 MeV; heavier pions raise it, "
-    "extra tastes lower it), measured in situ from prep-only diagnostic shots (10 energies x 100 shots, 0.25-0.97 yr, "
-    "~6% of the first result). T = 225-300 MeV: 1/T = 65.8-87.7 steps, LT = 0.68-0.91 (< 1: a small hot box, not a "
-    "medium), k_min = 6.9-9.2 T, tau slow end 1/(2 pi T) = 0.140 fm/c at 225 MeV. The cheap corner of every band "
-    "sits at 300 MeV, the expensive one at 225 MeV. Was T = 160 MeV (physical QCD): 123.3 steps, LT = 0.49, k_min = 13 T.",
-)
-
-
-_NOTES_2033_R25 = (
+    "extra tastes lower it). Since 2026-11-12 (card RF3-ch5-M2) the chapter takes T_c^lat and the "
+    "energy-to-temperature map from Euclidean simulation of the same action (arXiv:2107.01166), an input not counted. "
+    "The in-situ scan of the ruling (tc_diag_*: prep-only diagnostic shots, "
+    f"{i['tc_diag_shots']:g} in all, {i['tc_diag_wall_yr'][0]:.2f}-{i['tc_diag_wall_yr'][1]:.2f} yr, "
+    f"{100 * i['tc_diag_over_first_result'][0]:.0f}-{100 * i['tc_diag_over_first_result'][1]:.0f}% of the first "
+    f"result) is a record. T = {min(i['T_2033_MeV']):g}-{max(i['T_2033_MeV']):g} MeV: 1/T = "
+    f"{min(i['quench_inv_T_steps']):.1f}-{max(i['quench_inv_T_steps']):.1f} steps, LT = "
+    f"{min(i['LT_2033']):.2f}-{max(i['LT_2033']):.2f} (< 1: a small hot box, not a medium), k_min = "
+    f"{min(i['k_min_over_T_2033']):.1f}-{max(i['k_min_over_T_2033']):.1f} T, tau slow end 1/(2 pi T) = {tau[1]:.3f} fm/c "
+    f"at {T_exp:g} MeV. The cheap corner of every band sits at {T_cheap:g} MeV, the expensive one at {T_exp:g} MeV. "
+    "Until 2026-10-05 the target was T = 160 MeV (physical QCD).",
     "r25 (R4): each shot is evolved only to its own fit time, at its own R-TOL tolerance. The fit takes two points after "
     "the early transient, Gamma t = 0.5 and 1.8 (shot audit design B), 20% / 80% of the shots, both rounded up onto the "
-    "Delta t = 0.01 fm/c grid. Decay band (T1, 2026-10-05): tau = 1/k = 0.0955 fm/c to 1/(2 pi T) = 0.140 fm/c (225 MeV; "
-    "0.196 at the retired 160 MeV); fit steps (5, 18) and (7, 26) on the grid; under the step rule "
-    "(2026-10-04) the slow-end late shot runs 32 steps over its 0.26 fm/c, and at the second spacing (own step, T3) 48. "
+    f"Delta t = {i['dt_2033_fm']:g} fm/c grid. Decay band (T1, 2026-10-05): tau = 1/k = {tau[0]:.4f} fm/c to "
+    f"1/(2 pi T) = {tau[1]:.3f} fm/c ({T_exp:g} MeV); fit steps {grid[0]} and {grid[1]} on the grid; under the step rule "
+    f"(2026-10-04) the slow-end late shot runs {steps[1][-1]} steps over its {i['fit_t_fm'][1][-1]:.2f} fm/c, and at "
+    f"the second spacing (own step, T3) {late2}. On 3^3, until 2026-11-13: tau = 1/k = 0.0955 fm/c, 32 and 48 steps. "
     "The 4 fm/c (400-step) pricing above is the reference shot; its campaign keys are records.",
-    "R1 first result: Gamma(k_min) at T = 1.5 T_c^lat, mu_B = 0, 30% statistical: 1.60e4 / 1.53e4 shots (Fisher, Cbar = "
-    "0.16, c0 and Gamma free). Campaign: 20% at 16 (T, mu_B) points x k_min x 2 spacings, 3.60e4 / 3.44e4 (first "
-    "spacing) and 3.60e4 / 3.47e4 (second) shots per point. Shots unchanged by the quench ruling; the walls carry the "
+    "R1 first result: Gamma(k_min) at T = 1.5 T_c^lat, mu_B = 0, 30% statistical: "
+    f"{_sci(i['shots_first_result'][0], 3)} / {_sci(i['shots_first_result'][1], 3)} shots (Fisher, Cbar = "
+    f"0.16, c0 and Gamma free). Campaign: 20% at {i['n_points_campaign']:g} (T, N_B) points x k_min x 2 spacings, "
+    f"{_sci(i['shots_per_point_campaign'][0], 3)} / {_sci(i['shots_per_point_campaign'][1], 3)} shots per point at the "
+    f"first spacing, {_sci(i['shots_campaign'][0], 3)} / {_sci(i['shots_campaign'][1], 3)} in all. The walls carry the "
     "quench prep in every shot (see the quench note and the wall intermediates).",
-    "Walls charge each shot max(N_T x 1 us, D_T x 10 us) + 0.1 ms at the high depth schedule (factory.json); every "
-    "shot feeds the factories (F* = 31.8-32.1), so no shot is charged its depth.",
-)
+    "Walls charge each shot max(N_T x 1 us, D_R x 10 us) + 0.1 ms at the high depth schedule (SCHED_2033), with "
+    "D_R = D_T + D_M the T-depth plus the measurement layers (ruling 2026-12-20). On that schedule F* = N_T / D_T is "
+    f"{min(i['f_star_min_shot_hi']):.1f} for the least-fed shot, against the 10 factories of the baseline: shot "
+    f"{i['wall_per_shot_first_result_2033_h'][0]:.1f}-{i['wall_per_shot_first_result_2033_h'][1]:.1f} h, first result "
+    f"{i['wall_first_result_yr'][0]:.1f}-{i['wall_first_result_yr'][1]:.1f} yr, campaign "
+    f"{i['campaign_two_spacings_yr_own'][0]:.0f}-{i['campaign_two_spacings_yr_own'][1]:.0f} yr, serial on one machine. "
+    "Until the ruling the walls charged D_T alone. This note gave F* = 31.8-32.1 until 2026-12-28.",
+    )
 
 
 def _own_breakdown(a: Assumptions, o: dict) -> tuple[Primitive, ...]:
     """One shot at a_s = 0.2 fm at the deepest fit point of the slow corner (T = 225 MeV, tau = 1/(2 pi T), c = 2 pi):
-    the quench preparation (572 steps) and the fit evolution (32 steps) are the same Trotter primitives, so the
-    breakdown is the evolution primitives at 604 steps (the box's '3.2e10'). The second spacing's late shot is
-    t_deepest_campaign."""
+    the quench preparation (572 steps) and the fit evolution (27 steps; 32 on 3^3) are the same Trotter primitives, so
+    the breakdown is the evolution primitives at 599 steps (the box's '6.3e9'; 604 steps and '3.2e10' on 3^3). The
+    second spacing's late shot is t_deepest_campaign."""
     return o["r"][1]["pts"][-1]["evo"]["prims"]
 
 
@@ -2256,12 +2392,25 @@ def _model_2033(a: Assumptions) -> Result:
     inter.update(_own_intermediates_2033(a, o))
     inter.update(_referee_intermediates_2033(a, o))
     inter.update(trotter_check(a, o))
-    notes = _NOTES_2033 + _NOTES_2033_R25 + (
+    # record for the gap bullet 'An H_I step with fewer gates' (added 2026-12-28): "With H_KS the campaign's longest
+    # circuit (the second spacing's late circuit) is 5.8e9 T". The same campaign with hamiltonian_2033 = 'KS', the
+    # field's own sensitivity: the H_KS multiplicities for Sigma(216x3), every other input as in the box, so the step
+    # rule keeps the improved dispersion (trotter_dispersion_2033) and the step counts of the box.
+    from dataclasses import replace as _replace
+    o_ks = own_depth_2033(_replace(a, hamiltonian_2033=Stated("KS", "record: the H_KS multiplicities for the 2033 group")))
+    inter["t_deepest_campaign_ks"] = tuple(r["t_shot_deep"] for r in o_ks["r"])   # 1.5e9, 5.81e9 -> "5.8e9"
+    ratio = inter["ratio_deepest_to_budget"]
+    notes = _notes_2033(inter) + _notes_2033_own(inter) + (
         "breakdown = one shot at a_s = 0.2 fm at the deepest fit point of the slow corner (T = 225 MeV, tau = 1/(2 pi T), "
-        "c = 2 pi): 572 quench steps + 32 fit steps of the same primitives. hard_ops = (deepest shot at (300 MeV, 1/k, "
-        "c = 2), deepest shot at (225 MeV, 1/(2 pi T), c = 2 pi)) at a_s = 0.2 fm = (9.061e9, 3.235e10), box "
-        "'9.1e9-3.2e10', 9.1-32x the 1e9 budget; the second spacing's late shot (755 + 48 steps) is 4.3e10 "
-        "(t_deepest_campaign). Was (6.667e9, 2.379e10) and 3.2e10 with the Sigma(72x3) placeholder hop (before card "
+        f"c = 2 pi): {inter['quench_prep_steps'][1]} quench steps + {inter['fit_steps'][1][-1]} fit steps of the same "
+        "primitives. hard_ops = (deepest shot at (300 MeV, 1/k, "
+        "c = 2), deepest shot at (225 MeV, 1/(2 pi T), c = 2 pi)) at a_s = 0.2 fm = "
+        f"({_sci(hard_ops[0])}, {_sci(hard_ops[1])}), {ratio[0]:.1f}-{ratio[1]:.1f}x the 1e9 reference count; the second "
+        f"spacing's late shot ({inter['quench_prep_steps_deepest_campaign'][1]} + "
+        f"{inter['second_spacing_own_step_fit_steps'][1][-1]} steps) is {_sci(inter['t_deepest_campaign'][1])} "
+        f"(t_deepest_campaign), and {_sci(inter['t_deepest_campaign_ks'][1])} with the H_KS multiplicities "
+        "(t_deepest_campaign_ks). On 3^3, until 2026-11-13: (9.061e9, 3.235e10) and 4.3e10. Before that (6.667e9, "
+        "2.379e10) and 3.2e10 with the Sigma(72x3) placeholder hop (before card "
         "RF3-ch5-s216, 2026-11-12), (1.051e10, 3.142e10) at T = 160 MeV, and (6.814e8, 3.006e9) with E-rho-OQ / 1e8 "
         "Gibbs prep before the quench ruling (2026-10-05).",
     )
@@ -2272,17 +2421,17 @@ def _model_2033(a: Assumptions) -> Result:
 
 
 def _model_codesign(a: Assumptions) -> Result:
-    """The 2033 instance with the chapter's own levers: BE trims evolution 10x
-    (app03 route (a) / budget split) and the Ch.10 methods cut Gibbs prep 10x (app03 gap (state-prep bullet)).
-    Not a separate box; the numbers are the ones printed at those lines."""
+    """The 4 fm/c reference shot of the 2033 instance with the BE 10x trim of app03 method (a).
+    Not a separate box. The number is evolution only: no thermal preparation is counted in this era (the Gibbs-prep
+    cut this docstring named until 2026-12-28 left the model with the quench ruling, 2026-10-05)."""
     c = _common_2033(a)
-    # the 4 fm/c reference shot with the BE lever (no thermal preparation: the route (a) number is evolution only)
+    # the 4 fm/c reference shot with the BE lever (no thermal preparation: the method (a) number is evolution only)
     breakdown = (
         Primitive(f"be_walk_{a.group_2033.value}", c["links"] * c["steps"], c["per_link_be"] / a.be_trim.lo,
                   CircuitStatus.CONJECTURE, "low2019hamiltonian,arxiv_2204_03381",
                   "'qubitized BE trims 10x' (app03 budget split); the Sigma(216x3) BE is not yet synthesized "
                   "(app03:85,91), so this is the Trotter per-link-step cost (gauge + FP hop + mass) divided by 10, "
-                  "priced at the BE circuit's own R-TOL tolerance (N_rot / 10 rotations, eps_rot 2.53e-5)"),
+                  f"priced at the BE circuit's own R-TOL tolerance (N_rot / 10 rotations, eps_rot {_sci(c['eps_be'])})"),
     )
     inter = _intermediates_2033(a, c)
     inter.update({
@@ -2290,9 +2439,10 @@ def _model_codesign(a: Assumptions) -> Result:
         "eps_l_required_codesign": a.faults_per_shot.lo / c["t_be"],                     # 6.92e-11
     })
     notes = (
-        "No codesign box in Ch. 5. This era is the 4 fm/c reference shot with the BE 10x trim printed at app03 route "
-        "(a) ('~1.4e9 T/shot'); hard_ops is that evolution figure, with no thermal preparation in front of it.",
-    ) + _NOTES_2033[:4]
+        "No codesign box in Ch. 5. This era is the 4 fm/c reference shot with the BE 10x trim printed at app03 method "
+        f"(a) ({_sci(c['t_be'])} T, printed at two figures); hard_ops is that evolution figure, with no thermal "
+        "preparation in front of it.",
+    ) + _notes_2033(inter)
     return Result("codesign", c["lq"], (c["t_be"], c["t_be"]), breakdown, inter,
                   shots=(c["shots"], c["shots"]),
                   epsilon_l=(inter["eps_l_required_codesign"], inter["eps_l_required_codesign"]),
@@ -2311,33 +2461,39 @@ def model(a: Assumptions, era: str) -> Result:
 
 
 PUBLISHED = {
+    # Each src quotes what app03 prints now (checked 2026-12-28). The pinned values before that are in the comments and
+    # in the last sentence of each src.
     "2028": Published(lq=(186, 186), hard_ops=(2.0e4, 9.0e4),   # card R4-ch05-N06 (2026-12-21, second-order step): was (1.3e4, 8.3e4). ruling 2026-12-20 (4 T per AND, measured flag uncompute): was (1.8e4, 1.1e5). CIRC1118-2: the explicit circuit; the tables count was (8.0e4, 5.1e5) (CIRC1118-1; (9.5e4, 5.9e5) before). CIRC1118-3: lq was (178, 178)
-                      src="app03:2028 box: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis ancillas "
-                          "(card CIRC1118-3); per-shot T 'first result 2.0e4 (one step); full benchmark 9.0e4 (six steps)', "
+                      src="app03:2028 benchmark: '186' = 32 links x 5 + 1-2 Hadamard + 16 workspace (R10) + 8 synthesis "
+                          "ancillas (card CIRC1118-3); per-shot T 'first result: 2.0e4 (one 0.045 fm/c step, two magnetic "
+                          "layers); full benchmark: 9.0e4 (6 steps of a_t/4, seven magnetic layers)', "
                           "each timeslice at its own depth (R4), counted from the explicit circuit (card CIRC1118-2) at 4 T "
                           "per AND (ruling 2026-12-20) with the second-order step (card R4-ch05-N06, 2026-12-21). Exact "
-                          "2.029e4 / 9.047e4; tol 0.05 covers the rounding and 185-186. Until the chapter is regenerated "
-                          "it prints the first-order 1.3e4 / 8.3e4.",
+                          "2.029e4 / 9.047e4; tol 0.05 covers the rounding and 185-186. Until card R4-ch05-N06 "
+                          "the chapter printed the first-order 1.3e4 / 8.3e4.",
                       rel_tol=0.05),
+    # 2033 history of the pinned values: (1234, 1334), (9.1e9, 3.2e10) on 3^3 until the staggered ruling 2026-11-13
+    # ((6.7e9, 2.4e10) with the Sigma(72x3) placeholder hop before card RF3-ch5-s216, 2026-11-12; (1.051e10, 3.142e10)
+    # at T = 160 MeV before 2026-10-05); on 2^3 (436, 536) with (2.5e9, 9.4e9), then (2.3e9, 8.4e9) after card
+    # CIRC1118-1, then (1.7e9, 6.2e9) after the ruling of 2026-12-20; 619 and (1.7e9, 6.3e9) since 2026-12-21
+    # (arXiv:2612.19261 hop).
     "2033": Published(lq=(619, 619), hard_ops=(1.7e9, 6.3e9),   # 2026-12-21 (arXiv:2612.19261 hop): was (436, 536), (1.7e9, 6.2e9); ruling 2026-12-20 (4 T per AND, U_FFT at 7): was (2.3e9, 8.4e9); CIRC1118-1: was (2.5e9, 9.4e9)
-                      src="app03:2033 box (staggered ruling 2026-11-13: periodic staggered fields need an even side, "
-                          "4^3 is 2788-2888 LQ, so the box drops to 2^3: '~490 (436-536)', '2.5e9-9.4e9', exact "
-                          "(2.547e9, 9.407e9); the 3^3 box below was (1234, 1334), (9.1e9, 3.2e10). "
-                          "temperature ruling 2026-10-05: T = 1.5 T_c^lat = 225-300 MeV; quench thermal route "
-                          "2026-10-05; s648: Sigma(216x3), 11 qubits/link, H_I, a_s = 0.2 fm; T1/T3 2026-10-05; step rule "
-                          "2026-10-04; r25 2026-10-02): '~1280 (1234-1334)'; per-shot T, deepest shot at a_s = 0.2 fm: "
-                          "'9.1e9-3.2e10' (8.1e9-3.1e10 quench + 1.0e9-1.7e9 fit evolution), one circuit per shot, corners "
-                          "(300 MeV, tau = 1/k, c = 2) and (225 MeV, 1/(2 pi T), c = 2 pi). hard_ops = (9.061e9, 3.235e10); "
-                          "hop from the draft's Sigma(216x3) row (card RF3-ch5-s216, 2026-11-12; was (6.667e9, 2.379e10), "
-                          "'6.7e9-2.4e10', with the Sigma(72x3) placeholder). Was (1.051e10, 3.142e10) at T = 160 MeV. "
-                          "tol 0.05: two figures.",
+                      src="app03:2033 target: '619, within the 2033 target' = 264 gauge + 72 fermion + 283 hop workspace "
+                          "on 2^3 (staggered ruling 2026-11-13: periodic staggered fields need an even side); per-shot T "
+                          "'1.7e9-6.3e9, mostly the quench; second spacing 8.4e9', the deepest shot at a_s = 0.2 fm, one "
+                          "circuit per shot, corners (300 MeV, tau = 1/k, c = 2) and (225 MeV, 1/(2 pi T), c = 2 pi). "
+                          "Exact (1.700e9, 6.285e9), and 8.363e9 at the second spacing (t_deepest_campaign). "
+                          "Sigma(216x3), 11 qubits/link, H_I, a_s = 0.2 fm, T = 1.5 T_c^lat = 225-300 MeV (rulings "
+                          "2026-10-05), quench thermal route, hop of arXiv:2612.19261 (2026-12-21). tol 0.05: two "
+                          "figures. Until 2026-12-21 the pinned values were (436, 536) and (1.7e9, 6.2e9); on 3^3, until "
+                          "2026-11-13, (1234, 1334) and (9.1e9, 3.2e10).",
                       rel_tol=0.05),
     "codesign": Published(lq=(619, 619), hard_ops=(4.1e8, 4.1e8),   # 2026-12-21 (arXiv:2612.19261 hop): was (436, 536), 4.0e8; 2026-12-20 (4 T per AND): was 5.5e8. CIRC1118-1: was 6.1e8
-                          src="NOT A BOX. 2^3 since the staggered ruling 2026-11-13 ('~6.1e8'; was 2.1e9 on 3^3). "
-                              "app03 route (a) '~2.1e9 T/shot ... if it is 10x cheaper than Trotter' on the "
-                              "400-step reference shot (s648: Sigma(216x3) / H_I; 1.5e9 with the Sigma(72x3) placeholder "
-                              "hop before 2026-11-12; was 5.0e8 with Sigma(72x3) / H_KS). "
-                              "Same register as 2033.",
+                          src="NOT A BOX. app03 method (a): 'With an assumed 10x fewer gates than Trotter, the 4 fm/c "
+                              "reference circuit would be ~4.1e8 T', the 400-step reference shot on 2^3 with Sigma(216x3) "
+                              "/ H_I (exact 4.092e8, t_per_shot_codesign_be). Same register as 2033. The pinned value "
+                              "was 4.0e8 until 2026-12-21, 5.5e8 until the ruling of 2026-12-20, 6.1e8 until card "
+                              "CIRC1118-1 (2026-11-18), and 2.1e9 on 3^3 until 2026-11-13.",
                           rel_tol=0.05),
 }
 
@@ -2366,11 +2522,15 @@ def INSTANCE_ROWS(a: Assumptions, era: str, r: Result):
              r.lq, i["t_deepest"],
              {"group": "S216x3", "hamiltonian": "I", "lattice": "2^3", "route": "quench (ETH)",
               "electric": "Sigma(216x3) FFT (arxiv_2611_08161)",
+              # the second-spacing figure is read from the model (8.4e9 now); the literal here said 1.3e10 until
+              # 2026-12-28, and 4.3e10 on 3^3 until 2026-11-13
               "band": "corners (T = 300 MeV, tau = 1/k, c = 2) to (T = 225 MeV, tau = 1/(2 pi T), c = 2 pi) at a_s = "
                       "0.2 fm, T = 1.5 T_c^lat with T_c^lat = 150-200 MeV assumed; the second spacing (0.15 fm, own step) "
-                      "late shot is 1.3e10 (t_deepest_campaign; 4.3e10 on the retired 3^3)",
+                      f"late shot is {_sci(i['t_deepest_campaign'][1], 2)} (t_deepest_campaign)",
+              # T_c^lat: Euclidean input since 2026-11-12 (card RF3-ch5-M2); 'measured in situ' until 2026-12-28 here
               "condition": "ETH with dynamical fermions at the chapter's couplings on 2^3 and the relaxation of the momentum "
-                           "density within t_th assumed; T_c^lat measured in situ; shots at the thermal variance; "
+                           "density within t_th assumed; T_c^lat and the energy-to-temperature map taken from Euclidean "
+                           "simulation of the same action (not counted); shots at the thermal variance; "
                            "non-freezing H_I trajectory assumed",
               "exports_note": "R9 exports (t_per_shot, t_depth_per_shot, f_star, floor_wall_s, factories_for_1yr) are the "
                               "campaign at the (300 MeV, tau = 1/k = 0.0637 fm/c, c = 2) corner only, over both spacings, "

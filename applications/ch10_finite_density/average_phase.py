@@ -1,9 +1,10 @@
 """Average phase of the path integral of the Trotterized Sigma(36x3) model (card R4-ch10-N01, 2026-12-21).
 
-The chapter quotes an average phase of 0.94-1 on the (T, mu_B) grid at weak coupling and 0.02-0.19 at
+Until 2026-12-22 the chapter quoted an average phase of 0.94-1 on the (T, mu_B) grid at weak coupling and 0.02-0.19 at
 g^2 = 8-16 and 1/(aT) ~ 5, on V = 2^3 with three staggered fields. The script that produced those numbers on
 2026-10-04 is lost. This file is a new, independent implementation written from the method note that survives
-(README section 9). It is not the original code.
+(README section 9). It is not the original code. The chapter quoted the 0.04-0.18 of this file from 2026-12-22
+and prints no average-phase number since 2026-12-23.
 
 MODEL
   Lattice     periodic L^d sites, links (x, i) from x to x + i. Production: L = 2, d = 3 (8 sites, 24 links).
@@ -37,7 +38,7 @@ COMMANDS (run from the repository root)
   python applications/ch10_finite_density/average_phase.py mc --g2 8 --mu 1 --seed 1 --out <file>
       One Metropolis chain. Five to ten minutes on one core at the default 16 time slices and 3000 sweeps.
   python applications/ch10_finite_density/average_phase.py collect <chain files> --out average_phase_mc.json
-      Combine chains and compare with the printed values.
+      Combine chains and compare with the values the chapter printed on 2026-12-21.
   run_average_phase.sh holds the chain list that produced the stored average_phase_mc.json.
 """
 
@@ -56,7 +57,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 HBARC_MEV_FM = 197.3269804
 
-# what the chapter prints (applications/app07_finite_density.tex, "Classical baseline" paragraph)
+# what the chapter printed on 2026-12-21 (applications/app07_finite_density.tex, "Classical baseline" paragraph).
+# It printed 0.04-0.18 at g^2 = 8-16 from 2026-12-22 and prints no average-phase number since 2026-12-23. The
+# name and the "printed" key stay because the stored JSON files carry them.
 PRINTED = {"weak_coupling": (0.94, 1.0), "g2_8_16": (0.02, 0.19), "g2": (8.0, 16.0), "inv_aT": 5.0}
 # what the surviving method note of 2026-10-04 records (README section 9)
 NOTE_2026_10_04 = {

@@ -20,9 +20,11 @@ arXiv:2612.19261 (fermion primitives). Line numbers are into those files.
 | Sigma(36x3) (|G|=108) | **8** (or 3 qutrits + 2 qubits) | "presented for both an eight-qubit encoding and a heterogeneous three-qutrit plus two-qubit register" (P36 abstract, :128); "either 8 qubits ... or 3 qutrits and 2 qubits will be required to store the group register" (P36 :186-188) |
 | Sigma(72x3) (|G|=216) | **9** (or 3 qutrits + 3 qubits) | "The elements of Sigma(72x3) can be encoded into a register consisting of 9 qubits" (P72 :150); "a Sigma(72x3)-register requires 9 qubits" (P72 :300-306) |
 
-The whitepaper's 7 (Sigma(36x3)) and 8 (Sigma(72x3)) are ceil(log2|G|). **No paper
-describes or builds circuits on that encoding**; the strings `\lceil` and `log_2`
-never occur in a register-size statement. All T-counts below are for the
+At the extraction the whitepaper printed 7 (Sigma(36x3)) and 8 (Sigma(72x3)), which are
+ceil(log2|G|). **No paper describes or builds circuits on that encoding**; the strings
+`\lceil` and `log_2` never occur in a register-size statement. Since ruling R1 (2026-09-28)
+the whitepaper prints the compiled 8 and 9 (Chs. 6 and 10), and ceil(log2|G|) = 7 and 8
+appear only as a separate column of the group table of Ch. 11. All T-counts below are for the
 registers in this table. For 2T and 2O the whitepaper's 5 and 6 are correct.
 
 ## 2. Primitive gate costs — stated (Table `tab:tgatecost` in each paper)
@@ -139,6 +141,12 @@ The tables above are converted as follows, and nothing else changes:
 - The paper's constant a (Toffolis at 7 T, plus any exact T) stays as printed.
 - Each primitive costs a + n_rot (1.15 log2(1/eps) + 9.2) = (a + b log2(1/eps)) + 9.2 n_rot.
 - The closed forms C_T become C_T(printed) + 9.2 x (log coefficient / 1.15).
+
+Since the ruling of 2026-12-20 the report counts a Toffoli as a temporary AND at 4 T with a
+measured uncompute, wherever the chapter has the spare qubit. The chapter models thus convert the
+Toffoli part of each constant at 4 T (`groups.PrimitiveCost.t_report(eps, "and")`, with the implied
+Toffoli counts of section 6): Sigma(72x3) U_inv is 91 x 4 = 364 T in `CIRCUIT_STATUS.md`, against
+the 637 of section 2. The tables above and `PrimitiveCost.t` stay at the papers' 7 T.
 
 Rotation counts per primitive (n_rot):
 

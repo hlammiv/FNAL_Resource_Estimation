@@ -13,21 +13,21 @@ INPUTS AND SOURCES
                                                  = eps_rot_for(N_rot) (was Stated 1e-4, app07:96)
   N_anc: ~100 (2028), 250-750 (2033), 250-750 (stretch)   Stated, app07:93,146 / 93,168 / 93,197
   T cap 1e5 (2028)                               Cited DOE_RFI_2026
-  N_Trotter = 1 (2028)                           Stated app07:103,148 (= floor(cap / c_BE))
-  c_BE = 5e5 (2033) T/step                       Stated, app07:96,105,169 BEFORE R-HOP; superseded
-                                                 by the derived 3.91e5 (kept as a record only)
+  N_Trotter = 1 (2028)                           Stated app07:103,148 (one step counted; floor(cap / c_BE) = 0 since r17)
+  c_BE = 5e5 (2033) T/step                       Stated, app07:96,105,169 BEFORE R-HOP; superseded by the derived
+                                                 c_step, 1.985e6 since 2026-12-24 (kept as a record only)
   hop: arXiv:2612.19261 counts, undo,           Cited arxiv_2612_19261 (groups.hop_link_cost; aligned 2026-12-21),
        squish per field, HWP phasing, full fit    undo and HWP phasing estimated, labeled there
   mass: HWP(N_c N_stag) per site, mu_B folded in  r17 (groups.staggered_mass_site; FP Eq. 51)
   Gibbs at V=2^2: >~14 sampler steps             Stated, app07:103 (restated from '>~1e6 T' = 1e6/7.25e4); record
-                                                 since referee F2 (the V=2^2 sample is now priced, 1.3e12 T)
+                                                 since referee F2 (the V=2^2 sample is priced, 7.4e11 T; was 1.3e12)
   Gibbs sampler unit cost (F2)                   ESTIMATED HERE from arXiv:2311.09207 (OFT eq. OpOFT, coherent
                                                  term eqs. mainBDef/b1/b2, Thm. I.2): gibbs_sample(); jump set,
                                                  sweeps (10/20/40), channel error 1e-2, control by 1 Toffoli per
                                                  rotation, beta||H|| at V=2^2 Assumed
   beta||H|| ~ 1e2, c ~ 20                        Stated, app07:105 (c called least controlled)
   delta = 0.1 absolute on chi4/chi2, 5x5 grid    Assumed (referee F1); grid points evenly spaced
-  5% on p, 10% on chi4/chi2                      Stated, app07:56,167,224 (not connected to shots)
+  5% on p, 10% on chi4/chi2                      Stated; the chapter prints no '5% on p' since 2026-11-09 (SR-ch10-2), a record
   t_gate = 1 us, 5-yr horizon                    Stated, app07:151,167,201 (r23: one machine, serial; no machine count)
   shot overhead ~0.1 ms                          report rule (as Ch. 8 shot_overhead_s)
   QSVT/TPQ (2033 headline, author ruling       delta_beta 1e-4, success prob 1e-2 (amplitude 0.1), 2k+1 calls: Assumed,
@@ -35,17 +35,16 @@ INPUTS AND SOURCES
                                                product reference 1 rotation/qubit Assumed; reflections derived here
   fault budget 0.1 expected faults per shot      R3 ruling (TRACKED_CHANGES.md)
   eps_l floor 1e-8 (RFI)                         Cited DOE_RFI_2026
-  T-depth per shot (2028, 2033)                  Assumed, factory.json r25 (factories/ch10_depth_v2.py), scaled
-                                                 by T_now / T_ref at each end (2026-12-21, T_ref from git history).
-                                                 Both files are lost. applications/ch10_finite_density/depth_schedule.py
-                                                 re-derives a depth from the step structure and does not reproduce
-                                                 the band (card R4-ch10-N03, 2026-12-21)
+  T-depth per shot (2028, 2033)                  Assumed. Since 2026-12-22 (card R4-ch10-N03-F) the rebuilt schedule of
+                                                 applications/ch10_finite_density/depth_schedule.py (depth_schedule_output.json).
+                                                 Until then factory.json r25 (factories/ch10_depth_v2.py), both lost, scaled by
+                                                 T_now / T_ref; the rebuilt schedule does not reproduce that band (card R4-ch10-N03)
   subgroup truncation 5-10%                      Assumed by analogy, record only (card R4-ch10-N02, 2026-12-21)
   2028 shots 2e3 per sector at sigma^2 <= 1      Stated app07:145; 2.2% rms (author approved 2026-10-02, R1)
   shots (grid and first result)                  DERIVED (referee F1, 2026-10-04): delta-method variance of the
-                                                 k-statistic ratio k4/k2 on toy N_B distributions (baryon or quark
-                                                 Skellam, kappa_2(0) Assumed), reweighting by self-normalized
-                                                 importance weights; ensemble pairs Assumed from scratch searches
+                                                 k-statistic ratio k4/k2, reweighting by self-normalized importance
+                                                 weights. N_B from the strong-coupling site model since 2026-10-10
+                                                 (nb_model); the Skellam toys of F1 and their ensemble pairs are records
 WHAT IS NOT DERIVED HERE
   The staggered hop comes from the gate tables of arXiv:2612.19261; the frame undo and the HWP
     phasing are estimated here (groups.py). SCALING where estimated.
@@ -61,10 +60,10 @@ WHAT IS NOT DERIVED HERE
     Stretch: carries the 2033 250-750 band (ruling ch10-stretch-ancilla a).
   Shots at 2028 (~2e3, Stated): 2.2% rms on each sector's E_0 at a per-shot variance bound sigma^2 <= 1
     (author approved 2026-10-02); the term variances of the <H> family-basis estimator are not sized.
-  Shots come from toy N_B distributions (Skellam in baryons or quarks), not from this Hamiltonian: kappa2 of
-    N_B at V=2^3 and its T dependence are open (NEEDS_AUTHOR). The 5% pressure target is not
-    separately costed (ruling ch10-pressure-5pct a): the chi4 budget at eps=0.1 binds, p is
-    inherited from the same n_B shots, its mu_B quadrature error is a systematic.
+  Shots: since 2026-10-10 N_B comes from the strong-coupling site model of this Hamiltonian at m_q = 313 MeV
+    (nb_model); until then from toy distributions (Skellam in baryons or quarks), now records. Its O(1/g^2)
+    corrections are not derived. The precision of Delta p is not estimated (the 5% target, never separately
+    costed, ruling ch10-pressure-5pct a, is a record since 2026-11-09): Delta p comes from the same N_B samples.
   2033 hard ops (author ruling 2026-10-05) are the QSVT/TPQ thermal state, CONDITIONAL on a reference state whose
     filtered amplitude is ~0.1 and whose eigenstate weights are thermal (referee C1 of Ch. 9: a typical reference has
     success probability Z e^{beta E_0}/D, exponentially small; a product reference is biased). The query cost 2-4 c_step
@@ -144,18 +143,19 @@ direct-grid audit values (2.58e5, 2.24e6, 3.88e5) are reproduced. Campaign 2.5e5
 8.7x -> 9.0x; first result 51 d-0.50 yr -> 0.51-2.8 yr. No per-shot T or LQ moves.
 
 HISTORY AND COST MODEL
-The chapter's cost model is Eqs. (Nq_fd)-(Nshot_fd), app07:87-89:
+The chapter's cost model is Eqs. (Nq_fd)-(Nshot_fd), app07:73-75:
     N_q     = d L^d q_G + N_stag N_c L^d + N_anc        (q_G = compiled per-link register)
-    N_gate  = t_mix * c_BE * polylog(1/eps),   t_mix = c * beta ||H||
-    N_shot  = eps^-2 (kappa_8/kappa_4^2) N_T N_mu
+    N_gate  = (2m+1) d_beta q_BE c_step,   d_beta = sqrt(beta ||H|| ln(1/delta_beta))
+    N_shot  = sum over (T, mu_B) of V_1 / delta^2,   V_1 = N Var(k4/k2)
+Until 2026-10-05 N_gate was t_mix * c_BE * polylog(1/eps) with t_mix = c * beta ||H||, and until 2026-10-04
+N_shot was eps^-2 (kappa_8/kappa_4^2) N_T N_mu (records).
 2028: one Trotter step is priced; c_BE(2028) is DERIVED from the compiled Sigma(36x3)
 primitives (groups.py: magnetic_per_link + electric_per_link with the Fourier transform of
 arXiv:2612.19261 Table XIII, rotations at the full fit since E20) for the gauge terms on 8 links, plus the
 8 staggered hops from the arXiv:2612.19261 counts (groups.hop_link_cost) and the staggered mass on 4 sites.
 Since r17 the step is over the 1e5 cap (2.3x since 2026-12-24), so the cap buys no step.
-2033: [c(20) x beta||H||(1e2)] x c_BE, with c_BE = gauge (24 links at d=3) + hop
-(24 links, N_stag = 3) + staggered mass (8 sites), derived here; it replaces the Stated 5e5,
-which is kept only as a record (superseded).
+2033: the QSVT filter above, with c_step = gauge (24 links at d=3) + hop (24 links, N_stag = 3) + staggered mass
+(8 sites), derived here. Records: the Stated 5e5 it replaces and [c(20) x beta||H||(1e2)] x c_BE (t_hsim_lower_bound).
 
 2026-12-24 (card MD1223-92, option (a), accepted by H. Lamm): the Sigma(36x3) Fourier transform is the
 recursive Sigma(216x3) transform cut after its V level (arXiv:2612.19261 Table XIII, level costs arXiv:2611.08161
@@ -326,8 +326,8 @@ class Assumptions:
     t_cap_2028: Tagged = Cited(RFI_T_2028, RFI_SRC, "2028 per-shot hard-op cap; app07:134,147")
     t_ref_2033: Tagged = Cited(RFI_T_2033, RFI_SRC, "2033 per-shot hard-op reference; app07:105,158,169")
     n_trotter_2028: Tagged = Stated(1, f"{TEX}:103,143",
-                                    "one second-order Trotter step is priced; it is 4.0x the 1e5 cap (r19), "
-                                    "so floor(cap / c_BE) = 0 and no step fits")
+                                    "one second-order Trotter step is priced; it is 2.3x the 1e5 cap (card MD1223-92, "
+                                    "2026-12-24; was 4.0x at r19), so floor(cap / c_BE) = 0 and no step fits")
     n_trotter_2028_original: Tagged = Stated(10, f"{TEX}:103,148",
                                              "'the ten-step adiabatic ramp originally scoped ... does not' fit; "
                                              "re-scoping the validation target is the authors' call")
@@ -472,9 +472,9 @@ class Assumptions:
     # r23 (H. Lamm 2026-10-02, apply_log/r23_ch10.md): the report assumes one machine. The Stated
     # n_machines = 4 ("four shot-parallel machines") is retired, with the derived 10.9 yr on four and the
     # 9 machines for the horizon. Every wall time is serial: shots x (T x 1 us + ~0.1 ms).
-    campaign_horizon_yr: Tagged = Stated(5, f"{TEX}:201", "'Campaign horizon 5 years'; the 5x5 grid is 45.1 yr "
-                                         "serial, so 5 years hold 2.86e4 shots and the full grid needs a 9.0x "
-                                         "algorithmic cost reduction")
+    campaign_horizon_yr: Tagged = Stated(5, f"{TEX}:201", "the five-year window: 'Five years hold the first result and the low end of the "
+                                         ">~3.8-7.8 yr campaign', 0.77-1.6x the window (2026-12-24). Record of 2026-10-04 (Skellam toy): "
+                                         "'Campaign horizon 5 years', 45.1 yr serial, 2.86e4 shots in 5 years, a 9.0x algorithmic cost reduction")
 
     # ---- r25 (rulings R1, R9, H. Lamm 2026-10-02): depth, first result, kappa2 dependence -------------
     sigma2_2028: Tagged = Assumed(1.0, "per-shot variance bound sigma^2 <= 1 of the normalized E_0 estimator; "
@@ -1569,7 +1569,7 @@ def _model_2033(a: Assumptions) -> Result:
     # pre-ruling QSVT comparison (record): R x d_QSP x 2 queries x (2-4) x c_step, R = overlap^(-1/2), d at eps 1e-3
     d_qsp = math.sqrt(beta_h * math.log(1.0 / a.eps_qsp.lo))       # 26.3
     d_naive = beta_h                                               # ~100: the linear degree the QSVT saves on
-    r_unstructured_log2 = lq_system / 2.0                          # sqrt(2^264) -> 2^132
+    r_unstructured_log2 = lq_system / 2.0                          # sqrt(2^264) -> 2^132 (the chapter prints sqrt(D), D < 2^234, since 2026-11-12)
     r_old = 1.0 / math.sqrt(a.filter_success_prob.lo)              # 10
     def _rail(d_poly):
         steq = tuple(r_old * d_poly * 2 * f for f in a.qsvt_query_cost.value)
@@ -1696,6 +1696,10 @@ def _model_2033(a: Assumptions) -> Result:
         faults_per_shot_budget=a.faults_per_shot.lo, eps_l_required=eps_l_req, faults_at_rfi_floor=faults_floor,
         rfi_over_eps_l=(a.eps_l_floor.lo / eps_l_req[1], a.eps_l_floor.lo / eps_l_req[0]),
         sigma360_link_qubits_min=math.ceil(math.log2(1080)),
+        # 2026-12-28: the printed "D<2^{234}". log2 of the dimension of the link and fermion space, 24 log2 108 + 72 =
+        # 234.1 (108 elements per link, not the 2^8 of the register). The Gauss-law sector D is a subspace of it:
+        # Gauss's law at one site alone divides the dimension by |G| = 108. R_unstructured_log2 is the older record
+        gauss_sector_log2_dim_bound=geo["n_links"] * math.log2(GROUPS[a.group.value].order) + geo["fermion_lq"],
         compression_36_vs_72=GROUPS[a.group_stretch.value].link_qubits / GROUPS[a.group.value].link_qubits,
         v4cubed_lq=v3_lq, v4cubed_beta_h=v3_beta_h, v4cubed_qsvt=v3_qb, v4cubed_d_beta=v3_qb["high"]["d_beta"],
         v4cubed_c_step=v3_qb["low"]["c_step"], v4cubed_t_per_shot=v3_t,
@@ -1845,18 +1849,19 @@ def model(a: Assumptions, era: str) -> Result:
 
 PUBLISHED = {
     "2028": Published(lq=(180, 180), hard_ops=(2.3e5, 2.3e5),   # MD1223-92 (2026-12-24, arXiv:2612.19261 Fourier transform): was 2.4e5; 2026-12-21 (arXiv:2612.19261 hop): was 3.3e5; 2026-12-20 (4 T per AND): was 3.9e5; CIRC1118-1: was 4.0e5
-                      src="app07:2028 box ('~180' rounds 176; 'Per-shot T >~4.0e5': one Trotter step, a lower bound, 4.0x the cap; "
-                          "gauge 1.0e5 (E20 full fit) + hops 3.0e5 (share='link' + undo, E21) + mass 1.9e2 = 399,957 "
-                          "at the R-TOL eps_rot 9.6e-4, r19); rel_tol 0.10",
+                      # src until 2026-12-28 quoted the r19 box: 'Per-shot T >~4.0e5', 4.0x the cap, gauge 1.0e5 (E20 full fit) + hops 3.0e5 (share='link' + undo, E21) + mass 1.9e2 = 399,957 at eps_rot 9.6e-4
+                      src="app07:2028 box ('~180' rounds 176; 'Per-shot T >~2.3e5 (one Trotter step; 2.3x the 1e5 target)', a lower bound; "
+                          "gauge 7.5e4 (full fit) + hops 1.5e5 (share='field' + undo) + mass 1.8e2 = 227,745 "
+                          "at the R-TOL eps_rot 1.19e-3, card MD1223-92, 2026-12-24); rel_tol 0.10",
                       rel_tol=0.10),
     "2033": Published(lq=(500, 1000), hard_ops=(2.2e9, 6.3e9),   # MD1223-92 (2026-12-24, arXiv:2612.19261 Fourier transform): was (2.3e9, 6.5e9); 2026-12-21 (arXiv:2612.19261 hop): was (2.8e9, 7.9e9); 2026-12-20 (4 T per AND): was (3.0e9, 8.6e9); RV1118-10c on CIRC1118-1: was (2.7e9, 5.5e9)
-                      src="app07:2033 box ('~500-1000' rounds 514-1014; '3.0e9-8.6e9' since RV1118-10c (2026-11-18, on the "
-                          "CIRC1118-1 recost): the "
-                          "degree per grid T from the mass-term bound, 33 (200 MeV, 2 c_step) to 46 (100 MeV, 4 c_step); "
-                          "was '2.7e9-5.5e9' at the assumed beta||H|| = 1e2: the QSVT/TPQ thermal state, author "
-                          "ruling 2026-10-05, Ch. 9's construction: 17 filter calls of degree 30, 2-4 c_step per query, "
-                          "2.7726e9-5.6340e9; conditional on the reference state; was '8.4e13-4.4e14', the priced "
-                          "Chen-Kastoryano-Gilyen sampler, open item 1(a) 2026-10-04; before F2 '>~5.5e9'); rel_tol 0.10",
+                      # src until 2026-12-28 quoted older boxes: '3.0e9-8.6e9' since RV1118-10c (2026-11-18, on the CIRC1118-1 recost); '2.7e9-5.5e9' at the assumed beta||H|| = 1e2 (17 filter calls of degree 30, 2.7726e9-5.6340e9); '8.4e13-4.4e14', the priced Chen-Kastoryano-Gilyen sampler, open item 1(a) 2026-10-04; before F2 '>~5.5e9'
+                      src="app07:2033 box ('~500-1000' rounds 514-1014; 'Per-shot T >~2.2-6.3e9 (17 filter applications of "
+                          "degree 33-46, 2-4 Trotter steps per query)': the QSVT/TPQ thermal state, author ruling "
+                          "2026-10-05, Ch. 9's construction, with the degree per grid T from the mass-term bound "
+                          "(RV1118-10c, 2026-11-18), 33 (200 MeV, 2 c_step) to 46 (100 MeV, 4 c_step), "
+                          "2.2024e9-6.2642e9 since card MD1223-92 (2026-12-24); conditional on the reference state); "
+                          "rel_tol 0.10",
                       rel_tol=0.10),
     "codesign": Published(lq=(2554, 3054), hard_ops=None,
                           src="app07:2033 box, post-2033 stretch ('~2600-3100 LQ (1728 + 576 + 250-750)'); T not "
@@ -1878,7 +1883,7 @@ def INSTANCE_ROWS(a, era, r):
                   "note": "QSVT/TPQ thermal state (author ruling 2026-10-05): 17 filter calls of degree 33-46 (mass-term "
                           "bound over T = 100-200 MeV, RV1118-10c), 2-4 Trotter "
                           "steps per query; conditional on a reference state of filtered amplitude ~0.1 (referee C1). "
-                          "The Gibbs sampler (8.4e13-4.4e14) is a record, not plotted"})]
+                          "The Gibbs sampler (5.5e13-2.9e14) is a record, not plotted"})]   # gibbs_t_per_shot_range; 8.4e13-4.4e14 was the count of 2026-10-04
     if era == "codesign":
         return [(r"post-2033 $\Sigma(72{\times}3)$ $4^3$", r.lq, r.hard_ops,
                  {"note": "T not costed", "lq_only": True})]

@@ -45,7 +45,7 @@ The blocks of the circuit, in the order they act:
 
 | block label | what it is | gates per site or link | chapter / model item |
 |---|---|---|---|
-| `shear_in` | $x^2$ phase of the first frame change | 3 $ZZ$ per site | "rescale and shear", not a model line item |
+| `shear_in` | $x^2$ phase of the first frame change | 3 $ZZ$ per site | "rescale and shear", `frame_shear_rotations` since CIRC1118-6 (not a model line item before) |
 | `centering_in` | $R_z$ layer of the centered DFT | 1 Rz, 1 T, 1 Clifford per site | `centering_layer` |
 | `k1_qft_inv` | swap-free inverse QFT | 2 controlled-S, 1 controlled-$R_3$ per site | `qft_pair_rot`, `qft_pair_cs` |
 | `k1_pi2` | $p^2$ phase, bit-reversed weights | 3 $ZZ$ per site | `pi2_block` |
@@ -67,6 +67,13 @@ All counts come from `count.py`, which walks the instruction list of the circuit
 `estimates.common`: `t_per_rotation(eps_rot_for(N_rot))` with `EPS_SYN` = $10^{-2}$ per shot, and 4 T per
 AND (none here). Model values come from `shot_counts(Assumptions(), '2028', 1)`, `register(a, '2028')` and
 `model(a, '2028')` in `estimates/ch07_curved_space.py`. One machine, serial.
+
+Note of 2026-12-28. The model column of the tables below, the `model` block of `counts.json` and its ratios
+`t_total_over_model_step` record the model as it stood before card CIRC1118-6 (2026-11-18): 3200 rotations,
+64,753 T per step, 94,753 T per shot, T-depth 346 to 1308 with source "factory.json ch 7". Since that card the
+model takes the `in_shear_only` variant, and the paper prints it. The model now gives 3392 rotations,
+$\epsilon_{\rm rot}=1.717\times10^{-3}$, 19.764 T per rotation, 68,703 T per step, 98,703 T per shot, and
+T-depth 1364 to 2253 from `variants.in_shear_only.t_depth_width_capped_estimate` at 50 and 30 in flight.
 
 Headline variant (`full`: the exact one-step map with both end shears, textbook decompositions):
 
@@ -93,8 +100,8 @@ Variants, same instance:
 | variant | $N_{\rm rot}$ | $N_{T,\rm fixed}$ | T, one step | ratio to model | step + stated 30,000 T prep |
 |---|---|---|---|---|---|
 | `full` | 3584 | 1664 | 72,661 | 1.122 | 102,661 (above the $10^5$ target) |
-| `in_shear_only` | 3392 | 1664 | 68,703 | 1.061 | 98,703 |
-| `no_outer_shear` (the model's accounting) | 3200 | 1664 | 64,753 | 1.000 | 94,753 |
+| `in_shear_only` (the model's accounting since CIRC1118-6, 2026-11-18) | 3392 | 1664 | 68,703 | 1.061 | 98,703 |
+| `no_outer_shear` (the model's accounting until CIRC1118-6) | 3200 | 1664 | 64,753 | 1.000 | 94,753 |
 | `full_merged_rz` | 3456 | 1344 | 69,701 | 1.076 | 99,701 |
 | `no_outer_shear_merged_rz` | 3072 | 1344 | 61,806 | 0.954 | 91,806 |
 
@@ -118,11 +125,12 @@ that rule: a rotation counts `t_per_rotation`, an exact T counts 1.
 | rotation layers with at most 50, 30, 10 rotations in flight | 74, 122, 360 |
 | T-depth estimate at 50, 30, 10 in flight (layers $\times$ T per rotation) | 1466, 2417, 7131 |
 
-The model's 2028 T-depth, 346 to 1308, is an input (`t_depth_2028`) from an audit of the retired $K=4$
-four-step circuit and its source file is not in the repository, so it is not reproduced here. The circuit's 847
-lies inside that range. It needs 128 rotations in flight at its widest layer. If each rotation in flight holds
+Until card CIRC1118-6 (2026-11-18) the model's 2028 T-depth, 346 to 1308, was an input (`t_depth_2028`) from an
+audit of the retired $K=4$ four-step circuit. Its source file is not in the repository, so it was not reproduced
+here. Since that card the model takes 1364 to 2253, the `in_shear_only` estimate at 50 and 30 in flight. The
+circuit's 847 lies inside the old range. It needs 128 rotations in flight at its widest layer. If each rotation in flight holds
 one synthesis ancilla (`RUS_ANCILLA` = 1) and only $N_{\rm anc}$ = 30 to 50 are available, the depth is about
-1.5 to $2.4\times10^3$, above the model's upper value. The width-capped numbers come from a greedy schedule in
+1.5 to $2.4\times10^3$, above the old upper value. The width-capped numbers come from a greedy schedule in
 circuit order and are not optimized. The order of gates inside each commuting layer follows an edge colouring
 (6 link colours, 3 rounds per link), which sets the depth and not the counts.
 
@@ -190,7 +198,8 @@ equal to their reference, the 192-qubit unitary equals the reference map with th
   Clifford+T sequences were generated and no synthesis error was measured.
 - The accuracy of the $K=8$ grid on the $4^3$ lattice. The 0.14% figure is the model's four-site ring check,
   which the circuit reproduces. The site frame on $4^3$ uses the 3D site covariance.
-- The model's T-depth input (346 to 1308).
+- The model's T-depth input of the time (346 to 1308). Since CIRC1118-6 the model takes its T-depth from this
+  circuit's width-capped schedule, 1364 to 2253, which is greedy and not optimized.
 
 ## Choices the circuit forced that the model leaves open
 
@@ -228,6 +237,9 @@ standalone step costs. For the benchmark shot the two layers differ:
   prepares the state with that extra site phase. The preparation is stated and not built, so this is open. If
   the layer stays in the step, the step is 68,703 T (`in_shear_only`, 6% above the model) and the shot with the
   stated preparation is 98,703 T, inside the target.
+
+Adopted 2026-11-18 (card CIRC1118-6): the model counts the first shear (`frame_shear_rotations`, 192 rotations)
+and leaves out the last, so it now equals `in_shear_only`: 3392 rotations, 68,703 T per step, 98,703 T per shot.
 
 **Logical qubits: circuit 192, model 222 to 242.** The circuit uses no ancilla because rotations are kept as Rz.
 The model's extra 30 to 50 qubits are not derived from a circuit. The depth table shows what they allow if each

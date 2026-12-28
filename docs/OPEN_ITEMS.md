@@ -10,7 +10,7 @@ Chapters 11 and 12 have no model in this package and are not listed.
 
 ## Shared across chapters
 
-- The fault budget of 0.1 expected faults per shot counts T gates only (`eps_l = 0.1 / N_T`). Clifford, idle, measurement and injection faults are not counted. Only Ch. 7 bounds the bias on its observable.
+- The fault budget of 0.1 expected faults per shot counts T gates only (`eps_l = 0.1 / N_T`). Clifford, idle, measurement and injection faults are not counted. Only Chs. 7 and 8 estimate the bias on their observables.
 - The staggered and Wilson hops of Chs. 5, 6, 9 and 10 use the gate counts of arXiv:2612.19261 (`groups.FERMION_PRIMITIVES`, `groups.hop_link_cost`; ruling 2026-12-21). The frame undo, 4 T per flag AND and the Hamming-weight phasing are this package's additions. The paper counts the SU(2) diagonalizers as n_cls N for BT and Q8 but 2 n_cls N for BO and SU(3), and the model follows it. The register takes the larger of the chapter's ancilla allowance and the hop workspace peak, and the squish adds T/7 layers to the depth; both readings are open. Ch. 6 keeps a strict xfail on the color-frame count.
 - Rotation synthesis is the `common.py` fit applied to the rotation count. The fit was not checked against compiled sequences at the same tolerance, and the synthesis error budget was not simulated.
 
@@ -21,10 +21,10 @@ Chapters 11 and 12 have no model in this package and are not listed.
 - Whole-register simulation. The Ch. 5, 7 and 8 circuits are verified as products of blocks or as an exact factorization, not as one statevector.
 - Independent counts by another tool. Qualtran and pyLIQTR are not installed, and no automated T-count optimization was run.
 - Ch. 2. The exact 36-qubit check is outside the pytest suite. The generator supports only L = 3 per axis.
-- Ch. 3. The other five response categories and their one-body proxies of up to 52 strings (`hard_ops_widest_proxy`), the 7Li instance, which still uses the Gamma = 128 bound, the chiral ground state and the amplitude-estimation circuit (`mlae_2028`) are not built. The model keeps 31 rotation angles in the PREPARE tree where the circuit has 19. The model's T-depth headline assumes a tree of AND gates that is not built. The load is checked on one input state only, and the loaded state at a cut inside a tie is not unique.
+- Ch. 3. The other five response categories and their one-body proxies of up to 52 strings (`hard_ops_widest_proxy`), the 7Li instance (counted at the widest operator's 52 strings since 2026-12-19), the chiral ground state and the amplitude-estimation circuit (`mlae_2028`) are not built. The model keeps 31 rotation angles in the PREPARE tree where the circuit has 19. The model's T-depth headline assumes a tree of AND gates that is not built. The load is checked on one input state only, and the loaded state at a cut inside a tie is not unique.
 - Ch. 4. The QET at L > 4 is checked only at d = 2 and 8. Nothing covers the gauged circuits of the 2033 and later rows.
 - Ch. 5. The Hadamard test, the initial state and the observable are not built. g^2 = 1 is a stand-in in the angles, and the Trotter error was not examined.
-- Ch. 7. The in-vacuum preparation and the three readout settings are not built. The first frame shear is counted until the preparation can carry its site phase. The accuracy of the K = 8 grid on 4^3 is not checked, and the model's T-depth input could not be reproduced.
+- Ch. 7. The in-vacuum preparation and the three readout settings are not built. The first frame shear is counted until the preparation can carry its site phase. The accuracy of the K = 8 grid on 4^3 is not checked.
 - Ch. 8. The ramp to the false vacuum, the false-vacuum projector and the readout are not built and are carried at 0 T. The headline assumes a readout in the field basis. The benchmark has no Trotter-error or digitization-error estimate on its own lattice, and the 30 workspace qubits are the chapter's count, not derived by a circuit. The toy Trotter comparison was not run on 3x2 at N_phi = 16.
 
 ## QAC records (`qac/`)
@@ -59,8 +59,8 @@ Chapters 11 and 12 have no model in this package and are not listed.
 
 - The 4He load dimension spans 100 to 600 (`d_range`). A chiral ground state could need more than the Minnesota value (`d_he4_computed`).
 - The 2033 campaign reads only the spin-dependent element (`si_pinned_fraction`). The two-body parts of VS-IMSRG-evolved operators are not counted.
-- <S_p>(27Al) and the per-shot variance are estimates (`o_sd`, `sd_shots_per_hamiltonian`). The 27Al readout inputs come from USDB as a stand-in.
-- The 27Al cells use a generic gap band, and the daughter projection uses the parent's gap.
+- <S_p>(27Al), the per-shot variance and the projection success are computed by exact Lanczos in the USDB ground state (`sd_spin_expectation`, `projection_success`, `o_sd`, `sd_shots_per_hamiltonian`). USDB stands in for the evolved Hamiltonian.
+- The survey pairs and the oscillator-ladder 27Al cells use a generic 1-2 MeV gap band (`gap_mev`). The 27Al sd target uses the USDB gap, 2.33 MeV (`gap_al27_usdb_mev`), since 2026-11-18. The daughter projection uses the parent's gap.
 - The Rabi readout is checked only in f7/2 p3/2 with the companion study's proxy operator (`lam_over_m_*`, `rabi_bias_kb3g_f7p3`). Resonance identification and Trotter and qDRIFT errors are not simulated.
 - The Rabi walls are depth-limited (`f_star_per_end`). The 2033 walls assume concurrent Trotter rotations (`trotter_concurrency`, `floor_wall_gate_by_gate_s`).
 - A second target to separate operator classes is not counted. No Mu2e-specific spread of the matrix element is quoted.
@@ -79,7 +79,7 @@ Chapters 11 and 12 have no model in this package and are not listed.
 
 ## Ch. 5, quark-gluon-plasma transport (`ch05_qgp_transport.py`)
 
-- The crossover temperature of the simulated theory is unknown (`Tc_lat_2033_MeV`, `T_corners_MeV`), and the in-situ diagnostic gives energy, not temperature.
+- The crossover temperature of the simulated theory is unknown (`Tc_lat_2033_MeV`, `T_corners_MeV`). The chapter takes it and the energy-to-temperature map from Euclidean simulation of the same action, an input that is not counted. The in-situ scan (`tc_diag_*`), which gives energy and not temperature, is a record since 2026-11-12 (card RF3-ch5-M2).
 - Thermal preparation by a quench assumes eigenstate thermalization (`quench_c`, `quench_ramp_a_s`), checked only on small solvable lattices. A coarser preparation step is not counted.
 - The non-freezing H_I trajectory for Sigma(216x3) is assumed by analogy. The hop row is the Sigma(216x3) row of arXiv:2612.19261 (`hop_group_2033`).
 - The electric term uses the compiled group Fourier transform (`U_FFT`, `fft_compiled_2033`), which the source states as an upper bound.
@@ -87,7 +87,7 @@ Chapters 11 and 12 have no model in this package and are not listed.
 - The campaign is above the five-year window (`campaign_two_spacings_yr_own`, `campaign_reduction_needed_own`), and the options that would shorten it are not counted.
 - The systematics row is scaled from Euclidean results, not extrapolated. The second spacing is on the same lattice, so the two spacings give no continuum limit at fixed physics (`fixed_volume_4cubed_*`).
 - A third fit time (`test_time_*`) and a set precision for the 2028 shots (`shots_first_result_2028_at_30pct`) are open.
-- The average sign on the 0.6 fm box is not computed.
+- The average sign on the 0.4 fm box is not computed.
 
 ## Ch. 6, collider physics (`ch06_collider.py`)
 
@@ -120,7 +120,7 @@ Chapters 11 and 12 have no model in this package and are not listed.
 - The bath for the nucleation circuits is estimated, not counted (`filtered_jump_t`, `bath_sweep_t`, `bath_mixing_sweeps`). The Gibbs preparation, the dissipator and the basin projector are carried at 0 T.
 - The 2028 decay window and the decrement at the late time are assumed. Exponential decay in that window is unverified.
 - The integrated asymmetry is the free-fermion comparator's (`s_int`, `s_int_band`). The interacting, plasma-dressed wall is what the calculation determines.
-- The critical-bubble decrement is the wall-pair saddle (`slab_saddle`). The 10 scan temperatures are a ruling that nothing derives (`n_scan_points`).
+- The nucleation decrement is the tree-level critical-bubble saddle on the periodic 12x10 lattice at a m_phi = 1 (`bubble_saddle`, `nucl_lambda_over_mphi`), and the second point's factor 2 is assumed (`nucl_second_point_decrement_ratio`). The 10 scan temperatures are a ruling that nothing derives (`n_scan_points`).
 - The deepest circuit's fault probability shifts A_R above the per-bin precision (`fault_prob_per_circuit`, `fault_bias_worst_A_R`).
 - The tensor-network cost of the 2+1D problem is not estimated.
 
@@ -132,6 +132,8 @@ Chapters 11 and 12 have no model in this package and are not listed.
 - Nothing at 2033 is compiled. The T-depth is a layer schedule on the 833-LQ register (`ladder_depth`), and the adder depth of the phasing groups sets its range. On the 32 ancillas alone, without the idle arithmetic qubits, the campaign is 55 to 65 d instead of 22 to 32 d (`ladder_2033/layer_schedule.json`).
 - The Trotter step is tested on 2 x 2 only (`trotter_gap_shift_2x2`), and the six-fermion terms are emulated at 4 x 2 only (`R_ed_4x2`).
 - The 2028 quantization budget is stated (`INFLOW_STATED`), and the shot split is not optimal (`shots_split`).
+- The chapter says that in our emulation a vector-like chain gives the same response to the theta ramp as the clock chain. The repository has no script or output for that emulation (`applications/ch09_chiral_gauge/alternatives_edge250/README.md`). Needs the author (added 2026-12-28).
+- The printed 1.4-3.2e4 logical qubits of the 3+1D slab hold gauge additions of 1182 and 3897 qubits that have no derivation in the repository, and "begins near 10^4" has no count of its own. The fermion registers alone give 1.3-2.8e4 (`applications/ch09_chiral_gauge/registers_3p1d/README.md`). Needs the author (added 2026-12-28).
 
 ## Ch. 10, QCD at finite baryon density (`ch10_finite_density.py`)
 

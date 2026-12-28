@@ -59,7 +59,7 @@ The two test files have 136 tests: 127 pass and 9 skip here, because the 9 read 
 
 The table is printed by `dump_assumptions.py` from `Assumptions()` (lines 1303-2059 of the model). Name, value and provenance are the code's. Sources and notes are quoted from the code, whitespace collapsed, notes cut at 150 characters (the full text is in the model). Notes use the code's own labels for report-wide conventions (R-TOL for the synthesis tolerance, R3 for the fault budget, R5 for 7 T per Toffoli, and so on); the conventions themselves are summarized in the top-level README.
 
-Rows are grouped by instance and by role. *Inputs* are the fields the code does not mark otherwise. Most feed the headline; perturbing each by 20% shows that some feed only the comparisons and sensitivities of section 4.4. These are: the two envelopes, the 1+1D overlap comparison (`kappa_1p1d_*`, `delta_1p1d_a`, `sgn_T_1p1d_*`, `n_sgn_gs_prep`), the worst-case Trotter bound (`casimir_max_2O`, `hop_n_spin`), the Chern-Simons readout and unit checks (`ncs_e_max`, `ncs_b_max`, `tc_ew_gev`, `mr_rate_*`), the thermal-route alternatives (`haar_*`, `gibbs_*`), and `m0_wilson`, `L5_backup`, `kappa_physical`, `dt_empirical_fm`, `shots_2033`, `campaign_yr`, `lever_eps_obs`, `fpaa_reflection_ancilla`, `lcu_strings_per_bilinear`, `hop_mcx`. *Printed figures* are fields named `*_stated`: numbers the chapter prints, which the tests compare with the model's own value (their notes give the printed text and the model value it rounds). *Comparison records* are fields whose source or note carries the code's record marker: inputs of alternative constructions the model evaluates so that their costs can be compared. Perturbing each of them leaves every headline (qubits, T, shots, wall, ε_l) unchanged.
+Rows are grouped by instance and by role. Since 2026-12-28 the fields of the two headline instances (`instance_*`, `inflow_*`, `ladder_*` and the three conventions only they read) have their own groups, all inputs, and the groups of the retired instances are titled records: their printed figures are what the chapter printed until the CH91121 redraft (2026-11-21). *Inputs* are the fields the code does not mark otherwise. Most feed the headline; perturbing each by 20% shows that some feed only the comparisons and sensitivities of section 4.4. These are: the two envelopes, the 1+1D overlap comparison (`kappa_1p1d_*`, `delta_1p1d_a`, `sgn_T_1p1d_*`, `n_sgn_gs_prep`), the worst-case Trotter bound (`casimir_max_2O`, `hop_n_spin`), the Chern-Simons readout and unit checks (`ncs_e_max`, `ncs_b_max`, `tc_ew_gev`, `mr_rate_*`), the thermal-route alternatives (`haar_*`, `gibbs_*`), and `m0_wilson`, `L5_backup`, `kappa_physical`, `dt_empirical_fm`, `shots_2033`, `campaign_yr`, `lever_eps_obs`, `fpaa_reflection_ancilla`, `lcu_strings_per_bilinear`, `hop_mcx`. *Printed figures* are fields named `*_stated`: numbers the chapter prints, which the tests compare with the model's own value (their notes give the printed text and the model value it rounds). *Comparison records* are fields whose source or note carries the code's record marker: inputs of alternative constructions the model evaluates so that their costs can be compared. Perturbing each of them leaves every headline (qubits, T, shots, wall, ε_l) unchanged.
 
 286 fields: Cited 37, Assumed 88, Stated-not-derived 161.
 
@@ -84,7 +84,76 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `t_per_rot` | 30 | Cited | bocharovRoettelerSvore2015,campbell2017 | RETIRED (R-TOL 2026-09-29): app06:108 was '~30 T-gates per rotation (~25 from the fit, rounded up)' at eps_gs ~ 1e-4; record only |
 | `eps_rot` | 1e-04 | Assumed | - | RETIRED (R-TOL 2026-09-29): app06:108 was 'eps_gs ~ 1e-4'; record only |
 
-#### 2028 benchmark (1+1D Z3 domain wall): inputs (27)
+#### Shared by the 2028 benchmark and the 2033 target only: inputs (3)
+
+| name | value | provenance | source | note |
+|---|---|---|---|---|
+| `phasing_chunk` | 32 | Stated-not-derived | app06: Per-system resource scaling | 'Hamming-weight phasing ... in groups of at most 32' (k - w(k) = 31 ancilla per group) |
+| `headline_toffoli_convention` | and | Cited | arxiv_1709_06648; ruling H. Lamm 2026-12-20 (R1) | the headline instances (inflow, ladder): every Toffoli is a temporary AND into a fresh, counted ancilla (HWP carries, the six-fermion ladder, the gaug ... |
+| `meas_layer_s` | 1e-05 | Assumed | arxiv_1905_09749; ruling H. Lamm 2026-12-20 | one reaction time per layer of mid-circuit measurements with Clifford feed-forward on the longest path; independent measurements in one layer count on ... |
+
+#### 2028 benchmark (4 x 16 Wilson slab, anomaly inflow): inputs (23)
+
+| name | value | provenance | source | note |
+|---|---|---|---|---|
+| `instance_2028` | inflow | Assumed | - | CH91120-B rev 2 (H. Lamm, 2026-11-20): the 2028 benchmark is the slab anomaly-inflow test; 'domain_wall' returns the retired 1+1D Z3 record |
+| `inflow_L` | 16 | Stated-not-derived | app06: 2028 benchmark Setup | 'antiperiodic ring of 16 sites' |
+| `inflow_W` | 4 | Stated-not-derived | app06: 2028 benchmark Setup | '4 open rows' |
+| `inflow_spinor` | 2 | Stated-not-derived | app06: Per-system resource scaling | 'The slab has n_c = 2 spinor components' |
+| `inflow_M` | 1.0 | Stated-not-derived | app06: eq. (Hslab) | 'M = r = 1' (arxiv_2312_04012 eq. (e1)) |
+| `inflow_r` | 1.0 | Stated-not-derived | app06: eq. (Hslab) | 'M = r = 1' |
+| `inflow_M_trivial` | -1.0 | Stated-not-derived | app06: Concrete instantiations | 'With a trivial bulk, M = -1' |
+| `inflow_field_rows` | (0, 1) | Stated-not-derived | app06: 2028 benchmark Setup | 'classical holonomy on rows 0--1' |
+| `inflow_ramp_shape` | sin2 | Stated-not-derived | app06: workflow | 'ramp theta to one flux quantum with a sin^2 profile' |
+| `inflow_n_sweeps` | 20 | Stated-not-derived | app06: workflow; verifyS/SUMMARY.md 'RECOMMENDED INSTANCE: 20 sweeps (not 16)' | 'over 20 Trotter sweeps of step Delta t = 0.25' |
+| `inflow_dt` | 0.25 | Stated-not-derived | app06: workflow | 'step Delta t = 0.25 in lattice units' |
+| `inflow_alternate` | True | Stated-not-derived | app06: Algorithm choice (e) | 'alternates the order of its five layers of commuting terms, which makes the sweeps second order' |
+| `inflow_merged_boundary` | True | Assumed | - | verifyS v6_count.py R1: the identical layers at the sweep boundaries (yo.yo and on.on, neither depends on theta) are applied once at twice the angle, ... |
+| `inflow_givens_rotations` | 2 | Stated-not-derived | verifyS v4.out sec. 4 | a real Givens rotation is 2 equal-angle Pauli rotations (256 Givens, 512 rotations) |
+| `inflow_frame_t` | 4 | Cited | estimates/ch08_baryogenesis.py frame rule; verifyS v4.out sec. 2 | frame changes: a pi/4 Givens (2 T) per site in and out per direction, 4 T per site per direction, 512 T per sweep on 64 sites |
+| `inflow_prep_rot_per_chain` | 16 | Stated-not-derived | verifyS v6_count.py prep() | 4 pi/8 twiddles of the 16-point stage + 12 antiperiodic phases pi x / 16, on 2 W chains |
+| `inflow_prep_t_per_chain` | 72 | Stated-not-derived | verifyS v6_count.py prep() | 32 F_2 x 2 T + exact twiddles (6) + the exact antiperiodic phases x = 4, 8, 12 (2) |
+| `inflow_groups_per_slot` | 2 | Assumed | - | verifyS v6.out D: two phasing groups of one layer at a time (62 adder ancilla) with 12 RUS ancilla; 202 LQ |
+| `inflow_rus_parallel` | 12 | Assumed | - | verifyS v6.out D: 12 repeat-until-success rotations in flight |
+| `inflow_eps_first` | 0.3 | Stated-not-derived | app06: 2028 benchmark Target observable | 'to 30% in the first result' |
+| `inflow_eps_campaign` | 0.1 | Stated-not-derived | app06: 2028 benchmark Target observable | '10% in the campaign' |
+| `inflow_common_flux` | 0.2 | Stated-not-derived | app06: Concrete instantiations | 'in a common field theta = 2 pi / 5' (a fifth of a flux quantum) |
+| `inflow_campaign_charges` | (3, 4, 5) | Stated-not-derived | app06: Concrete instantiations | 'species of charge 3 and 4 and a species of charge 5 and opposite chirality' |
+
+#### 2033 target (gauged 3-4-5-0 ladder at 48 x 4): inputs (28)
+
+| name | value | provenance | source | note |
+|---|---|---|---|---|
+| `instance_2033` | ladder | Assumed | - | CH91120-B rev 2: the 2033 target is the gauged 3-4-5-0 ladder, conditional on the mirror gap; 'su2_higgs' returns the retired 3^3 SU(2)-Higgs record |
+| `ladder_Lx` | 48 | Stated-not-derived | app06: 2033 target Setup | '48 x 4 sites' |
+| `ladder_Ly` | 4 | Stated-not-derived | app06: 2033 target Setup | 'four-leg ladder' |
+| `ladder_charges` | (3, 4, 5, 0) | Stated-not-derived | app06: Specific background | 'four spinless fermion flavors of charge 3, 4, 5 and 0' (NEWREF arXiv:2202.12355) |
+| `ladder_t1` | 1.0 | Cited | arxiv_2610_42103 | nearest-neighbour amplitude t1 e^{i pi/4} (units of t1) |
+| `ladder_t2` | 0.5 | Cited | arxiv_2610_42103 | 'the diagonal one +-t1/2' |
+| `ladder_velocity` | 2.0 | Stated-not-derived | target2033/SUMMARY.md 'edge velocity v = 2.00 t1' | free_spec.out gives 1.94 from the level spacing at 64 x 4; the count uses 2 |
+| `ladder_holonomy_qubits` | 8 | Stated-not-derived | app06: Per-system resource scaling | 'a Z_256 holonomy on N_theta = 8 qubits' |
+| `ladder_g` | 5.5 | Stated-not-derived | app06: workflow | 'ramps g from zero to about 5.5' |
+| `ladder_kick_units` | 2 | Stated-not-derived | app06: workflow | 'Each shot shifts E_w by two units' |
+| `ladder_periods` | 1.5 | Stated-not-derived | app06: workflow | 'evolves for up to 1.5 periods' |
+| `ladder_evolution_time` | 47.5 | Stated-not-derived | target2033/count_final.py | 1.5 periods of the chiral-count mode at e^2 = 0.0025 (omega = 0.20), in 1/t1 |
+| `ladder_e2` | 0.0025 | Stated-not-derived | target2033/count_final.py | the gauge coupling that sets the evolution time |
+| `ladder_dt` | 0.05 | Stated-not-derived | app06: Algorithm choice (e) | 'first-order sweeps at Delta t = 0.05/t1' |
+| `ladder_ramp_per_column` | 6.25 | Assumed | - | app06: Per-system resource scaling 'We assume a ramp time of 6.25 L/t1, which we have not emulated' (ramp time x level spacing = 78) |
+| `ladder_six_fermion_channels` | 2 | Cited | arxiv_2610_42103 eq. (Hint) | two six-fermion channels per bond of edge B, g1 = g2 = g |
+| `ladder_six_fermion_toffolis` | 4 | Stated-not-derived | target2033/count2033.py fermion_sweep | a rotation in a two-dimensional subspace of 6 qubits: 4 Toffolis (5 controls, uncomputed by measurement) |
+| `ladder_six_fermion_rotations` | 2 | Stated-not-derived | target2033/count2033.py fermion_sweep | 2 rotations per six-fermion term |
+| `ladder_givens_rotations` | 3 | Stated-not-derived | target2033/count2033.py givens | 3 rotations per complex Givens rotation (the 2028 slab's determinants are real: 2) |
+| `ladder_qft_per_sweep` | 2 | Stated-not-derived | target2033/count2033.py gauge_sweep | two Fourier transforms of the holonomy register per sweep, (b - 1)^2 Toffolis each |
+| `ladder_groups_per_slot` | 1 | Assumed | applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json | card MD1223-08-N (2026-12-23): one phasing group at a time. The 31 carries of a 32-string group fill the 32 ancillas with one synthesis qubit |
+| `ladder_rus_parallel` | 6 | Assumed | applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json | card MD1223-08-N (2026-12-23): the 6 weight-bit rotations of a group at once, on the synthesis ancilla and 5 idle arithmetic qubits |
+| `ladder_idle_arithmetic` | True | Assumed | applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json | card MD1223-08-N (2026-12-23): the column-charge register (8) and the weights (9) serve as synthesis and AND ancillas while they are idle. False leave ... |
+| `ladder_shots_first` | 40 | Stated-not-derived | app06: 2033 target Shots and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py, shots_omega.out | 'first result 40': omega to 6%, R to 12%. Card R4-ch09-N06 (2026-12-21): no derivation of the 40 is on record. A fit of omega to 40 sampled shots of E ... |
+| `ladder_shots_campaign` | (960, 480, 240, 220) | Stated-not-derived | app06: 2033 target; target2033/SUMMARY.md | both arms at two gauge couplings (960), g = 4 and 7 (480), one strong kick (240), g = 0 calibration (220). Card R4-ch09-N06 (2026-12-21): the split is ... |
+| `ladder_g_campaign` | (4.0, 7.0) | Stated-not-derived | app06: 2033 target Target observable | 'campaign: ... two gauge couplings, g = 4 and 7' |
+| `ladder_eps_omega_first` | 0.06 | Stated-not-derived | app06: 2033 target Target observable and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py | 'omega to 6%'. Card R4-ch09-N06 (2026-12-21): not reproduced. The computed precision at 40 shots is 1.9% to 4.1% (CH09_RECORD_CHECKS). The stated 6% i ... |
+| `ladder_eps_R_first` | 0.12 | Stated-not-derived | app06: 2033 target Target observable | 'R to 12%': R ~ omega^2, so twice the 6% on omega (CH9R-5, 2026-11-21; target2033/SUMMARY.md printed 11%) |
+
+#### 2028 record (1+1D Z3 domain wall): inputs (26)
 
 | name | value | provenance | source | note |
 |---|---|---|---|---|
@@ -114,9 +183,8 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `n_sgn_gs_prep` | 10 | Stated-not-derived | app06 algorithm requirements | 'ground-state preparation needs at least O(10) of them' (a floor under the lifted normalization 2Q = 96) |
 | `spatial_concurrency_2028` | 3 | Assumed | - | r25 R10, DERIVED HERE: three spatial-hop phasing groups per slot on mutually non-adjacent links (disjoint sites, commuting strings); 3 x 10 adders fit ... |
 | `L5_campaign_2028` | (2, 4) | Assumed | - | shot audit (r25): residual-mass scaling needs at least three L5 values; the 2028 campaign is L5 = 2, 3, 4 at the box's 1125 shots each |
-| `instance_2028` | inflow | Assumed | - | CH91120-B rev 2 (H. Lamm, 2026-11-20): the 2028 benchmark is the slab anomaly-inflow test; 'domain_wall' returns the retired 1+1D Z3 record |
 
-#### 2028 benchmark (1+1D Z3 domain wall): printed figures (23)
+#### 2028 record (1+1D Z3 domain wall): printed figures (23)
 
 | name | value | provenance | source | note |
 |---|---|---|---|---|
@@ -144,7 +212,7 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `lq_2028_stated` | 250 | Stated-not-derived | app06 2028 derivation and box | '250 = 192 + 16 + 42' (r25 R10) |
 | `depth_step_2028_stated` | (1100.0, 1300.0) | Stated-not-derived | app06 2028 derivation | 'a T-depth of 1.1-1.3e3' per step (1059.7-1318.7) |
 
-#### 2028 benchmark (1+1D Z3 domain wall): comparison records (3)
+#### 2028 record (1+1D Z3 domain wall): comparison records (3)
 
 | name | value | provenance | source | note |
 |---|---|---|---|---|
@@ -152,7 +220,7 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `hop_synthesis_legacy` | rus-slope | Cited | TRACKED_CHANGES.md 'RULING, R-HOP report-wide' (H. Lamm 2026-09-29) | RETIRED by r17 ruling (e): R-HOP's slope-only price, kept so the 2.0e5 record stays reproducible |
 | `c_be_1p1d_sq_stated` | 2200.0 | Stated-not-derived | app06 (r21) | RECORD (second-quantized pricing, r21 e): 'c_be ~ 2.2e3 T per query' (240 Toffolis + 25 rotations) |
 
-#### 2033 target (3D 2O overlap + Higgs): inputs (132)
+#### 2033 record (3D 2O overlap + Higgs): inputs (80)
 
 | name | value | provenance | source | note |
 |---|---|---|---|---|
@@ -236,60 +304,8 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `rate_t_window_2033` | (5.0, 20.0) | Assumed | - | classical study: the Kubo <(Delta N_CS)^2> is linear from 5a (slope over 5a-20a within 2% of 20a-80a at beta_L = 3); two times give the slope and its ... |
 | `rate_t_therm_2033` | 10.0 | Assumed | - | a quench from a product state, 10a of gauge evolution before the window; classical check (sph3d/quench.py): plaquette and kinetic energies settle in ~ ... |
 | `rate_counting_chis_2033` | (3.5, 6.0, 8.5) | Assumed | - | counting settings for <(Delta N)^2> ~ 0.02-0.09: chi^2 S/2 ~ 0.1-3; chi kappa <= 0.29 at g^2 = 8/3 |
-| `instance_2033` | ladder | Assumed | - | CH91120-B rev 2: the 2033 target is the gauged 3-4-5-0 ladder, conditional on the mirror gap; 'su2_higgs' returns the retired 3^3 SU(2)-Higgs record |
-| `phasing_chunk` | 32 | Stated-not-derived | app06: Per-system resource scaling | 'Hamming-weight phasing ... in groups of at most 32' (k - w(k) = 31 ancilla per group) |
-| `headline_toffoli_convention` | and | Cited | arxiv_1709_06648; ruling H. Lamm 2026-12-20 (R1) | the headline instances (inflow, ladder): every Toffoli is a temporary AND into a fresh, counted ancilla (HWP carries, the six-fermion ladder, the gaug ... |
-| `meas_layer_s` | 1e-05 | Assumed | arxiv_1905_09749; ruling H. Lamm 2026-12-20 | one reaction time per layer of mid-circuit measurements with Clifford feed-forward on the longest path; independent measurements in one layer count on ... |
-| `inflow_L` | 16 | Stated-not-derived | app06: 2028 benchmark Setup | 'antiperiodic ring of 16 sites' |
-| `inflow_W` | 4 | Stated-not-derived | app06: 2028 benchmark Setup | '4 open rows' |
-| `inflow_spinor` | 2 | Stated-not-derived | app06: Per-system resource scaling | 'The slab has n_c = 2 spinor components' |
-| `inflow_M` | 1.0 | Stated-not-derived | app06: eq. (Hslab) | 'M = r = 1' (arxiv_2312_04012 eq. (e1)) |
-| `inflow_r` | 1.0 | Stated-not-derived | app06: eq. (Hslab) | 'M = r = 1' |
-| `inflow_M_trivial` | -1.0 | Stated-not-derived | app06: Concrete instantiations | 'With a trivial bulk, M = -1' |
-| `inflow_field_rows` | (0, 1) | Stated-not-derived | app06: 2028 benchmark Setup | 'classical holonomy on rows 0--1' |
-| `inflow_ramp_shape` | sin2 | Stated-not-derived | app06: workflow | 'ramp theta to one flux quantum with a sin^2 profile' |
-| `inflow_n_sweeps` | 20 | Stated-not-derived | app06: workflow; verifyS/SUMMARY.md 'RECOMMENDED INSTANCE: 20 sweeps (not 16)' | 'over 20 Trotter sweeps of step Delta t = 0.25' |
-| `inflow_dt` | 0.25 | Stated-not-derived | app06: workflow | 'step Delta t = 0.25 in lattice units' |
-| `inflow_alternate` | True | Stated-not-derived | app06: Algorithm choice (e) | 'alternates the order of its five layers of commuting terms, which makes the sweeps second order' |
-| `inflow_merged_boundary` | True | Assumed | - | verifyS v6_count.py R1: the identical layers at the sweep boundaries (yo.yo and on.on, neither depends on theta) are applied once at twice the angle, ... |
-| `inflow_givens_rotations` | 2 | Stated-not-derived | verifyS v4.out sec. 4 | a real Givens rotation is 2 equal-angle Pauli rotations (256 Givens, 512 rotations) |
-| `inflow_frame_t` | 4 | Cited | estimates/ch08_baryogenesis.py frame rule; verifyS v4.out sec. 2 | frame changes: a pi/4 Givens (2 T) per site in and out per direction, 4 T per site per direction, 512 T per sweep on 64 sites |
-| `inflow_prep_rot_per_chain` | 16 | Stated-not-derived | verifyS v6_count.py prep() | 4 pi/8 twiddles of the 16-point stage + 12 antiperiodic phases pi x / 16, on 2 W chains |
-| `inflow_prep_t_per_chain` | 72 | Stated-not-derived | verifyS v6_count.py prep() | 32 F_2 x 2 T + exact twiddles (6) + the exact antiperiodic phases x = 4, 8, 12 (2) |
-| `inflow_groups_per_slot` | 2 | Assumed | - | verifyS v6.out D: two phasing groups of one layer at a time (62 adder ancilla) with 12 RUS ancilla; 202 LQ |
-| `inflow_rus_parallel` | 12 | Assumed | - | verifyS v6.out D: 12 repeat-until-success rotations in flight |
-| `inflow_eps_first` | 0.3 | Stated-not-derived | app06: 2028 benchmark Target observable | 'to 30% in the first result' |
-| `inflow_eps_campaign` | 0.1 | Stated-not-derived | app06: 2028 benchmark Target observable | '10% in the campaign' |
-| `inflow_common_flux` | 0.2 | Stated-not-derived | app06: Concrete instantiations | 'in a common field theta = 2 pi / 5' (a fifth of a flux quantum) |
-| `inflow_campaign_charges` | (3, 4, 5) | Stated-not-derived | app06: Concrete instantiations | 'species of charge 3 and 4 and a species of charge 5 and opposite chirality' |
-| `ladder_Lx` | 48 | Stated-not-derived | app06: 2033 target Setup | '48 x 4 sites' |
-| `ladder_Ly` | 4 | Stated-not-derived | app06: 2033 target Setup | 'four-leg ladder' |
-| `ladder_charges` | (3, 4, 5, 0) | Stated-not-derived | app06: Specific background | 'four spinless fermion flavors of charge 3, 4, 5 and 0' (NEWREF arXiv:2202.12355) |
-| `ladder_t1` | 1.0 | Cited | arxiv_2610_42103 | nearest-neighbour amplitude t1 e^{i pi/4} (units of t1) |
-| `ladder_t2` | 0.5 | Cited | arxiv_2610_42103 | 'the diagonal one +-t1/2' |
-| `ladder_velocity` | 2.0 | Stated-not-derived | target2033/SUMMARY.md 'edge velocity v = 2.00 t1' | free_spec.out gives 1.94 from the level spacing at 64 x 4; the count uses 2 |
-| `ladder_holonomy_qubits` | 8 | Stated-not-derived | app06: Per-system resource scaling | 'a Z_256 holonomy on N_theta = 8 qubits' |
-| `ladder_g` | 5.5 | Stated-not-derived | app06: workflow | 'ramps g from zero to about 5.5' |
-| `ladder_kick_units` | 2 | Stated-not-derived | app06: workflow | 'Each shot shifts E_w by two units' |
-| `ladder_periods` | 1.5 | Stated-not-derived | app06: workflow | 'evolves for up to 1.5 periods' |
-| `ladder_evolution_time` | 47.5 | Stated-not-derived | target2033/count_final.py | 1.5 periods of the chiral-count mode at e^2 = 0.0025 (omega = 0.20), in 1/t1 |
-| `ladder_e2` | 0.0025 | Stated-not-derived | target2033/count_final.py | the gauge coupling that sets the evolution time |
-| `ladder_dt` | 0.05 | Stated-not-derived | app06: Algorithm choice (e) | 'first-order sweeps at Delta t = 0.05/t1' |
-| `ladder_ramp_per_column` | 6.25 | Assumed | - | app06: Per-system resource scaling 'We assume a ramp time of 6.25 L/t1, which we have not emulated' (ramp time x level spacing = 78) |
-| `ladder_six_fermion_channels` | 2 | Cited | arxiv_2610_42103 eq. (Hint) | two six-fermion channels per bond of edge B, g1 = g2 = g |
-| `ladder_six_fermion_toffolis` | 4 | Stated-not-derived | target2033/count2033.py fermion_sweep | a rotation in a two-dimensional subspace of 6 qubits: 4 Toffolis (5 controls, uncomputed by measurement) |
-| `ladder_six_fermion_rotations` | 2 | Stated-not-derived | target2033/count2033.py fermion_sweep | 2 rotations per six-fermion term |
-| `ladder_givens_rotations` | 3 | Stated-not-derived | target2033/count2033.py givens | 3 rotations per complex Givens rotation (the 2028 slab's determinants are real: 2) |
-| `ladder_qft_per_sweep` | 2 | Stated-not-derived | target2033/count2033.py gauge_sweep | two Fourier transforms of the holonomy register per sweep, (b - 1)^2 Toffolis each |
-| `ladder_groups_per_slot` | 1 | Assumed | applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json | card MD1223-08-N (2026-12-23): one phasing group at a time. The 31 carries of a 32-string group fill the 32 ancillas with one synthesis qubit |
-| `ladder_rus_parallel` | 6 | Assumed | applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json | card MD1223-08-N (2026-12-23): the 6 weight-bit rotations of a group at once, on the synthesis ancilla and 5 idle arithmetic qubits |
-| `ladder_idle_arithmetic` | True | Assumed | applications/ch09_chiral_gauge/ladder_2033/layer_schedule.json | card MD1223-08-N (2026-12-23): the column-charge register (8) and the weights (9) serve as synthesis and AND ancillas while they are idle. False leave ... |
-| `ladder_shots_first` | 40 | Stated-not-derived | app06: 2033 target Shots and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py, shots_omega.out | 'first result 40': omega to 6%, R to 11%. Card R4-ch09-N06 (2026-12-21): no derivation of the 40 is on record. A fit of omega to 40 sampled shots of E ... |
-| `ladder_shots_campaign` | (960, 480, 240, 220) | Stated-not-derived | app06: 2033 target; target2033/SUMMARY.md | both arms at two gauge couplings (960), g = 4 and 7 (480), one strong kick (240), g = 0 calibration (220). Card R4-ch09-N06 (2026-12-21): the split is ... |
-| `ladder_g_campaign` | (4.0, 7.0) | Stated-not-derived | app06: 2033 target Target observable | 'campaign: ... two gauge couplings, g = 4 and 7' |
-| `ladder_eps_R_first` | 0.12 | Stated-not-derived | app06: 2033 target Target observable | 'R to 12%': R ~ omega^2, so twice the 6% on omega (CH9R-5, 2026-11-21; target2033/SUMMARY.md printed 11%) |
 
-#### 2033 target (3D 2O overlap + Higgs): printed figures (50)
+#### 2033 record (3D 2O overlap + Higgs): printed figures (50)
 
 | name | value | provenance | source | note |
 |---|---|---|---|---|
@@ -344,7 +360,7 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `wall_yr_campaign_stated` | (2.1, 2.7) | Stated-not-derived | app06 box and wall-time paragraph | CIRC1118-1 2026-11-18 (U_mul 3(d-1)): was (2.1, 2.8), 2.751 -> 2.748. rn_est v2 2026-11-14 (counting term counted, four-setting fit): was (1.7, 2.3). ... |
 | `campaign_over_horizon_stated` | (0.42, 0.55) | Stated-not-derived | app06 box | CIRC1118-1 2026-11-18: was (0.43, 0.55). rn_est v2 2026-11-14 (counting term counted, four-setting fit): was (0.34, 0.47). rn_est 2026-11-14: '0.34-0. ... |
 
-#### 2033 target (3D 2O overlap + Higgs): comparison records (40)
+#### 2033 record (3D 2O overlap + Higgs): comparison records (39)
 
 | name | value | provenance | source | note |
 |---|---|---|---|---|
@@ -387,7 +403,6 @@ Rows are grouped by instance and by role. *Inputs* are the fields the code does 
 | `wall_yr_condensate_scan_stated` | 0.36 | Stated-not-derived | RECORD (r24 box) | '0.36 yr for the ~50-point scan'; retired by r25 (e) |
 | `ncs_var_ratio_short` | 4 | Assumed | - | RECORD (shot audit, r25): under linear growth the 5a signal is half the 10a signal, so at the same absolute noise its relative variance is 4x. Replace ... |
 | `wall_yr_campaign_r25_stated` | (80, 133) | Stated-not-derived | RECORD (app06 before the 2026-10-05 method-test ruling) | '36-60 yr for 4-8 temperatures, 7-12x the 5-year horizon' (rate campaign; at 30%: '4.0-6.7 yr') |
-| `ladder_eps_omega_first` | 0.06 | Stated-not-derived | app06: 2033 target Target observable and applications/ch09_chiral_gauge/ladder_2033/shots_omega.py | 'omega to 6%'. Card R4-ch09-N06 (2026-12-21): not reproduced. The computed precision at 40 shots is 1.9% to 4.1% (CH09_RECORD_CHECKS). The stated 6% i ... |
 
 ## 4. How the numbers of the retired instances are built
 

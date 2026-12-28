@@ -21,7 +21,7 @@ OMP_NUM_THREADS=2 python -m pytest estimates/tests/test_ch04_hybrid_lqcd.py -q
 python applications/ch04_hybrid_lqcd/dump_assumptions.py   # the table of Section 3
 ```
 
-`--chapter ch04` recomputes the model and writes nothing. It prints the 116 assumptions with their provenance, then the four rows this chapter contributes to `resources.json`. For each era it prints the headline LQ and T beside the values the paper prints (with an `ok` flag at the 2% tolerance), followed by shots, wall time, the required $\epsilon_l$, the T-depth and factory exports, the primitive breakdown and the model's notes. The intermediates (135, 144 and 90 keys for 2028, 2033 and the co-design row) appear with `--intermediates`.
+`--chapter ch04` recomputes the model and writes nothing. It prints the 116 assumptions with their provenance, then the four rows this chapter contributes to `resources.json`. For each era it prints the headline LQ and T beside the values the paper prints (with an `ok` flag at the 2% tolerance), followed by shots, wall time, the required $\epsilon_l$, the T-depth and factory exports, the primitive breakdown and the model's notes. The intermediates (135, 146 and 90 keys for 2028, 2033 and the co-design row) appear with `--intermediates`.
 
 The tests need `numpy` and `scipy` for the dense cross-check of the spectrum and for the two linear programs that reproduce $d = 84$ and the $d_\mathrm{inv}$ law (the two LP scripts in `estimates/apply_log/`), and for the recomputations of the stored outputs of Section 4.4. In this repository the run gives 40 passed and 15 skipped. The skipped tests first check the model's numbers and then check that the chapter prints them. Here the model checks run and pass, and the test is reported as skipped when it reaches the first chapter-text check. Section 5 says which numbers are pinned in each layout.
 
@@ -149,8 +149,8 @@ Output of `python applications/ch04_hybrid_lqcd/dump_assumptions.py`:
 | `bc_n_cfg` | 5 | stated-not-derived | 2033 | app12 2033 target, Banks-Casher row | 5 configurations; gauge variance of nu ~ nu per config |
 | `eps_l_2033` | 1e-10 | stated-not-derived | 2033 | app12:154 | eps_l ~ 1e-10 |
 | `t_cap_2033` | 1000000000.0 | cited | 2033, codesign | DOE_RFI_2026 | app12:156: ~1e9 hard-op envelope |
-| `V_16x4` | 65536 | stated-not-derived | 2033 | app12:22 | '88 LQ at V=16^4' |
-| `V_128x4` | 268435456 | stated-not-derived | 2033 | app12:22 | '100 LQ at V=128^4' |
+| `V_16x4` | 65536 | stated-not-derived | 2033 | app12:22 | '87 LQ at V=16^4' |
+| `V_128x4` | 268435456 | stated-not-derived | 2033 | app12:22 | '99 LQ at V=128^4' |
 
 #### Co-design row (post-2033): Tr M^-1 on 24^3x48 (p_f here is the fault convention of every era)
 
@@ -241,11 +241,11 @@ where 3 is the depth of the AND tree. $F^* = N_T/D_T = 1.51$-$2.24 < 10$, so the
 | first result | 1 at 30% | $1.134\times10^4$-$4.040\times10^4$ | $2.416\times10^{12}$-$8.605\times10^{12}$ |
 | campaign | 3 at 20% | $7.657\times10^4$-$2.727\times10^5$ | $1.631\times10^{13}$-$5.808\times10^{13}$ |
 
-A Hadamard test of the same trace has mean $am\,c/2$ and would need $2.901\times10^6$-$3.675\times10^7$ shots for the first result, 256-910 times more.
+A Hadamard test of the same trace has mean $am\,c/2$ and would need $2.901\times10^6$-$3.675\times10^7$ shots for the first result, 256-910 times more. At 0.1 expected faults per shot, shots with a fault are 102-364 times as frequent as true successes (`faults_over_true_successes`), and if they count as successes the required rate is $0.2\,P/N_T = 2.58\times10^{-13}$ at the smallest $P$ (`eps_l_required_if_faults_count`, the $3\times10^{-13}$ the chapter prints, recorded on 2026-12-28).
 
 **Depth and walls (991-1004).** No link-loading circuit is compiled, so the T-depth is carried as a ratio, $D_T = N_T/F^*$. $F^* = 4$ for a unary-iteration load (`parallelism_2033`), the only load counted since 2026-11-19. A shot takes $\max(N_T\cdot1\,\mu\mathrm s,\ D_T\cdot10\,\mu\mathrm s) + t_0$ = 532.5 s, against 213.0 s at the baseline. The band runs from $c = 0.0979$ to $c = 0.0275$. The first result takes 69.9-249.0 d. The campaign takes 1.292-4.601 yr, which is 0.26-0.92x the five-year window. Three parallel unary-iteration subtrees on about 102 idle LQ would give $F^* = 12$ and restore the baseline, 0.517-1.841 yr. This layout is computed but not adopted in the 2033 target. At $c = 0.08$, before card R4-ch04-N10-F2, the fast ends were 85.5 d, 1.581 yr and 0.632 yr.
 
-**Banks-Casher row (1006-1022).** With $a^{-1} = 0.1973/0.15 = 1.315$ GeV, $\Sigma^{1/3} = 270$ MeV and 4 tastes, $P = 2\Lambda\,(4\,a^3\Sigma)/(\pi N_c)$. The modes per configuration are $\nu = P\cdot V_F = 27.1$ ($\Lambda = 0.15$) and 18.0 ($\Lambda = 0.10$), with $V_F = 24576$ per flavor. The shots are $(1-P)/\big(P\,(0.3^2 - 1/(5\nu))\big)$ over 5 configurations: $1.098\times10^4$-$1.725\times10^4$. The T per shot is the filter degree times one query: $430\times4.26\times10^5 = 1.832\times10^8$ to $640\times4.26\times10^5 = 2.726\times10^8$. The wall time is 58.2 d to 1.490 yr, and the required $\epsilon_l$ is $3.668\times10^{-10}$.
+**Banks-Casher row (1006-1022).** With $a^{-1} = 0.1973/0.15 = 1.315$ GeV, $\Sigma^{1/3} = 270$ MeV and 4 tastes, $P = 2\Lambda\,(4\,a^3\Sigma)/(\pi N_c)$. The modes per configuration are $\nu = P\cdot V_F = 27.1$ ($\Lambda = 0.15$) and 18.0 ($\Lambda = 0.10$), with $V_F = 24576$ per flavor. The shots are $(1-P)/\big(P\,(0.3^2 - 1/(5\nu))\big)$ over 5 configurations: $1.098\times10^4$-$1.725\times10^4$. The T per shot is the filter degree times one query: $430\times4.26\times10^5 = 1.832\times10^8$ to $640\times4.26\times10^5 = 2.726\times10^8$. The wall time is 58.2 to 136.1 d at $F^* = 4$ (58.2 d to 1.490 yr until 2026-11-19), and the required $\epsilon_l$ is $3.668\times10^{-10}$.
 
 ### 4.3 Co-design row: $24^3\times48$, $\kappa \approx 10^3$ (`_model_codesign`, lines 1128-1297)
 
@@ -312,7 +312,7 @@ Two sets of tests pin these numbers. The first runs in every layout:
 
 - `test_published_is_the_box_as_printed`: LQ and T of all three eras against `PUBLISHED`.
 - `test_instance_rows_carry_model_numbers`: the `resources.json` rows equal the model (19 LQ, QME route 35, degree 84, $3.1408\times10^5$ shots).
-- `test_2028_register_18_and_34`, `test_2028_per_query_t`, `test_2028_per_shot_range`: the register, the 74-138 T query, the 58 T phase, $1.115\times10^4$/$1.653\times10^4$ per shot, the 6.1/9.0 margins and the breakdown.
+- `test_2028_register_19_and_35`, `test_2028_per_query_t`, `test_2028_per_shot_range`: the register, the 74-138 T query, the 58 T phase, $1.115\times10^4$/$1.653\times10^4$ per shot, the 6.1/9.0 margins and the breakdown.
 - `test_2028_accuracy_statement`, `test_2028_rotations_and_synthesis_error`, `test_2028_rtol_tolerance_per_circuit`: tol, $d$, the 1%/1%/0.1% budget and $\varepsilon_\mathrm{rot}$.
 - `test_2028_shots_wall_time_and_eps_l`: $3.1\times10^5$ shots, $\epsilon_l \lesssim 6.1\times10^{-6}$, $3.5$-$5.2\times10^{9}$ T.
 - `test_2028_gauged_instance_does_not_fit`: the gauged 4^4 comparison.
@@ -327,10 +327,10 @@ The second set checks the model's numbers and then the chapter's printed strings
 
 - `test_2028_depth_and_factories`: the circuit's reaction depth 7455-8095, 75-81 ms, 6.5-7.1 h, $F^* = 1.5$-2.2.
 - `test_2033_register_addends`, `test_register_scales_as_log_V`: 84, 72, 87, 99.
-- `test_2033_per_shot_t`: $2.1\times10^8$, $\epsilon_l \lesssim 4.7\times10^{-10}$ and $3.7\times10^{-10}$.
+- `test_2033_per_shot_t`: $2.1\times10^8$, $\epsilon_l \lesssim 4.7\times10^{-10}$, $3.7\times10^{-10}$ and $3\times10^{-13}$.
 - `test_2033_p_readout_two_tiers`: $P$, $1.1$-$4.0\times10^4$ and $0.77$-$2.7\times10^5$ shots, $2.4$-$8.6\times10^{12}$ and $1.6$-$5.8\times10^{13}$ T.
 - `test_2033_depth_factories_and_walls`: 530 s, 70-249 d, 1.3-4.6 yr.
-- `test_2033_banks_casher_demonstration`: $1.8$-$2.7\times10^8$ T, $1.1$-$1.7\times10^4$ shots, 58 d-1.5 yr, and the 2x band on $P$ (29 d-3.0 yr).
+- `test_2033_banks_casher_demonstration`: $1.8$-$2.7\times10^8$ T, $1.1$-$1.7\times10^4$ shots, 58-136 d, and the 2x band on $P$ (29-272 d).
 - `test_codesign_24x48_instance`, `test_codesign_production_48x96_after_reduction`, `test_codesign_one_machine_campaign_horizon`: 91 LQ, $2.6\times10^{11}$, 2.6x, $5.0\times10^{12}$, ~50x, 2.9-11 days per shot, $7.8\times10^4$-$3.1\times10^5$ yr.
 
 ## 6. Circuit status
@@ -355,8 +355,8 @@ The 2028 count is therefore gate-level throughout, with assumptions stated per p
 - **The 2028 ancillas and Toffoli ladders are this model's compilation** of the structure arXiv:2407.13080 draws. The paper specifies no adder and no T-counts.
 - **The condensate $c$ sets the 2033 shot band.** The model carries the free value 0.0275 and the 0.098 computed on quenched links (Section 4.4), which replaced an estimate of 0.08 on 2026-12-22. A value on an $N_f = 2+1$ ensemble at $am = 0.04$ on $8^3\times16$ would pin it.
 - **What the 2033 result validates.** $P$ is compared with a classical evaluation of the same polynomial on the same configurations. Calling the result $\mathrm{Tr}\,M^{-1}$ itself would need $d_\mathrm{inv} \approx 700$ and 1.4x the per-shot T (`docs/OPEN_ITEMS.md`). Continuum and finite-volume effects are not addressed at this stage.
-- **The 2033 walls are depth-bound** at 530-2100 s per shot. The three-subtree layout ($F^* \approx 12$ on about 102 idle LQ) and one step of amplitude amplification are levers that are computed but not adopted. Amplitude amplification would make a $6.4\times10^8$-T shot at $\epsilon_l \approx 1.6\times10^{-10}$ (`test_2033_per_shot_t`, checked in the paper tree).
-- **The Banks-Casher inputs** ($\Sigma^{1/3} = 270$ MeV, 4 tastes, 5 configurations, filter degrees 430/640) come from a simplified-observable study that is no longer on disk. The filter degrees have no derivation on record (Section 4.4), and the quenched thin-link spectrum at $a = 0.15$ fm holds 109 to 229 modes below $\Lambda$ where the row assumes 18 to 27. In a 1.2 fm box $P$ is uncertain by about 2x, and the physics is in the $\epsilon$ regime; since the 2026-10-09 ruling that 2x is printed as a band on the row's shots and walls, 29 d-3.0 yr (`bc_p_uncertainty`, `bc_wall_band_yr`), and no ensemble value is sought.
+- **The 2033 walls are depth-bound** at 530 s per shot ($F^* = 4$, the unary-iteration load. Until 2026-11-19 the band was 530-2100 s at $F^* = 1$-4). The three-subtree layout ($F^* \approx 12$ on about 102 idle LQ) and one step of amplitude amplification are levers that are computed but not adopted. Amplitude amplification would make a $6.4\times10^8$-T shot at $\epsilon_l \approx 1.6\times10^{-10}$ (`test_2033_per_shot_t`, checked in the paper tree).
+- **The Banks-Casher inputs** ($\Sigma^{1/3} = 270$ MeV, 4 tastes, 5 configurations, filter degrees 430/640) come from a simplified-observable study that is no longer on disk. The filter degrees have no derivation on record (Section 4.4), and the quenched thin-link spectrum at $a = 0.15$ fm holds 109 to 229 modes below $\Lambda$ where the row assumes 18 to 27. In a 1.2 fm box $P$ is uncertain by about 2x, and the physics is in the $\epsilon$ regime; since the 2026-10-09 ruling that 2x is printed as a band on the row's shots and walls, 29-272 d (`bc_p_uncertainty`, `bc_wall_band_days`), and no ensemble value is sought.
 - **The post-2033 row is priced at $D V\log_2 V$** with the 2033 block encoding. If link loading needs the extra factor $D$, the cost is $D^2 V\log_2 V$ instead.
 - **The disconnected HVP needs far more shots than the row prices.** The $10^4$ shots per configuration price $\mathrm{Tr}\,M^{-1}$ and are a lower bound for the HVP. Noise-matched loops need $0.75$-$3.0\times10^{12}$ per configuration at $24^3\times48$ for a site variance between 2 and 1/2 (`hvp_site_variance_band`, printed as a band since the 2026-10-09 ruling; the central $1.5\times10^{12}$ is at variance 1), and no coherent variance-reducing estimator is costed.
 - **The co-design campaign does not fit the horizon on one machine** even after the 2.6x reduction: $7.8\times10^4$-$3.1\times10^5$ yr. QME would cut the calls 100x, but each circuit would then be 100x deeper.
