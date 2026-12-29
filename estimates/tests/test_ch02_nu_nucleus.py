@@ -906,9 +906,12 @@ def test_text_tally_table_and_step(a, r33, tex):
         # R7-ch02-07 (2026-12-25): was 'With these couplings ..., the exact bias, scaled as $\Delta\tau^2$, then stays within the
         # allowance in eighteen cases' and 'below nearly every exact value.' The exact cases with one proton have S = 1, the
         # 12C strength is 0.185, a factor 5.4 (tested below)
-        (rf"With the smeared contacts and $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$, the exact error of {WORDS[i['step_exact_cases']]} smaller systems, "
-         rf"scaled as $\Delta\tau^2$, then stays within this limit (Fig.~\ref{{fig:nu_c12}}(c)), fifteen with $A\le4$ and three dense eight-site lattices with $A=6$ to "
-         rf"{i['step_exact_nucleons'][1]}. The estimate for $^{{12}}$C from fixed-node inputs is {i['step_bias_c12_estimate'][0]:.4f} "
+        # MD1229-02 (2026-12-29): the reason for the exact cases is stated, was 'With the smeared contacts and ..., the exact
+        # error of eighteen smaller systems, scaled as $\Delta\tau^2$, then stays within this limit (Fig. (c)), fifteen with ...'
+        (rf"The step cannot be tested on $^{{12}}$C itself, so we test it on the {WORDS[i['step_exact_cases']]} smaller systems we can solve exactly, "
+         rf"fifteen with $A\le4$ and three dense eight-site lattices with $A=6$ to {i['step_exact_nucleons'][1]}. "
+         rf"With the smeared contacts and $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$, their error, scaled as $\Delta\tau^2$, "
+         rf"stays within this limit (Fig.~\ref{{fig:nu_c12}}(c)). The estimate for $^{{12}}$C from fixed-node inputs is {i['step_bias_c12_estimate'][0]:.4f} "
          rf"({i['step_bias_c12_estimate'][1]:.4f} unfavorable), below nearly every exact value in part because its signal is five times smaller. "
          rf"We thus use this step (${i['step_input'][1]}$--${i['step_input'][2]}$)."),
         # MD1223-98-1 (2026-12-25): was 'For $^{12}$C the elastic form factor is not computed, so the size of the
