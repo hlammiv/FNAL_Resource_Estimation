@@ -296,8 +296,9 @@ def checkout():
 
 
 def test_validator_rules_for_an_attempt(checkout, tmp_path):
-    """The rules the schema proposal adds to QAC's validator, on a copy of the 8x8 record."""
-    slug, rid = "scalar-bubble-8x8-lamm-2026", "vendor-tables-2026-12"
+    """The rules the schema proposal adds to QAC's validator, on a copy of the one record that holds an attempt
+    (the 6x6 bubble's QLX run; until the records were cut to one per chapter it was the 8x8 record)."""
+    slug, rid = "scalar-bubble-6x6-lamm-2026", "qlx-2026-12"
     claims = tree_without_circuits(I.BY_SLUG[slug], tmp_path)
     record = claims / slug / "estimates" / f"attempt-{rid}.yaml"
     directory = claims / slug / "reproductions" / rid
