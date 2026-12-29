@@ -896,7 +896,8 @@ def test_text_tally_table_and_step(a, r33, tex):
         # allowance holds at every time up to 0.2 (tau_max of the study) and is a third of the tolerance (tested above)
         # R7-ch02-06 (2026-12-25): was 'Only the insertions are controlled ..., so the ground-state phase and its shift cancel in
         # the circuit, and the energy is not needed.' The filter is centered on the energy, so the last clause was wrong
-        (r"We allow the product formula a bias of a third of the $\pm0.02$ tolerance in $C$ at every time. "
+        # Henry 2026-12-29 (main_draft note 'What does this mean?'): was 'We allow the product formula a bias of a third of the'
+        (r"We require a Trotter step whose systematic error is at most a third of the $\pm0.02$ tolerance in $C$ at every time. "
          r"Unlike in 2028, the Hadamard qubit controls only the insertions, and the filter prepares the eigenstate of the step, "
          r"so the phase $e^{iE_0\tau}$ of Eq.~\eqref{eq:nu_correlator} and its product-formula shift cancel in the circuit."),
         # R6-ch02-03 (2026-12-25): was '... at $\Delta\tau=0.004$ in eighteen cases with $A=3$ to 10, without growth in $A$, and a
@@ -905,8 +906,8 @@ def test_text_tally_table_and_step(a, r33, tex):
         # R7-ch02-07 (2026-12-25): was 'With these couplings ..., the exact bias, scaled as $\Delta\tau^2$, then stays within the
         # allowance in eighteen cases' and 'below nearly every exact value.' The exact cases with one proton have S = 1, the
         # 12C strength is 0.185, a factor 5.4 (tested below)
-        (rf"With the smeared contacts and $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$, the exact bias of {WORDS[i['step_exact_cases']]} smaller systems, "
-         rf"scaled as $\Delta\tau^2$, then stays within the allowance (Fig.~\ref{{fig:nu_c12}}(c)), fifteen with $A\le4$ and three dense eight-site lattices with $A=6$ to "
+        (rf"With the smeared contacts and $\Delta\tau={i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$, the exact error of {WORDS[i['step_exact_cases']]} smaller systems, "
+         rf"scaled as $\Delta\tau^2$, then stays within this limit (Fig.~\ref{{fig:nu_c12}}(c)), fifteen with $A\le4$ and three dense eight-site lattices with $A=6$ to "
          rf"{i['step_exact_nucleons'][1]}. The estimate for $^{{12}}$C from fixed-node inputs is {i['step_bias_c12_estimate'][0]:.4f} "
          rf"({i['step_bias_c12_estimate'][1]:.4f} unfavorable), below nearly every exact value in part because its signal is five times smaller. "
          rf"We thus use this step (${i['step_input'][1]}$--${i['step_input'][2]}$)."),
@@ -952,9 +953,9 @@ def test_text_model_and_comparison(a, r33, tex):
     assert (q_units.numerator, q_units.denominator) == (3, 4)
     for s in (
         r"\item Measure the same components for a $^{12}$C charge correlator on an $8^3$ lattice, with a first result at $\tau=0.10\,\mathrm{MeV}^{-1}$ and a three-time campaign, both to $\pm0.02$ (2033 target).",   # MD1223-97-1 (2026-12-25): was the fully mobile triton on $6^3$. R6-ch02-02 (2026-12-25): was 'to $\pm0.05$ and a three-time campaign at $\pm0.02$ (2033 target).'
-        # R11-ch02-02 (2026-12-29): the sentence moved after the 2033 target, was 'the two longest circuits need ... T. These are ... times the counts below.'
-        (rf"give ${sci(i28['study_T_per_shot'], 2).replace('{4}', '4')}$ and ${sci(i['study_T_per_shot'])}$ T for the two longest circuits. These are "
-         rf"{i28['study_over_report']:.1f} and {i['study_over_report']:.1f} times the counts above."),   # MD1223-97-2 (2026-12-25): was '$6.91\times10^4$ and $7.23\times10^{8}$ T. These are 2.5 and 3.5 times'. MD1223-98-1: was '$4.0\times10^{7}$' and '1.6 times'
+        # prose pin retired 2026-12-29 (Henry: 'remove the numbers'): the sentence with the study's coherent counts
+        # ('... give $6.91\times10^4$ and $3.2\times10^{7}$ T for the two longest circuits. These are 2.5 and 1.5 times the
+        # counts above.') is cut from the chapter. The counts stay pinned on the model (study_T_per_shot, study_over_report)
         # R7-ch02-10 (2026-12-25): was 'nine position qubits per nucleon, 108 in all, where ...'
         rf"Each nucleon has nine position qubits, {i['position_qubits']} in all, where the occupation encoding would need {i['occupation_encoding_qubits']:,}.",
         rf"$a={m.A_FM}\,$fm and $t={k['t']}\,$MeV",
