@@ -1799,7 +1799,7 @@ def test_referee_text_corrections(a, tex):
     # M2: the priced 2033 readout is the bare SD element; one rate fixes one combination
     assert "for all six operator categories (dipole primary)" not in tex
     assert "Since one conversion rate on one target fixes one combination of the coefficients," in tex
-    assert "monopole categories validated classically" in tex   # R5-ch03-K02 (2026-12-23): was spin-independent categories
+    assert "monopole categories checked classically" in tex   # MD1229-04 (2026-12-29): was 'validated classically'   # R5-ch03-K02 (2026-12-23): was spin-independent categories
     # G5: no 0nubb spread transferred to Mu2e; the 3^4 range is not a realized gain
     assert "degraded by a factor $2$--$3$ by NME uncertainty alone" not in tex
     assert "is equivalent to a factor $3^{4}" not in tex and "more leverage than any feasible" not in tex
@@ -1811,7 +1811,7 @@ def test_referee_text_corrections(a, tex):
     assert "on $\\mathrm{CR}(\\mu^-\\to e^-,{}^{27}\\mathrm{Al})$; $5\\%$" not in tex
     # style pass 2026-10-08 (rules 9, 10): box rows carry no scope disclaimers or "not derived" tags; the
     # five-category assumption is stated once in the 2028 prose
-    assert "Target observable & spin-dependent proxy $\\sum_p o(q)\\,\\sigma_z$ to $5\\%$ (statistical)" in tex   # re-pinned 2026-11-12 (batch 6): 'element' -> 'proxy sum_p o(q) sigma_z', '(statistical)' added
+    assert "Target observable & spin-dependent proxy $\\sum_p o(q)\\,\\sigma_z$ to $5\\%$, monopole categories checked classically" in tex   # MD1229-04 (2026-12-29): "(statistical);" removed   # re-pinned 2026-11-12 (batch 6): 'element' -> 'proxy sum_p o(q) sigma_z', '(statistical)' added
     # re-pinned 2026-11-14 (RN-P1-01 / 7Li): the five non-dipole responses are null tests on 4He and are
     # measured on 7Li; their string counts are derived (li7_2028, gamma_max 52)
     assert "on $^4$He (dipole) at $\\epsilon\\sim 0.1$--$0.3$ and on $^7$Li (all six) at $\\epsilon=0.3$" in tex

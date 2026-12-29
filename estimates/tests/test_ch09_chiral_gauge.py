@@ -741,7 +741,7 @@ def test_text_2028_prose(tex, i28):
         r"$M=r=1$, on a ring of $L$ sites",
         r"The reduction to $4\times 16$ sites",   # R11-ch09-01 (2026-12-29): the form of the 2028 benchmark's title, was '$16\times 4$'
 
-        r"Verify anomaly inflow in real time on a $4\times 16$ Wilson slab",
+        r"Check anomaly inflow in real time on a $4\times 16$ Wilson slab",   # MD1229-V03 (2026-12-29): was "Verify"
     ])
 
 

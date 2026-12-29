@@ -935,7 +935,7 @@ def test_text_tally_table_and_step(a, r33, tex):
          r"There the tolerance is from a sixth to two thirds of the signal."),
         # MD1223-98-1 (2026-12-25): was 'All three are estimates or extrapolations, and they set the filter, which is $60\%$ of the shot.'
         rf"All three are estimates for $^{{12}}$C, and they set the filter, which is ${100 * i['share_filter']:.0f}\%$ of the shot.",
-        r"\item Validation and volume. The $^{12}$C strength is a fixed-node estimate.",   # R7-ch02-10 (2026-12-25): was "No exact $^{12}$C correlator exists on $8^3$, and its strength is ...", a repeat of the baseline.   # was 'and its elastic part is not computed'
+        r"\item Checks and volume. The $^{12}$C strength is a fixed-node estimate.",   # MD1229-V01 (2026-12-29): was "Validation and volume."   # R7-ch02-10 (2026-12-25): was "No exact $^{12}$C correlator exists on $8^3$, and its strength is ...", a repeat of the baseline.   # was 'and its elastic part is not computed'
     ):
         assert s in tex, s
     assert 0.02 == m.CAMPAIGN_TOLERANCE and r"the $\pm0.02$ tolerance" in tex
