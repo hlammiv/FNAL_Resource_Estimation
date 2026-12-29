@@ -602,7 +602,8 @@ def test_register_scales_as_log_V():
     # and the sentence says so (was 'costs 84 LQ on the coarse')
     assert I33["lq_eq"] == 84 == m.register_M(8 ** 3 * 16, 4, 3, 12, 50)
     assert I33["lq_16x4"] == m.register_M(16 ** 4, 4, 3, 12, 50) and I33["lq_128x4"] == m.register_M(128 ** 4, 4, 3, 12, 50)
-    assert ("costs 84 LQ before the link-load workspace on the coarse" in TEX
+    # R11-ch04-01 (2026-12-29): the sentence moved to the register paragraph, was 'costs 84 LQ before the link-load workspace on the coarse'
+    assert ("costs 84 LQ on the coarse $V{=}8^3{\\times}16$ ensemble, before the workspace that loads the link variables," in TEX
             and "costs 87 LQ at $V{=}16^4$ and 99 LQ" in TEX)
 
 

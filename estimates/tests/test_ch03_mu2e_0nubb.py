@@ -721,7 +721,8 @@ def test_dipole_factor_as_printed(tex):
     # style pass 2026-10-08: retired, the sentence was cut (rule 1/2); the value stays pinned on the model
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "with $\\lambda=7.79$"
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "is $18$--$33$" (the low end of the factor; the $33$ stays pinned)
-    for frag in ("it is the identity plus $\\Gamma=24$ Pauli strings on the $0s$, $0p$, $1s0d$ space",
+    # R11-ch03-02 (2026-12-29): the dipole's definition moved to its first use, was 'it is the identity plus'
+    for frag in ("the dipole is the identity plus $\\Gamma=24$ Pauli strings on the $0s$, $0p$, $1s0d$ space",
                  "We count shots at the largest $(\\lambda/|\\langle\\hat{\\mathcal{O}}\\rangle|)^2$ of that range, $33$",
                  # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "$3.3\\times 10^{3}$ shots per operator"
                  "Campaign & $2.0\\times 10^{4}$ Hadamard-test shots",   # the six-category total, now box only   # re-pinned 2026-12-24 (markup card): the row is 'Campaign', was 'Shots'
@@ -1640,14 +1641,15 @@ def test_insertion_share_and_moru_wording(a, tex):
         assert "same factor of two in Eq." not in tex and "each register spans" not in tex
         assert "register asymmetry" not in tex
         # R15 ruling 3: Mo/Ru classification and register
-        assert "thus make it a co-design target" in tex     # R16; R2-nuclear-3 2026-11-15 rewording (was "The pair is a co-design target")
+        assert "thus make it a co-design target, at $51$--$100$ times the 2033 target" in tex     # R16; R2-nuclear-3 2026-11-15 rewording (was "The pair is a co-design target")
         assert "near-miss cross-check" not in tex and "near-miss pairs" not in tex
         # re-pinned 2026-11-13: 48Ca/Ti joins the co-design row; Mo/Ru carries the measured-gap band
         # MD1117-7 2026-11-17: the box's co-design and reach-target rows ('$^{48}$Ca/Ti: $\\times 15$--$64$', '$^{76}$Ge/Se,
         # $^{82}$Se/Kr: $\\times 9.9$--$41$', '$^{100}$Mo/Ru: $\\times 51$--$100$ ...') became one row pointing to Table 3.1;
         # tex checks retired, the multiples stay pinned on the model (printed() above) and in the survey-table test
         # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): the 'Above the 2033 target' box row
-        assert "measured $0^+$ gaps of $0.70$ and $1.13$ MeV~\\cite{ENSDF} put it at $51$--$100$ times" in tex
+        # R11-ch03-02 (2026-12-29): the gaps and the factor moved from the Objectives to the 100Mo instance, was 'measured $0^+$ gaps of $0.70$ and $1.13$ MeV~\\cite{ENSDF} put it at $51$--$100$ times'
+        assert "Its small measured $0^+$ gaps of $0.70$ and $1.13$ MeV~\\cite{ENSDF} thus make it a co-design target" in tex
         assert "co-design target at every plausible spectral gap" not in tex and "$\\times 880$" not in tex
 
 

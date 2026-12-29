@@ -235,8 +235,9 @@ def test_hard_operations_bullet(era, target, lo_end, count, fmt):
 
 def test_co_design_band_in_bullet():
     # re-pinned 2026-12-23 (markup card): its own sentence, was ', and two of those (...) reach the co-design band, only at their upper ends'
-    assert ("Two of those (Chs.~\\ref{ch:collider} and~\\ref{ch:baryogenesis}) reach the "
-            "co-design band only at their upper ends.") in top_line()
+    # R11-ch01-05 (2026-12-29): 'co-design target' is the defined term, was 'reach the co-design band only at their upper ends.'
+    assert ("Two of those (Chs.~\\ref{ch:collider} and~\\ref{ch:baryogenesis}) are "
+            "co-design targets only at their upper ends.") in top_line()
     assert [ch for ch in DIGITAL if over(ch, "2033") >= 10] == [6, 8]   # card R4-ch07-S06 (2026-12-22): Ch. 7 with phasing groups is 4.7x (was [6, 7, 8])   # CH91121: Ch. 9 left (0.93x); RV1118-8b-mark: Ch. 8 at 13x   # staggered ruling 2026-11-13: Ch. 5 on 2^3 is 2.5-9.4x (was [5, 6, 7, 9])
     assert over(6, "2033", 0) < 10 <= over(6, "2033", 1)      # "Ch. 6 at its upper end"
     assert over(8, "2033", 0) < 10 <= over(8, "2033", 1)      # RV1118-8b-mark: "Chs. 6 and 8 only at their upper ends"

@@ -1540,7 +1540,8 @@ PHRASES = [
     r"${\gtrsim}\,4.7$--$23\times$ the shots",   # re-pinned 2026-12-24 (markup card): was "${\gtrsim}\,4.7\times$ the shots if bin occupation equals signal share, ${\gtrsim}\,23\times$ at the variance bound"
     r"the pair meets again after $0.4$ fm/$c$, before the $0.7$--$1$ fm/$c$ formation time",
     r"\mathcal{N}_h(P_h)\,\bar\psi_q(0)\,W_0^\dagger",
-    r"matching in large-momentum effective theory (LaMET)~\cite{Ji_LaMET} has no established range of control for it",   # re-pinned 2026-11-09 (referee cards)
+    r"matching in LaMET~\cite{Ji_LaMET} has no established range of control for it",   # R11-ch06-01 (2026-12-29): LaMET is spelled out in the overview figure caption, was 'matching in large-momentum effective theory (LaMET)~\cite{Ji_LaMET}'
+    r"while large-momentum effective theory (LaMET) uses an equal-time separation",   # re-pinned 2026-11-09 (referee cards)
     r"the logarithmic slope of $P_s$ is $0.85\times$ that of $|W|^2$ for SU(3) and $0.69\times$ for SU(2)",   # R5-ch06 (2026-12-23): was "$0.85$ for SU(3) and $0.69$ for SU(2) of that of $|W|^2$"; card R4-ch06-N11 (2026-12-21): was 0.96
     r"\Gamma=\frac{2|\mathrm{Im}\,V|\,N_c^2}{N_c^2-1}",   # re-pinned 2026-12-23 (markup card): displayed, was inline '$\Gamma=2|\mathrm{Im}\,V|N_c^2/(N_c^2-1)$'
     # R1
@@ -1596,7 +1597,7 @@ PHRASES = [
     # r25 (R1, R2, R4, R7, R10)
     r"baryon-number conservation pairs baryons, while a strange baryon can balance a kaon's strangeness",   # RN-P2-07 2026-11-14
     # q1 (2026-10-05, rulings A/B): quench-prepared media, E-rho-OQ dropped
-    r"$\Sigma(72\!\times\!3)$ for $2{+}1$D SU(3), $\Sigma(216\!\times\!3)$ for the static dipole and $2O$~\cite{arxiv_2312_10285} for SU(2) dipoles",   # re-pinned 2026-11-09 (referee cards): the 5% truncation-accuracy claim was dropped
+    r"the $216$-element subgroup $\Sigma(72\!\times\!3)$ for $2{+}1$D SU(3), the larger $\Sigma(216\!\times\!3)$ for the static dipole and the binary octahedral group $2O$~\cite{arxiv_2312_10285} for SU(2) dipoles",   # re-pinned 2026-11-09 (referee cards): the 5% truncation-accuracy claim was dropped
     r"subgroup difference $5\%$ assumed at $\Sigma(72{\times}3)$",   # re-pinned 2026-11-09 (referee cards): the 5% now sits in the Systematics box row as an assumption
     r"Static dipole $\mathrm{Im}\,V$ & $\Sigma(216{\times}3)$ $H_I$ $3^3$: $995$ LQ, $4.7\times 10^{9}$--$1.3\times 10^{10}$ T, $292$ shots, $22$--$38$ d \\",   # card R4-ch06-N11 (2026-12-21): was 653 shots, 50--86 d   # MD1117-21 2026-11-17: was 'First: $\mathrm{Im}\,V$, one temperature & static dipole, ...';   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged
     r"Light-like dipole $\hat q$ & $2O$ $3{\times}3{\times}5$: $912$ LQ, $1.1$--$3.0\times 10^{8}$ T, $405$ shots, $0.7$--$1.2$ d \\",   # 2026-12-20: was 1.4--4.0e8 T, 0.9--1.6 d   # MD1117-21 2026-11-17: was 'First: $\hat q$, one temperature & light-like, ...';

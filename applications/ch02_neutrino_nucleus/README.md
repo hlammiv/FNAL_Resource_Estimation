@@ -611,7 +611,7 @@ The function also exports quantities the chapter does not print:
 None of these enter `resources.json` beyond the register and T band.
 
 Since the 2026-10-12 ruling the benchmarks and the 12C row use the same report-wide randomized convention. The chapter
-quotes the study's coherent counts in the sentence after Eq. (nu_synthesis).
+quotes the study's coherent counts in the sensitivity paragraph after the 2033 target.
 
 ## 5. What the paper prints
 

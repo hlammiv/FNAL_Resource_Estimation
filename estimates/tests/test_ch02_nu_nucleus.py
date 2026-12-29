@@ -952,13 +952,15 @@ def test_text_model_and_comparison(a, r33, tex):
     assert (q_units.numerator, q_units.denominator) == (3, 4)
     for s in (
         r"\item Measure the same components for a $^{12}$C charge correlator on an $8^3$ lattice, with a first result at $\tau=0.10\,\mathrm{MeV}^{-1}$ and a three-time campaign, both to $\pm0.02$ (2033 target).",   # MD1223-97-1 (2026-12-25): was the fully mobile triton on $6^3$. R6-ch02-02 (2026-12-25): was 'to $\pm0.05$ and a three-time campaign at $\pm0.02$ (2033 target).'
-        (rf"the two longest circuits need ${sci(i28['study_T_per_shot'], 2).replace('{4}', '4')}$ and ${sci(i['study_T_per_shot'])}$ T. These are "
-         rf"{i28['study_over_report']:.1f} and {i['study_over_report']:.1f} times the counts below."),   # MD1223-97-2 (2026-12-25): was '$6.91\times10^4$ and $7.23\times10^{8}$ T. These are 2.5 and 3.5 times'. MD1223-98-1: was '$4.0\times10^{7}$' and '1.6 times'
+        # R11-ch02-02 (2026-12-29): the sentence moved after the 2033 target, was 'the two longest circuits need ... T. These are ... times the counts below.'
+        (rf"give ${sci(i28['study_T_per_shot'], 2).replace('{4}', '4')}$ and ${sci(i['study_T_per_shot'])}$ T for the two longest circuits. These are "
+         rf"{i28['study_over_report']:.1f} and {i['study_over_report']:.1f} times the counts above."),   # MD1223-97-2 (2026-12-25): was '$6.91\times10^4$ and $7.23\times10^{8}$ T. These are 2.5 and 3.5 times'. MD1223-98-1: was '$4.0\times10^{7}$' and '1.6 times'
         # R7-ch02-10 (2026-12-25): was 'nine position qubits per nucleon, 108 in all, where ...'
         rf"Each nucleon has nine position qubits, {i['position_qubits']} in all, where the occupation encoding would need {i['occupation_encoding_qubits']:,}.",
         rf"$a={m.A_FM}\,$fm and $t={k['t']}\,$MeV",
         rf"with density $\rho$, $c_2={k['c2']}\,$MeV, $c_3={k['c3']}\,$MeV, $s={k['s']}$, and $s_3={k['s3']}$",
-        (rf"The fixed-node~\cite{{arxiv_cond-mat_9412037}} energy is ${i['c12_energy_mev']:.1f}({10 * i['c12_energy_error_mev']:.0f})\,$MeV, "
+        # R11-ch02-01 (2026-12-29): the cite moved to the first use, was 'The fixed-node~\cite{arxiv_cond-mat_9412037} energy is'
+        (rf"The fixed-node energy is ${i['c12_energy_mev']:.1f}({10 * i['c12_energy_error_mev']:.0f})\,$MeV, "
          rf"${i['c12_below_three_he4_mev']:.1f}({10 * i['c12_energy_error_mev']:.0f})\,$MeV below three $^4$He"),
         # MD1223-97-7 (2026-12-25): pinned since the chapter prints 1.6. Was not pinned, the chapter printed 1.7
         rf"Alas, $^8$Be is bound by ${i['be8_bound_against_two_he4_mev']:.1f}\,$MeV against two $^4$He, while nature has it unbound.",
@@ -971,7 +973,8 @@ def test_text_model_and_comparison(a, r33, tex):
         # R6-ch02-09 rev 2 (2026-12-25): was 'so the 2033 circuits are verified on $^3$H and $^4$He'
         # R7-ch02-08 (2026-12-25): was '... energy and static strength.' and 'Cross-checks & fixed-node Monte Carlo energy and static
         # strength of $^{12}$C; the same circuits with $A\le4$ against exact results\\'. No cross-check is in the campaign count
-        r"No exact correlator exists for $^{12}$C on $8^3$. Its classical references are the fixed-node Monte Carlo energy and static strength, and exact correlators for $A\le4$ with the same Hamiltonian.",
+        # R11-ch02-01 (2026-12-29): fixed-node glossed at first use, was '... are the fixed-node Monte Carlo energy and static strength, and exact correlators for $A\le4$ with the same Hamiltonian.'
+        r"No exact correlator exists for $^{12}$C on $8^3$. Its classical references are exact correlators for $A\le4$ with the same Hamiltonian and the fixed-node Monte Carlo~\cite{arxiv_cond-mat_9412037} energy and static strength, approximate because the nodes come from a trial wave function.",
         r"Cross-checks & energy and static strength of $^{12}$C against fixed-node Monte Carlo; the same circuits with $A\le4$ against exact results; none is counted\\",
         # MD1223-98-1 (2026-12-25): pinned since the chapter prints D_T and N_T / D_T. Was not pinned: the chapter printed
         # '$D_T=2.1\times10^{6}$ and $F^*=12$', which were D_T + D_M and N_T over that sum (test_c12_depth)

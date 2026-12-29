@@ -739,7 +739,8 @@ def test_text_2028_prose(tex, i28):
         rf"at $\Delta t=0.30$ the trivial control already shows a spurious change of ${r(i28['dN_trivial_dt030'][0], 2)}$--"
         rf"${r(i28['dN_trivial_dt030'][1], 2)}$",
         r"$M=r=1$, on a ring of $L$ sites",
-        r"The reduction to $16\times 4$ sites",
+        r"The reduction to $4\times 16$ sites",   # R11-ch09-01 (2026-12-29): the form of the 2028 benchmark's title, was '$16\times 4$'
+
         r"Verify anomaly inflow in real time on a $4\times 16$ Wilson slab",
     ])
 
