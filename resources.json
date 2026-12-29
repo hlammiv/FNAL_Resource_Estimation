@@ -97,7 +97,7 @@
     1951991375.5772872
    ],
    "codesign": false,
-   "src": "Register: '63-77' (app11 2033 target, Logical qubits), the counted register since card R4-ch03-N08-F (2026-12-22). It was '74-174'. Before: app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', '1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, '<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8). RV1118-3d (2026-11-18): 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9)",
+   "src": "Register: '63-77' (app11 2033 target, Logical qubits), the counted register since card R4-ch03-N08-F (2026-12-22). It was '74-174'. Before: app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', '1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, '<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8). RV1118-3d (2026-11-18): 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9). Since 2026-12-21 the model gives 9.554e8-1.952e9, the same print",
    "fits": false,
    "multiple": [
     0.9554464948490883,
@@ -118,7 +118,7 @@
     64245683709.03178
    ],
    "codesign": false,
-   "src": "Register: '63-77' (app11 2033 target, Logical qubits), the counted register since card R4-ch03-N08-F (2026-12-22). It was '74-174'. Before: app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', '1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, '<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8). RV1118-3d (2026-11-18): 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9)",
+   "src": "Register: '63-77' (app11 2033 target, Logical qubits), the counted register since card R4-ch03-N08-F (2026-12-22). It was '74-174'. Before: app11:2033 box lines 208-209 ('<= 250 (24 system + 50-150 ancilla)', '1.1e8-4.4e8 T, prep + insertion'); LQ is the printed component sum, '<= 250' being the envelope. R15: model 1.054e8-4.404e8 with the derived one-query insertion (1.092e8-4.771e8 in R14 with the scaled stated insertion). 2026-11-13 string-count Trotter step: 1.118e9-4.657e9 (was 1.1e8-4.4e8). RV1118-3d (2026-11-18): 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9, box '9.6e8-2.0e9' (was 1.1e9-4.7e9). Since 2026-12-21 the model gives 9.554e8-1.952e9, the same print",
    "fits": false,
    "multiple": [
     15.462124429473848,
@@ -248,15 +248,15 @@
    "era": "2033",
    "label": "Tr M^-1, SU(3) staggered V=8^3x16, kappa~1e2 (success-probability readout)",
    "lq": [
-    84,
-    84
+    186,
+    186
    ],
    "t": [
     212992000.0,
     212992000.0
    ],
    "codesign": false,
-   "src": "app12 1000-LQ box: 'Logical qubits 84' (13 site + 4 column index + 4 color + 12 QPE + 50 ancilla + 1 repeat-until-success ancilla; 83 before card CIRC1118-3, 2026-11-18); 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has 9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
+   "src": "app12 1000-LQ box: 'Logical qubits 186' (13 site + 4 column index + 4 color + 12 QPE + 50 ancilla + 1 repeat-until-success ancilla + 102 for the three parallel subtrees of the link load, card R9-ch04-07, 2026-12-28; 84 before it; 83 before card CIRC1118-3, 2026-11-18); 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has 9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
    "volume": "8^3x16",
    "observable": "Tr M^-1",
    "eps_l": 4.695012019230769e-10,
@@ -275,15 +275,15 @@
    "era": "2033",
    "label": "Banks-Casher mode number, V=8^3x16, a=0.15 fm (demonstration)",
    "lq": [
-    84,
-    84
+    186,
+    186
    ],
    "t": [
     183173120.0,
     272629760.0
    ],
    "codesign": false,
-   "src": "app12 1000-LQ box: 'Logical qubits 84' (13 site + 4 column index + 4 color + 12 QPE + 50 ancilla + 1 repeat-until-success ancilla; 83 before card CIRC1118-3, 2026-11-18); 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has 9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
+   "src": "app12 1000-LQ box: 'Logical qubits 186' (13 site + 4 column index + 4 color + 12 QPE + 50 ancilla + 1 repeat-until-success ancilla + 102 for the three parallel subtrees of the link load, card R9-ch04-07, 2026-12-28; 84 before it; 83 before card CIRC1118-3, 2026-11-18); 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has 9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
    "volume": "8^3x16",
    "observable": "nu(Lambda)/V_F",
    "eps_l": 3.6679781400240385e-10,

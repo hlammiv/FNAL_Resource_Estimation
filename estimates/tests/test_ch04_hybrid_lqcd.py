@@ -29,6 +29,10 @@ Since rulings R1, R3, R7, R9, R10 (H. Lamm, 2026-10-02, apply_log/r25_ch04.md): 
 D V log2 V (83 LQ, 2.1e8 T at 2033; 90 LQ, 2.6e11 T at 1e4 LQ); the 2033 readout is the block-encoding success
 probability, with a first result (1 configuration, 30%) and a campaign (3 configurations, 20%); the Banks-Casher
 mode number is the 2033 demonstration row; every wall is depth-bound where F* < 10 (2028: 74 ms per shot, 6.5 h).
+Since the ruling on card R9-ch04-07 (H. Lamm, 2026-12-28, option a) the counted 2033 link load is three parallel
+unary-iteration subtrees with their measured erasures counted as measurement layers: 186 LQ (84 + 102), F* = 12,
+D_M = D_T, 355 s per shot, first result 47-166 d, campaign 0.86-3.1 yr. The post-2033 walls count the erasures of
+their unary-iteration end.
 """
 
 import cmath
@@ -571,12 +575,19 @@ def test_2033_register_addends():
     assert I33["neighbor_qubits_M_dag_M"] == 6                     # the M^dag M index the box printed before R3
     assert I33["color_qubits"] == 4                                # ceil(log2 9)
     assert I33["overhead_V_independent"] == 63                     # 12 QPE + 50 ancilla + 1 RUS (CIRC1118-3; was 62)
-    assert I33["lq_box_sum"] == 84 == I33["lq_eq"]
-    assert R33.lq == (84, 84)
-    assert I33["lq_incoherent_route"] == 72
+    assert I33["lq_eq"] == 84                                      # Eq. Nq: 13 + 4 + 4 + 12 + 50 + 1
+    # Card R9-ch04-07 (2026-12-28): the three parallel subtrees of the link load are in the register, 3 x 34 = 102
+    assert I33["link_subtrees"] == A.link_subtrees_2033.lo == 3 and A.subtree_lq.lo == 34
+    assert I33["lq_link_subtrees"] == 3 * 34 == 102 == I33["extra_lq_for_baseline"]
+    assert I33["lq_box_sum"] == I33["lq_total"] == I33["lq_eq"] + I33["lq_link_subtrees"] == 186
+    assert R33.lq == (186, 186)                                    # was (84, 84)
+    assert I33["lq_incoherent_route"] == 186 - 12 == 174           # was 72, kept as lq_incoherent_route_eq
+    assert I33["lq_incoherent_route_eq"] == 72
     assert I33["lq_with_W_column_index"] == 86
     # style pass 2026-10-08: the 83-LQ breakdown sentence went (prose anchor retired; the addends are pinned above)
-    assert "needs $\\sim 72$" in TEX
+    assert "Without QME the 2033 algorithm needs $\\sim 174$ LQ instead of 186." in TEX   # R9-ch04-07: was 'needs $\sim 72$ LQ instead of 84'
+    assert "Logical qubits & 186 \\\\" in TEX and "this chapter's register is 186 LQ where" in TEX
+    assert "which add 102 LQ" in TEX
 
 
 def test_register_scales_as_log_V():
@@ -587,7 +598,12 @@ def test_register_scales_as_log_V():
     assert I33["qubits_per_4096x_volume"] == 12
     assert I28["site_qubits"] == 8
     assert I33["site_qubits_128x4"] == 28
-    assert "costs 84 LQ on the coarse" in TEX and "costs 87 LQ at $V{=}16^4$ and 99 LQ" in TEX
+    # R9-ch04-07 (2026-12-28): the three are Eq. Nq registers (register_M), without the subtrees of the link load,
+    # and the sentence says so (was 'costs 84 LQ on the coarse')
+    assert I33["lq_eq"] == 84 == m.register_M(8 ** 3 * 16, 4, 3, 12, 50)
+    assert I33["lq_16x4"] == m.register_M(16 ** 4, 4, 3, 12, 50) and I33["lq_128x4"] == m.register_M(128 ** 4, 4, 3, 12, 50)
+    assert ("costs 84 LQ before the link-load workspace on the coarse" in TEX
+            and "costs 87 LQ at $V{=}16^4$ and 99 LQ" in TEX)
 
 
 # --- 1000-LQ box (rulings R1, R3, R7, R10; H. Lamm 2026-10-02) ------------------------------
@@ -722,42 +738,66 @@ def test_2033_p_readout_two_tiers():
 
 
 def test_2033_depth_factories_and_walls():
-    # R9, R10: D_T = N_T / F*; RV1118-4d (2026-11-19): only the unary-iteration load is counted, F* = 4 at both ends
-    # (was F* = 1-4, 533-2130 s); a shot is max(N_T x 1 us, D_T x 10 us) + 0.1 ms = 533 s
+    # R9, R10 and the ruling on card R9-ch04-07 (2026-12-28, option a): the counted link load is three parallel
+    # unary-iteration subtrees. D_T = N_T / F* with F* = 524408 / 43706 = 11.9985 from the record, D_M = D_T (one
+    # layer per measured AND erasure), and a shot is max(N_T x 1 us, (D_T + D_M) x 10 us) + 0.1 ms = 355 s.
+    # Until then: a single tree at F* = 4 with no measurement layer, 533 s (RV1118-4d, 2026-11-19).
     t = R33.hard_ops[0]
-    assert I33["t_depth_per_shot"] == (t / 4, t / 4)
-    assert I33["f_star"] == (4.0, 4.0)
+    f = A.subtree_load_t_2033.lo / A.subtree_load_t_depth_2033.lo
+    assert near(f, 11.9985, 1e-5) and round(f) == 12                   # 'at $F^*=12$'
+    assert I33["t_depth_per_shot"] == (t / f, t / f)
+    assert I33["f_star"] == pytest.approx((f, f), rel=1e-12) and I33["subtree_f_star"] == f
+    d_m, d_r = I33["meas_layers_per_shot"], I33["reaction_depth_per_shot"]
+    assert d_m == pytest.approx(I33["t_depth_per_shot"], rel=1e-12)    # D_M = D_T: 'double the depth'
+    assert d_r == pytest.approx((2 * t / f, 2 * t / f), rel=1e-12) and I33["reaction_over_t_depth"] == 2
+    assert near(I33["t_per_reaction_layer"], f / 2, 1e-12) and I33["t_per_reaction_layer"] < c.FACTORY_BASELINE
+    # F* = 12 would feed ten factories. With the measurement layers N_T / D_R = 6 does not: still depth-bound.
     assert I33["baseline_ok"] == (False, False)
     w = I33["wall_per_shot_s"]
-    assert near(w[0], t * 1e-5 / 4 + 1e-4, 1e-12) and w[1] == w[0]
-    assert round(w[0], -1) == 530                                      # '530 s per shot'
-    assert near(I33["wall_per_shot_baseline_s"], 213, 0.001)           # 'rather than 213 s'
+    assert near(w[0], 2 * t * 1e-5 / f + 1e-4, 1e-12) and w[1] == w[0]
+    assert w[0] == m.reaction_shot_s(t, d_r[0] - d_m[0], d_m[0], 1e-6, 1e-4)
+    assert round(w[0]) == 355                                          # '355 s per shot' (was 530)
+    assert near(I33["wall_per_shot_baseline_s"], 213, 0.001)
+    assert near(I33["wall_per_shot_without_meas_layers_s"], 213, 0.001)   # the same load with D_M left out
     s1, s2 = I33["shots_first"], I33["shots_campaign"]
     assert I33["wall_first_result_s"] == (s1[0] * w[0], s1[1] * w[1])
     assert I33["wall_campaign_s"] == (s2[0] * w[0], s2[1] * w[1]) == R33.wall_time_s
-    # R4-ch04-N10-F2 (2026-12-22): the fast ends are at c = 0.098: 86 -> 70 d, 1.6 -> 1.3 yr, 0.63 -> 0.52 yr
-    assert round(I33["wall_first_result_days"][0]) == 70 and round(I33["wall_first_result_days"][1]) == 249
-    assert round(I33["wall_campaign_yr"][0], 1) == 1.3 and round(I33["wall_campaign_yr"][1], 1) == 4.6
-    assert round(I33["horizon_ratio_campaign"][0], 2) == 0.26 and round(I33["horizon_ratio_campaign"][1], 2) == 0.92
+    # R9-ch04-07: 70-249 d -> 47-166 d, 1.3-4.6 yr -> 0.86-3.1 yr, 0.26-0.92 -> 0.17-0.61 of the window
+    assert round(I33["wall_first_result_days"][0]) == 47 and round(I33["wall_first_result_days"][1]) == 166
+    assert round(I33["wall_campaign_yr"][0], 2) == 0.86 and round(I33["wall_campaign_yr"][1], 1) == 3.1
+    assert round(I33["horizon_ratio_campaign"][0], 2) == 0.17 and round(I33["horizon_ratio_campaign"][1], 2) == 0.61
     assert I33["fits_horizon_one_machine"] == (True, True)
+    # the two comparison loads of Fig. ch04_load_options, each with its erasures counted
+    assert near(I33["wall_per_shot_unary_iteration_s"], 2 * t * 1e-5 / 4 + 1e-4, 1e-12)        # single tree, 1065 s
+    assert near(I33["wall_per_shot_multiplexed_rotation_s"], t * 1e-5 + 1e-4, 1e-12)           # 2130 s
     u = I33["wall_campaign_unary_iteration_yr"]
-    assert round(u[0], 1) == 1.3 and round(u[1], 1) == 4.6 and u[1] < 5      # 'brings the campaign to 1.3--4.6 yr'
+    assert round(u[0], 1) == 2.6 and round(u[1], 1) == 9.2 and u[0] < 5 < u[1]   # was 1.3-4.6 yr without D_M
+    r_ = I33["wall_campaign_multiplexed_rotation_yr"]
+    assert round(r_[0], 1) == 5.2 and round(r_[1]) == 18 and r_[0] > 5
+    assert I33["wall_campaign_yr"][1] < 5                                      # 'only this one stays within'
     b = I33["wall_campaign_baseline_yr"]
-    assert round(b[0], 2) == 0.52 and round(b[1], 1) == 1.8                    # '0.52--1.8 yr' (Fig. ch04_load_options)
-    assert I33["subtrees_for_baseline"] == 3 and I33["subtree_f_star"] == 12
-    assert 90 <= I33["extra_lq_for_baseline"] <= 110                           # 'about 100 of the idle LQ'
-    # the floor and the factory counts come from common.depth_exports
+    assert round(b[0], 2) == 0.52 and round(b[1], 1) == 1.8                    # the ten-factory baseline, a record
+    assert I33["subtrees_for_baseline"] == 3 == I33["link_subtrees"]
+    assert 90 <= I33["extra_lq_for_baseline"] <= 110
+    # the factory count comes from common.depth_exports, and the floor is shots x D_R x t_r (CONTRACT rule 12)
     dx = c.depth_exports(t, I33["t_depth_per_shot"], s2, 1e-6, 1e-4)
-    for k in ("f_star", "floor_wall_s", "factories_for_1yr"):
+    for k in ("f_star", "factories_for_1yr"):
         assert I33[k] == dx[k]
+    assert I33["floor_wall_s"] == c.depth_exports(t, d_r, s2, 1e-6, 1e-4)["floor_wall_s"]
     assert near(I33["floor_wall_s"][1], I33["wall_campaign_s"][1] - s2[1] * 1e-4, 1e-9)
-    for s in ("\\textbf{Wall time} & $530\\,$s per shot; first result $70$--$249\\,$d, campaign $1.3$--$4.6$ yr \\\\",   # MD1223-90-ch04-2 (2026-12-24): one Wall time row, was three pins on three rows   # R4-ch04-N10-F2: were 86--249 d, 1.6--4.6 yr. RV1118-4d: were 530--2100 s, 86 d--2.7 yr, 1.6--18 yr
-              "at $F^*=4$, for which a shot takes $530\\,$s"):   # re-pinned 2026-12-23 (markup card): was 'instead of $213\,$s'
-    # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): the $213\,$s baseline; wall_per_shot_baseline_s stays pinned above
-        assert s in TEX, s
-    # the model follows its inputs: F* = 10 everywhere restores the baseline wall
-    r = m.model(replace(A, parallelism_2033=c.Cited((10, 10), "x")), "2033")
+    # the model follows its inputs. Without the measurement layers F* = 12 feeds ten factories: the baseline wall.
+    r = m.model(replace(A, subtree_load_reaction_depth_2033=c.Assumed(A.subtree_load_t_depth_2033.lo, "x")), "2033")
     assert near(r.intermediates["wall_campaign_s"][1], r.intermediates["wall_serial_baseline_campaign_s"][1], 1e-12)
+    assert r.intermediates["baseline_ok"] == (True, True)
+    # a single tree's F* is read only by the comparison load
+    r = m.model(replace(A, parallelism_2033=c.Cited((10, 10), "x")), "2033")
+    assert r.wall_time_s == R33.wall_time_s and r.intermediates["wall_campaign_unary_iteration_yr"][1] < u[1]
+    # the chapter text, last, so that every model check above runs in the layout without the paper
+    for s in ("\\textbf{Wall time} & $355\\,$s per shot; first result $47$--$166\\,$d, campaign $0.86$--$3.1$ yr \\\\",   # R9-ch04-07 (2026-12-28): was $530\,$s, $70$--$249\,$d, $1.3$--$4.6$ yr   # MD1223-90-ch04-2 (2026-12-24): one Wall time row, was three pins on three rows
+              "We count three parallel unary-iteration subtrees~\\cite{Babbush_PRX_2018,arxiv_1905_09749} at $F^*=12$, which add 102 LQ.",
+              "Their measurement layers double the depth, so a shot takes $355\\,$s.",   # R9-ch04-07: was 'at $F^*=4$, for which a shot takes $530\,$s'
+              "only this one stays within the five-year window"):
+        assert s in TEX, s
 
 
 def test_2033_banks_casher_demonstration():
@@ -771,15 +811,18 @@ def test_2033_banks_casher_demonstration():
     assert near(t[0], 1.8e8, 0.02) and near(t[1], 2.7e8, 0.01)
     n = I33["bc_shots"]
     assert near(n[0], 1.1e4, 0.002) and near(n[1], 1.7e4, 0.015)              # simplobs: 1.1e4, 1.7e4
-    assert round(I33["bc_wall_days"][0]) == 58 and round(I33["bc_wall_days"][1]) == 136    # RV1118-4d: F* = 4 at both ends (was 58 d--1.5 yr)
+    # R9-ch04-07 (2026-12-28): the row runs on the same link load, three subtrees with their erasures: 58-136 d -> 39-91 d
+    assert round(I33["bc_wall_days"][0]) == 39 and round(I33["bc_wall_days"][1]) == 91
+    for t_, n_, w_ in zip(t, n, I33["bc_wall_s"]):
+        assert near(w_, n_ * (t_ * 1e-5 / I33["t_per_reaction_layer"] + 1e-4), 1e-12)
     # 2026-10-09 ('put some bands'): the 2x on P in the 1.2 fm box, printed as a band on shots and walls
     assert I33["bc_p_uncertainty"] == 2.0
     assert near(I33["bc_shots_band"][0], n[0] / 2, 1e-12) and near(I33["bc_shots_band"][1], 2 * n[1], 1e-12)
-    assert round(I33["bc_wall_band_days"][0]) == 29 and round(I33["bc_wall_band_days"][1]) == 272
+    assert round(I33["bc_wall_band_days"][0]) == 19 and round(I33["bc_wall_band_days"][1]) == 181   # R9-ch04-07: was 29, 272
     rows = m.INSTANCE_ROWS(A, "2033", R33)
     assert rows[1][2] == t and "Banks-Casher" in rows[1][0]
-    assert ("takes $1.1$--$1.7\\times 10^{4}$ shots at $1.8$--$2.7\\times 10^{8}$ T each, or $58$--$136\\,$d "   # MD1223-90-ch04-2 (2026-12-24): prose, was the row '$1.8$--$2.7e8$ T per shot, $1.1$--$1.7e4$ shots; $58$--$136$ d ($29$--$272$ d within the $2x$ on $P$)'
-            "($29$--$272\\,$d within that band)") in TEX
+    assert ("takes $1.1$--$1.7\\times 10^{4}$ shots at $1.8$--$2.7\\times 10^{8}$ T each, or $39$--$91\\,$d "   # MD1223-90-ch04-2 (2026-12-24): prose, was the row '$1.8$--$2.7e8$ T per shot, $1.1$--$1.7e4$ shots; $58$--$136$ d ($29$--$272$ d within the $2x$ on $P$)'
+            "($19$--$181\\,$d within that band)") in TEX   # R9-ch04-07 (2026-12-28): was $58$--$136\,$d ($29$--$272\,$d ...)
     assert "four tastes give 18--27 modes below $\\Lambda$" in TEX and "$\\sin(\\pi/16)=0.195$" in TEX
     assert abs(math.sin(math.pi / 16) - 0.195) < 5e-4
 
@@ -890,23 +933,30 @@ def test_codesign_production_48x96_after_reduction():
 def test_codesign_one_machine_campaign_horizon():
     # 'a shot holds 9.9e10 T at a T-depth of 2.5--9.9e10 ... 2.9--11 days ... 7.8e4--3.1e5 years ... 1.6--6.3e4x
     # the 5-year horizon. Five years hold 160--640 shots.'
+    # R9-ch04-07 (2026-12-28): the unary-iteration end (F* = 4) holds its measured erasures, D_R = 2 D_T. The
+    # multiplexed-rotation end (F* = 1) has none. 5.7--11 days, 1.6e5--3.1e5 years, 3.1--6.3e4x, 160--320 shots.
     t = ICD["t_per_shot_after_reduction"]
     assert ICD["f_star"] == (1, 4)
     d = ICD["t_depth_after_reduction"]
     assert near(d[0], 2.5e10, 0.02) and near(d[1], 9.9e10, 0.003)
     w = ICD["wall_per_shot_after_reduction_s"]
-    assert near(w[0], t * 1e-5 / 4 + 1e-4, 1e-12) and near(w[1], t * 1e-5 + 1e-4, 1e-12)
+    assert ICD["meas_layers_after_reduction"] == (d[0] * (A.tree_reaction_over_t_depth.lo - 1), 0.0)
+    assert ICD["reaction_depth_after_reduction"] == pytest.approx((2 * d[0], d[1]), rel=1e-12)
+    assert near(w[0], 2 * t * 1e-5 / 4 + 1e-4, 1e-12) and near(w[1], t * 1e-5 + 1e-4, 1e-12)
     days = ICD["wall_per_shot_after_reduction_days"]
-    assert round(days[0], 1) == 2.9 and round(days[1]) == 11
+    assert round(days[0], 1) == 5.7 and round(days[1]) == 11                  # 'takes days'
     y = ICD["wall_serial_after_reduction_yr"]
-    assert near(y[0], 7.8e4, 0.003) and near(y[1], 3.1e5, 0.01)
+    assert near(y[0], 1.56e5, 0.003) and near(y[1], 3.1e5, 0.01)
     h = ICD["horizon_ratio_serial"]
-    assert near(h[0], 1.6e4, 0.03) and near(h[1], 6.3e4, 0.01)
+    assert near(h[0], 3.1e4, 0.01) and near(h[1], 6.3e4, 0.01)
     n = ICD["shots_in_horizon"]
-    assert round(n[0], -1) == 160 and round(n[1], -1) == 640
+    assert round(n[0], -1) == 160 and round(n[1], -1) == 320
+    assert ICD["lq_eq"] == 91 and RCD.lq == (91, 91)                          # a single tree: no subtree qubits here
     assert not ICD["fits_horizon_one_machine"]
     assert ICD["qme_call_saving"] == 100
     assert RCD.wall_time_s is None and RCD.shots is None                      # conditional rung: not tabulated
+    # the chapter text, last, so that every model check above runs in the layout without the paper
+    assert "are $3.1$--$6.3\\times 10^{4}\\times$ the five-year window" in TEX   # R9-ch04-07: was $1.6$--$6.3$
     
 
 def test_synthesis_budget_1000lq_and_1e4lq():
@@ -936,7 +986,8 @@ def test_published_is_the_box_as_printed():
     assert m.PUBLISHED["2028"].lq == (19, 19) and m.PUBLISHED["2028"].hard_ops == (1.1e4, 1.7e4)   # R1 2026-12-20
     assert c.close(R28.lq, m.PUBLISHED["2028"].lq, m.PUBLISHED["2028"].rel_tol)
     assert c.close(R28.hard_ops, m.PUBLISHED["2028"].hard_ops, m.PUBLISHED["2028"].rel_tol)
-    assert m.PUBLISHED["2033"].lq == (84, 84) and m.PUBLISHED["2033"].hard_ops == (2.1e8, 2.1e8)   # R3
+    assert m.PUBLISHED["2033"].lq == (186, 186) and m.PUBLISHED["2033"].hard_ops == (2.1e8, 2.1e8)   # R3; R9-ch04-07 (2026-12-28): 84 + 102
+    assert c.close(R33.lq, m.PUBLISHED["2033"].lq, m.PUBLISHED["2033"].rel_tol)
     assert c.close(R33.hard_ops, m.PUBLISHED["2033"].hard_ops, m.PUBLISHED["2033"].rel_tol)
     assert m.PUBLISHED["codesign"].lq == (91, 91) and m.PUBLISHED["codesign"].hard_ops == (2.6e11, 2.6e11)
     assert c.close(RCD.hard_ops, m.PUBLISHED["codesign"].hard_ops, m.PUBLISHED["codesign"].rel_tol)
@@ -959,7 +1010,7 @@ def test_no_bare_literals_in_codesign_bookkeeping():
     r = m.model(replace(A, n_cfg_production=c.Stated(2e3, "x")), "codesign")
     assert near(r.intermediates["subroutine_calls_1e4_rung"], 2 * ICD["subroutine_calls_1e4_rung"], 1e-12)
     r = m.model(replace(A, n_anc_2033=c.Stated(60, "x")), "2033")
-    assert r.lq == (94, 94) and r.intermediates["lq_box_sum"] == 94   # + 1 RUS (CIRC1118-3)
+    assert r.lq == (196, 196) and r.intermediates["lq_box_sum"] == 196 and r.intermediates["lq_eq"] == 94   # + 1 RUS (CIRC1118-3); + 102 (R9-ch04-07)
     r = m.model(replace(A, n_cfg_campaign_2033=c.Stated(1, "x")), "2033")
     assert near(r.intermediates["wall_campaign_s"][1], R33.wall_time_s[1] / 3, 1e-12)
 
@@ -985,6 +1036,12 @@ def test_assumptions_reject_nonsense():
         replace(A, toffoli_convention=c.Cited("whatever", "x"))
     with pytest.raises(ValueError):
         replace(A, parallelism_2033=c.Cited((0.5, 4), "x"))
+    with pytest.raises(ValueError):
+        replace(A, link_subtrees_2033=c.Stated(4, "x"))             # the subtree_load_* counts are for three
+    with pytest.raises(ValueError):
+        replace(A, subtree_load_reaction_depth_2033=c.Assumed(40000, "x"))   # below the T-depth
+    with pytest.raises(ValueError):
+        replace(A, tree_reaction_over_t_depth=c.Assumed(0.5, "x"))
     with pytest.raises(ValueError):
         replace(A, L_s_2033=c.Stated(6, "x"))         # 6^3 x 16 is not V_2033
     with pytest.raises(ValueError):
@@ -1022,7 +1079,7 @@ def test_referee_h1_h4_scope_and_drafting_history():
     # H3: the device is not inside the HMC force or accept/reject step
     assert "stays classical and unchanged" not in TEX
     assert "The device does not enter the HMC force or accept/reject step" in TEX
-    assert "It supplies no HMC forces or accept/reject decisions" in TEX
+    assert "It gives no HMC forces or accept/reject decisions" in TEX
     # H4: the post-2033 stage is defined by eps_l, not width
     assert "$10^4$-LQ" not in TEX and "10000 LQ" not in TEX
     assert "We define the post-2033 stage by its error rate, $\\epsilon_l{\\sim}10^{-12}$" in TEX
@@ -1131,7 +1188,7 @@ def test_referee_h2_hvp_mapping_and_error_budget():
     assert 0.9e16 < ICD["hvp_qme_coherent_t_per_circuit_24c48"] < 1.1e16
     assert 0.9e5 < ICD["hvp_qme_coherent_over_budget_24c48"] < 1.1e5   # "$10^{5}\\times$ the $10^{11}$-T budget"
     lo, hi = ICD["hvp_noise_matched_wall_per_cfg_yr_24c48"]
-    assert 1.1e10 < lo < 1.2e10 and 4.6e10 < hi < 4.7e10
+    assert 2.3e10 < lo < 2.4e10 and 4.6e10 < hi < 4.7e10      # R9-ch04-07 (2026-12-28): the low end holds the erasures, was 1.1-1.2e10
     # WP25 tab:amu_fbf (1e-10): BMW-20 -15.4(1.2)(1.4), Mainz/CLS-24 -16.1(1.2)(1.2); total LO HVP 713.2(6.1)
     for disc, st, sy in ((-15.4, 1.2, 1.4), (-16.1, 1.2, 1.2)):
         assert 1.3 <= _m.hypot(st, sy) / sy <= 1.42
@@ -1203,7 +1260,7 @@ def test_r4_n02_n03_n09_link_load_depth_record():
     big = d["single_tree"][-1]
     assert big["n"] == I33["site_qubits"] + I33["neighbor_qubits"] == 17       # 13 site + 4 column address bits
     assert big["n_t"] == 4 * 2 ** 17 - 4 and big["t_depth"]["as_written"] == 2 ** 17 - 1
-    assert near(sm["f_star_three_subtrees"], I33["subtree_f_star"], 2e-4)       # 11.9985 against 12
+    assert sm["f_star_three_subtrees"] == I33["subtree_f_star"]                 # 11.9985, read from the record since R9-ch04-07 (was 12)
     assert I33["subtrees_for_baseline"] == 3
     assert sm["lq_per_subtree_uncontrolled"] == 33 and sm["lq_per_subtree_with_a_control_copy"] == 35
     assert 33 <= A.subtree_lq.lo <= 35 and 3 * 33 <= I33["extra_lq_for_baseline"] <= 3 * 35   # 'about 100 idle LQ'
@@ -1217,6 +1274,72 @@ def test_r4_n02_n03_n09_link_load_depth_record():
     three = u.count(u.parallel_load(9, 3, True))
     assert near(three["f_star"]["as_written"], 12.0, 0.03) and three["ancilla_qubits"] == 3 * 8
     assert u.count(u.multiplexed_rotation(6), t_rot=30.0)["f_star"]["commuting"] == 1.0
+
+
+def test_r9_ch04_07_reaction_depth_record_and_model():
+    # Card R9-ch04-07 (2026-12-28). The record gives each measured AND erasure one layer in the same scheduler.
+    # (1) A single tree: the reaction depth is twice the T-depth, at every size and in both orderings.
+    # (2) Three subtrees at 17 address bits: 87,412 against 43,706. (3) The multiplexed rotation: no erasure.
+    # (4) The model's depths are these records. (5) Every key the record held before is still there.
+    d = _stored(m.REC_LOAD)
+    assert [r["n"] for r in d["single_tree"]] == list(range(2, 13)) + [17]
+    for row in d["single_tree"]:
+        L = 2 ** row["n"]
+        assert row["n_erase"] == row["n_and"] == L - 1
+        for o in ("as_written", "commuting"):
+            assert row["t_depth"][o] == L - 1 and row["reaction_depth"][o] == 2 * row["t_depth"][o] == 2 * L - 2
+            assert row["meas_layers"][o] == row["t_depth"][o]
+            assert row["f_star"][o] == 4.0 and row["t_per_reaction_layer"][o] == 2.0
+    assert [r["reaction_depth"]["as_written"] for r in d["single_tree"] if r["n"] in (4, 8, 12, 17)] == [
+        30, 510, 8190, 262142]
+    sm = d["summary"]
+    assert sm["erase_layers_per_erasure"] == 1
+    assert sm["reaction_over_t_depth_single_tree"] == 2.0 == A.tree_reaction_over_t_depth.lo
+    assert sm["reaction_depth_single_tree"] == sm["reaction_depth_single_tree_commuting"] == 2 * sm["t_depth_single_tree"]
+    three = next(r for r in d["parallel_subtrees"] if r["k"] == 3 and r["own_address_copy"])
+    assert (three["n_t"], three["t_depth"], three["reaction_depth"]) == (524408, 43706, 87412)
+    assert three["reaction_depth_other_ordering"] == 87412 and three["meas_layers"] == 43706
+    assert (sm["t_count_three_subtrees"], sm["t_depth_three_subtrees"], sm["reaction_depth_three_subtrees"]) == (
+        524408, 43706, 87412)
+    assert near(sm["t_per_reaction_layer_three_subtrees"], 524408 / 87412, 1e-12)
+    for row in d["parallel_subtrees"]:                                # every k, both orderings: twice the T-depth
+        assert row["reaction_depth"] == 2 * row["t_depth"]
+        assert row["reaction_depth_other_ordering"] == 2 * row["t_depth_other_ordering"]
+    for row in d["multiplexed_rotation"]:
+        assert row["reaction_depth"] == row["t_depth"] and row["t_per_reaction_layer"] == row["f_star"]
+    assert sm["reaction_over_t_depth_multiplexed_rotation"] == 1.0 == A.rotation_reaction_over_t_depth.lo
+    # (4) the model reads the record: its tagged fields are the stored values and name the file
+    for name, key in (("subtree_load_t_2033", "t_count_three_subtrees"),
+                      ("subtree_load_t_depth_2033", "t_depth_three_subtrees"),
+                      ("subtree_load_reaction_depth_2033", "reaction_depth_three_subtrees"),
+                      ("tree_reaction_over_t_depth", "reaction_over_t_depth_single_tree"),
+                      ("rotation_reaction_over_t_depth", "reaction_over_t_depth_multiplexed_rotation")):
+        f = getattr(A, name)
+        assert f.lo == sm[key] and f.src == m.REC_LOAD and key in f.note, name
+    t = R33.hard_ops[0]
+    assert near(I33["t_depth_per_shot"][0], t * sm["t_depth_three_subtrees"] / sm["t_count_three_subtrees"], 1e-12)
+    assert near(I33["reaction_depth_per_shot"][0],
+                t * sm["reaction_depth_three_subtrees"] / sm["t_count_three_subtrees"], 1e-12)
+    assert near(I33["wall_per_shot_s"][0], I33["reaction_depth_per_shot"][0] * c.REACTION_TIME_S + 1e-4, 1e-12)
+    assert near(I33["f_star"][0], sm["f_star_three_subtrees"], 1e-12) and I33["link_subtrees"] == three["k"] == 3
+    assert near(I33["t_per_reaction_layer"], sm["t_per_reaction_layer_three_subtrees"], 1e-12)
+    # a different record moves the wall: the model follows the field, not a constant
+    r = m.model(replace(A, subtree_load_reaction_depth_2033=c.Assumed(65559, "x")), "2033")     # 1.5 x D_T
+    assert near(r.intermediates["wall_per_shot_s"][0] - 1e-4, 0.75 * (I33["wall_per_shot_s"][0] - 1e-4), 1e-9)
+    # (5) the keys of 2026-12-21 are unchanged
+    assert sm["f_star_single_tree"] == 4.0 and sm["model_parallelism_2033"] == 4 and sm["model_subtree_lq"] == 34
+    assert sm["lq_three_subtrees"] == 99 and sm["model_extra_lq_for_baseline"] == 102
+    # a recount at small sizes with the script itself
+    u = _load_script(REC_DIR / "link_load" / "unary_iteration_depth.py")
+    for n in (3, 6, 9):
+        cnt = u.count(u.unary_iteration(n))
+        assert cnt["reaction_depth"] == {"as_written": 2 * (2 ** n - 1), "commuting": 2 * (2 ** n - 1)}
+        assert cnt["reaction_depth"]["as_written"] == 2 * cnt["t_depth"]["as_written"]
+        assert u.schedule(u.unary_iteration(n), {"and": 1.0, "and2": 1.0}) == cnt["t_depth"]   # erasures at weight 0
+    small = u.count(u.parallel_load(9, 3, True))
+    assert small["reaction_depth"]["as_written"] == 2 * small["t_depth"]["as_written"]
+    rot = u.count(u.multiplexed_rotation(6), t_rot=30.0)
+    assert rot["n_erase"] == 0 and rot["reaction_depth"] == rot["t_depth"]
 
 
 def test_r4_n04_step_filter_record():
@@ -1370,8 +1493,8 @@ def test_r4_n10_n04_quenched_condensate_record():
     over = I33["bc_modes_quenched_over_model"]
     assert near(over[0], 8.4, 0.01) and near(over[1], 6.1, 0.01)                # 229 against 27, 109 against 18
     # the shots at the computed c are the exported fast ends since R4-ch04-N10-F2
-    assert near(I33["shots_first_at_quenched_c"], 1.134e4, 1e-3) and near(I33["wall_first_result_days_at_quenched_c"], 69.9, 2e-3)
-    assert near(I33["shots_campaign_at_quenched_c"], 7.657e4, 1e-3) and near(I33["wall_campaign_yr_at_quenched_c"], 1.29, 3e-3)
+    assert near(I33["shots_first_at_quenched_c"], 1.134e4, 1e-3) and near(I33["wall_first_result_days_at_quenched_c"], 46.6, 2e-3)   # R9-ch04-07: was 69.9
+    assert near(I33["shots_campaign_at_quenched_c"], 7.657e4, 1e-3) and near(I33["wall_campaign_yr_at_quenched_c"], 0.861, 3e-3)   # R9-ch04-07: was 1.29
     assert I33["shots_first_at_quenched_c"] == I33["shots_first"][0] and I33["shots_campaign_at_quenched_c"] == R33.shots[0]
     assert near(I33["wall_first_result_days_at_quenched_c"], I33["wall_first_result_days"][0], 1e-12)
     assert near(I33["wall_campaign_yr_at_quenched_c"], I33["wall_campaign_yr"][0], 1e-12)
@@ -1382,7 +1505,8 @@ def test_r4_n10_n04_quenched_condensate_record():
     r = m.model(replace(A, condensate_interacting_2033=c.Assumed(0.08, "x")), "2033")   # the value before the card
     assert r.hard_ops == R33.hard_ops and r.epsilon_l == R33.epsilon_l and r.shots[1] == R33.shots[1]
     assert r.wall_time_s[1] == R33.wall_time_s[1] and near(r.shots[0], 9.3675e4, 1e-4)
-    assert near(r.intermediates["wall_campaign_yr"][0], 1.581, 1e-3) and near(r.intermediates["wall_first_result_days"][0], 85.5, 1e-3)
+    # R9-ch04-07 (2026-12-28): at the 355 s shot the walls of c = 0.08 are 1.054 yr and 57.0 d (were 1.581 yr and 85.5 d at 533 s)
+    assert near(r.intermediates["wall_campaign_yr"][0], 1.054, 1e-3) and near(r.intermediates["wall_first_result_days"][0], 57.0, 1e-3)
     assert r.intermediates["wall_per_shot_s"] == I33["wall_per_shot_s"] and r.intermediates["bc"] == I33["bc"]
     # the script: free field on 4^3x8 through the sparse block, and the scale formula
     np = pytest.importorskip("numpy")

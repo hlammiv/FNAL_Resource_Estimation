@@ -843,7 +843,7 @@ def test_referee_text_hooks():
     assert "flavor-summed asymmetry vanishes" in tex                               # C'
     assert "unquantified" not in tex and "is not priced. We write $r$ for the full" not in tex
     assert r"$\gtrsim 1.3\times 10^{8}$ T" in tex                                  # B5
-    assert r"cannot fake it" in tex or r"not fake the first result" in tex       # OR2-R2-01 2026-11-15 (was the 7e-13 per-location bound)
+    assert r"cannot fake it" in tex or r"not mimic the first result" in tex       # OR2-R2-01 2026-11-15 (was the 7e-13 per-location bound)
     assert "break down for the fermions" not in tex                                 # B1
     assert "where no classical method is established" not in tex                    # B1
     assert "imprint a bubble profile" not in tex                                    # B2

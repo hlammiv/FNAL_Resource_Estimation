@@ -56,6 +56,8 @@ INPUTS AND SOURCES
   readout: block-encoding success probability P = f^2 am c, f = 1/2, c = (1/V_F) Re Tr M^-1     shot audit, R3
     c = 0.0275 (free 8^3x16, antiperiodic t, computed here) to 0.098 (quenched beta = 5.85 links, computed)   Assumed
   first result: 1 configuration at 30% on P (R1); campaign: 3 configurations at 20% (R3 '1-3')   Stated
+  link load at 2033: 3 parallel unary-iteration subtrees of 34 LQ in the register, measured erasures counted
+    as measurement layers   ruling on card R9-ch04-07, option a (H. Lamm, 2026-12-28)            Stated
   Banks-Casher demonstration: nu(Lambda)/V_F at a = 0.15 fm, Lambda = 0.10-0.15, d = 640/430, 5 cfg,
     Sigma^(1/3) = 270 MeV, 4 tastes (simplobs.json C2; ruling R7)                              Stated/Assumed
   d_inv = kappa ln(1/eps_rel), eps_rel = e^-5 = 0.674% of the peak of 1/x: 500 at kappa = 1e2,
@@ -83,28 +85,36 @@ WHAT IS NOT DERIVED HERE
   The interacting condensate c = 0.098 is computed on quenched links, not on the N_f = 2+1 ensemble the row names
     (card R4-ch04-N10-F2, 2026-12-22. It was 0.08). The Banks-Casher P (Sigma^(1/3) = 270 MeV, 4 tastes,
     uncertain by ~2x in a 1.2 fm box) is not derived. They set the shot bands.
-  The 2033 and 1e4-LQ T-depths: the count of the link load (link_load/unary_iteration_depth.json; factory.json until
-    2026-12-21) carried to a unit-prefactor SCALING count as the ratio F* = N_T / D_T: 4 at 2033 (1-4 until
-    2026-11-19), 1-4 at the 1e4-LQ rung.
+  The 2033 and 1e4-LQ T-depths and measurement layers: the count of the link load
+    (link_load/unary_iteration_depth.json; factory.json until 2026-12-21) carried to a unit-prefactor SCALING count
+    as the ratios F* = N_T / D_T and D_R / D_T. 2033: three parallel subtrees, F* = 12.0 and D_R = 2 D_T (a single
+    tree at F* = 4 until 2026-12-28, 1-4 until 2026-11-19). 1e4-LQ rung: F* = 1-4, D_R = D_T for the multiplexed
+    rotation and 2 D_T for the unary-iteration tree.
+  subtree_lq = 34 per subtree: the value of an audit file that is no longer on disk. The record counts 33, or 35
+    with a copy of the control. The 2033 register holds 3 x 34 = 102 of them.
   The 2028 reaction depth (T-depth plus one layer per measured AND erasure, ruling 2026-12-20): the walk of the
     explicit circuit (circuits/ch04_logdet_staggered/counts.json, 'commuting' ordering), carried Assumed.
 WALL TIME AND FACTORIES
   t_gate_s = 1e-6 s per T, shot_overhead_s = 1e-4 s per shot, ONE machine, serial (E27). Factory model of
   common.depth_exports: one T per 10 us per factory, one 10 us reaction per T-depth layer; the report's 1 us per T
-  is the 10-factory baseline. Corrected shot time = max(N_T t_gate_s, D_T x 10 us) + t0 (R10: F* < 10 everywhere).
+  is the 10-factory baseline. Corrected shot time = max(N_T t_gate_s, (D_T + D_M) x 10 us) + t0, with D_M the layers
+  of mid-circuit measurement with feed-forward (ruling of 2026-12-20; R10: N_T / (D_T + D_M) < 10 everywhere).
   2028 (one tier, factory.json 'scheduled'): D_T = d (2 t_rot) + d (3 + 2 t_rot) = 7.37e3 at both ends (the O_A and
     phase rotations are one sequential chain; O_c runs underneath). F* = 1.5-2.2 < 10: 75-81 ms per shot on the
     reaction depth, 6.5-7.1 h (until 2026-12-20: F* = 2.6-4.8, 74 ms, 6.5 h). wall_first_result_s = None;
     wall_campaign_s = 6.5-7.1 h.
-  2033 (factory.json '1000-LQ' runs, ratio carried to D V log2 V): D_T = N_T/4 (unary-iteration link load) to N_T
-    (multiplexed rotation on the flag), F* = 1-4 (RV1118-4d, 2026-11-19: only the unary-iteration load, F* = 4, is counted). Corrected shot 533 s (serial baseline 213 s).
-    First result: 1 configuration, 30% on P -> 1.13e4-4.04e4 shots -> wall_first_result_s 70-249 d.
-    Campaign: 3 configurations, 20% on P -> 7.66e4-2.73e5 shots -> wall_campaign_s 1.29-4.60 yr (0.92x the horizon
-    at the top). The fast ends are at c = 0.098 since card R4-ch04-N10-F2 (2026-12-22. They were 1.39e4 shots and
-    86 d, 9.37e4 shots and 1.58 yr at c = 0.08). Workspace lever (factory.json, unpriced): 3 parallel
-    unary-iteration subtrees on ~100 idle LQ give F* ~ 12 and restore the baseline 0.52-1.84 yr.
-  1e4-LQ rung (prose, factory.json): F* = 1-4 after the 2.6x reduction; 2.5e5-9.9e5 s per shot; 1e7 calls
-    7.8e4-3.1e5 yr. No exports (not a 2028/2033 era).
+  2033 (link_load/unary_iteration_depth.json, ratios carried to D V log2 V; card R9-ch04-07, 2026-12-28): the
+    counted link load is three parallel unary-iteration subtrees, 102 LQ in the 186-LQ register. D_T = N_T / 12.0,
+    D_M = D_T (one layer per measured AND erasure), F* = 12 and N_T / (D_T + D_M) = 6. Corrected shot 355 s (serial
+    baseline 213 s. 533 s for the single tree at F* = 4 without D_M, the count until 2026-12-28).
+    First result: 1 configuration, 30% on P -> 1.13e4-4.04e4 shots -> wall_first_result_s 47-166 d.
+    Campaign: 3 configurations, 20% on P -> 7.66e4-2.73e5 shots -> wall_campaign_s 0.86-3.07 yr (0.61x the five-year
+    window at the top). The fast ends are at c = 0.098 since card R4-ch04-N10-F2 (2026-12-22).
+    Comparison loads of the load-options figure, each with its erasures: a single tree (F* = 4, D_R = 2 D_T) 1065 s
+    per shot and 2.58-9.20 yr, the multiplexed rotation (F* = 1, no erasure) 2130 s and 5.17-18.4 yr.
+    The Banks-Casher row runs on the same load: 39-91 d (19-181 d within the 2x band on P).
+  1e4-LQ rung (prose): F* = 1-4 after the 2.6x reduction, a single tree. With the erasures of the unary-iteration end
+    4.9e5-9.9e5 s per shot; 1e7 calls 1.6e5-3.1e5 yr. No exports (not a 2028/2033 era).
 APPLIED 2026-09-28 (apply_log/ch04.md, apply_log/ch04_roundB.md)
   R3: p_f = 0.1 expected faults per shot; the 2028 box prints eps_l <~ 2.5e-6 (0.1 / 4.07e4).
   R4: carry exact, round the printed result once.
@@ -215,6 +225,17 @@ APPLIED 2026-12-21 (referee round, cards R4-ch04-N01 to N10. Records only. No ex
   N10-F2 (accepted 2026-12-22, option b): condensate_interacting_2033 takes the quenched 0.09786. P = 2.7-9.8e-4,
     the Hadamard-test ratio 260-910x, first result 1.1-4.0e4 shots and 70-249 d, campaign 0.77-2.7e5 shots and
     1.3-4.6 yr. Per-shot T, the required error rate, the 533 s shot and the Banks-Casher row do not move.
+APPLIED 2026-12-28 (card R9-ch04-07, option a, H. Lamm: the 2033 link load is three parallel subtrees, erasures counted)
+  The record link_load/unary_iteration_depth.py gives each measured erasure one layer: D_R = 2 D_T for a single tree
+    (30, 510, 8190, 262142 at 4, 8, 12, 17 address bits) and 87,412 against D_T = 43,706 for three subtrees at 17 bits.
+  2033: register 84 -> 186 LQ (3 x subtree_lq = 102). F* 4 -> 12.0. Shot 533 s -> 355 s. First result 70-249 d ->
+    47-166 d. Campaign 1.29-4.60 yr -> 0.86-3.07 yr. Depth floor (shots x D_R x t_r) 1.29-4.60 yr -> 0.86-3.07 yr.
+    Banks-Casher 58-136 d (29-272 d) -> 39-91 d (19-181 d). Per-shot T, shots and eps_l do not move.
+  Comparison loads: single tree with erasures 1.29-4.60 yr -> 2.58-9.20 yr. Multiplexed rotation 5.17-18.4 yr, as before.
+  1e4-LQ rung: the unary-iteration end holds its erasures. Shot 2.5e5-9.9e5 s -> 4.9e5-9.9e5 s (2.9-11 d -> 5.7-11 d),
+    1e7 calls 7.8e4-3.1e5 yr -> 1.6e5-3.1e5 yr, 1.6-6.3e4 -> 3.1-6.3e4 times the five-year window. Register 91 LQ,
+    a single tree, unchanged.
+  2028: nothing moves.
 APPLIED 2026-12-28 (repository check. Records and text only. No exported number moves.)
   The two fault numbers of the 2033 target have keys: faults_over_true_successes = p_f / P = 102-364 ('more than
     10^2 times as frequent as true successes') and eps_l_required_if_faults_count = 0.2 x P / N_T at the smallest
@@ -503,24 +524,58 @@ class Assumptions:
     rel_campaign_2033: Tagged = Stated(0.20, "ruling R3", "campaign: 20% relative against the classical value")
     n_cfg_campaign_2033: Tagged = Stated(3, "ruling R3 '1-3 configurations'", "three priced, the top of 1-3")
     parallelism_2033: Tagged = Assumed((4, 4),
-                                       "COMPUTED: F* = N_T / D_T = 4.000 for the unary-iteration (QROM) link load, the "
-                                       "one counted. The load is L - 1 temporary ANDs in sequence (arXiv:1805.03662 "
+                                       "COMPUTED: F* = N_T / D_T = 4.000 for a single unary-iteration (QROM) tree. "
+                                       "The load is L - 1 temporary ANDs in sequence (arXiv:1805.03662 "
                                        "Sec. III.A), each 4 T at T-depth 1 and erased by measurement (arxiv_1709_06648 "
                                        "Fig. 3), so N_T = 4L - 4 and D_T = L - 1. Counted on the explicit gate list for "
                                        "2 to 12 address bits and for the 17 bits of 8^3x16, in both depth orderings "
                                        "(card R4-ch04-N02, 2026-12-21. Was cited to factory.json, which is no longer "
-                                       "on disk). "
+                                       "on disk). Since card R9-ch04-07 (2026-12-28) the counted 2033 load is "
+                                       "link_subtrees_2033 parallel subtrees. The single tree is the comparison "
+                                       "load of the load-options figure and sets subtrees_for_baseline. "
                                        "A multiplexed rotation on the flag qubit would be F* = 1 (every T on the "
                                        "critical path), but its synthesized rotation per link exceeds the T counted, "
                                        "so that end is dropped (RV1118-4d; was (1, 4)). Ratio-preserving: "
                                        "D_T = N_T / F*, carried to the D V log2 V count", REC_LOAD)
-    subtree_lq: Tagged = Assumed(34, "LQ per parallel unary-iteration subtree, F* ~ 4k for k subtrees. Not included "
-                                     "in the register. The 34 came from factory.json, which is no longer on disk. "
+    subtree_lq: Tagged = Assumed(34, "LQ per parallel unary-iteration subtree, F* ~ 4k for k subtrees. Included in "
+                                     "the register since card R9-ch04-07 (2026-12-28), link_subtrees_2033 of them. "
+                                     "The 34 came from factory.json, which is no longer on disk. "
                                      "Rework on record, value kept (card R4-ch04-N03, 2026-12-21): the explicit layout "
                                      "at 17 address bits has 33 LQ per subtree (17 for a copy of the address, 16 "
                                      "unary-iteration ancillas), or 35 if each subtree also holds a copy of the "
                                      "control. Three subtrees are 99 to 105 LQ against 102 here, at F* = 12.0 "
                                      "(N_T 524408, D_T 43706)", REC_LOAD)
+    link_subtrees_2033: Tagged = Stated(3, "ruling on card R9-ch04-07, option a (H. Lamm, 2026-12-28)",
+                                        "the counted 2033 link load is three parallel unary-iteration subtrees, "
+                                        "each walking one slice of the address range with its own copy of the "
+                                        "address. Their qubits are in the register (subtree_lq each) and their "
+                                        "measured erasures are counted as measurement layers. Until then the count "
+                                        "was a single tree at F* = 4 with no measurement layer, and the subtrees "
+                                        "were an option outside the register")
+    subtree_load_t_2033: Tagged = Assumed(524408, "COMPUTED: N_T of three subtrees with own address copies at the 17 "
+                                                  "address bits of 8^3x16 (summary.t_count_three_subtrees). With "
+                                                  "subtree_load_t_depth_2033 it gives F* = 11.9985, printed 12. "
+                                                  "Card R9-ch04-07, 2026-12-28", REC_LOAD)
+    subtree_load_t_depth_2033: Tagged = Assumed(43706, "COMPUTED: T-depth of the same gate list, in both depth "
+                                                       "orderings (summary.t_depth_three_subtrees)", REC_LOAD)
+    subtree_load_reaction_depth_2033: Tagged = Assumed(87412,
+                                                       "COMPUTED: reaction depth D_R = D_T + D_M of the same gate "
+                                                       "list, with one layer per measured AND erasure, in both depth "
+                                                       "orderings (summary.reaction_depth_three_subtrees). It is twice "
+                                                       "the T-depth. Carried to the D V log2 V count as the ratio "
+                                                       "D_R / N_T. Card R9-ch04-07, 2026-12-28", REC_LOAD)
+    tree_reaction_over_t_depth: Tagged = Assumed(2.0, "COMPUTED: D_R / D_T of a single unary-iteration tree: 30, 510, "
+                                                      "8190 and 262142 layers against 15, 255, 4095 and 131071 at 4, "
+                                                      "8, 12 and 17 address bits "
+                                                      "(summary.reaction_over_t_depth_single_tree). The next AND into "
+                                                      "an ancilla waits for the measured erasure of that ancilla. "
+                                                      "Read by the single-tree comparison at 2033 and by the "
+                                                      "unary-iteration end of the post-2033 row (card R9-ch04-07, "
+                                                      "2026-12-28)", REC_LOAD)
+    rotation_reaction_over_t_depth: Tagged = Assumed(1.0, "COMPUTED: D_R / D_T of the multiplexed rotation, which has "
+                                                          "no AND and no erasure "
+                                                          "(summary.reaction_over_t_depth_multiplexed_rotation). "
+                                                          "Card R9-ch04-07, 2026-12-28", REC_LOAD)
     # Banks-Casher inputs: the study file simplobs.json is no longer on disk (card R4-ch04-N04, 2026-12-21). The
     # values are what app12 prints. The mode number is nu = (2/pi) Lambda Sigma V (arXiv:0812.3638 Eq. 4.2).
     bc_a_fm: Tagged = Stated(0.15, "app12 Banks-Casher paragraph; ruling R7", "coarse a = 0.15 fm variant (MILC HISQ class)")
@@ -574,7 +629,12 @@ class Assumptions:
                                                    "path) and F* = 4.000 for unary iteration, counted on the explicit "
                                                    "gate lists (card R4-ch04-N09, 2026-12-21. Was cited to "
                                                    "factory.json, which is no longer on disk). LCU keeps the "
-                                                   "PREP+SELECT unary-iteration form, so F* does not change",
+                                                   "PREP+SELECT unary-iteration form, so F* does not change. Since "
+                                                   "card R9-ch04-07 (2026-12-28) the wall of the unary-iteration end "
+                                                   "holds its measured erasures (tree_reaction_over_t_depth), and the "
+                                                   "low end is also the multiplexed-rotation comparison of the 2033 "
+                                                   "load-options figure. This row keeps a single tree. Parallel "
+                                                   "subtrees are not counted here",
                                            REC_LOAD)
     synth_to_poly_2033: Tagged = Stated(0.1, SYNBUDGET_SRC + " extended to the 1000-LQ and 1e4-LQ rungs (author, E19 P1)",
                                         "total synthesis error = 0.1 x the polynomial error 0.5 e^-5 = 3.369e-3 on the "
@@ -617,7 +677,8 @@ class Assumptions:
                      "projector_toffolis_2028", "projector_rotations_2028",
                      "sublattice_saving", "be_D_power_M", "L_s_2033", "L_t_2033", "n_cfg_first_2033",
                      "n_cfg_campaign_2033", "subtree_lq", "bc_tastes", "bc_d_lambda_lo", "bc_d_lambda_hi", "bc_n_cfg",
-                     "and_tree_depth_2028"):
+                     "and_tree_depth_2028", "link_subtrees_2033", "subtree_load_t_2033",
+                     "subtree_load_t_depth_2033", "subtree_load_reaction_depth_2033"):
             v = getattr(self, name)
             if not v.is_range and (v.lo < 1 or int(v.lo) != v.lo):
                 raise ValueError(f"{name} must be a positive integer, got {v.value}")
@@ -655,6 +716,15 @@ class Assumptions:
             v = getattr(self, name)
             if v.lo < 1 or (v.is_range and v.lo > v.hi):
                 raise ValueError(f"{name} must be a (lo, hi) range of factor counts >= 1")
+        if int(self.link_subtrees_2033.lo) != 3:
+            raise ValueError("the subtree_load_* counts are the record of three subtrees; another number of subtrees "
+                             "needs its own row of " + REC_LOAD)
+        if not (self.subtree_load_t_depth_2033.lo <= self.subtree_load_reaction_depth_2033.lo
+                <= self.subtree_load_t_2033.lo):
+            raise ValueError("the subtree load needs T-depth <= reaction depth <= T count")
+        for name in ("tree_reaction_over_t_depth", "rotation_reaction_over_t_depth"):
+            if getattr(self, name).lo < 1:
+                raise ValueError(f"{name} is D_R / D_T and cannot be below 1")
         if int(self.L_s_2033.lo) ** 3 * int(self.L_t_2033.lo) != int(self.V_2033.lo):
             raise ValueError("V_2033 must equal L_s^3 x L_t")
         if self.bc_lambda_lo.lo >= self.bc_lambda_hi.lo or self.bc_d_lambda_lo.lo < self.bc_d_lambda_hi.lo:
@@ -758,6 +828,13 @@ def shots_success_probability(P: float, rel: float) -> float:
 def corrected_shot_s(t: float, depth: float, t_gate_s: float, t0: float) -> float:
     """One shot on ONE machine when the factories cannot all be fed (R10): max(N_T t_gate_s, D_T t_r) + t0."""
     return max(t * t_gate_s, depth * REACTION_TIME_S) + t0
+
+
+def reaction_shot_s(t: float, d_t: float, d_m: float, t_gate_s: float, t0: float,
+                    meas_layer_s: float = MEAS_LAYER_TIME_S) -> float:
+    """One shot on ONE machine with the measurement layers counted (ruling of 2026-12-20):
+    max(N_T t_gate_s, D_T t_r + D_M t_meas) + t0, with t_meas = t_r = 10 us by the report convention."""
+    return max(t * t_gate_s, d_t * REACTION_TIME_S + d_m * meas_layer_s) + t0
 
 
 def scaling_units_logDV(D: int, V: int, base: float) -> float:
@@ -1177,8 +1254,10 @@ def _model_2033(a: Assumptions) -> Result:
     """1000-LQ rung after rulings R1, R3, R7, R10 (H. Lamm, 2026-10-02): Tr M^-1 on 8^3x16 at kappa ~ 1e2, the
     block encoding of M at D V log2 V per query, read out as the block-encoding success probability
     P = f^2 am (1/V_F) Re Tr M^-1. Two tiers: one configuration at 30% (first result), three at 20% (campaign).
-    Walls are depth-bound (F* = 4 < 10 since RV1118-4d, 2026-11-19. It was 1-4). The Banks-Casher mode number is the
-    demonstration row (R7)."""
+    The link load is three parallel unary-iteration subtrees, in the register, with their measured erasures counted
+    (card R9-ch04-07, 2026-12-28): F* = N_T / D_T = 12, N_T / (D_T + D_M) = 6 < 10, so the walls are depth-bound.
+    Until then a single tree at F* = 4 with no measurement layer (RV1118-4d, 2026-11-19. Before it 1-4). The
+    Banks-Casher mode number is the demonstration row (R7)."""
     D, V, Nc, Nf = int(a.D.lo), int(a.V_2033.lo), int(a.Nc_2033.lo), int(a.Nf_2033.lo)
     base, pref = a.log_base.lo, a.scaling_prefactor.lo
     n_qpe, n_anc = int(a.n_qpe_2033.lo), int(a.n_anc_2033.lo)
@@ -1188,9 +1267,13 @@ def _model_2033(a: Assumptions) -> Result:
 
     # --- register (Eq. Nq with the column index of M, R3) ------------------------------------------------
     site, col_M, col = site_qubits(V), column_qubits_M(D), color_qubits(Nc)
-    lq = site + col_M + col + n_qpe + n_anc + RUS_QUBITS        # 13+4+4+12+50+1 = 84 (83 before CIRC1118-3)
-    lq_box_sum = site + int(a.neighbor_box_2033.lo) + col + n_qpe + n_anc + RUS_QUBITS   # 84 (box addends)
-    lq_incoherent = lq - n_qpe                                  # 72 (71)
+    lq_eq = site + col_M + col + n_qpe + n_anc + RUS_QUBITS     # 13+4+4+12+50+1 = 84 (83 before CIRC1118-3): Eq. Nq
+    # Card R9-ch04-07 (2026-12-28): the three parallel subtrees of the link load are in the register.
+    n_sub = int(a.link_subtrees_2033.lo)                        # 3
+    lq_sub = n_sub * int(a.subtree_lq.lo)                       # 102
+    lq = lq_eq + lq_sub                                         # 186 (84 until 2026-12-28)
+    lq_box_sum = site + int(a.neighbor_box_2033.lo) + col + n_qpe + n_anc + RUS_QUBITS + lq_sub   # 186 (box addends)
+    lq_incoherent = lq - n_qpe                                  # 174 (72 without the subtrees)
     lq_16x4 = register_M(int(a.V_16x4.lo), D, Nc, n_qpe, n_anc)   # 87 (86)
     lq_128x4 = register_M(int(a.V_128x4.lo), D, Nc, n_qpe, n_anc) # 99 (98)
     lq_W_column = register(V, D, Nc, n_qpe, n_anc)              # 86 (85): the M^dag M column index, before R3
@@ -1234,20 +1317,51 @@ def _model_2033(a: Assumptions) -> Result:
     faults_over_true = (a.p_f.lo / P[1], a.p_f.lo / P[0])
     eps_l_req_faults_count = r2 * P[0] / t_shot
 
-    # --- T-depth and factories (R9, R10. F* from link_load/unary_iteration_depth.json, carried to the M count) --
+    # --- T-depth, measurement layers and walls (R9, R10; ruling of 2026-12-20; card R9-ch04-07, 2026-12-28). The
+    # depths are the counts of link_load/unary_iteration_depth.json, carried to the M count as ratios to N_T. ------
+    # Counted load: three parallel subtrees. D_T = N_T / F*, D_R = D_T + D_M with one layer per measured erasure.
     par = a.parallelism_2033
-    t_depth = (t_shot / par.hi, t_shot / par.lo)                # (5.3e7, 2.13e8)
+    t_meas = a.meas_layer_s.lo
+    f_star_sub = a.subtree_load_t_2033.lo / a.subtree_load_t_depth_2033.lo              # 11.9985, printed 12
+    react_sub = a.subtree_load_reaction_depth_2033.lo / a.subtree_load_t_depth_2033.lo  # 2
+    load_sub = (f_star_sub, react_sub)
+    # The two comparison loads of the load-options figure, each with its erasures counted: a single tree
+    # (F* = 4, D_R = 2 D_T) and the multiplexed rotation (F* = 1, no erasure).
+    load_tree = (par.hi, a.tree_reaction_over_t_depth.lo)
+    load_rot = (a.parallelism_codesign.lo, a.rotation_reaction_over_t_depth.lo)
+
+    def load_depths(t, load):
+        """(D_T, D_M) of a shot of t T gates under one link load, the record's ratios carried to the count."""
+        d_t = t / load[0]
+        return d_t, d_t * (load[1] - 1.0)
+
+    def load_shot_s(t, load):
+        return reaction_shot_s(t, *load_depths(t, load), tg, t0, t_meas)
+
+    d_t, d_m = load_depths(t_shot, load_sub)                    # 1.775e7, 1.775e7
+    d_r = d_t + d_m                                             # 3.550e7
+    t_depth = (d_t, d_t)
     dx1 = depth_exports(t_shot, t_depth, shots_first, tg, t0)
     dx2 = depth_exports(t_shot, t_depth, shots_camp, tg, t0)
-    w_shot = (corrected_shot_s(t_shot, t_depth[0], tg, t0), corrected_shot_s(t_shot, t_depth[1], tg, t0))   # (533, 533) s since RV1118-4d
+    # The depth floor is shots x D_R x t_r, as in Chs. 5, 6 and 10 (CONTRACT rule 12). Whether the ten-factory
+    # baseline can be fed, and whether one year is reachable, are also read on D_R: F* = 12 would feed ten
+    # factories, but N_T / D_R = 6 does not.
+    for dx, n in ((dx1, shots_first), (dx2, shots_camp)):
+        dxr = depth_exports(t_shot, (d_r, d_r), n, tg, t0)
+        dx.update({k: dxr[k] for k in ("floor_wall_s", "baseline_ok", "fits_1yr")})
+    w_one = load_shot_s(t_shot, load_sub)                       # 355 s (533 s for a single tree without D_M)
+    w_shot = (w_one, w_one)
+    w_shot_tree = load_shot_s(t_shot, load_tree)                # 1065 s
+    w_shot_rot = load_shot_s(t_shot, load_rot)                  # 2130 s
     w_shot_base = t_shot * tg + t0                              # 213 s at the 10-factory baseline
-    wall_first = (shots_first[0] * w_shot[0], shots_first[1] * w_shot[1])      # (6.04e6, 8.60e7) s
-    wall_camp = (shots_camp[0] * w_shot[0], shots_camp[1] * w_shot[1])         # (4.08e7, 5.81e8) s
-    wall_camp_qrom = (shots_camp[0] * w_shot[0], shots_camp[1] * w_shot[0])    # F* = 4 only: (1.29, 4.60) yr
+    wall_first = (shots_first[0] * w_shot[0], shots_first[1] * w_shot[1])      # (4.03e6, 1.43e7) s
+    wall_camp = (shots_camp[0] * w_shot[0], shots_camp[1] * w_shot[1])         # (2.72e7, 9.68e7) s
+    wall_camp_qrom = (shots_camp[0] * w_shot_tree, shots_camp[1] * w_shot_tree)   # single tree: (2.58, 9.20) yr
+    wall_camp_rot = (shots_camp[0] * w_shot_rot, shots_camp[1] * w_shot_rot)      # rotation: (5.17, 18.4) yr
     horizon_s = a.campaign_horizon_yr.lo * yr
-    horizon_ratio = (wall_camp[0] / horizon_s, wall_camp[1] / horizon_s)       # (0.26, 0.92)
+    horizon_ratio = (wall_camp[0] / horizon_s, wall_camp[1] / horizon_s)       # (0.17, 0.61)
     k_needed = math.ceil(FACTORY_BASELINE / par.hi)             # 3 parallel subtrees -> F* ~ 12
-    extra_lq_fix = k_needed * a.subtree_lq.lo                   # ~100 idle LQ (unpriced)
+    extra_lq_fix = k_needed * a.subtree_lq.lo                   # 102 LQ, in the register when k_needed = n_sub
 
     # --- Banks-Casher mode number (R7) at a = 0.15 fm: nu = (2/pi) Lambda Sigma V (arXiv:0812.3638 Eq. 4.2) ---
     a_inv = a.bc_hbarc_gev_fm.lo / a.bc_a_fm.lo                 # 1.315 GeV
@@ -1263,8 +1377,8 @@ def _model_2033(a: Assumptions) -> Result:
                    "shots": n_bc, "t_per_shot": t_bc})
     bc_t = (bc[0]["t_per_shot"], bc[1]["t_per_shot"])           # (1.83e8, 2.73e8)
     bc_shots = (bc[0]["shots"], bc[1]["shots"])                 # (1.10e4, 1.73e4)
-    bc_wall = (bc_shots[0] * corrected_shot_s(bc_t[0], bc_t[0] / par.hi, tg, t0),
-               bc_shots[1] * corrected_shot_s(bc_t[1], bc_t[1] / par.lo, tg, t0))   # (5.0e6, 1.2e7) s since RV1118-4d
+    bc_wall = (bc_shots[0] * load_shot_s(bc_t[0], load_sub),
+               bc_shots[1] * load_shot_s(bc_t[1], load_sub))   # (3.4e6, 7.8e6) s on the same load (R9-ch04-07)
     bc_wall_base = tuple(n * (t * tg + t0) for n, t in zip(bc_shots, bc_t))
     # 2026-10-09 ('put some bands'): P uncertain by bc_p_uncertainty in the 1.2 fm box; shots and walls scale as 1/P
     f_p = float(a.bc_p_uncertainty.lo)
@@ -1312,7 +1426,9 @@ def _model_2033(a: Assumptions) -> Result:
         "neighbor_qubits_M_dag_M": neighbor_qubits(D),                                  # 6, before R3
         "n_qpe": n_qpe, "n_anc": n_anc, "rus_qubits": RUS_QUBITS,
         "overhead_V_independent": n_qpe + n_anc + RUS_QUBITS,   # 63 (62 before CIRC1118-3)
-        "lq_eq": lq, "lq_box_sum": lq_box_sum, "lq_incoherent_route": lq_incoherent,
+        "lq_eq": lq_eq, "lq_box_sum": lq_box_sum, "lq_incoherent_route": lq_incoherent,
+        "link_subtrees": n_sub, "lq_link_subtrees": lq_sub, "lq_total": lq,            # 3, 102, 186
+        "lq_incoherent_route_eq": lq_eq - n_qpe,                                       # 72, Eq. Nq without QPE
         "lq_with_W_column_index": lq_W_column,
         "lq_16x4": lq_16x4, "lq_128x4": lq_128x4, "site_qubits_128x4": site_qubits(int(a.V_128x4.lo)),
         "qubits_per_4096x_volume": ceil_log2(4096),                                  # 12
@@ -1345,18 +1461,25 @@ def _model_2033(a: Assumptions) -> Result:
         **{k: dx2[k] for k in ("t_per_shot", "t_depth_per_shot", "f_star", "floor_wall_s", "factories_for_1yr")},
         "factories_for_1yr_first": dx1["factories_for_1yr"], "floor_wall_first_s": dx1["floor_wall_s"],
         "baseline_ok": dx2["baseline_ok"], "fits_1yr": dx2["fits_1yr"], "fits_1yr_first": dx1["fits_1yr"],
+        "meas_layers_per_shot": (d_m, d_m), "reaction_depth_per_shot": (d_r, d_r),    # D_M, D_R = D_T + D_M
+        "t_per_reaction_layer": t_shot / d_r,                                          # N_T / D_R = 6.0 < 10
+        "reaction_over_t_depth": react_sub,                                            # 2
         "wall_per_shot_s": w_shot, "wall_per_shot_baseline_s": w_shot_base,
+        "wall_per_shot_unary_iteration_s": w_shot_tree,                                # 1065 s, single tree
+        "wall_per_shot_multiplexed_rotation_s": w_shot_rot,                            # 2130 s
+        "wall_per_shot_without_meas_layers_s": corrected_shot_s(t_shot, d_t, tg, t0),  # 213 s: F* = 12 feeds 10
         "wall_serial_baseline_first_s": dx1["wall_serial_s"], "wall_serial_baseline_campaign_s": dx2["wall_serial_s"],
         "wall_first_result_s": wall_first, "wall_campaign_s": wall_camp,
         "wall_first_result_days": tuple(w / 86400.0 for w in wall_first),
         "wall_first_result_yr": tuple(w / yr for w in wall_first),
         "wall_campaign_yr": tuple(w / yr for w in wall_camp),
         "wall_campaign_unary_iteration_yr": tuple(w / yr for w in wall_camp_qrom),
+        "wall_campaign_multiplexed_rotation_yr": tuple(w / yr for w in wall_camp_rot),
         "wall_campaign_baseline_yr": tuple(w / yr for w in dx2["wall_serial_s"]),
         "shot_overhead_s": t0, "campaign_horizon_yr": a.campaign_horizon_yr.lo,
         "horizon_ratio_campaign": horizon_ratio,
         "fits_horizon_one_machine": (wall_camp[0] <= horizon_s, wall_camp[1] <= horizon_s),
-        "subtrees_for_baseline": k_needed, "subtree_f_star": k_needed * par.hi,
+        "subtrees_for_baseline": k_needed, "subtree_f_star": f_star_sub,
         "extra_lq_for_baseline": extra_lq_fix,
         # Banks-Casher demonstration (R7)
         "bc_a_inv_gev": a_inv, "bc_a3_sigma_tastes": s_lat, "bc": tuple(bc),
@@ -1407,7 +1530,7 @@ def _model_2033(a: Assumptions) -> Result:
     }
     notes = (
         f"R3: block-encodes M (2D+1 = 9 entries, {col_M}-qubit column index): {site} site + {col_M} column + {col} "
-        f"color + {n_qpe} QPE + {n_anc} anc + {RUS_QUBITS} RUS = {lq} (was {lq_W_column} with the M^dag M index).",
+        f"color + {n_qpe} QPE + {n_anc} anc + {RUS_QUBITS} RUS = {lq_eq} (was {lq_W_column} with the M^dag M index).",
         f"T: d_inv = {d_inv:g} x D V log2 V = {units:.4g} -> {t_shot:.4g} (was {t_shot_W:.4g} at D^2 V log2 V).",
         f"Readout (R3): P = f^2 am c = {P[0]:.3g}-{P[1]:.3g} at f = {f:g}, am = {am:g}, c = {c_free:.4f} (free) to "
         f"{c_int:.3g}. The Hadamard test would need {shots_had_first[0]:.3g}-{shots_had_first[1]:.3g} shots for 30%; "
@@ -1415,9 +1538,12 @@ def _model_2033(a: Assumptions) -> Result:
         f"First result: {n1:g} configuration at {100 * r1:g}%: {shots_first[0]:.4g}-{shots_first[1]:.4g} shots, "
         f"{wall_first[0] / 86400:.0f} d - {wall_first[1] / yr:.2f} yr. Campaign: {n2:g} at {100 * r2:g}%: "
         f"{shots_camp[0]:.4g}-{shots_camp[1]:.4g} shots, {wall_camp[0] / yr:.2f}-{wall_camp[1] / yr:.1f} yr.",
-        f"F* = {dx2['f_star'][0]:.0f}-{dx2['f_star'][1]:.0f} (link_load/unary_iteration_depth.json): a shot is {w_shot[0]:.0f}-{w_shot[1]:.0f} s, "
-        f"not {w_shot_base:.0f} s. {k_needed} parallel subtrees (~{extra_lq_fix:g} idle LQ) restore the baseline: "
-        f"{dx2['wall_serial_s'][0] / yr:.2f}-{dx2['wall_serial_s'][1] / yr:.2f} yr.",
+        f"Link load (card R9-ch04-07): {n_sub} parallel unary-iteration subtrees, {lq_sub} LQ in the register "
+        f"({lq_eq} + {lq_sub} = {lq}). F* = N_T / D_T = {dx2['f_star'][0]:.0f} and N_T / (D_T + D_M) = "
+        f"{t_shot / d_r:.1f} (link_load/unary_iteration_depth.json): a shot is {w_shot[0]:.0f} s, not "
+        f"{w_shot_base:.0f} s. A single tree with its erasures is {w_shot_tree:.0f} s per shot and "
+        f"{wall_camp_qrom[0] / yr:.1f}-{wall_camp_qrom[1] / yr:.1f} yr, the multiplexed rotation {w_shot_rot:.0f} s and "
+        f"{wall_camp_rot[0] / yr:.1f}-{wall_camp_rot[1] / yr:.0f} yr.",
         f"Banks-Casher (R7): {bc_t[0]:.3g}-{bc_t[1]:.3g} T, {bc_shots[0]:.3g}-{bc_shots[1]:.3g} shots, "
         f"{bc_wall[0] / 86400:.0f} d - {bc_wall[1] / yr:.2f} yr.",
         f"Faults: at {a.p_f.lo:g} expected faults per shot, shots with a fault are {faults_over_true[0]:.0f}-"
@@ -1462,13 +1588,18 @@ def _model_codesign(a: Assumptions) -> Result:
     calls = shots_cfg * n_cfg_prod                              # 1e7
     par = a.parallelism_codesign
     depth_reduced = (t_shot_reduced / par.hi, t_shot_reduced / par.lo)
-    w_shot = (corrected_shot_s(t_shot_reduced, depth_reduced[0], tg, t0),
-              corrected_shot_s(t_shot_reduced, depth_reduced[1], tg, t0))         # (2.47e5, 9.87e5) s
+    # Card R9-ch04-07 (2026-12-28): the measured erasures of the unary-iteration end are measurement layers
+    # (D_R = 2 D_T). The multiplexed-rotation end has none. A single tree, as before: no subtree qubits here.
+    meas_reduced = (depth_reduced[0] * (a.tree_reaction_over_t_depth.lo - 1.0),
+                    depth_reduced[1] * (a.rotation_reaction_over_t_depth.lo - 1.0))     # (2.47e10, 0)
+    reaction_reduced = tuple(d + dm for d, dm in zip(depth_reduced, meas_reduced))      # (4.94e10, 9.87e10)
+    w_shot = tuple(reaction_shot_s(t_shot_reduced, d, dm, tg, t0, a.meas_layer_s.lo)
+                   for d, dm in zip(depth_reduced, meas_reduced))                 # (4.94e5, 9.87e5) s
     w_shot_base = t_shot_reduced * tg + t0                      # 9.87e4 s at the 10-factory baseline
-    wall = (calls * w_shot[0], calls * w_shot[1])               # (2.47e12, 9.87e12) s
+    wall = (calls * w_shot[0], calls * w_shot[1])               # (4.94e12, 9.87e12) s
     horizon_s = a.campaign_horizon_yr.lo * SECONDS_PER_YEAR
-    horizon_ratio = (wall[0] / horizon_s, wall[1] / horizon_s)  # (1.6e4, 6.3e4)
-    shots_in_horizon = (horizon_s / w_shot[1], horizon_s / w_shot[0])   # (160, 639)
+    horizon_ratio = (wall[0] / horizon_s, wall[1] / horizon_s)  # (3.1e4, 6.3e4); (1.6e4, 6.3e4) without D_M
+    shots_in_horizon = (horizon_s / w_shot[1], horizon_s / w_shot[0])   # (160, 320)
     shots_cfg_qme = shots_qme(a.eps_2033.lo)                    # 100 QETs per config, coherent
     # referee H2: the disconnected-HVP loops L_mu(t) = Tr(Gamma_{mu,t} M^-1) are not positive, so the P readout does
     # not apply; on the Hadamard route a shot's mean is p0 am <x|Gamma M^-1|x>. Matching the shot noise on every loop
@@ -1548,15 +1679,17 @@ def _model_codesign(a: Assumptions) -> Result:
         "subroutine_calls_1e4_rung_box": a.subroutine_calls_box_1e4.lo,
         "shot_overhead_s": t0, "campaign_horizon_yr": a.campaign_horizon_yr.lo,
         "f_star": (par.lo, par.hi), "t_depth_after_reduction": depth_reduced,
-        "wall_per_shot_after_reduction_s": w_shot,                                       # (2.47e5, 9.87e5) s
-        "wall_per_shot_after_reduction_days": tuple(w / 86400.0 for w in w_shot),        # (2.9, 11.4) d
+        "meas_layers_after_reduction": meas_reduced,                                     # (2.47e10, 0)
+        "reaction_depth_after_reduction": reaction_reduced,                              # (4.94e10, 9.87e10)
+        "wall_per_shot_after_reduction_s": w_shot,                                       # (4.94e5, 9.87e5) s
+        "wall_per_shot_after_reduction_days": tuple(w / 86400.0 for w in w_shot),        # (5.7, 11.4) d
         "wall_per_shot_baseline_s": w_shot_base,
         "wall_serial_after_reduction_s": wall,
-        "wall_serial_after_reduction_yr": tuple(w / SECONDS_PER_YEAR for w in wall),     # (7.8e4, 3.1e5) yr
+        "wall_serial_after_reduction_yr": tuple(w / SECONDS_PER_YEAR for w in wall),     # (1.6e5, 3.1e5) yr
         "fits_horizon_one_machine": wall[0] <= horizon_s,                                # False
         "horizon_ratio_serial": horizon_ratio,
         "cost_reduction_to_fit_horizon": horizon_ratio,
-        "shots_in_horizon": shots_in_horizon,                                            # (160, 639)
+        "shots_in_horizon": shots_in_horizon,                                            # (160, 320)
         "cfg_fraction_in_horizon": tuple(x / shots_cfg for x in shots_in_horizon),
         "qme_call_saving": shots_cfg / shots_cfg_qme,                                    # 1e2 (1/eps vs 1/eps^2)
         "am_production": am_prod, "v_f_production": vf_prod,
@@ -1577,7 +1710,7 @@ def _model_codesign(a: Assumptions) -> Result:
         "hvp_qme_calls_per_cfg_24c48": hvp_qme_calls_cfg_cd,                             # 1.46e7
         "hvp_classical_vectors_per_cfg_ub_24c48": hvp_classical_vectors_cfg_ub_cd,       # 8.98e6
         "hvp_noise_matched_wall_per_cfg_yr_24c48": tuple(hvp_current_dirs * hvp_shots_cfg_cd * w / SECONDS_PER_YEAR
-                                                         for w in w_shot),               # (1.2e10, 4.7e10) yr
+                                                         for w in w_shot),               # (2.3e10, 4.7e10) yr
         "hvp_qme_coherent_t_per_circuit_24c48": hvp_qme_calls_cfg_cd / (hvp_current_dirs * l_t_cd) * t_shot_reduced,
         "hvp_qme_coherent_over_budget_24c48": hvp_qme_calls_cfg_cd / (hvp_current_dirs * l_t_cd) * t_shot_reduced
                                               / budget,                          # 1.0e5 (H2 verifier #1)
@@ -1604,7 +1737,8 @@ def _model_codesign(a: Assumptions) -> Result:
         f"{t_shot:.4g} T (was {t_shot_W:.4g}) is {t_shot / budget:.2f}x the 1e11 budget at eps_l = 1e-12; the "
         f"{red:g}x reduction leaves {t_shot_reduced:.4g}. LCU alone (3-10x) closes it; even-odd alone (2x) does not.",
         f"48^3x96: {t_shot_prod:.3g} T needs ~{t_shot_prod / budget:.0f}x, beyond the {levers[1]:g}x of the levers.",
-        f"One machine, F* = {par.lo:g}-{par.hi:g}: {w_shot[0]:.3g}-{w_shot[1]:.3g} s per shot; {calls:.2g} calls are "
+        f"One machine, F* = {par.lo:g}-{par.hi:g}, erasures counted: {w_shot[0]:.3g}-{w_shot[1]:.3g} s per shot; "
+        f"{calls:.2g} calls are "
         f"{wall[0] / SECONDS_PER_YEAR:.3g}-{wall[1] / SECONDS_PER_YEAR:.3g} yr. QME supplies 1e2x at 1e2x the depth. "
         "The 1e4 shots per configuration are a lower bound for disconnected HVP: noise-matching the current loops "
         f"needs ~{hvp_shots_cfg_cd:.2g} per configuration per flavor and current direction on 24^3x48 and "
@@ -1643,9 +1777,11 @@ PUBLISHED = {
                           "at d = 112 under R7; '~30 LQ, ~3e4 T' at V=2^4 before it). The model was then at "
                           "1.898e4-3.544e4: 0.1%, 1.3%",
                       rel_tol=0.03),
-    "2033": Published(lq=(84, 84), hard_ops=(2.1e8, 2.1e8),
-                      src="app12 1000-LQ box: 'Logical qubits 84' (13 site + 4 column index + 4 color + 12 QPE + 50 "
-                          "ancilla + 1 repeat-until-success ancilla; 83 before card CIRC1118-3, 2026-11-18); "
+    "2033": Published(lq=(186, 186), hard_ops=(2.1e8, 2.1e8),
+                      src="app12 1000-LQ box: 'Logical qubits 186' (13 site + 4 column index + 4 color + 12 QPE + 50 "
+                          "ancilla + 1 repeat-until-success ancilla + 102 for the three parallel subtrees of the "
+                          "link load, card R9-ch04-07, 2026-12-28; 84 before it; 83 before card CIRC1118-3, "
+                          "2026-11-18); "
                           "'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has "
                           "9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
                       rel_tol=0.02),

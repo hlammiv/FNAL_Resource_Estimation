@@ -22,7 +22,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 2,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 3,
+   "reaction_depth": {
+    "as_written": 6.0,
+    "commuting": 6.0
+   },
+   "meas_layers": {
+    "as_written": 3.0,
+    "commuting": 3.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 3,
@@ -38,7 +51,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 3,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 7,
+   "reaction_depth": {
+    "as_written": 14.0,
+    "commuting": 14.0
+   },
+   "meas_layers": {
+    "as_written": 7.0,
+    "commuting": 7.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 4,
@@ -54,7 +80,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 4,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 15,
+   "reaction_depth": {
+    "as_written": 30.0,
+    "commuting": 30.0
+   },
+   "meas_layers": {
+    "as_written": 15.0,
+    "commuting": 15.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 5,
@@ -70,7 +109,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 5,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 31,
+   "reaction_depth": {
+    "as_written": 62.0,
+    "commuting": 62.0
+   },
+   "meas_layers": {
+    "as_written": 31.0,
+    "commuting": 31.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 6,
@@ -86,7 +138,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 6,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 63,
+   "reaction_depth": {
+    "as_written": 126.0,
+    "commuting": 126.0
+   },
+   "meas_layers": {
+    "as_written": 63.0,
+    "commuting": 63.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 7,
@@ -102,7 +167,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 7,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 127,
+   "reaction_depth": {
+    "as_written": 254.0,
+    "commuting": 254.0
+   },
+   "meas_layers": {
+    "as_written": 127.0,
+    "commuting": 127.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 8,
@@ -118,7 +196,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 8,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 255,
+   "reaction_depth": {
+    "as_written": 510.0,
+    "commuting": 510.0
+   },
+   "meas_layers": {
+    "as_written": 255.0,
+    "commuting": 255.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 9,
@@ -134,7 +225,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 9,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 511,
+   "reaction_depth": {
+    "as_written": 1022.0,
+    "commuting": 1022.0
+   },
+   "meas_layers": {
+    "as_written": 511.0,
+    "commuting": 511.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 10,
@@ -150,7 +254,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 10,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 1023,
+   "reaction_depth": {
+    "as_written": 2046.0,
+    "commuting": 2046.0
+   },
+   "meas_layers": {
+    "as_written": 1023.0,
+    "commuting": 1023.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 11,
@@ -166,7 +283,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 11,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 2047,
+   "reaction_depth": {
+    "as_written": 4094.0,
+    "commuting": 4094.0
+   },
+   "meas_layers": {
+    "as_written": 2047.0,
+    "commuting": 2047.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 12,
@@ -182,7 +312,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 12,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 4095,
+   "reaction_depth": {
+    "as_written": 8190.0,
+    "commuting": 8190.0
+   },
+   "meas_layers": {
+    "as_written": 4095.0,
+    "commuting": 4095.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   },
   {
    "n": 17,
@@ -198,7 +341,20 @@
     "commuting": 4.0
    },
    "ancilla_qubits": 17,
-   "address_copy_qubits": 0
+   "address_copy_qubits": 0,
+   "n_erase": 131071,
+   "reaction_depth": {
+    "as_written": 262142.0,
+    "commuting": 262142.0
+   },
+   "meas_layers": {
+    "as_written": 131071.0,
+    "commuting": 131071.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 2.0,
+    "commuting": 2.0
+   }
   }
  ],
  "model_address_bits": 17,
@@ -214,7 +370,12 @@
    "ancilla_qubits": 16,
    "address_copy_qubits": 17,
    "lq_per_subtree": 33.0,
-   "lq_all_subtrees": 33
+   "lq_all_subtrees": 33,
+   "n_erase": 131070,
+   "reaction_depth": 262140.0,
+   "reaction_depth_other_ordering": 262140.0,
+   "meas_layers": 131070.0,
+   "t_per_reaction_layer": 2.0
   },
   {
    "k": 1,
@@ -227,7 +388,12 @@
    "ancilla_qubits": 16,
    "address_copy_qubits": 0,
    "lq_per_subtree": 16.0,
-   "lq_all_subtrees": 16
+   "lq_all_subtrees": 16,
+   "n_erase": 131070,
+   "reaction_depth": 262140.0,
+   "reaction_depth_other_ordering": 262140.0,
+   "meas_layers": 131070.0,
+   "t_per_reaction_layer": 2.0
   },
   {
    "k": 2,
@@ -240,7 +406,12 @@
    "ancilla_qubits": 32,
    "address_copy_qubits": 34,
    "lq_per_subtree": 33.0,
-   "lq_all_subtrees": 66
+   "lq_all_subtrees": 66,
+   "n_erase": 131070,
+   "reaction_depth": 131070.0,
+   "reaction_depth_other_ordering": 131070.0,
+   "meas_layers": 65535.0,
+   "t_per_reaction_layer": 4.0
   },
   {
    "k": 2,
@@ -253,7 +424,12 @@
    "ancilla_qubits": 32,
    "address_copy_qubits": 0,
    "lq_per_subtree": 16.0,
-   "lq_all_subtrees": 32
+   "lq_all_subtrees": 32,
+   "n_erase": 131070,
+   "reaction_depth": 131070.0,
+   "reaction_depth_other_ordering": 262140.0,
+   "meas_layers": 65535.0,
+   "t_per_reaction_layer": 4.0
   },
   {
    "k": 3,
@@ -266,7 +442,12 @@
    "ancilla_qubits": 48,
    "address_copy_qubits": 51,
    "lq_per_subtree": 33.0,
-   "lq_all_subtrees": 99
+   "lq_all_subtrees": 99,
+   "n_erase": 131102,
+   "reaction_depth": 87412.0,
+   "reaction_depth_other_ordering": 87412.0,
+   "meas_layers": 43706.0,
+   "t_per_reaction_layer": 5.999267835079852
   },
   {
    "k": 3,
@@ -279,7 +460,12 @@
    "ancilla_qubits": 48,
    "address_copy_qubits": 0,
    "lq_per_subtree": 16.0,
-   "lq_all_subtrees": 48
+   "lq_all_subtrees": 48,
+   "n_erase": 131102,
+   "reaction_depth": 87412.0,
+   "reaction_depth_other_ordering": 262204.0,
+   "meas_layers": 43706.0,
+   "t_per_reaction_layer": 5.999267835079852
   },
   {
    "k": 4,
@@ -292,7 +478,12 @@
    "ancilla_qubits": 64,
    "address_copy_qubits": 68,
    "lq_per_subtree": 33.0,
-   "lq_all_subtrees": 132
+   "lq_all_subtrees": 132,
+   "n_erase": 131072,
+   "reaction_depth": 65536.0,
+   "reaction_depth_other_ordering": 65536.0,
+   "meas_layers": 32768.0,
+   "t_per_reaction_layer": 8.0
   },
   {
    "k": 4,
@@ -305,7 +496,12 @@
    "ancilla_qubits": 64,
    "address_copy_qubits": 0,
    "lq_per_subtree": 16.0,
-   "lq_all_subtrees": 64
+   "lq_all_subtrees": 64,
+   "n_erase": 131072,
+   "reaction_depth": 65536.0,
+   "reaction_depth_other_ordering": 262144.0,
+   "meas_layers": 32768.0,
+   "t_per_reaction_layer": 8.0
   }
  ],
  "multiplexed_rotation": [
@@ -317,6 +513,14 @@
     "commuting": 480.0
    },
    "f_star": {
+    "as_written": 1.0,
+    "commuting": 1.0
+   },
+   "reaction_depth": {
+    "as_written": 480.0,
+    "commuting": 480.0
+   },
+   "t_per_reaction_layer": {
     "as_written": 1.0,
     "commuting": 1.0
    }
@@ -331,6 +535,14 @@
    "f_star": {
     "as_written": 1.0,
     "commuting": 1.0
+   },
+   "reaction_depth": {
+    "as_written": 7680.0,
+    "commuting": 7680.0
+   },
+   "t_per_reaction_layer": {
+    "as_written": 1.0,
+    "commuting": 1.0
    }
   },
   {
@@ -341,6 +553,14 @@
     "commuting": 122880.0
    },
    "f_star": {
+    "as_written": 1.0,
+    "commuting": 1.0
+   },
+   "reaction_depth": {
+    "as_written": 122880.0,
+    "commuting": 122880.0
+   },
+   "t_per_reaction_layer": {
     "as_written": 1.0,
     "commuting": 1.0
    }
@@ -357,6 +577,22 @@
   "model_subtree_lq": 34,
   "lq_three_subtrees": 99,
   "model_extra_lq_for_baseline": 102,
-  "f_star_multiplexed_rotation": 1.0
- }
+  "f_star_multiplexed_rotation": 1.0,
+  "erase_layers_per_erasure": 1,
+  "t_count_single_tree": 524284,
+  "t_depth_single_tree": 131071.0,
+  "reaction_depth_single_tree": 262142.0,
+  "reaction_depth_single_tree_commuting": 262142.0,
+  "reaction_over_t_depth_single_tree": 2.0,
+  "t_per_reaction_layer_single_tree": 2.0,
+  "t_count_three_subtrees": 524408,
+  "t_depth_three_subtrees": 43706.0,
+  "reaction_depth_three_subtrees": 87412.0,
+  "reaction_depth_three_subtrees_other_ordering": 87412.0,
+  "reaction_over_t_depth_three_subtrees": 2.0,
+  "t_per_reaction_layer_three_subtrees": 5.999267835079852,
+  "reaction_over_t_depth_multiplexed_rotation": 1.0,
+  "t_per_reaction_layer_multiplexed_rotation": 1.0
+ },
+ "reaction_depth_card": "R9-ch04-07, 2026-12-28: reaction_depth, meas_layers, n_erase and t_per_reaction_layer added to every row. Earlier keys unchanged"
 }

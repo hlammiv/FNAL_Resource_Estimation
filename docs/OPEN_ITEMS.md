@@ -71,9 +71,9 @@ Chapters 11 and 12 have no model in this package and are not listed.
 - The gauged-circuit prefactor is uncited (`scaling_prefactor`).
 - The interacting condensate lies between `condensate_free` and `condensate_interacting` and sets the 2033 band.
 - Calling the result Tr M^-1 needs a higher d_inv than the classical check of the same polynomial.
-- The 2033 walls are depth-bound (`wall_per_shot_s`). Parallel unary-iteration subtrees (`subtree_f_star`) are not adopted.
+- The 2033 walls are depth-bound (`wall_per_shot_s`). Since 2026-12-28 the link load is three parallel unary-iteration subtrees in the register, with their measured erasures counted as measurement layers (`link_subtrees_2033`, `reaction_depth_per_shot`). The depths are the counts of an explicit gate list carried to a unit-prefactor count as ratios, since no link-loading circuit is compiled. The 34 LQ per subtree is not derived (`subtree_lq`. The gate list has 33, or 35 with a copy of the control).
 - The Banks-Casher inputs come from a simplified-observable pass (`bc_p_uncertainty`, `bc_wall_band_yr`).
-- The post-2033 rung uses the 2033 block encoding.
+- The post-2033 rung uses the 2033 block encoding. Its link load stays a single unary-iteration tree with its erasures counted (`parallelism_codesign`, `tree_reaction_over_t_depth`). Parallel subtrees are not counted there.
 - The disconnected-HVP plan has no coherent variance-reducing estimator (`hvp_site_variance_band`).
 - A phase estimator for finite-density reweighting is not counted.
 

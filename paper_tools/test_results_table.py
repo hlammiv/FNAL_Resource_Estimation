@@ -244,7 +244,7 @@ def test_co_design_band_in_bullet():
 
 def test_machine_time_bullet():
     within = [ch for ch in DIGITAL if campaign_over_window(ch) <= 1 and (ch, "2033") not in LOWER_BOUND]
-    assert within == [2, 3, 4, 7, 9]    # CH91121 2026-11-21: Ch. 9's ladder campaign, 20.4 d, a point value       # RV1118-4d 2026-11-19: Ch. 4 at the unary-iteration load only (1.6-4.6 yr) fits          # rn_est v2 2026-11-14: Ch. 9 (2.1-2.8 yr) is a lower bound below the window; F6: Ch. 8 is one
+    assert within == [2, 3, 4, 7, 9]    # R9-ch04-07 2026-12-28: Ch. 4 with three subtrees and measurement layers is 0.86-3.1 yr, still inside    # CH91121 2026-11-21: Ch. 9's ladder campaign, 20.4 d, a point value       # RV1118-4d 2026-11-19: Ch. 4 at the unary-iteration load only (1.6-4.6 yr) fits          # rn_est v2 2026-11-14: Ch. 9 (2.1-2.8 yr) is a lower bound below the window; F6: Ch. 8 is one
     assert [ch for ch in DIGITAL if campaign_status(ch) == r"\fitsopen"] == [8]   # CH91121: Ch. 9 fits (was open)  # PR-q-09: Ch. 10 (1.7x) is near; rn_est v2: Ch. 9 open
     misses = [ch for ch in DIGITAL if campaign_status(ch) in (r"\fitsnear", r"\fitsno")]
     assert misses == [5, 6, 10]
@@ -315,7 +315,7 @@ def campaign_at_measured_reaction(ch, end=1):
 
 def test_measured_reaction_time_sentence():
     # AUD1121-1 (2026-11-21): no test covered this sentence. Ch. 4 joined it when RV1118-4d made its campaign fit at
-    # 10 us while fully depth-bound (10-29 yr at 63 us). Chs. 5 and 6 miss by more than 3x at 10 us already and are
+    # 10 us while fully depth-bound (10-29 yr at 63 us; 5.4-19 yr since card R9-ch04-07, 2026-12-28). Chs. 5 and 6 miss by more than 3x at 10 us already and are
     # not named. Chs. 2, 3 and 9 stay inside the window.
     has_depth = [ch for ch in DIGITAL if result(ch, "2033").intermediates.get("floor_wall_s") is not None]
     # MD1223-08-N (2026-12-23): every 2033 target has a T-depth (was: all but [2, 9]). Chs. 2 and 9 stay inside the
@@ -332,11 +332,16 @@ def test_measured_reaction_time_sentence():
     assert exceed == [4, 5, 6, 7, 8, 10]   # card R4-ch07-S07 (2026-12-22): Ch. 7 with one phasing group runs at its depth bound, 1.8x the window at 63 us
     named = [ch for ch in exceed if campaign_status(ch) != r"\fitsno"]
     assert named == [4, 7, 8, 10]
-    assert [ch for ch in named if over[ch] > 5] == [4, 10]
+    # Card R9-ch04-07 (2026-12-28): Ch. 4 counts three parallel subtrees with their measurement layers. Its depth
+    # bound is 0.86-3.1 yr, so at 63 us the campaign is 5.4-19 yr, 1.1-3.9 times the window (was 10-29 yr, up to
+    # 5.8 times). It still exceeds five years, but no longer by more than 5x. Ch. 10 alone does (5.8x).
+    assert [ch for ch in named if over[ch] > 5] == [10] and 3.8 < over[4] < 3.9
+    assert campaign_at_measured_reaction(4, 0) / WINDOW_S > 1          # Ch. 4 exceeds five years at both ends
+    # re-pinned 2026-12-28 (card R9-ch04-07): was 'Chs. 4 and 10 do so by more than 5x at their upper ends.'
     # re-pinned 2026-12-23 (markup card): two sentences, was '... exceed five years, Chs. 4 and 10 by more than $5\times$ at their upper ends.'
     assert ("At the measured $63\\,\\mu$s, the campaigns of Chs.~\\ref{ch:hybrid_lqcd}, \\ref{ch:curved_space}, \\ref{ch:baryogenesis} and~"
-            "\\ref{ch:finite_density} exceed five years. Chs.~\\ref{ch:hybrid_lqcd} and~\\ref{ch:finite_density} do so by more "
-            "than $5\\times$ at their upper ends.") in top_line()
+            "\\ref{ch:finite_density} exceed five years. Ch.~\\ref{ch:finite_density} does so by more "
+            "than $5\\times$ at its upper end.") in top_line()
 
 
 # AUD1121-6 (2026-11-21): wall-time cells that print the lower-bound mark. Chs. 8-10 had it. Chs. 5 and 6 call their

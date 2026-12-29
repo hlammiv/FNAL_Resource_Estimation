@@ -254,10 +254,12 @@ def main(outdir):
     arrow(ax, (xm - 0.005, ymid), (qx0 - 0.01, ymid), color=ACCENT, lw=0.9,
           mut=7)
 
-    T(ax, (qc, 1.86), "84 logical qubits", size=S_BIG, color=LOGO,
+    # Card R9-ch04-07 (2026-12-28): the 2033 register holds the three parallel subtrees of the link load,
+    # 84 + 102 = 186 (was "84 logical qubits", "13 site + 4 column + 4 color", "+ 12 QPE + 50 ancilla + 1 synthesis").
+    T(ax, (qc, 1.86), "186 logical qubits", size=S_BIG, color=LOGO,
       weight="bold")
-    T(ax, (qc, 1.645), "13 site + 4 column + 4 color", size=S_SUB)
-    T(ax, (qc, 1.485), "+ 12 QPE + 50 ancilla + 1 synthesis", size=S_SUB)   # CIRC1118-3: the addends sum to 84
+    T(ax, (qc, 1.645), "13 site + 4 column + 4 color + 12 QPE", size=S_SUB)
+    T(ax, (qc, 1.485), "+ 50 ancilla + 1 synthesis + 102 link load", size=S_SUB)   # the addends sum to 186
 
     # circuit: BE on all three wires, QSVT on the bottom two, read on top
     wx0, wx1 = qx0 + 0.32, qx1 - 0.08
