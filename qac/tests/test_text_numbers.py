@@ -162,7 +162,7 @@ def test_he4_model_and_circuit():
     has(HE4,
         f"the model at D = 600 with {model['n_toffoli']:,} Toffoli gates and {model['n_rot']} rotations",
         f"That shot has {model['n_toffoli']:,} Toffoli gates and {model['n_rot']} rotations",
-        f"That is the whole difference between the circuit's T count and the model's, {model["t_total"] - fold:.1f} T gates",
+        f"That is the whole difference between the circuit's T count and the model's, {model['t_total'] - fold:.1f} T gates",
         f"with it the shot has {round(with_block):,} T gates",
         f"It is {fold / hard:.3f} of the model's figure",
         f"T gates, {fold / hard:.3f} of the model's figure",

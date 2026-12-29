@@ -1149,7 +1149,8 @@ def test_2033_shots_as_printed(a, r33, tex):
     # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): the 'Above the 2033 target' box row with the converged $^{27}$Al multiple; multiple_flagship stays pinned on the model
     # MD1117-7 2026-11-17: was 'Flagship $^{27}$Al & $e_{\max}{=}8$--$10$: $\approx 700$--$1100$ system qubits, $\times ...$ the 2033 target'; the qubits stay in the prose
     # card R4-ch03-N04-F, 2026-12-22: the sentence cites the 27Al calculation that fixes e_max = 10
-    assert "at $e_{\\max}=8$--$10$~\\cite{arxiv_2412_04545} needs $\\approx 700$--$1100$ system qubits" in tex
+    # MD1229-10 (b), 2026-12-29: the prose no longer prints the 700-1100 system qubits (lq of the codesign record stays pinned on the model)
+    assert "The converged chiral-EFT $^{27}$Al element~\\cite{arxiv_2412_04545} needs at least" in tex
     assert "(all six categories at the dipole's shot factor)" not in tex and "estimand;" not in tex
     assert "per basis scan" not in tex
     assert "2$--$8\\times 10^{3}$ across the survey" not in tex
@@ -1261,17 +1262,17 @@ def test_simplified_0nubb_rows(a, r33, tex):
     if tex is None:
         pytest.skip("chapter .tex not on disk")
     # pinned 2026-12-28 with the record above
-    assert ("Exact diagonalization puts $1.3\\%$ of $\\|\\hat{\\mathcal{O}}|0^+_i\\rangle\\|^2$ in the daughter ground "
-            "state, so a leakage $\\ell\\approx8\\times10^{-3}$ keeps this bias within the $30\\%$ target. The factor "
-            "$\\log(1/\\ell)\\approx5$ of (b) leaves this stage several times above the 2033 target.") in tex
+    # MD1229-10 (b), 2026-12-29: the 1.3% and the leakage 8e-3 left the prose (both stay pinned on the model above)
+    assert ("Holding this error within the $30\\%$ target takes the factor $\\log(1/\\ell)\\approx5$ of (b), which "
+            "leaves this stage several times above the 2033 target.") in tex
     # style pass 2026-10-08: the truncated-space gaps and the generic-band comparison are cut (rule 2); box rows
     # follow the vocabulary of rule 12 (readout -> estimate, resonant drive -> resonant transition); numbers unchanged
     for frag in ("are $5.17$ and $4.26$ MeV, against the measured $4.28$ and $3.00$ MeV~\\cite{ENSDF}",
                  "KB3G is the conservative choice in the truncated spaces", "\\cite{arxiv_nucl-th_0012077}",   # MD1117-7 2026-11-17: was 'so KB3G is the conservative choice'
-                 "On $62$--$74$ LQ at $0.72$--$1.5\\times 10^{9}$ T per shot, this takes $2.5$--$5.1$ years before the filter factor",   # re-pinned 2026-12-23 (markup cards): the box row moved to the prose, was '$62$--$74$ LQ, $0.72$--$1.5\times 10^{9}$ T, no filter factor: $2.5$--$5.1$ years'. Card R4-ch03-N08-F (2026-12-22): was $74$--$174$ LQ
+                 "the same accuracy takes $2.5$--$5.1$ years at $0.72$--$1.5\\times 10^{9}$ T per shot before the filter factor",   # MD1229-10 (b) 2026-12-29: was "On $62$--$74$ LQ at ... T per shot, this takes ... years before the filter factor"   # re-pinned 2026-12-23 (markup cards): the box row moved to the prose, was '$62$--$74$ LQ, $0.72$--$1.5\times 10^{9}$ T, no filter factor: $2.5$--$5.1$ years'. Card R4-ch03-N08-F (2026-12-22): was $74$--$174$ LQ
                  "At the KB3G gaps the full $pf$ pair needs $6.5$--$13$ times the 2033 target per shot",   # MD1117-7 2026-11-17: was the box '($\\times 6.5$--$13$ at the model $0^+$ gaps)'; the prose carries it
-                 "with $\\lambda/|M|\\approx 197$ and an overlap of $0.98$",
-                 "$\\lambda/|M|\\approx 1.4\\times 10^{3}$ and thus $30\\%$ on $|M|$ takes at least $5.5\\times 10^{6}$ shots, or $1100$--$2300$ years",
+                 "with $\\lambda/|M|\\approx 197$, the same accuracy",   # MD1229-10 (b) 2026-12-29: the overlap 0.98 left the prose
+                 "$\\lambda/|M|\\approx 1.4\\times 10^{3}$ and thus $30\\%$ on $|M|$ takes at least $1100$--$2300$ years",   # MD1229-10 (b) 2026-12-29: the shot count left the prose
                  # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): "With per-shot variance $0.45$ in the same ground state" (Var(O_SD) = 0.45116 stays pinned on the model, sd_shots_per_hamiltonian_p1)
                  "We take the daughter projection at the parent's cost, which a smaller daughter gap raises in proportion to $1/\\Delta$"):
         assert frag in tex, frag
@@ -1533,7 +1534,10 @@ def test_printed_strings_are_in_the_tex(a, tex):
                # prose pin retired 2026-12-24 (markup card, sentence cut from the chapter): 'exact Lanczos gives <O_SD> = 0.37
                # at proton spin 0.33' and 'Var/(eps <O_SD>)^2 = 1.3e3 shots'; the chapter keeps the factor 84 and the 4.9e3
                # shots per Hamiltonian. o_sd and sd_shots_per_hamiltonian_p1 stay pinned on the model (test_2033_shots_as_printed).
-               "o_sd:149", "sd_shots_p1:149"}
+               "o_sd:149", "sd_shots_p1:149",
+               # retired 2026-12-29 (card MD1229-10, option b): the two shot counts and the eps_l range of the
+               # f7/2 p3/2 stage left the prose; the values stay pinned on the model
+               "pf_0plus_shots:156", "f7p3_shots:156", "eps_l_f7p3:box", "multiple_emax4:152,156"}
     assert retired <= set(p), retired - set(p)
     if tex is not None:
         for k, v in r25.items():
@@ -1791,7 +1795,7 @@ def test_referee_text_corrections(a, tex):
         pytest.skip("chapter .tex not on disk")
     # M4
     assert "zero-background" not in tex
-    assert "An established conversion signal would demonstrate charged LFV" in tex
+    assert "An established conversion signal would show charged LFV" in tex   # MD1229-V13 (2026-12-29): was "would demonstrate"
     # M1: the half-life formula is the light-exchange mechanism; other mechanisms enter separately
     assert "For $0\\nu\\beta\\beta$ mediated by light-Majorana-neutrino exchange alone," in tex
     assert "at comparable weight" not in tex

@@ -1281,7 +1281,7 @@ def test_requirements_table(r28, r33):
 
 def test_systematics_are_planning_values_not_combined(a, r33):
     """Referee SR-ch6-2 (2026-11-09): the 10--20%, 30% and 5% entries are Assumed planning values printed in the
-    box Systematics line; no quadrature total is exported and the paper prints 'systematics not quantified'."""
+    box Systematics line; no quadrature total is exported and the paper prints 'systematics not estimated'."""
     for name in ("syst_discretization", "syst_volume", "syst_subgroup"):
         assert getattr(a, name).prov is c.Provenance.ASSUMED
     assert "syst_quadrature" not in r33.intermediates and "total_error_quadrature" not in r33.intermediates
@@ -1567,8 +1567,8 @@ PHRASES = [
     r"Required $\epsilon_l$ & $\lesssim 5.2\times 10^{-12}$--$2.7\times 10^{-11}$ \\",   # 2026-12-20: was 4.0e-12--2.1e-11   # t2e (2026-11-13): 3.8 -> 3.9e-12   # MD1223-55 (2026-12-23): was $\lesssim 4.9\times 10^{-12}$--$2.5\times 10^{-11}$
     # R4
     r"$\mathcal{A}\sim 0.05$--$0.2$",
-    r"systematics not quantified, against Lund-string tunes",   # referee SR-ch6-2 (2026-11-09): the 32--36% / 38--42% quadrature bands are retired
-    r"20\%/bin stat., systematics not quantified;",   # referee SR-ch6-2: box FCC row
+    r"systematics not estimated, against Lund-string tunes",   # referee SR-ch6-2 (2026-11-09): the 32--36% / 38--42% quadrature bands are retired
+    r"20\%/bin stat., systematics not estimated;",   # referee SR-ch6-2: box FCC row
     r"planning values: $\mathcal{O}(a^2)$ $\sim 10$--$20\%$ at $a{=}0.1$ fm, trend $\mathcal{O}(1)$, $\sim 30\%$ at transverse extent $L_\perp{=}4a$",   # referee SR-ch6-2: box Systematics line
     # boxes
     r"Logical qubits & $230$ \\",   # style pass 2026-10-08: box row rewritten (rule 10); numbers unchanged

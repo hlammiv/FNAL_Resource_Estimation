@@ -596,7 +596,7 @@ class Assumptions:
                                                 "shows this run", "sint/sint_results.json")
     s_int_band: Tagged = Assumed((1.9e-2, 2.7e-2), "COMPUTED record (800-site chain, sint/scatter.py): S_int over the comparator's "
                                                    "wall amplitudes 0.3-1.0 and widths 1-2 a at T_c (1.9-2.4e-2) and 0.9 T_c "
-                                                   "(2.1-2.7e-2); the grey band of Fig. ch08_asymmetry(c)",
+                                                   "(2.1-2.7e-2); the range of the eight points of Fig. ch08_asymmetry(c)",
                                  "sint/sint_results.json")
     label_register_first: Tagged = Assumed(7, "packet-label register of the f_eq-weighted packet superposition, "
                                            "taken from the 10-qubit workspace. Its source, shot_audit.json ch8 item (1), is "

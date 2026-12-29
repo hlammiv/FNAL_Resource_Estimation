@@ -866,7 +866,7 @@ def test_text_wall_rows_and_figures(tex):
     box = tex.split("begin{utilitybox}")[1].split("end{utilitybox}")[0]
     assert "\\$" not in box
     assert not re.search(r"machines|shot-parallel|machine-years|embarrassingly", tex)
-    assert "Figures/ch09_chiral.pdf" in tex
+    assert "Figures/ch09_benchmarks.pdf" in tex   # MD1229-13 (2026-12-29): the figure of the two instances replaced ch09_chiral.pdf
 
 
 def test_text_every_box_number_has_a_pin(tex, r28, i28, r33, i33):

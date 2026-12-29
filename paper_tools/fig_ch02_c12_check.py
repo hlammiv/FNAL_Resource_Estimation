@@ -7,7 +7,7 @@
 (b) The static strength at each momentum, split into its elastic and inelastic parts, against the 1/6 of
     uncorrelated protons and the +-0.02 tolerance of the campaign. Where no elastic line is seen the hatched part
     is the upper limit of the elastic strength.
-(c) Largest bias of the product formula for times up to 0.2 MeV^-1, at the step of the target, for the eighteen
+(c) Largest error of the product formula for times up to 0.2 MeV^-1, at the step of the target, for the eighteen
     exact cases with the 12C couplings, and the estimate for 12C, against the allowance.
 
 Every number is read from applications/ch02_neutrino_nucleus/c12_momentum_study/momentum_result.json.
@@ -103,7 +103,7 @@ def step_bias(ax, m):
     ax.set_xlim(2, 13)
     ax.set_xticks([3, 4, 6, 8, 10, 12])
     ax.set_xlabel(r"nucleons $A$")
-    ax.set_ylabel(rf"largest bias, $\Delta\tau={STEP}$")
+    ax.set_ylabel(rf"largest error, $\Delta\tau={STEP}$")
 
 
 def main():

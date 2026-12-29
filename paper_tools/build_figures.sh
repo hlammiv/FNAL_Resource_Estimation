@@ -32,7 +32,7 @@ FIGS=(
   fig_ch07_model_circuit
   fig_ch08_baryogenesis
   fig_ch08_nucleation
-  fig_ch09_chiral
+  fig_ch09_benchmarks
   fig_ch10_finite_density
   fig_ch10_campaign
   fig_ch11_qudit

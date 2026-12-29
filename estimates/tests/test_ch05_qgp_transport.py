@@ -1565,9 +1565,9 @@ def test_systematics_row_2026_10_12(a):
         pytest.skip("chapter .tex not on disk")
     tex = TEX.read_text()
     for frag in ("Systematics & model differences and not error bars (Table~\\ref{tab:ch05_systematics}); finite volume not "
-                 "quantified at $LT<1$",   # Q5-9: the percentages stay in Table 5.2
+                 "estimated at $LT<1$",   # MD1229-V11 (2026-12-29): was "not quantified"   # Q5-9: the percentages stay in Table 5.2
                  "$50$--$100\\%$ at $0.2$ fm, $35$--$70\\%$ at $0.15$ fm; $30$--$60\\%$ and $20$--$40\\%$ with an improved taste sector",
-                 "not quantified",   # SR-ch5-3 (2026-11-10)
+                 "from $SU(3)$ & not estimated",   # SR-ch5-3 (2026-11-10); MD1229-V11 (2026-12-29): was the bare "not quantified"
                  "Neither spacing is in the $a^2$ scaling regime, since $(\\pi a_s T)^2=0.5$--$0.9$ at $0.2$ fm, so the two give neither an $a^2$ slope nor a continuum limit.",
                  # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- ", and we assign it no percentage" (prose clause; the Table 5.2 cell stays)
                  "a method test with no $\\eta/s$ limit.",   # OR2-Human-voice-5 2026-11-15; was   # R2-lqcd-8 2026-11-15 (was "relation to infinite-volume eta/s is uncontrolled at order one")

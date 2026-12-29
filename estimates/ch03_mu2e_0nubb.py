@@ -420,7 +420,7 @@ class Assumptions:
     n_orb_pf: Tagged = Stated(10, f"{TEX}:131", "pf shell, 10 spatial orbitals, printed as 40 modes in the survey table")
     n_orb_jj44: Tagged = Stated(11, f"{TEX}:156", "jj44, 11 spatial orbitals, printed as 44 modes in the survey table")
     n_orb_jj55: Tagged = Stated(16, f"{TEX}:156", "jj55, 16 spatial orbitals, printed as 64 modes in the survey table")
-    emax_first: Tagged = Stated((3, 4), f"{TEX}:152", "'The first enlargement, e_max=3' ... 'at e_max=4'")
+    emax_first: Tagged = Stated((3, 4), f"{TEX}:152", "'The first enlargement, e_max=3'; the e_max=4 step is not printed since 2026-12-29")
     # Card R4-ch03-N04 (2026-12-21): sources of the converged-basis cutoffs, read in the arXiv text.
     emax_converged_al: Tagged = Assumed((8, 10), "upper end 10 from the in-medium similarity renormalization "
                                                  "group calculation of mu-e conversion in 27Al: a basis of 15 "
@@ -440,7 +440,7 @@ class Assumptions:
     mass_number_ge: Tagged = Cited(76, "LEGEND1000", "A = 76 for the first-quantized line of eq:Nq11 (app11:80)")
     ho_orbitals_quoted: Tagged = Stated((165, 286), f"{TEX}:135", "record: 'carries 165 (286) spatial orbitals', a "
                                                                   "draft sentence that left the chapter before "
-                                                                  "2026-11-05. The chapter prints the register, "
+                                                                  "2026-11-05. Until 2026-12-29 the chapter printed the register, "
                                                                   "'approx 700-1100 system qubits'")
     # Card R4-ch03-N08-F, option (b), 2026-12-22: both ancilla inputs are the counted workspace of
     # applications/ch03_mu2e_0nubb/workspace/workspace_count.json (record of card R4-ch03-N08, 2026-12-21). They were
@@ -3428,7 +3428,7 @@ PUBLISHED = {
                           "Since 2026-12-21 the model gives 9.554e8-1.952e9, the same print",
                       rel_tol=0.10),
     "codesign": Published(lq=(700, 1100), hard_ops=(2.3e14, 7.5e15),
-                          src="app11 co-design paragraph ('approx 700-1100 system qubits and at least "
+                          src="app11 co-design paragraph (until 2026-12-29 'approx 700-1100 system qubits and at least "
                               "2.3e14-7.5e15 T with two-body strings only'), the count since the string-count "
                               "Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 "
                               "box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and "
