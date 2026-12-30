@@ -138,7 +138,7 @@ keep 0.05, 0.10, 0.20 and are unchanged.
 
 | case | hand count, 842 LQ | best, 600 LQ | best, one non-Clifford gate per qubit and layer | compact, 289 LQ |
 |---|---|---|---|---|
-| central (overlap 0.57, gap 7.5 MeV, step 0.004) | 1.6e8 T, 1.2 yr | 2.1e7 T, 14.6 d, 0.15 yr | 0.52 yr | 3.0e7 T, 0.30 yr |
+| central (overlap 0.57, gap 7.5 MeV, step 0.004) | 1.6e8 T, 1.2 yr | 2.1e7 T, 14.6 d (first result at 0.10, the chapter takes 0.04 and 14.4 d since 2026-12-29), 0.15 yr | 0.52 yr | 3.0e7 T, 0.30 yr |
 | unfavorable ends together (0.35, 4 MeV, 0.003) | 3.1e8 T, 2.8 yr | 4.5e7 T, 36 d, 0.37 yr | 1.5 yr | 7.0e7 T, 0.73 yr |
 | favorable ends together (0.74, 11 MeV, 0.005) | 1.2e8 T, 0.79 yr | 1.5e7 T, 9.2 d, 0.10 yr | 0.28 yr | 2.0e7 T, 0.19 yr |
 | step 0.001 | 4.0e8 T, 2.6 yr | 6.0e7 T, 35 d, 0.37 yr | 1.7 yr | 9.5e7 T, 0.73 yr |

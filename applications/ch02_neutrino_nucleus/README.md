@@ -35,7 +35,7 @@ to 0.004 (0.003 to 0.005). Both rest on `c12_step_study/` and `c12_momentum_stud
 the new inputs: 2.13e7 T per shot (was 2.56e7), campaign 55 d (64 d). The first result was then 2.3 d (2.7 d).
 
 Card R6-ch02-02 (2026-12-25) set the first result of the 12C target to the campaign tolerance 0.02, still Re and Im at
-τ = 0.10 with 95% simultaneous coverage over those two estimates. It is 43,822 accepted shots, 1.2585e+12 T and 14.6 d.
+τ = 0.04 (0.10 until card R12-ch02-01, 2026-12-29) with 95% simultaneous coverage over those two estimates. It is 43,822 accepted shots, 1.2403e+12 T and 14.4 d.
 It was 7,012 shots at 0.05, 2.0137e+11 T and 2.33 d. The campaign and the 2028 benchmark did not change, and the triton
 record keeps its first result at 0.05.
 
@@ -53,6 +53,7 @@ Study folders of the 2033 target, each with its own README:
 | `c12_step_study/` | the product-formula step with the frozen Hamiltonian: exact biases for A = 3 to 10, fixed-node inputs and the estimate for 12C, the static and elastic strength of 12C, and the count rerun at the step it proposes (`step_result.json`, `counts_step.json`). Adopted by the model since card MD1223-98-1, at 0.004 MeV^-1, the unfavorable end of the study's range: its 0.005 does not hold for exact 3H at the higher momenta of the next folder |
 | `c12_momentum_study/` | the 12C charge signal against the lattice momentum (static, elastic and inelastic strength at 111 to 443 MeV), and the step at the higher momenta (`momentum_result.json`). Adopted by the model since card MD1223-98-1: the insertion at 332 MeV, the step 0.004 MeV^-1, and the records of the bias and of the strength that the chapter prints |
 | `c12_signal_study/` | the size of the 12C correlator at the measured real times from the imaginary-time data of the momentum study: a floor of 0.077 at the first time, 0.04, no floor at 0.10 and 0.20, checked on five exact cases. The model holds the floor and the fitted range as records since card R7-ch02-01 (2026-12-25) |
+| `c12_filter_study/` | two-level model of the rodeo filter: shift of C with redrawn times (at most 0.003), acceptance against a missed energy, cost of the energy scan (2-4% of the campaign) |
 | `c12_refit_study/`, `c12_2033_study/`, `first_quantized_scoping/` | the earlier steps: refit of the couplings, step extrapolation from A = 3 and 4, and the first-quantized scoping with the rodeo filter |
 | `2033_model_study/` | the triton record: construction, exact correlators, layer schedule |
 
@@ -635,7 +636,7 @@ How each printed number is backed:
 | 2028 table: 1.91e4, 2.34e4, 2.77e4 T | `costs_by_time` | the ruling test; `test_2028_matches_independent_circuit_recount` (n = 2, 6) compares the counts and the study-convention T with the study's recount files |
 | 2033: 600 LQ, 108 position plus 492 workspace; 2.1e7 T | `lq` 600, `position_qubits`, `workspace_qubits`; `hard_ops` 2.1343e+07 | `test_model_reproduces_published[2]` against `PUBLISHED['2033']` = (600, 2.1e7) at rel_tol 0.02; `test_c12_headline_and_register`; `test_table.py` in the report tree |
 | 2033: 2.9e7 T per accepted shot; ≈ 29 s per accepted shot | `T_per_accepted_shot` 2.9409e+07; `wall_per_accepted_shot_s` 29.41 s | `test_c12_accepted_shots_and_walls` |
-| 2033: first result 43,822 accepted shots, 1.3e12 T, ≈ 14.6 d | `first_result_shots`, `first_result_T` 1.2585e+12, `wall_first_result_s` 1.2585e+06 s | same test |
+| 2033: first result 43,822 accepted shots, 1.2e12 T, ≈ 14.4 d | `first_result_shots`, `first_result_T` 1.2403e+12, `wall_first_result_s` 1.2403e+06 s | same test |
 | 2033: campaign 164,424 accepted shots, 4.7e12 T, ≈ 55 d; 133 d at the unfavorable ends | `Result.shots`, `campaign_T` 4.7371e+12, `wall_campaign_s` 4.7371e+06 s, `wall_campaign_unfavorable_s` 1.1529e+07 s | same test |
 | 2033: ε_l ≲ 4.7e-9 at the deepest circuit | `epsilon_l` 4.6853e-09 | `test_c12_headline_and_register` |
 | 2033 tally table: 8.4e6 (39%), 1.2e7 (54%), 1.4e6 (7%); 84 rounds, 410 filter steps run forward and backward (800, the filter window, until card R6-ch02-07, 2026-12-25), 50 steps; one step 2.8e4 T | `T_preparation`, `T_filter`, `T_evolution_with_insertions`, the three `share_` keys, `amplification_rounds`, `filter_steps_run`, `steps`, `T_step` | `test_c12_tally_table`; `test_c12_shot_reproduces_the_study_table` (every part against `c12_circuit_counts_target.json`) |
@@ -646,7 +647,7 @@ How each printed number is backed:
 | 12C model: 8Be bound by 1.6 MeV | `be8_bound_against_two_he4_mev` 1.647 | `test_c12_model_and_energies` (1.65 from the stored energies -58.29 and twice -28.320) and the text pin in `test_text_model_and_comparison`. The text printed 1.7 until card MD1223-97-7 |
 | 12C step: a third of the tolerance allowed (card R7-ch02-03), inside the allowance at 0.004 in eighteen exact cases with A = 3 to 10, and a fixed-node estimate of 0.0003 (0.0013 unfavorable) | `step_exact_cases` 18, `step_exact_nucleons` (3, 10), `step_bias_largest_exact` 0.0060, `step_bias_c12_estimate` (3.35e-4, 1.29e-3) | `test_c12_step_and_signal_records_are_the_study_files` against `momentum_result.json` and `step_result.json`; text pin in `test_text_tally_table_and_step` |
 | 12C signal: static strength 0.185 (0.170 to 0.188), no elastic line above 0.024, correlator at most about 0.19, at least 0.07 at the first time, 0.03 to 0.12 at the other two from fitted spectra, tolerance a sixth to two thirds of it there (card R7-ch02-01) | `static_strength` 0.1848, `static_strength_error` 0.0027, `elastic_strength_limit` 0.0241, `signal_floor_first_time` 0.077, `signal_fitted_range` (0.029, 0.120), `tolerance_over_fitted_signal` (0.17, 0.70) | same two tests, against `momentum_result.json` and `signal_result.json` |
-| Table 1.1: 600 LQ, 2e7 T, 14.6 d, 55 d | `lq`, `hard_ops`, `wall_first_result_s`, `wall_campaign_s` | `test_text_overview`, `test_table.py`, `test_results_table.py` in the report tree |
+| Table 1.1: 600 LQ, 2e7 T, 14.4 d, 55 d | `lq`, `hard_ops`, `wall_first_result_s`, `wall_campaign_s` | `test_text_overview`, `test_table.py`, `test_results_table.py` in the report tree |
 | converged-basis 12C: 800-1000 LQ; 9.5e12-2.8e13 T | `lq` (800, 1000); `hard_ops` (9.5320e12, 2.8298e13) | `test_model_reproduces_published[2]` against `PUBLISHED['codesign']` at rel_tol 0.1; the second-instance check in `test_table.py` |
 
 Other tests. `test_fermionic_reference_and_observable_checks` checks the triton study's classical

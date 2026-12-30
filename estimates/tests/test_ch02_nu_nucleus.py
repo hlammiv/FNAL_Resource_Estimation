@@ -136,7 +136,7 @@ def test_complete_counts_shots_and_depth_status(era,limit):
         assert i['first_result_shots']==2*m.shots_for(m.CAMPAIGN_TOLERANCE,2)==43822   # R6-ch02-02 (2026-12-25): was '7012'
         # MD1223-97 (2026-12-25): shots are accepted shots, and each total holds the failed attempts.
         # Was first_result_T == 7012 * costs_by_time[1] and campaign_T == 2 * 27404 * sum(costs_by_time)
-        assert i['first_result_T']==pytest.approx(43822*i['T_expected_by_time'][1])   # R6-ch02-02 (2026-12-25): was '7012*'
+        assert i['first_result_T']==pytest.approx(43822*i['T_expected_by_time'][0])   # R12-ch02-01 (2026-12-29): was '[1]'   # R6-ch02-02 (2026-12-25): was '7012*'
         assert i['campaign_T']==pytest.approx(2*27404*sum(i['T_expected_by_time']))
         assert all(e>t for e,t in zip(i['T_expected_by_time'],i['costs_by_time']))
 
@@ -621,7 +621,7 @@ def test_c12_shot_reproduces_the_study_table(a, counts_file):
             assert (x['t_layers_by_part']['preparation'] + x['meas_layers_by_part']['preparation']) == seg['prep']['layers']
             assert (x['t_layers_by_part']['filter'] + x['meas_layers_by_part']['filter']) == seg['filter']['layers']
             assert (x['t_layers_by_part']['evolution'] + x['meas_layers_by_part']['evolution']) == seg['evolution']['layers']
-            assert x['wall_first_result_s'] / 86400 == pytest.approx(row['first_d'], rel=4e-6)
+            assert x['first_result_shots'] * x['wall_accepted_by_time_s'][1] / 86400 == pytest.approx(row['first_d'], rel=4e-6)   # R12-ch02-01 (2026-12-29): the study's first result is at 0.10
             assert x['wall_campaign_s'] / YEAR == pytest.approx(row['campaign_yr'], rel=4e-6)
             assert x['wall_campaign_s'] <= row['campaign_yr'] * YEAR * (1 + 1e-12)      # per run is never above per part
             # one side binds in every part, so the two rules can differ by the insertions only
@@ -734,14 +734,14 @@ def test_c12_accepted_shots_and_walls(a, r33):
     assert i['T_failed_attempt'] == pytest.approx(failed)
     assert i['T_expected_by_time'] == pytest.approx([(attempts - 1) * failed + t for t in i['costs_by_time']])
     assert i['T_per_accepted_shot'] == i['T_expected_by_time'][-1] and f"{i['T_per_accepted_shot']:.1e}" == '2.9e+07'
-    assert i['first_result_T'] == pytest.approx(43822 * i['T_expected_by_time'][1]) and f"{i['first_result_T']:.1e}" == '1.3e+12'   # R6-ch02-02 (2026-12-25): was '7012 *' and '2.0e+11'
+    assert i['first_result_T'] == pytest.approx(43822 * i['T_expected_by_time'][0]) and f"{i['first_result_T']:.1e}" == '1.2e+12'   # R12-ch02-01 (2026-12-29): was '[1]' and '1.3e+12'   # R6-ch02-02 (2026-12-25): was '7012 *' and '2.0e+11'
     assert i['campaign_T'] == pytest.approx(2 * 27404 * sum(i['T_expected_by_time'])) and f"{i['campaign_T']:.1e}" == '4.7e+12'
     # every run is limited by its T-count, so the walls are the expected T at 1 us plus 0.1 ms per attempt
     assert i['t_count_limited'] and i['t_count_limited_unfavorable']
     serial = [t * 1e-6 + attempts * 1e-4 for t in i['T_expected_by_time']]
     assert i['wall_accepted_by_time_s'] == pytest.approx(serial, rel=1e-12)
     assert round(i['wall_per_accepted_shot_s']) == 29
-    assert i['wall_first_result_s'][0] == pytest.approx(43822 * serial[1]) and round(i['wall_first_result_s'][0] / 86400, 2) == 14.57   # R6-ch02-02 (2026-12-25): was '7012 *' and '2.33'
+    assert i['wall_first_result_s'][0] == pytest.approx(43822 * serial[0]) and round(i['wall_first_result_s'][0] / 86400, 2) == 14.36   # R12-ch02-01 (2026-12-29): was '[1]' and 14.57   # R6-ch02-02 (2026-12-25): was '7012 *' and '2.33'
     assert r33.wall_time_s == i['wall_campaign_s'] and r33.wall_time_s[0] == pytest.approx(2 * 27404 * sum(serial))
     assert round(r33.wall_time_s[0] / 86400) == 55 and round(r33.wall_time_s[0] / YEAR, 4) == 0.1501   # R7-ch02-02 (2026-12-25): was 0.1503 (54.88 d) with the first time at 0.05, now 54.83 d
     assert round(i['wall_campaign_unfavorable_s'] / 86400) == 133 and round(i['wall_campaign_favorable_s'] / 86400) == 35
@@ -797,7 +797,7 @@ def test_c12_depth(a, r33):
     x = m.c12_shot(a, layers='one_gate_per_qubit')
     assert not x['t_count_limited'] and x['T_shot'] == r33.hard_ops[0]
     assert i['wall_campaign_one_gate_per_qubit_s'] == x['wall_campaign_s'] and round(x['wall_campaign_s'] / YEAR, 2) == 0.52
-    assert i['reaction_layers_one_gate_per_qubit'] == 8469011 and round(x['wall_first_result_s'] / 86400, 1) == 50.2   # R6-ch02-02 (2026-12-25): was '8.0'
+    assert i['reaction_layers_one_gate_per_qubit'] == 8469011 and round(x['wall_first_result_s'] / 86400, 1) == 49.0   # R12-ch02-01 (2026-12-29): was 50.2   # R6-ch02-02 (2026-12-25): was '8.0'
     assert i['wall_first_result_one_gate_per_qubit_s'] == x['wall_first_result_s']
 
 
@@ -850,13 +850,13 @@ def test_text_2033_target_box(r33, tex):
         rf"Per-shot T & ${sci(r33.hard_ops[0])}$; ${sci(i['T_per_accepted_shot'])}$ per accepted shot\\",   # MD1223-97-4 (2026-12-25): was '$2.07\times10^{8}$'
         rf"{i['first_result_shots']:,} accepted shots, ${sci(i['first_result_T'])}$ T in total\\",   # MD1223-97-4 (2026-12-25): was '7,012 shots, $8.08\times10^{11}$ T'
         # R6-ch02-02 (2026-12-25): was '$\pm0.05$ statistical error, 95\% simultaneous coverage: 7,012 accepted shots, $2.0\times10^{11}$ T in total'
-        (rf"First result & both components at $\tau=0.10$, $\pm{m.CAMPAIGN_TOLERANCE}$ statistical error, 95\% simultaneous coverage: "
-         r"43,822 accepted shots, $1.3\times10^{12}$ T in total\\"),
+        (rf"First result & both components at $\tau=0.04$, where $|C|\ge0.07$, $\pm{m.CAMPAIGN_TOLERANCE}$ statistical error, 95\% simultaneous coverage: "
+         r"43,822 accepted shots, $1.2\times10^{12}$ T in total\\"),   # R12-ch02-01 (2026-12-29): was 1.3e12 at tau = 0.10
         rf"{r33.shots[0]:,} accepted shots, ${sci(i['campaign_T'])}$ T in total\\",   # MD1223-97-4 (2026-12-25): was '164,424 shots, $2.15\times10^{13}$ T'
         (rf"\textbf{{Wall time}} & $\approx {i['wall_per_accepted_shot_s']:.0f}\,$s per accepted shot; first result "
          rf"$\approx {i['wall_first_result_s'][0] / 86400:.1f}$ d, campaign $\approx {r33.wall_time_s[0] / 86400:.0f}$ d; "
          rf"${i['wall_campaign_unfavorable_s'] / 86400:.0f}$ d with gap, overlap, and step at their unfavorable ends\\"),   # MD1223-97-4 (2026-12-25): was '$\approx 3.4$ min per shot; first result $\approx 9.3$ d, campaign $\approx 250$ d'
-        r"first result $\approx 14.6$ d, campaign $\approx 55$ d; ",   # R6-ch02-02 (2026-12-25): was 'first result $\approx 2.3$ d, campaign $\approx 55$ d; '
+        r"first result $\approx 14.4$ d, campaign $\approx 55$ d; ",   # R6-ch02-02 (2026-12-25): was 'first result $\approx 2.3$ d, campaign $\approx 55$ d; '
         rf"Required $\epsilon_l$ & $\lesssim{sci(r33.epsilon_l[0])}$ at the deepest circuit\\",   # MD1223-97-4 (2026-12-25): was '$\lesssim4.8\times10^{-10}$ ...; ${\lesssim}1.5\times10^{-10}$ to hold the fault bias below $\pm0.02$'
         (rf"step ${i['step_input'][0]}\,\mathrm{{MeV}}^{{-1}}$ exact for $A\le4$ and on $2^3$ to $A={i['step_exact_nucleons'][1]}$, estimated for $^{{12}}$C; gap and overlap "
          rf"estimated; elastic part below {i['elastic_strength_limit']:.3f}; "),   # MD1223-98-1 (2026-12-25): was 'step $0.003\,\mathrm{MeV}^{-1}$ extrapolated from $A=3$ and 4; gap and overlap estimated; elastic part not computed'
@@ -877,7 +877,7 @@ def test_text_tally_table_and_step(a, r33, tex):
     for s in (   # MD1223-97-3 (2026-12-25): was the triton table 'tau, evolution steps, T, absolute complex bias'
         rf"Reference determinant and {i['amplification_rounds']} amplification rounds & ${sci(i['T_preparation'])}$ & ${100 * i['share_preparation']:.0f}\%$ \\",
         # R6-ch02-07 (2026-12-25): was 'Filter, $800$ steps', the window. The circuit runs filter_steps_run steps
-        rf"Filter, ${thousands(i['filter_steps_run'])}$ steps run forward and backward & ${sci(i['T_filter'])}$ & ${100 * i['share_filter']:.0f}\%$ \\",   # MD1223-98-1 (2026-12-25): was 'Filter, $1{,}072$ steps & $1.5\times10^{7}$ & $60\%$'
+        rf"Filter, ${thousands(i['filter_steps_run'])}$ steps in all, forward and backward & ${sci(i['T_filter'])}$ & ${100 * i['share_filter']:.0f}\%$ \\",   # MD1223-98-1 (2026-12-25): was 'Filter, $1{,}072$ steps & $1.5\times10^{7}$ & $60\%$'
         rf"Evolution to $\tau=0.20$, {i['steps'][-1]} steps, with the insertions & ${sci(i['T_evolution_with_insertions'])}$ & ${100 * i['share_evolution_with_insertions']:.0f}\%$ \\ \hline",
         (rf"One step: potential layer ${thousands(v['ands'])}$ ANDs and {v['rotations']} rotations, kinetic layer "
          rf"{k['ands']} ANDs, {k['rotations']} rotations, and {k['fixed_T']} T: ${sci(i['T_step'])}$ T}}"),
@@ -955,7 +955,7 @@ def test_text_model_and_comparison(a, r33, tex):
     q_units = Fraction(2 * i['momentum_units'], m.C12_SIDE)              # q = (2 pi / 8a) x 3 = 3 pi / (4a)
     assert (q_units.numerator, q_units.denominator) == (3, 4)
     for s in (
-        r"\item Measure the same components for a $^{12}$C charge correlator on an $8^3$ lattice, with a first result at $\tau=0.10\,\mathrm{MeV}^{-1}$ and a three-time campaign, both to $\pm0.02$ (2033 target).",   # MD1223-97-1 (2026-12-25): was the fully mobile triton on $6^3$. R6-ch02-02 (2026-12-25): was 'to $\pm0.05$ and a three-time campaign at $\pm0.02$ (2033 target).'
+        r"\item Measure the same components for a $^{12}$C charge correlator on an $8^3$ lattice, with a first result at $\tau=0.04\,\mathrm{MeV}^{-1}$ and a three-time campaign, both to $\pm0.02$ (2033 target).",   # MD1223-97-1 (2026-12-25): was the fully mobile triton on $6^3$. R6-ch02-02 (2026-12-25): was 'to $\pm0.05$ and a three-time campaign at $\pm0.02$ (2033 target).'
         # prose pin retired 2026-12-29 (Henry: 'remove the numbers'): the sentence with the study's coherent counts
         # ('... give $6.91\times10^4$ and $3.2\times10^{7}$ T for the two longest circuits. These are 2.5 and 1.5 times the
         # counts above.') is cut from the chapter. The counts stay pinned on the model (study_T_per_shot, study_over_report)
@@ -1019,7 +1019,7 @@ def test_text_overview(r33):
     cell = (rf"\fitsyes\ {r33.lq[0]} LQ, {c.tex_hard_ops(r33.hard_ops[0], digits=0)} T & ${i['wall_first_result_s'][0] / 86400:.1f}$ d & "
             rf"\fitsyes\ ${r33.wall_time_s[0] / 86400:.0f}$ d \\")
     # MD1223-98-1 (2026-12-25): was '600 LQ, $3{\times}10^{7}$ T & $2.7$ d & \fitsyes\ $64$ d'
-    assert cell == r"\fitsyes\ 600 LQ, $2{\times}10^{7}$ T & $14.6$ d & \fitsyes\ $55$ d \\"   # R6-ch02-02 (2026-12-25): was '$2.3$ d'
+    assert cell == r"\fitsyes\ 600 LQ, $2{\times}10^{7}$ T & $14.4$ d & \fitsyes\ $55$ d \\"   # R6-ch02-02 (2026-12-25): was '$2.3$ d'
     for name in ('main-overview.tex', 'table_standalone.tex'):
         row = [line for line in (ROOT / name).read_text().splitlines() if 'Decoding DUNE' in line]
         assert len(row) == 1 and row[0].endswith(cell), (name, row)
@@ -1040,3 +1040,18 @@ def test_text_overview(r33):
     assert i['fault_bias_error_rate'] is None
     assert (r"Chs.~\ref{ch:curved_space} and~\ref{ch:baryogenesis} estimate it for the shell occupations and the reflection "
             r"asymmetry.") in overview
+
+
+def test_filter_study():
+    """R12-ch02-02 and R12-ch02-03 (2026-12-29): the chapter's 0.003, 20% and 2-4% from c12_filter_study."""
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[2] / 'applications/ch02_neutrino_nucleus/c12_filter_study/filter_study.json'
+    if not p.exists():
+        pytest.skip('study folder not in this tree')
+    d = json.loads(p.read_text())
+    row = {(r['overlap2'], r['detuning']): r for r in d['filter']}
+    assert row[.57, 0]['shift_bound'] < row[.57, .1]['shift_bound'] < 0.003
+    assert row[.57, 0]['interference_fixed_rms'] > 100 * row[.57, 0]['interference_redrawn']
+    assert all(round(row[p2, .1]['relative_acceptance'], 2) == 0.80 for p2 in (.35, .57, .74))
+    assert [round(100 * s['share_of_campaign']) for s in d['scan']] == [2, 4]

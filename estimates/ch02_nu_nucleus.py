@@ -4,8 +4,9 @@ Reproduces applications/app01_neutrino_nucleus.tex after cards MD1223-97-1 to -7
 (909 LQ, 2.07e8 T), which stays here as a record (triton_check). The chapter printed it as the exact check of the
 product formula until card R6-ch02-04 (2026-12-25). Card MD1223-98-1 moved the charge insertion from one unit of
 lattice momentum to three (332 MeV) and the step from 0.003 to 0.004 MeV^-1. Card R6-ch02-02 (2026-12-25) set the
-first result of the 12C target to the campaign tolerance 0.02: Re and Im at tau = 0.10 MeV^-1 with 95% simultaneous
-coverage over those two estimates, 43,822 accepted shots. It was 0.05 with 7,012 shots. The triton record keeps 0.05.
+first result of the 12C target to the campaign tolerance 0.02: Re and Im at one time with 95% simultaneous
+coverage over those two estimates, 43,822 accepted shots. It was 0.05 with 7,012 shots. Card R12-ch02-01 (2026-12-29)
+moved that time from tau = 0.10 to 0.04 MeV^-1, where the data require |C| >= 0.07. The triton record keeps 0.05.
 
 INPUTS AND SOURCES
 2028: explicit 36-qubit circuits in applications/ch02_neutrino_nucleus/neutrino_feasibility. The exported register is
@@ -519,8 +520,9 @@ def c12_shot(a, case='central', layers='fan_out'):
     expected_T = [(attempts - 1)*T(failed) + T(c) for c in complete]
     wall_accepted = [(attempts - 1)*run_s(failed) + run_s(c) + attempts*t0 for c in complete]
     depth_accepted = [(attempts - 1)*depth_s(failed) + depth_s(c) for c in complete]
-    # Card R6-ch02-02 (2026-12-25): the first result holds the campaign tolerance, both components at tau = 0.10 with
+    # Card R6-ch02-02 (2026-12-25): the first result holds the campaign tolerance, both components at one time with
     # 95% simultaneous coverage over those two estimates. Was 2*shots_for(.05, 2) = 7,012 accepted shots.
+    # Card R12-ch02-01 (2026-12-29): that time is the first, tau = 0.04 (was 0.10, index 1).
     per_estimate = shots_for(CAMPAIGN_TOLERANCE, 6); first = 2*shots_for(CAMPAIGN_TOLERANCE, 2)
     study_rate = 3*math.log2(deep[0]/a.coherent_synthesis_allowance.lo)
     return dict(
@@ -538,7 +540,7 @@ def c12_shot(a, case='central', layers='fan_out'):
         run_T_count_s=T(deep)*tg, run_depth_s=depth_s(deep), t_count_limited=T(deep)*tg >= depth_s(deep),
         wall_accepted_by_time_s=wall_accepted, depth_accepted_by_time_s=depth_accepted,
         shots_per_estimate=per_estimate, campaign_shots=6*per_estimate, first_result_shots=first,
-        first_result_T=first*expected_T[1], wall_first_result_s=first*wall_accepted[1],
+        first_result_T=first*expected_T[0], wall_first_result_s=first*wall_accepted[0],
         campaign_T=2*per_estimate*sum(expected_T), wall_campaign_s=2*per_estimate*sum(wall_accepted),
         floor_campaign_s=2*per_estimate*sum(depth_accepted),
         study_T_per_rotation=study_rate, study_T_per_shot=deep[0]*study_rate + toffoli_t(deep[1], 'and') + deep[2])

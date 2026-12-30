@@ -997,7 +997,10 @@ def test_instance_rows(a, r28, r33, rcd):
     assert not rows28[1][3].get("conditional")   # 2026-12-20 (4 T/AND): the full benchmark fits (was >=1.1x per-step cut)
     assert all(x[1] == (185, 186) for x in rows28)
     rows33 = m.INSTANCE_ROWS(a, "2033", r33)
-    assert len(rows33) == 1 and rows33[0][2] == r33.intermediates["t_deepest"] == r33.hard_ops
+    i33 = r33.intermediates
+    assert len(rows33) == 1 and i33["t_deepest"] == r33.hard_ops
+    # R12-ch01-01 (2026-12-29): the row runs to the campaign's longest circuit, the second spacing's late shot
+    assert rows33[0][2] == (i33["t_deepest"][0], i33["t_deepest_campaign"][1])
     assert not rows33[0][3].get("conditional") and "ETH" in rows33[0][3]["condition"]
     assert rows33[0][3]["route"].startswith("quench")
     # 2026-12-28: the band reads the second spacing's late shot from the model (the literal said 1.3e10), and the
@@ -1036,7 +1039,7 @@ def test_bad_inputs_rejected(a):
     r"Per-shot T & first result: $2.0\times 10^{4}$ (one $0.045$ fm/$c$ step, two magnetic layers)",   # R5-ch05-K01 (2026-12-23): was "(one step of $0.045$ fm/$c$)"   # R4-ch05-N06 (2026-12-21): was 1.3e4   # CIRC1118-2: was 8.0e4;   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"full benchmark: $9.0\times 10^{4}$ ($6$ steps of $a_t/4$, seven magnetic layers)",   # R5-ch05-K01 (2026-12-23): was "($6$ Trotter steps of $a_t/4$ to $t_{\max} = 0.15$ fm/$c$)"   # CIRC1118-2: was 5.1e5;   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"First result & $2\times 10^{3}$ shots ($8.5\times 10^{4}$ for $30\%$) \\", r"Campaign & full benchmark: $7\times 10^{3}$ shots ($7$ measurements) \\",   # MD1223-90-ch05-1 (2026-12-24): was one row "Shots & first result ...; full benchmark ..."   # MD1117-19 2026-11-17: was '($7$ measurement times)';   # re-pinned 2026-11-12 (batch 6): the 30% count added (shots_first_result_2028_at_30pct = 8.458e4);   # style pass 2026-10-08: box row reworded, numbers unchanged
-    r"first result $0.5$ min; full benchmark $8.0$ min per $k$; longest shot $\sim 0.1$ s \\",   # R4-ch05-N06 (2026-12-21): was 0.3 min, 7.0 min   # CIRC1118-2: was 1.4 min, 30 min, 0.5 s;   # MD1117-20b 2026-11-17: was 'per $k$ on one machine;';   # style pass 2026-10-08: box row reworded, numbers unchanged
+    r"first result $0.5$ min ($21$ min for $30\%$); full benchmark $8.0$ min per $k$; longest shot $\sim 0.1$ s \\",   # R4-ch05-N06 (2026-12-21): was 0.3 min, 7.0 min   # CIRC1118-2: was 1.4 min, 30 min, 0.5 s;   # MD1117-20b 2026-11-17: was 'per $k$ on one machine;';   # style pass 2026-10-08: box row reworded, numbers unchanged
     r"Logical qubits & $619$, within the 2033 target \\",   # 2026-12-21 (arXiv:2612.19261 hop workspace 283): was ~490 (436-536)   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
     r"Per-shot T & $1.7\times 10^{9}$--$6.3\times 10^{9}$, mostly the quench (Fig.~\ref{fig:budget_split}); second spacing $8.4\times 10^{9}$ \\",   # 2026-12-21: was 6.2e9, 8.3e9   # ruling 2026-12-20 (4 T per AND): was 2.3e9-8.4e9, 1.1e10   # staggered ruling 2026-11-13 (2^3): was the 3^3 numbers   # re-pinned 2026-11-12 (card RF3-ch5-s216: Sigma(216x3) hop row; was 6.7e9-2.4e10, 3.2e10);   # Q5-9 (markup board 2026-11-09): box trimmed to the other chapters' rows, numbers unchanged
     # prose pin retired 2026-12-23 (markup card, sentence cut from the chapter): 'The hydrodynamic decay time (bar) has no basis at this $k$' (caption of Fig. ch05_measurement)

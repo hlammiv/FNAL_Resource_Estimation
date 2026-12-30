@@ -332,6 +332,10 @@ The ruling (option a) counts the erasures and makes the counted load the three p
 
 The per-shot T, the shots and the required $\epsilon_l$ do not move. $F^* = 12$ alone would feed ten factories (213.0 s per shot, `wall_per_shot_without_meas_layers_s`). The measurement layers are what keep the shot depth-bound. The post-2033 row keeps a single tree and its 91-LQ register.
 
+### Polynomial error on P (card R12-ch04-01, 2026-12-29)
+
+`poly_error/poly_error.py` averages the degree-501 polynomial over a spectrum. The error on $P$ is 0.14% on the free $8^3\times 16$ spectrum and at most 0.12% for low modes spread evenly below 0.05 to 0.5. The worst-case bound of the model, 23-45%, assumes an error of one sign. The full spectrum of a gauge configuration is not run.
+
 ## 5. What the paper prints
 
 `resources.json` holds four rows for this chapter (written by `INSTANCE_ROWS`, lines 1334-1354). `paper_tools/resources.py` reads them for the paper's figures and table.

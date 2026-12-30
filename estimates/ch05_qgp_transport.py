@@ -2519,7 +2519,7 @@ def INSTANCE_ROWS(a: Assumptions, era: str, r: Result):
             ("Sigma(216x3)+3 stag, H_I, 2^3, quench-prepared thermal state, deepest shot at a_s = 0.2 fm (quench "
              "ramp + c/T thermalization + Trotter to its own fit time; primitives arxiv_2611_08161, hop from the "
              "Sigma(216x3) row of arXiv:2612.19261)",
-             r.lq, i["t_deepest"],
+             r.lq, (i["t_deepest"][0], i["t_deepest_campaign"][1]),   # R12-ch01-01 (2026-12-29): the second spacing's late shot, was i["t_deepest"]
              {"group": "S216x3", "hamiltonian": "I", "lattice": "2^3", "route": "quench (ETH)",
               "electric": "Sigma(216x3) FFT (arxiv_2611_08161)",
               # the second-spacing figure is read from the model (8.4e9 now); the literal here said 1.3e10 until

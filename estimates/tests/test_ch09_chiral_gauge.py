@@ -832,7 +832,7 @@ def test_text_2033_prose(tex, i33):
         rf"${r(v64['mirror_gap_needed'], 2)}\,t_1$ at ${v64['lq']}$ LQ and ${sci(v64['t_per_shot'])}$ T, "
         rf"${r(v64['over_target'], 1)}$ times the 2033 target",   # CUT9-3 2026-11-22: one sentence
         rf"Its assumed ${i33['n_ramp_sweeps']}$ sweeps are most of the 2033 shot",
-        r"on at least $16\times 4$ by DMRG",
+        r"by DMRG on $16\times 4$ and a longer ladder, to extrapolate to $48$ columns",   # R12-ch09-02 (2026-12-29): was 'on at least $16\times 4$ by DMRG'
         r"a Trotter estimate beyond $2\times 2$",
         r"Measure $R$ on the gauged 3-4-5-0 ladder at $48\times 4$ as the 2033 target",
     ])

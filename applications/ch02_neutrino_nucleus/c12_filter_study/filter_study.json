@@ -1,0 +1,160 @@
+{
+ "cards": "R12-ch02-02, R12-ch02-03",
+ "filter": [
+  {
+   "overlap2": 0.35,
+   "detuning": 0,
+   "relative_acceptance": 1.0020084132400393,
+   "excited_weight": 0.0020043876014424417,
+   "interference_redrawn": 8.635440200788639e-05,
+   "interference_fixed_rms": 0.042951225108487145,
+   "shift_bound": 0.004181484006900656
+  },
+  {
+   "overlap2": 0.35,
+   "detuning": 0.05,
+   "relative_acceptance": 0.9477116967578867,
+   "excited_weight": 0.0022256024403127348,
+   "interference_redrawn": 2.8612233581190522e-05,
+   "interference_fixed_rms": 0.0450819715842896,
+   "shift_bound": 0.00450842934778785
+  },
+  {
+   "overlap2": 0.35,
+   "detuning": 0.1,
+   "relative_acceptance": 0.802958513298039,
+   "excited_weight": 0.0028658093333764918,
+   "interference_redrawn": 6.441252683253778e-05,
+   "interference_fixed_rms": 0.05079429670344259,
+   "shift_bound": 0.005860443720418059
+  },
+  {
+   "overlap2": 0.35,
+   "detuning": 0.15,
+   "relative_acceptance": 0.6133930151826189,
+   "excited_weight": 0.00431679418212253,
+   "interference_redrawn": 0.0005992823604422706,
+   "interference_fixed_rms": 0.06155402349547173,
+   "shift_bound": 0.009832153085129601
+  },
+  {
+   "overlap2": 0.35,
+   "detuning": 0.2,
+   "relative_acceptance": 0.426048969578238,
+   "excited_weight": 0.00737517651635082,
+   "interference_redrawn": 0.002319917249383708,
+   "interference_fixed_rms": 0.07838107965863413,
+   "shift_bound": 0.019390187531469056
+  },
+  {
+   "overlap2": 0.57,
+   "detuning": 0,
+   "relative_acceptance": 1.000835033080592,
+   "excited_weight": 0.0008343363821127099,
+   "interference_redrawn": 9.704673606531533e-05,
+   "interference_fixed_rms": 0.028306130589259827,
+   "shift_bound": 0.0018627662363560505
+  },
+  {
+   "overlap2": 0.57,
+   "detuning": 0.05,
+   "relative_acceptance": 0.9463187662636228,
+   "excited_weight": 0.0009065893546854758,
+   "interference_redrawn": 0.00016041406452121958,
+   "interference_fixed_rms": 0.02955399180033048,
+   "shift_bound": 0.0021340068384133907
+  },
+  {
+   "overlap2": 0.57,
+   "detuning": 0.1,
+   "relative_acceptance": 0.8012780974108895,
+   "excited_weight": 0.0012499407296754222,
+   "interference_redrawn": 0.00011199993599323581,
+   "interference_fixed_rms": 0.03433706671549292,
+   "shift_bound": 0.002723881331337316
+  },
+  {
+   "overlap2": 0.57,
+   "detuning": 0.15,
+   "relative_acceptance": 0.6110966398462635,
+   "excited_weight": 0.0018061926611959139,
+   "interference_redrawn": 0.0006498002569226176,
+   "interference_fixed_rms": 0.04120748591949047,
+   "shift_bound": 0.004911985836237063
+  },
+  {
+   "overlap2": 0.57,
+   "detuning": 0.2,
+   "relative_acceptance": 0.4249167608058325,
+   "excited_weight": 0.0030500339841030345,
+   "interference_redrawn": 0.0019135849578895158,
+   "interference_fixed_rms": 0.05289281681440974,
+   "shift_bound": 0.0099272378839851
+  },
+  {
+   "overlap2": 0.74,
+   "detuning": 0,
+   "relative_acceptance": 1.0003836242583917,
+   "excited_weight": 0.0003834771472552646,
+   "interference_redrawn": 1.1717803425210444e-05,
+   "interference_fixed_rms": 0.01939638963777403,
+   "shift_bound": 0.00079038990136095
+  },
+  {
+   "overlap2": 0.74,
+   "detuning": 0.05,
+   "relative_acceptance": 0.9457887263328597,
+   "excited_weight": 0.0004149596258604488,
+   "interference_redrawn": 7.76228226587425e-05,
+   "interference_fixed_rms": 0.02015563655592539,
+   "shift_bound": 0.0009851648970383826
+  },
+  {
+   "overlap2": 0.74,
+   "detuning": 0.1,
+   "relative_acceptance": 0.8010576038014255,
+   "excited_weight": 0.0005606393724914183,
+   "interference_redrawn": 0.00028276165051225585,
+   "interference_fixed_rms": 0.02338856550481396,
+   "shift_bound": 0.0016868020460073484
+  },
+  {
+   "overlap2": 0.74,
+   "detuning": 0.15,
+   "relative_acceptance": 0.61141696760652,
+   "excited_weight": 0.0008332302014277254,
+   "interference_redrawn": 0.00033342397081695825,
+   "interference_fixed_rms": 0.028415995210624833,
+   "shift_bound": 0.0023333083444893672
+  },
+  {
+   "overlap2": 0.74,
+   "detuning": 0.2,
+   "relative_acceptance": 0.42428800530220917,
+   "excited_weight": 0.0013179918641310789,
+   "interference_redrawn": 0.0011570369345187783,
+   "interference_fixed_rms": 0.03556773914649608,
+   "shift_bound": 0.004950057597299714
+  }
+ ],
+ "scan": [
+  {
+   "half_range_mev": 10,
+   "gap_mev": 7.5,
+   "overlap2": 0.57,
+   "points": 27,
+   "T": 101473664840.51242,
+   "days": 1.1744637134318567,
+   "share_of_campaign": 0.021421110284513174
+  },
+  {
+   "half_range_mev": 10,
+   "gap_mev": 4,
+   "overlap2": 0.35,
+   "points": 51,
+   "T": 178950666043.78857,
+   "days": 2.071188264395701,
+   "share_of_campaign": 0.037776520231490286
+  }
+ ]
+}

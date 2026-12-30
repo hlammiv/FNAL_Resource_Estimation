@@ -42,8 +42,8 @@
     16.79329962892046
    ],
    "wall_first_result_s": [
-    1258492.6046979532,
-    1258492.6046979532
+    1240333.5885931025,
+    1240333.5885931025
    ],
    "wall_campaign_s": [
     4737115.929699832,
@@ -139,7 +139,7 @@
     41230673593.29906
    ],
    "codesign": true,
-   "src": "app11 co-design paragraph ('approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
+   "src": "app11 co-design paragraph (until 2026-12-29 'approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
    "fits": false,
    "multiple": [
     9.918537537561988,
@@ -164,7 +164,7 @@
     171683680162.68457
    ],
    "codesign": true,
-   "src": "app11 co-design paragraph ('approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
+   "src": "app11 co-design paragraph (until 2026-12-29 'approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
    "fits": false,
    "multiple": [
     41.35965656262431,
@@ -189,7 +189,7 @@
     89790070127.25948
    ],
    "codesign": true,
-   "src": "app11 co-design paragraph ('approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
+   "src": "app11 co-design paragraph (until 2026-12-29 'approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
    "fits": false,
    "multiple": [
     21.61722381028277,
@@ -214,7 +214,7 @@
     7512906845819328.0
    ],
    "codesign": true,
-   "src": "app11 co-design paragraph ('approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
+   "src": "app11 co-design paragraph (until 2026-12-29 'approx 700-1100 system qubits and at least 2.3e14-7.5e15 T with two-body strings only'), the count since the string-count Trotter step of 2026-11-13; model 660-1144 LQ, 2.29e14-7.51e15. Before it the 2033 box (lines 214-215) and summary line 239 printed '~700-1100 LQ' and '8.5e13-3.3e15 hard ops (co-design)' (R-TOL 2026-09-29, model 8.53e13-3.33e15; 6e13-2.3e15 at c_T = 27 before that)",
    "fits": false,
    "multiple": [
     228686.07882666992,
@@ -358,7 +358,7 @@
    ],
    "t": [
     1700143671.9865541,
-    6284925264.5291815
+    8363254578.772516
    ],
    "codesign": false,
    "src": "app03:2033 target: '619, within the 2033 target' = 264 gauge + 72 fermion + 283 hop workspace on 2^3 (staggered ruling 2026-11-13: periodic staggered fields need an even side); per-shot T '1.7e9-6.3e9, mostly the quench; second spacing 8.4e9', the deepest shot at a_s = 0.2 fm, one circuit per shot, corners (300 MeV, tau = 1/k, c = 2) and (225 MeV, 1/(2 pi T), c = 2 pi). Exact (1.700e9, 6.285e9), and 8.363e9 at the second spacing (t_deepest_campaign). Sigma(216x3), 11 qubits/link, H_I, a_s = 0.2 fm, T = 1.5 T_c^lat = 225-300 MeV (rulings 2026-10-05), quench thermal route, hop of arXiv:2612.19261 (2026-12-21). tol 0.05: two figures. Until 2026-12-21 the pinned values were (436, 536) and (1.7e9, 6.2e9); on 3^3, until 2026-11-13, (1234, 1334) and (9.1e9, 3.2e10).",

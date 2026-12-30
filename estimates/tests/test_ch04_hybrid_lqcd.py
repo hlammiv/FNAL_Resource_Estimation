@@ -1519,3 +1519,22 @@ def test_r4_n10_n04_quenched_condensate_record():
     assert near(q.free_c(q.DIMS, A.am_2033.lo), I33["condensate_free"], 1e-12)
     assert near(q.a_fm(5.85), e["a_fm_r0"], 1e-12) and near(q.a_fm(5.75), eb["a_fm_r0"], 1e-12)
 
+
+
+def test_poly_error_on_P():
+    """R12-ch04-01 (2026-12-29): the chapter's 0.1%, recomputed from the stored coefficients of poly_error.json."""
+    import json
+    import sys
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[2] / "applications/ch04_hybrid_lqcd/poly_error"
+    if not p.exists():
+        import pytest
+        pytest.skip("study folder not in this tree")
+    sys.path.insert(0, str(p))
+    import numpy as np
+    import poly_error as pe
+    d = json.loads((p / "poly_error.json").read_text())
+    s = pe.summary(np.array(d["coefficients"]), d["uniform_error"])
+    assert abs(s["error_free"] - d["error_free"]) < 1e-9 and round(100 * s["error_free"], 1) == 0.1
+    assert all(abs(v) < s["error_free"] for v in s["error_low_modes"].values())
+    assert abs(s["eps_rel"] - 0.0070) < 5e-5 and 0.23 < s["worst_case_free"] < 0.45

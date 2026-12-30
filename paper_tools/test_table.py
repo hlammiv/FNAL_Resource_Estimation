@@ -55,6 +55,7 @@ class Headline:
     box_t: tuple | None = None         # box headline count when it is not PUBLISHED.hard_ops
     t_bound: bool = False              # the box states the count as an upper bound (\lesssim)
     t_rel: str = ""                    # relation the box prints before a one-sided count, e.g. r"\gtrsim" (lower bound, referee G2)
+    t_cell: str | None = None          # model intermediate whose upper end the TABLE CELL prints (None: as the box)
     cell_digits: int = 0               # decimals the TABLE CELL prints on the mantissa (0: one significant digit, ruling 2026-11-05)
     cell_range: bool = False           # the TABLE CELL prints the model's range, not its upper end alone
 
@@ -76,7 +77,7 @@ HEADLINE = {
     (2, "2033"): H(),                                # MD1223-98-1 (2026-12-25): box '600', '2.1e7' (12C on 8^3 at step 0.004, 2.134e7; coherent Ross-Selinger count 3.2e7; cell '2e7'). MD1223-97-4 (2026-12-25): was '2.6e7' (2.563e7 at step 0.003; Ross-Selinger 4.0e7; cell '3e7'). Before that H(t_digits=2), the triton box '909', '2.07e8' (ruling 2026-10-12; study 7.23e8)
     (3, "2033"): H(),                                # box '63-77' (counted by rule, card R4-ch03-N08-F 2026-12-22; was '74-174'), '9.6e8-2.0e9' (RV1118-3d 2026-11-18: 27Al at the USDB gap 2.33 MeV, 9.559e8-1.954e9; cell '2e9', near; was 1.1e9-4.7e9 on the 1-2 MeV band, cell '5e9')
     (4, "2033"): H(),                                # R9-ch04-07 (2026-12-28): box '186' (84 + 102 for the three parallel subtrees of the link load; was '84'), '2.1e8' (2.12992e8; r25 R3: M at D V log2 V; was '~85', '~9e8')
-    (5, "2033"): H(keep_zeros=True, t_rel=r"\gtrsim"),   # R5-ch01-K02 (2026-12-23): cell marked a lower bound, as the chapter states  #                  # card RF3-ch5-s216 (2026-11-12): box '9.1e9-3.2e10', cell '3e10' (hop from the draft's Sigma(216x3) row; was '6.7e9-2.4e10', cell '2e10'). box '~1280 (1234-1334)', cell prints the range 1234--1334 (referee front-10, 2026-11-09); earlier deepest shot 6.3e9-2.2e10 (quench route, T = 225-300 MeV x c = 2-2pi, temperature ruling 2026-10-05; 3.0e10 on the second spacing's late shot; was 1.1e10-3.1e10 at 160 MeV); s648 2026-10-05: Sigma(216x3), 11 qubits/link, H_I, a_s = 0.2 fm, second spacing 0.15 fm own step, 48 steps on its slow late shot (was 1120, 1.3-3.2e8 at rulings2 g^2 = 3.5; 2.2-9.6e8 with Sigma(72x3) at 0.2 fm)
+    (5, "2033"): H(keep_zeros=True, t_rel=r"\gtrsim", t_cell="t_deepest_campaign"),   # R12-ch01-01 (2026-12-29): the campaign's longest circuit, second spacing, was the first spacing's 6e9   # R5-ch01-K02 (2026-12-23): cell marked a lower bound, as the chapter states  #                  # card RF3-ch5-s216 (2026-11-12): box '9.1e9-3.2e10', cell '3e10' (hop from the draft's Sigma(216x3) row; was '6.7e9-2.4e10', cell '2e10'). box '~1280 (1234-1334)', cell prints the range 1234--1334 (referee front-10, 2026-11-09); earlier deepest shot 6.3e9-2.2e10 (quench route, T = 225-300 MeV x c = 2-2pi, temperature ruling 2026-10-05; 3.0e10 on the second spacing's late shot; was 1.1e10-3.1e10 at 160 MeV); s648 2026-10-05: Sigma(216x3), 11 qubits/link, H_I, a_s = 0.2 fm, second spacing 0.15 fm own step, 48 steps on its slow late shot (was 1120, 1.3-3.2e8 at rulings2 g^2 = 3.5; 2.2-9.6e8 with Sigma(72x3) at 0.2 fm)
     (6, "2033"): H(t_rel=r"\gtrsim"),                # box '964', '4.9e9-2.6e10', cell marked a lower bound (electric term; referee front-11, 2026-11-09) (t2e 2026-11-13: top trend point pa = pi/2 at 500 steps, 4.9014e9-2.5381e10; 2026-10-04 to t2e the 4.65 GeV point ran 575 steps, 2.6159e10; r25 3.9e9-1.5e10). MD1223-55 (2026-12-23): 3.7e9-1.9e10 with the published electric transform; the cell stays a lower bound for the omitted source insertion and final Fourier layer
     # card RF3-ch1-tbl, 2026-11-12 (H. Lamm): the cell prints '1.5e10' as the box does, an accepted exception to one-digit rounding (was '10^10')
     (7, "2033"): H(keep_zeros=True, cell_digits=1, box_lq=(1061, 1081)),  # card R4-ch07-S07 (2026-12-22): 1061--1081 and 4.7e9 with phasing groups (was 1030--1050, 1.5e10); card R4-ch01-N04 (2026-12-21): the cell prints the box's range 1030--1050 (was the upper end, '1050'), '1.5e10' (1.486e10; referee U2 step m_phi dt = 0.05, 2026-10-04; was '1.0e9')
@@ -161,6 +162,8 @@ def table_t(ch: int, era: str, h: Headline) -> str:
     (Ch. 4, 2028) and cell_digits (Ch. 7, 2033)."""
     _, r = _model(ch, era)
     t = _pair(r.intermediates[h.t]) if h.t else _pair(r.hard_ops)
+    if h.t_cell:
+        t = _pair(r.intermediates[h.t_cell])
     ends = t if h.cell_range else (t[1], t[1])
     return _fmt_t(ends, Headline(t_digits=h.cell_digits, t_rel=h.t_rel, t_bound=h.t_bound))
 
