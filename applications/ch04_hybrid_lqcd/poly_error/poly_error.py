@@ -5,7 +5,8 @@ over the spectrum. The linear-program polynomial alternates, so its average over
 solves the program of estimates/apply_log/ch04_r11_lp_odd.py for kappa = (4 + am) / am = 101 and averages p^2 / f^2 over
   (1) the exact free staggered spectrum on 8^3 x 16, antiperiodic in time, and
   (2) low modes spread evenly in |lambda| below a cutoff.
-Not done: the full spectrum of a gauge configuration. A single mode can be off by up to about 2 eps_rel = 1.4%.
+poly_error_gauge.py runs the interacting spectrum. A single mode can be off by far more than the trace: about 2 eps_rel =
+1.4% only near the lowest modes, and between -64% and +93% over the range up to sigma = 2.24, where f is small.
 
 Run: python3 poly_error.py    (about a minute, writes poly_error.json with the coefficients)"""
 import json

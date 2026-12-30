@@ -1050,7 +1050,11 @@ def test_filter_study():
     if not p.exists():
         pytest.skip('study folder not in this tree')
     d = json.loads(p.read_text())
-    row = {(r['overlap2'], r['detuning']): r for r in d['filter']}
+    row = {(r['overlap2'], r['detuning']): r for r in d['filter'] if r['cycles'] == 10}
+    # R13-ch02-01 (2026-12-29): the unfavorable case runs twelve cycles and stays below 0.003, ten would give 0.006
+    long = {r['detuning']: r for r in d['filter'] if r['overlap2'] == .35 and r['cycles'] != 10}
+    assert {r['cycles'] for r in long.values()} == {12} and long[0]['shift_bound'] < long[.1]['shift_bound'] < 0.003
+    assert round(row[.35, .1]['shift_bound'], 3) == 0.006
     assert row[.57, 0]['shift_bound'] < row[.57, .1]['shift_bound'] < 0.003
     assert row[.57, 0]['interference_fixed_rms'] > 100 * row[.57, 0]['interference_redrawn']
     assert all(round(row[p2, .1]['relative_acceptance'], 2) == 0.80 for p2 in (.35, .57, .74))

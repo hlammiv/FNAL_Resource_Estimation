@@ -882,3 +882,17 @@ def test_text_every_box_number_has_a_pin(tex, r28, i28, r33, i33):
         body = re.sub(r"\\cite\{[^}]*\}|p\{1\.45in\}", " ", body)
         nums |= set(re.findall(r"\d+(?:\.\d+)?", body))
     assert nums <= pinned, sorted(nums - pinned)
+
+
+def test_record_fit_search():
+    """R13-ch09-01 (2026-12-29): 4% and 8% from a blind search over one grid of omega, for R = 50 and 100."""
+    import re
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[2] / "applications/ch09_chiral_gauge/ladder_2033/fit_search.out"
+    if not p.exists():
+        import pytest
+        pytest.skip("study folder not in this tree")
+    rows = re.findall(r"^(50|100) four-parameter rms all ([0-9.]+) .*R rms inside ([0-9.]+) wrong side of midpoint ([0-9.]+)$",
+                      p.read_text(), re.M)
+    assert [r[0] for r in rows] == ["50", "100"]
+    assert all(round(100 * float(r[1])) == 4 and float(r[2]) < 0.085 and float(r[3]) == 0 for r in rows)

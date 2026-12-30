@@ -26,13 +26,13 @@ from estimates import ch02_nu_nucleus as m  # noqa: E402
 CYCLES, SAMPLES, ATTEMPTS, SEED = 10, 100000, 300, 20261229
 
 
-def accepted(p, det, rng, n=SAMPLES):
-    t = rng.normal(0, 3, (n, CYCLES))                                  # in units of 1 / gap
+def accepted(p, det, rng, n=SAMPLES, cycles=CYCLES):
+    t = rng.normal(0, 3, (n, cycles))                                  # in units of 1 / gap
     g, e = np.sqrt(p) * np.cos(det * t / 2).prod(1), np.sqrt(1 - p) * np.cos((1 - det) * t / 2).prod(1)
     acc = g * g + e * e
     M = acc.mean()
     w, c = (e * e).mean() / M, abs((g * e).mean()) / M
-    return dict(overlap2=p, detuning=det, relative_acceptance=M / p, excited_weight=w, interference_redrawn=c,
+    return dict(overlap2=p, detuning=det, cycles=cycles, relative_acceptance=M / p, excited_weight=w, interference_redrawn=c,
                 interference_fixed_rms=float(np.sqrt(np.average((g * e / acc) ** 2, weights=acc))), shift_bound=2 * (w + c))
 
 
@@ -53,6 +53,9 @@ def run():
     assert shot["filter_cycles"] == CYCLES
     rows = [accepted(p, d, rng) for p in (0.35, 0.57, 0.74) for d in (0, 0.05, 0.1, 0.15, 0.2)]
     scans = [scan(10, 7.5, 0.57, shot, rng), scan(10, 4, 0.35, shot, rng)]
+    # the model's unfavorable case lengthens the filter to hold the excited weight at 1e-3 (card R13-ch02-01)
+    long = m.c12_shot(m.Assumptions(), "unfavorable")["filter_cycles"]
+    rows += [accepted(0.35, d, rng, cycles=long) for d in (0, 0.1)]
     return json.loads(json.dumps(dict(cards="R12-ch02-02, R12-ch02-03", filter=rows, scan=scans), default=float))
 
 

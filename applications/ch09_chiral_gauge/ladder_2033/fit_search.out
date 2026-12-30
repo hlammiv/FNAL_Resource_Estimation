@@ -1,0 +1,4 @@
+50 four-parameter rms all 0.041 outside +-50%: 0.0000 outside +-20%: 0.0000 rms inside 0.041 R rms inside 0.083 wrong side of midpoint 0.0000
+50 amplitude+omega rms all 0.019 outside +-50%: 0.0000 outside +-20%: 0.0000 rms inside 0.019 R rms inside 0.038 wrong side of midpoint 0.0000
+100 four-parameter rms all 0.035 outside +-50%: 0.0000 outside +-20%: 0.0000 rms inside 0.035 R rms inside 0.071 wrong side of midpoint 0.0000
+100 amplitude+omega rms all 0.017 outside +-50%: 0.0000 outside +-20%: 0.0000 rms inside 0.017 R rms inside 0.033 wrong side of midpoint 0.0000

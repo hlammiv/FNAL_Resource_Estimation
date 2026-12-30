@@ -31,7 +31,7 @@ probability, with a first result (1 configuration, 30%) and a campaign (3 config
 mode number is the 2033 demonstration row; every wall is depth-bound where F* < 10 (2028: 74 ms per shot, 6.5 h).
 Since the ruling on card R9-ch04-07 (H. Lamm, 2026-12-28, option a) the counted 2033 link load is three parallel
 unary-iteration subtrees with their measured erasures counted as measurement layers: 186 LQ (84 + 102), F* = 12,
-D_M = D_T, 355 s per shot, first result 47-166 d, campaign 0.86-3.1 yr. The post-2033 walls count the erasures of
+D_M = D_T, 356 s per shot, first result 47-166 d, campaign 0.86-3.1 yr. The post-2033 walls count the erasures of
 their unary-iteration end.
 """
 
@@ -614,14 +614,14 @@ def test_2033_per_shot_t():
     # 500 x 16 x 8192 x 13 = 8.52e8 is 4x (= D) above it
     assert near(I33["scaling_units_DVlogV"], 4 * 8192 * 13, 1e-12)
     assert near(I33["scaling_units_D2VlogV"], 16 * 8192 * 13, 1e-12)
-    assert near(R33.hard_ops[0], 500 * 4 * 8192 * 13, 1e-12)              # 2.12992e8
-    assert near(R33.hard_ops[0], 2.1e8, 0.015)                             # printed '2.1e8'
-    assert near(I33["t_per_shot_before_R3"], 8.52e8, 1e-3)
+    assert near(R33.hard_ops[0], 501 * 4 * 8192 * 13, 1e-12)              # 2.13418e8   # R13-ch04-02 (2026-12-29): degree 501, was 2.12992e8
+    assert near(R33.hard_ops[0], 2.1e8, 0.017)                             # printed '2.1e8'
+    assert near(I33["t_per_shot_before_R3"], 8.537e8, 1e-3)
     assert I33["reprice_factor"] == 4
     assert R33.breakdown_total() == R33.hard_ops[0]
     assert I33["fits_budget"] and R33.hard_ops[0] <= A.t_cap_2033.lo
     assert near(R33.epsilon_l[0], 0.1 / R33.hard_ops[0], 1e-12)           # 4.695e-10, printed '<~ 4.7e-10'
-    assert near(R33.epsilon_l[0], 4.7e-10, 0.002)
+    assert near(R33.epsilon_l[0], 4.7e-10, 0.004)
     # Repository check 2026-12-28: the second rate of the row, 'else 3e-13', had a text pin and no computed record.
     # If a shot with a fault counts as a success, such shots must be rarer than the campaign tolerance (20%) times
     # the true successes: N_T eps_l <= 0.2 P at the smallest P, so eps_l = 0.2 x 2.749e-4 / 2.13e8 = 2.58e-13
@@ -654,11 +654,11 @@ def test_2033_per_shot_t():
 
 def test_2033_d_inv_is_the_lp_minimum():
     # app12 (R11): 'd_inv = 500 ... (linear program, this work)'; Eq. Ngate: d_inv ~= kappa ln(1/eps_poly).
-    assert I33["d_inv"] == 500
+    assert I33["d_inv"] == 501   # R13-ch04-02 (2026-12-29): the odd degree, was 500
     assert near(I33["d_inv_eps_rel"], math.exp(-5), 1e-12)
     assert near(I33["d_inv_eps_rel"], 0.0067, 0.01)                        # printed '0.67%'
     assert near(I33["d_inv_lp_law"], 100 * 5, 1e-12)
-    assert near(I33["d_inv"], I33["d_inv_lp_law"], 1e-9)
+    assert near(I33["d_inv"], I33["d_inv_lp_law"], 2.1e-3)
     # the CKS-class kappa log(kappa/eps), kept for comparison: 400 (log10) or 921 (ln)
     assert near(I33["d_inv_formula_log10"], 400, 1e-9)
     assert near(I33["d_inv_formula_ln"], 921, 0.01)
@@ -716,8 +716,8 @@ def test_2033_p_readout_two_tiers():
     assert near(s2[0], 7.657e4, 1e-3) and round(s2[0], -3) == 0.77e5 and near(s2[1], 2.7e5, 0.011)   # '0.77--2.7e5 shots'
     assert R33.shots == s2
     t1, t2 = I33["t_total_first"], I33["t_total_campaign"]
-    assert near(t1[0], 2.416e12, 1e-3) and round(t1[0], -11) == 2.4e12 and near(t1[1], 8.6e12, 0.001)
-    assert near(t2[0], 1.631e13, 1e-3) and round(t2[0], -12) == 1.6e13 and near(t2[1], 5.8e13, 0.002)
+    assert near(t1[0], 2.421e12, 1e-3) and round(t1[0], -11) == 2.4e12 and near(t1[1], 8.63e12, 0.001)
+    assert near(t2[0], 1.634e13, 1e-3) and round(t2[0], -12) == 1.6e13 and near(t2[1], 5.82e13, 0.002)
     # the Hadamard test of the same trace: mean am c / 2 = 5.5e-4 - 2.0e-3, 2.9e6 - 3.7e7 shots at 30%, 260-910x
     mu = I33["mu_hadamard"]
     assert near(mu[0], 5.5e-4, 0.001) and near(mu[1], 0.5 * 0.04 * c_top, 1e-12) and near(mu[1], 1.957e-3, 1e-3)
@@ -741,7 +741,7 @@ def test_2033_p_readout_two_tiers():
 def test_2033_depth_factories_and_walls():
     # R9, R10 and the ruling on card R9-ch04-07 (2026-12-28, option a): the counted link load is three parallel
     # unary-iteration subtrees. D_T = N_T / F* with F* = 524408 / 43706 = 11.9985 from the record, D_M = D_T (one
-    # layer per measured AND erasure), and a shot is max(N_T x 1 us, (D_T + D_M) x 10 us) + 0.1 ms = 355 s.
+    # layer per measured AND erasure), and a shot is max(N_T x 1 us, (D_T + D_M) x 10 us) + 0.1 ms = 356 s.
     # Until then: a single tree at F* = 4 with no measurement layer, 533 s (RV1118-4d, 2026-11-19).
     t = R33.hard_ops[0]
     f = A.subtree_load_t_2033.lo / A.subtree_load_t_depth_2033.lo
@@ -757,9 +757,9 @@ def test_2033_depth_factories_and_walls():
     w = I33["wall_per_shot_s"]
     assert near(w[0], 2 * t * 1e-5 / f + 1e-4, 1e-12) and w[1] == w[0]
     assert w[0] == m.reaction_shot_s(t, d_r[0] - d_m[0], d_m[0], 1e-6, 1e-4)
-    assert round(w[0]) == 355                                          # '355 s per shot' (was 530)
-    assert near(I33["wall_per_shot_baseline_s"], 213, 0.001)
-    assert near(I33["wall_per_shot_without_meas_layers_s"], 213, 0.001)   # the same load with D_M left out
+    assert round(w[0]) == 356                                          # '355 s per shot' (was 530)
+    assert near(I33["wall_per_shot_baseline_s"], 213.4, 0.001)
+    assert near(I33["wall_per_shot_without_meas_layers_s"], 213.4, 0.001)   # the same load with D_M left out
     s1, s2 = I33["shots_first"], I33["shots_campaign"]
     assert I33["wall_first_result_s"] == (s1[0] * w[0], s1[1] * w[1])
     assert I33["wall_campaign_s"] == (s2[0] * w[0], s2[1] * w[1]) == R33.wall_time_s
@@ -794,9 +794,9 @@ def test_2033_depth_factories_and_walls():
     r = m.model(replace(A, parallelism_2033=c.Cited((10, 10), "x")), "2033")
     assert r.wall_time_s == R33.wall_time_s and r.intermediates["wall_campaign_unary_iteration_yr"][1] < u[1]
     # the chapter text, last, so that every model check above runs in the layout without the paper
-    for s in ("\\textbf{Wall time} & $355\\,$s per shot; first result $47$--$166\\,$d, campaign $0.86$--$3.1$ yr \\\\",   # R9-ch04-07 (2026-12-28): was $530\,$s, $70$--$249\,$d, $1.3$--$4.6$ yr   # MD1223-90-ch04-2 (2026-12-24): one Wall time row, was three pins on three rows
+    for s in ("\\textbf{Wall time} & $356\\,$s per shot; first result $47$--$166\\,$d, campaign $0.86$--$3.1$ yr \\\\",   # R9-ch04-07 (2026-12-28): was $530\,$s, $70$--$249\,$d, $1.3$--$4.6$ yr   # MD1223-90-ch04-2 (2026-12-24): one Wall time row, was three pins on three rows
               "We count three parallel unary-iteration subtrees~\\cite{Babbush_PRX_2018,arxiv_1905_09749} at $F^*=12$, which add 102 LQ.",
-              "Their measurement layers double the depth, so a shot takes $355\\,$s.",   # R9-ch04-07: was 'at $F^*=4$, for which a shot takes $530\,$s'
+              "Their measurement layers double the depth, so a shot takes $356\\,$s.",   # R9-ch04-07: was 'at $F^*=4$, for which a shot takes $530\,$s'
               "only this one stays within the five-year window"):
         assert s in TEX, s
 
@@ -906,7 +906,7 @@ def test_codesign_24x48_instance():
     assert ICD["fits_budget_at_lever_top"] and ICD["fits_budget_at_lever_bottom"]
     assert ICD["lcu_alone_closes"] and not ICD["even_odd_alone_closes"]
     assert ICD["d_inv"] == 5e3 and near(ICD["d_inv_lp_law"], 1e3 * 5, 1e-12)
-    assert ICD["d_inv_ratio_vs_2033"] == 10
+    assert near(ICD["d_inv_ratio_vs_2033"], 10, 2.1e-3)
     assert near(ICD["d_inv_formula_ln"], 1.15e4, 0.01)
     assert near(ICD["d_inv_ratio_vs_2033_formula_ln"], 12.5, 1e-9)
     assert RCD.breakdown_total() == RCD.hard_ops[0]
@@ -1394,7 +1394,7 @@ def test_r4_n06_polynomial_bias_bound():
     assert near(I33["poly_bias_bound_on_P"][0], 0.227, 3e-3) and near(I33["poly_bias_bound_on_P"][1], 0.448, 3e-3)
     lo, hi = I33["poly_bias_bound_on_P_trace_tolerance"]
     assert near(lo, 0.0294, 3e-3) and near(hi, 0.0558, 3e-3)
-    assert near(I33["d_inv_trace"], 700, 1e-12) and near(I33["t_per_shot_trace_over_target"], 1.4, 1e-12)
+    assert near(I33["d_inv_trace"], 700, 1e-12) and near(I33["t_per_shot_trace_over_target"], 1.4, 2.1e-3)
     # the bound holds on the free 8^3x16 spectrum for the worst constant-sign error f eps of the polynomial
     ls, lt = int(A.L_s_2033.lo), int(A.L_t_2033.lo)
     sp = [math.sin(2 * math.pi * n / ls) ** 2 for n in range(ls)]
@@ -1494,7 +1494,7 @@ def test_r4_n10_n04_quenched_condensate_record():
     over = I33["bc_modes_quenched_over_model"]
     assert near(over[0], 8.4, 0.01) and near(over[1], 6.1, 0.01)                # 229 against 27, 109 against 18
     # the shots at the computed c are the exported fast ends since R4-ch04-N10-F2
-    assert near(I33["shots_first_at_quenched_c"], 1.134e4, 1e-3) and near(I33["wall_first_result_days_at_quenched_c"], 46.6, 2e-3)   # R9-ch04-07: was 69.9
+    assert near(I33["shots_first_at_quenched_c"], 1.134e4, 1e-3) and near(I33["wall_first_result_days_at_quenched_c"], 46.7, 2e-3)   # R9-ch04-07: was 69.9
     assert near(I33["shots_campaign_at_quenched_c"], 7.657e4, 1e-3) and near(I33["wall_campaign_yr_at_quenched_c"], 0.861, 3e-3)   # R9-ch04-07: was 1.29
     assert I33["shots_first_at_quenched_c"] == I33["shots_first"][0] and I33["shots_campaign_at_quenched_c"] == R33.shots[0]
     assert near(I33["wall_first_result_days_at_quenched_c"], I33["wall_first_result_days"][0], 1e-12)
@@ -1506,8 +1506,8 @@ def test_r4_n10_n04_quenched_condensate_record():
     r = m.model(replace(A, condensate_interacting_2033=c.Assumed(0.08, "x")), "2033")   # the value before the card
     assert r.hard_ops == R33.hard_ops and r.epsilon_l == R33.epsilon_l and r.shots[1] == R33.shots[1]
     assert r.wall_time_s[1] == R33.wall_time_s[1] and near(r.shots[0], 9.3675e4, 1e-4)
-    # R9-ch04-07 (2026-12-28): at the 355 s shot the walls of c = 0.08 are 1.054 yr and 57.0 d (were 1.581 yr and 85.5 d at 533 s)
-    assert near(r.intermediates["wall_campaign_yr"][0], 1.054, 1e-3) and near(r.intermediates["wall_first_result_days"][0], 57.0, 1e-3)
+    # R9-ch04-07 (2026-12-28): at the 356 s shot the walls of c = 0.08 are 1.054 yr and 57.0 d (were 1.581 yr and 85.5 d at 533 s)
+    assert near(r.intermediates["wall_campaign_yr"][0], 1.056, 1e-3) and near(r.intermediates["wall_first_result_days"][0], 57.1, 1e-3)
     assert r.intermediates["wall_per_shot_s"] == I33["wall_per_shot_s"] and r.intermediates["bc"] == I33["bc"]
     # the script: free field on 4^3x8 through the sparse block, and the scale formula
     np = pytest.importorskip("numpy")
@@ -1538,3 +1538,20 @@ def test_poly_error_on_P():
     assert abs(s["error_free"] - d["error_free"]) < 1e-9 and round(100 * s["error_free"], 1) == 0.1
     assert all(abs(v) < s["error_free"] for v in s["error_low_modes"].values())
     assert abs(s["eps_rel"] - 0.0070) < 5e-5 and 0.23 < s["worst_case_free"] < 0.45
+
+
+def test_poly_error_on_gauge_configurations():
+    """R13-ch04-01 (2026-12-29): the chapter's 0.5-0.7% on three quenched beta = 5.85 configurations (stored runs)."""
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[2] / "applications/ch04_hybrid_lqcd/poly_error"
+    runs = [json.loads(f.read_text()) for f in sorted(p.glob("poly_error_gauge_*.json"))]
+    if not runs:
+        import pytest
+        pytest.skip("study folder not in this tree")
+    assert len(runs) == 3 and {r["beta"] for r in runs} == {5.85}
+    e = [100 * r["error_on_P"] for r in runs]
+    assert (round(min(e), 1), round(max(e), 1)) == (0.5, 0.7) and all(r["noise_error"] < 4e-4 for r in runs)
+    # the same runs reproduce the stored condensate (0.098) and the free-spectrum error within the noise
+    assert all(near(r["condensate"], A.condensate_quenched_2033.lo, 0.06) for r in runs)
+    assert all(abs(r["free_check"][0] - 0.00144) < 3 * r["free_check"][1] for r in runs)

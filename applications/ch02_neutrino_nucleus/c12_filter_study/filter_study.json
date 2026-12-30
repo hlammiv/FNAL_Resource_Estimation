@@ -4,6 +4,7 @@
   {
    "overlap2": 0.35,
    "detuning": 0,
+   "cycles": 10,
    "relative_acceptance": 1.0020084132400393,
    "excited_weight": 0.0020043876014424417,
    "interference_redrawn": 8.635440200788639e-05,
@@ -13,6 +14,7 @@
   {
    "overlap2": 0.35,
    "detuning": 0.05,
+   "cycles": 10,
    "relative_acceptance": 0.9477116967578867,
    "excited_weight": 0.0022256024403127348,
    "interference_redrawn": 2.8612233581190522e-05,
@@ -22,6 +24,7 @@
   {
    "overlap2": 0.35,
    "detuning": 0.1,
+   "cycles": 10,
    "relative_acceptance": 0.802958513298039,
    "excited_weight": 0.0028658093333764918,
    "interference_redrawn": 6.441252683253778e-05,
@@ -31,6 +34,7 @@
   {
    "overlap2": 0.35,
    "detuning": 0.15,
+   "cycles": 10,
    "relative_acceptance": 0.6133930151826189,
    "excited_weight": 0.00431679418212253,
    "interference_redrawn": 0.0005992823604422706,
@@ -40,6 +44,7 @@
   {
    "overlap2": 0.35,
    "detuning": 0.2,
+   "cycles": 10,
    "relative_acceptance": 0.426048969578238,
    "excited_weight": 0.00737517651635082,
    "interference_redrawn": 0.002319917249383708,
@@ -49,6 +54,7 @@
   {
    "overlap2": 0.57,
    "detuning": 0,
+   "cycles": 10,
    "relative_acceptance": 1.000835033080592,
    "excited_weight": 0.0008343363821127099,
    "interference_redrawn": 9.704673606531533e-05,
@@ -58,6 +64,7 @@
   {
    "overlap2": 0.57,
    "detuning": 0.05,
+   "cycles": 10,
    "relative_acceptance": 0.9463187662636228,
    "excited_weight": 0.0009065893546854758,
    "interference_redrawn": 0.00016041406452121958,
@@ -67,6 +74,7 @@
   {
    "overlap2": 0.57,
    "detuning": 0.1,
+   "cycles": 10,
    "relative_acceptance": 0.8012780974108895,
    "excited_weight": 0.0012499407296754222,
    "interference_redrawn": 0.00011199993599323581,
@@ -76,6 +84,7 @@
   {
    "overlap2": 0.57,
    "detuning": 0.15,
+   "cycles": 10,
    "relative_acceptance": 0.6110966398462635,
    "excited_weight": 0.0018061926611959139,
    "interference_redrawn": 0.0006498002569226176,
@@ -85,6 +94,7 @@
   {
    "overlap2": 0.57,
    "detuning": 0.2,
+   "cycles": 10,
    "relative_acceptance": 0.4249167608058325,
    "excited_weight": 0.0030500339841030345,
    "interference_redrawn": 0.0019135849578895158,
@@ -94,6 +104,7 @@
   {
    "overlap2": 0.74,
    "detuning": 0,
+   "cycles": 10,
    "relative_acceptance": 1.0003836242583917,
    "excited_weight": 0.0003834771472552646,
    "interference_redrawn": 1.1717803425210444e-05,
@@ -103,6 +114,7 @@
   {
    "overlap2": 0.74,
    "detuning": 0.05,
+   "cycles": 10,
    "relative_acceptance": 0.9457887263328597,
    "excited_weight": 0.0004149596258604488,
    "interference_redrawn": 7.76228226587425e-05,
@@ -112,6 +124,7 @@
   {
    "overlap2": 0.74,
    "detuning": 0.1,
+   "cycles": 10,
    "relative_acceptance": 0.8010576038014255,
    "excited_weight": 0.0005606393724914183,
    "interference_redrawn": 0.00028276165051225585,
@@ -121,6 +134,7 @@
   {
    "overlap2": 0.74,
    "detuning": 0.15,
+   "cycles": 10,
    "relative_acceptance": 0.61141696760652,
    "excited_weight": 0.0008332302014277254,
    "interference_redrawn": 0.00033342397081695825,
@@ -130,11 +144,32 @@
   {
    "overlap2": 0.74,
    "detuning": 0.2,
+   "cycles": 10,
    "relative_acceptance": 0.42428800530220917,
    "excited_weight": 0.0013179918641310789,
    "interference_redrawn": 0.0011570369345187783,
    "interference_fixed_rms": 0.03556773914649608,
    "shift_bound": 0.004950057597299714
+  },
+  {
+   "overlap2": 0.35,
+   "detuning": 0,
+   "cycles": 12,
+   "relative_acceptance": 1.00051373597676,
+   "excited_weight": 0.0005134721876242402,
+   "interference_redrawn": 7.558283900493944e-05,
+   "interference_fixed_rms": 0.022063231500340594,
+   "shift_bound": 0.0011781100532583593
+  },
+  {
+   "overlap2": 0.35,
+   "detuning": 0.1,
+   "cycles": 12,
+   "relative_acceptance": 0.7665686350860518,
+   "excited_weight": 0.0008304502121257079,
+   "interference_redrawn": 4.5632175982065874e-05,
+   "interference_fixed_rms": 0.027800025018471793,
+   "shift_bound": 0.0017521647762155476
   }
  ],
  "scan": [

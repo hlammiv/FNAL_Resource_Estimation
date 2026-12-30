@@ -252,14 +252,14 @@
     186
    ],
    "t": [
-    212992000.0,
-    212992000.0
+    213417984.0,
+    213417984.0
    ],
    "codesign": false,
    "src": "app12 1000-LQ box: 'Logical qubits 186' (13 site + 4 column index + 4 color + 12 QPE + 50 ancilla + 1 repeat-until-success ancilla + 102 for the three parallel subtrees of the link load, card R9-ch04-07, 2026-12-28; 84 before it; 83 before card CIRC1118-3, 2026-11-18); 'Per-shot T 2.1e8' = d_inv D V log2 V = 500 x 4.26e5 (ruling R3, 2026-10-02: M has 9 entries per column; was 85 LQ, '~9e8' at D^2 V log2 V). Model 2.130e8 vs 2.1e8: 1.4%",
    "volume": "8^3x16",
    "observable": "Tr M^-1",
-   "eps_l": 4.695012019230769e-10,
+   "eps_l": 4.685640737755259e-10,
    "shots_first": [
     11343.368408760638,
     40401.07909876513

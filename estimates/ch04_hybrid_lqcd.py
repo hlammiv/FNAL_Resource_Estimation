@@ -105,7 +105,7 @@ WALL TIME AND FACTORIES
     wall_campaign_s = 6.5-7.1 h.
   2033 (link_load/unary_iteration_depth.json, ratios carried to D V log2 V; card R9-ch04-07, 2026-12-28): the
     counted link load is three parallel unary-iteration subtrees, 102 LQ in the 186-LQ register. D_T = N_T / 12.0,
-    D_M = D_T (one layer per measured AND erasure), F* = 12 and N_T / (D_T + D_M) = 6. Corrected shot 355 s (serial
+    D_M = D_T (one layer per measured AND erasure), F* = 12 and N_T / (D_T + D_M) = 6. Corrected shot 356 s (355 s at degree 500) (serial
     baseline 213 s. 533 s for the single tree at F* = 4 without D_M, the count until 2026-12-28).
     First result: 1 configuration, 30% on P -> 1.13e4-4.04e4 shots -> wall_first_result_s 47-166 d.
     Campaign: 3 configurations, 20% on P -> 7.66e4-2.73e5 shots -> wall_campaign_s 0.86-3.07 yr (0.61x the five-year
@@ -450,7 +450,7 @@ class Assumptions:
     d_inv_eps_rel: Tagged = Assumed(math.exp(-5), "uniform error of the 1/x polynomial relative to the peak of 1/x "
                                                   "on [1/kappa, 1]: e^-5 = 0.674% (app12:147,169; ruling R11 "
                                                   "ch04-dinv-500-1e4 B')")
-    d_inv_2033: Tagged = Assumed(500, "LP-minimal odd degree, this work: kappa ln(1/eps_rel) = 1e2 x 5 "
+    d_inv_2033: Tagged = Assumed(501, "card R13-ch04-02 (2026-12-29): the odd degree itself, was the rounded 500. LP-minimal odd degree, this work: kappa ln(1/eps_rel) = 1e2 x 5 "
                                       "(apply_log/ch04_r11_lp_odd.py: err(501) = 3.334e-3 = 0.5 e^-5.01); "
                                       "app12:147 'd_inv = 500, the smallest degree ... (linear program, this work)'")
     neighbor_box_2033: Tagged = Stated(4, "app12 1000-LQ box", "'13 site + 4 column index + 4 color' (R3, 2026-10-02: "
@@ -1349,7 +1349,7 @@ def _model_2033(a: Assumptions) -> Result:
     for dx, n in ((dx1, shots_first), (dx2, shots_camp)):
         dxr = depth_exports(t_shot, (d_r, d_r), n, tg, t0)
         dx.update({k: dxr[k] for k in ("floor_wall_s", "baseline_ok", "fits_1yr")})
-    w_one = load_shot_s(t_shot, load_sub)                       # 355 s (533 s for a single tree without D_M)
+    w_one = load_shot_s(t_shot, load_sub)                       # 356 s (533 s for a single tree without D_M)
     w_shot = (w_one, w_one)
     w_shot_tree = load_shot_s(t_shot, load_tree)                # 1065 s
     w_shot_rot = load_shot_s(t_shot, load_rot)                  # 2130 s

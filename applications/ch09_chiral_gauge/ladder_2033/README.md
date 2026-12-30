@@ -16,6 +16,7 @@ of the 4 x 2 ladder with six-fermion terms (3.5e7 states), made on a 32-core hos
 | `calib_dyn.py`, `calib_dyn.out`, `calib_ramp*.py`, `calib_ramp.out` | dynamic count and the ramp surrogate |
 | `ed_smg.py`, `ed_check*.py`, `single.py`, `ed_table.py`, `ed_table.out` | exact diagonalization with six-fermion terms |
 | `trotter_test.py`, `trotter_test.out` | first- and second-order sweeps on 2 x 2 at g = 5.5 |
+| `fit_search.py`, `fit_search.out` | the 40-shot fit with a blind search in omega, same grid for R = 50 and 100 (card R13-ch09-01, 2026-12-29) |
 | `shots_omega.py`, `shots_omega.out` | omega fitted to sampled shots of E_w at 40, 240 and 220 shots (card R4-ch09-N06, 2026-12-21) |
 | `ed_state_count.py`, `ed_state_count.out` | dimension of the ground-state sector at 4 x 2, 6 x 2, 8 x 2 and 4 x 4 (card R4-ch09-N07, 2026-12-21) |
 | `layer_schedule.py`, `layer_schedule.json` | T-depth and measurement layers of one sweep on the 833-LQ register (card MD1223-08-N, 2026-12-23) |
