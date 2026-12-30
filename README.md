@@ -22,7 +22,7 @@ Every model input is a `Tagged` value (`estimates/common.py`) with one of these 
 - **Assumed**: a working assumption the chapter declares, with a note on why.
 - **Stated** (printed as `stated-not-derived`): a value the chapter uses without deriving it, recorded with the chapter line where it appears.
 
-A fourth tag, **Uncited**, exists for a value with no source at all. Separately, each primitive in a T-count carries a circuit status (compiled, scaling argument, conjecture, unsourced), and `docs/CIRCUIT_STATUS.md` is generated from those statuses. `python -m estimates --inputs` prints every input with its tag and source. Sources that name `factory.json` (the T-depth audit and its `factories/*_depth_v2.py` scripts) or `shot_audit.json` refer to internal audit files that are not in this repository; the T-depths and shot designs taken from them are tagged inputs and are not rerun here. Sources and comments that name `TRACKED_CHANGES.md`, `NEEDS_AUTHOR.md` or an `apply_log/*.md` note (the log of rulings, the list of filed disagreements and the notes of the revision rounds) likewise refer to internal files that are not in this repository; what is still open is in `docs/OPEN_ITEMS.md`.
+A fourth tag, **Uncited**, exists for a value with no source at all. Separately, each primitive in a T-count carries a circuit status (compiled, scaling argument, conjecture, unsourced), and `docs/CIRCUIT_STATUS.md` is generated from those statuses. `python -m estimates --inputs` prints every input with its tag and source. Sources that name `factory.json` (the T-depth audit and its `factories/*_depth_v2.py` scripts) or `shot_audit.json` refer to internal audit files that are not in this repository; the T-depths and shot designs taken from them are tagged inputs and are not rerun here. Sources and comments that name `TRACKED_CHANGES.md`, `NEEDS_AUTHOR.md` or an `apply_log/*.md` note (the log of rulings, the list of filed disagreements and the notes of the revision rounds) likewise refer to internal files that are not in this repository, and so do paths under `scratchpad` (working scripts of the reviews); what is still open is in `docs/OPEN_ITEMS.md`.
 
 ## Layout
 
@@ -49,7 +49,7 @@ paper_tools/            figure scripts and table checks for the paper (fig_*.py,
                         and ch11_loss_gauss.py (the Ch. 11 photon-loss / Gauss's-law calculation)
 sync_paper.sh           checks a checkout of the paper against the models (suite and table check)
 tools/iterate.py        reruns what an edit touches: models, figures, tests, the paper build
-RELEASE.md              the paper/models commit pairs that sync_paper.sh certified
+RELEASE.md              the paper/models commit pairs that passed sync_paper.sh
 ```
 
 ## Running
