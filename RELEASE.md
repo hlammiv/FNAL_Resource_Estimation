@@ -15,4 +15,4 @@ add one row below with the two full hashes the script printed.
 
 | version | date | paper commit | models commit |
 |---|---|---|---|
-| v1.0 | 2026-12-30 | `ad4f3cbb61223154178cf783fbff59209e2336d4` | `b6e8b8bad388301e581020a80a985e4c047e7564` |
+| v1.0 | 2026-12-30 | `31d460455d25beaf1e46214a4bb89a841dcfffca` | `b6e8b8bad388301e581020a80a985e4c047e7564` |
