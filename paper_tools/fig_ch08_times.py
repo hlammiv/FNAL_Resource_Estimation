@@ -19,9 +19,9 @@ def main():
     (lo, hi), (tlo, thi) = i["nucleation_scan_yr_with_prep_band"], i["nucleation_shot_t_with_prep_band"]
     null_days = (i["first_result_null_yr"] - first) * 365.25
     # the printed values
-    assert round(i["first_result_days"]) == 38 and round(plus, 2) == 0.33 and round(camp, 2) == 0.84
+    assert round(i["first_result_days"]) == 38 and round(plus, 2) == 0.36 and round(camp, 2) == 0.84
     assert round(lo, 1) == 7.7 and round(hi) == 50 and f"{tlo:.1e}"[:3] == "4.2" and f"{thi:.1e}"[:3] == "2.7"
-    assert round(null_days) == 6 and round(i["scan_plus_first_null_yr"], 2) == 0.35
+    assert round(null_days) == 6 and round(i["scan_plus_first_null_yr"], 2) == 0.38
     assert i["bath_mixing_sweeps"] == (3.0, 20.0)
     window = i["campaign_serial_yr"] / i["campaign_over_horizon"]
 
@@ -33,7 +33,7 @@ def main():
         ax.annotate("", xy=(v * 1.9, y), xytext=(v, y), arrowprops=dict(arrowstyle="-|>", color=ff.BLUE, lw=1.1, mutation_scale=7, shrinkA=0, shrinkB=0))
         ax.plot(v, y, "o", color=ff.BLUE, ms=4)
     ax.text(first * 2.1, n - 1, r"$\gtrsim 38$ d; null circuit $+6$ d", va="center", fontsize=7)
-    ax.text(plus / 1.2, n - 2, r"$\gtrsim 0.33$ yr", va="center", ha="right", fontsize=7)
+    ax.text(plus / 1.2, n - 2, r"$\gtrsim 0.36$ yr", va="center", ha="right", fontsize=7)
     ax.text(camp / 1.2, n - 3, r"$\gtrsim 0.84$ yr", va="center", ha="right", fontsize=7)
     ax.barh(0, hi - lo, left=lo, height=0.42, color=ff.ORANGE)
     ax.annotate("", xy=(hi * 1.9, 0), xytext=(hi, 0), arrowprops=dict(arrowstyle="-|>", color=ff.ORANGE, lw=1.1, mutation_scale=7, shrinkA=0, shrinkB=0))

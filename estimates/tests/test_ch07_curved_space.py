@@ -470,6 +470,9 @@ def test_2033_shots_wall_time_campaign(r33):
     assert 64 <= lo < 65 and 128.5 <= hi < 129.5            # "65--129 days" (125--250 with plain synthesis)
     lo, hi = i["wall_campaign_yr"]
     assert 0.37 <= lo < 0.38 and 1.49 <= hi < 1.51          # "0.37--1.5 yr" (0.73--2.9 with plain synthesis)
+    lo, hi = i["wall_campaign_with_first_yr"]               # R14-ch07-01: "the total is 0.51--1.8 yr"
+    assert round(lo, 2) == 0.51 and round(hi, 1) == 1.8
+    _is(lo * c.SECONDS_PER_YEAR, (708 + 9 * 150) * i["wall_per_shot_with_reference_s"])
     # 2026-10-09: each shot is paired with a prep-only vacuum-reference run (2.4% of a shot) in the wall times
     tr = i["t_reference_run_s"]
     assert tr > i["t_vacuum_reference_per_shot"] * 1e-6 + 1e-4      # the reference run is reaction-limited too

@@ -1233,6 +1233,7 @@ def test_r25_verifier_2028_first_result_at_30pct():
     assert i["shots_first_result_2028_at_30pct"] == pytest.approx(2 * (1 - 0.16**2) / (0.16**2 * 0.3**2 * 0.1**2))
     assert i["shots_first_result_2028_at_30pct"] == pytest.approx(8.458e4, rel=1e-3)      # "~8.5e4"
     assert i["wall_first_result_2028_at_30pct_h"] == pytest.approx(0.34842, rel=1e-3)   # R4-ch05-N06 (second-order step): was 0.23055   # 2026-12-20 (measurement layers): was 0.2190;        # CIRC1118-2: the circuit; tables 0.9648 (CIRC1118-1; 1.115 before)
+    assert round(i["wall_first_result_2028_at_30pct_even_falloff_h"]) == 9      # R14-ch05-01 (2026-12-29): "about nine hours"
     assert i["wall_first_result_2028_at_30pct_all_one_step_h"] == pytest.approx(0.69448, rel=1e-3)   # R4-ch05-N06: was 0.45869   # was 0.4356   # CIRC1118-2: tables 1.927
     assert i["shots_first_result_2028"] == 2e3                                             # box unchanged
 

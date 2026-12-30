@@ -234,7 +234,7 @@ WALL TIME AND FACTORIES
   2033 campaign: 10 Delta-n points at +-3e-3 per bin over 7 bins (5.4e4 queries each) plus the slope at the
   same 10 temperatures at one Delta theta_C (ruling 2026-11-12, card RF3-ch8-M3) -> wall_campaign_s 0.84 yr (records: 0.85 yr at 7 T per Toffoli, 3.8 yr
   with the 100-point (T, Delta theta_C) scan, 2026-11-09, 7 bins; 3.9 yr at 8 bins since eps_c = 3e-3 on 2026-10-12, 32 yr at
-  100 bins, 8.6 yr at 8 bins and eps_c = 1e-3); the scan plus the first result 0.33 yr (was 3.3).
+  100 bins, 8.6 yr at 8 bins and eps_c = 1e-3); the scan plus the first result 0.36 yr (was 3.3; 0.33 until 2026-12-29, without the second point's doubled shots).
 RULING 2026-12-19, AFTER THE EXPLICIT CIRCUIT (H. Lamm. Circuit: circuits/ch08_scalar_bubble, its README sections 7 and 10)
   The 2028 shot and both 8^2 family rows now exist as explicit circuits. Five rulings followed. No headline moves:
   174 qubits and 909,451.66 T at 6^2, 194,392.39 T and 972,343.21 T on the family rows (the N_phi = 4 row was
@@ -1847,7 +1847,10 @@ def _model_2033(a: Assumptions) -> Result:
     first_s = n_first * first_dn_s + nucl_s + nucl_s_09        # 38 d (37 d at S_int = 2.1e-2, 528 d at 1e-3; T_c and 0.9 T_c slopes)
     # what fits in the horizon on one machine: the nucleation scan (which contains the two first-result
     # temperatures) plus the first-result Delta-n points, then whole campaign Delta-n points
-    scan_plus_first_yr = nucl_scan_yr + n_first * first_dn_s / SEC_PER_YR   # 0.33 yr (3.3 with the 100-point scan)
+    # R14-ch08-02 (2026-12-29): the scan holds the second temperature at the nominal shots only, so the rest of its
+    # doubled shots (12 d) is added
+    second_point_extra_s = nucl_s_09 - nucl_s
+    scan_plus_first_yr = nucl_scan_yr + (n_first * first_dn_s + second_point_extra_s) / SEC_PER_YR   # 0.36 yr (was 0.33)
     dn_points_in_horizon = min(n_dn, math.floor((horizon - nucl_scan_yr) / dn_point_yr))   # 10
     fits_in_horizon_yr = scan_plus_first_yr
     lis_campaign_yr = n_dn * lis_dn_arm_s / SEC_PER_YR + nucl_scan_yr   # 1.1 yr serial (sensitivity)
@@ -1934,7 +1937,9 @@ def _model_2033(a: Assumptions) -> Result:
     # verifier 2026-10-05: the null route costed. It removes only the bias common to the signal and null circuits
     # (different circuits). Delta-n queries x 4 at each first-result point; nucleation unchanged.
     first_null_yr = (n_first * null_control_factor * first_dn_s + nucl_s + nucl_s_09) / SEC_PER_YR   # ~5.5 yr
-    scan_plus_first_null_yr = nucl_scan_yr + n_first * null_control_factor * first_dn_s / SEC_PER_YR   # 0.35 yr
+    scan_plus_first_null_yr = nucl_scan_yr + (n_first * null_control_factor * first_dn_s + second_point_extra_s) / SEC_PER_YR   # 0.38 yr
+    # R14-ch08-01 (2026-12-29): the campaign with the null circuit on every per-bin Delta-n run
+    campaign_null_yr = null_control_factor * dn_campaign_yr + nucl_scan_yr   # 2.4 yr
     # B5 (derived here from the arxiv_2311_09207 cost model): one unit of Lindblad time = one filtered jump on a
     # patch; ||sum A+ A|| <= 1 with adjoints included means a sweep over >= 2V scalar jumps (a_x and a_x^dag) is 2V
     # units. Nucleation circuits are single circuits at their own budget (c_T at m = 1).
@@ -2128,7 +2133,8 @@ def _model_2033(a: Assumptions) -> Result:
         "idle_qubit_cycles_deepest": qubit_cycles, "idle_faults_at_box_epsilon_l": lam_idle_at_box,
         "epsilon_l_with_idle": eps_l_with_idle, "epsilon_l_with_idle_first_bias": eps_l_with_idle_first,
         "null_control_query_factor": null_control_factor, "first_result_null_yr": first_null_yr,
-        "scan_plus_first_null_yr": scan_plus_first_null_yr,
+        "scan_plus_first_null_yr": scan_plus_first_null_yr, "campaign_null_yr": campaign_null_yr,
+        "second_point_extra_days": second_point_extra_s / SEC_PER_DAY,
         "flag_contrast_p0_wall": p0_wall,
         "query_factor_contrast_wall_max": 1.0 / min(p0_wall.values()) ** 2,
         # B5 filtered-bath cost model

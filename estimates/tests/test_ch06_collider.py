@@ -1071,6 +1071,10 @@ def test_2033_sampling_campaign_on_one_machine(a, r33):
     yr = m.SECONDS_PER_YEAR          # common.SECONDS_PER_YEAR since 2026-10-09 (was 3.156e7 here)
     near(i["trend_delta_per_point"], 0.25 / (3 * math.sqrt(2)), 1e-12)
     near(i["trend_delta_per_point"], 0.0589, 0.002)         # '5.9%'
+    # R14-ch06-01/02 (2026-12-29): the 25% is relative to the mean of the two values (ratios 0.875 and 1.125), and the
+    # vacuum subtraction (up to 1.5x the shots) raises the low end 'from 3.1 to as much as 4.7 yr'
+    near(0.25 / (i["trend_delta_per_point"] * math.hypot(0.875, 1.125)), 3, 0.01)
+    assert round(i["wall_campaign_2033_yr"][0], 1) == 3.1 and round(1.5 * i["wall_campaign_2033_yr"][0], 1) == 4.7
     near(i["trend_sigma_at_delta"][0.10], 1.768, 1e-3)      # '1.8 sigma'
     near(i["trend_sigma_at_delta"][0.05], 3.536, 1e-3)
     near(i["shots_per_configuration_campaign"][0], 6048, 1e-9); near(i["shots_per_configuration_campaign"][1], 6336, 1e-9)   # 6.0--6.3e3
@@ -2149,9 +2153,9 @@ def test_pair_convention_and_baseline_2026_10_12(a, r33):
         tex = TEX.read_text()
         for frag in ("N_{\\rm shot}=\\frac{2/\\bar n_s+1/\\bar n_M}{\\delta_{\\rm rel}^2}",   # re-pinned 2026-12-23 (markup card): displayed, was inline 'after $\\big(2/\\bar n_s+1/\\bar n_M\\big)/\\delta_{\\rm rel}^2$ shots.  Here ...'
                      "shots.  Here $\\bar n_s$ counts $B+\\bar B$",   # VP2-ch6 2026-11-15 split
-                     "$1.1$--$1.5$ for an assumed $b/\\bar n_s=0.002$--$0.04$, which is not included below.",   # re-pinned 2026-12-24 (markup card): was '... and not included below.'
+                     "$1.1$--$1.5$ for an assumed $b/\\bar n_s=0.002$--$0.04$, which is not included below and would raise the low end of the campaign from $3.1$ to as much as $4.7$ yr.",   # re-pinned 2026-12-24 (markup card): was '... and not included below.'
                      # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "($6.0$--$6.3\\times 10^{3}$ shots each)"
-                     "so an assumed $25\\%$ change at $3\\sigma$ needs $5.9\\%$ points.", "First result & $\\approx 240$ shots", "first result $18$--$240$ d",   # MD1223-90-ch06-1 (2026-12-24): walls in the Wall time row
+                     "relative to the mean of the two values, thus needs $5.9\\%$ points at $3\\sigma$.", "First result & $\\approx 240$ shots", "first result $18$--$240$ d",   # MD1223-90-ch06-1 (2026-12-24): walls in the Wall time row
                      "$1.8$--$1.9\\times 10^{4}$ shots", "campaign $3.1$--$42$ yr", "10 bins (about 3 resolvable at $L_\\parallel=8$)"):   # MD1223-55 (2026-12-23): was $3.2$--$43$ yr
             assert frag in tex, frag
 

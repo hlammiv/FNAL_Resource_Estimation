@@ -1314,6 +1314,10 @@ def _model_2033(a: Assumptions, reg: dict, gt: float) -> Result:
         "t_shot_hours": t_shot_s / 3600.0,                          # 4.1 h
         "wall_first_result_d": (wall_first[0] / 86400, wall_first[1] / 86400),   # 2.9-5.8 d
         "wall_campaign_yr": (wall_camp[0] / SECONDS_PER_YEAR, wall_camp[1] / SECONDS_PER_YEAR),   # 0.71-2.8 yr
+        # R14-ch07-01 (2026-12-29): the first result's shots also give the fermion shells to 10%, so it serves as one of
+        # the campaign's profiles: first + (profiles - 1) x shots per profile, 0.51-1.8 yr
+        "wall_campaign_with_first_yr": tuple((f + c * (1 - 1 / n)) / SECONDS_PER_YEAR for f, c, n in zip(
+            wall_first, wall_camp, (a.profiles_campaign_2033.lo, a.profiles_campaign_2033.hi))),
         "wall_time_s": wall_camp,
         "campaign_years": a.campaign_years.lo,
         "campaign_fits_horizon": wall_camp[1] <= horizon_s,         # True

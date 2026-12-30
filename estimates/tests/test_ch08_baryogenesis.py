@@ -511,8 +511,12 @@ def test_2033_wall_time_and_campaign(a, r33):
     assert round(i["campaign_over_horizon"], 2) == 0.17         # inside the five-year window (0.76 with the 100-point scan)
     # what fits in 5 years on one machine: the scan, the first result and three campaign Delta-n points
     assert i["dn_points_in_horizon"] == 10     # was 3 at eps_c = 1e-3
-    _close(i["fits_in_horizon_yr"], i["nucleation_scan_serial_yr"] + 2 * i["first_dn_point_days"] / 365.25, 1e-12)
-    assert round(i["fits_in_horizon_yr"], 2) == 0.33            # box: 'nucleation scan and first result >~0.33 yr' (was 3.3)
+    _close(i["fits_in_horizon_yr"], i["nucleation_scan_serial_yr"] + (2 * i["first_dn_point_days"] + i["second_point_extra_days"]) / 365.25, 1e-12)
+    assert round(i["fits_in_horizon_yr"], 2) == 0.36            # box: 'nucleation scan and first result >~0.36 yr' (R14-ch08-02, 2026-12-29: was 0.33, without the second point's doubled shots)
+    # R14-ch08-01 (2026-12-29): what the campaign time omits
+    assert round(2 * i["first_dn_point_days"]) == 2 and round(i["second_point_extra_days"]) == 12
+    assert round(i["campaign_null_yr"], 1) == 2.4
+    _close(i["campaign_null_yr"], 4 * i["dn_campaign_serial_yr"] + i["nucleation_scan_serial_yr"], 1e-12)
     assert i["nucleation_scan_serial_yr"] + 10 * i["dn_arm_yr"] < 5      # inside the window since 2026-10-12
     # LIS sensitivity (not printed): 0.78 yr per point, 11 yr serial, 2.2x the horizon
     assert round(i["mlae_lis_dn_arm_yr"], 2) == 0.07             # 7 bins (0.08 at 7 T, 0.09 at 8 bins)
@@ -808,7 +812,7 @@ def test_g4_fault_bias_model(a, r33):
     assert sci(i["epsilon_l_with_idle_first_bias"], 0) == ("1", -12)   # S_int 1.6e-2 (2e-12 at 2.14e-2; 7e-14 at 1e-3)
     assert i["null_control_query_factor"] == 4.0
     # null route costed (verifier 2026-10-05): first result ~5.5 yr, ~8.7 yr with the scan, past the horizon
-    assert round(i["first_result_null_yr"], 2) == 0.12 and round(i["scan_plus_first_null_yr"], 2) == 0.35   # 0.11 at S_int 2.14e-2; 3.3 with the 100-point scan
+    assert round(i["first_result_null_yr"], 2) == 0.12 and round(i["scan_plus_first_null_yr"], 2) == 0.38   # 0.11 at S_int 2.14e-2; 3.3 with the 100-point scan
     assert i["scan_plus_first_null_yr"] < i["horizon_yr"]
     tex = TEX.read_text()
     assert "7\\times 10^{-13}$ per location" not in tex and "7\\times 10^{-14}" not in tex   # OR2-R2-01 2026-11-15: the near-zero bound is no longer printed; G4 model redo pending
@@ -983,7 +987,7 @@ def test_ruling_2026_10_11_text_hooks():
     assert "$10$ temperatures, all at $\\Delta\\theta_C=0.1$" in tex and "100$-point" not in tex and "$(T,\\Delta\\theta_C)$ scan" not in tex   # card RF3-ch8-M3, 2026-11-12
     # retired 2026-11-13: sentence cut in the accepted cut pass (CUT3) -- "to a $\sim 2.6$~yr campaign at $r=1$ ($m_{\max}=16$)"
     assert r"$\Delta n$ wall times grow roughly as $(1+r)^2$" in tex and "5.5$~yr" not in tex
-    assert r"nucleation scan and first result ${\gtrsim}\,0.33$ yr; campaign ${\gtrsim}\,0.84$ yr, all without Gibbs preparation" in tex and r"scan ${\gtrsim}\,7.7$--$50$ yr" in tex and "$78$--$500$" not in tex and "3.8$ yr" not in tex and "$70$ yr" not in tex and "$14$ times" not in tex
+    assert r"nucleation scan and first result ${\gtrsim}\,0.36$ yr; campaign ${\gtrsim}\,0.84$ yr, all without Gibbs preparation" in tex and r"scan ${\gtrsim}\,7.7$--$50$ yr" in tex and "$78$--$500$" not in tex and "3.8$ yr" not in tex and "$70$ yr" not in tex and "$14$ times" not in tex
     assert r"$S_{\rm int}=1.6\times 10^{-2}$ on the 15-site axis at $t_{\max}$" in tex and r"$2.6\times 10^{3}$ queries" in tex
     # card RV1118-8a rev 3 (2026-11-20): the nucleation circuits moved to a lattice that holds a critical bubble
     assert r"\lambda\approx 0.085\,m_\phi" in tex and r"periodic $12\times 10$ lattice at $a m_\phi=1$" in tex
